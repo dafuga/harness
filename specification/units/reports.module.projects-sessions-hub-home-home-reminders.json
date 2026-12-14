@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeReminders.ts"],
-		"symbols": ["listHomeReminders"]
+		"symbols": ["listHomeReminders", "homeReminderList"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,12 +23,26 @@
 				"name": "listHomeReminders.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "homeReminderList.items",
+				"type": "TrackerItemRecord[]",
+				"required": true
+			},
+			{
+				"name": "homeReminderList.now",
+				"type": "number",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "listHomeReminders",
 				"type": "HomeReminder[]"
+			},
+			{
+				"name": "homeReminderList",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
@@ -52,6 +66,29 @@
 					{
 						"name": "listHomeReminders",
 						"type": "HomeReminder[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "homeReminderList",
+				"inputs": [
+					{
+						"name": "homeReminderList.items",
+						"type": "TrackerItemRecord[]",
+						"required": true
+					},
+					{
+						"name": "homeReminderList.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeReminderList",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

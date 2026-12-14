@@ -31,6 +31,10 @@
 			"title": "Checkpoint editor: what happens, met when, then, and how the AI proves it"
 		},
 		{
+			"file": "GameMechanics.html",
+			"title": "Mechanics: rules the game follows, one card each, edited in a side panel"
+		},
+		{
 			"file": "PictureDirectEmpty.html",
 			"title": "Reference picture box, just opened: nothing is made until you press Generate"
 		},
@@ -71,6 +75,10 @@
 			"title": "Checkpoints: the path as one list (iPhone)"
 		},
 		{
+			"file": "GameMechanicsPhone.html",
+			"title": "Mechanics (iPhone)"
+		},
+		{
 			"file": "CheckpointEditPhone.html",
 			"title": "Checkpoint editor as a full sheet; rules open one at a time (iPhone)"
 		},
@@ -93,6 +101,14 @@
 		{
 			"file": "BuildRunningPhone.html",
 			"title": "Build running in mock mode (iPhone)"
+		},
+		{
+			"file": "GameSettings.html",
+			"title": "Game settings: name, camera, difficulty, controls, sound and saving"
+		},
+		{
+			"file": "GameSettingsPhone.html",
+			"title": "Game settings on iPhone"
 		}
 	]
 }

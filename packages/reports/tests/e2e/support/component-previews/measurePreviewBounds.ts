@@ -8,10 +8,24 @@ export async function measurePreviewBounds(target: Locator, options: PreviewBoun
 
 function captureBounds(node: Element, settings: PreviewBoundsOptions) {
 	const boxes: DOMRect[] = [];
+	const clips = (v: string) => v === 'hidden' || v === 'clip' || v === 'scroll' || v === 'auto';
+	function clippedBox(element: Element): DOMRect {
+		let { left, top, right, bottom } = element.getBoundingClientRect();
+		for (let p = element.parentElement; p; p = p.parentElement) {
+			const s = getComputedStyle(p);
+			if (s.display === 'contents' || (!clips(s.overflowX) && !clips(s.overflowY))) continue;
+			const b = p.getBoundingClientRect();
+			if (clips(s.overflowX)) [left, right] = [Math.max(left, b.left), Math.min(right, b.right)];
+			if (clips(s.overflowY)) [top, bottom] = [Math.max(top, b.top), Math.min(bottom, b.bottom)];
+			if (right <= left || bottom <= top) return new DOMRect();
+		}
+		return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+	}
 	function collect(element: Element) {
 		const style = getComputedStyle(element);
 		if (style.display === 'none' || style.visibility === 'hidden') return;
-		const box = element.getBoundingClientRect();
+		const box =
+			style.display === 'contents' ? element.getBoundingClientRect() : clippedBox(element);
 		if (style.display !== 'contents' && box.width && box.height) boxes.push(box);
 		else Array.from(element.children).forEach(collect);
 	}

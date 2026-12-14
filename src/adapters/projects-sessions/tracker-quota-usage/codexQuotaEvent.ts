@@ -10,7 +10,7 @@ export function codexQuotaEvents(session: string, initialModel = 'unknown') {
 	let model = initialModel;
 	let previous: QuotaTokens | undefined;
 	let sequence = 0;
-	return (row: QuotaJsonRow): QuotaUsageEvent | undefined => {
+	function read(row: QuotaJsonRow): QuotaUsageEvent | undefined {
 		const payload = quotaObject(row.payload);
 		if (row.type === 'turn_context' && typeof payload.model === 'string') model = payload.model;
 		if (row.type !== 'event_msg' || payload.type !== 'token_count') return undefined;
@@ -23,7 +23,15 @@ export function codexQuotaEvents(session: string, initialModel = 'unknown') {
 		const at = quotaTimestamp(row.timestamp);
 		if (!Number.isFinite(at) || !Object.values(tokens).some(Boolean)) return undefined;
 		return { id: `${session}:${++sequence}`, model, at, session, tokens };
-	};
+	}
+
+	// Each metadata segment has its own token totals, while event IDs span the transcript.
+	function resetSegment(nextModel = 'unknown') {
+		previous = undefined;
+		model = nextModel;
+	}
+
+	return { read, resetSegment };
 }
 
 function delta(total: QuotaTokens, previous: QuotaTokens, last?: QuotaTokens): QuotaTokens {

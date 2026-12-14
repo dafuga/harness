@@ -3,6 +3,7 @@ import type { Socket } from 'node:net';
 import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserFieldScope } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
+import type { PrivateBrowserUnlockService } from '../../services/execution-runtimes/PrivateBrowserUnlockService';
 import type { PrivateBrowserPreparation } from '../../services/execution-runtimes/PrivateBrowserGateService.types';
 
 export interface PrivateBrowserAgentAdapterConfig {
@@ -23,6 +24,8 @@ export interface PrivateBrowserAgentAdapterConfig {
 		prepare: PrivateBrowserPreparation;
 		show(requestId: string): Promise<boolean>;
 	};
+	/** Present when the browser's profile is encrypted. Nothing is read while it is locked. */
+	profile?: Pick<PrivateBrowserUnlockService, 'open' | 'close' | 'status' | 'unlocked'>;
 	/** One reviewed operation returning only approved output. It must drain its browser work. */
 	reviewedRead(signal: AbortSignal): Promise<unknown>;
 }

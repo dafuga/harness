@@ -1,0 +1,73 @@
+[
+	{
+		"id": "run-baseline-compare:call-baseline-output",
+		"lane": "call",
+		"description": "Verify run-baseline-compare loads baselineOutput and returns baselineDiff and baselinePassed against targetOutputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetOutputs",
+			"baselineOutput"
+		],
+		"expectedOutputFields": [
+			"baselineDiff",
+			"baselinePassed"
+		]
+	},
+	{
+		"id": "run-baseline-compare:call-compare-command",
+		"lane": "call",
+		"description": "Verify run-baseline-compare runs compareCommand and returns baselineDiff and baselinePassed against targetOutputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetOutputs",
+			"compareCommand"
+		],
+		"expectedOutputFields": [
+			"baselineDiff",
+			"baselinePassed"
+		]
+	},
+	{
+		"id": "run-baseline-compare:call-skipped",
+		"lane": "call",
+		"description": "Verify run-baseline-compare records a skipped passing comparison with baselineDiff and baselinePassed when baselineOutput and compareCommand are not given.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetOutputs"
+		],
+		"expectedOutputFields": [
+			"baselineDiff",
+			"baselinePassed"
+		]
+	},
+	{
+		"id": "run-baseline-compare:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify run-baseline-compare invokes run-baseline-command with compareCommand and read-target-files for targetOutputs.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"targetOutputs",
+			"compareCommand"
+		],
+		"expectedTools": [
+			"run-baseline-command",
+			"read-target-files"
+		]
+	},
+	{
+		"id": "run-baseline-compare:failure",
+		"lane": "failure",
+		"description": "Verify run-baseline-compare honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"targetOutputs",
+			"baselineOutput",
+			"compareCommand"
+		]
+	}
+]

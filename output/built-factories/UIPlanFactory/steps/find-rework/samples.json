@@ -1,0 +1,104 @@
+{
+	"find-rework:call": {
+		"validated target name": "onboarding-plan",
+		"tracker plan review items": [
+			{
+				"id": "review-001",
+				"title": "Initial plan review"
+			},
+			{
+				"id": "review-002",
+				"title": "Latest plan review"
+			}
+		],
+		"$actions": {
+			"tracker.read-review:read-review": {
+				"reply": {
+					"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
+				}
+			}
+		}
+	},
+	"find-rework:cli": {
+		"validated target name": "onboarding-plan",
+		"--from": "review-002",
+		"tracker plan review items": [
+			{
+				"id": "review-001",
+				"title": "Initial plan review"
+			},
+			{
+				"id": "review-002",
+				"title": "Latest plan review"
+			}
+		],
+		"$actions": {
+			"tracker.read-review:read-review": {
+				"reply": {
+					"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
+				}
+			}
+		}
+	},
+	"find-rework:transition": {
+		"validated target name": "onboarding-plan",
+		"--from": "review-002",
+		"tracker plan review items": [
+			{
+				"id": "review-001",
+				"title": "Initial plan review"
+			},
+			{
+				"id": "review-002",
+				"title": "Latest plan review"
+			}
+		],
+		"$actions": {
+			"tracker.read-review:read-review": {
+				"reply": {
+					"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
+				}
+			}
+		}
+	},
+	"find-rework:flow-replay": {
+		"validated target name": "onboarding-plan",
+		"--from": "review-002",
+		"tracker plan review items": [
+			{
+				"id": "review-001",
+				"title": "Initial plan review"
+			},
+			{
+				"id": "review-002",
+				"title": "Latest plan review"
+			}
+		],
+		"$actions": {
+			"tracker.read-review:read-review": {
+				"reply": {
+					"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
+				}
+			}
+		}
+	},
+	"find-rework:failure": {
+		"validated target name": "onboarding-plan",
+		"--from": "review-002",
+		"tracker plan review items": [
+			{
+				"id": "review-001",
+				"title": "Initial plan review"
+			},
+			{
+				"id": "review-002",
+				"title": "Latest plan review"
+			}
+		],
+		"$actions": {
+			"tracker.read-review:read-review": {
+				"error": "CAPTURE_FAILED"
+			}
+		}
+	}
+}

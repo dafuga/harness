@@ -13,6 +13,7 @@ export interface CheckRequest {
 	release: boolean;
 	exact?: boolean;
 	priority: CheckPriority;
+	explicitPriority?: boolean;
 }
 
 export interface CandidateTree {
@@ -58,6 +59,7 @@ export interface CheckResult {
 	checks: CheckObservation[];
 	elapsedMs: number;
 	detail?: string;
+	requiredHost?: string;
 }
 
 export interface CheckWorkerDependencies {
@@ -67,7 +69,10 @@ export interface CheckWorkerDependencies {
 		signal: AbortSignal
 	) => Promise<Omit<CheckResult, 'batch'>>;
 	note: (item: string, text: string) => Promise<void>;
+	recordReceipt?: (request: CheckRequest, result: CheckResult) => Promise<void>;
 	signal: AbortSignal;
+	/** Abort a batch after this long with no running check step (default 30 minutes). */
+	stallLimitMs?: number;
 }
 
 export interface CheckBatch {
@@ -87,6 +92,9 @@ export interface CheckLeaseTarget {
 export interface CheckCliDependencies {
 	home: string;
 	note: CheckWorkerDependencies['note'];
+	recordReceipt?: CheckWorkerDependencies['recordReceipt'];
+	/** Per-client chores: orphan sweep and the no-progress alert. */
+	housekeeping?: (item?: string) => () => Promise<'orphaned' | undefined>;
 }
 
 export interface CandidateRun {
@@ -94,4 +102,33 @@ export interface CandidateRun {
 	candidate: CandidateTree;
 	plan: CheckPlan;
 	cache: SharedCheckCache;
+}
+
+export interface CheckProcess {
+	pid: number;
+	ppid: number;
+	uid: number;
+	args: string;
+}
+
+export interface QueueStallWatch {
+	home: string;
+	item: string;
+	/** When this client started waiting: the stall cannot be older than that. */
+	waitingSince: number;
+	now: number;
+	alert: (item: string, text: string) => Promise<void>;
+	limitMs?: number;
+}
+
+export interface CheckHousekeepingDependencies {
+	home: string;
+	item?: string;
+	alert: (item: string, text: string) => Promise<void>;
+	processes?: () => CheckProcess[];
+	kill?: (pid: number) => void;
+	now?: () => number;
+	pid?: number;
+	uid?: number;
+	everyMs?: number;
 }

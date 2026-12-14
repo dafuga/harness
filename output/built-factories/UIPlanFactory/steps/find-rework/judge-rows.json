@@ -1,0 +1,89 @@
+[
+	{
+		"id": "find-rework:call",
+		"lane": "call",
+		"description": "Verify find-rework reads tracker plan review items for the validated target name and returns the latest plan review item and rework feedback when --from is not supplied.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"tracker plan review items"
+		],
+		"expectedTools": [
+			"tracker.read-review"
+		],
+		"expectedOutputFields": [
+			"latest plan review item",
+			"rework feedback"
+		]
+	},
+	{
+		"id": "find-rework:cli",
+		"lane": "cli",
+		"description": "Verify find-rework accepts --from to select the review source for the validated target name and returns the latest plan review item and rework feedback from tracker plan review items.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"validated target name",
+			"--from",
+			"tracker plan review items"
+		],
+		"expectedTools": [
+			"tracker.read-review"
+		],
+		"expectedOutputFields": [
+			"latest plan review item",
+			"rework feedback"
+		]
+	},
+	{
+		"id": "find-rework:transition",
+		"lane": "transition",
+		"description": "Verify the transition from check-inputs passes the validated target name to find-rework, which reads tracker plan review items (selected by --from when supplied) and emits the latest plan review item and rework feedback.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"--from",
+			"tracker plan review items"
+		],
+		"expectedTools": [
+			"tracker.read-review"
+		],
+		"expectedOutputFields": [
+			"latest plan review item",
+			"rework feedback"
+		]
+	},
+	{
+		"id": "find-rework:flow-replay",
+		"lane": "flow-replay",
+		"description": "Verify replay of the flow through find-rework with the validated target name, --from, and tracker plan review items reproduces the latest plan review item and rework feedback.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"--from",
+			"tracker plan review items"
+		],
+		"expectedTools": [
+			"tracker.read-review"
+		],
+		"expectedOutputFields": [
+			"latest plan review item",
+			"rework feedback"
+		]
+	},
+	{
+		"id": "find-rework:failure",
+		"lane": "failure",
+		"description": "Verify find-rework honors failurePolicy continue when reading tracker plan review items for the validated target name (with --from when supplied) fails, without producing the declared outputs as a successful result.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"--from",
+			"tracker plan review items"
+		]
+	}
+]

@@ -4,8 +4,11 @@ import { trackerItemError } from '../../../utils/projects-sessions/trackerItemEr
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
 	clearTrackerQuotaHold,
+	readTrackerClaudePause,
+	trackerClaudePause,
 	trackerProviderHold,
-	trackerProviders
+	trackerQuotaPools,
+	writeTrackerClaudePause
 } from './trackerProviderHolds';
 import {
 	activeTrackerProviderPreference,
@@ -30,6 +33,15 @@ export function trackerAutolaunchAdmin(
 			return { paused };
 		},
 		/** On the hub this reaches every computer; on another computer only that one. */
+		pauseProvider(request: unknown, paused: boolean) {
+			const at = now();
+			writeTrackerClaudePause(store, claudePauseFrom(request, paused, at));
+			return {
+				...trackerClaudePause(store, now()),
+				applies_to: role === 'hub' ? 'every computer that syncs with this hub' : store.node
+			};
+		},
+		/** On the hub this reaches every computer; on another computer only that one. */
 		prefer(request: unknown) {
 			const at = now();
 			const next = preferenceFrom(request, at);
@@ -42,9 +54,9 @@ export function trackerAutolaunchAdmin(
 			};
 		},
 		clearQuota(provider: unknown) {
-			const cli = trackerProviders.find((name) => name === provider);
+			const cli = trackerQuotaPools.find((name) => name === provider);
 			if (!cli)
-				throw trackerItemError(`quota provider must be ${trackerProviders.join(', ')}`, 400);
+				throw trackerItemError(`quota provider must be ${trackerQuotaPools.join(', ')}`, 400);
 			clearTrackerQuotaHold(store, cli);
 			return {
 				provider: cli,
@@ -68,6 +80,16 @@ function preferenceFrom(request: unknown, now: number) {
 	return { provider: chosen, until: new Date(end).toISOString(), set_at: now };
 }
 
+function claudePauseFrom(request: unknown, paused: boolean, now: number) {
+	const { provider, until } = (request ?? {}) as { provider?: unknown; until?: unknown };
+	if (provider !== 'claude') throw trackerItemError('pause provider must be claude', 400);
+	if (!paused) return { until: null, set_at: now };
+	const end = z.iso.datetime({ offset: true }).safeParse(until).data;
+	if (!end || Date.parse(end) <= now)
+		throw trackerItemError('pause claude needs a future ISO --until time with an offset', 400);
+	return { until: new Date(end).toISOString(), set_at: now };
+}
+
 /** What the hub tells each spoke with every journal pull. */
 export function trackerHubDuePolicy(
 	store: TrackerPersistenceService,
@@ -76,10 +98,12 @@ export function trackerHubDuePolicy(
 ) {
 	return () => {
 		const preference = readTrackerProviderPreference(store);
+		const claudePause = readTrackerClaudePause(store);
 		return {
 			paused: store.getMeta(duePauseKey) === '1',
 			at: now(),
 			...(preference && { provider_preference: preference }),
+			...(claudePause && { claude_pause: claudePause }),
 			...trackerTaskTablePolicy(store, modelStatusFile, now())
 		};
 	};

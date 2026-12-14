@@ -36,6 +36,7 @@ export function dispatchItem(
 	return {
 		id: row.id,
 		title: row.title ?? '',
+		submittedTitle: row.submitted_title,
 		status: (row.status ?? 'open') as TrackerDispatchItem['status'],
 		kind: row.kind ?? 'task',
 		notes: row.notes,

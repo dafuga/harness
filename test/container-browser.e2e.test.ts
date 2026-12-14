@@ -1,14 +1,16 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { connect } from 'node:net';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
-import {
-	containerBrowserArgs,
-	containerBrowserName
-} from '../src/adapters/execution-runtimes/container-browser-adapter/containerBrowserArgs';
+import { ProtectedBrowserAdapter } from '../src/adapters/execution-runtimes/ProtectedBrowserAdapter';
+import { containerBrowserName } from '../src/adapters/execution-runtimes/container-browser-adapter/containerBrowserArgs';
 import { dockerHost } from '../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
+import { privateBrowserExecutorFixture } from './support/credential-vault/broker';
+import { syntheticPhone } from './support/protectedChromeUnlock';
 import { withTempDir } from './support/temporary';
 
 const exec = promisify(execFile);
@@ -56,15 +58,11 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 		]);
 		await withTempDir('protected-chrome-', async (config) => {
 			const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET!;
-			const docker = dockerHost({ socket, config }).docker;
-			const profile = `chrome-test-${randomBytes(6).toString('hex')}`;
-			const name = containerBrowserName(profile);
-			const seccomp = resolve(import.meta.dirname, '../deploy/vault/seccomp.json');
-			const args = containerBrowserArgs({ profile }, seccomp).slice(0, -1);
-			const start = () => docker([...args, '--network=none', 'harness-protected-chrome:test']);
-			const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);
+			const browser = await protectedContainer(socket, config);
+			const { docker, inside, open, lock, name, broker } = browser;
+			const opened = { status: 'completed' };
 			try {
-				await start();
+				expect(await open()).toEqual(opened);
 				expect(await docker(['port', name])).toBe('');
 				expect(await inside('dpkg-query', '-W', '-f=${Package}', 'google-chrome-stable')).toBe(
 					'google-chrome-stable'
@@ -76,14 +74,24 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 				await expect(chromeSessionFixture(docker, name, 'enroll')).resolves.toBe(
 					'reauth-required\nready'
 				);
-				await docker(['stop', '--time=30', name], 60_000);
-				await docker(['rm', name]);
-				await start();
+				expect(await lock()).toMatchObject({ saved: true });
+				expect(await open('deny')).toEqual({ status: 'refused' });
+				expect(await docker(['ps', '-aq', '--filter', `name=^/${name}$`])).toBe('');
+				expect(await open()).toEqual(opened);
+				expect(await waitForChrome(inside)).toBe('RFB 003.008');
+				await inside('touch', '/tmp/protected/home/crash-marker');
+				await docker(['kill', name]);
+				expect((await broker.agent('/status', 'GET'))[1]).toMatchObject({
+					profile: { phase: 'locked', reason: 'stopped' }
+				});
+				expect(await open()).toEqual(opened);
+				await inside('test', '!', '-e', '/tmp/protected/home/crash-marker');
 				expect(await waitForChrome(inside)).toBe('RFB 003.008');
 				await expect(chromeSessionFixture(docker, name, 'restart')).resolves.toBe(
 					'ready\nreauth-required\nunknown'
 				);
 			} finally {
+				await broker.close();
 				await docker(['rm', '-f', name]).catch(() => '');
 				await docker(['volume', 'rm', `${name}-profile`]).catch(() => '');
 			}
@@ -97,13 +105,14 @@ async function chromeSessionFixture(
 	phase: 'enroll' | 'restart'
 ): Promise<string> {
 	const fixture = resolve(import.meta.dirname, 'support/protectedChromeSession.py');
-	await docker(['cp', fixture, `${name}:/tmp/protectedChromeSession.py`]);
-	return docker(['exec', name, 'python3', '/tmp/protectedChromeSession.py', phase], 65_000);
+	// The image is read-only. Only the fixed synthetic test program goes in argv.
+	const script = await readFile(fixture, 'utf8');
+	return docker(['exec', name, 'python3', '-c', script, phase], 65_000);
 }
 
 async function waitForChrome(inside: (...command: string[]) => Promise<string>): Promise<string> {
 	const readScreen =
-		'lock=$(readlink /profile/google-chrome/SingletonLock) && ' +
+		'lock=$(readlink /tmp/protected/home/google-chrome/SingletonLock) && ' +
 		'test "$(cat "/proc/${lock##*-}/comm")" = chrome && ' +
 		'xprop -root _NET_CLIENT_LIST | grep -q "window id # 0x" || exit 1';
 	for (let attempt = 0; attempt < 40; attempt++) {
@@ -116,4 +125,34 @@ async function waitForChrome(inside: (...command: string[]) => Promise<string>):
 		await new Promise((done) => setTimeout(done, 500));
 	}
 	throw new Error('Stock Chrome did not start on the virtual display.');
+}
+
+async function protectedContainer(socket: string, config: string) {
+	const { docker } = dockerHost({ socket, config });
+	const phone = syntheticPhone();
+	const profile = `chrome-test-${randomBytes(6).toString('hex')}`;
+	const name = containerBrowserName(profile);
+	const container = new ProtectedBrowserAdapter({
+		profile,
+		image: 'harness-protected-chrome:test',
+		socket,
+		dockerConfig: config,
+		seccomp: resolve(import.meta.dirname, '../deploy/vault/seccomp.json'),
+		broker: phone.origin,
+		network: 'none'
+	});
+	const broker = await privateBrowserExecutorFixture(config, phone.device, undefined, {
+		origin: phone.origin,
+		phonePort: 0,
+		container
+	});
+	const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);
+	const open = async (mode = 'approve') => {
+		expect((await broker.agent('/open'))[0]).toBe(202);
+		await inside('test', '!', '-e', '/tmp/protected/home');
+		const answer = await phone.decision(() => connect(broker.phonePort!, '127.0.0.1'), mode);
+		return answer();
+	};
+	const lock = async () => (await broker.agent('/close'))[1];
+	return { docker, inside, open, lock, name, broker };
 }

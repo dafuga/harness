@@ -1,0 +1,16 @@
+{
+	"queue-wave-work:call": {
+		"dependency-waves": [
+			[
+				"shell"
+			],
+			[
+				"dashboard",
+				"settings"
+			]
+		]
+	},
+	"queue-wave-work:failure": {
+		"dependency-waves": []
+	}
+}

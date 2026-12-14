@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-classify-factory-step",
+	"uid": "u_cv5wgxei44",
+	"kind": "workflow",
+	"title": "classifyFactoryStep",
+	"responsibility": "Gives a step its optimizer status and reason: failing or ready for the next rung needs optimization; kept or exhausted is optimized; else not yet.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/classifyFactoryStep.ts"],
+		"symbols": ["classifyFactoryStep"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "classifyFactoryStep.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "classifyFactoryStep.runs",
+				"type": "FactoryRunSummary[]",
+				"required": true
+			},
+			{
+				"name": "classifyFactoryStep.ledger",
+				"type": "FactoryOptimizationEntry[]",
+				"required": true
+			},
+			{
+				"name": "classifyFactoryStep.rules",
+				"type": "FactoryOptimizerRules",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "classifyFactoryStep",
+				"type": "FactoryStepOptimizeState"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "classifyFactoryStep",
+				"inputs": [
+					{
+						"name": "classifyFactoryStep.step",
+						"type": "FactoryStep",
+						"required": true
+					},
+					{
+						"name": "classifyFactoryStep.runs",
+						"type": "FactoryRunSummary[]",
+						"required": true
+					},
+					{
+						"name": "classifyFactoryStep.ledger",
+						"type": "FactoryOptimizationEntry[]",
+						"required": true
+					},
+					{
+						"name": "classifyFactoryStep.rules",
+						"type": "FactoryOptimizerRules",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "classifyFactoryStep",
+						"type": "FactoryStepOptimizeState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-measure-factory-step",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-next-factory-rung",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/classifyFactoryStep.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/classifyFactoryStep.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

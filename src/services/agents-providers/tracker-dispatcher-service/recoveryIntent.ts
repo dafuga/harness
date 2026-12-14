@@ -32,6 +32,7 @@ export function recoveryIntent(
 	const continuing = continuesStartedRun(request.source, snapshot.runs, policy);
 	const hold = automaticRequestHold(item, policy, now, continuing);
 	if (hold) return skip('held', hold);
+	if (snapshot.due?.paused) return skip('held', 'automatic launch is paused');
 	if (item.launch?.token === request.token)
 		return { result: { status: 'existing', intent: item.launch } };
 	if (!matchesRecoveryIntent(item, request.expectedAuto) || hasOpenSession(snapshot, policy, now))
@@ -100,6 +101,18 @@ function unattendedTarget(
 	const choice = policy.chooseHost(item, { source: 'automatic', requestedNode });
 	return choice.node ? choice : { node: requestedNode, why: '' };
 }
+function unattendedHold(
+	snapshot: TrackerDispatchSnapshot,
+	item: TrackerDispatchItem,
+	policy: TrackerDispatchPolicy,
+	now: number
+) {
+	return (
+		automaticRequestHold(item, policy, now) ??
+		(snapshot.due?.paused ? 'automatic launch is paused' : null)
+	);
+}
+
 export function unattendedIntent(
 	snapshot: TrackerDispatchSnapshot,
 	request: Extract<TrackerLaunchRequest, { source: 'automatic' }> & {
@@ -109,7 +122,7 @@ export function unattendedIntent(
 	now: number
 ): TrackerDispatchDecision {
 	const { item, token, unchangedSince } = request;
-	const hold = automaticRequestHold(item, policy, now);
+	const hold = unattendedHold(snapshot, item, policy, now);
 	if (hold) return skip('held', hold);
 	if (!startable(item) || (item.updatedAt ?? Infinity) > unchangedSince)
 		return skip('ignored', 'item changed while checking idle work');

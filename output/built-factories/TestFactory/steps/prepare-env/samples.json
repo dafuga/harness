@@ -1,0 +1,22 @@
+{
+	"prepare-env:call": {
+		"targetContract": "service.testfactory-prepare-env",
+		"mode": "--mock",
+		"budgetUsd": 0
+	},
+	"prepare-env:call-ai": {
+		"targetContract": "service.testfactory-prepare-env",
+		"mode": "--ai",
+		"budgetUsd": 0.75
+	},
+	"prepare-env:failure-budget": {
+		"targetContract": "service.testfactory-prepare-env",
+		"mode": "--ai",
+		"budgetUsd": 2.5
+	},
+	"prepare-env:failure-mock-guard": {
+		"targetContract": "service.testfactory-prepare-env",
+		"mode": "--mock",
+		"budgetUsd": 0.5
+	}
+}

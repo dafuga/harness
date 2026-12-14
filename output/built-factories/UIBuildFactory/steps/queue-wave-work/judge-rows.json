@@ -1,0 +1,25 @@
+[
+	{
+		"id": "queue-wave-work:call",
+		"lane": "call",
+		"description": "Verify queue-wave-work returns declared outputs [wave-work] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves"
+		],
+		"expectedOutputFields": [
+			"wave-work"
+		]
+	},
+	{
+		"id": "queue-wave-work:failure",
+		"lane": "failure",
+		"description": "Verify queue-wave-work honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves"
+		]
+	}
+]

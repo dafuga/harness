@@ -1,0 +1,463 @@
+{
+	"plan-change-fit:ai-success": {
+		"vision-checked crops": [
+			{
+				"id": "crop-header",
+				"label": "Site header",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1440,
+					"height": 72
+				}
+			},
+			{
+				"id": "crop-hero",
+				"label": "Hero section",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 72,
+					"width": 1440,
+					"height": 520
+				}
+			},
+			{
+				"id": "crop-features",
+				"label": "Features grid",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 592,
+					"width": 1440,
+					"height": 480
+				}
+			},
+			{
+				"id": "crop-footer",
+				"label": "Footer",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 1072,
+					"width": 1440,
+					"height": 240
+				}
+			}
+		],
+		"plan-sections output": {
+			"planId": "spring-refresh-plan",
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"purpose": "Primary navigation and sign-in",
+					"sourceCropId": "crop-header"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"purpose": "Headline, subcopy, and primary call to action",
+					"sourceCropId": "crop-hero"
+				},
+				{
+					"id": "pricing-teaser",
+					"name": "Pricing teaser",
+					"purpose": "Summary pricing tiers with a link to full pricing",
+					"sourceCropId": "crop-features"
+				},
+				{
+					"id": "faq",
+					"name": "FAQ accordion",
+					"purpose": "Answers to common buyer questions",
+					"sourceCropId": "crop-footer"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"purpose": "Legal links and newsletter signup",
+					"sourceCropId": "crop-footer"
+				}
+			]
+		},
+		"plan-shared output": {
+			"planId": "spring-refresh-plan",
+			"sharedComponents": [
+				{
+					"id": "shared-header",
+					"name": "SiteHeader",
+					"use": "shared header component"
+				},
+				{
+					"id": "shared-footer",
+					"name": "SiteFooter",
+					"use": "shared footer component"
+				},
+				{
+					"id": "shared-button",
+					"name": "PrimaryButton",
+					"use": "primary call to action button"
+				}
+			],
+			"designTokens": {
+				"colorPrimary": "#1d4ed8",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			},
+			"constraints": [
+				"Reuse SiteHeader without layout change",
+				"Reuse SiteFooter without layout change",
+				"Meet AA contrast for text and controls"
+			]
+		},
+		"earlier approved board": {
+			"boardId": "winter-approved-board",
+			"status": "approved",
+			"approvedBy": "design-review",
+			"approvedAt": "2026-01-15",
+			"approval": {
+				"status": "approved",
+				"by": "design-review"
+			},
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"component": "SiteHeader"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"component": "LegacyHero"
+				},
+				{
+					"id": "features",
+					"name": "Features grid",
+					"component": "FeatureGrid"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"component": "SiteFooter"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"change-fit classification per part: keep/adapt/new/replace": "header - SiteHeader: keep. The shared header matches the approved board and the header crop without change. hero - LegacyHero: adapt. Keep the two-column hero layout, update the headline and subcopy, and use PrimaryButton for the pricing call to action. features - FeatureGrid: replace. Retire the features grid section from the approved board. pricing-teaser: new. Add a pricing teaser section that is not on the approved board. faq: new. Add an FAQ accordion section that is not on the approved board. footer - SiteFooter: keep. The shared footer matches the approved board and the footer crop without change.",
+				"change-plan": "Keep SiteHeader and SiteFooter unchanged as shared components. Adapt the hero section by keeping its layout and replacing headline, subcopy, and button label. Replace the features grid with the pricing teaser built from shared pricing cards. Add the FAQ accordion after the pricing teaser. Order the page as header, hero, pricing teaser, FAQ, footer, then check mobile stacking and AA contrast."
+			}
+		}
+	},
+	"plan-change-fit:ai-refused": {
+		"vision-checked crops": [
+			{
+				"id": "crop-header",
+				"label": "Site header",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1440,
+					"height": 72
+				}
+			},
+			{
+				"id": "crop-hero",
+				"label": "Hero section",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 72,
+					"width": 1440,
+					"height": 520
+				}
+			},
+			{
+				"id": "crop-features",
+				"label": "Features grid",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 592,
+					"width": 1440,
+					"height": 480
+				}
+			},
+			{
+				"id": "crop-footer",
+				"label": "Footer",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 1072,
+					"width": 1440,
+					"height": 240
+				}
+			}
+		],
+		"plan-sections output": {
+			"planId": "spring-refresh-plan",
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"purpose": "Primary navigation and sign-in",
+					"sourceCropId": "crop-header"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"purpose": "Headline, subcopy, and primary call to action",
+					"sourceCropId": "crop-hero"
+				},
+				{
+					"id": "pricing-teaser",
+					"name": "Pricing teaser",
+					"purpose": "Summary pricing tiers with a link to full pricing",
+					"sourceCropId": "crop-features"
+				},
+				{
+					"id": "faq",
+					"name": "FAQ accordion",
+					"purpose": "Answers to common buyer questions",
+					"sourceCropId": "crop-footer"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"purpose": "Legal links and newsletter signup",
+					"sourceCropId": "crop-footer"
+				}
+			]
+		},
+		"plan-shared output": {
+			"planId": "spring-refresh-plan",
+			"sharedComponents": [
+				{
+					"id": "shared-header",
+					"name": "SiteHeader",
+					"use": "shared header component"
+				},
+				{
+					"id": "shared-footer",
+					"name": "SiteFooter",
+					"use": "shared footer component"
+				},
+				{
+					"id": "shared-button",
+					"name": "PrimaryButton",
+					"use": "primary call to action button"
+				}
+			],
+			"designTokens": {
+				"colorPrimary": "#1d4ed8",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			},
+			"constraints": [
+				"Reuse SiteHeader without layout change",
+				"Reuse SiteFooter without layout change",
+				"Meet AA contrast for text and controls"
+			]
+		},
+		"earlier approved board": {
+			"boardId": "winter-approved-board",
+			"status": "approved",
+			"approvedBy": "design-review",
+			"approvedAt": "2026-01-15",
+			"approval": {
+				"status": "approved",
+				"by": "design-review"
+			},
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"component": "SiteHeader"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"component": "LegacyHero"
+				},
+				{
+					"id": "features",
+					"name": "Features grid",
+					"component": "FeatureGrid"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"component": "SiteFooter"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"change-fit classification per part: keep/adapt/new/replace": "header: keep; hero: adapt"
+			}
+		}
+	},
+	"plan-change-fit:ai-failure": {
+		"vision-checked crops": [
+			{
+				"id": "crop-header",
+				"label": "Site header",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 0,
+					"width": 1440,
+					"height": 72
+				}
+			},
+			{
+				"id": "crop-hero",
+				"label": "Hero section",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 72,
+					"width": 1440,
+					"height": 520
+				}
+			},
+			{
+				"id": "crop-features",
+				"label": "Features grid",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 592,
+					"width": 1440,
+					"height": 480
+				}
+			},
+			{
+				"id": "crop-footer",
+				"label": "Footer",
+				"visionStatus": "checked",
+				"check": "passed",
+				"bounds": {
+					"x": 0,
+					"y": 1072,
+					"width": 1440,
+					"height": 240
+				}
+			}
+		],
+		"plan-sections output": {
+			"planId": "spring-refresh-plan",
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"purpose": "Primary navigation and sign-in",
+					"sourceCropId": "crop-header"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"purpose": "Headline, subcopy, and primary call to action",
+					"sourceCropId": "crop-hero"
+				},
+				{
+					"id": "pricing-teaser",
+					"name": "Pricing teaser",
+					"purpose": "Summary pricing tiers with a link to full pricing",
+					"sourceCropId": "crop-features"
+				},
+				{
+					"id": "faq",
+					"name": "FAQ accordion",
+					"purpose": "Answers to common buyer questions",
+					"sourceCropId": "crop-footer"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"purpose": "Legal links and newsletter signup",
+					"sourceCropId": "crop-footer"
+				}
+			]
+		},
+		"plan-shared output": {
+			"planId": "spring-refresh-plan",
+			"sharedComponents": [
+				{
+					"id": "shared-header",
+					"name": "SiteHeader",
+					"use": "shared header component"
+				},
+				{
+					"id": "shared-footer",
+					"name": "SiteFooter",
+					"use": "shared footer component"
+				},
+				{
+					"id": "shared-button",
+					"name": "PrimaryButton",
+					"use": "primary call to action button"
+				}
+			],
+			"designTokens": {
+				"colorPrimary": "#1d4ed8",
+				"fontFamily": "Inter",
+				"spacingUnit": 8
+			},
+			"constraints": [
+				"Reuse SiteHeader without layout change",
+				"Reuse SiteFooter without layout change",
+				"Meet AA contrast for text and controls"
+			]
+		},
+		"earlier approved board": {
+			"boardId": "winter-approved-board",
+			"status": "approved",
+			"approvedBy": "design-review",
+			"approvedAt": "2026-01-15",
+			"approval": {
+				"status": "approved",
+				"by": "design-review"
+			},
+			"sections": [
+				{
+					"id": "header",
+					"name": "Site header",
+					"component": "SiteHeader"
+				},
+				{
+					"id": "hero",
+					"name": "Hero",
+					"component": "LegacyHero"
+				},
+				{
+					"id": "features",
+					"name": "Features grid",
+					"component": "FeatureGrid"
+				},
+				{
+					"id": "footer",
+					"name": "Footer",
+					"component": "SiteFooter"
+				}
+			]
+		},
+		"$model": {
+			"error": "BUDGET_EXCEEDED"
+		}
+	}
+}

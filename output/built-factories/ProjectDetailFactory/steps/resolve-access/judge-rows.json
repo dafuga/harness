@@ -1,0 +1,29 @@
+[
+	{
+		"id": "resolve-access:call",
+		"lane": "call",
+		"description": "Verify resolve-access returns declared outputs [canOpenProject, available] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"active",
+			"authorized",
+			"appDestination"
+		],
+		"expectedOutputFields": [
+			"canOpenProject",
+			"available"
+		],
+		"fixture": "mock-resolve-access"
+	},
+	{
+		"id": "resolve-access:failure",
+		"lane": "failure",
+		"description": "Verify resolve-access honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-resolve-access"
+	}
+]

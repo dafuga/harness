@@ -1,0 +1,113 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-tracker-native-runtime-service-tracker-relay-port",
+	"uid": "u_ve7tiaqoam",
+	"kind": "service",
+	"title": "trackerRelayPort",
+	"responsibility": "Owns the trackerRelayPort service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/tracker-native-runtime-service/trackerRelayPort.ts"],
+		"symbols": ["trackerRelayPort", "clearStaleListener"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "trackerRelayPort.uid",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "trackerRelayPort.runCommand",
+				"type": "TrackerRelayRun",
+				"required": false
+			},
+			{
+				"name": "clearStaleListener.port",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerRelayPort",
+				"type": "TrackerRelayPort"
+			},
+			{
+				"name": "clearStaleListener",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "trackerRelayPort",
+				"inputs": [
+					{
+						"name": "trackerRelayPort.uid",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "trackerRelayPort.runCommand",
+						"type": "TrackerRelayRun",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRelayPort",
+						"type": "TrackerRelayPort"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "clearStaleListener",
+				"inputs": [
+					{
+						"name": "clearStaleListener.port",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clearStaleListener",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-relay-health",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerRelayPort.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/tracker-native-runtime-service/trackerRelayPort.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

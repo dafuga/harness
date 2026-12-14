@@ -39,12 +39,12 @@ const idle: WatchdogPane = {
 	contextTokens: 180_000
 };
 
-function watch(sent = true) {
+function watch(sent = true, fields: Record<string, string> = {}) {
 	const database = new DatabaseSync(':memory:');
 	const store = new TrackerPersistenceService(database, host, { now: () => start });
 	store.appendLocal({
 		itemId,
-		fields: { status: 'in_progress', title: 'Long session', kind: 'task' }
+		fields: { status: 'in_progress', title: 'Long session', kind: 'task', ...fields }
 	});
 	const items = new TrackerItemReadRepository(database);
 	const nudge = vi.fn(async (input: { message: string }) => Boolean(input) && sent);
@@ -144,3 +144,17 @@ test('a compaction is read as the new context size before Claude replies again',
 			{ contextTokens: 12_091 }
 		]);
 	}));
+
+test('uses the item context limit instead of the 150k default', async () => {
+	const session = watch(true, { context_limit: '200000' });
+	await session.scan(5);
+	expect(session.nudge).not.toHaveBeenCalled();
+	expect(session.alert()).toBeUndefined();
+	await session.scan(10, { contextTokens: 201_000 });
+	expect(session.nudge).toHaveBeenCalledOnce();
+	const defaults = watch();
+	await defaults.scan(5, { contextTokens: 149_000 });
+	expect(defaults.nudge).not.toHaveBeenCalled();
+	await defaults.scan(10, { contextTokens: 151_000 });
+	expect(defaults.nudge).toHaveBeenCalledOnce();
+});

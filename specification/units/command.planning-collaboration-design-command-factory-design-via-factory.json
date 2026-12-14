@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "command.planning-collaboration-design-command-factory-design-via-factory",
+	"uid": "u_o7oheif734",
+	"kind": "command",
+	"title": "factoryDesignViaFactory",
+	"responsibility": "Run DesignFactory with project-scoped file, Git and review adapters and return the validated design receipt.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"],
+		"symbols": ["runDesignViaFactory"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runDesignViaFactory.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "runDesignViaFactory.options",
+				"type": "FactoryDesignOptions",
+				"required": false,
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runDesignViaFactory",
+				"type": "Promise<FactoryDesignReceipt>",
+				"description": "Validated DesignFactory receipt with the requested design and review files."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runDesignViaFactory",
+				"inputs": [
+					{
+						"name": "runDesignViaFactory.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "runDesignViaFactory.options",
+						"type": "FactoryDesignOptions",
+						"required": false,
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runDesignViaFactory",
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "Validated DesignFactory receipt with the requested design and review files."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.planning-collaboration-design",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

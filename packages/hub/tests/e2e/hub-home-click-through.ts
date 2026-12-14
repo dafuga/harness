@@ -1,3 +1,4 @@
+import type { ColumnName } from './hub-home-click-through.types';
 import { readFileSync } from 'node:fs';
 import type { HomePlan } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { expect, type Locator, type Page } from '../../../../test/support/browserTest';
@@ -162,7 +163,6 @@ export async function expectAnswerDialogs(
 	await expect(other).toBeFocused();
 }
 
-export type ColumnName = 'Needs you' | 'To do' | 'In progress' | 'Waiting' | 'Done';
 export const column = (page: Page, name: ColumnName) =>
 	page.getByRole('region', { name, exact: true });
 export const needsYou = (page: Page) => column(page, 'Needs you');

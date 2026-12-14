@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"revision": "a3545d34e0673eb25189576e08d4f6c79fb9c436",
+	"bugClass": {
+		"id": "hardcoded-worktree-layout",
+		"title": "Path matching assumes a single worktree layout",
+		"cause": "Path matching or extraction logic encodes one worktree directory structure, so equivalent worktrees under another supported parent directory are not recognized and their activity cannot be mapped to its owning item.",
+		"criteria": "A site exhibits this cause when runtime path parsing, matching, or classification recognizes one worktree root layout but fails for another valid layout representing the same repository and worktree identity. Count each independent path-matching or path-extraction route that makes this assumption on its own.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "worktree",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "attempts/",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "managed/",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "RegExp(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "\\.replace(",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "match",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "matchAll",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "exec",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["worktree", "attempts", "managed", "transcript", "item", "path"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "server/",
+				"weight": -2
+			},
+			{
+				"contains": "worker/",
+				"weight": -2
+			}
+		]
+	}
+}

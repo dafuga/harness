@@ -4,14 +4,17 @@
 	"uid": "u_g7kdpz7bel",
 	"kind": "service",
 	"title": "TrackerLocalApiService",
-	"responsibility": "Serve the local Tracker item API, including stage promotion artifact writes and result rejection through the item journal.",
+	"responsibility": "Serve local Tracker reads and journal writes, including the Home indexes and selected details with a fresh privacy list.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/services/projects-sessions/TrackerLocalApiService.ts",
 			"src/services/projects-sessions/TrackerLocalApiService.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.ts",
+			"src/services/projects-sessions/tracker-local-api-service/planChiefReviewStep.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
@@ -31,6 +34,7 @@
 			"src/services/projects-sessions/tracker-local-api-service/trackerManualLaunch.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerPhoneReplicaResponse.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerPhoneReplicaResponse.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerWatchEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.ts",
 			"src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.types.ts"
 		],
@@ -40,7 +44,11 @@
 			"TrackerLocalApiService.handle",
 			"TrackerLocalApiOptions",
 			"TrackerLocalApiDependencies",
+			"mentionsItemId",
+			"notifyBlockedWaitersOnDone",
+			"BlockedWaiterRow",
 			"planChiefReviewStep",
+			"ReviewStep",
 			"readChiefReviews",
 			"readTrackerItemDetail",
 			"readTrackerRunEndpoint",
@@ -72,9 +80,11 @@
 			"trackerRejectItem",
 			"isTrackerManualLaunch",
 			"isTrackerLaunchCancellation",
+			"guardTrackerLaunchOverlap",
 			"planTrackerManualLaunch",
 			"phoneReplicaResponse",
 			"Respond",
+			"trackerWatchEndpoint",
 			"writeTrackerItem",
 			"TrackerItemRoute",
 			"TrackerItemWrite"
@@ -102,6 +112,32 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
+				"required": true,
+				"description": "The loopback request for a Tracker operation."
+			},
+			{
+				"name": "mentionsItemId.reason",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "mentionsItemId.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.done",
+				"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+				"required": true
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -443,6 +479,26 @@
 				"required": true
 			},
 			{
+				"name": "guardTrackerLaunchOverlap.store",
+				"type": "TrackerLocalApiDependencies[\"store\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.options",
+				"type": "TrackerLocalApiDependencies[\"options\"]",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.item",
+				"type": "TrackerItemSnapshot",
+				"required": true
+			},
+			{
+				"name": "guardTrackerLaunchOverlap.force",
+				"type": "boolean",
+				"required": true
+			},
+			{
 				"name": "planTrackerManualLaunch.verb",
 				"type": "string",
 				"required": true
@@ -483,6 +539,21 @@
 				"required": true
 			},
 			{
+				"name": "trackerWatchEndpoint.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerWatchEndpoint.parts",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerWatchEndpoint.watches",
+				"type": "TrackerWatchService",
+				"required": false
+			},
+			{
 				"name": "writeTrackerItem.request",
 				"type": "Request",
 				"required": true
@@ -501,7 +572,8 @@
 		"outputs": [
 			{
 				"name": "TrackerLocalApiService.handle",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "A local response with the requested data or an HTTP error without internal diagnostics."
 			},
 			{
 				"name": "planChiefReviewStep",
@@ -621,13 +693,66 @@
 					{
 						"name": "TrackerLocalApiService.handle.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The loopback request for a Tracker operation."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerLocalApiService.handle",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "A local response with the requested data or an HTTP error without internal diagnostics."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mentionsItemId",
+				"inputs": [
+					{
+						"name": "mentionsItemId.reason",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "mentionsItemId.itemId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mentionsItemId",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "notifyBlockedWaitersOnDone",
+				"inputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.done",
+						"type": "{ itemId: string; action: string | undefined; title?: string | null }",
+						"required": true
+					},
+					{
+						"name": "notifyBlockedWaitersOnDone.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "notifyBlockedWaitersOnDone",
+						"type": "number"
 					}
 				],
 				"errors": [],
@@ -1271,6 +1396,39 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "guardTrackerLaunchOverlap",
+				"inputs": [
+					{
+						"name": "guardTrackerLaunchOverlap.store",
+						"type": "TrackerLocalApiDependencies[\"store\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.options",
+						"type": "TrackerLocalApiDependencies[\"options\"]",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.item",
+						"type": "TrackerItemSnapshot",
+						"required": true
+					},
+					{
+						"name": "guardTrackerLaunchOverlap.force",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardTrackerLaunchOverlap",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "planTrackerManualLaunch",
 				"inputs": [
 					{
@@ -1331,6 +1489,34 @@
 					{
 						"name": "phoneReplicaResponse",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerWatchEndpoint",
+				"inputs": [
+					{
+						"name": "trackerWatchEndpoint.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerWatchEndpoint.parts",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "trackerWatchEndpoint.watches",
+						"type": "TrackerWatchService",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerWatchEndpoint",
+						"type": "Promise<Response>"
 					}
 				],
 				"errors": [],
@@ -1399,6 +1585,16 @@
 	},
 	"dependencies": [
 		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
@@ -1449,6 +1645,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
@@ -1479,12 +1680,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "repository.projects-sessions-tracker-item-read-repository-read-hidden-tracker-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "repository.projects-sessions-tracker-operation",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1555,6 +1766,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-recurring-service-tracker-box-job-admin",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -22,35 +22,8 @@ import { managedTmuxEnvironment, missingTmuxSession } from './trackerTmuxClose';
 import { trackerManagedProviderEnvironment } from './trackerManagedProviderCommands';
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerStartupCause } from './trackerStartupCause';
-
-export const workerScript = `#!/bin/sh
-set -u
-umask 077
-run_dir=$1
-token=$2
-shift 2
-remove_guest_auth() {
-	if [ "\${HARNESS_TRACKER_GUEST_AUTH_FILE:-}" = "$run_dir/guest-auth.json" ]; then
-		/bin/rm -f "$run_dir/guest-auth.json"
-	fi
-}
-trap 'remove_guest_auth' 0
-printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
-/bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
-began=$(/bin/date +%s)
-"$@"
-result=$?
-remove_guest_auth
-# A launch that dies within a minute leaves its cause only on the pane, which is about to close.
-if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ] && [ "$(($(/bin/date +%s) - began))" -le 60 ]; then
-	"$HARNESS_TRACKER_TMUX" -L "$HARNESS_TRACKER_SOCKET" capture-pane -p -J -S -16 -t "=$HARNESS_TRACKER_PANE:" 2>/dev/null |
-		/usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
-		/usr/bin/head -c 500 > "$run_dir/startup-error"
-fi
-printf '%s\\n' "$result" > "$run_dir/exit.tmp"
-/bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
-exit "$result"
-`;
+import { confirmGeminiWorktreeTrust } from './trackerClaudeTrust';
+export { trackerManagedWorkerScript as workerScript } from './trackerManagedWorkerScript';
 
 function launchEnvironment(
 	{ tmux, trackerBin, trackerExecutable }: TrackerManagedTarget,
@@ -69,12 +42,15 @@ function launchEnvironment(
 		`HARNESS_TRACKER_TMUX=${tmux}`,
 		`HARNESS_TRACKER_SOCKET=${trackerSocket(node, socket)}`,
 		`HARNESS_TRACKER_PANE=${pane}`,
+		...(command.argv.includes('--prompt-interactive') ? ['HARNESS_TRACKER_GEMINI=1'] : []),
+		...(command.keyStdinFile ? [`HARNESS_TRACKER_KEY_STDIN_FILE=${command.keyStdinFile}`] : []),
 		...(command.image ? [`HARNESS_TASK_DOCKER_IMAGE=${command.image}`] : []),
 		...(command.image && guestAuthFile ? [`HARNESS_TRACKER_GUEST_AUTH_FILE=${guestAuthFile}`] : []),
 		...(cpuBudget ? trackerCpuBudgetEnvironment(cpuBudget) : [])
 	];
 }
 
+/** Start a detached worker. Outside the home project, lower priority lets Harbor win contention. */
 export async function launchTmux(
 	target: TrackerManagedTarget,
 	receipt: TrackerManagedReceipt,
@@ -85,8 +61,7 @@ export async function launchTmux(
 	const { node, socket, token } = receipt;
 	const { script, command, cpuBudget } = execution;
 	const environment = launchEnvironment(target, receipt, execution);
-	// Outside the home project, lower priority lets Harbor win contention.
-	const priority = cpuBudget ? ['/usr/bin/nice', '-n', '10'] : [];
+	const gemini = environment.includes('HARNESS_TRACKER_GEMINI=1');
 	const created = await runTrackerHostCommand(
 		tmux,
 		[
@@ -101,6 +76,7 @@ export async function launchTmux(
 			...(windowName ? ['-n', windowName] : []),
 			'-e',
 			`HARNESS_TRACKER_ATTEMPT=${token}`,
+			...(gemini ? ['-e', 'HARNESS_TRACKER_GEMINI=1'] : []),
 			'-c',
 			worktree,
 			'/usr/bin/env',
@@ -110,26 +86,38 @@ export async function launchTmux(
 			script,
 			dirname(script),
 			token,
-			...priority,
+			...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
 			...command.argv
 		],
 		signal
 	);
-	return created.code === 0
-		? undefined
-		: trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
+	if (created.code !== 0)
+		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
+	if (gemini) {
+		const socket = trackerSocket(node, receipt.socket);
+		const dir = dirname(script);
+		await confirmGeminiWorktreeTrust(
+			{ tmux, socket, name: receipt.tmux, token, directory: dir },
+			signal
+		);
+	}
+	return undefined;
 }
 
 export function trackerSocket(node: string, socket?: TrackerManagedReceipt['socket']): string {
 	return socket ?? (node === 'harbor-mbp-2' ? 'claude' : 'default');
 }
 
+const museBriefRule =
+	'Muse sessions may not deploy to any environment. Leave deployment work to Claude Opus. For code changes, record the PR on your item with tracker note using the exact text "Ember pull request: <PR URL>". Send Chief of Staff the PR URL and exact head SHA. Ask for a separate item titled "Sol review for <owner/repo>#<PR number> at <head SHA>" and a Codex Sol (gpt-6.2-sol:medium) review. Wait for a passing review on that head before landing.';
+
 export function managedBrief(input: TrackerHostStartRequest, checkout?: string): string {
-	const { backend, itemId } = input;
+	const { backend, itemId, selection } = input;
 	const body = input.brief.startsWith(trackerSecretSafetyRule)
 		? input.brief.slice(trackerSecretSafetyRule.length).trimStart()
 		: input.brief.replace(trackerSecretSafetyRule + '\n\n', '');
-	const brief = [trackerSecretSafetyRule, checkout, body].filter(Boolean).join('\n\n');
+	const museRule = selection?.provider === 'muse' ? museBriefRule : undefined;
+	const brief = [trackerSecretSafetyRule, checkout, museRule, body].filter(Boolean).join('\n\n');
 	const source = Buffer.from(brief);
 	if (backend !== 'docker' || source.length <= 15_900) return brief;
 	const completion = brief.lastIndexOf('## Completion and worktree cleanup');
@@ -168,6 +156,23 @@ export async function probeManagedTmuxSession(
 ): Promise<TrackerManagedPresence> {
 	const result = await managedTmuxEnvironment(tmux, socket, name, signal);
 	if (token && result.code === 0 && result.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${token}`)
-		return 'live';
+		return probeManagedPanes({ tmux, socket }, name, signal);
 	return result.code === 1 && missingTmuxSession(result.stderr, name) ? 'absent' : 'unknown';
+}
+
+/** A retained dead pane keeps the session environment after its worker has exited. */
+async function probeManagedPanes(
+	{ tmux, socket }: { tmux: string; socket: string },
+	name: string,
+	signal: AbortSignal
+): Promise<TrackerManagedPresence> {
+	const result = await runTrackerHostCommand(
+		tmux,
+		['-L', socket, 'list-panes', '-s', '-t', `=${name}:`, '-F', '#{pane_dead}'],
+		signal
+	);
+	const statuses = result.stdout.trim().split('\n');
+	if (result.code !== 0 || !statuses.every((status) => status === '0' || status === '1'))
+		return 'unknown';
+	return statuses.includes('0') ? 'live' : 'absent';
 }

@@ -1,4 +1,5 @@
 // @harness-uid u_vqnqshfas2
+import { sentOutboxRows } from './outboxHistory';
 import type {
 	TrackerNotificationItem,
 	TrackerNotificationSource
@@ -30,14 +31,8 @@ function queueDuringPause(
 	if (pausedAt === undefined) return;
 	const transition = transitionDuringPause(item, pausedAt);
 	if (!transition) return;
-	const delivered = [...state.outbox.values()].some(
-		(row) =>
-			row.itemId === item.id &&
-			row.status === 'sent' &&
-			row.createdAt >= pausedAt &&
-			['needs_daniel', 'blocked', 'done'].includes(row.kind)
-	);
-	if (delivered) return;
+	const delivered = sentOutboxRows(state, item.id, ['needs_daniel', 'blocked', 'done'], pausedAt);
+	if (delivered.length) return;
 	const note = transition.event === 'done' ? source.latestNote(item.id) : undefined;
 	enqueueTransition(state, item, transition.event, { ...transition, now, note });
 }
@@ -48,7 +43,9 @@ function legacyAttentionRows(state: TrackerNotificationState) {
 	for (const row of state.outbox.values()) {
 		if (!row.itemId || !['needs_daniel', 'blocked'].includes(row.kind)) continue;
 		if (row.status === 'pending' || row.status === 'failed') candidates.add(row.itemId);
-		if (row.status === 'sent')
+	}
+	for (const row of sentOutboxRows(state, undefined, ['needs_daniel', 'blocked'])) {
+		if (row.itemId)
 			sent.add(row.kind === 'blocked' ? row.key : row.key.slice(0, row.key.lastIndexOf('|')));
 	}
 	return { candidates, sent };

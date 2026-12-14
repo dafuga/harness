@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-inputs-hash",
+	"uid": "u_pmj4i4xmds",
+	"kind": "workflow",
+	"title": "factoryInputsHash",
+	"responsibility": "Hashes what a step branch reads (key, inputs, fan-out item) with a stable JSON form and sha-256, so a resumed run can tell whether a receipt still applies.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/factoryInputsHash.ts"],
+		"symbols": ["factoryInputsHash", "stableJson"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "factoryInputsHash.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoryInputsHash.inputs",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Any JSON-like data a step declares as inputs; only its stable JSON form is hashed."
+			},
+			{
+				"name": "factoryInputsHash.item",
+				"type": "unknown",
+				"required": false,
+				"unknownReason": "One element of a run-time fan-out list, of whatever type the upstream step produced."
+			},
+			{
+				"name": "stableJson.value",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Any JSON-like value; objects are written with sorted keys, undefined as null."
+			}
+		],
+		"outputs": [
+			{
+				"name": "factoryInputsHash",
+				"type": "string"
+			},
+			{
+				"name": "stableJson",
+				"type": "string"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "factoryInputsHash",
+				"inputs": [
+					{
+						"name": "factoryInputsHash.key",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoryInputsHash.inputs",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Any JSON-like data a step declares as inputs; only its stable JSON form is hashed."
+					},
+					{
+						"name": "factoryInputsHash.item",
+						"type": "unknown",
+						"required": false,
+						"unknownReason": "One element of a run-time fan-out list, of whatever type the upstream step produced."
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryInputsHash",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stableJson",
+				"inputs": [
+					{
+						"name": "stableJson.value",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Any JSON-like value; objects are written with sorted keys, undefined as null."
+					}
+				],
+				"outputs": [
+					{
+						"name": "stableJson",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/factoryInputsHash.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/factoryInputsHash.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -101,17 +101,21 @@ injected data can support verification of other release requirements.
 
 `bun run check:collaboration`, `bun run check:hub` and `bun run check:desktop` are included in the root check. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
 
-The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on `127.0.0.1:5795` and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names another free port from 1024 to 65535.
+The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on a free loopback port and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names a specific port from 1024 to 65535.
 
 ### Monitor live Home
 
 Run `bun scripts/hub-home-monitor.ts <Tracker item ID>` every two minutes on the
 primary Mac with the signed-in Automation Chrome on loopback. Keep the monitor
-on the production Hub origin. It checks Home's linked-computer notice and
-closes its own tab after each check. Two minutes of consecutive
-failed readings trigger one Tracker alert to Chief of Staff. A healthy read
-clears the alert state for the next incident. A missing browser session raises
-a separate alert because it cannot confirm the live path.
+on the production Hub origin. It opens a windowless hidden CDP target
+(`Target.createTarget` with `hidden: true`) so no visible browser window appears,
+checks Home's linked-computer notice, and closes its own target after each check.
+Two minutes of consecutive stale readings trigger one Tracker alert to Chief of
+Staff. A signed-out profile is treated as its own `signed-out` state: it alerts
+once with the sign-in fix and backs off checks exponentially until the profile
+signs back in. The monitor logs every reading and sends a separate alert after
+three consecutive unverified readings. A healthy read clears the alert and
+backoff state for the next incident.
 
 The primary Mac's `local.harness.hub-home-monitor` LaunchAgent runs a bundle
 built from the verified revision. Build updates with
@@ -119,4 +123,22 @@ built from the verified revision. Build updates with
 Replace the bundle atomically and reload that agent. To stop monitoring, boot
 out the LaunchAgent. Its state is in
 `~/.local/state/harness/hub-home-monitor.json` and contains only the observed
-condition and alert timing.
+condition, alert timing, backoff window, and unverified reading count.
+
+### Paid speech fallback and mock mode
+
+Browsers without built-in on-device speech recognition (such as Firefox) can
+fall back to `POST /api/speech` using a project-scoped OpenAI key
+(`HARNESS_SPEECH_OPENAI_API_KEY`, provisioned via Credential Vault into the Hub
+secret store) and `gpt-4o-mini-transcribe` (`HARNESS_SPEECH_OPENAI_MODEL`).
+Per-actor usage is capped in D1 (`0010-speech-usage.sql`) at **5 minutes
+(300 seconds) per UTC day** (`HARNESS_SPEECH_DAILY_LIMIT_SECONDS`).
+
+- **Mock mode**: set `HARNESS_SPEECH_MOCK=1` in `local` or `staging` to use the
+  deterministic, network-free `MockSpeechProvider` (`default`, `empty`,
+  `rate-limited`, `unavailable`, and `timeout` fixtures; logs `[speech][MOCK]`
+  and returns `mock: true`).
+- **Production guard**: when `HARNESS_ENVIRONMENT=production`, setting
+  `HARNESS_SPEECH_MOCK=1` fails closed (`500 speech-mock-forbidden`).
+- **Fixture refresh**: update `mockSpeechProvider.ts` and `speech.test.ts`
+  whenever the OpenAI Audio Transcriptions API contract changes.

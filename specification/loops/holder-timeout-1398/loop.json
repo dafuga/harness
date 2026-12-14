@@ -1,0 +1,69 @@
+{
+	"name": "holder-timeout-1398",
+	"goal": "A killed check client never stops the running queue batch (1398)",
+	"createdAt": "2026-12-08T00:27:51.140Z",
+	"updatedAt": "2026-12-08T00:51:56.846Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:48:55.633Z",
+			"evidence": "Failing: SIGTERM on the latch-holding check client (land 1h timeout) aborts the running batch; no result. Expected: batch finishes. Repro: test/shared-check-detached-worker.test.ts"
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:48:56.621Z",
+			"evidence": "shared-checks.test.ts stops batches only via --cancel through the queue; no case stops the waiting client process itself mid-batch, so holder-in-client went untested."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:49:07.953Z",
+			"evidence": "red at c0794d009a: expected [ null, null ] to deeply equal [ Any<String>, Any<String> ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:49:10.066Z",
+			"evidence": "c2e328e992: clients enqueue and wait; a detached --drain worker (checkDrainer.ts) runs batches with output in <queue>/workers."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:49:13.442Z",
+			"evidence": "green at c2e328e992: same command passed (30s)"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-08T00:51:56.846Z",
+			"evidence": "siblings-2925574a-85d7-4636-aaf0-04ebb2696597.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

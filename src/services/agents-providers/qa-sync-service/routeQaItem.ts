@@ -13,9 +13,11 @@ export function routeQaItem(
 ): QaRoute {
 	const related = items
 		.filter((item) => item.id !== inboxItem)
-		.map((item) => ({ id: item.id, issues: namedIssues(item.title) }))
+		.map((item) => ({ id: item.id, done: item.done, issues: namedIssues(item.title) }))
 		.filter((item) => item.issues.has(issue));
-	const owners = related.filter((item) => item.issues.size === 1);
+	const candidates = related.filter((item) => item.issues.size === 1);
+	const open = candidates.filter((item) => !item.done);
+	const owners = open.length ? open : candidates;
 	if (owners.length === 1) return { item: owners[0].id, routing: [] };
 	const reason = owners.length
 		? `several open items own #${issue}`

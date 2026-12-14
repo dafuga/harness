@@ -27,6 +27,7 @@ export function watchdogItem(item: TrackerItem): WatchdogItem {
 		needsDaniel: isTrackerAwaitingAnswer(item),
 		resolved: !item.review_status && item.resolved,
 		question: item.question,
+		contextLimit: item.context_limit,
 		notes: item.notes_log.map(({ node, text, at }) => ({
 			node: node ?? '',
 			text,

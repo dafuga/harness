@@ -1,0 +1,178 @@
+{
+	"land-wave:call": {
+		"part-review-result": {
+			"ok": true,
+			"passed": true,
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			},
+			"registry:update": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"land-wave:transition": {
+		"part-review-result": {
+			"ok": true,
+			"passed": true,
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			},
+			"registry:update": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"land-wave:cli-tools": {
+		"part-review-result": {
+			"ok": true,
+			"passed": true,
+			"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			},
+			"registry:update": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"land-wave:failure": {
+		"part-review-result": {
+			"ok": false,
+			"passed": false,
+			"summary": "UI part review failed for production-web.",
+			"results": [
+				{
+					"part": "shell",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": false,
+					"notes": "Shell visual defect detected in header alignment."
+				},
+				{
+					"part": "dashboard",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+				},
+				{
+					"part": "settings",
+					"target": "production-web",
+					"testerPassed": true,
+					"eyeReviewPassed": true,
+					"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+				}
+			]
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
+	}
+}

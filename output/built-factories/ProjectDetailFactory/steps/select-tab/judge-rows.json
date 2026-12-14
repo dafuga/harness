@@ -1,0 +1,29 @@
+[
+	{
+		"id": "select-tab:call",
+		"lane": "call",
+		"description": "Verify select-tab returns declared outputs [selectedTab] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onApps",
+			"onHistory",
+			"currentTab",
+			"previousProjectId",
+			"projectId"
+		],
+		"expectedOutputFields": [
+			"selectedTab"
+		],
+		"fixture": "mock-select-tab"
+	},
+	{
+		"id": "select-tab:failure",
+		"lane": "failure",
+		"description": "Verify select-tab honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-select-tab"
+	}
+]

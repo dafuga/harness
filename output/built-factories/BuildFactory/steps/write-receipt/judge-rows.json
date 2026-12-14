@@ -1,0 +1,31 @@
+[
+	{
+		"id": "write-receipt:call",
+		"lane": "call",
+		"description": "Verify write-receipt returns declared outputs [build-receipt] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task-build",
+			"item",
+			"kind",
+			"environment"
+		],
+		"expectedOutputFields": [
+			"build-receipt"
+		]
+	},
+	{
+		"id": "write-receipt:failure",
+		"lane": "failure",
+		"description": "Verify write-receipt fails with a declared error on invalid inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-build",
+			"item",
+			"kind",
+			"environment"
+		]
+	}
+]

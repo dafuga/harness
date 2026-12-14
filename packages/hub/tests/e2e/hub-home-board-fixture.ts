@@ -102,6 +102,10 @@ export function boardSample(): TrackerSources {
 					{
 						at: ago(90),
 						text: 'Merged https://github.com/example-org/recipe-site/pull/7 after review.'
+					},
+					{
+						at: ago(10),
+						text: 'QA comment on example-org/recipe-site#2039\nFailed retest reported in QA.\nThe seed list is still blank.'
 					}
 				]
 			})

@@ -30,6 +30,10 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	if (/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative)) {
 		return { ...base, classification: 'source' };
 	}
+	// Factory targets are source even before a unit manifest supplies their identity.
+	if (/^src\/built\/(?:pages|components)\/(?:[\w-]+\/)*[A-Z]\w*\.svelte$/.test(relative)) {
+		return { ...base, classification: 'source' };
+	}
 	return { ...base, classification: 'other' };
 }
 
@@ -42,8 +46,20 @@ function owningWorkspace(path: string, config: UnitsConfig): UnitsConfig['worksp
 
 const rootSpace = { name: '', root: '.' };
 
+// Published plans live below either the factory run or its local staging directory.
+function isFactoryRecord(path: string): boolean {
+	if (path === 'build.json' || path === 'component-registry.json') return true;
+	const run =
+		/^(?:output\/factory-runs\/[\w-]+|\.cache\/harness(?:\/[\w-]+)?)\/[\w-]+\/files\/output\/build-plans\//;
+	const plan =
+		/^[\w-]+\/run-\d+\/(?:check\.json|parts-sheet\.png|plan\.(?:json|md|txt)|run\.json)$/;
+	const prefix = run.exec(path);
+	return !!prefix && plan.test(path.slice(prefix[0].length));
+}
+
 function isRegistry(path: string): boolean {
 	return (
+		isFactoryRecord(path) ||
 		path.startsWith(`${unitsDirectory}/`) ||
 		path.startsWith(`${scenariosDirectory}/`) ||
 		/^specification\/bug-classes\/[a-z0-9-]+\.json$/.test(path) ||

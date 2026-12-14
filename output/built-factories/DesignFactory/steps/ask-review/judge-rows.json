@@ -1,0 +1,62 @@
+[
+	{
+		"id": "ask-review:call",
+		"lane": "call",
+		"description": "Verify ask-review returns the declared output review-request when given a valid commit and trackerItem.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"commit",
+			"trackerItem"
+		],
+		"expectedOutputFields": [
+			"review-request"
+		]
+	},
+	{
+		"id": "ask-review:mock-fake-tracker",
+		"lane": "call",
+		"description": "Verify that in mock mode ask-review posts the tracker:comment to the local fake tracker and still returns review-request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"commit",
+			"trackerItem"
+		],
+		"expectedOutputFields": [
+			"review-request"
+		]
+	},
+	{
+		"id": "ask-review:refused-paid-call",
+		"lane": "failure",
+		"description": "Verify that in mock mode ask-review refuses paid calls and fails with E_PAID_CALL_IN_MOCK instead of reaching a real tracker.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"commit",
+			"trackerItem"
+		]
+	},
+	{
+		"id": "ask-review:missing-tracker-item",
+		"lane": "failure",
+		"description": "Verify ask-review fails with E_NO_TRACKER_ITEM and produces no review-request when trackerItem is not supplied.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"commit"
+		]
+	},
+	{
+		"id": "ask-review:failure",
+		"lane": "failure",
+		"description": "Verify that when the tracker comment still fails after retries (3 attempts, 1000ms backoff), ask-review fails with E_REVIEW_REQUEST_FAILED and honors failurePolicy stop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"commit",
+			"trackerItem"
+		]
+	}
+]

@@ -1,0 +1,153 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-telegram-watch",
+	"uid": "u_qrz4qfkujb",
+	"kind": "adapter",
+	"title": "TrackerTelegramWatchAdapter",
+	"responsibility": "Match inbound Telegram chat replies from injected, non-consuming history and return redacted events with per-watch message watermarks.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/projects-sessions/TrackerTelegramWatchAdapter.ts",
+			"src/adapters/projects-sessions/TrackerTelegramWatchAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerTelegramWatchAdapter",
+			"TrackerTelegramWatchAdapter.constructor",
+			"TrackerTelegramWatchAdapter.poll",
+			"TelegramWatchMessage",
+			"TelegramHistoryRequest",
+			"TrackerTelegramWatchAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerTelegramWatchAdapter.constructor.config",
+				"type": "TrackerTelegramWatchAdapterConfig",
+				"required": true,
+				"description": "Named account, numeric self ID and an injected read-only history reader that rejects incomplete windows."
+			},
+			{
+				"name": "TrackerTelegramWatchAdapter.poll.watches",
+				"type": "readonly TrackerWatch[]",
+				"required": true,
+				"description": "Only active Telegram watches for the bound account with a numeric chatId qualify. Optional threadId and sender match exact parent and sender IDs."
+			},
+			{
+				"name": "TrackerTelegramWatchAdapter.poll.signal",
+				"type": "AbortSignal",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional cancellation signal passed to each history read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerTelegramWatchAdapter.poll",
+				"type": "Promise<InboundWatchPollResult>",
+				"description": "Redacted matches and per-watch cursors. Invalid watermarks return a non-retryable error. History failures are retryable. Neither failure advances cursors or returns events."
+			}
+		],
+		"errors": [
+			{
+				"name": "AbortSignal.reason",
+				"type": "thrown",
+				"description": "Cancellation propagates the caller’s abort reason before reading or after an interrupted read."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerTelegramWatchAdapter.poll",
+				"inputs": [
+					{
+						"name": "TrackerTelegramWatchAdapter.poll.watches",
+						"type": "readonly TrackerWatch[]",
+						"required": true,
+						"description": "Only active Telegram watches for the bound account with a numeric chatId qualify. Optional threadId and sender match exact parent and sender IDs."
+					},
+					{
+						"name": "TrackerTelegramWatchAdapter.poll.signal",
+						"type": "AbortSignal",
+						"required": false,
+						"default": "undefined (omitted)",
+						"description": "Optional cancellation signal passed to each history read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerTelegramWatchAdapter.poll",
+						"type": "Promise<InboundWatchPollResult>",
+						"description": "Redacted matches and per-watch cursors. Invalid watermarks return a non-retryable error. History failures are retryable. Neither failure advances cursors or returns events."
+					}
+				],
+				"errors": [
+					{
+						"name": "AbortSignal.reason",
+						"type": "thrown",
+						"description": "Cancellation propagates the caller’s abort reason before reading or after an interrupted read."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerTelegramWatchAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerTelegramWatchAdapter.constructor.config",
+						"type": "TrackerTelegramWatchAdapterConfig",
+						"required": true,
+						"description": "Named account, numeric self ID and an injected read-only history reader that rejects incomplete windows."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerTelegramWatchAdapter.constructor",
+						"type": "unknown",
+						"description": "Adapter bound to the supplied history reader without opening a Telegram session."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/TrackerTelegramWatchAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/TrackerTelegramWatchAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

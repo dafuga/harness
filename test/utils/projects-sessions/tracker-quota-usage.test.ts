@@ -46,14 +46,16 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 		const project = join(root, 'claude', `-home-tracker-attempts-${attempt}-worktree`);
 		await fixture(join(project, 'session.jsonl'), [claude(1, 2), claude(1, 20)]);
 		await fixture(join(project, 'session', 'subagents', 'agent.jsonl'), [claude(2, 5)]);
-		const cwd = `/private/tracker/attempts/${attempt}/worktree`;
+		const cwd = `/home/tracker/.local/state/tracker/managed/${attempt}/worktree`;
 		await fixture(join(root, 'codex', '2026', '11', '29', 'rollout.jsonl'), [
 			{ type: 'session_meta', payload: { cwd } },
 			codex('gpt-6.2-sol', 2),
 			codexTokens(100, 10, 2),
 			codexTokens(100, 10, 1.5),
 			codex('gpt-6.1-terra', 0.5),
-			codexTokens(125, 12, 0.5)
+			codexTokens(125, 12, 0.5),
+			{ type: 'session_meta', payload: { cwd } },
+			codexTokens(150, 15, 0.25)
 		]);
 		await fixture(join(root, 'gemini', 'project', 'chats', 'session.jsonl'), [
 			{
@@ -80,11 +82,12 @@ test('reads numeric usage from Claude subagents, Codex rollouts and Gemini trans
 			Object.fromEntries(reading.hour.models.map(({ model, tokens }) => [model, tokens]))
 		).toEqual({
 			'Claude Opus': 55,
+			'Codex Sol': 165,
 			'Codex Terra': 27,
 			Gemini: 115
 		});
-		expect(reading.day.models.find(({ model }) => model === 'Codex Sol')?.tokens).toBe(110);
-		expect(reading.day.consumers.find((row) => row.itemId === itemId)?.tokens).toBe(192);
+		expect(reading.day.models.find(({ model }) => model === 'Codex Sol')?.tokens).toBe(275);
+		expect(reading.day.consumers.find((row) => row.itemId === itemId)?.tokens).toBe(357);
 		expect(JSON.stringify(reading)).not.toMatch(/private|secret-marker|rollout|messageId/);
 	} finally {
 		await rm(root, { recursive: true, force: true });

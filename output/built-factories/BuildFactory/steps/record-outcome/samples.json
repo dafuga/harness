@@ -1,0 +1,261 @@
+{
+	"record-outcome:call": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
+		"$actions": {
+			"fs:write-build-outcome": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
+				}
+			},
+			"fs:write-build-sheet": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
+				}
+			}
+		}
+	},
+	"record-outcome:cli": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
+		"$actions": {
+			"fs:write-build-outcome": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
+				}
+			},
+			"fs:write-build-sheet": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
+				}
+			}
+		}
+	},
+	"record-outcome:failure": {
+		"test-factory-result": {
+			"ok": false,
+			"passed": false,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter"
+	},
+	"record-outcome:transition": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
+		"$actions": {
+			"fs:write-build-outcome": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
+				}
+			},
+			"fs:write-build-sheet": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
+				}
+			}
+		}
+	},
+	"record-outcome:flow-replay": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true,
+			"target": "part-registry-adapter",
+			"modes": [
+				"unit"
+			],
+			"budgetUsd": 10
+		},
+		"build-receipt": {
+			"item": "part-registry-adapter",
+			"kind": "adapter",
+			"target": "part-registry-adapter",
+			"ok": true,
+			"passed": true,
+			"branch": "build/part-registry-adapter",
+			"files": [
+				"build/adapter/part-registry-adapter/build-outcome.json",
+				"build/adapter/part-registry-adapter/build-sheet.json",
+				"build/adapter/part-registry-adapter/build.json"
+			],
+			"budgetUsd": 10,
+			"spentUsd": 1.25
+		},
+		"item": {
+			"id": "part-registry-adapter",
+			"name": "part-registry-adapter"
+		},
+		"kind": "adapter",
+		"$actions": {
+			"fs:write-build-outcome": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-outcome.json"
+				}
+			},
+			"fs:write-build-sheet": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build-sheet.json"
+				}
+			},
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build/adapter/part-registry-adapter/build.json"
+				}
+			},
+			"git:push-build-branch": {
+				"reply": {
+					"ok": true,
+					"branch": "build/part-registry-adapter"
+				}
+			}
+		}
+	}
+}

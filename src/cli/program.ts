@@ -1,12 +1,16 @@
 // @harness-uid u_3tibsmkofv
+import { VaultManagementCommand } from '../commands/accounts-access/VaultManagementCommand';
 import { CredentialCommand } from '../commands/accounts-access/CredentialCommand';
 import { DeployCommand } from '../commands/execution-runtimes/DeployCommand';
 import { PermissionsCommand } from '../commands/networking-security/PermissionsCommand';
 import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
 import { XDigestCommand } from '../commands/agents-providers/XDigestCommand';
 import { ContainerBrowserCommand } from '../commands/execution-runtimes/ContainerBrowserCommand';
+import { MythosCommand } from '../commands/execution-runtimes/MythosCommand';
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
+import { BuildCommand } from '../commands/development-tooling/BuildCommand';
 import { ContractsCommand } from '../commands/development-tooling/ContractsCommand';
+import { OptimizeCommand } from '../commands/development-tooling/OptimizeCommand';
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
 import { registerTaskCommand } from './program/TaskCommand';
 import { TrackerCommand } from '../commands/projects-sessions/TrackerCommand';
@@ -51,6 +55,8 @@ export function buildProgram(): Command {
 	registerCodexCommand(program);
 	new ProviderSignInCommand().register(program);
 	new HarborInspectionCommand().register(program);
+	new BuildCommand().registerPlan(program);
+	new BuildCommand().register(program);
 	registerBenchmarkCommand(program);
 	registerResourcesCommand(program);
 	new JobsCommand().register(program);
@@ -64,6 +70,7 @@ export function buildProgram(): Command {
 	registerLoopCommand(program);
 	registerUnitsCommand(program);
 	new ContractsCommand().register(program);
+	new OptimizeCommand().register(program);
 	registerImpactCommand(program);
 	registerKernelCommand(program);
 	registerScenariosCommand(program);
@@ -83,7 +90,9 @@ export function buildProgram(): Command {
 	new DesignCommand().register(program);
 	new QaSyncCommand().register(program);
 	new CredentialCommand().register(program);
+	new VaultManagementCommand().register(program);
 	new ContainerBrowserCommand().register(program);
+	new MythosCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);
 

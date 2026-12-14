@@ -1,0 +1,23 @@
+[
+	{
+		"id": "gather-inputs:call",
+		"lane": "call",
+		"description": "Verify gather-inputs returns declared outputs [design-inputs] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		],
+		"expectedOutputFields": [
+			"design-inputs"
+		]
+	},
+	{
+		"id": "gather-inputs:failure",
+		"lane": "failure",
+		"description": "Verify gather-inputs honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

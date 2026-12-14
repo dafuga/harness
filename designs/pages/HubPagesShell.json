@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "page": "HubPagesShell",
+  "kind": "component",
+  "decision": "approved",
+  "approvedOption": "Option B (warm translucent wash, soft gold active state)",
+  "approvalItem": "mrynhx",
+  "canonicalShellFrame": true,
+  "contextFrameRule": "Page designs show this approved Option B HubPagesShell only as a context frame; page builds stay content-only.",
+  "artboards": [
+    {
+      "name": "HubPagesShell: desktop",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "path": "designs/hub-pages-shell/HubPagesShell-desktop.html",
+      "blob": "eebb0237af3500d53cb787df6f82e82a48fa269f"
+    },
+    {
+      "name": "HubPagesShell: tablet",
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1024,
+      "path": "designs/hub-pages-shell/HubPagesShell-tablet.html",
+      "blob": "b213d8a0fc93e55101248fda97115de2c07a475b"
+    },
+    {
+      "name": "HubPagesShell: phone",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "path": "designs/hub-pages-shell/HubPagesShell-phone.html",
+      "blob": "bc27f34e47fb9dad7f008e161ddaa94766d22db6"
+    }
+  ],
+  "sharedLibrary": [
+    {
+      "name": "Card",
+      "path": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte"
+    },
+    {
+      "name": "Pill",
+      "path": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte"
+    },
+    {
+      "name": "SegmentedChoice",
+      "path": "packages/reports/src/components/shared-primitives/SegmentedChoice.svelte"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubPlanDetailDialog",
+  "decision": "approved",
+  "approvalItem": "0v33y219fd",
+  "revision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+  "artboards": [
+    {
+      "name": "Hub plan detail: desktop dialog",
+      "path": "designs/hub-plan-detail-dialog/Desktop.html",
+      "blob": "c1f78cae38a47d89520caa6a6e4b66490cc06b87"
+    },
+    {
+      "name": "Hub plan detail: phone",
+      "path": "designs/hub-plan-detail-dialog/Phone.html",
+      "blob": "33ff32434ba5cd78ff4f821b32ad75352c3f39e6"
+    }
+  ],
+  "library": []
+}

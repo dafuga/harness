@@ -2,9 +2,7 @@
 import { ExpectedCliError } from '../src/core/errors';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { getPriority, homedir, setPriority } from 'node:os';
-import { join } from 'node:path';
+import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
 import {
 	checkCommit,
@@ -13,15 +11,27 @@ import {
 	pinCandidate,
 	unpinCandidate
 } from './shared-checks/checkGit';
+import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
+import { checkHousekeeping } from './shared-checks/checkHousekeeping';
+import { trackerAlert, trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
-import type { CheckCliDependencies, CheckRequest } from './shared-checks/sharedCheck.types';
+import type {
+	CandidateTree,
+	CheckCliDependencies,
+	CheckRequest
+} from './shared-checks/sharedCheck.types';
 
 const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
 
 export async function runSharedChecks(
-	deps: CheckCliDependencies = { home: sharedCheckHome, note: trackerNote }
+	deps: CheckCliDependencies = {
+		home: sharedCheckHome,
+		note: trackerNote,
+		recordReceipt: trackerRecordReceipt,
+		housekeeping: (item) => checkHousekeeping({ home: sharedCheckHome, item, alert: trackerAlert })
+	}
 ): Promise<number> {
 	const args = process.argv.slice(2);
 	if (args[0] === '--part') return runCiPart(args);
@@ -46,22 +56,25 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
-		const request = values.serve ? undefined : submit(queue, values);
-		const { executeCandidate } = await import('./shared-checks/checkExecution');
-		if (getPriority() < 10) setPriority(10);
-		while (!abort.signal.aborted) {
-			await workCheckQueue(queue, {
-				run: (candidate, release, signal) => executeCandidate(queue, candidate, release, signal),
-				note: deps.note,
+		if (!values.serve && !values.drain)
+			return await awaitResult(queue, submit(queue, values), deps, {
+				json: values.json,
 				signal: abort.signal
 			});
-			const result = request && queue.result(request.id);
-			if (result) {
-				if (values.json)
-					console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request!.commit }));
-				else console.log(JSON.stringify(result, null, 2));
-				return result.status === 'passed' ? 0 : 1;
-			}
+		const { executeCandidate } = await import('./shared-checks/checkExecution');
+		if (getPriority() < 10) setPriority(10);
+		const worker = {
+			run: (candidate: CandidateTree, release: boolean, signal: AbortSignal) =>
+				executeCandidate(queue, candidate, release, signal),
+			note: deps.note,
+			recordReceipt: deps.recordReceipt,
+			signal: abort.signal
+		};
+		if (values.drain) return await drainCheckQueue(queue, worker);
+		const housekeeping = deps.housekeeping?.(undefined);
+		while (!abort.signal.aborted) {
+			await workCheckQueue(queue, worker);
+			await housekeeping?.();
 			await Bun.sleep(500);
 		}
 		return 130;
@@ -70,6 +83,39 @@ export async function runSharedChecks(
 		process.off('SIGINT', stop);
 		queue.close();
 	}
+}
+
+/** Wait for the request's result; a detached worker runs the batch, so stopping this client stops only the wait. */
+async function awaitResult(
+	queue: CheckQueue,
+	request: CheckRequest,
+	deps: CheckCliDependencies,
+	{ json, signal }: { json?: boolean; signal: AbortSignal }
+): Promise<number> {
+	let probed = 0;
+	const housekeeping = deps.housekeeping?.(request.item);
+	while (!signal.aborted) {
+		const result = queue.result(request.id);
+		if (result) {
+			if (json)
+				console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit }));
+			else console.log(JSON.stringify(result, null, 2));
+			return result.status === 'passed' ? 0 : 1;
+		}
+		if ((await housekeeping?.()) === 'orphaned') {
+			console.error(
+				'This shared check client lost its caller; stopping. Its request stays queued.'
+			);
+			return 75;
+		}
+		if (Date.now() - probed >= 5_000) {
+			probed = Date.now();
+			const worker = startCheckDrainer(queue, process.argv[1]!);
+			if (worker) console.error(worker);
+		}
+		await Bun.sleep(500);
+	}
+	return 130;
 }
 
 function checkArguments(args: string[]) {
@@ -84,6 +130,7 @@ function checkArguments(args: string[]) {
 			json: { type: 'boolean' },
 			help: { type: 'boolean' },
 			serve: { type: 'boolean' },
+			drain: { type: 'boolean' },
 			cancel: { type: 'string' },
 			supersede: { type: 'string' },
 			'ci-base': { type: 'string' }
@@ -94,6 +141,8 @@ function checkArguments(args: string[]) {
 		Object.keys(values).some((key) => !['cancel', 'json'].includes(key))
 	)
 		throw new ExpectedCliError('--cancel can only be combined with --json.');
+	if (values.drain && Object.keys(values).length > 1)
+		throw new ExpectedCliError('--drain runs the queue worker alone.');
 	if (values.supersede !== undefined && values.serve)
 		throw new ExpectedCliError('--supersede requires a candidate submission.');
 	for (const id of [values.cancel, values.supersede]) {
@@ -104,21 +153,7 @@ function checkArguments(args: string[]) {
 }
 
 function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
-	const repo = checkRepository(process.cwd());
-	const item = values.item ?? process.env.TRACKER_ITEM_ID;
-	if (item && !/^[a-z0-9]{6,12}$/.test(item))
-		throw new ExpectedCliError('Expected a Tracker item ID.');
-	if (!values.commit) requireCleanCandidate();
-	const request: CheckRequest = {
-		id: randomUUID(),
-		repo,
-		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
-		item,
-		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
-		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
-		release: values.release ?? false,
-		exact: values.exact
-	};
+	const request = buildCheckRequest(values);
 	pinCandidate(request);
 	let id: string;
 	try {
@@ -134,6 +169,31 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 	return { ...request, id };
 }
 
+function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequest {
+	const repo = checkRepository(process.cwd());
+	const item = values.item ?? process.env.TRACKER_ITEM_ID;
+	if (item && !/^[a-z0-9]{6,12}$/.test(item))
+		throw new ExpectedCliError('Expected a Tracker item ID.');
+	if (!values.commit) requireCleanCandidate();
+	return {
+		id: randomUUID(),
+		repo,
+		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
+		item,
+		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
+		...requestPriority(values),
+		release: values.release ?? false,
+		exact: values.exact
+	};
+}
+
+function requestPriority(values: ReturnType<typeof checkArguments>) {
+	return {
+		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
+		...(values.priority !== undefined ? { explicitPriority: true } : {})
+	};
+}
+
 function checkPriority(value: string): CheckRequest['priority'] {
 	if (value === 'urgent' || value === 'normal' || value === 'low') return value;
 	throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
@@ -144,21 +204,6 @@ function requireCleanCandidate(): void {
 		throw new ExpectedCliError(
 			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
 		);
-}
-
-async function trackerNote(item: string, text: string): Promise<void> {
-	const local = join(homedir(), '.local', 'bin', 'tracker');
-	const child = Bun.spawn([existsSync(local) ? local : 'tracker', 'note', item, text], {
-		stdin: 'ignore',
-		stdout: 'ignore',
-		stderr: 'ignore'
-	});
-	const timeout = setTimeout(() => child.kill(), 10_000);
-	try {
-		if ((await child.exited) !== 0) throw new ExpectedCliError('Tracker note failed.');
-	} finally {
-		clearTimeout(timeout);
-	}
 }
 
 function runCiPart(args: string[]): number {

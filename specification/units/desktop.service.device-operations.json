@@ -21,6 +21,7 @@
 			"DeviceOperationsOptions",
 			"DeviceOperationsOptions",
 			"Fields",
+			"HomeReads",
 			"Operation",
 			"DeviceOperationsService"
 		]
@@ -393,6 +394,11 @@
 		},
 		{
 			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-types",
 			"via": "import",
 			"origin": "derived"
 		}

@@ -1,0 +1,45 @@
+[
+	{
+		"id": "snooze:call",
+		"lane": "call",
+		"description": "Verify snooze returns declared outputs [snoozed, at] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onSnooze",
+			"rowKey",
+			"at",
+			"showActions"
+		],
+		"expectedOutputFields": [
+			"snoozed",
+			"at"
+		],
+		"fixture": "mock-snooze"
+	},
+	{
+		"id": "snooze:failure",
+		"lane": "failure",
+		"description": "Verify snooze honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-snooze"
+	},
+	{
+		"id": "snooze:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [populated, empty, error].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "snooze:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against RemindersFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

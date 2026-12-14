@@ -3,6 +3,11 @@ import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelS
 
 export const solEfforts = ['low', 'medium', 'high', 'xhigh'];
 const geminiEfforts = [...solEfforts, 'max'];
+const antigravityClaude = /^antigravity-claude-(?:sonnet|opus)-5-5$/;
+
+export function isAntigravityClaude(model?: string | null): boolean {
+	return antigravityClaude.test(model ?? '');
+}
 
 // Tracker's flat transcript estimates, in USD per million tokens.
 const defaultLadder: readonly TrackerModelRung[] = [
@@ -30,6 +35,8 @@ const defaultLadder: readonly TrackerModelRung[] = [
 		price: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 8 }
 	}
 ];
+
+export const trackerEmberModel = 'muse-ember-1.1';
 
 const pinnedModels: readonly TrackerModelRung[] = [
 	{ id: 'luna', cli: 'codex', model: 'gpt-6-luna', effort: 'medium', price: null },
@@ -65,6 +72,7 @@ export function parseTrackerModelSpec(
 	const effort = explicitEffort === '' ? undefined : explicitEffort;
 	const alias = name.toLowerCase();
 	if (alias === 'gpt-6.1-sol') throw new RangeError('use gpt-6.2-sol instead of gpt-6.1-sol');
+	if (alias === 'ember' || alias === trackerEmberModel) return emberPin(effort);
 	return namedPin(alias, effort, ladder) ?? pinnedProviderModel(name, effort, ladder);
 }
 
@@ -90,6 +98,11 @@ function pinnedProviderModel(
 	effort: string | undefined,
 	ladder: readonly TrackerModelRung[]
 ): TrackerModelRung {
+	if (isAntigravityClaude(name)) {
+		if (effort && !['low', 'medium', 'high'].includes(effort))
+			throw new RangeError('Antigravity Claude effort must be low, medium, or high');
+		return geminiPin(name, effort);
+	}
 	if (/^gemini-[a-z0-9]+(?:[.-][a-z0-9]+)*$/i.test(name)) return geminiPin(name, effort);
 	const codex = /^(gpt|o\d|codex)/i.test(name);
 	if (!codex && !/^claude-/.test(name))
@@ -117,6 +130,18 @@ function geminiPin(name: string, effort: string | undefined): TrackerModelRung {
 		cli: 'gemini',
 		model,
 		effort: effort ?? suffix ?? 'medium',
+		price: null,
+		pinned: true
+	};
+}
+
+function emberPin(effort: string | undefined): TrackerModelRung {
+	if (effort && effort !== 'max') throw new RangeError('Tracker Ember effort must be max');
+	return {
+		id: 'ember',
+		cli: 'muse',
+		model: trackerEmberModel,
+		effort: 'max',
 		price: null,
 		pinned: true
 	};

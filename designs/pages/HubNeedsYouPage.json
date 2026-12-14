@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubNeedsYouPage",
+  "decision": "approved",
+  "approvalItem": "jdnj8fnas0",
+  "revision": "3d71a605622755b385380191585e42c52c68ab42",
+  "artboards": [
+    {
+      "name": "Needs you: desktop",
+      "path": "designs/hub-needs-you-page/Desktop.html",
+      "blob": "455495ee6b048f3ca24826b5541e708fdf4090aa"
+    },
+    {
+      "name": "Needs you: phone",
+      "path": "designs/hub-needs-you-page/Phone.html",
+      "blob": "8336af77b9bd08f7fd90163a054e5dc6da1cd823"
+    }
+  ],
+  "library": []
+}

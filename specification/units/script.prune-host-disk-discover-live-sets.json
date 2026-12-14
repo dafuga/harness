@@ -1,0 +1,254 @@
+{
+	"schemaVersion": 1,
+	"id": "script.prune-host-disk-discover-live-sets",
+	"uid": "u_n5t4xvpjve",
+	"kind": "script",
+	"title": "discoverLiveSets",
+	"responsibility": "Discovers active, protected, and symlink-pinned Tracker attempt and release sets fail-closed before disk pruning.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/prune-host-disk/discoverLiveSets.ts"],
+		"symbols": [
+			"discoverActiveAttemptKeys",
+			"discoverProtectedAttemptKeys",
+			"discoverActiveReleaseNames",
+			"discoverLiveSets"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "discoverActiveAttemptKeys.run",
+				"type": "CommandRunner",
+				"required": false,
+				"default": null,
+				"description": "Command runner used to query tracker runs, tmux panes, and ps; defaults to runCommand."
+			},
+			{
+				"name": "discoverProtectedAttemptKeys.attemptsDir",
+				"type": "string",
+				"required": true,
+				"description": "Directory containing hashed attempt directories."
+			},
+			{
+				"name": "discoverProtectedAttemptKeys.run",
+				"type": "CommandRunner",
+				"required": false,
+				"default": null,
+				"description": "Command runner used to query tracker list; defaults to runCommand."
+			},
+			{
+				"name": "discoverActiveReleaseNames.toolsDir",
+				"type": "string",
+				"required": true,
+				"description": "Tools symlink directory pointing into active harness-releases versions."
+			},
+			{
+				"name": "discoverLiveSets.attemptsDir",
+				"type": "string",
+				"required": true,
+				"description": "Attempt workspace root directory."
+			},
+			{
+				"name": "discoverLiveSets.toolsDir",
+				"type": "string",
+				"required": true,
+				"description": "Tools symlink directory."
+			},
+			{
+				"name": "discoverLiveSets.run",
+				"type": "CommandRunner",
+				"required": false,
+				"default": null,
+				"description": "Optional command runner override; defaults to runCommand."
+			}
+		],
+		"outputs": [
+			{
+				"name": "discoverActiveAttemptKeys",
+				"type": "Set<string>",
+				"description": "Attempt directory hashes belonging to running/queued/verifying/starting runs, tmux panes, or live processes."
+			},
+			{
+				"name": "discoverProtectedAttemptKeys",
+				"type": "Set<string>",
+				"description": "Attempt directory hashes referenced in open, in-progress, or blocked Tracker items."
+			},
+			{
+				"name": "discoverActiveReleaseNames",
+				"type": "Set<string>",
+				"description": "Release directory names targeted by active tracker/harness tool symlinks."
+			},
+			{
+				"name": "discoverLiveSets",
+				"type": "LiveSets",
+				"description": "Combined activeAttemptKeys, protectedAttemptKeys, and activeReleaseNames."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Thrown fail-closed when tracker runs or tracker list fails or returns invalid JSON."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "discoverActiveAttemptKeys",
+				"inputs": [
+					{
+						"name": "discoverActiveAttemptKeys.run",
+						"type": "CommandRunner",
+						"required": false,
+						"default": null,
+						"description": "Command runner override; defaults to runCommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverActiveAttemptKeys",
+						"type": "Set<string>",
+						"description": "Active attempt hashes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when tracker runs fails or returns invalid JSON."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "discoverProtectedAttemptKeys",
+				"inputs": [
+					{
+						"name": "discoverProtectedAttemptKeys.attemptsDir",
+						"type": "string",
+						"required": true,
+						"description": "Attempt directories root."
+					},
+					{
+						"name": "discoverProtectedAttemptKeys.run",
+						"type": "CommandRunner",
+						"required": false,
+						"default": null,
+						"description": "Command runner override; defaults to runCommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverProtectedAttemptKeys",
+						"type": "Set<string>",
+						"description": "Protected attempt hashes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when tracker list fails or returns invalid JSON."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "discoverActiveReleaseNames",
+				"inputs": [
+					{
+						"name": "discoverActiveReleaseNames.toolsDir",
+						"type": "string",
+						"required": true,
+						"description": "Tools symlink directory."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverActiveReleaseNames",
+						"type": "Set<string>",
+						"description": "Active release folder names."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "discoverLiveSets",
+				"inputs": [
+					{
+						"name": "discoverLiveSets.attemptsDir",
+						"type": "string",
+						"required": true,
+						"description": "Attempt directories root."
+					},
+					{
+						"name": "discoverLiveSets.toolsDir",
+						"type": "string",
+						"required": true,
+						"description": "Tools symlink directory."
+					},
+					{
+						"name": "discoverLiveSets.run",
+						"type": "CommandRunner",
+						"required": false,
+						"default": null,
+						"description": "Command runner override; defaults to runCommand."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverLiveSets",
+						"type": "LiveSets",
+						"description": "Combined live protection sets."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when tracker runs or tracker list queries fail."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-run-command",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/prune-host-disk/discoverLiveSets.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/prune-host-disk/discoverLiveSets.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="834x1112">
+<title>Project gate on tablet</title>
+<style>
+:root{--bg:#f3eee1;--surface:#fbfaf6;--raised:#eeeadf;--text:#0d1a26;--soft:#2f3c48;--muted:#59636d;--border:#d5d4cc;--strong:#b3b4b0;--gold:#f3c33b;--gold-soft:#f8e6ad;--gold-ink:#6b5a20;--on-gold:#0d1a26}
+:root[data-theme="dark"]{--bg:#0d1a26;--surface:#101f2d;--raised:#14273a;--text:#f2f5fa;--soft:#cbd5e1;--muted:#8fa1b8;--border:#1f3144;--strong:#2c4259;--gold-soft:#2a2d28;--gold-ink:#f4cf63}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100vh}
+.gate{width:min(100%,640px);margin:0 auto;padding:48px 32px;display:grid;gap:24px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.mark i{width:14px;height:14px;background:var(--text);display:inline-block}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--strong);background:var(--raised);color:var(--text);font:inherit;font-weight:600}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.btn:disabled{opacity:.5}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.head h2{font-size:15px}
+.link{color:var(--gold-ink);font-size:13px;text-decoration:underline}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.row strong{display:block;font-weight:600}
+.row small,.meta{color:var(--muted);font-size:12px}
+.chev{color:var(--muted);font-size:18px}
+.status{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.quiet{min-height:44px;background:transparent;border:0;color:var(--soft);font:inherit;text-decoration:underline}
+.gate{width:100%;padding:56px 40px}
+</style>
+</head>
+<body>
+<main class="gate" aria-label="Project gate">
+  <div class="mark"><i></i>Harness</div>
+  <div class="actions">
+    <button class="btn primary" type="button">Open project</button>
+    <button class="btn" type="button" aria-haspopup="dialog">New project</button>
+  </div>
+  <section class="card" aria-label="Recent projects">
+    <div class="head"><h2>Recent projects</h2><a class="link">Project Overview</a></div>
+    <div class="row"><div><strong>tide-runner</strong><small>/workspace/projects/tide-runner</small></div><span class="chev">›</span></div>
+<div class="row"><div><strong>harbor-notes</strong><small>Shared project</small></div><span class="chev">›</span></div>
+<div class="row"><div><strong>lumen-sketch</strong><small>/workspace/projects/lumen-sketch</small></div><span class="chev">›</span></div>
+  </section>
+  <div class="status"><span>Open Harness on your iPhone or the web and sign in with the same Google account.</span><button class="quiet" type="button">Linked devices</button></div>
+</main>
+</body>
+</html>

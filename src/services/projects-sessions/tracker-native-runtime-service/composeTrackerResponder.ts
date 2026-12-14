@@ -30,7 +30,6 @@ export function composeTrackerResponder(
 		runs: () => runs,
 		duePolicy,
 		...permits,
-		now,
 		...syncResponder,
 		reviewIncomingAdds: role === 'hub' ? (ids) => reviewIncomingAdds(store, ids, now) : undefined,
 		landing: role === 'hub' ? trackerLandingAuthority(store, now) : undefined,

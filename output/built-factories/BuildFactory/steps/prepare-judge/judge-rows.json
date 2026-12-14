@@ -1,0 +1,27 @@
+[
+	{
+		"id": "prepare-judge:call",
+		"lane": "call",
+		"description": "Verify prepare-judge returns declared outputs [judge-ready] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"build-receipt"
+		],
+		"expectedOutputFields": [
+			"judge-ready"
+		]
+	},
+	{
+		"id": "prepare-judge:failure",
+		"lane": "failure",
+		"description": "Verify prepare-judge honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-parts",
+			"build-receipt"
+		]
+	}
+]

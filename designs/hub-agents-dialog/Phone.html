@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--bg:rgb(242,239,227);--side:rgb(242,240,231);--card:rgb(242,238,223);--drawer:rgb(242,245,250);--text:#1a2330;--muted:#6f7683;--border:#d9d5c4;--border2:#cfd6e0;--gold:#8a6a10;--ask:#f1e9cf;--askline:#d6c48a;--pink:#f6d9dc;--pinkt:#a3222e;--green:#cdeee0;--greent:#0c6645;--grey:#e3e6ea;--greyt:#444d58;--white:#fafcfe;--scrim:rgba(242,239,227,.0);--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-selected:#e0e6ef;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--bg:#0d1a26;--side:#101f2d;--card:#14273a;--drawer:#101f2d;--text:#f2f5fa;--muted:#8fa1b8;--border:#1f3144;--border2:#2c4259;--gold:#f3c33b;--ask:#2a2a24;--askline:#6b5a22;--pink:#4a232a;--pinkt:#f2a0a5;--green:#12392f;--greent:#34d399;--grey:#1f3144;--greyt:#cbd5e1;--white:#14273a;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1700">
+<title>Agents: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:390px;height:1700px;overflow:hidden;background:var(--hx-color-surface);color:var(--hx-color-text);font-family:var(--hx-font-family-body);-webkit-font-smoothing:antialiased}
+.sheet{width:390px;height:1700px;display:flex;flex-direction:column;background:var(--drawer);overflow:hidden}
+.grab{display:block;width:36px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--hx-color-border-strong)}
+
+/* header */
+.head{display:flex;align-items:flex-start;gap:12px;padding:8px 16px 12px}
+.head-text{flex:1;min-width:0}
+.head h1{margin:0;font-size:22px;line-height:28px;font-weight:700;color:var(--hx-color-text)}
+.sub{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--hx-color-text-muted)}
+.close{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-option);color:var(--hx-color-text);cursor:pointer}
+
+/* agent list */
+.list{flex:0 0 auto;padding:0 16px}
+.group{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.group:first-child{margin-top:4px}
+.gh{margin:0;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;color:var(--hx-color-text-muted)}
+.agent{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px;margin:0;padding:12px 14px;font:inherit;color:inherit;text-align:left;background:var(--hx-color-option);border:1px solid var(--hx-color-border);border-radius:12px;cursor:pointer}
+.agent[aria-current="true"]{background:var(--hx-color-ask);border-color:var(--hx-color-ask-line);box-shadow:inset 3px 0 0 var(--hx-color-primary)}
+.row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.name{min-width:0;font-size:16px;line-height:22px;font-weight:700;color:var(--hx-color-text)}
+.line{display:block;font-size:14px;line-height:20px;color:var(--hx-color-text-supporting)}
+.meta{display:block;font-size:12px;line-height:16px;color:var(--hx-color-text-muted)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;height:24px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
+.dot{display:block;width:6px;height:6px;border-radius:3px;background:currentColor}
+.need{background:var(--hx-color-chip-need);color:var(--hx-color-chip-need-text)}
+.run{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.grey{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+
+/* chat */
+.chat{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:16px;border-top:1px solid var(--hx-color-border)}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 10px}
+.who{min-width:0;flex:1}
+.who h2{margin:0;font-size:18px;line-height:24px;font-weight:700;color:var(--hx-color-text)}
+.who p{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.thread{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px;overflow:hidden}
+.msg{display:flex;flex-direction:column;gap:4px;max-width:88%}
+.msg.agent{align-self:flex-start;align-items:flex-start}
+.msg.you{align-self:flex-end;align-items:flex-end}
+.bubble{margin:0;padding:10px 12px;font-size:14px;line-height:20px;border-radius:12px;color:var(--hx-color-text)}
+.agent .bubble{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line)}
+.you .bubble{background:var(--hx-color-primary-soft);border:1px solid var(--hx-color-primary-line)}
+time{display:block;padding:0 4px;font-size:12px;line-height:16px;color:var(--hx-color-text-muted)}
+
+/* reply buttons */
+.replies{display:flex;gap:8px;padding:4px 16px 12px}
+.btn{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:10px 12px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;line-height:20px;cursor:pointer}
+.btn-primary{border:0;background:var(--hx-color-primary);color:var(--hx-color-on-accent)}
+.btn-ghost{border:1px solid var(--hx-color-border-strong);background:var(--hx-color-option);color:var(--hx-color-text)}
+
+/* message box */
+.composer{display:flex;flex-direction:column;gap:8px;margin:0 16px 16px;padding:10px;border:1px solid var(--hx-color-option-line);border-radius:14px;background:var(--hx-color-option)}
+.recip{display:flex}
+.to{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:12px;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);font-size:13px;font-weight:600;line-height:18px;white-space:nowrap}
+.field-row{display:flex;align-items:center;gap:8px}
+.field{flex:1 1 auto;min-width:0;height:44px;margin:0;padding:0 12px;border:1px solid var(--hx-color-border-strong);border-radius:12px;background:var(--hx-color-surface-raised);color:var(--hx-color-text);font:inherit;font-size:14px}
+.field::placeholder{color:var(--hx-color-text-muted);opacity:1}
+.send{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:12px;background:var(--hx-color-primary);color:var(--hx-color-on-accent);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="grab" aria-hidden="true"></div>
+
+  <header class="head">
+    <div class="head-text">
+      <h1>Agents</h1>
+      <p class="sub">3 working · 6 agents on 3 computers</p>
+    </div>
+    <button class="close" type="button" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <section class="list" aria-label="Agent list">
+    <div class="group">
+      <h2 class="gh">NEEDS YOU 1</h2>
+      <button class="agent" type="button" aria-current="true">
+        <span class="row1"><span class="name">Chief of Staff</span><span class="chip need"><i class="dot"></i>Needs you</span></span>
+        <span class="line">Asks: approve the Nudge production window, S...</span>
+        <span class="meta">primary Mac · Opus 5.5 · 4m</span>
+      </button>
+    </div>
+
+    <div class="group">
+      <h2 class="gh">WORKING 3</h2>
+      <button class="agent" type="button">
+        <span class="row1"><span class="name">Grok Bot</span><span class="chip run"><i class="dot"></i>Working</span></span>
+        <span class="line">Running Nudge real-call tests on staging</span>
+        <span class="meta">the box · Sol 6.2 · 12m</span>
+      </button>
+      <button class="agent" type="button">
+        <span class="row1"><span class="name">Harness builder</span><span class="chip run"><i class="dot"></i>Working</span></span>
+        <span class="line">Hub home redesign mockups</span>
+        <span class="meta">M82 · Opus 5.5 · 38m</span>
+      </button>
+      <button class="agent" type="button">
+        <span class="row1"><span class="name">Tracker keeper</span><span class="chip run"><i class="dot"></i>Working</span></span>
+        <span class="line">Replaying spoke queues after the hub restart</span>
+        <span class="meta">the box · Terra 6.1 · 1h</span>
+      </button>
+    </div>
+
+    <div class="group">
+      <h2 class="gh">IDLE 1</h2>
+      <button class="agent" type="button">
+        <span class="row1"><span class="name">Research</span><span class="chip grey"><i class="dot"></i>Idle</span></span>
+        <span class="line">Last: compared voice model latency</span>
+        <span class="meta">primary Mac · Sonnet 5.5 · 2h</span>
+      </button>
+    </div>
+
+    <div class="group">
+      <h2 class="gh">OFFLINE 1</h2>
+      <button class="agent" type="button">
+        <span class="row1"><span class="name">Release bot</span><span class="chip grey"><i class="dot"></i>Offline</span></span>
+        <span class="line">Last seen yesterday 18:40</span>
+        <span class="meta">M82 · Haiku 5.5 · 1d</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="chat" aria-label="Chat with Chief of Staff">
+    <div class="chat-head">
+      <div class="who">
+        <h2>Chief of Staff</h2>
+        <p>primary Mac · Opus 5.5</p>
+      </div>
+      <span class="chip need"><i class="dot"></i>Needs you</span>
+    </div>
+
+    <div class="thread">
+      <div class="msg agent">
+        <p class="bubble">Morning brief is out. One thing needs you before 09:00.</p>
+        <time datetime="22:04">22:04</time>
+      </div>
+      <div class="msg agent">
+        <p class="bubble">Grok Bot finished the staging call tests: 6 of 6 passed. Approve the Nudge production window for Sat 09:00? Rollback is the previous deploy.</p>
+        <time datetime="22:26">22:26</time>
+      </div>
+      <div class="msg you">
+        <p class="bubble">What changed since the last production deploy?</p>
+        <time datetime="22:27">22:27</time>
+      </div>
+      <div class="msg agent">
+        <p class="bubble">Two commits: carrier-busy retry and a copy fix. Both have passing tests and staging call recordings.</p>
+        <time datetime="22:28">22:28</time>
+      </div>
+    </div>
+
+    <div class="replies">
+      <button class="btn btn-primary" type="button">Approve Sat 09:00</button>
+      <button class="btn btn-ghost" type="button">Not yet</button>
+    </div>
+
+    <div class="composer">
+      <div class="recip" role="listbox">
+        <div class="to" role="option" aria-selected="true">Chief of Staff</div>
+      </div>
+      <div class="field-row">
+        <input class="field" type="text" placeholder="Message Chief of Staff...">
+        <button class="send" type="button" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

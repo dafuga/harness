@@ -1,0 +1,29 @@
+[
+	{
+		"id": "verify-plan-and-settle-parts:call",
+		"lane": "call",
+		"description": "Verify verify-plan-and-settle-parts returns declared outputs [settled-plan] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"initial-receipt",
+			"tracker-item",
+			"parts"
+		],
+		"expectedOutputFields": [
+			"settled-plan"
+		]
+	},
+	{
+		"id": "verify-plan-and-settle-parts:failure",
+		"lane": "failure",
+		"description": "Verify verify-plan-and-settle-parts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"initial-receipt",
+			"tracker-item",
+			"parts"
+		]
+	}
+]

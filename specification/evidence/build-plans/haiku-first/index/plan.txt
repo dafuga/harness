@@ -1,0 +1,123 @@
+HubListsPage — approved design plan
+output/build-plans/HubListsPage/run-TagzKs
+
+Step   | Model                   | Routing row                                   | Minutes | USD
+-------+-------------------------+-----------------------------------------------+---------+---------
+data   | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 0.58    | 0.003873
+main   | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 0.35    | 0.002451
+shared | claude-haiku-5-5 (high) | model-status.md PLAN STEPS / claude-haiku-5-5 | 0.76    | 0.005389
+Planning cost $0.011713
+
+Main page components
+Part            | What it does                                           | Used by      | Image
+----------------+--------------------------------------------------------+--------------+------------------------------------------------------------------
+HubListsPage    | The complete approved page.                            | —            | [View](output/build-plans/HubListsPage/run-TagzKs/artboard-0.png)
+Page header     | Top-left of the main area: the 'Lists' page title with | HubListsPage | [View](output/build-plans/HubListsPage/run-TagzKs/main-0.png)
+                | the Work / Personal / Both segmented category switch   |              |
+                | beside it.                                             |              |
+Attention chips | Row of three status chips at the top right of the main | HubListsPage | [View](output/build-plans/HubListsPage/run-TagzKs/main-1.png)
+                | area: 'Laptop overheated' (device alert), '4 need you' |              |
+                | (items needing the person) and '3 reminders due'.      |              |
+Summary line    | Single line of text under the page header giving       | HubListsPage | [View](output/build-plans/HubListsPage/run-TagzKs/main-2.png)
+                | totals for the selected category, e.g. '9 lists · 4 on |              |
+                | Home · 55 items left'.                                 |              |
+New list button | 'New list' action at the right end of the summary row. | HubListsPage | [View](output/build-plans/HubListsPage/run-TagzKs/main-3.png)
+Card grid       | Three-column grid of list cards (nine in this view).   | HubListsPage | [View](output/build-plans/HubListsPage/run-TagzKs/main-4.png)
+                | Each card shows a list title, a deadline or 'All done' |              |
+                | badge in its header, a category tag and optional 'On   |              |
+                | Home' tag, a progress bar with an 'x of y done' label, |              |
+                | a footer activity or finished-date note, and a chevron |              |
+                | at its right edge.                                     |              |
+
+Shared components
+Part              | What it does                                     | Used by         | Decision | Design library match | Image
+------------------+--------------------------------------------------+-----------------+----------+----------------------+----------------------------------------------------------------
+Segmented control | Three-option segmented switch (Work / Personal / | Page header     | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-0.png)
+                  | Both) with a briefcase icon on Work, a person    |                 |          |                      |
+                  | icon on Personal, and Both selected by default.  |                 |          |                      |
+                  | It sits beside the 'Lists' title.                |                 |          |                      |
+Status chip       | Rounded pill chip with a leading icon or dot and | Attention chips | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-1.png)
+                  | a label. Three instances: 'Laptop overheated'    |                 |          |                      |
+                  | (device alert, monitor icon), '4 need you' (red  |                 |          |                      |
+                  | dot) and '3 reminders due' (bell icon). Shown    |                 |          |                      |
+                  | with a different tint for each state.            |                 |          |                      |
+Add action button | Outlined button with a plus icon and a bold 'New | New list button | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-2.png)
+                  | list' label, used as the page's create action.   |                 |          |                      |
+List card         | Card showing one list: title as heading,         | Card grid       | reuse    | List card            | [View](output/build-plans/HubListsPage/run-TagzKs/shared-3.png)
+                  | deadline or 'All done' badge in the header,      |                 |          |                      |
+                  | category and On Home tags, progress bar with 'x  |                 |          |                      |
+                  | of y done' label, footer activity line, and a    |                 |          |                      |
+                  | chevron at the right edge. Repeated in a grid.   |                 |          |                      |
+Tag               | Small rounded label inside a card that repeats   | List card       | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-4.png)
+                  | the list category (Work or Personal) and, on     |                 |          |                      |
+                  | lists placed on Home, an 'On Home' tag.          |                 |          |                      |
+Status badge      | Small badge in the card header showing a         | List card       | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-5.png)
+                  | deadline (e.g. 'Today 18:00', 'Sat 5 Dec', 'Due  |                 |          |                      |
+                  | now') or 'All done' when every item is finished. |                 |          |                      |
+                  | Absent when a list has no deadline.              |                 |          |                      |
+Progress meter    | Thin horizontal progress bar with an 'x of y     | List card       | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-6.png)
+                  | done' label beneath it, showing completed items  |                 |          |                      |
+                  | against the total for a list.                    |                 |          |                      |
+Chevron button    | Right-chevron icon at the right edge of a card,  | List card       | new      | —                    | [View](output/build-plans/HubListsPage/run-TagzKs/shared-7.png)
+                  | indicating the card opens its list.              |                 |          |                      |
+
+Non-visual modules
+Module                         | What it does                                            | Used by                          | Status
+-------------------------------+---------------------------------------------------------+----------------------------------+------------------
+List title                     | Each list has a name. The name is the heading of its    | List card heading                | Implied by design
+                               | card, and the cards are the main unit the page          |                                  |
+                               | presents. Visible on every card.                        |                                  |
+List category                  | Each list belongs to either Work or Personal. The page  | Work / Personal / Both segmented | Implied by design
+                               | groups lists by this category through the Work /        | control, Category tag on each    |
+                               | Personal / Both switch, and each card repeats the       | card                             |
+                               | category as a tag.                                      |                                  |
+Home placement                 | Each list is either placed on Home or not. Cards on     | 'On Home' tag on each card,      | Implied by design
+                               | Home show an 'On Home' tag, and cards not on Home (for  | On-Home count in the summary     |
+                               | example Birch beta feedback in the Work view) do not.   | line                             |
+                               | The page counts how many lists are on Home.             |                                  |
+Item progress                  | Each list has a total number of items and a number of   | Progress bar on each card, 'x of | Implied by design
+                               | completed items. Cards show this as a progress bar and  | y done' label on each card       |
+                               | an 'x of y done' label, so people can see how far each  |                                  |
+                               | list has got.                                           |                                  |
+Summary totals for the current | The page shows aggregate figures for whichever category | Summary line under the page      | Implied by design
+view                           | is selected: number of lists, number of lists on Home,  | header                           |
+                               | and number of items still left across those lists. The  |                                  |
+                               | figures change when the category switch changes.        |                                  |
+Optional deadline              | A list may carry a deadline, shown as a badge in the    | Deadline badge in each card      | Implied by design
+                               | card header with a date or time (for example 'Today     | header                           |
+                               | 18:00', 'Sat 5 Dec') or a state such as 'Due now'.      |                                  |
+                               | Lists without a deadline show no badge, so the deadline |                                  |
+                               | is optional.                                            |                                  |
+Completion state               | When every item in a list is done, the list is shown as | 'All done' badge on the card     | Implied by design
+                               | finished: the card header shows an 'All done' badge,    | header, Progress label on the    |
+                               | the progress label says all items are done, and the     | card, Finished-date note in the  |
+                               | footer records when it was finished.                    | card footer                      |
+Latest activity note           | Each list carries a short record of its most recent     | Footer line on each card         | Implied by design
+                               | change: who made it and what they did with a count and  |                                  |
+                               | time window (for example 'Atlas ticked 2 today', 'Birch |                                  |
+                               | added 3 this week', '7 new items from family'), or      |                                  |
+                               | simply when it last changed ('Changed today 09:12').    |                                  |
+                               | The actor can be a family member or a named agent.      |                                  |
+Attention counts and device    | The page header shows what needs the person's attention | Status chips in the page header  | Implied by design
+alert in the page header       | right now: a count of items that need them ('4 need     | (wide layout)                    |
+                               | you'), a count of reminders due ('3 reminders due'),    |                                  |
+                               | and a device status alert ('Laptop overheated'). These  |                                  |
+                               | are visible on the wide layout and are what the header  |                                  |
+                               | chips summarise.                                        |                                  |
+Category switch behaviour      | The Work / Personal / Both switch filters the cards     | Work / Personal / Both segmented | Implied by design
+                               | shown. 'Both' is selected by default. Changing the      | control, Card grid, Summary line |
+                               | selection changes which cards appear and recalculates   |                                  |
+                               | the summary line.                                       |                                  |
+Create a new list              | A 'New list' action lets the person add a list from     | 'New list' button in the page    | Implied by design
+                               | this page. It is visible at the top right of the wide   | header (wide layout), 'New list' |
+                               | layout and below the summary on the narrow layout.      | button below the summary (narrow |
+                               |                                                         | layout)                          |
+Open a list                    | Each list can be opened from its card, shown by the     | Chevron on each list card        | Implied by design
+                               | chevron at the card's right edge. Opening a list needs  |                                  |
+                               | each list to have a unique identity the page can        |                                  |
+                               | navigate to.                                            |                                  |
+Scrollable, responsive card    | Cards appear in a multi-column grid on the wide layout  | Card grid on the wide layout,    | Implied by design
+collection                     | and a single column on the narrow layout. The narrow    | Single-column card list on the   |
+                               | layout shows only some of the lists (5 of 9 in the      | narrow layout                    |
+                               | mock-up), so the collection must scroll to reach the    |                                  |
+                               | rest.                                                   |                                  |

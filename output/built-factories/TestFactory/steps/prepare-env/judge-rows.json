@@ -1,0 +1,58 @@
+[
+	{
+		"id": "prepare-env:call",
+		"lane": "call",
+		"description": "Verify prepare-env returns declared outputs [environmentGuard, budgetLedger] for valid --mock mode inputs with 0 paid calls and fakes only.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"mode",
+			"budgetUsd"
+		],
+		"expectedOutputFields": [
+			"environmentGuard",
+			"budgetLedger"
+		]
+	},
+	{
+		"id": "prepare-env:call-ai",
+		"lane": "call",
+		"description": "Verify prepare-env returns declared outputs [environmentGuard, budgetLedger] for valid --ai mode inputs within the budgetUsd cap and budget.maxRunUsd 1, with model ladder muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"mode",
+			"budgetUsd"
+		],
+		"expectedOutputFields": [
+			"environmentGuard",
+			"budgetLedger"
+		]
+	},
+	{
+		"id": "prepare-env:failure-budget",
+		"lane": "failure",
+		"description": "Verify prepare-env honors failurePolicy (stop) with BUDGET_CAP_EXCEEDED when budgetUsd exceeds the budget.maxRunUsd cap of 1.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"mode",
+			"budgetUsd"
+		]
+	},
+	{
+		"id": "prepare-env:failure-mock-guard",
+		"lane": "failure",
+		"description": "Verify prepare-env refuses paid calls in --mock mode with MOCK_GUARD_VIOLATION, enforcing 0 paid calls and fakes only.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"targetContract",
+			"mode",
+			"budgetUsd"
+		]
+	}
+]

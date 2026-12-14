@@ -1,0 +1,24 @@
+[
+	{
+		"id": "report-failures:call",
+		"lane": "call",
+		"description": "Verify report-failures returns declared outputs [failure-report] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"check-report",
+			"request"
+		],
+		"expectedOutputFields": [
+			"failure-report"
+		]
+	},
+	{
+		"id": "report-failures:failure",
+		"lane": "failure",
+		"description": "Verify report-failures honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

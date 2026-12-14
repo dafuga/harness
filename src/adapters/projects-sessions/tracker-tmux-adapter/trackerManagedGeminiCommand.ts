@@ -1,5 +1,7 @@
 // @harness-uid u_gfe5ygxpac
 import { homedir } from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
@@ -17,16 +19,17 @@ export function trackerGeminiCommand(
 		selection: { model, intelligence }
 	} = request;
 	if (!native.agy || native.egress?.items.includes(itemId)) return undefined;
+	const agyModel = isAntigravityClaude(model) ? model.slice('antigravity-'.length) : model;
 	return {
 		home: homedir(),
 		argv: [
 			native.agy,
 			'--dangerously-skip-permissions',
 			'--model',
-			`${model}-${intelligence || 'medium'}`,
+			`${agyModel}-${intelligence || 'medium'}`,
 			'--settings',
 			JSON.stringify({ useG1Credits: false, modelProvider: '' }),
-			'--print',
+			'--prompt-interactive',
 			prompt
 		]
 	};
@@ -38,9 +41,22 @@ export async function trackerGeminiModelAvailable(
 	signal: AbortSignal
 ): Promise<boolean> {
 	const model = command.argv[command.argv.indexOf('--model') + 1];
+	for (let attempt = 0; attempt < 2; attempt++) {
+		if (attempt > 0) await delay(250, undefined, { signal });
+		if (await probeGeminiModel(command.argv[0], model, environment, signal)) return true;
+	}
+	return false;
+}
+
+async function probeGeminiModel(
+	executable: string,
+	model: string,
+	environment: Record<string, string>,
+	signal: AbortSignal
+): Promise<boolean> {
 	try {
 		const { code, stdout } = await runTrackerHostCommand(
-			command.argv[0],
+			executable,
 			['models'],
 			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
 			{ environment }

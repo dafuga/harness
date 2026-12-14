@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-run-log",
+	"uid": "u_i332jtxu7l",
+	"kind": "workflow",
+	"title": "FactoryRunLog",
+	"responsibility": "Opens a factory's designs/factories/<Name>/optimize/runs.jsonl run log, one run summary per line; refuses unsafe factory names.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts"],
+		"symbols": ["FactoryRunLog", "FactoryRunLog.constructor"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryRunLog.constructor.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryRunLog.constructor.factory",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryRunLog.append",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "FactoryRunLog.read",
+				"type": "Promise<FactoryRunSummary[]>"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryOptimizerError",
+				"type": "thrown",
+				"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [
+			{
+				"name": "FactoryRunLog.constructor",
+				"inputs": [
+					{
+						"name": "FactoryRunLog.constructor.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactoryRunLog.constructor.factory",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryRunLog.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "thrown",
+						"description": "The factory name is not letters, digits, '-' or '_' starting with a letter or digit."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-json-lines",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimize-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryRunLog.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

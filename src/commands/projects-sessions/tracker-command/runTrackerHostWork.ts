@@ -12,9 +12,12 @@ import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerM
 import { trackerMacRole } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { fetchNativeTracker } from './fetchNativeTracker';
 
+type HostWorkTiming = { renewMs?: number; leaseMs?: number; initialRetryDelayMs?: number };
+
 export async function runTrackerHostWork(
 	args: string[],
-	config: TrackerNodeConfig
+	config: TrackerNodeConfig,
+	timing?: HostWorkTiming
 ): Promise<number> {
 	const [kind, requestedHost, ...command] = args;
 	if (command[0] === '--') command.shift();
@@ -22,9 +25,13 @@ export async function runTrackerHostWork(
 		if (kind === 'ssh' && requestedHost === 'auto' && command.length) {
 			const routed = await chooseHeavyTestHost(config, command);
 			if (routed.host === config.node) return await runCommand(routed.argv, async () => {});
-			return await runTrackedHostWork(config, kind, routed.host, routed.argv);
+			return await runTrackedHostWork(
+				config,
+				{ kind, host: routed.host, command: routed.argv },
+				timing
+			);
 		}
-		return await runTrackedHostWork(config, kind, requestedHost, command);
+		return await runTrackedHostWork(config, { kind, host: requestedHost, command }, timing);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : 'host work unavailable';
 		console.error(`tracker: ${message}`);
@@ -34,10 +41,10 @@ export async function runTrackerHostWork(
 
 async function runTrackedHostWork(
 	config: TrackerNodeConfig,
-	kind: string,
-	host: string,
-	command: string[]
+	target: { kind: string; host: string; command: string[] },
+	timing?: HostWorkTiming
 ): Promise<number> {
+	const { kind, host, command } = target;
 	const claim = trackerHostWork.claim.safeParse({
 		kind,
 		host,
@@ -51,13 +58,25 @@ async function runTrackedHostWork(
 		return 2;
 	}
 	const update = (method: 'POST' | 'DELETE') => updateClaim(config, claim, method);
-	await update('POST');
+	await acquireInitialLease(() => update('POST'), timing?.initialRetryDelayMs ?? 1000);
 	try {
-		return await runCommand(command, () => update('POST'));
+		return await runCommand(command, () => update('POST'), timing);
 	} finally {
 		await update('DELETE').catch(() => {
 			console.error('tracker: could not release host work. The lease will expire.');
 		});
+	}
+}
+
+async function acquireInitialLease(acquire: () => Promise<void>, retryDelayMs: number) {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			await acquire();
+			return;
+		} catch (error) {
+			if (isPermanentLeaseError(error) || attempt >= 3) throw error;
+			await delay(retryDelayMs * attempt);
+		}
 	}
 }
 
@@ -137,14 +156,30 @@ async function updateClaim(
 	);
 	await response.body?.cancel();
 	if (!response.ok)
-		throw new DOMException(
-			`host work lease request refused (HTTP ${response.status})`,
-			'OperationError'
+		throw Object.assign(
+			new DOMException(
+				`host work lease request refused (HTTP ${response.status})`,
+				'OperationError'
+			),
+			{ status: response.status }
 		);
 }
 
-async function runCommand([command, ...args]: string[], renew: () => Promise<void>) {
+function isPermanentLeaseError(error: unknown): boolean {
+	if (!error || typeof error !== 'object' || !('status' in error)) return false;
+	const status = Number(error.status);
+	return status >= 400 && status < 500;
+}
+
+async function runCommand(
+	[command, ...args]: string[],
+	renew: () => Promise<void>,
+	timing?: HostWorkTiming
+) {
 	const child = spawn(command, args, { stdio: 'inherit' });
+	const renewMs = timing?.renewMs ?? trackerHostWork.renewMs;
+	const leaseMs = timing?.leaseMs ?? trackerHostWork.leaseMs;
+	let lastRenewedAt = Date.now();
 	let renewing: Promise<void> | undefined;
 	let renewalFailed = false;
 	const terminate = () => child.kill('SIGTERM');
@@ -155,15 +190,21 @@ async function runCommand([command, ...args]: string[], renew: () => Promise<voi
 	process.on('SIGHUP', hangup);
 	const timer = setInterval(() => {
 		renewing ??= renew()
-			.catch(() => {
-				console.error('tracker: host work lease could not be renewed.');
+			.then(() => {
+				lastRenewedAt = Date.now();
+			})
+			.catch((error: unknown) => {
+				const expired = Date.now() - lastRenewedAt >= leaseMs;
+				if (!isPermanentLeaseError(error) && !expired) return;
+				const detail = error instanceof Error ? error.message : String(error);
+				console.error(`tracker: host work lease could not be renewed (${detail}).`);
 				renewalFailed = true;
 				terminate();
 			})
 			.finally(() => {
 				renewing = undefined;
 			});
-	}, trackerHostWork.renewMs);
+	}, renewMs);
 	try {
 		const status = await new Promise<number>((resolve, reject) => {
 			child.once('error', reject);

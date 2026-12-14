@@ -12,7 +12,6 @@ import {
 	trackerPlanningPromotionFields
 } from '../../utils/projects-sessions/trackerPlanning';
 import { chaseProjection } from './tracker-schema-adapter/chaseProjection';
-
 export const trackerItemFields = [
 	'kind',
 	'title',
@@ -26,6 +25,8 @@ export const trackerItemFields = [
 	'agent',
 	'notes',
 	'parent',
+	'workstream',
+	'workstream_evidence',
 	'needs_daniel',
 	'chief_review',
 	'chief_answer',
@@ -34,6 +35,7 @@ export const trackerItemFields = [
 	'answer',
 	'answered_at',
 	'answered_by',
+	'answer_origin',
 	'options',
 	'confirm',
 	'answer_option',
@@ -51,6 +53,7 @@ export const trackerItemFields = [
 	'computer',
 	'model',
 	'explicit_model',
+	'context_limit',
 	'task_type',
 	'sensitive',
 	'launch_target',
@@ -98,6 +101,10 @@ CREATE TABLE IF NOT EXISTS ops(
 	hlc TEXT NOT NULL, node TEXT NOT NULL, received_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS ops_node ON ops(node, seq);
+-- Local appends read max(hlc) under the write lock, including clocks from other nodes.
+CREATE INDEX IF NOT EXISTS ops_hlc ON ops(hlc);
+CREATE INDEX IF NOT EXISTS ops_workstream_evidence ON ops(item_id, hlc)
+	WHERE json_type(fields, '$.status') IS NOT NULL OR json_type(fields, '$.workstream_evidence') IS NOT NULL;
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS agents(name TEXT PRIMARY KEY, target TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS deliveries(
@@ -206,7 +213,6 @@ export class TrackerSchemaAdapter {
 		return value;
 	}
 }
-
 export type {
 	TrackerDatabaseIdentity,
 	TrackerSchemaAdapterConfig

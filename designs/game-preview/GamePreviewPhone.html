@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="artboard-size" content="390x844" /><title>Game preview on phone: canvas, pad and two actions</title>
+<style>:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #b2b8bf;
+	--hx-color-success: #228065;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #ad434b;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-border: #d2d6dc;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-text-muted: #56606a;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-hover: #0d1a260d;
+	--hx-color-accent: #6e612f;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-text-muted: #9aa6b2;
+	--hx-color-text-supporting: #c5ced8;
+	--hx-color-surface-raised: #17293b;
+	--hx-color-hover: #f2f5fa0d;
+	--hx-color-accent: #f3d06b;
+	color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--hx-color-background); color: var(--hx-color-text); font: 15px/1.45 system-ui, sans-serif; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--hx-color-border); background: var(--hx-color-background); }
+.title { font-weight: 650; font-size: 17px; }
+.crumb { color: var(--hx-color-text-muted); font-size: 13px; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--hx-color-border); background: var(--hx-color-surface); color: var(--hx-color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); border-color: var(--hx-color-primary); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.stage { background: var(--hx-color-surface); border: 1px solid var(--hx-color-border); border-radius: 12px; overflow: hidden; }
+.stage-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--hx-color-border); font-size: 13px; color: var(--hx-color-text-supporting); }
+.canvas { aspect-ratio: 4 / 3; background: var(--hx-color-surface-raised); display: grid; place-items: center; color: var(--hx-color-text-muted); font-size: 13px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; }
+.dpad .btn { padding: 0; width: 44px; height: 44px; }
+.quiet { color: var(--hx-color-text-muted); font-size: 13px; }
+.note { margin-top: 12px; color: var(--hx-color-text-muted); font-size: 13px; }
+.dialog { border: 1px solid var(--hx-color-border); border-radius: 12px; background: var(--hx-color-background); box-shadow: var(--hx-shadow-dialog, 0 24px 80px #0d1a2629); padding: 20px; }
+.dialog h2 { margin: 0 0 8px; font-size: 17px; }
+.dialog p { margin: 0 0 14px; color: var(--hx-color-text-supporting); font-size: 14px; }
+.row { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head><body>
+<main style="padding:16px"><header class="top" style="padding:12px 0;border-bottom:0"><div><div class="title">Game preview</div><div class="crumb">Level 1 · 2D</div></div><button class="btn primary">Play</button></header><section class="stage"><div class="canvas">Game canvas</div></section><div style="display:flex;justify-content:center;margin-top:16px"><div class="dpad"><span></span><button class="btn" aria-label="Up">↑</button><span></span><button class="btn" aria-label="Left">←</button><button class="btn" aria-label="Down">↓</button><button class="btn" aria-label="Right">→</button><span></span></div></div><div class="actions" style="margin-top:12px"><button class="btn" style="flex:1">Reset level</button><button class="btn" style="flex:1">Live AI video</button></div><p class="quiet" style="margin-top:12px">Progress: key door not yet opened. Live AI video is off.</p></main>
+</body></html>

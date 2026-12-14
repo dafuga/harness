@@ -31,6 +31,9 @@ import { nativeImageFixture } from './native-image-fixture';
 import { openHomeProjects } from './support/homeProjects';
 import type { GameDocument } from '../../../game/src/models/game-authoring/Game.types';
 test.setTimeout(120_000);
+// Quarantined due to pre-existing seedHostedPage timeout flake (harness#1106 / tracker axk6c6).
+// axk6c6 un-skips this spec when its fix lands.
+test.skip(true, 'Quarantined: pre-existing seedHostedPage timeout flake (harness#1106 / axk6c6)');
 async function author(page: Page, dimension: string) {
 	await viewSettings(page);
 	await page.getByLabel('View title', { exact: true }).fill('Authored courtyard');

@@ -1,0 +1,27 @@
+{
+	"fix-artboards:ai-success": {
+		"check-report": "check-report-sample",
+		"artboards-html": "artboards-html-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample",
+		"$model": {
+			"reply": {
+				"artboards-html": "Scripted reply.",
+				"artboard-pngs": "Scripted reply.",
+				"check-report": "Scripted reply."
+			}
+		}
+	},
+	"fix-artboards:ai-refused": {
+		"check-report": "check-report-sample",
+		"artboards-html": "artboards-html-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample"
+	},
+	"fix-artboards:ai-failure": {
+		"check-report": "check-report-sample",
+		"artboards-html": "artboards-html-sample",
+		"design-inputs": "design-inputs-sample",
+		"design-file-tool": "design-file-tool-sample"
+	}
+}

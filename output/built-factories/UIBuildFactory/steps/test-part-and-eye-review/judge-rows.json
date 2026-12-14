@@ -1,0 +1,46 @@
+[
+	{
+		"id": "test-part-and-eye-review:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for test-part-and-eye-review; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"module-test-result",
+			"ui-part-code",
+			"judge-rows"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"part-review-result"
+		]
+	},
+	{
+		"id": "test-part-and-eye-review:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for test-part-and-eye-review; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"module-test-result",
+			"ui-part-code",
+			"judge-rows"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "test-part-and-eye-review:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for test-part-and-eye-review; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"module-test-result",
+			"ui-part-code",
+			"judge-rows"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

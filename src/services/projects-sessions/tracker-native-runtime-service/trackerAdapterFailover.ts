@@ -6,6 +6,7 @@ import type {
 import type { z } from 'zod';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { trackerMachineSample, type trackerRunnerSample } from './nativeTrackerLinks';
+import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
 
 export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () => number) {
 	const machines = options.syncResponder?.machines;
@@ -14,6 +15,7 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 		if (!machines || !delegatableAdapterItem(item, intent)) return undefined;
 		const project = (item.project ?? item.agent)?.toLowerCase();
 		if (!project) return undefined;
+		const requiresMuseKey = trackerTaskNeedsMuseKey(item);
 
 		return machines
 			.latestSamples()
@@ -22,6 +24,7 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 				(host) =>
 					host &&
 					currentAdapterHost(host, options.node, now()) &&
+					(!requiresMuseKey || host.runner.capacity?.capabilities?.museKey === true) &&
 					adapterDiskFits(host.runner.capacity, project, thresholds)
 			)?.node;
 	};

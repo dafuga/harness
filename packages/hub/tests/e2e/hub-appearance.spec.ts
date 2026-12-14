@@ -18,7 +18,7 @@ test.setTimeout(120000);
 
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 const dark = 'rgb(13, 26, 38)';
-const light = 'rgb(242, 241, 235)';
+const light = 'rgb(242, 239, 227)';
 
 async function signedIn(page: Page, size: keyof typeof sizes) {
 	await page.setViewportSize(sizes[size]);
@@ -77,7 +77,7 @@ test('dark is the default and the Settings switch keeps light on this device', a
 	await expect(toggle).toBeChecked();
 	await expect(page.locator('html')).toHaveCSS('background-color', light);
 	await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
-	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f2f1eb');
+	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f2efe3');
 
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.reload();

@@ -21,6 +21,8 @@ export interface ResourceSnapshot {
 	memoryAvailableBytes: number;
 	memoryPressure: 'normal' | 'warning' | 'critical' | 'unknown';
 	reason?: string;
+	/** An unavailable probe may report a read failure that another sample cannot fix. */
+	retryable?: boolean;
 }
 
 export type ResourceJob = z.infer<typeof resourceJobSchema>;

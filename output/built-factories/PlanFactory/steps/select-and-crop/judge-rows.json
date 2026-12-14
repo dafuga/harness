@@ -1,0 +1,54 @@
+[
+	{
+		"id": "select-and-crop:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for select-and-crop; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"section-plan",
+			"shared-plan",
+			"artboard-captures",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"part-crops"
+		],
+		"fixture": "fixtures/plan/replies/select-and-crop.json"
+	},
+	{
+		"id": "select-and-crop:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for select-and-crop; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"section-plan",
+			"shared-plan",
+			"artboard-captures",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"part-crops"
+		],
+		"fixture": "fixtures/plan/replies/select-and-crop.json"
+	},
+	{
+		"id": "select-and-crop:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for select-and-crop; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"section-plan",
+			"shared-plan",
+			"artboard-captures",
+			"layout-crops"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/plan/replies/select-and-crop.json"
+	}
+]

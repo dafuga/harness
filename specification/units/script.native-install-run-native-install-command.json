@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-run-native-install-command",
+	"uid": "u_whrkrbrb75",
+	"kind": "script",
+	"title": "runNativeInstallCommand",
+	"responsibility": "Runs native release commands and passes the acquired activation lock to the child.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/native-install/runNativeInstallCommand.ts"],
+		"symbols": ["runNativeInstallCommand"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runNativeInstallCommand.executable",
+				"type": "string",
+				"required": true,
+				"description": "Absolute executable path."
+			},
+			{
+				"name": "runNativeInstallCommand.args",
+				"type": "string[]",
+				"required": true,
+				"description": "Arguments passed directly to the process."
+			},
+			{
+				"name": "runNativeInstallCommand.descriptor",
+				"type": "number",
+				"required": false,
+				"description": "Optional activation lock descriptor inherited by the process."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runNativeInstallCommand",
+				"type": "Promise<NativeInstallCommandResult>",
+				"description": "Captured stdout and stderr when the command exits successfully."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "runNativeInstallCommand",
+				"inputs": [
+					{
+						"name": "runNativeInstallCommand.executable",
+						"type": "string",
+						"required": true,
+						"description": "Absolute executable path."
+					},
+					{
+						"name": "runNativeInstallCommand.args",
+						"type": "string[]",
+						"required": true,
+						"description": "Arguments passed directly to the process."
+					},
+					{
+						"name": "runNativeInstallCommand.descriptor",
+						"type": "number",
+						"required": false,
+						"description": "Optional activation lock descriptor inherited by the process."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runNativeInstallCommand",
+						"type": "Promise<NativeInstallCommandResult>",
+						"description": "Captured stdout and stderr when the command exits successfully."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/runNativeInstallCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/runNativeInstallCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

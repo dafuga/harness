@@ -1,0 +1,162 @@
+{
+	"schemaVersion": 1,
+	"revision": "ea16280c0edd50c50920ac61c8c4b2008031ba77",
+	"bugClass": {
+		"id": "host-owned-inputs-invented",
+		"title": "Host-owned inputs are left for model or caller invention",
+		"cause": "Values controlled by the host are omitted from the input contract or runtime call, so a model or caller supplies guesses that may fit a test schema but differ from the values available in live execution.",
+		"criteria": "Classify a site when a value the host owns (such as catalogued shared step inputs) is absent from the schema or invocation contract and must be invented by a model or caller. This includes either missing host-provided values in the schema or missing propagation/injection of those values at runtime; each can independently cause built steps to be tested or run against an unreal input shape.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sharedInputs",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "stepInputs",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "inputSchema",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "input_schema",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "z.object",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "schema.parse",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "locals:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{@const",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "parse",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "safeParse",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "extend",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "assign",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "invoke",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "run",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Object",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Map",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"schema",
+			"inputs",
+			"shared",
+			"step",
+			"catalog",
+			"factory",
+			"model",
+			"judge",
+			"runtime"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": 1
+			},
+			{
+				"contains": "specification/loops/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/examples/",
+				"weight": -3
+			},
+			{
+				"contains": "test/support/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	}
+}

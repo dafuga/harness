@@ -1,0 +1,184 @@
+{
+	"prepare-targets-and-judge:call": {
+		"validated-request": {
+			"mock": true
+		},
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
+		"$actions": {
+			"target:prepare": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"prepare-targets-and-judge:call-tools-inputs-shape": {
+		"validated-request": {
+			"mock": true
+		},
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
+		"$actions": {
+			"target:prepare": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"prepare-targets-and-judge:transition": {
+		"validated-request": {
+			"mock": true
+		},
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
+		"$actions": {
+			"target:prepare": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"prepare-targets-and-judge:failure": {
+		"validated-request": {
+			"mock": true
+		},
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"target": {
+			"host": "dcnuc3",
+			"target": "production-web"
+		},
+		"$actions": {
+			"target:prepare": {
+				"error": "BUILD_CANCELLED"
+			}
+		}
+	}
+}

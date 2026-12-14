@@ -1,20 +1,30 @@
-import { mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+	mkdirSync,
+	readFileSync,
+	renameSync,
+	symlinkSync,
+	unlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { trackerManagedHostLauncher } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher';
+import { trackerManagedToken } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import type { TrackerHostStartRequest } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import { managedFixtureBindings } from '../../support/trackerManagedProcessFixture';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 
 const node = 'daniel-primary-mbp';
 const client = { node, role: 'hub' as const, apiPort: 49281, syncPort: 49282 };
 
 test(
-	'a provider updated after the launcher was built runs in the next session',
+	'a managed provider is refreshed on launch and reconciled after its pane dies or disappears',
 	{ timeout: 30_000 },
 	() =>
-		withTempRepo(async ({ root, git }) => {
-			git('commit', '--allow-empty', '-m', 'Fixture source');
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
 			const paths = managedFixtureBindings(root);
 			const log = join(root, 'versions');
 			const codex = join(root, 'codex-link');
@@ -25,10 +35,35 @@ test(
 			const signal = new AbortController().signal;
 			await launcher.start(launchInput(root, 1, 'abc123def4'), signal);
 			pointLink(codex, next);
-			await launcher.start(launchInput(root, 2, 'def123abc4'), signal);
+			const latest = launchInput(root, 2, 'def123abc4');
+			await launcher.start(latest, signal);
 			expect(readFileSync(log, 'utf8')).toBe('1.0.0\n1.0.1\n');
+			await verifyLostProvider(launcher, latest, paths.config.stateDirectory, signal);
 		})
 );
+
+async function verifyLostProvider(
+	launcher: ReturnType<typeof trackerManagedHostLauncher>,
+	{ repo, key }: { repo: string; key: string },
+	attempts: string,
+	signal: AbortSignal
+) {
+	const token = trackerManagedToken(node, key);
+	// A killed worker may leave its start receipt and tmux ownership marker but no exit receipt.
+	unlinkSync(join(attempts, token, 'exit'));
+	const probe = join(repo, 'tmux-presence');
+	const panes = join(repo, 'tmux-pane-status');
+	writeFileSync(probe, `HARNESS_TRACKER_ATTEMPT=${token}\n`);
+	const inspect = () => launcher.inspect({ node, keys: [key] }, signal);
+	writeFileSync(panes, '1\n0\n');
+	expect(await inspect()).toMatchObject([{ state: 'live' }]);
+	writeFileSync(panes, '1\n');
+	expect(await inspect()).toMatchObject([{ state: 'lost' }]);
+	writeFileSync(panes, 'unreadable\n');
+	expect(await inspect()).toEqual([]);
+	unlinkSync(probe);
+	expect(await inspect()).toMatchObject([{ state: 'lost' }]);
+}
 
 function installVersion(root: string, version: string, log: string): string {
 	const directory = join(root, version);
@@ -45,7 +80,11 @@ function pointLink(link: string, target: string) {
 	renameSync(`${link}.next`, link);
 }
 
-function launchInput(repo: string, runId: number, itemId: string): TrackerHostStartRequest {
+function launchInput(
+	repo: string,
+	runId: number,
+	itemId: string
+): TrackerHostStartRequest & { repo: string } {
 	return {
 		node,
 		runId,
@@ -58,4 +97,124 @@ function launchInput(repo: string, runId: number, itemId: string): TrackerHostSt
 		queuedAt: Date.now() - 1000,
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
 	};
+}
+
+test(
+	'a headless Muse worker receives the native brief, Tracker client and key stdin, then exits',
+	{ timeout: 30_000 },
+	() =>
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
+			const paths = managedFixtureBindings(root);
+			setupMockMuse(root);
+			vi.stubEnv('HOME', root);
+			try {
+				const launch = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
+				const input = {
+					...launchInput(root, 1, 'abc123def4'),
+					selection: { provider: 'muse', model: 'muse-ember-1.1', intelligence: 'max' } as const
+				};
+				const signal = new AbortController().signal;
+				expect(await launch.start(input, signal)).toEqual({
+					status: 'rejected',
+					detail: 'Muse budget reading is unavailable or stale on this host'
+				});
+				writeMockBudget(root, 0);
+				expect(await launch.start(input, signal)).toEqual({
+					status: 'rejected',
+					detail: 'Muse monthly budget exhausted'
+				});
+				writeMockBudget(root, 1);
+				expect(await launch.start(input, signal)).toMatchObject({
+					status: 'started',
+					session: { state: 'exited', exitCode: 0 }
+				});
+				expectMockMuseProof(root);
+				writeFileSync(join(root, 'muse-billing'), '');
+				const billing = { ...launchInput(root, 2, 'def123abc4'), selection: input.selection };
+				expect(await launch.start(billing, signal)).toMatchObject({
+					status: 'started',
+					session: {
+						state: 'exited',
+						exitCode: 1,
+						diagnostic: 'Error: Muse HTTP 402 billing_error'
+					}
+				});
+			} finally {
+				vi.unstubAllEnvs();
+			}
+		})
+);
+
+function setupMockMuse(root: string) {
+	for (const dir of ['.local/bin', '.config/muse', 'chief-of-staff/state']) {
+		mkdirSync(join(root, dir), { mode: 0o700, recursive: true });
+	}
+	writeFileSync(join(root, '.config/muse/meta-api-key'), 'synthetic-muse-stdin-only', {
+		mode: 0o600
+	});
+	const script = `
+		const fs = require('node:fs');
+		const argv = process.argv.slice(2);
+		const key = fs.readFileSync(0, 'utf8');
+		if (fs.existsSync(${JSON.stringify(join(root, 'muse-billing'))})) {
+			process.stderr.write('HTTP 402 billing_error ' + key + '\\n');
+			process.exit(1);
+		}
+		fs.writeFileSync(${JSON.stringify(join(root, 'muse-proof.json'))}, JSON.stringify({
+			argv, keyMatches: key === 'synthetic-muse-stdin-only',
+			keyInEnv: Object.values(process.env).includes(key),
+			item: process.env.TRACKER_ITEM_ID,
+			run: process.env.TRACKER_RUN_ID,
+			brief: fs.readFileSync(argv[argv.indexOf('--prompt-file') + 1], 'utf8'),
+			client: JSON.parse(fs.readFileSync(process.env.HARNESS_TRACKER_CONFIG, 'utf8'))
+		}));
+	`;
+	writeFileSync(join(root, '.local/bin/muse'), `#!${process.execPath}\n${script}`, { mode: 0o700 });
+}
+
+function writeMockBudget(root: string, remainingUsd: number) {
+	const sampled = new Date().toISOString();
+	writeFileSync(
+		join(root, 'chief-of-staff/state/muse-usage-cache.json'),
+		JSON.stringify({
+			fetchedAt: sampled,
+			asOf: sampled,
+			capUsd: 10,
+			spentMonthUsd: 10 - remainingUsd,
+			remainingUsd
+		})
+	);
+}
+
+function expectMockMuseProof(root: string) {
+	const proof = JSON.parse(readFileSync(join(root, 'muse-proof.json'), 'utf8'));
+	expect(proof).toMatchObject({
+		argv: [
+			'exec',
+			'--provider',
+			'meta',
+			'--model',
+			'muse-ember-1.1',
+			'--reasoning-effort',
+			'max',
+			'--api-key-stdin',
+			'--prompt-file',
+			expect.stringMatching(/brief\.md$/),
+			'--disable-approval',
+			'--sandbox-network',
+			'enabled',
+			'--no-foreign-personal-context',
+			'--disable-reminders',
+			'--disable-request-user-input'
+		],
+		keyMatches: true,
+		keyInEnv: false,
+		item: 'abc123def4',
+		run: '1',
+		brief: expect.stringContaining('First run tracker done.'),
+		client: { apiPort: client.apiPort }
+	});
+	expect(JSON.stringify(proof)).not.toContain('synthetic-muse-stdin-only');
 }

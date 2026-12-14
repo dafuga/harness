@@ -95,3 +95,16 @@ test('with no port named the preview has a port of its own, apart from developme
 	});
 	expect(use.baseURL).toBe(webServer.url);
 }, 30_000);
+
+test('with no port named the preview picks a free port even when 5795 is occupied', async () => {
+	const server = createServer((_request, response) => response.writeHead(200).end('ok'));
+	const bound = await new Promise<boolean>((resolve, reject) => {
+		server.once('error', (error: NodeJS.ErrnoException) =>
+			error.code === 'EADDRINUSE' ? resolve(false) : reject(error)
+		);
+		server.listen(5795, '127.0.0.1', () => resolve(true));
+	});
+	if (bound) servers.push(server);
+	const { webServer } = JSON.parse((await read()).out) as Preview;
+	expect(new URL(webServer.url).port).not.toBe('5795');
+}, 30_000);

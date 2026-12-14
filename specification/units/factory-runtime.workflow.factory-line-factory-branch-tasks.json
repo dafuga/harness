@@ -1,0 +1,173 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-branch-tasks",
+	"uid": "u_sgpskoshvb",
+	"kind": "workflow",
+	"title": "factoryBranchTasks",
+	"responsibility": "Turns a ready step into its branches (one per run-time fan-out item, otherwise one) and merges finished branches' declared outputs back into the run data.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/factoryBranchTasks.ts"],
+		"symbols": ["factoryBranchTasks", "mergeStepOutputs"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "factoryBranchTasks.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "factoryBranchTasks.group",
+				"type": "FactoryParallelGroup | undefined",
+				"required": true
+			},
+			{
+				"name": "factoryBranchTasks.data",
+				"type": "FactoryDataBag",
+				"required": true
+			},
+			{
+				"name": "factoryBranchTasks.upstream",
+				"type": "FactoryBranchView[]",
+				"required": true
+			},
+			{
+				"name": "mergeStepOutputs.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "mergeStepOutputs.views",
+				"type": "FactoryBranchView[]",
+				"required": true
+			},
+			{
+				"name": "mergeStepOutputs.fannedOut",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "mergeStepOutputs.data",
+				"type": "FactoryDataBag",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "factoryBranchTasks",
+				"type": "FactoryBranchTask[] | string"
+			},
+			{
+				"name": "mergeStepOutputs",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "factoryBranchTasks",
+				"inputs": [
+					{
+						"name": "factoryBranchTasks.step",
+						"type": "FactoryStep",
+						"required": true
+					},
+					{
+						"name": "factoryBranchTasks.group",
+						"type": "FactoryParallelGroup | undefined",
+						"required": true
+					},
+					{
+						"name": "factoryBranchTasks.data",
+						"type": "FactoryDataBag",
+						"required": true
+					},
+					{
+						"name": "factoryBranchTasks.upstream",
+						"type": "FactoryBranchView[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryBranchTasks",
+						"type": "FactoryBranchTask[] | string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeStepOutputs",
+				"inputs": [
+					{
+						"name": "mergeStepOutputs.step",
+						"type": "FactoryStep",
+						"required": true
+					},
+					{
+						"name": "mergeStepOutputs.views",
+						"type": "FactoryBranchView[]",
+						"required": true
+					},
+					{
+						"name": "mergeStepOutputs.fannedOut",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "mergeStepOutputs.data",
+						"type": "FactoryDataBag",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeStepOutputs",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/factoryBranchTasks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/factoryBranchTasks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

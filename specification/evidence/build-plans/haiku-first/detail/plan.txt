@@ -1,0 +1,146 @@
+HubListDetailPage — approved design plan
+output/build-plans/HubListDetailPage/run-pf4YtO
+
+Step   | Model                      | Routing row                                    | Minutes | USD
+-------+----------------------------+------------------------------------------------+---------+---------
+data   | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 0.44    | 0.002816
+main   | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 0.39    | 0.002758
+shared | claude-haiku-5-5 (high)    | model-status.md PLAN STEPS / claude-haiku-5-5  | 1.31    | 0.009505
+shared | claude-sonnet-5-5 (medium) | model-status.md PLAN STEPS / claude-sonnet-5-5 | 0.32    | 0.034130
+Planning cost $0.049208
+
+Main page components
+Part                | What it does                                           | Used by           | Image
+--------------------+--------------------------------------------------------+-------------------+-----------------------------------------------------------------------
+HubListDetailPage   | The complete approved page.                            | —                 | [View](output/build-plans/HubListDetailPage/run-pf4YtO/artboard-0.png)
+Page header         | Top band with the breadcrumb 'Lists / Groceries', the  | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-0.png)
+                    | list meta line ('Personal list · 12 items · 7 left'),  |                   |
+                    | and the Edit list and Delete list buttons at the       |                   |
+                    | right.                                                 |                   |
+To do               | Main open-items card with the 'To do' heading and open | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-1.png)
+                    | count, the 'Add an item' text field with its Add       |                   |
+                    | button above the list, and the numbered open rows      |                   |
+                    | (checkbox, item name, meta line, New badge, drag       |                   |
+                    | handle, hover trash icon).                             |                   |
+Done                | Completed-items section below To do with the 'Done'    | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-2.png)
+                    | heading and count, a Clear done action, checked rows   |                   |
+                    | with strikethrough text, and a 'Show 3 more' link at   |                   |
+                    | the bottom.                                            |                   |
+Progress            | Right-side card titled 'Progress' showing the summary  | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-3.png)
+                    | '5 of 12 done', a progress bar, and the remaining      |                   |
+                    | count line ('7 left · last change ...').               |                   |
+List settings panel | Right-side panel with stacked rows: Tracking (with a   | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-4.png)
+                    | 'Change the rule' action), Show on Home (toggle with a |                   |
+                    | short explanation), Due (date and time with a note     |                   |
+                    | about reminders and calendar), and Reminder (value     |                   |
+                    | with a note about when it is sent).                    |                   |
+Agents that can add | Right-side card listing the agents allowed to add      | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-pf4YtO/main-5.png)
+                    | items as chips (Family, Chores), an 'Add an agent'     |                   |
+                    | action, and a short explanation of what agents can do  |                   |
+                    | with the list.                                         |                   |
+
+Shared components
+Part                  | What it does                                     | Used by             | Decision | Design library match | Image
+----------------------+--------------------------------------------------+---------------------+----------+----------------------+----------------------------------------------------------------------
+Breadcrumb            | Lists / Groceries path at the top left of the    | Page header         | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-0.png)
+                      | page header, showing the parent and current list |                     |          |                      |
+                      | name.                                            |                     |          |                      |
+List meta line        | Small secondary line reading Personal list · 12  | Page header         | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-1.png)
+                      | items · 7 left.                                  |                     |          |                      |
+Header action buttons | Edit list outlined button with pencil icon and   | Page header         | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-2.png)
+                      | Delete list outlined button with red text, side  |                     |          |                      |
+                      | by side at the right of the header.              |                     |          |                      |
+Add item row          | Text field with the placeholder Add an item and  | To do               | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-3.png)
+                      | a yellow Add button at its right.                |                     |          |                      |
+List item row         | Open item row with checkbox, item name,          | To do, Done         | adapt    | List items           | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-4.png)
+                      | secondary meta line, optional New badge and a    |                     |          |                      |
+                      | trailing handle or hover icon. In Done the same  |                     |          |                      |
+                      | row shows a checked green box with               |                     |          |                      |
+                      | struck-through text.                             |                     |          |                      |
+Clear done link       | Underlined text action Clear done at the right   | Done                | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-5.png)
+                      | of the Done heading.                             |                     |          |                      |
+Show more link        | Underlined text link Show 3 more at the bottom   | Done                | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-6.png)
+                      | of the Done list.                                |                     |          |                      |
+Progress bar          | Thin rounded track with a green fill showing     | Progress            | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-7.png)
+                      | done versus total.                               |                     |          |                      |
+Change link           | Small underlined text action at the right of a   | List settings panel | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-8.png)
+                      | settings row header, such as Change the date.    |                     |          |                      |
+Toggle setting row    | Row with a bold label, a short explanation below | List settings panel | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-9.png)
+                      | and a green on switch at the right (Show on      |                     |          |                      |
+                      | Home).                                           |                     |          |                      |
+Agent chip            | Rounded chip with a two-letter avatar, agent     | Agents that can add | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-10.png)
+                      | name and a remove x, for example Family and      |                     |          |                      |
+                      | Chores.                                          |                     |          |                      |
+Add an agent button   | Outlined pill button labelled Add an agent next  | Agents that can add | new      | —                    | [View](output/build-plans/HubListDetailPage/run-pf4YtO/shared-11.png)
+                      | to the agent chips.                              |                     |          |                      |
+
+Non-visual modules
+Module                         | What it does                                            | Used by                          | Status
+-------------------------------+---------------------------------------------------------+----------------------------------+------------------
+List identity and location     | Each list has a name (e.g., Groceries, Atlas release    | Desktop page header breadcrumb   | Implied by design
+                               | checklist) and sits under a Lists parent, shown as a    | (Lists / Groceries), Desktop     |
+                               | breadcrumb. The list's scope is shown as a Personal     | page title, Mobile top bar title |
+                               | list. The page needs the name and parent to show where  |                                  |
+                               | the user is.                                            |                                  |
+Item counts and progress       | The list tracks total items and how many are done, and  | Desktop Progress card (count and | Implied by design
+                               | shows the remainder (e.g., 5 of 12 done, 7 of 9 done, 7 | bar), Mobile progress bar under  |
+                               | left). The progress bar is a visual of done versus      | the top bar                      |
+                               | total. Without this data the progress summary cannot be |                                  |
+                               | shown.                                                  |                                  |
+Open items (To do)             | Each open item has text and a checkbox that marks it    | Desktop To do section, Mobile    | Implied by design
+                               | done. Open items are ordered and numbered, and the To   | open-item list                   |
+                               | do heading shows how many are open. The list needs an   |                                  |
+                               | ordered set of unfinished items.                        |                                  |
+Item provenance                | Each item records who added it (a family member or an   | Desktop item rows (meta line     | Implied by design
+                               | agent such as Family, Chores, or Atlas) and when (e.g., | under item name), Mobile item    |
+                               | 18:36, Mon 30 Nov). This is shown as a secondary line   | rows (meta line under item name) |
+                               | under the item name.                                    |                                  |
+Recently added marker          | Some items carry a New badge, which distinguishes       | Desktop item rows (New badge on  | Implied by design
+                               | recently added items from older ones. The data needs a  | Oat milk and Candles for         |
+                               | flag or timestamp that drives this badge.               | Saturday), Mobile item rows (New |
+                               |                                                         | badge)                           |
+Item reordering                | Open items can be placed in an order. The visible drag  | Desktop To do rows (row          | Implied by design
+                               | handles and row numbers show that position is stored    | numbers), Mobile open-item rows  |
+                               | and can be changed by the user.                         | (drag handles)                   |
+Item removal from a row        | A single item can be removed from the list. A trash     | Desktop To do row hover action   | Implied by design
+                               | icon appears on the hovered row (Olive oil) on desktop. |                                  |
+Completed items (Done)         | Checked items are kept in a separate Done section with  | Desktop Done section (count,     | Implied by design
+                               | a count, shown with strikethrough. The section has a    | checked rows, Show 3 more),      |
+                               | limited visible set with a Show N more control (e.g.,   | Mobile Done section (count and   |
+                               | Show 3 more), so the page needs both the full done set  | checked rows)                    |
+                               | and a way to expand it.                                 |                                  |
+Clear done action              | Completed items can be cleared in one action, so the    | Desktop Done section header      | Implied by design
+                               | page needs a bulk action that acts on the Done set.     | (Clear done), Mobile Done        |
+                               |                                                         | section header (Clear done)      |
+Add an item                    | A text field with the placeholder Add an item, and an   | Desktop add row above To do      | Implied by design
+                               | Add button, let the user create a new open item. On     | items, Mobile sticky bottom add  |
+                               | mobile this sits as a fixed bar at the bottom of the    | bar                              |
+                               | screen.                                                 |                                  |
+Due date and time              | The list has a due date and time (e.g., Sat 5 Dec,      | Desktop Due card, Mobile due     | Implied by design
+                               | 10:00). The Due card says the due time is applied to    | chip under the progress bar      |
+                               | reminders and the calendar, so the due value feeds      |                                  |
+                               | those.                                                  |                                  |
+Reminder timing                | The list has a reminder value that is separate from the | Desktop Reminder row in the side | Implied by design
+                               | due time (e.g., Fri 4 Dec, 10:00, or At the due time).  | panel                            |
+                               | The Reminder row shows when the user is reminded.       |                                  |
+Home placement and progress    | The list can be shown or hidden on the Home screen,     | Desktop Show on Home toggle      | Implied by design
+visibility                     | controlled by a Show on Home toggle. When shown, its    | card, Mobile On Home chip        |
+                               | progress appears on the Home card. The mobile view      |                                  |
+                               | shows the On Home status as a chip.                     |                                  |
+Tracking rule                  | The list is linked to a tracking rule, shown in the     | Desktop Tracking card (Change    | Implied by design
+                               | Tracking card with a Change the rule action. The design | the rule), Mobile Tracking link  |
+                               | does not show the rule's contents, only that a rule     |                                  |
+                               | exists and can be changed.                              |                                  |
+Agents allowed to add items    | Agents (e.g., Family, Chores, Atlas) can be granted     | Desktop Agents that can add card | Implied by design
+                               | permission to add items to the list. The panel lists    |                                  |
+                               | the current agents, offers an Add an agent action, and  |                                  |
+                               | includes a short explanation of what those agents can   |                                  |
+                               | do with the list.                                       |                                  |
+List-level actions             | The list can be edited or deleted as a whole.           | Desktop page header Edit list    | Implied by design
+                               |                                                         | button, Desktop page header      |
+                               |                                                         | Delete list button, Mobile top   |
+                               |                                                         | bar overflow menu (contents not  |
+                               |                                                         | visible in the picture)          |
+Back navigation (mobile)       | On mobile, a back control returns the user from the     | Mobile top bar back arrow        | Implied by design
+                               | list to the Lists area, so the page needs a parent      |                                  |
+                               | route.                                                  |                                  |

@@ -1,0 +1,37 @@
+{
+	"validate-request:call": {
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": false,
+		"paid-call-needed": false
+	},
+	"validate-request:cli:mock": {
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": true,
+		"paid-call-needed": false
+	},
+	"validate-request:failure:invalid-request": {
+		"page-name": "",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": false,
+		"paid-call-needed": false
+	},
+	"validate-request:failure:paid-call-refused-in-mock": {
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 10,
+		"mock": true,
+		"paid-call-needed": true
+	},
+	"validate-request:failure:budget-cap-hit": {
+		"page-name": "landing-page",
+		"canvas-name": "desktop-home",
+		"budget-usd": 500,
+		"mock": false,
+		"paid-call-needed": false
+	}
+}

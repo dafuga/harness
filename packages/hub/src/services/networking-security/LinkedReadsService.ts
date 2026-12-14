@@ -1,0 +1,148 @@
+// @harness-uid u_rewihhv273
+import type {
+	HomeReadStamp,
+	HomeTasksPage,
+	LinkedOpenAsks,
+	LinkedRead
+} from '$reports/lib/projects-sessions/hub-home/homeReads.types';
+import type {
+	HomeChatInput,
+	HomeChatReceipt,
+	HomeReminder
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import * as payload from '../../routes/api/hub-home/linkedReadPayload';
+import type { BrowserApi } from '../../utils/browserApi';
+import { freshestRead } from './freshestRead';
+import { failureCode, LinkedComputersService, unsupported, within } from './LinkedComputersService';
+import { homeChatReceipt } from './linkedHomeChat';
+import { mergeLinkedOpenAsks } from './mergeLinkedOpenAsks';
+import type { Connect, LinkedRequest } from './LinkedReadsService.types';
+
+const writeMs = 20_000;
+
+/** Any Tracker can take a Chief of Staff message; the rest needs what it was shown for. */
+function wasShown(
+	{ kind, agentId, itemId, question, armed }: HomeChatInput,
+	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[] }
+): boolean {
+	if (kind === 'message') return agentId === 'cos';
+	if (kind === 'answer')
+		return !!seen.asks?.some((ask) => ask.itemId === itemId && ask.question === question);
+	return !!armed && !!seen.reminders?.some((row) => row.itemId === itemId && row.at === armed);
+}
+
+/**
+ * The live Hub pages' reads: one small request per operation to every online computer linked to
+ * the account, over the end-to-end encrypted device connection. The Hub stores nothing of it.
+ */
+export class LinkedReadsService {
+	private readonly computers: LinkedComputersService;
+	private readonly underWay = new Map<string, Promise<unknown>>();
+	/** What each computer showed last, which is all that may be answered there. */
+	private asks = new Map<string, LinkedOpenAsks['asks']>();
+	private reminded = new Map<string, HomeReminder[]>();
+
+	constructor(api: BrowserApi, actor: string, create?: Connect) {
+		this.computers = new LinkedComputersService(api, actor, create);
+	}
+
+	/** The questions waiting for an answer. Calls made while one is under way share it. */
+	openAsks(): Promise<LinkedRead<LinkedOpenAsks>> {
+		return this.shared('asks', async () => {
+			const result = await this.computers.read({
+				method: 'homeOpenAsks',
+				parse: payload.parseLinkedOpenAsks
+			});
+			if (result.state !== 'ready') return result;
+			const { linked, answers } = result;
+			this.asks = new Map(answers.map(({ hostId, value }) => [hostId, value.asks]));
+			const value = mergeLinkedOpenAsks(answers.map((answer) => answer.value));
+			return { state: 'ready', value, linked, answered: answers.length };
+		});
+	}
+
+	/** The first 20 cards of each column with its true total, or the part of one column named. */
+	tasksBoard(page?: HomeTasksPage) {
+		const fields = page;
+		return this.freshest({ method: 'homeTasksBoard', parse: payload.parseTasksBoard, fields });
+	}
+
+	/** One task; `task` is null when there is none the Hub may show. */
+	taskDetail(itemId: string) {
+		const fields = { itemId };
+		return this.freshest({ method: 'homeTaskDetail', parse: payload.parseTaskDetail, fields });
+	}
+
+	/** The last messages with Chief of Staff, with receipts and replies. */
+	chiefMessages() {
+		return this.freshest({ method: 'homeChiefMessages', parse: payload.parseChiefMessages });
+	}
+
+	agents() {
+		return this.freshest({ method: 'homeAgents', parse: payload.parseAgents });
+	}
+
+	plans() {
+		return this.freshest({ method: 'homePlans', parse: payload.parsePlans });
+	}
+
+	reminders() {
+		return this.freshest(
+			{ method: 'homeReminders', parse: payload.parseReminders },
+			(hostId, { reminders }, first) => {
+				if (first) this.reminded.clear();
+				this.reminded.set(hostId, reminders);
+			}
+		);
+	}
+
+	/**
+	 * Hands an answer, a reminder tap or a Chief of Staff message to one computer that showed what
+	 * it is for. Null means it was not sent. Once a computer may have received it, no other is tried.
+	 */
+	async send(message: HomeChatInput): Promise<HomeChatReceipt | null> {
+		for (const [hostId, link] of this.computers.connected()) {
+			const seen = { asks: this.asks.get(hostId), reminders: this.reminded.get(hostId) };
+			if (!wasShown(message, seen)) continue;
+			try {
+				const reply = await within(link.chat(message), writeMs);
+				return homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+			} catch (cause) {
+				if (unsupported(cause as Error)) continue;
+				if (failureCode(cause as Error) === 'invalid-message')
+					return { id: message.id, status: 'refused' };
+				this.computers.drop(hostId, link);
+				return { id: message.id, status: 'unconfirmed' };
+			}
+		}
+		return null;
+	}
+
+	close(): void {
+		this.computers.close();
+		this.asks.clear();
+		this.reminded.clear();
+	}
+
+	private freshest<T extends HomeReadStamp>(
+		request: LinkedRequest<T>,
+		seen?: (hostId: string, value: T, first: boolean) => void
+	): Promise<LinkedRead<T>> {
+		return this.shared(request.method + JSON.stringify(request.fields ?? null), async () => {
+			const result = await this.computers.read(request);
+			if (result.state !== 'ready') return result;
+			const { linked, answers } = result;
+			answers.forEach(({ hostId, value }, index) => seen?.(hostId, value, index === 0));
+			const value = freshestRead(answers.map((answer) => answer.value));
+			return { state: 'ready', value, linked, answered: answers.length };
+		});
+	}
+
+	private shared<T>(key: string, read: () => Promise<LinkedRead<T>>): Promise<LinkedRead<T>> {
+		const known = this.underWay.get(key) as Promise<LinkedRead<T>> | undefined;
+		if (known) return known;
+		const started = read().finally(() => this.underWay.delete(key));
+		this.underWay.set(key, started);
+		return started;
+	}
+}

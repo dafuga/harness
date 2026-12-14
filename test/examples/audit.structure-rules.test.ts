@@ -55,6 +55,22 @@ test('Reports a folder name that is not kebab-case', () => {
 	]);
 });
 
+test('Accepts a component examples folder only under src/components', () => {
+	const dirs = [
+		'src/components/shared/Sidebar.examples',
+		'packages/hub/src/components/Sidebar.examples',
+		'src/lib/Sidebar.examples',
+		'src/components/sidebar.examples',
+		'src/components/Sidebar.examples.extra'
+	];
+	const input = { profile: 'lib' as const, files: [], dirs };
+	const output = auditHarnessStructure(input).filter((f) => f.rule === 'folder-name-pattern');
+	expect(output.map((finding) => finding.path)).toEqual(dirs.slice(2));
+	record('auditHarnessStructure', 'accepts-a-component-examples-folder-only-under-src-components', [
+		{ name: '<Part>.examples folders in and out of src/components', input, output }
+	]);
+});
+
 test('Returns no findings for an empty snapshot', () => {
 	const emptyOutput = auditHarnessStructure(emptySnapshot);
 	const srcOutput = auditHarnessStructure(srcOnlySnapshot);

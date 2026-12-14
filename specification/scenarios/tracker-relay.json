@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "tracker-relay",
+	"title": "Spoke relay ends a stale tunnel listener before binding",
+	"kind": "headless",
+	"units": ["script.tracker-relay"],
+	"states": [
+		{
+			"id": "fake-listener",
+			"title": "Relay script run against fake ssh and listener tools",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"builds": [],
+	"tests": [
+		{
+			"id": "relay",
+			"kind": "unit",
+			"runner": "vitest",
+			"target": "test/tracker-relay.test.ts"
+		}
+	],
+	"evidence": [
+		{
+			"id": "relay",
+			"kind": "assertions",
+			"states": ["fake-listener"],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

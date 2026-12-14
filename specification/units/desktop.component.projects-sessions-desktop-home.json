@@ -16,7 +16,7 @@
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"reports.component.modal",
-			"reports.component.projects-sessions-hub-home-hub-home-board",
+			"reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -26,7 +26,12 @@
 	},
 	"owns": {
 		"source": ["packages/desktop/src/components/projects-sessions/DesktopHome.svelte"],
-		"symbols": ["DesktopHome", "DesktopHome.accountMenu", "DesktopHome.projectActions"]
+		"symbols": [
+			"DesktopHome",
+			"DesktopHome.accountPanel",
+			"DesktopHome.accountMenu",
+			"DesktopHome.projectActions"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -99,6 +104,18 @@
 		"initialization": [],
 		"snippets": [
 			{
+				"name": "DesktopHome.accountPanel",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "DesktopHome.accountPanel",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "DesktopHome.accountMenu",
 				"inputs": [],
 				"outputs": [
@@ -137,6 +154,11 @@
 		},
 		{
 			"unit": "desktop.function.projects-sessions-desktop-home-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.function.projects-sessions-native-personal-actions",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -191,7 +213,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.component.projects-sessions-hub-home-hub-home-board",
+			"unit": "reports.component.projects-sessions-hub-home-hub-personal-workspace",
 			"via": "import",
 			"origin": "derived"
 		},

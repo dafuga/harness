@@ -1,0 +1,65 @@
+{
+	"name": "95fm89-game-authoring-e2e",
+	"goal": "Fix game-authoring.spec.ts test 4 cancelled-reload dead wait and test 8 low-FPS GamePreview timestep cap",
+	"createdAt": "2026-12-06T19:53:07.916Z",
+	"updatedAt": "2026-12-06T20:00:00.251Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T19:54:21.137Z",
+			"evidence": "Reproduced both failures on main: test 4 hit 30s timeout (26.4s baseline from 9x2s cancelled page.reload timeouts) and test 8 hit 5s Door open timeout at x=2.40 under slow 3D frames because GamePreview caps carry at tick*4 (66.7ms)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T19:54:22.334Z",
+			"evidence": "game-authoring.spec.ts relied on wall-clock rAF speed, missing slow-frame (250ms/frame) catch-up regressions, and game-unsaved-fixture.ts awaited page.reload({timeout:2000}) after dismissing beforeunload instead of verifying same-document survival."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T19:59:34.055Z",
+			"evidence": "Recorded red failure at 98f526e945: slow 250ms/frame held ArrowRight failed to reach Door open."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T19:59:36.247Z",
+			"evidence": "Raised GamePreview.svelte loop accumulator cap from tick*4 (66.7ms) to tick*15 (250ms) and batched run/onRun updates once per animation frame in commit 21db25b1ca."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T20:00:00.251Z",
+			"evidence": "Same unchanged regression test passed at 21db25b1ca with identical environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

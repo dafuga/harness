@@ -1,0 +1,218 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-reply-detail",
+	"uid": "u_glwdf4lpg6",
+	"kind": "component",
+	"title": "HubReplyDetail",
+	"responsibility": "Displays a received message reply task with an editable draft, send and discard actions, chat link, and history.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-a",
+			"reports.component.shared-primitives-atoms-html-article",
+			"reports.component.shared-primitives-atoms-html-blockquote",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-footer",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-header",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-ol",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-atoms-html-time",
+			"reports.component.shared-primitives-linkified-text"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubReplyDetail.svelte"],
+		"symbols": ["HubReplyDetail"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubReplyDetail.task",
+				"type": "HubReplyTask",
+				"required": true,
+				"description": "Reply task metadata including title, area, agent, received message, and history entries."
+			},
+			{
+				"name": "HubReplyDetail.draft",
+				"type": "HomeOutgoingDraft",
+				"required": true,
+				"description": "Outgoing draft record containing the channel, recipients, body, revision, status, and receipt."
+			},
+			{
+				"name": "HubReplyDetail.scope",
+				"type": "HubReplyScope",
+				"required": true,
+				"description": "Active Hub board scope passed from the parent view."
+			},
+			{
+				"name": "HubReplyDetail.onEdit",
+				"type": "(version: HomeOutgoingVersion, body: string) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the draft version and modified body before sending an edited draft."
+			},
+			{
+				"name": "HubReplyDetail.onSend",
+				"type": "(version: HomeOutgoingVersion) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the draft version to send the reply."
+			},
+			{
+				"name": "HubReplyDetail.onDiscard",
+				"type": "(version: HomeOutgoingVersion) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the draft version to discard the reply."
+			},
+			{
+				"name": "HubReplyDetail.onOpenChat",
+				"type": "(agentId: string) => void",
+				"required": true,
+				"description": "Callback invoked with the agent identifier to open the agent conversation."
+			},
+			{
+				"name": "HubReplyDetail.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when the close button is clicked or after a send or discard finishes."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubReplyDetail",
+				"type": "markup",
+				"description": "Markup for the reply detail article showing the received message, editable reply form, status actions, and history list."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reply-list-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-a",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-article",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-blockquote",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-footer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-header",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ol",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-time",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-linkified-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-reply-tasks",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubReplyDetail.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubReplyDetail.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

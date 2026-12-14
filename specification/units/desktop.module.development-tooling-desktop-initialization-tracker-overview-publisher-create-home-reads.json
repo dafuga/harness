@@ -1,0 +1,252 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-create-home-reads",
+	"uid": "u_zzarmdgcjo",
+	"kind": "module",
+	"title": "createHomeReads",
+	"responsibility": "Answer linked Home requests on the Mac. Check privacy before choosing cards and again with their details, keeping only runs and machines between reads.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
+		],
+		"symbols": ["shareHomeSources", "createHomeReads"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "shareHomeSources.fetcher",
+				"type": "typeof fetch",
+				"required": false,
+				"description": "Reads the local Tracker. Defaults to the global fetch."
+			},
+			{
+				"name": "createHomeReads.fetcher",
+				"type": "typeof fetch",
+				"required": false,
+				"description": "Reads the local Tracker. Defaults to the global fetch."
+			},
+			{
+				"name": "createHomeReads.shared",
+				"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
+				"required": false,
+				"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createHomeReads",
+				"type": "unknown",
+				"description": "One handler per wire method, each taking the request version and returning that operation’s data."
+			}
+		],
+		"errors": [
+			{
+				"name": "RemoteFailure",
+				"type": "thrown",
+				"description": "Rejects invalid input with invalid-message and unsupported versions or missing list routes with unknown-method."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "shareHomeSources",
+				"inputs": [
+					{
+						"name": "shareHomeSources.fetcher",
+						"type": "typeof fetch",
+						"required": false,
+						"description": "Reads the local Tracker. Defaults to the global fetch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "shareHomeSources",
+						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
+						"description": "Shares runs and machines for up to thirty seconds and expires them after writes."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "createHomeReads",
+				"inputs": [
+					{
+						"name": "createHomeReads.fetcher",
+						"type": "typeof fetch",
+						"required": false,
+						"description": "Reads the local Tracker. Defaults to the global fetch."
+					},
+					{
+						"name": "createHomeReads.shared",
+						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
+						"required": false,
+						"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createHomeReads",
+						"type": "unknown",
+						"description": "One handler per wire method, each taking the request version and returning that operation’s data."
+					}
+				],
+				"errors": [
+					{
+						"name": "RemoteFailure",
+						"type": "thrown",
+						"description": "Rejects invalid input with invalid-message and unsupported versions or missing list routes with unknown-method."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hidden-guard",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-read-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-tracker-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-chief-messages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-open-asks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-plans",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-flagged",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-plans",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-task-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-tasks-board",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-share-sources",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-parse-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-field-values",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-json-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-targets",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

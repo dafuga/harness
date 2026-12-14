@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/qa-sync-service/detectRetest.ts"],
-		"symbols": ["detectRetest"]
+		"symbols": ["detectRetest", "detectFailedRetest"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -23,12 +23,21 @@
 				"name": "detectRetest.retest",
 				"type": "QaSyncConfig['retest']",
 				"required": true
+			},
+			{
+				"name": "detectFailedRetest.text",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
 			{
 				"name": "detectRetest",
 				"type": "string[]"
+			},
+			{
+				"name": "detectFailedRetest",
+				"type": "boolean"
 			}
 		],
 		"errors": [],
@@ -52,6 +61,24 @@
 					{
 						"name": "detectRetest",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "detectFailedRetest",
+				"inputs": [
+					{
+						"name": "detectFailedRetest.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectFailedRetest",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

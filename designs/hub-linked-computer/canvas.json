@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub linked computer dialog: open projects, connecting, lost session and unlink",
+	"artboards": [
+		{
+			"file": "ProjectsDesktop.html",
+			"title": "Projects open on this Mac (web and Mac)"
+		},
+		{
+			"file": "ProjectsTablet.html",
+			"title": "Projects open on this Mac (tablet)"
+		},
+		{
+			"file": "ProjectsPhone.html",
+			"title": "Projects open on this Mac (iPhone sheet)"
+		},
+		{
+			"file": "ConnectingDesktop.html",
+			"title": "Connecting to this Mac (web and Mac)"
+		},
+		{
+			"file": "SessionLostDesktop.html",
+			"title": "Connection lost clears the list (web and Mac)"
+		},
+		{
+			"file": "UnlinkDesktop.html",
+			"title": "Unlink confirmation (web and Mac)"
+		},
+		{
+			"file": "UnlinkPhone.html",
+			"title": "Unlink confirmation (iPhone sheet)"
+		}
+	]
+}

@@ -10,7 +10,8 @@
 	"owns": {
 		"source": [
 			"src/services/execution-runtimes/PrivateBrowserPhoneService.ts",
-			"src/services/execution-runtimes/PrivateBrowserPhoneService.types.ts"
+			"src/services/execution-runtimes/PrivateBrowserPhoneService.types.ts",
+			"src/services/execution-runtimes/private-browser-phone-service/offerAnswer.ts"
 		],
 		"symbols": [
 			"privateBrowserPhonePaths",
@@ -20,11 +21,17 @@
 			"PrivateBrowserPhoneService.challenge",
 			"PrivateBrowserPhoneService.grantViewer",
 			"PrivateBrowserPhoneService.activeOffer",
+			"PrivateBrowserPhoneService.signedOffer",
 			"PrivateBrowserPhoneService.submit",
 			"PrivateBrowserFieldScope",
 			"PrivateBrowserPhoneOffer",
 			"PrivateBrowserPhoneConfig",
-			"PendingPhoneOffer"
+			"PrivateBrowserDelivery",
+			"PrivateBrowserPhoneRoutes",
+			"PendingPhoneOffer",
+			"fieldScope",
+			"approvedSeal",
+			"refusesOffer"
 		]
 	},
 	"contract": {
@@ -73,10 +80,46 @@
 				"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
 			},
 			{
+				"name": "PrivateBrowserPhoneService.signedOffer.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
+			},
+			{
 				"name": "PrivateBrowserPhoneService.submit.proof",
 				"type": "VaultProof",
 				"required": true,
 				"description": "An enrolled device proof signed for submission with the sealed values and every field and action bound by the offer."
+			},
+			{
+				"name": "approvedSeal.wire",
+				"type": "VaultWireValidator",
+				"required": true,
+				"description": "Decodes the signed payload against the delivery shape."
+			},
+			{
+				"name": "approvedSeal.offer",
+				"type": "PrivateBrowserPhoneOffer",
+				"required": true,
+				"description": "The reviewed offer that the approval must repeat in full."
+			},
+			{
+				"name": "approvedSeal.payload",
+				"type": "string",
+				"required": true,
+				"description": "The payload the device signed: base64url JSON that repeats the offer and carries the sealed entry."
+			},
+			{
+				"name": "refusesOffer.payload",
+				"type": "string",
+				"required": true,
+				"description": "The payload the device signed: base64url JSON with its decision and the request it answers."
+			},
+			{
+				"name": "refusesOffer.requestId",
+				"type": "string",
+				"required": true,
+				"description": "The request that the refusal must name."
 			}
 		],
 		"outputs": [
@@ -226,6 +269,25 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "PrivateBrowserPhoneService.signedOffer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.signedOffer.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.signedOffer",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "PrivateBrowserPhoneService.submit",
 				"inputs": [
 					{
@@ -238,8 +300,64 @@
 				"outputs": [
 					{
 						"name": "PrivateBrowserPhoneService.submit",
-						"type": "Promise<boolean>",
+						"type": "Promise<PrivateBrowserDelivery>",
 						"description": "True after reviewed submission, private tab disposal and independent result verification. False for refusal or incomplete verification."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "approvedSeal",
+				"inputs": [
+					{
+						"name": "approvedSeal.wire",
+						"type": "VaultWireValidator",
+						"required": true,
+						"description": "Decodes the signed payload against the delivery shape."
+					},
+					{
+						"name": "approvedSeal.offer",
+						"type": "PrivateBrowserPhoneOffer",
+						"required": true,
+						"description": "The reviewed offer that the approval must repeat in full."
+					},
+					{
+						"name": "approvedSeal.payload",
+						"type": "string",
+						"required": true,
+						"description": "The payload the device signed: base64url JSON that repeats the offer and carries the sealed entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedSeal",
+						"type": "VaultSealed | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "refusesOffer",
+				"inputs": [
+					{
+						"name": "refusesOffer.payload",
+						"type": "string",
+						"required": true,
+						"description": "The payload the device signed: base64url JSON with its decision and the request it answers."
+					},
+					{
+						"name": "refusesOffer.requestId",
+						"type": "string",
+						"required": true,
+						"description": "The request that the refusal must name."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refusesOffer",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

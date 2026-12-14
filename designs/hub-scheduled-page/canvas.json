@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubScheduledPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Scheduled tasks: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Scheduled tasks: phone"
+		}
+	]
+}

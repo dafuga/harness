@@ -11,6 +11,7 @@ export function bridgeScreen(
 	screen: Duplex,
 	admitted: () => boolean = () => true
 ): void {
+	let resume: ReturnType<typeof setInterval> | undefined;
 	const allowed = () => {
 		if (admitted()) return true;
 		screen.destroy();
@@ -21,15 +22,14 @@ export function bridgeScreen(
 		if (!allowed()) return;
 		socket.send(chunk, { binary: true });
 		// A slow phone pauses the screen instead of growing this process without bound.
-		if (socket.bufferedAmount > maxBuffered) {
-			screen.pause();
-			const resume = setInterval(() => {
-				if (socket.bufferedAmount > maxBuffered) return;
-				clearInterval(resume);
-				screen.resume();
-			}, 100);
-			socket.once('close', () => clearInterval(resume));
-		}
+		if (socket.bufferedAmount <= maxBuffered || resume) return;
+		screen.pause();
+		resume = setInterval(() => {
+			if (socket.bufferedAmount > maxBuffered) return;
+			clearInterval(resume);
+			resume = undefined;
+			screen.resume();
+		}, 100);
 	});
 	screen.once('end', () => socket.close());
 	screen.once('error', () => socket.terminate());
@@ -37,5 +37,8 @@ export function bridgeScreen(
 		if (allowed()) screen.write(data);
 	});
 	socket.on('error', () => socket.terminate());
-	socket.once('close', () => screen.destroy());
+	socket.once('close', () => {
+		clearInterval(resume);
+		screen.destroy();
+	});
 }

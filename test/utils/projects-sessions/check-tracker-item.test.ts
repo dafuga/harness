@@ -80,3 +80,33 @@ test('check requires strict Dice above 0.8 for open items and admits containment
 	expect(check(rows, 'please do it')).toEqual({ ignored: [], open: [] });
 	expect(() => check(rows, ' ')).toThrow('check needs some text to search for');
 });
+
+test('semantic advertising matches include blocked, parked and recently completed work', () => {
+	const now = Date.parse('2026-11-29T21:30:00Z');
+	const title = 'Marketing ads';
+	const rows = [
+		{ id: 'blocked', title, status: 'blocked' },
+		{ id: 'parked', title, status: 'open', parked_until: '2026-12-01T00:00:00Z' },
+		{ id: 'recent', title, status: 'done', updated_at: '2026-11-28T00:00:00Z' },
+		{ id: 'old', title, status: 'done', updated_at: '2026-11-01T00:00:00Z' },
+		{ id: 'distinct', title: 'Marketing strategy', status: 'open' }
+	];
+	expect(check(rows, 'Ad campaigns', { now }).open.map(({ id }) => id)).toEqual([
+		'blocked',
+		'parked',
+		'recent'
+	]);
+});
+
+test('the scheduler incident matches across symptom descriptions without blocking related repairs', () => {
+	const rows = [
+		{ id: 'ggax0r', title: "Tracker: stale 'running' run blocks relaunch (tkbvwk #254)" },
+		{ id: '6t6fda', title: 'Tracker: retry work blocked only on host or check capacity' },
+		{ id: 'yw4q4z', title: 'Tracker: hub stuck in open transaction; sessions vanish' }
+	].map((row) => ({ ...row, status: 'blocked' }));
+	expect(
+		check(rows, 'Tracker: launch scheduler stalls on dispatch timeouts - fix for good').open.map(
+			({ id }) => id
+		)
+	).toEqual(['yw4q4z']);
+});

@@ -1,0 +1,180 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-chess-fen",
+	"uid": "u_z5mke6ekqv",
+	"kind": "function",
+	"title": "hubChessFen",
+	"responsibility": "Parses chess FEN strings into board positions and provides piece glyph, label, and square color helpers.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubChessFen.ts",
+			"packages/reports/src/components/projects-sessions/hub-home/hubChessFen.types.ts"
+		],
+		"symbols": [
+			"pieceGlyph",
+			"pieceLabel",
+			"parseFen",
+			"isLightSquare",
+			"ChessColor",
+			"ChessPieceType",
+			"ChessPiece",
+			"ChessSquare",
+			"ChessPosition"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "pieceGlyph.piece",
+				"type": "ChessPiece",
+				"required": true,
+				"description": "Chess piece with color and piece type."
+			},
+			{
+				"name": "pieceLabel.piece",
+				"type": "ChessPiece",
+				"required": true,
+				"description": "Chess piece with color and piece type."
+			},
+			{
+				"name": "parseFen.fen",
+				"type": "string",
+				"required": true,
+				"description": "FEN string whose piece-placement and active-turn fields are parsed."
+			},
+			{
+				"name": "isLightSquare.square",
+				"type": "string",
+				"required": true,
+				"description": "Algebraic board coordinate such as 'a1' or 'e4'."
+			}
+		],
+		"outputs": [
+			{
+				"name": "pieceGlyph",
+				"type": "string",
+				"description": "Unicode chess symbol followed by a text presentation selector."
+			},
+			{
+				"name": "pieceLabel",
+				"type": "string",
+				"description": "Human-readable piece name combining color and type, such as 'white king'."
+			},
+			{
+				"name": "parseFen",
+				"type": "ChessPosition | undefined",
+				"description": "Parsed 8x8 ranks array and side to move, or undefined if the placement or turn is malformed."
+			},
+			{
+				"name": "isLightSquare",
+				"type": "boolean",
+				"description": "True when the algebraic square is a light square, false for a dark square."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "pieceGlyph",
+				"inputs": [
+					{
+						"name": "pieceGlyph.piece",
+						"type": "ChessPiece",
+						"required": true,
+						"description": "Chess piece with color and piece type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pieceGlyph",
+						"type": "string",
+						"description": "Unicode chess symbol followed by a text presentation selector."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "pieceLabel",
+				"inputs": [
+					{
+						"name": "pieceLabel.piece",
+						"type": "ChessPiece",
+						"required": true,
+						"description": "Chess piece with color and piece type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pieceLabel",
+						"type": "string",
+						"description": "Human-readable piece name combining color and type, such as 'white king'."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "parseFen",
+				"inputs": [
+					{
+						"name": "parseFen.fen",
+						"type": "string",
+						"required": true,
+						"description": "FEN string whose piece-placement and active-turn fields are parsed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseFen",
+						"type": "ChessPosition | undefined",
+						"description": "Parsed 8x8 ranks array and side to move, or undefined if the placement or turn is malformed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isLightSquare",
+				"inputs": [
+					{
+						"name": "isLightSquare.square",
+						"type": "string",
+						"required": true,
+						"description": "Algebraic board coordinate such as 'a1' or 'e4'."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isLightSquare",
+						"type": "boolean",
+						"description": "True when the algebraic square is a light square, false for a dark square."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubChessFen.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubChessFen.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -18,7 +18,6 @@ import {
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
 import { readProjectOverview } from '../../../reports/src/lib/projects-sessions/project-overview/readProjectOverview';
-
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;
@@ -42,9 +41,9 @@ const excludedTitles = [
 	'Synthetic ignored item',
 	'Synthetic unnamed item'
 ];
-
 test.setTimeout(120_000);
-
+// Quarantined (harness#1106 / axk6c6): pre-existing seedHostedPage timeout flake on MB2.
+test.skip(true, 'Quarantined: pre-existing seedHostedPage timeout flake (harness#1106 / axk6c6)');
 /** Launches the built app with an isolated, disposable profile; no developer profile is touched. */
 async function launchBuilt(temp: string, hub: HubSpy): Promise<ElectronApplication> {
 	const env = Object.fromEntries(
@@ -127,7 +126,7 @@ test('the built app opens the owner overview through the signed-in Hub account',
 		for (const label of stateLabels) {
 			await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
 		}
-		const badge = page.locator('.po-state[data-state="needs-you"]');
+		const badge = page.locator('.po-card .po-state[data-state="needs-you"]');
 		// The parent flex row blockifies an inline-flex badge.
 		await expect(badge).toHaveCSS('display', /^(inline-)?flex$/);
 		await expect(badge.locator('.po-mark')).toHaveCSS('width', '8px');

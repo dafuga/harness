@@ -1,0 +1,103 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hidden-guard",
+	"uid": "u_p4n4j72hbz",
+	"kind": "module",
+	"title": "hiddenGuard",
+	"responsibility": "Takes deleted, sensitive, ignored, personal and family items, their steps and sessions, and text that names one by title or id, out of a Tracker read. Text that describes one in other words is not recognised.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.types.ts"
+		],
+		"symbols": ["guardHidden", "HiddenGuard", "HiddenNames", "QuoteTest"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "guardHidden.hidden",
+				"type": "TrackerHiddenItem[]",
+				"required": true,
+				"description": "Every hidden item by id and title, with everything below one, as the Tracker lists them."
+			}
+		],
+		"outputs": [
+			{
+				"name": "guardHidden",
+				"type": "HiddenGuard",
+				"description": "Checks for items, for sessions and for one full Tracker read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "guardHidden",
+				"inputs": [
+					{
+						"name": "guardHidden.hidden",
+						"type": "TrackerHiddenItem[]",
+						"required": true,
+						"description": "Every hidden item by id and title, with everything below one, as the Tracker lists them."
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardHidden",
+						"type": "HiddenGuard",
+						"description": "Checks for items, for sessions and for one full Tracker read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hidden-names",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-shown-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

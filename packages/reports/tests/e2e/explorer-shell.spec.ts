@@ -83,14 +83,14 @@ for (const [screen, width, height] of screens) {
 			await page.keyboard.press('Tab');
 			await expect(combo(bar, name)).toBeFocused();
 		}
-		// The bar spans the screen whatever frame the root also names, and the title under it keeps
-		// the size of the explorer: no rule of the console that was reaches inside.
+		// The bar spans the layout viewport. The explorer title keeps its frame's type size.
 		const [span, title, earlier] = [
 			await box(bar),
 			page.getByRole('heading', { name: 'Title in the explorer' }),
 			page.getByRole('heading', { name: 'Title in the earlier frame' })
 		];
-		expect([span.x, span.width]).toEqual([0, width]);
+		const contentWidth = await page.evaluate(() => document.documentElement.clientWidth);
+		expect([span.x, span.width]).toEqual([0, contentWidth]);
 		expect(parseFloat(await styled(title, 'font-size'))).toBeGreaterThan(
 			parseFloat(await styled(earlier, 'font-size'))
 		);

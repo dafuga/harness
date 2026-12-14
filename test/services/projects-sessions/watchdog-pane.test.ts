@@ -33,6 +33,17 @@ test('idlePrompt rejects typed text, busy output, other cursors and unsafe captu
 		pane({ screen: codexTrust, y: 6 })
 	];
 	expect(captures.map((capture) => service.idlePrompt(capture))).toEqual(captures.map(() => null));
+	const gemini =
+		'Antigravity CLI\n──────────────\n> Auto mode: edits & safe commands auto-approved (shift+tab to cycle)\n──────────────\n? for shortcuts   auto · Gemini 4 Neon · medium';
+	const active = pane({ currentCommand: 'bash', screen: gemini });
+	expect(service.deliveryPrompt(active)).toBe('gemini');
+	for (const screen of [
+		gemini.replace(/> Auto mode:.*\n/, '> draft text\n'),
+		gemini.replace('Antigravity CLI', 'Working · Esc to cancel'),
+		gemini.replace('Gemini 4 Neon', 'unknown'),
+		'Accessing workspace:\n\n> Yes, I trust this folder'
+	])
+		expect(service.deliveryPrompt({ ...active, screen })).toBeNull();
 });
 
 test('startupPrompt recognizes the active provider menu and only confirms selected detached trust dialogs', () => {

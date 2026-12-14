@@ -1,0 +1,786 @@
+{
+	"schemaVersion": 1,
+	"name": "UIBuildFactory",
+	"summary": "Implements harness build ui to build an approved UI page bottom-up on branch build/<item> with no human gate, testing each part through its module factory and gating the finished page with TestFactory.",
+	"context": {
+		"app": "harness-build-ui",
+		"environment": "mock",
+		"actsFor": "requester",
+		"readableData": [
+			"validated-request",
+			"tracker-item",
+			"initial-receipt",
+			"settled-plan",
+			"judge-rows",
+			"build-receipt"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 5,
+		"reserveBeforeCallUsd": 0.25,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "receipt:read",
+			"scope": "branch",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "tracker:read",
+			"scope": "tracker",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:push-branch",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 24
+			}
+		},
+		{
+			"action": "target:prepare",
+			"scope": "workspace",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "module-tests:invoke",
+			"scope": "module",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "part-tester:run",
+			"scope": "workspace",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "registry:update",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 24
+			}
+		},
+		{
+			"action": "test-factory:invoke",
+			"scope": "test-factory",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "validate-build-request",
+			"summary": "Validate name, from, parts, target, concurrency, mode, item, and mock, and check any resumable receipt for status, continue, or cancel.",
+			"inputs": [
+				"name",
+				"from",
+				"parts",
+				"target",
+				"concurrency",
+				"mode",
+				"item",
+				"mock"
+			],
+			"outputs": [
+				"validated-request"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"receipt:read"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "resolve-tracker-item",
+			"summary": "Resolve the tracker item for the approved UI page.",
+			"inputs": [
+				"validated-request",
+				"item"
+			],
+			"outputs": [
+				"tracker-item"
+			],
+			"after": [
+				"validate-build-request"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"tracker:read"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "write-initial-receipt",
+			"summary": "Write the initial build.json receipt and push branch build/<item>.",
+			"inputs": [
+				"validated-request",
+				"tracker-item"
+			],
+			"outputs": [
+				"initial-receipt"
+			],
+			"after": [
+				"resolve-tracker-item"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:push-branch"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "verify-plan-and-settle-parts",
+			"summary": "Verify the plan and settle the UI parts to build, skipping parts already landed in a resumed receipt.",
+			"inputs": [
+				"initial-receipt",
+				"tracker-item",
+				"parts"
+			],
+			"outputs": [
+				"settled-plan"
+			],
+			"after": [
+				"write-initial-receipt"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-targets-and-judge",
+			"summary": "Prepare the build targets on host:dcnuc3 and load the judge rows for part review.",
+			"inputs": [
+				"settled-plan",
+				"target"
+			],
+			"outputs": [
+				"prepared-targets",
+				"judge-rows"
+			],
+			"after": [
+				"verify-plan-and-settle-parts"
+			],
+			"placement": "host:dcnuc3",
+			"outsideActions": [
+				"target:prepare"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "group-dependency-waves",
+			"summary": "Group the settled UI parts into dependency waves within the requested concurrency.",
+			"inputs": [
+				"settled-plan",
+				"parts",
+				"concurrency"
+			],
+			"outputs": [
+				"dependency-waves"
+			],
+			"after": [
+				"prepare-targets-and-judge"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "queue-wave-work",
+			"summary": "Queue dependency-wave work into ui-wave-pool.",
+			"inputs": [
+				"dependency-waves"
+			],
+			"outputs": [
+				"wave-work"
+			],
+			"after": [
+				"group-dependency-waves"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "code-part",
+			"summary": "Code one UI part after reserving spend for the part.",
+			"inputs": [
+				"wave-work",
+				"prepared-targets",
+				"judge-rows"
+			],
+			"outputs": [
+				"ui-part-code"
+			],
+			"after": [
+				"queue-wave-work"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"promptFile": "prompts/code-part.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.25,
+					"perMinuteUsd": 0.25
+				},
+				"timeoutMs": 1020000,
+				"validationCheck": {
+					"name": "ui-part-coded",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "run-module-unit-tests",
+			"summary": "Run that UI module unit tests through the module's own factory and contract, not ad hoc; a failing module returns to code-part for rework.",
+			"inputs": [
+				"ui-part-code"
+			],
+			"outputs": [
+				"module-test-result"
+			],
+			"after": [
+				"code-part"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"module-tests:invoke"
+			],
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "module-unit-tests-pass"
+			},
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "ModuleUnitTestFactory",
+				"modes": [
+					"mock"
+				],
+				"budgetUsd": 0
+			}
+		},
+		{
+			"id": "test-part-and-eye-review",
+			"summary": "Run the UI part tester against the judge rows and perform AI eye review on visual failures.",
+			"inputs": [
+				"module-test-result",
+				"ui-part-code",
+				"judge-rows"
+			],
+			"outputs": [
+				"part-review-result"
+			],
+			"after": [
+				"run-module-unit-tests"
+			],
+			"placement": "host:dcnuc3",
+			"outsideActions": [
+				"part-tester:run"
+			],
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"promptFile": "prompts/test-part-and-eye-review.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.5,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 150000,
+				"validationCheck": {
+					"name": "part-review-complete",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "land-wave",
+			"summary": "Land the passed UI parts and update the component registry at the wave join.",
+			"inputs": [
+				"part-review-result",
+				"module-test-result",
+				"ui-part-code"
+			],
+			"outputs": [
+				"landed-parts"
+			],
+			"after": [
+				"code-part",
+				"run-module-unit-tests",
+				"test-part-and-eye-review"
+			],
+			"join": [
+				"code-part",
+				"run-module-unit-tests",
+				"test-part-and-eye-review"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:push-branch",
+				"registry:update"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "run-test-factory",
+			"summary": "Call TestFactory on the built UI page in mock mode always and in live AI mode within a $0.50 cap; the build fails if TestFactory fails.",
+			"inputs": [
+				"landed-parts"
+			],
+			"outputs": [
+				"test-factory-result"
+			],
+			"after": [
+				"land-wave"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"test-factory:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "TestFactory",
+				"modes": [
+					"mock",
+					"live"
+				],
+				"budgetUsd": 0.5,
+				"timeoutMs": 300000
+			}
+		},
+		{
+			"id": "finish-build",
+			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt.",
+			"inputs": [
+				"test-factory-result",
+				"landed-parts",
+				"initial-receipt"
+			],
+			"outputs": [
+				"receipt",
+				"build-sheet"
+			],
+			"after": [
+				"run-test-factory"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:push-branch"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "name",
+				"type": "string",
+				"description": "Name of the UI build."
+			},
+			{
+				"name": "from",
+				"type": "string",
+				"description": "Source or origin of the approved UI page request."
+			},
+			{
+				"name": "parts",
+				"type": "array",
+				"description": "UI parts to build bottom-up."
+			},
+			{
+				"name": "target",
+				"type": "string",
+				"description": "Target for the built UI page."
+			},
+			{
+				"name": "concurrency",
+				"type": "number",
+				"description": "Requested concurrency; the wave pool caps fan-out at 12."
+			},
+			{
+				"name": "mode",
+				"type": "string",
+				"description": "Operation mode: build, status, continue, or cancel, resuming from build/<item>:build.json."
+			},
+			{
+				"name": "item",
+				"type": "string",
+				"description": "Tracker item identifier used for branch build/<item>."
+			},
+			{
+				"name": "mock",
+				"type": "boolean",
+				"description": "When true, run with zero paid calls."
+			}
+		],
+		"outputs": [
+			{
+				"name": "receipt",
+				"type": "object",
+				"description": "Final build.json receipt pushed to build/<item>."
+			},
+			{
+				"name": "build-sheet",
+				"type": "object",
+				"description": "Build sheet summarising waves, parts, and test outcomes."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_BUILD_REQUEST",
+				"when": "name, from, parts, target, or item is missing, or concurrency is invalid."
+			},
+			{
+				"code": "TRACKER_ITEM_NOT_FOUND",
+				"when": "The tracker item cannot be resolved."
+			},
+			{
+				"code": "RECEIPT_NOT_FOUND",
+				"when": "No build.json receipt exists on build/<item> for status, continue, or cancel."
+			},
+			{
+				"code": "BUDGET_CAP_EXCEEDED",
+				"when": "The run budget cap is reached before a paid call."
+			},
+			{
+				"code": "MODULE_UNIT_TESTS_FAILED",
+				"when": "Module unit tests still fail after the fix loop."
+			},
+			{
+				"code": "PART_REVIEW_FAILED",
+				"when": "The UI part tester or eye review fails a part."
+			},
+			{
+				"code": "TEST_FACTORY_FAILED",
+				"when": "TestFactory fails the built UI page."
+			},
+			{
+				"code": "BUILD_CANCELLED",
+				"when": "The build is cancelled by request."
+			}
+		]
+	},
+	"states": {
+		"initial": "pending",
+		"terminal": [
+			"completed",
+			"failed",
+			"cancelled"
+		],
+		"nodes": [
+			{
+				"id": "pending",
+				"description": "Build request received and awaiting validation."
+			},
+			{
+				"id": "validating",
+				"description": "Validating the build request and any resumable receipt."
+			},
+			{
+				"id": "resolving-item",
+				"description": "Resolving the tracker item."
+			},
+			{
+				"id": "planning",
+				"description": "Writing the initial receipt, verifying the plan, and settling parts."
+			},
+			{
+				"id": "preparing-targets",
+				"description": "Preparing targets and judge rows on host:dcnuc3."
+			},
+			{
+				"id": "grouping-waves",
+				"description": "Grouping parts into dependency waves and queueing work."
+			},
+			{
+				"id": "building-parts",
+				"description": "Building UI parts in parallel in ui-wave-pool."
+			},
+			{
+				"id": "landing",
+				"description": "Landing passed parts and updating the component registry."
+			},
+			{
+				"id": "final-testing",
+				"description": "Running TestFactory on the built UI page."
+			},
+			{
+				"id": "finishing",
+				"description": "Settling failures and computing the outcome, receipt, and build sheet."
+			},
+			{
+				"id": "completed",
+				"description": "Build completed and the final receipt pushed."
+			},
+			{
+				"id": "failed",
+				"description": "Build stopped on a failure or on the budget cap."
+			},
+			{
+				"id": "cancelled",
+				"description": "Build cancelled with the receipt retained on the branch for resuming."
+			}
+		],
+		"transitions": [
+			{
+				"from": "pending",
+				"to": "validating",
+				"on": "start"
+			},
+			{
+				"from": "pending",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "validating",
+				"to": "resolving-item",
+				"on": "validate-build-request"
+			},
+			{
+				"from": "validating",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "resolving-item",
+				"to": "planning",
+				"on": "resolve-tracker-item"
+			},
+			{
+				"from": "resolving-item",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "planning",
+				"to": "preparing-targets",
+				"on": "verify-plan-and-settle-parts"
+			},
+			{
+				"from": "planning",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "preparing-targets",
+				"to": "grouping-waves",
+				"on": "prepare-targets-and-judge"
+			},
+			{
+				"from": "preparing-targets",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "grouping-waves",
+				"to": "building-parts",
+				"on": "queue-wave-work"
+			},
+			{
+				"from": "grouping-waves",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "building-parts",
+				"to": "landing",
+				"on": "test-part-and-eye-review"
+			},
+			{
+				"from": "building-parts",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "building-parts",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "landing",
+				"to": "final-testing",
+				"on": "land-wave"
+			},
+			{
+				"from": "landing",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "final-testing",
+				"to": "finishing",
+				"on": "run-test-factory"
+			},
+			{
+				"from": "final-testing",
+				"to": "failed",
+				"on": "failure"
+			},
+			{
+				"from": "finishing",
+				"to": "completed",
+				"on": "finish-build"
+			},
+			{
+				"from": "finishing",
+				"to": "failed",
+				"on": "failure"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "build-approved-ui-page",
+			"steps": [
+				"validate-build-request",
+				"resolve-tracker-item",
+				"write-initial-receipt",
+				"verify-plan-and-settle-parts",
+				"prepare-targets-and-judge",
+				"group-dependency-waves",
+				"queue-wave-work",
+				"code-part",
+				"run-module-unit-tests",
+				"test-part-and-eye-review",
+				"land-wave",
+				"run-test-factory",
+				"finish-build"
+			],
+			"description": "Approved UI page built bottom-up in dependency waves and gated by TestFactory before the final receipt."
+		}
+	],
+	"failures": [
+		{
+			"action": "receipt:read",
+			"failure": "build receipt unreadable or branch missing",
+			"handling": "stop"
+		},
+		{
+			"action": "tracker:read",
+			"failure": "tracker item not found or unreadable",
+			"handling": "stop"
+		},
+		{
+			"action": "git:push-branch",
+			"failure": "push to build branch refused",
+			"handling": "stop"
+		},
+		{
+			"action": "target:prepare",
+			"failure": "target preparation failed on host",
+			"handling": "stop"
+		},
+		{
+			"action": "module-tests:invoke",
+			"failure": "module unit tests fail after the fix loop",
+			"handling": "stop"
+		},
+		{
+			"action": "part-tester:run",
+			"failure": "part tester or eye review fails",
+			"handling": "stop"
+		},
+		{
+			"action": "registry:update",
+			"failure": "component registry update refused",
+			"handling": "stop"
+		},
+		{
+			"action": "test-factory:invoke",
+			"failure": "TestFactory fails the built UI page",
+			"handling": "stop"
+		}
+	],
+	"data": [
+		{
+			"name": "build-receipt",
+			"owner": "requester",
+			"fields": [
+				"item",
+				"name",
+				"status",
+				"parts",
+				"outcome"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "build-sheet",
+			"owner": "requester",
+			"fields": [
+				"parts",
+				"waves",
+				"test-results",
+				"outcome"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "component-registry",
+			"owner": "requester",
+			"fields": [
+				"components",
+				"landed-parts"
+			],
+			"persistence": "git"
+		}
+	]
+}

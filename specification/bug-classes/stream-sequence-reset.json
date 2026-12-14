@@ -1,0 +1,138 @@
+{
+	"schemaVersion": 1,
+	"revision": "5f31c0fdfb663b6b67f1f761ea47806a2e4c0d14",
+	"bugClass": {
+		"id": "stream-sequence-reset",
+		"title": "In-stream markers reset stream-wide event identity",
+		"cause": "An event or stream collector resets its sequence counter when it encounters an in-stream marker, while deduplication identity and cumulative state span the entire stream. Reused IDs can cause later segments to overwrite earlier events. This also applies when the reset independently clears cumulative state even if deduplication identity is preserved.",
+		"criteria": "A site exhibits this cause if an event or stream collector resets a sequence or cumulative state upon an in-stream marker, and that state is expected to persist across the full stream. Assess each reset independently: either sequence reuse can collide with stream-wide deduplication identity, or cumulative state can be lost when a segment restarts.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "session_meta",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "sequence++",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "sequence = 0",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "eventId",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "dedup",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cumulative",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "tokenUsage",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Map.set",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "Set.add",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "reduce",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "push",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "$effect",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"session_meta",
+			"sequence",
+			"eventid",
+			"dedup",
+			"cumulative",
+			"tokenusage",
+			"stream",
+			"event"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 4
+			},
+			{
+				"contains": "src/utils/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -4
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}

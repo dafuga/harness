@@ -1,0 +1,60 @@
+{
+	"run-baseline-compare:call-baseline-output": {
+		"targetOutputs": "artifacts/factory-output.json",
+		"baselineOutput": "artifacts/baseline-output.json",
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"counts\":{\"approved\":2,\"total\":3},\"items\":[\"alpha\",\"beta\"],\"status\":\"ok\"}"
+				}
+			}
+		}
+	},
+	"run-baseline-compare:call-compare-command": {
+		"targetOutputs": "artifacts/factory-output.json",
+		"compareCommand": "baseline-generator --format json",
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"counts\":{\"approved\":2,\"total\":3},\"items\":[\"alpha\",\"beta\"],\"status\":\"ok\"}"
+				}
+			},
+			"run-baseline-command:run": {
+				"reply": {
+					"ok": true,
+					"stdout": "{\"counts\":{\"approved\":2,\"total\":3},\"items\":[\"alpha\",\"beta\"],\"status\":\"ok\"}"
+				}
+			}
+		}
+	},
+	"run-baseline-compare:call-skipped": {
+		"targetOutputs": "artifacts/factory-output.json"
+	},
+	"run-baseline-compare:call-tools-inputs-shape": {
+		"targetOutputs": "artifacts/factory-output.json",
+		"compareCommand": "baseline-generator --format json",
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"counts\":{\"approved\":2,\"total\":3},\"items\":[\"alpha\",\"beta\"],\"status\":\"ok\"}"
+				}
+			},
+			"run-baseline-command:run": {
+				"reply": {
+					"ok": true,
+					"stdout": "{\"counts\":{\"approved\":2,\"total\":3},\"items\":[\"alpha\",\"beta\"],\"status\":\"ok\"}"
+				}
+			}
+		}
+	},
+	"run-baseline-compare:failure": {
+		"targetOutputs": "artifacts/factory-output.json",
+		"baselineOutput": "artifacts/baseline-output.json",
+		"compareCommand": "baseline-generator --format json",
+		"$actions": {
+			"read-target-files:read": {
+				"error": "TARGET_LOAD_FAILED"
+			}
+		}
+	}
+}

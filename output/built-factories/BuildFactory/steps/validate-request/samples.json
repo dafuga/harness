@@ -1,0 +1,30 @@
+{
+	"validate-request:call": {
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"from": "repo:buildfactory/checkout-service@main",
+		"parts": [
+			{
+				"id": "part-api",
+				"name": "API endpoint"
+			},
+			{
+				"id": "part-worker",
+				"name": "Background worker"
+			},
+			"part-ui"
+		],
+		"coder": "coder-typescript-1",
+		"eye": "eye-vision-1",
+		"environment": "development"
+	},
+	"validate-request:failure": {
+		"item": "item-checkout-service-001",
+		"kind": "",
+		"from": "repo:buildfactory/checkout-service@main",
+		"parts": [],
+		"coder": "coder-typescript-1",
+		"eye": "eye-vision-1",
+		"environment": "development"
+	}
+}

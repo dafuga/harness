@@ -1,0 +1,37 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify validate-request returns declared outputs [validated-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"item",
+			"kind",
+			"from",
+			"parts",
+			"coder",
+			"eye",
+			"environment"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:failure",
+		"lane": "failure",
+		"description": "Verify validate-request rejects invalid or missing inputs with a declared error and does not return validated-request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"item",
+			"kind",
+			"from",
+			"parts",
+			"coder",
+			"eye",
+			"environment"
+		]
+	}
+]

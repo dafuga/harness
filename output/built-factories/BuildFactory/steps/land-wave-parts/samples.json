@@ -1,0 +1,110 @@
+{
+	"land-wave-parts:call": {
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "approved",
+			"passed": true,
+			"verdict": "approved",
+			"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+			"findings": []
+		},
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"$actions": {
+			"git:commit-wave-parts": {
+				"reply": {
+					"ok": true,
+					"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+				}
+			}
+		}
+	},
+	"land-wave-parts:transition": {
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "approved",
+			"passed": true,
+			"verdict": "approved",
+			"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+			"findings": []
+		},
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"$actions": {
+			"git:commit-wave-parts": {
+				"reply": {
+					"ok": true,
+					"commit": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
+				}
+			}
+		}
+	},
+	"land-wave-parts:failure": {
+		"part-review": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts",
+			"status": "rejected",
+			"passed": false,
+			"verdict": "rejected",
+			"summary": "Generated part does not match its contract; module unit tests failed and blocking findings were reported.",
+			"findings": [
+				{
+					"severity": "blocking",
+					"message": "Module unit tests failed for part-registry-adapter."
+				}
+			]
+		},
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": false,
+			"passed": false,
+			"status": "failed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		}
+	}
+}

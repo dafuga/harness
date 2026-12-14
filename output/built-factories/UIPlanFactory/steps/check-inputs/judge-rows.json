@@ -1,0 +1,171 @@
+[
+	{
+		"id": "check-inputs:valid-normal",
+		"lane": "call",
+		"description": "Verify a valid target name with an explicit positive budget USD produces validated target name, resolved positive budget, and routing decision normal.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:default-budget",
+		"lane": "cli",
+		"description": "Verify a valid target name with budget USD omitted resolves to the $5 default positive budget, producing validated target name, resolved positive budget, and routing decision normal.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"target name"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:mock-routing",
+		"lane": "cli",
+		"description": "Verify --mock with a valid target name and explicit positive budget USD produces validated target name, resolved positive budget, and routing decision mock.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--mock"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:replies-allowed",
+		"lane": "cli",
+		"description": "Verify --replies is accepted with --mock, a valid target name, and an explicit positive budget USD, producing validated target name, resolved positive budget, and routing decision mock rather than a disallowed-flag rejection.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--mock",
+			"--replies"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:from-follow-allowed",
+		"lane": "transition",
+		"description": "Verify --from and --follow continuation inputs are accepted with a valid target name and explicit positive budget USD, producing validated target name, resolved positive budget, and routing decision normal.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--from",
+			"--follow"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:shared-only-routing",
+		"lane": "cli",
+		"description": "Verify --shared-only with a valid target name and explicit positive budget USD produces validated target name, resolved positive budget, and routing decision shared-only, routing directly to registry marking and review re-posting on the latest published plan.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--shared-only"
+		],
+		"expectedOutputFields": [
+			"validated target name",
+			"resolved positive budget",
+			"routing decision: normal, mock, or shared-only"
+		]
+	},
+	{
+		"id": "check-inputs:missing-target",
+		"lane": "failure",
+		"description": "Verify a missing or empty target name is rejected with INVALID_INPUT under failurePolicy stop, producing no validated outputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"budget USD"
+		]
+	},
+	{
+		"id": "check-inputs:zero-budget",
+		"lane": "failure",
+		"description": "Verify budget USD of zero is not a positive budget and is rejected with INVALID_INPUT under failurePolicy stop, producing no resolved positive budget.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD"
+		]
+	},
+	{
+		"id": "check-inputs:negative-budget",
+		"lane": "failure",
+		"description": "Verify a negative budget USD is not a positive budget and is rejected with INVALID_INPUT under failurePolicy stop, producing no resolved positive budget.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD"
+		]
+	},
+	{
+		"id": "check-inputs:disallowed-goal",
+		"lane": "cli",
+		"description": "Verify --goal is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--goal"
+		]
+	},
+	{
+		"id": "check-inputs:disallowed-design-tier",
+		"lane": "cli",
+		"description": "Verify --design-tier is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--design-tier"
+		]
+	},
+	{
+		"id": "check-inputs:disallowed-video",
+		"lane": "cli",
+		"description": "Verify --video is rejected with DISALLOWED_FLAG under failurePolicy stop even with a valid target name and explicit positive budget USD, producing no outputs.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"target name",
+			"budget USD",
+			"--video"
+		]
+	}
+]

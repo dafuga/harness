@@ -1,0 +1,1486 @@
+{
+	"mode": "LIVE",
+	"name": "UIBuildFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/UIBuildFactory/factory.json",
+	"costUsd": 0.02856294,
+	"parts": [
+		{
+			"name": "CodePart",
+			"stepId": "code-part",
+			"unitId": "service.uibuildfactory-code-part",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Code one UI part after reserving spend for the part.",
+				"inputs": [
+					"wave-work",
+					"prepared-targets",
+					"judge-rows"
+				],
+				"outputs": [
+					"ui-part-code"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"queue-wave-work"
+			],
+			"designRowsCovered": [
+				"step:code-part",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "code-part:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for code-part; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"wave-work",
+						"prepared-targets",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"ui-part-code"
+					]
+				},
+				{
+					"id": "code-part:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for code-part; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"wave-work",
+						"prepared-targets",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"ui-part-code"
+					]
+				},
+				{
+					"id": "code-part:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for code-part; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"wave-work",
+						"prepared-targets",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "FinishBuild",
+			"stepId": "finish-build",
+			"unitId": "adapter.uibuildfactory-finish-build",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt.",
+				"inputs": [
+					"test-factory-result",
+					"landed-parts",
+					"initial-receipt"
+				],
+				"outputs": [
+					"receipt",
+					"build-sheet"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"run-test-factory"
+			],
+			"designRowsCovered": [
+				"step:finish-build",
+				"permission:git:push-branch",
+				"failure:git:push-branch",
+				"flow:build-approved-ui-page",
+				"transition:pending->validating",
+				"transition:pending->cancelled",
+				"transition:validating->resolving-item",
+				"transition:validating->failed",
+				"transition:resolving-item->planning",
+				"transition:resolving-item->failed",
+				"transition:planning->preparing-targets",
+				"transition:planning->failed",
+				"transition:preparing-targets->grouping-waves",
+				"transition:preparing-targets->failed",
+				"transition:grouping-waves->building-parts",
+				"transition:grouping-waves->failed",
+				"transition:building-parts->landing",
+				"transition:building-parts->failed",
+				"transition:building-parts->cancelled",
+				"transition:landing->final-testing",
+				"transition:landing->failed",
+				"transition:final-testing->finishing",
+				"transition:final-testing->failed",
+				"transition:finishing->completed",
+				"transition:finishing->failed",
+				"failure:receipt:read",
+				"failure:tracker:read",
+				"failure:target:prepare",
+				"failure:module-tests:invoke",
+				"failure:part-tester:run",
+				"failure:registry:update",
+				"failure:test-factory:invoke",
+				"permission:receipt:read",
+				"permission:tracker:read",
+				"permission:target:prepare",
+				"permission:module-tests:invoke",
+				"permission:part-tester:run",
+				"permission:registry:update",
+				"permission:test-factory:invoke"
+			],
+			"judgeRows": [
+				{
+					"id": "finish-build:call",
+					"lane": "call",
+					"description": "Verify finish-build returns declared outputs [receipt, build-sheet] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"test-factory-result",
+						"landed-parts",
+						"initial-receipt"
+					],
+					"expectedOutputFields": [
+						"receipt",
+						"build-sheet"
+					]
+				},
+				{
+					"id": "finish-build:failure",
+					"lane": "failure",
+					"description": "Verify finish-build honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"test-factory-result",
+						"landed-parts",
+						"initial-receipt"
+					]
+				},
+				{
+					"id": "finish-build:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [completed, failed, cancelled].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"test-factory-result",
+						"landed-parts",
+						"initial-receipt"
+					]
+				},
+				{
+					"id": "finish-build:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against UIBuildFactory.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"test-factory-result",
+						"landed-parts",
+						"initial-receipt"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "GroupDependencyWaves",
+			"stepId": "group-dependency-waves",
+			"unitId": "service.uibuildfactory-group-dependency-waves",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Group the settled UI parts into dependency waves within the requested concurrency.",
+				"inputs": [
+					"settled-plan",
+					"parts",
+					"concurrency"
+				],
+				"outputs": [
+					"dependency-waves"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"prepare-targets-and-judge"
+			],
+			"designRowsCovered": [
+				"step:group-dependency-waves",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "group-dependency-waves:call",
+					"lane": "call",
+					"description": "Verify group-dependency-waves returns declared outputs [dependency-waves] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"settled-plan",
+						"parts",
+						"concurrency"
+					],
+					"expectedOutputFields": [
+						"dependency-waves"
+					]
+				},
+				{
+					"id": "group-dependency-waves:failure",
+					"lane": "failure",
+					"description": "Verify group-dependency-waves honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"settled-plan",
+						"parts",
+						"concurrency"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "LandWave",
+			"stepId": "land-wave",
+			"unitId": "adapter.uibuildfactory-land-wave",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Land the passed UI parts and update the component registry at the wave join.",
+				"inputs": [
+					"part-review-result",
+					"module-test-result",
+					"ui-part-code"
+				],
+				"outputs": [
+					"landed-parts"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"code-part",
+				"run-module-unit-tests",
+				"test-part-and-eye-review"
+			],
+			"designRowsCovered": [
+				"step:land-wave",
+				"permission:git:push-branch",
+				"failure:git:push-branch",
+				"permission:registry:update",
+				"failure:registry:update",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "land-wave:call",
+					"lane": "call",
+					"description": "Verify land-wave returns declared outputs [landed-parts] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"part-review-result",
+						"module-test-result",
+						"ui-part-code"
+					],
+					"expectedOutputFields": [
+						"landed-parts"
+					]
+				},
+				{
+					"id": "land-wave:transition",
+					"lane": "transition",
+					"description": "Verify land-wave lands parts only at the wave join when all predecessor results are present.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"part-review-result",
+						"module-test-result",
+						"ui-part-code"
+					],
+					"expectedOutputFields": [
+						"landed-parts"
+					]
+				},
+				{
+					"id": "land-wave:cli-tools",
+					"lane": "cli",
+					"description": "Verify land-wave performs git:push-branch and registry:update to produce landed-parts.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"part-review-result",
+						"module-test-result",
+						"ui-part-code"
+					],
+					"expectedTools": [
+						"git:push-branch",
+						"registry:update"
+					],
+					"expectedOutputFields": [
+						"landed-parts"
+					]
+				},
+				{
+					"id": "land-wave:failure",
+					"lane": "failure",
+					"description": "Verify land-wave fails without landing parts when a predecessor result indicates failure.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"part-review-result",
+						"module-test-result",
+						"ui-part-code"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PrepareTargetsAndJudge",
+			"stepId": "prepare-targets-and-judge",
+			"unitId": "adapter.uibuildfactory-prepare-targets-and-judge",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Prepare the build targets on host:dcnuc3 and load the judge rows for part review.",
+				"inputs": [
+					"settled-plan",
+					"target"
+				],
+				"outputs": [
+					"prepared-targets",
+					"judge-rows"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"verify-plan-and-settle-parts"
+			],
+			"designRowsCovered": [
+				"step:prepare-targets-and-judge",
+				"permission:target:prepare",
+				"failure:target:prepare",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "prepare-targets-and-judge:call",
+					"lane": "call",
+					"description": "Verify prepare-targets-and-judge returns declared outputs [prepared-targets, judge-rows] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"settled-plan",
+						"target"
+					],
+					"expectedOutputFields": [
+						"prepared-targets",
+						"judge-rows"
+					]
+				},
+				{
+					"id": "prepare-targets-and-judge:call-tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify prepare-targets-and-judge invokes target:prepare with settled-plan and target inputs in the declared shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"settled-plan",
+						"target"
+					],
+					"expectedTools": [
+						"target:prepare"
+					],
+					"expectedOutputFields": [
+						"prepared-targets",
+						"judge-rows"
+					]
+				},
+				{
+					"id": "prepare-targets-and-judge:transition",
+					"lane": "transition",
+					"description": "Verify prepare-targets-and-judge transitions after verify-plan-and-settle-parts by producing prepared-targets and judge-rows from settled-plan and target.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"settled-plan",
+						"target"
+					],
+					"expectedOutputFields": [
+						"prepared-targets",
+						"judge-rows"
+					]
+				},
+				{
+					"id": "prepare-targets-and-judge:failure",
+					"lane": "failure",
+					"description": "Verify prepare-targets-and-judge honors failurePolicy (stop) on error for valid settled-plan and target inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"settled-plan",
+						"target"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "QueueWaveWork",
+			"stepId": "queue-wave-work",
+			"unitId": "service.uibuildfactory-queue-wave-work",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Queue dependency-wave work into ui-wave-pool.",
+				"inputs": [
+					"dependency-waves"
+				],
+				"outputs": [
+					"wave-work"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"group-dependency-waves"
+			],
+			"designRowsCovered": [
+				"step:queue-wave-work",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "queue-wave-work:call",
+					"lane": "call",
+					"description": "Verify queue-wave-work returns declared outputs [wave-work] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"dependency-waves"
+					],
+					"expectedOutputFields": [
+						"wave-work"
+					]
+				},
+				{
+					"id": "queue-wave-work:failure",
+					"lane": "failure",
+					"description": "Verify queue-wave-work honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"dependency-waves"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ResolveTrackerItem",
+			"stepId": "resolve-tracker-item",
+			"unitId": "adapter.uibuildfactory-resolve-tracker-item",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Resolve the tracker item for the approved UI page.",
+				"inputs": [
+					"validated-request",
+					"item"
+				],
+				"outputs": [
+					"tracker-item"
+				],
+				"errors": [
+					"TRACKER_ITEM_NOT_FOUND"
+				]
+			},
+			"dependsOn": [
+				"validate-build-request"
+			],
+			"designRowsCovered": [
+				"step:resolve-tracker-item",
+				"permission:tracker:read",
+				"failure:tracker:read",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "resolve-tracker-item:call",
+					"lane": "call",
+					"description": "Verify resolve-tracker-item returns declared outputs [tracker-item] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"item"
+					],
+					"expectedOutputFields": [
+						"tracker-item"
+					]
+				},
+				{
+					"id": "resolve-tracker-item:failure",
+					"lane": "failure",
+					"description": "Verify resolve-tracker-item returns TRACKER_ITEM_NOT_FOUND when no matching tracker item exists for the validated request.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"item"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RunModuleUnitTests",
+			"stepId": "run-module-unit-tests",
+			"unitId": "adapter.uibuildfactory-run-module-unit-tests",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Run that UI module unit tests through the module's own factory and contract, not ad hoc; a failing module returns to code-part for rework.",
+				"inputs": [
+					"ui-part-code"
+				],
+				"outputs": [
+					"module-test-result"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"MODULE_UNIT_TESTS_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"code-part"
+			],
+			"designRowsCovered": [
+				"step:run-module-unit-tests",
+				"permission:module-tests:invoke",
+				"failure:module-tests:invoke",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "run-module-unit-tests:call",
+					"lane": "call",
+					"description": "Verify run-module-unit-tests calls ModuleUnitTestFactory in mock mode for ui-part-code and returns declared output module-test-result.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"ui-part-code"
+					],
+					"expectedOutputFields": [
+						"module-test-result"
+					]
+				},
+				{
+					"id": "run-module-unit-tests:call-tools",
+					"lane": "call",
+					"description": "Verify run-module-unit-tests invokes module-tests:invoke with ui-part-code through ModuleUnitTestFactory in mock mode rather than an ad hoc test runner.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"ui-part-code"
+					],
+					"expectedTools": [
+						"module-tests:invoke"
+					],
+					"expectedOutputFields": [
+						"module-test-result"
+					]
+				},
+				{
+					"id": "run-module-unit-tests:failure",
+					"lane": "failure",
+					"description": "Verify run-module-unit-tests surfaces MODULE_UNIT_TESTS_FAILED when ModuleUnitTestFactory reports failing tests for ui-part-code, entering the fix loop (maxRounds 2, exitCheck module-unit-tests-pass) and returning a failing module to code-part for rework.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"ui-part-code"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RunTestFactory",
+			"stepId": "run-test-factory",
+			"unitId": "adapter.uibuildfactory-run-test-factory",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Call TestFactory on the built UI page in mock mode always and in live AI mode within a $0.50 cap; the build fails if TestFactory fails.",
+				"inputs": [
+					"landed-parts"
+				],
+				"outputs": [
+					"test-factory-result"
+				],
+				"errors": [
+					"BUDGET_CAP_EXCEEDED",
+					"TEST_FACTORY_FAILED"
+				]
+			},
+			"dependsOn": [
+				"land-wave"
+			],
+			"designRowsCovered": [
+				"step:run-test-factory",
+				"permission:test-factory:invoke",
+				"failure:test-factory:invoke",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "run-test-factory:call",
+					"lane": "call",
+					"description": "Verify run-test-factory calls TestFactory in mock mode on landed-parts and returns test-factory-result.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts"
+					],
+					"expectedOutputFields": [
+						"test-factory-result"
+					]
+				},
+				{
+					"id": "run-test-factory:tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify run-test-factory invokes test-factory:invoke with landed-parts using the declared tools inputs shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"landed-parts"
+					],
+					"expectedTools": [
+						"test-factory:invoke"
+					],
+					"expectedOutputFields": [
+						"test-factory-result"
+					]
+				},
+				{
+					"id": "run-test-factory:ai-replay",
+					"lane": "ai-replay",
+					"description": "Verify run-test-factory calls TestFactory in live AI mode within the $0.50 cap on landed-parts and returns test-factory-result.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts"
+					],
+					"expectedOutputFields": [
+						"test-factory-result"
+					]
+				},
+				{
+					"id": "run-test-factory:ai-replay-model-failure",
+					"lane": "ai-replay",
+					"description": "Verify run-test-factory stops the build when live AI TestFactory fails on landed-parts within the $0.50 cap.",
+					"scenario": "model-failure",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts"
+					]
+				},
+				{
+					"id": "run-test-factory:failure",
+					"lane": "failure",
+					"description": "Verify run-test-factory honors failurePolicy stop and fails the build when TestFactory fails on landed-parts.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "TestPartAndEyeReview",
+			"stepId": "test-part-and-eye-review",
+			"unitId": "service.uibuildfactory-test-part-and-eye-review",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Run the UI part tester against the judge rows and perform AI eye review on visual failures.",
+				"inputs": [
+					"module-test-result",
+					"ui-part-code",
+					"judge-rows"
+				],
+				"outputs": [
+					"part-review-result"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"run-module-unit-tests"
+			],
+			"designRowsCovered": [
+				"step:test-part-and-eye-review",
+				"permission:part-tester:run",
+				"failure:part-tester:run",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "test-part-and-eye-review:ai-success",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays success for test-part-and-eye-review; verifies tools, inputs, and output shape.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"module-test-result",
+						"ui-part-code",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"part-review-result"
+					]
+				},
+				{
+					"id": "test-part-and-eye-review:ai-refused",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays refused action for test-part-and-eye-review; verifies guard refusal and output shape.",
+					"scenario": "refused-action",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"module-test-result",
+						"ui-part-code",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "test-part-and-eye-review:ai-failure",
+					"lane": "ai-replay",
+					"description": "Scripted fake model replays model failure for test-part-and-eye-review; verifies failure policy handling.",
+					"scenario": "model-failure",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"module-test-result",
+						"ui-part-code",
+						"judge-rows"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "ValidateBuildRequest",
+			"stepId": "validate-build-request",
+			"unitId": "adapter.uibuildfactory-validate-build-request",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate name, from, parts, target, concurrency, mode, item, and mock, and check any resumable receipt for status, continue, or cancel.",
+				"inputs": [
+					"name",
+					"from",
+					"parts",
+					"target",
+					"concurrency",
+					"mode",
+					"item",
+					"mock"
+				],
+				"outputs": [
+					"validated-request"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-build-request",
+				"permission:receipt:read",
+				"failure:receipt:read",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-build-request:call",
+					"lane": "call",
+					"description": "Verify validate-build-request returns validated-request for valid name, from, parts, target, concurrency, mode, item, and mock, with any resumable receipt allowing continue.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"from",
+						"parts",
+						"target",
+						"concurrency",
+						"mode",
+						"item",
+						"mock"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-build-request:tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify validate-build-request checks any resumable receipt via receipt:read from the request inputs and returns validated-request when the receipt allows continue.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"name",
+						"from",
+						"parts",
+						"target",
+						"concurrency",
+						"mode",
+						"item",
+						"mock"
+					],
+					"expectedTools": [
+						"receipt:read"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-build-request:failure",
+					"lane": "failure",
+					"description": "Verify validate-build-request rejects an invalid request (invalid name, from, parts, target, concurrency, mode, item, or mock), a missing tracker item or receipt, an exceeded budget cap, or a receipt indicating cancel, without producing validated-request.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"name",
+						"from",
+						"parts",
+						"target",
+						"concurrency",
+						"mode",
+						"item",
+						"mock"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "VerifyPlanAndSettleParts",
+			"stepId": "verify-plan-and-settle-parts",
+			"unitId": "service.uibuildfactory-verify-plan-and-settle-parts",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Verify the plan and settle the UI parts to build, skipping parts already landed in a resumed receipt.",
+				"inputs": [
+					"initial-receipt",
+					"tracker-item",
+					"parts"
+				],
+				"outputs": [
+					"settled-plan"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"write-initial-receipt"
+			],
+			"designRowsCovered": [
+				"step:verify-plan-and-settle-parts",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "verify-plan-and-settle-parts:call",
+					"lane": "call",
+					"description": "Verify verify-plan-and-settle-parts returns declared outputs [settled-plan] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"initial-receipt",
+						"tracker-item",
+						"parts"
+					],
+					"expectedOutputFields": [
+						"settled-plan"
+					]
+				},
+				{
+					"id": "verify-plan-and-settle-parts:failure",
+					"lane": "failure",
+					"description": "Verify verify-plan-and-settle-parts honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"initial-receipt",
+						"tracker-item",
+						"parts"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "WriteInitialReceipt",
+			"stepId": "write-initial-receipt",
+			"unitId": "adapter.uibuildfactory-write-initial-receipt",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Write the initial build.json receipt and push branch build/<item>.",
+				"inputs": [
+					"validated-request",
+					"tracker-item"
+				],
+				"outputs": [
+					"initial-receipt"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"resolve-tracker-item"
+			],
+			"designRowsCovered": [
+				"step:write-initial-receipt",
+				"permission:git:push-branch",
+				"failure:git:push-branch",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "write-initial-receipt:call",
+					"lane": "call",
+					"description": "Verify write-initial-receipt returns declared outputs [initial-receipt] for valid validated-request and tracker-item inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"tracker-item"
+					],
+					"expectedOutputFields": [
+						"initial-receipt"
+					]
+				},
+				{
+					"id": "write-initial-receipt:call-tools",
+					"lane": "call",
+					"description": "Verify write-initial-receipt writes the initial receipt and pushes branch build/<item> via git:push-branch for valid validated-request and tracker-item inputs.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"validated-request",
+						"tracker-item"
+					],
+					"expectedTools": [
+						"git:push-branch"
+					],
+					"expectedOutputFields": [
+						"initial-receipt"
+					]
+				},
+				{
+					"id": "write-initial-receipt:failure",
+					"lane": "failure",
+					"description": "Verify write-initial-receipt fails without producing initial-receipt for invalid validated-request or tracker-item inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"tracker-item"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "model-call",
+			"name": "structuredDesignCall",
+			"does": "One structured model call with a budget cap and timeout",
+			"status": "exists",
+			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
+			"covers": [],
+			"usedBy": [
+				"code-part",
+				"test-part-and-eye-review"
+			]
+		},
+		{
+			"id": "commit-and-ask",
+			"name": "commitAndAsk",
+			"does": "Commits only the named files and asks Chief of Staff to review that commit",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"covers": [
+				"git:push-branch"
+			],
+			"usedBy": [
+				"write-initial-receipt",
+				"land-wave",
+				"finish-build"
+			]
+		},
+		{
+			"id": "mock-model",
+			"name": "Mock model",
+			"does": "Scripted fake model so --mock runs make 0 paid calls",
+			"status": "move",
+			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
+			"covers": [],
+			"usedBy": [
+				"code-part",
+				"test-part-and-eye-review"
+			]
+		},
+		{
+			"id": "tracker-item",
+			"name": "trackerItem",
+			"does": "Reads a tracker item with its answer and notes",
+			"status": "move",
+			"where": "src/commands/development-tooling/build-command/buildTracker.ts",
+			"covers": [
+				"tracker:read"
+			],
+			"usedBy": [
+				"resolve-tracker-item"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "receipt:read",
+			"name": "receipt:read",
+			"does": "Handles the outside action receipt:read; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"receipt:read"
+			],
+			"usedBy": [
+				"validate-build-request"
+			]
+		},
+		{
+			"id": "target:prepare",
+			"name": "target:prepare",
+			"does": "Handles the outside action target:prepare; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"target:prepare"
+			],
+			"usedBy": [
+				"prepare-targets-and-judge"
+			]
+		},
+		{
+			"id": "module-tests:invoke",
+			"name": "module-tests:invoke",
+			"does": "Handles the outside action module-tests:invoke; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"module-tests:invoke"
+			],
+			"usedBy": [
+				"run-module-unit-tests"
+			]
+		},
+		{
+			"id": "part-tester:run",
+			"name": "part-tester:run",
+			"does": "Handles the outside action part-tester:run; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"part-tester:run"
+			],
+			"usedBy": [
+				"test-part-and-eye-review"
+			]
+		},
+		{
+			"id": "registry:update",
+			"name": "registry:update",
+			"does": "Handles the outside action registry:update; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"registry:update"
+			],
+			"usedBy": [
+				"land-wave"
+			]
+		},
+		{
+			"id": "test-factory:invoke",
+			"name": "test-factory:invoke",
+			"does": "Handles the outside action test-factory:invoke; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"test-factory:invoke"
+			],
+			"usedBy": [
+				"run-test-factory"
+			]
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-build-request",
+			"step:resolve-tracker-item",
+			"step:write-initial-receipt",
+			"step:verify-plan-and-settle-parts",
+			"step:prepare-targets-and-judge",
+			"step:group-dependency-waves",
+			"step:queue-wave-work",
+			"step:code-part",
+			"step:run-module-unit-tests",
+			"step:test-part-and-eye-review",
+			"step:land-wave",
+			"step:run-test-factory",
+			"step:finish-build",
+			"transition:pending->validating",
+			"transition:pending->cancelled",
+			"transition:validating->resolving-item",
+			"transition:validating->failed",
+			"transition:resolving-item->planning",
+			"transition:resolving-item->failed",
+			"transition:planning->preparing-targets",
+			"transition:planning->failed",
+			"transition:preparing-targets->grouping-waves",
+			"transition:preparing-targets->failed",
+			"transition:grouping-waves->building-parts",
+			"transition:grouping-waves->failed",
+			"transition:building-parts->landing",
+			"transition:building-parts->failed",
+			"transition:building-parts->cancelled",
+			"transition:landing->final-testing",
+			"transition:landing->failed",
+			"transition:final-testing->finishing",
+			"transition:final-testing->failed",
+			"transition:finishing->completed",
+			"transition:finishing->failed",
+			"flow:build-approved-ui-page",
+			"failure:receipt:read",
+			"failure:tracker:read",
+			"failure:git:push-branch",
+			"failure:target:prepare",
+			"failure:module-tests:invoke",
+			"failure:part-tester:run",
+			"failure:registry:update",
+			"failure:test-factory:invoke",
+			"permission:receipt:read",
+			"permission:tracker:read",
+			"permission:git:push-branch",
+			"permission:target:prepare",
+			"permission:module-tests:invoke",
+			"permission:part-tester:run",
+			"permission:registry:update",
+			"permission:test-factory:invoke"
+		],
+		"coveredRows": [
+			"step:validate-build-request",
+			"step:resolve-tracker-item",
+			"step:write-initial-receipt",
+			"step:verify-plan-and-settle-parts",
+			"step:prepare-targets-and-judge",
+			"step:group-dependency-waves",
+			"step:queue-wave-work",
+			"step:code-part",
+			"step:run-module-unit-tests",
+			"step:test-part-and-eye-review",
+			"step:land-wave",
+			"step:run-test-factory",
+			"step:finish-build",
+			"transition:pending->validating",
+			"transition:pending->cancelled",
+			"transition:validating->resolving-item",
+			"transition:validating->failed",
+			"transition:resolving-item->planning",
+			"transition:resolving-item->failed",
+			"transition:planning->preparing-targets",
+			"transition:planning->failed",
+			"transition:preparing-targets->grouping-waves",
+			"transition:preparing-targets->failed",
+			"transition:grouping-waves->building-parts",
+			"transition:grouping-waves->failed",
+			"transition:building-parts->landing",
+			"transition:building-parts->failed",
+			"transition:building-parts->cancelled",
+			"transition:landing->final-testing",
+			"transition:landing->failed",
+			"transition:final-testing->finishing",
+			"transition:final-testing->failed",
+			"transition:finishing->completed",
+			"transition:finishing->failed",
+			"flow:build-approved-ui-page",
+			"failure:receipt:read",
+			"failure:tracker:read",
+			"failure:git:push-branch",
+			"failure:target:prepare",
+			"failure:module-tests:invoke",
+			"failure:part-tester:run",
+			"failure:registry:update",
+			"failure:test-factory:invoke",
+			"permission:receipt:read",
+			"permission:tracker:read",
+			"permission:git:push-branch",
+			"permission:target:prepare",
+			"permission:module-tests:invoke",
+			"permission:part-tester:run",
+			"permission:registry:update",
+			"permission:test-factory:invoke"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "b8e2b0187eb2283df694ad543359e1efcdbfc7e721daf1bb86660854aaa91be0",
+	"judgeContentHash": "f5405a167c02319a2984cf66dbceaa9c3c442b89891f682fd6a65c78c22bce9c",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CodePart | service | factory-specific | Code one UI part after reserving spend for the part. | queue-wave-work | step:code-part, flow:build-approved-ui-page | ai-replay |\n| FinishBuild | adapter | factory-specific | Settle failures, compute the build outcome and build sheet, and push the final build.json receipt. | run-test-factory | step:finish-build, permission:git:push-branch, failure:git:push-branch, flow:build-approved-ui-page, transition:pending->validating, transition:pending->cancelled, transition:validating->resolving-item, transition:validating->failed, transition:resolving-item->planning, transition:resolving-item->failed, transition:planning->preparing-targets, transition:planning->failed, transition:preparing-targets->grouping-waves, transition:preparing-targets->failed, transition:grouping-waves->building-parts, transition:grouping-waves->failed, transition:building-parts->landing, transition:building-parts->failed, transition:building-parts->cancelled, transition:landing->final-testing, transition:landing->failed, transition:final-testing->finishing, transition:final-testing->failed, transition:finishing->completed, transition:finishing->failed, failure:receipt:read, failure:tracker:read, failure:target:prepare, failure:module-tests:invoke, failure:part-tester:run, failure:registry:update, failure:test-factory:invoke, permission:receipt:read, permission:tracker:read, permission:target:prepare, permission:module-tests:invoke, permission:part-tester:run, permission:registry:update, permission:test-factory:invoke | call, failure, transition, flow-replay |\n| GroupDependencyWaves | service | factory-specific | Group the settled UI parts into dependency waves within the requested concurrency. | prepare-targets-and-judge | step:group-dependency-waves, flow:build-approved-ui-page | call, failure |\n| LandWave | adapter | factory-specific | Land the passed UI parts and update the component registry at the wave join. | code-part, run-module-unit-tests, test-part-and-eye-review | step:land-wave, permission:git:push-branch, failure:git:push-branch, permission:registry:update, failure:registry:update, flow:build-approved-ui-page | call, failure |\n| PrepareTargetsAndJudge | adapter | factory-specific | Prepare the build targets on host:dcnuc3 and load the judge rows for part review. | verify-plan-and-settle-parts | step:prepare-targets-and-judge, permission:target:prepare, failure:target:prepare, flow:build-approved-ui-page | call, failure |\n| QueueWaveWork | service | factory-specific | Queue dependency-wave work into ui-wave-pool. | group-dependency-waves | step:queue-wave-work, flow:build-approved-ui-page | call, failure |\n| ResolveTrackerItem | adapter | factory-specific | Resolve the tracker item for the approved UI page. | validate-build-request | step:resolve-tracker-item, permission:tracker:read, failure:tracker:read, flow:build-approved-ui-page | call, failure |\n| RunModuleUnitTests | adapter | factory-specific | Run that UI module unit tests through the module's own factory and contract, not ad hoc; a failing module returns to code-part for rework. | code-part | step:run-module-unit-tests, permission:module-tests:invoke, failure:module-tests:invoke, flow:build-approved-ui-page | call, failure |\n| RunTestFactory | adapter | factory-specific | Call TestFactory on the built UI page in mock mode always and in live AI mode within a $0.50 cap; the build fails if TestFactory fails. | land-wave | step:run-test-factory, permission:test-factory:invoke, failure:test-factory:invoke, flow:build-approved-ui-page | call, failure |\n| TestPartAndEyeReview | service | factory-specific | Run the UI part tester against the judge rows and perform AI eye review on visual failures. | run-module-unit-tests | step:test-part-and-eye-review, permission:part-tester:run, failure:part-tester:run, flow:build-approved-ui-page | ai-replay |\n| ValidateBuildRequest | adapter | factory-specific | Validate name, from, parts, target, concurrency, mode, item, and mock, and check any resumable receipt for status, continue, or cancel. | — | step:validate-build-request, permission:receipt:read, failure:receipt:read, flow:build-approved-ui-page | call, failure |\n| VerifyPlanAndSettleParts | service | factory-specific | Verify the plan and settle the UI parts to build, skipping parts already landed in a resumed receipt. | write-initial-receipt | step:verify-plan-and-settle-parts, flow:build-approved-ui-page | call, failure |\n| WriteInitialReceipt | adapter | factory-specific | Write the initial build.json receipt and push branch build/<item>. | resolve-tracker-item | step:write-initial-receipt, permission:git:push-branch, failure:git:push-branch, flow:build-approved-ui-page | call, failure |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/UIBuildFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/UIBuildFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/UIBuildFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/UIBuildFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (b8e2b0187eb2)?",
+		"approvalHash": "b8e2b0187eb2283df694ad543359e1efcdbfc7e721daf1bb86660854aaa91be0",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-validate-build-request",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00303541,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-resolve-tracker-item",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00123816,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-write-initial-receipt",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00274274,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uibuildfactory-verify-plan-and-settle-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00178283,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-prepare-targets-and-judge",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.0020265,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uibuildfactory-group-dependency-waves",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00072226,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uibuildfactory-queue-wave-work",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00128051,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uibuildfactory-code-part",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00323778,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-run-module-unit-tests",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00282716,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uibuildfactory-test-part-and-eye-review",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.0014735,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-land-wave",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00207634,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-run-test-factory",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00434658,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uibuildfactory-finish-build",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00177317,
+			"paid": true
+		}
+	],
+	"paidCalls": 13
+}

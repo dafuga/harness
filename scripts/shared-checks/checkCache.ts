@@ -6,6 +6,7 @@ import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
 const canonicalOrigin =
 	/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)dafuga\/harness(?:\.git)?$/i;
+const publishChunkSize = 100;
 
 export function trustedCheckRemote(repo: string): boolean {
 	try {
@@ -15,10 +16,10 @@ export function trustedCheckRemote(repo: string): boolean {
 	}
 }
 
-/** Equal trees reuse the same check when the runner, command and host capabilities match. */
+/** Equal trees reuse the same check across Bun versions when OS, arch and command match. */
 export function checkKey(check: SharedCheck): string {
 	return createHash('sha256')
-		.update(JSON.stringify(['1', process.platform, process.arch, Bun.version, check]))
+		.update(JSON.stringify(['1', process.platform, process.arch, check]))
 		.digest('hex');
 }
 
@@ -60,6 +61,28 @@ export class SharedCheckCache {
 		}
 	}
 
+	hasCandidateReceipt(mode: 'focused' | 'release' = 'focused'): boolean {
+		if (!this.remote || !this.candidate.base) return false;
+		try {
+			const ref = this.candidateRef(mode);
+			const listed = checkGit(this.candidate.repo, ['ls-remote', '--refs', this.remote, ref]);
+			const [oid] = listed.split('\t');
+			return Boolean(oid && oid === this.candidateReceipt(mode, false));
+		} catch {
+			return false;
+		}
+	}
+
+	publishCandidateReceipt(mode: 'focused' | 'release' = 'focused'): void {
+		if (!this.remote || !this.candidate.base) return;
+		try {
+			const spec = `${this.candidateReceipt(mode, true)}:${this.candidateRef(mode)}`;
+			checkGit(this.candidate.repo, ['push', '--quiet', '--no-verify', this.remote, spec]);
+		} catch {
+			// Local proof remains available when the shared Git remote cannot accept writes.
+		}
+	}
+
 	source(check: SharedCheck): 'local-cache' | 'shared-cache' | undefined {
 		const key = checkKey(check);
 		if (this.queue.cached(this.candidate.tree, key)) return 'local-cache';
@@ -75,7 +98,15 @@ export class SharedCheckCache {
 		if (!this.remote || !checks.length) return;
 		try {
 			const specs = checks.map((check) => `${this.receipt(check, true)}:${this.ref(check)}`);
-			checkGit(this.candidate.repo, ['push', '--quiet', '--no-verify', this.remote, ...specs]);
+			for (let offset = 0; offset < specs.length; offset += publishChunkSize) {
+				checkGit(this.candidate.repo, [
+					'push',
+					'--quiet',
+					'--no-verify',
+					this.remote,
+					...specs.slice(offset, offset + publishChunkSize)
+				]);
+			}
 		} catch {
 			// Local proof remains available when the shared Git remote cannot accept writes.
 		}
@@ -89,6 +120,18 @@ export class SharedCheckCache {
 		return emptyCheckCommit(
 			this.candidate.repo,
 			`Harness successful check\n${this.ref(check)}\n`,
+			write
+		);
+	}
+
+	private candidateRef(mode: 'focused' | 'release'): string {
+		return `refs/harness/check-receipt/v1/${mode}/${this.candidate.base}/${this.candidate.tree}`;
+	}
+
+	private candidateReceipt(mode: 'focused' | 'release', write: boolean): string {
+		return emptyCheckCommit(
+			this.candidate.repo,
+			`Harness passing candidate\n${this.candidateRef(mode)}\n`,
 			write
 		);
 	}

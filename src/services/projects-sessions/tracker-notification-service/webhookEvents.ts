@@ -1,4 +1,5 @@
 // @harness-uid u_vqnqshfas2
+import { hasOutboxRow } from './outboxHistory';
 import { isHiddenByReview } from './isHiddenByReview';
 import type {
 	TrackerNotificationItem,
@@ -27,7 +28,7 @@ export function enqueueEvent(
 	timing: { key: string; now: number; nextAt?: number }
 ): void {
 	const { key, now, nextAt = now } = timing;
-	if (state.outbox.has(key)) return;
+	if (hasOutboxRow(state, key)) return;
 	state.outbox.set(key, {
 		key,
 		kind: event.event,

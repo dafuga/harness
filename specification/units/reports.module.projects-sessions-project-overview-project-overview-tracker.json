@@ -14,6 +14,10 @@
 		],
 		"symbols": [
 			"readTrackerSources",
+			"readTrackerList",
+			"readTrackerSteps",
+			"readTrackerItem",
+			"readTrackerActivity",
 			"TrackerItemStatus",
 			"TrackerNote",
 			"TrackerItemRecord",
@@ -38,7 +42,50 @@
 				"name": "readTrackerSources.includeHomeFields",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
+			},
+			{
+				"name": "readTrackerList.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerList.list",
+				"type": "'flagged' | 'plans' | 'chiefChat'",
+				"required": true,
+				"description": "Which fixed short list to read."
+			},
+			{
+				"name": "readTrackerSteps.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerSteps.planId",
+				"type": "string",
+				"required": true,
+				"description": "The exact id of the plan."
+			},
+			{
+				"name": "readTrackerItem.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerItem.id",
+				"type": "string",
+				"required": true,
+				"description": "The exact item id; the start of one finds nothing."
+			},
+			{
+				"name": "readTrackerActivity.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
 			}
 		],
 		"outputs": [
@@ -70,7 +117,8 @@
 						"name": "readTrackerSources.includeHomeFields",
 						"type": "boolean",
 						"required": false,
-						"default": false
+						"default": false,
+						"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
 					}
 				],
 				"outputs": [
@@ -88,6 +136,104 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "readTrackerList",
+				"inputs": [
+					{
+						"name": "readTrackerList.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerList.list",
+						"type": "'flagged' | 'plans' | 'chiefChat'",
+						"required": true,
+						"description": "Which fixed short list to read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerList",
+						"type": "Promise<Tracker.TrackerItemRecord[]>",
+						"description": "The items of that list with their Home fields. Rejects when the Tracker cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerSteps",
+				"inputs": [
+					{
+						"name": "readTrackerSteps.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerSteps.planId",
+						"type": "string",
+						"required": true,
+						"description": "The exact id of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerSteps",
+						"type": "Promise<Tracker.TrackerItemRecord[]>",
+						"description": "The steps of the plan, or none for text that is no item id."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerItem",
+				"inputs": [
+					{
+						"name": "readTrackerItem.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerItem.id",
+						"type": "string",
+						"required": true,
+						"description": "The exact item id; the start of one finds nothing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerItem",
+						"type": "Promise<Tracker.TrackerItemRecord | null>",
+						"description": "The validated item, or null when the text is no exact id. Rejects when the Tracker cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerActivity",
+				"inputs": [
+					{
+						"name": "readTrackerActivity.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerActivity",
+						"type": "Promise<Pick<Tracker.TrackerSources, 'runs' | 'machines'>>",
+						"description": "The runs and the computers, without any items."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -95,11 +241,6 @@
 	"dependencies": [
 		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-attachments",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -114,11 +255,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
 			"via": "import",
 			"origin": "derived"
@@ -129,12 +265,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-project-overview-parse-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-run-detail",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-field-values",
 			"via": "import",
 			"origin": "derived"
 		},

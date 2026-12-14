@@ -1,21 +1,52 @@
 // @harness-uid u_k2msamt5dy
-/**
- * Page expressions against Hub Home's "Blocked - needs you" rows. A row is found by the list and
- * its question, so a row without buttons is still found and reported as having none.
- */
-const rowWith = (marker: string) =>
-	`[...document.querySelectorAll('.hh-needs-list > *')].find((row) => row.querySelector('.hh-needs-question')?.textContent.includes(${JSON.stringify(marker)}))`;
-const choices = "[...row.querySelectorAll('.hh-choices .hh-choice')]";
+const cards = 'li.hb-card[data-needs]';
+const details = 'dialog[open] [data-harness-component="board-detail"]';
+const marked = (selector: string, question: string, marker: string) =>
+	`[...document.querySelectorAll(${JSON.stringify(selector)})].find((element) =>
+		element.querySelector(${JSON.stringify(question)})?.textContent.includes(${JSON.stringify(marker)}))`;
+const detailWith = (marker: string) => marked(details, '.hh-ask-question', marker);
+const choices = "[...detail.querySelectorAll('.hh-choices button.hh-choice')]";
 const labelOf = "choice.querySelector('strong')?.textContent.trim()";
+const tasksTab = '.hs-shell button[data-page="tasks"]:not([aria-current="page"])';
 
-/** The option labels on the row, or null while there is no such row. */
+/** Open the matching Needs you card, then read its choices on the next poll. */
 export function rowLabelsScript(marker: string): string {
-	return `(() => { const row = ${rowWith(marker)}; return row ? ${choices}.map((choice) => ${labelOf}) : null; })()`;
+	// The nonce is in the task title, which the board search indexes.
+	const nonce = /^\[canary-([a-f\d]{6})-web\]$/u.exec(marker)?.[1] ?? '';
+	return `(() => {
+		const detail = ${detailWith(marker)};
+		if (detail) return ${choices}.map((choice) => ${labelOf});
+		if (!document.querySelector('.hb-board')) {
+			const tasks = [...document.querySelectorAll(${JSON.stringify(tasksTab)})]
+				.find((button) => button.getClientRects().length > 0);
+			tasks?.click();
+			return null;
+		}
+		const card = ${marked(cards, '.hb-line', marker)};
+		if (card) {
+			card.querySelector('button[id^="hh-ask-"]')?.click();
+			return [];
+		}
+		const search = document.querySelector('.hb-search');
+		const nonce = ${JSON.stringify(nonce)};
+		if (nonce && search && search.value !== nonce) {
+			search.value = nonce;
+			search.dispatchEvent(new Event('input', { bubbles: true }));
+		}
+		return null;
+	})()`;
 }
 
-/** Press one option on the row. False when it is missing or disabled. */
+/** Press one option in the open detail for this exact ask. */
 export function pressOptionScript(marker: string, label: string): string {
-	return `(() => { const row = ${rowWith(marker)}; if (!row) return false; const button = ${choices}.find((choice) => ${labelOf} === ${JSON.stringify(label)}); if (!button || button.disabled) return false; button.click(); return true; })()`;
+	return `(() => {
+		const detail = ${detailWith(marker)};
+		if (!detail) return false;
+		const button = ${choices}.find((choice) => ${labelOf} === ${JSON.stringify(label)});
+		if (!button || button.disabled) return false;
+		button.click();
+		return true;
+	})()`;
 }
 
 /** One yes or no. The account itself never leaves the page. */

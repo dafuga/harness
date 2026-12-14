@@ -1,0 +1,30 @@
+[
+	{
+		"id": "select-project:call",
+		"lane": "call",
+		"description": "Verify select-project returns declared outputs [projectId, name, repositoryLabel, active] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projects",
+			"selectedProjectId",
+			"authorized"
+		],
+		"expectedOutputFields": [
+			"projectId",
+			"name",
+			"repositoryLabel",
+			"active"
+		],
+		"fixture": "mock-select-project"
+	},
+	{
+		"id": "select-project:failure",
+		"lane": "failure",
+		"description": "Verify select-project honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-select-project"
+	}
+]

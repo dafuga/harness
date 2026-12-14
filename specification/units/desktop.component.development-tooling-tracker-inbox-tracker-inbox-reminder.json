@@ -4,8 +4,8 @@
 	"uid": "u_dp6mlj66eq",
 	"kind": "component",
 	"title": "TrackerInboxReminder",
-	"responsibility": "Owns the TrackerInboxReminder Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders a Tracker inbox reminder row with its next due time, repeat label, selection button, and Done or Snooze actions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -25,38 +25,44 @@
 		"symbols": ["TrackerInboxReminder"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerInboxReminder.header",
 				"type": "InboxHeader",
-				"required": true
+				"required": true,
+				"description": "Inbox item header carrying the reminder title, id, and schedule metadata."
 			},
 			{
 				"name": "TrackerInboxReminder.busy",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Disables Done and Snooze action buttons while an update is in flight."
 			},
 			{
 				"name": "TrackerInboxReminder.open",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Shows the Done and Snooze action buttons while true; hides them once a time is tapped."
 			},
 			{
 				"name": "TrackerInboxReminder.tap",
 				"type": "(header: InboxHeader, until?: string) => Promise<void>",
-				"required": true
+				"required": true,
+				"description": "Marks the reminder done when called without a timestamp, or snoozes it until the chosen ISO time."
 			},
 			{
 				"name": "TrackerInboxReminder.onselect",
 				"type": "(id: string) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the reminder item detail view by id when the row button is pressed."
 			}
 		],
 		"outputs": [
 			{
 				"name": "TrackerInboxReminder",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for one reminder list item with its title, formatted schedule metadata, and optional Done and Snooze controls."
 			}
 		],
 		"errors": [],

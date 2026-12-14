@@ -1,0 +1,49 @@
+{
+	"name": "0j2359-switch",
+	"goal": "Run all command targets through the factory runtime, remove legacy routes and prove public CLI dispatch with offline tests.",
+	"createdAt": "2026-12-12T00:11:25.412Z",
+	"updatedAt": "2026-12-12T00:30:06.266Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:12:23.561Z",
+			"evidence": "Daniel and 9b29r4 require factory dispatch for all public creation verbs, no legacy flags or environment, no page builds."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:30:02.276Z",
+			"evidence": "9efea8fddd5 dedicated plan/build lines, 15e7c484ca3 public dispatch and legacy deletion, 7a7b6300c3e subscription default."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:30:05.383Z",
+			"evidence": "Offline fixture and CLI tests on harbor-mbp-2 cover all targets, flag rejection, approval pins and failure receipts."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:30:06.266Z",
+			"evidence": "7a7b6300c3e passed 135 tests in 22 files plus TypeScript on harbor-mbp-2 and focused ESLint. Live host persistence separate."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

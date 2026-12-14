@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "function.projects-sessions-tracker-muse-key",
+	"uid": "u_wbg5fu643y",
+	"kind": "function",
+	"title": "trackerMuseKey",
+	"responsibility": "Resolves the local Muse API key path, detects tasks that require the Muse API key, and computes host admission holds when the key is absent.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/utils/projects-sessions/trackerMuseKey.ts"],
+		"symbols": [
+			"trackerMuseKeyHold",
+			"TrackerMuseTaskLike",
+			"defaultMuseKeyPath",
+			"hasLocalMuseKey",
+			"trackerTaskNeedsMuseKey",
+			"trackerMuseKeyAdmissionHold"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "defaultMuseKeyPath.home",
+				"type": "string",
+				"required": false,
+				"description": "Home directory path; defaults to the current user's os.homedir()."
+			},
+			{
+				"name": "hasLocalMuseKey.keyPath",
+				"type": "string",
+				"required": false,
+				"description": "Filesystem path to check for a non-empty Muse API key; defaults to defaultMuseKeyPath()."
+			},
+			{
+				"name": "trackerTaskNeedsMuseKey.item",
+				"type": "TrackerMuseTaskLike",
+				"required": true,
+				"description": "Tracker task fields (title, notes, brief, model, explicit_model) inspected for Muse/Ember requirements."
+			},
+			{
+				"name": "trackerMuseKeyAdmissionHold.item",
+				"type": "TrackerMuseTaskLike",
+				"required": true,
+				"description": "Tracker task fields checked against local Muse API key availability."
+			}
+		],
+		"outputs": [
+			{
+				"name": "trackerMuseKeyHold",
+				"type": "string",
+				"description": "Canonical hold reason message returned when a host lacks the local Muse API key."
+			},
+			{
+				"name": "defaultMuseKeyPath",
+				"type": "string",
+				"description": "Absolute path to ~/.config/muse/meta-api-key under the given or default home directory."
+			},
+			{
+				"name": "hasLocalMuseKey",
+				"type": "boolean",
+				"description": "True when keyPath is a regular file containing non-whitespace text; false on missing file or read error."
+			},
+			{
+				"name": "trackerTaskNeedsMuseKey",
+				"type": "boolean",
+				"description": "True when the task's model fields or text match Muse/Ember patterns."
+			},
+			{
+				"name": "trackerMuseKeyAdmissionHold",
+				"type": "string | null",
+				"description": "Returns trackerMuseKeyHold when the task needs a Muse key and none is present locally, otherwise null."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "defaultMuseKeyPath",
+				"inputs": [
+					{
+						"name": "defaultMuseKeyPath.home",
+						"type": "string",
+						"required": false,
+						"description": "Home directory path; defaults to the current user's os.homedir()."
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultMuseKeyPath",
+						"type": "string",
+						"description": "Absolute path to ~/.config/muse/meta-api-key under the given or default home directory."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hasLocalMuseKey",
+				"inputs": [
+					{
+						"name": "hasLocalMuseKey.keyPath",
+						"type": "string",
+						"required": false,
+						"description": "Filesystem path to check for a non-empty Muse API key; defaults to defaultMuseKeyPath()."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hasLocalMuseKey",
+						"type": "boolean",
+						"description": "True when keyPath is a regular file containing non-whitespace text; false on missing file or read error."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerTaskNeedsMuseKey",
+				"inputs": [
+					{
+						"name": "trackerTaskNeedsMuseKey.item",
+						"type": "TrackerMuseTaskLike",
+						"required": true,
+						"description": "Tracker task fields (title, notes, brief, model, explicit_model) inspected for Muse/Ember requirements."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTaskNeedsMuseKey",
+						"type": "boolean",
+						"description": "True when the task's model fields or text match Muse/Ember patterns."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerMuseKeyAdmissionHold",
+				"inputs": [
+					{
+						"name": "trackerMuseKeyAdmissionHold.item",
+						"type": "TrackerMuseTaskLike",
+						"required": true,
+						"description": "Tracker task fields checked against local Muse API key availability."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMuseKeyAdmissionHold",
+						"type": "string | null",
+						"description": "Returns trackerMuseKeyHold when the task needs a Muse key and none is present locally, otherwise null."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/utils/projects-sessions/trackerMuseKey.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/utils/projects-sessions/trackerMuseKey.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -14,6 +14,7 @@
 			"BrowserComputerService.constructor",
 			"BrowserComputerService.connect",
 			"BrowserComputerService.home",
+			"BrowserComputerService.request",
 			"BrowserComputerService.chat",
 			"BrowserComputerService.readDocument",
 			"BrowserComputerService.close"
@@ -53,6 +54,26 @@
 				"required": true
 			},
 			{
+				"name": "BrowserComputerService.request.hostId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "BrowserComputerService.request.method",
+				"type": "RemoteMethod",
+				"required": true
+			},
+			{
+				"name": "BrowserComputerService.request.input",
+				"type": "{ version: number } & Partial<HomeTasksPage> & { itemId?: string }",
+				"required": true
+			},
+			{
+				"name": "BrowserComputerService.request.lost",
+				"type": "() => void",
+				"required": true
+			},
+			{
 				"name": "BrowserComputerService.chat.message",
 				"type": "object",
 				"required": true
@@ -75,6 +96,10 @@
 			},
 			{
 				"name": "BrowserComputerService.home",
+				"type": "Promise<unknown>"
+			},
+			{
+				"name": "BrowserComputerService.request",
 				"type": "Promise<unknown>"
 			},
 			{
@@ -138,6 +163,39 @@
 				"outputs": [
 					{
 						"name": "BrowserComputerService.home",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "BrowserComputerService.request",
+				"inputs": [
+					{
+						"name": "BrowserComputerService.request.hostId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "BrowserComputerService.request.method",
+						"type": "RemoteMethod",
+						"required": true
+					},
+					{
+						"name": "BrowserComputerService.request.input",
+						"type": "{ version: number } & Partial<HomeTasksPage> & { itemId?: string }",
+						"required": true
+					},
+					{
+						"name": "BrowserComputerService.request.lost",
+						"type": "() => void",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "BrowserComputerService.request",
 						"type": "Promise<unknown>"
 					}
 				],
@@ -231,7 +289,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.service.networking-security-pair-browser-computer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
 			"via": "import",
 			"origin": "derived"
 		}

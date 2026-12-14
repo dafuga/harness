@@ -1,7 +1,7 @@
 // @harness-uid u_mq2gkapunk
 import type { QaSlackMessage, QaThreadState } from '../../../core/agents-providers/qaSync.types';
 import { addQaLabel } from './addQaLabel';
-import { detectRetest } from './detectRetest';
+import { detectFailedRetest, detectRetest } from './detectRetest';
 import { qaCommentNote } from './qaCommentNote';
 import { routeQaItem } from './routeQaItem';
 import type { QaRun } from './qaRun.types';
@@ -43,11 +43,16 @@ async function noteComments(
 	const { issue, channel, parentTs } = thread;
 	const route = routeQaItem(await run.items(), issue, run.config.tracker.inboxItem);
 	const { config, workspaceUrl } = run;
-	const text = qaCommentNote({
+	const failedRetest = comments.some(({ text }) => detectFailedRetest(text));
+	const note = qaCommentNote({
 		...{ config, workspaceUrl, channel, parentTs, issue, comments },
 		routing: route.routing
 	});
-	if (!run.report.dryRun) await run.ports.tracker.note(route.item, text);
+	const text = failedRetest ? note.replace('\n', '\nFailed retest reported in QA.\n') : note;
+	if (!run.report.dryRun) {
+		const at = Math.max(...comments.map(({ ts }) => Math.floor(Number(ts) * 1000)));
+		await run.ports.tracker.note(route.item, text, { at, failedRetest });
+	}
 	run.report.actions.push({ kind: 'note', issue, item: route.item, text });
 }
 

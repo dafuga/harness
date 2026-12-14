@@ -10,14 +10,16 @@
 	"owns": {
 		"source": [
 			"src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.ts",
-			"src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.types.ts"
+			"src/adapters/execution-runtimes/PrivateBrowserAgentAdapter.types.ts",
+			"src/adapters/execution-runtimes/private-browser-agent-adapter/sessionReply.ts"
 		],
 		"symbols": [
 			"PrivateBrowserAgentAdapter",
 			"PrivateBrowserAgentAdapter.constructor",
 			"PrivateBrowserAgentAdapter.listen",
 			"PrivateBrowserAgentAdapter.close",
-			"PrivateBrowserAgentAdapterConfig"
+			"PrivateBrowserAgentAdapterConfig",
+			"sessionReply"
 		]
 	},
 	"contract": {
@@ -28,6 +30,24 @@
 				"type": "PrivateBrowserAgentAdapterConfig",
 				"required": true,
 				"description": "Executor-owned socket, pinned agent UID and peer lookup, the gate, a paired device and reviewed field delivery, and one allowlisted read."
+			},
+			{
+				"name": "sessionReply.config",
+				"type": "Pick<PrivateBrowserAgentAdapterConfig, 'profile' | 'gate'>",
+				"required": true,
+				"description": "The encrypted profile, when there is one, and the private entry gate."
+			},
+			{
+				"name": "sessionReply.method",
+				"type": "string | undefined",
+				"required": true,
+				"description": "HTTP method of the agent’s request."
+			},
+			{
+				"name": "sessionReply.url",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Path of the agent’s request."
 			}
 		],
 		"outputs": [
@@ -93,6 +113,38 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "sessionReply",
+				"inputs": [
+					{
+						"name": "sessionReply.config",
+						"type": "Pick<PrivateBrowserAgentAdapterConfig, 'profile' | 'gate'>",
+						"required": true,
+						"description": "The encrypted profile, when there is one, and the private entry gate."
+					},
+					{
+						"name": "sessionReply.method",
+						"type": "string | undefined",
+						"required": true,
+						"description": "HTTP method of the agent’s request."
+					},
+					{
+						"name": "sessionReply.url",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Path of the agent’s request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "sessionReply",
+						"type": "Promise<[status: number, body: object] | undefined>",
+						"description": "The reply for the open and close routes and for work refused while locked, otherwise undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -131,6 +183,11 @@
 		},
 		{
 			"unit": "service.execution-runtimes-private-browser-phone",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-unlock",
 			"via": "import",
 			"origin": "derived"
 		}

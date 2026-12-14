@@ -4,8 +4,8 @@
 	"uid": "u_4f4poxrujm",
 	"kind": "component",
 	"title": "HubHomeOutgoingDraftCard",
-	"responsibility": "Owns the HubHomeOutgoingDraftCard Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays an outgoing message draft card with channel and delivery status, recipient metadata, expandable body preview, and edit, discard, or send actions.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -38,7 +38,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"primitives": [
 			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-detail-list"
@@ -47,28 +47,33 @@
 			{
 				"name": "HubHomeOutgoingDraftCard.draft",
 				"type": "HomeOutgoingDraft",
-				"required": true
+				"required": true,
+				"description": "Outgoing draft record containing message content, channel metadata, revision, and delivery state."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.send",
 				"type": "HomeOutgoingActions['send']",
-				"required": true
+				"required": true,
+				"description": "Async callback to submit the draft for delivery using its id and revision."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.discard",
 				"type": "HomeOutgoingActions['discard']",
-				"required": true
+				"required": true,
+				"description": "Async callback to discard the draft using its id and revision."
 			},
 			{
 				"name": "HubHomeOutgoingDraftCard.edit",
 				"type": "(draft: HomeOutgoingDraft, trigger: HTMLButtonElement) => void",
-				"required": true
+				"required": true,
+				"description": "Callback invoked with the draft and trigger button element to open the draft editor."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeOutgoingDraftCard",
-				"type": "markup"
+				"type": "markup",
+				"description": "Article card showing the draft header, delivery status pill, recipients, body preview, notices, and action or receipt footer."
 			}
 		],
 		"errors": [],

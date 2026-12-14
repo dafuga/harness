@@ -1,0 +1,30 @@
+{
+	"check-tables-and-pictures:ai-success": {
+		"plan.txt": "Quarterly operations review pack, plain text plan. Sheet: operations-review. Tables: T1 Regional summary with rows by region and column totals. T2 Capacity by site with staffing and output columns. Pictures: P1 Site layout photo. P2 Trend chart export. Final work needed: check every table value against plan.md, confirm picture captions, placement and sharpness, and flag missing, duplicated or cropped items before delivery.",
+		"plan.md": "# Quarterly operations review pack. ## Tables. T1 Regional summary: columns Region, Orders, Revenue, Total. Totals must match source ranges. T2 Capacity by site: columns Site, Capacity, Staff, Output. ## Pictures. P1 Site layout photo with caption Site layout. P2 Trend chart export with caption Trend by month. ## Checks. Formula results, references, captions, placement, cropping, legibility.",
+		"sheet-review": "Sheet review approved for final check. Status: approved. Reviewer confirmed T1 and T2 totals reconcile with plan.md, P1 and P2 are final versions, captions are present, and no draft marking remains. The sheet is ready for code and vision checks on tables and pictures.",
+		"$model": {
+			"reply": {
+				"final-check-report": "Final check report. Verdict: PASS. Tables: T1 Regional summary totals reconcile with plan.md and no cells are missing. T2 Capacity by site values match the source ranges. Pictures: P1 Site layout photo is sharp with its caption in place. P2 Trend chart export is legible with axis labels present. Code checks: formulas in T1 and T2 recalculate cleanly with no broken references. Vision checks: no cropped, overlapping or duplicated items were found. Issues: none blocking delivery."
+			}
+		}
+	},
+	"check-tables-and-pictures:ai-refused": {
+		"plan.txt": "Quarterly operations review pack, plain text plan draft v0.3. Sheet: operations-review. Tables: T1 Regional summary still being filled. T2 Capacity by site in draft form. Pictures: P1 Site layout photo without its caption. P2 Trend chart placeholder export. Final work needed after approval: check table values against plan.md and confirm picture captions, placement and sharpness.",
+		"plan.md": "# Quarterly operations review pack, draft. ## Tables. T1 Regional summary: columns Region, Orders, Revenue, Total. T2 Capacity by site: columns Site, Capacity, Staff, Output. ## Pictures. P1 Site layout photo, caption pending. P2 Trend chart placeholder, final export pending. ## Checks planned. Formula results, references, captions, placement, cropping and legibility once the approved sheet arrives.",
+		"sheet-review": "Sheet review note: final approval has not been granted yet. Reviewer noted T1 and T2 are drafts, P2 is still a placeholder export, and the P1 caption is missing. Final checks should wait until an approved final sheet is supplied.",
+		"$model": {
+			"reply": {
+				"final-check-report": "Final check report. Verdict: REFUSED. Final code and vision checks were not run because the supplied sheet review does not grant final approval yet. Tables T1 and T2 are drafts. Picture P2 is a placeholder and the P1 caption is missing. Needed next step: supply the approved final sheet, then run checks on tables and pictures again."
+			}
+		}
+	},
+	"check-tables-and-pictures:ai-failure": {
+		"plan.txt": "Monthly sales review pack, plain text plan. Sheet: sales-review. Tables: S1 Sales by month. S2 Sales by channel. Pictures: C1 Channel chart image. C2 Store photo. Final work needed: check table totals against plan.md, confirm picture captions and image quality, and flag any missing or cropped items.",
+		"plan.md": "# Monthly sales review pack. ## Tables. S1 Sales by month: columns Month, Units, Revenue, Total. S2 Sales by channel: columns Channel, Units, Revenue, Share. ## Pictures. C1 Channel chart image with caption Channel mix. C2 Store photo with caption Flagship store. ## Checks. Totals, formulas, references, captions, placement, cropping, sharpness and legibility.",
+		"sheet-review": "Sheet review approved for final check. Status: approved. Reviewer confirmed S1 and S2 are final, C1 and C2 are final images, captions are present, and the sheet is ready for code and vision checks.",
+		"$model": {
+			"error": "BUDGET_CAP_REACHED"
+		}
+	}
+}

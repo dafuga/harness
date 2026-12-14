@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubAgentsPage",
+  "decision": "approved",
+  "approvalItem": "ex5yh1g1nn",
+  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "artboards": [
+    {
+      "name": "Agents: desktop",
+      "path": "designs/hub-drawn-pages/AgentsDesktop.html",
+      "blob": "ad8407d5d12c7099b08e23307ca2c4eab1124e13"
+    },
+    {
+      "name": "Agents: phone",
+      "path": "designs/hub-drawn-pages/AgentsPhone.html",
+      "blob": "09c186bb95848218b0e6dea0ee21c13f3e938f0d"
+    }
+  ],
+  "library": []
+}

@@ -1,0 +1,61 @@
+[
+	{
+		"id": "prepare-targets-and-judge:call",
+		"lane": "call",
+		"description": "Verify prepare-targets-and-judge returns declared outputs [prepared-targets, judge-rows] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"target"
+		],
+		"expectedOutputFields": [
+			"prepared-targets",
+			"judge-rows"
+		]
+	},
+	{
+		"id": "prepare-targets-and-judge:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify prepare-targets-and-judge invokes target:prepare with settled-plan and target inputs in the declared shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"settled-plan",
+			"target"
+		],
+		"expectedTools": [
+			"target:prepare"
+		],
+		"expectedOutputFields": [
+			"prepared-targets",
+			"judge-rows"
+		]
+	},
+	{
+		"id": "prepare-targets-and-judge:transition",
+		"lane": "transition",
+		"description": "Verify prepare-targets-and-judge transitions after verify-plan-and-settle-parts by producing prepared-targets and judge-rows from settled-plan and target.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"target"
+		],
+		"expectedOutputFields": [
+			"prepared-targets",
+			"judge-rows"
+		]
+	},
+	{
+		"id": "prepare-targets-and-judge:failure",
+		"lane": "failure",
+		"description": "Verify prepare-targets-and-judge honors failurePolicy (stop) on error for valid settled-plan and target inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"target"
+		]
+	}
+]

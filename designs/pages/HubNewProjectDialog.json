@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubNewProjectDialog",
+  "decision": "approved",
+  "approvalItem": "a1e3xqx22x",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "Shared projects: New project dialog, desktop",
+      "path": "designs/hub-new-project-dialog/Desktop.html",
+      "blob": "d5afe17700b33dd8a0faca0c00968afac39965d5"
+    },
+    {
+      "name": "New project: phone",
+      "path": "designs/hub-new-project-dialog/Phone.html",
+      "blob": "0ed93a1780502695e9c14560318450934ffeecb5"
+    }
+  ],
+  "library": []
+}

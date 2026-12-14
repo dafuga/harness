@@ -1,0 +1,12 @@
+{
+	"shell-handoff:call": {
+		"onChief": "chief"
+	},
+	"shell-handoff:failure": {},
+	"shell-handoff:transition": {
+		"onChief": "chief"
+	},
+	"shell-handoff:flow-replay": {
+		"onChief": "chief"
+	}
+}

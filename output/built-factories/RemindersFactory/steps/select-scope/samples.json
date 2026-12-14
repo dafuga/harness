@@ -1,0 +1,7 @@
+{
+	"select-scope:call": {
+		"onScope": null,
+		"scope": "all"
+	},
+	"select-scope:failure": {}
+}

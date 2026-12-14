@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-shown-flagged",
+	"uid": "u_by4nz37ul2",
+	"kind": "module",
+	"title": "readShownFlagged",
+	"responsibility": "Reads the Tracker items with an open flag that the Hub may show, leaving out deleted, sensitive, ignored and personal ones.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts"],
+		"symbols": ["readShownFlagged"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readShownFlagged.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker’s fixed address for open flags."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readShownFlagged",
+				"type": "Promise<TrackerItemRecord[] | null>",
+				"description": "The displayable items, or null when the Tracker could not be read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readShownFlagged",
+				"inputs": [
+					{
+						"name": "readShownFlagged.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker’s fixed address for open flags."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readShownFlagged",
+						"type": "Promise<TrackerItemRecord[] | null>",
+						"description": "The displayable items, or null when the Tracker could not be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-shown-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,6 +1,7 @@
 // @harness-uid u_6owiaffoxw
 export interface TrackerModelItem {
 	title?: string | null;
+	submittedTitle?: string | null;
 	notes?: string | null;
 	project?: string | null;
 	agent?: string | null;

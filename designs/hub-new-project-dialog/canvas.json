@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubNewProjectDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Shared projects: New project dialog, desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "New project: phone"
+		}
+	]
+}

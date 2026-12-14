@@ -1,0 +1,234 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-native-install-effects",
+	"uid": "u_m3j5pldz4r",
+	"kind": "script",
+	"title": "nativeInstallEffects",
+	"responsibility": "Creates the macOS and CoreDevice operations for an install target and applies the compatibility floor.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/native-install/nativeInstallEffects.ts"],
+		"symbols": ["nativeInstallEffects", "requireLocalComputer", "nativeInstallRoot"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "nativeInstallEffects.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan with the exact source revision, owner and target pins."
+			},
+			{
+				"name": "nativeInstallEffects.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Activation target from the release plan."
+			},
+			{
+				"name": "nativeInstallEffects.home",
+				"type": "string",
+				"required": true,
+				"description": "Home directory where the local Tracker state and device locks live."
+			},
+			{
+				"name": "nativeInstallEffects.run",
+				"type": "NativeInstallCommand",
+				"required": true,
+				"description": "Native process runner used for operating system verification and activation."
+			},
+			{
+				"name": "requireLocalComputer.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Activation target from the release plan."
+			},
+			{
+				"name": "requireLocalComputer.home",
+				"type": "string",
+				"required": true,
+				"description": "Home directory where the local Tracker state and device locks live."
+			},
+			{
+				"name": "requireLocalComputer.run",
+				"type": "NativeInstallCommand",
+				"required": true,
+				"description": "Native process runner used for operating system verification and activation."
+			},
+			{
+				"name": "nativeInstallRoot.home",
+				"type": "string",
+				"required": true,
+				"description": "Home directory where the local Tracker state and device locks live."
+			}
+		],
+		"outputs": [
+			{
+				"name": "nativeInstallEffects",
+				"type": "NativeInstallEffects",
+				"description": "Target-specific verify, activate and readback operations."
+			},
+			{
+				"name": "requireLocalComputer",
+				"type": "Promise<void>",
+				"description": "Completion if the current Tracker node is the declared controller."
+			},
+			{
+				"name": "nativeInstallRoot",
+				"type": "unknown",
+				"description": "Canonical local directory for native install locks and receipts."
+			}
+		],
+		"errors": [
+			{
+				"name": "NativeInstallError",
+				"type": "thrown",
+				"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "nativeInstallEffects",
+				"inputs": [
+					{
+						"name": "nativeInstallEffects.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan with the exact source revision, owner and target pins."
+					},
+					{
+						"name": "nativeInstallEffects.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Activation target from the release plan."
+					},
+					{
+						"name": "nativeInstallEffects.home",
+						"type": "string",
+						"required": true,
+						"description": "Home directory where the local Tracker state and device locks live."
+					},
+					{
+						"name": "nativeInstallEffects.run",
+						"type": "NativeInstallCommand",
+						"required": true,
+						"description": "Native process runner used for operating system verification and activation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeInstallEffects",
+						"type": "NativeInstallEffects",
+						"description": "Target-specific verify, activate and readback operations."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "requireLocalComputer",
+				"inputs": [
+					{
+						"name": "requireLocalComputer.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Activation target from the release plan."
+					},
+					{
+						"name": "requireLocalComputer.home",
+						"type": "string",
+						"required": true,
+						"description": "Home directory where the local Tracker state and device locks live."
+					},
+					{
+						"name": "requireLocalComputer.run",
+						"type": "NativeInstallCommand",
+						"required": true,
+						"description": "Native process runner used for operating system verification and activation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireLocalComputer",
+						"type": "Promise<void>",
+						"description": "Completion if the current Tracker node is the declared controller."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "nativeInstallRoot",
+				"inputs": [
+					{
+						"name": "nativeInstallRoot.home",
+						"type": "string",
+						"required": true,
+						"description": "Home directory where the local Tracker state and device locks live."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeInstallRoot",
+						"type": "unknown",
+						"description": "Canonical local directory for native install locks and receipts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "desktop.service.development-tooling-tracker-bundle-tracker-bundle-layout",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-artifacts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-readback",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/nativeInstallEffects.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/nativeInstallEffects.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,136 @@
+{
+	"test-and-eye-review-part:ai-success": {
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
+		},
+		"$model": {
+			"reply": {
+				"part-review": {
+					"part": "part-registry-adapter",
+					"contractId": "wave-0:part-registry-adapter",
+					"path": "parts/part-registry-adapter.ts",
+					"status": "approved",
+					"passed": true,
+					"verdict": "approved",
+					"summary": "Generated part matches its contract, module unit tests passed, and the part tester passed; no blocking eye-review findings.",
+					"findings": []
+				}
+			}
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"test-and-eye-review-part:ai-refused": {
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "AI eye review refused to approve the part without a complete part-review."
+			}
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"test-and-eye-review-part:ai-failure": {
+		"generated-part": {
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"path": "parts/part-registry-adapter.ts",
+			"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+			"status": "generated"
+		},
+		"module-unit-test-result": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"path": "parts/part-registry-adapter.ts"
+		},
+		"eye": {
+			"mode": "ai-eye-review",
+			"target": "parts/part-registry-adapter.ts",
+			"focus": [
+				"contract compliance",
+				"readability",
+				"correctness"
+			],
+			"instructions": "Inspect the generated part and record any visible defects or concerns."
+		},
+		"$model": {
+			"error": "CAP_EXCEEDED"
+		},
+		"$actions": {
+			"test:run-part-tester": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	}
+}

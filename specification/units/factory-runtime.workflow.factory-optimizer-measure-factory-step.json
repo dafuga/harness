@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-measure-factory-step",
+	"uid": "u_tfvlniikos",
+	"kind": "workflow",
+	"title": "measureFactoryStep",
+	"responsibility": "Averages a step's pass rate, cost and time over its latest runs with one model setting, ignoring skipped and cancelled runs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/measureFactoryStep.ts"],
+		"symbols": ["measureFactoryStep"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "measureFactoryStep.runs",
+				"type": "FactoryRunSummary[]",
+				"required": true
+			},
+			{
+				"name": "measureFactoryStep.stepId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "measureFactoryStep.rung",
+				"type": "FactoryModelRung | undefined",
+				"required": true
+			},
+			{
+				"name": "measureFactoryStep.limit",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "measureFactoryStep",
+				"type": "FactoryStepMetrics"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "measureFactoryStep",
+				"inputs": [
+					{
+						"name": "measureFactoryStep.runs",
+						"type": "FactoryRunSummary[]",
+						"required": true
+					},
+					{
+						"name": "measureFactoryStep.stepId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "measureFactoryStep.rung",
+						"type": "FactoryModelRung | undefined",
+						"required": true
+					},
+					{
+						"name": "measureFactoryStep.limit",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "measureFactoryStep",
+						"type": "FactoryStepMetrics"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-run-summary-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/measureFactoryStep.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/measureFactoryStep.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

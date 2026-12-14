@@ -1,8 +1,12 @@
 // @harness-uid u_g7kdpz7bel
 import type { TrackerTaskTable } from '../../utils/agents-providers/parseTrackerModelStatus.types';
-import type { TrackerDispatchResult } from '../agents-providers/TrackerDispatcherService.types';
+import type {
+	TrackerDispatchResult,
+	TrackerLaunchPick
+} from '../agents-providers/TrackerDispatcherService.types';
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
+import type { TrackerWatchService } from './TrackerWatchService';
 import type { TrackerMachineService } from './TrackerMachineService';
 import type { TrackerBoxJobAdmin } from './tracker-recurring-service/trackerBoxJobAdmin.types';
 import type { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
@@ -33,6 +37,7 @@ export interface TrackerLocalApiOptions {
 	/** The end of the operator's Gemini preference while it is on, for `tracker pick`. */
 	geminiPreferredUntil?(): string | undefined;
 	taskTable?(): TrackerTaskTable | undefined;
+	previewModel?(item: TrackerItem): TrackerLaunchPick | undefined;
 	claudePreferredSince?(): number | undefined;
 	launchWait?(item: TrackerItem): { computer: string; reason: string };
 	recurring?: {
@@ -41,6 +46,7 @@ export interface TrackerLocalApiOptions {
 	};
 	/** Absent unless this node is a hub that runs box jobs. */
 	jobs?: TrackerBoxJobAdmin;
+	watches?: TrackerWatchService;
 	ladderConfig?: TrackerLadderConfig;
 	validateModel?: TrackerItemMutationContext['validateModel'];
 	planLaunch?(

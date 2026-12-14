@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"revision": "53cdbff84307d5e2abe55d57afc3954beaabb53e",
+	"bugClass": {
+		"id": "stale-tmux-liveness-marker",
+		"title": "Stale tmux marker reports dead worker as alive",
+		"cause": "Liveness is inferred from an owned session environment marker without checking whether the tmux session still has a live pane. tmux can retain a session with only a dead pane, leaving the marker present and causing a false-positive alive result. Apply this to Tracker-owned tmux probes; ownership checks used only to decide whether a session may be stopped do not exhibit the cause.",
+		"criteria": "A site exhibits this cause when a tmux liveness probe treats an owned session environment marker as sufficient evidence of a live worker while a session with no live panes can persist. Also include probes that treat tmux session existence alone as liveness in that same dead-pane condition. Exclude commands that check ownership only to authorize stopping or cleaning up a session.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "show-environment",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "list-panes",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "pane_dead",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "@owned",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "TMUX",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "has-session",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "show-environment",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "list-panes",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "execFileSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["tmux", "pane", "session", "worker", "alive", "liveness", "owned"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 4
+			},
+			{
+				"contains": "src/core/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			}
+		]
+	}
+}

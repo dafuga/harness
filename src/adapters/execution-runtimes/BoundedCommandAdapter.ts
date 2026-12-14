@@ -16,6 +16,7 @@ import {
 	timeoutFailure
 } from './bounded-command-adapter/commandFailure';
 import { commandEnvironment } from './bounded-command-adapter/commandEnvironment';
+import { commandDrain } from './bounded-command-adapter/commandDrain';
 import { commandOutput } from './bounded-command-adapter/commandOutput';
 
 const owned = new Set<ChildProcessWithoutNullStreams>();
@@ -75,7 +76,7 @@ function collect(
 		let failure: unknown;
 		const stop = (reason: unknown) => {
 			failure ??= reason;
-			killGroup(child);
+			stopDrain();
 		};
 		const timer = setTimeout(
 			() => stop(timeoutFailure(commandLabel(child.spawnfile), timeout)),
@@ -89,11 +90,13 @@ function collect(
 					stop(new CommandOutputLimitError('Command output limit exceeded.'));
 			});
 		}
-		child.once('error', (error) => {
-			failure ??= error;
+		let errno: string | undefined;
+		// The runtime lost this child: it may still run, and its exit may never be reported.
+		child.once('error', (error: Error & { code?: unknown }) => {
+			errno = typeof error.code === 'string' ? error.code : undefined;
+			stop(error);
 		});
-		child.once('exit', () => killGroup(child));
-		child.once('close', (code) => {
+		const stopDrain = commandDrain(child, killGroup, (code) => {
 			clearTimeout(timer);
 			unregister();
 			options.signal?.removeEventListener('abort', abort);
@@ -103,7 +106,8 @@ function collect(
 					new BoundedCommandFailure(
 						failure instanceof Error ? failure.message : 'Command failed.',
 						captured.stdout,
-						captured.stderr
+						captured.stderr,
+						errno
 					)
 				);
 			else resolve({ code: code ?? 1, ...captured });

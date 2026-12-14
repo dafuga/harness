@@ -15,6 +15,7 @@
 			"QaSlackReader",
 			"QaIssueLabels",
 			"QaTrackerItem",
+			"QaHumanComment",
 			"QaTrackerNotes",
 			"QaThreadState",
 			"QaSyncState",

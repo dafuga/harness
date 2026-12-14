@@ -1,6 +1,7 @@
 // @harness-uid u_zbflrtevgf
 import { app, powerMonitor, safeStorage } from 'electron';
 import { resolve } from 'node:path';
+import type { HomeAnswerOrigin } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import type { DesktopRemoteOptions } from './desktopRemote.types';
 import { RemoteHostService } from '../../../../services/networking-security/remote-host-service/RemoteHostService';
 import { RemoteLifecycleService } from '../RemoteLifecycleService';
@@ -13,6 +14,7 @@ import {
 	startQuotaRefresh
 } from '../tracker-overview-publisher/liveQuotaSources';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
+import { createHomeReads, shareHomeSources } from '../tracker-overview-publisher/createHomeReads';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
 
@@ -30,7 +32,10 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
 		liveQuotaSources()
 	);
-	const homeChat = createHomeChatWriter();
+	const shared = shareHomeSources();
+	const writeChat = createHomeChatWriter();
+	const homeChat: typeof writeChat = (input, origin) =>
+		writeChat(input, origin).finally(() => shared.expire());
 	const remote = new RemoteHostService({
 		store: new RemoteHostStoreAdapter({
 			file: resolve(directory, 'remote.enc'),
@@ -43,7 +48,8 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		shared: {
 			...stores,
 			home,
-			homeChat,
+			homeReads: createHomeReads(fetch, shared),
+			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),
 			trackerWrite:
@@ -65,4 +71,9 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 	});
 	lifecycle.start();
 	return { remote, lifecycle, home, homeChat };
+}
+
+function linkedAnswerOrigin(platform: string): HomeAnswerOrigin {
+	if (platform === 'ios') return 'iphone';
+	return platform === 'web' ? 'web' : 'paired-device';
 }

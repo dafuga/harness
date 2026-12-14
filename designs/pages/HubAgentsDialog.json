@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubAgentsDialog",
+  "decision": "approved",
+  "approvalItem": "mvkjq5sp3c",
+  "revision": "39c75ff1f9db27d0bbcc43a8a6cb7d44cad12c59",
+  "artboards": [
+    {
+      "name": "Agents dialog: desktop",
+      "path": "designs/hub-agents-dialog/Desktop.html",
+      "blob": "18fed69cec4aedad07f4841347c88a926bc37a02"
+    },
+    {
+      "name": "Agents dialog: phone",
+      "path": "designs/hub-agents-dialog/Phone.html",
+      "blob": "e7fea842cc4692ebf2a67b2608ce700084e555ca"
+    }
+  ],
+  "library": []
+}

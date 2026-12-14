@@ -94,7 +94,7 @@
 			{
 				"name": "EntityVisualScreen.screenshotOverview",
 				"type": "markup",
-				"description": "The markup renders an hx-div with data-harness-component=\"harness-entity-visual-screen\" and display: contents around EntityFrame and EntitySections. In the pane, EntityScreens and EntityAudio render only when entity.category is not components; EntityScreens receives entity.unit.preview and evidence.scenarios through screenOptions."
+				"description": "The markup renders a native div with data-harness-component=\"harness-entity-visual-screen\" and display: contents around EntityFrame and EntitySections. In the pane, EntityScreens and EntityAudio are invoked only when entity.category is not components; EntityScreens receives entity.unit.preview and evidence.scenarios through screenOptions. The screenshot card is marked harness-entity-screens. With no audio clips and no empty state requested, the audio pane emits no card."
 			}
 		],
 		"errors": [],

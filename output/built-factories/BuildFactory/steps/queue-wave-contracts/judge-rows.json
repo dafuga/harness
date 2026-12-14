@@ -1,0 +1,38 @@
+[
+	{
+		"id": "queue-wave-contracts:call",
+		"lane": "call",
+		"description": "Verify queue-wave-contracts returns declared outputs [wave-contracts] for valid inputs [dependency-waves].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:transition",
+		"lane": "transition",
+		"description": "Verify queue-wave-contracts produces [wave-contracts] from [dependency-waves] in the step transition.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves"
+		],
+		"expectedOutputFields": [
+			"wave-contracts"
+		]
+	},
+	{
+		"id": "queue-wave-contracts:failure",
+		"lane": "failure",
+		"description": "Verify queue-wave-contracts honors failurePolicy (stop) on error when fed invalid [dependency-waves].",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dependency-waves"
+		]
+	}
+]

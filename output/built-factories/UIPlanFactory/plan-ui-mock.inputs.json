@@ -1,0 +1,7 @@
+{
+	"target name": "synthetic",
+	"budget USD": 1,
+	"--mock": true,
+	"manifestPath": "design/checkout-page.manifest.json",
+	"earlier approved board": { "approved": true, "id": "prior", "sections": ["header"] }
+}

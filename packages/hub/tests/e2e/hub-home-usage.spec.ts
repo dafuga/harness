@@ -18,6 +18,7 @@ for (const [device, width, height, theme] of [
 		const answer = await macAnswer(tracker);
 		const now = Date.parse(tracker.recordedAt);
 		const task = answer.liveOverview!.projects.flatMap((project) => project.rows)[0];
+		task.title = 'Harness: a made-up task title long enough to need more than one line on a phone';
 		await productionHome(page, {
 			...answer,
 			providers: { ...answer.providers, quota: usageQuota(now) },
@@ -39,6 +40,17 @@ for (const [device, width, height, theme] of [
 		await expect(section.getByRole('list', { name: 'Top tasks and sessions' })).toContainText(
 			task.title
 		);
+
+		await expect(section).toContainText('Rows marked No price are left out of the shares.');
+		await expect(section).toContainText('The Antigravity desktop app is not counted.');
+		if (device === 'phone') {
+			const row = section
+				.getByRole('list', { name: 'Top tasks and sessions' })
+				.getByRole('listitem')
+				.filter({ hasText: task.title });
+			const name = await row.getByTitle(task.title).boundingBox();
+			expect(name!.width).toBeGreaterThanOrEqual((await row.boundingBox())!.width * 0.9);
+		}
 
 		await section.getByRole('button', { name: 'Last 24 hours' }).click();
 		await expect(models.getByRole('listitem')).toHaveCount(4);

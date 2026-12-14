@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-home-dashboard",
+	"uid": "u_s7eakxcass",
+	"kind": "component",
+	"title": "HubHomeDashboard",
+	"responsibility": "Renders the Hub Home dashboard layout containing scoped summary count tiles alongside Computers and Quota snippet sections.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte"
+		],
+		"symbols": ["HubHomeDashboard"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubHomeDashboard.scope",
+				"type": "HubScope",
+				"required": true,
+				"description": "Active hub scope ('work', 'personal', or 'both') used to compute scoped tile counts."
+			},
+			{
+				"name": "HubHomeDashboard.tiles",
+				"type": "HubDashboardTile[]",
+				"required": true,
+				"description": "List of summary tiles whose counts are resolved against the active scope."
+			},
+			{
+				"name": "HubHomeDashboard.computers",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered inside the Computers dashboard section. Defaults to undefined."
+			},
+			{
+				"name": "HubHomeDashboard.quota",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional snippet rendered inside the Quota dashboard section. Defaults to undefined."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubHomeDashboard",
+				"type": "markup",
+				"description": "Dashboard container displaying the summary tile list and the Computers and Quota sections."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDashboard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

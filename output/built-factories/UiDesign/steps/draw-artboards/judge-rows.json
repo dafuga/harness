@@ -1,0 +1,51 @@
+[
+	{
+		"id": "draw-artboards:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for draw-artboards; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"request",
+			"design-inputs",
+			"design-file-tool"
+		],
+		"expectedTools": [
+			"design-file-access"
+		],
+		"expectedOutputFields": [
+			"artboards-html"
+		],
+		"fixture": "fixtures/ui-design/artboards/"
+	},
+	{
+		"id": "draw-artboards:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for draw-artboards; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"request",
+			"design-inputs",
+			"design-file-tool"
+		],
+		"expectedTools": [
+			"design-file-access"
+		],
+		"expectedOutputFields": [
+			"artboards-html"
+		],
+		"fixture": "fixtures/ui-design/artboards/"
+	},
+	{
+		"id": "draw-artboards:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for draw-artboards; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/ui-design/artboards/"
+	}
+]

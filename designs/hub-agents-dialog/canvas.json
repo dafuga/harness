@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubAgentsDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Agents dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Agents dialog: phone"
+		}
+	]
+}

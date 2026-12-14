@@ -1,0 +1,117 @@
+{
+	"run-target-steps:call": {
+		"targetContract": {
+			"path": "target-contract.json"
+		},
+		"sampleInput": {
+			"name": "  ada  ",
+			"count": 1
+		},
+		"environmentGuard": {
+			"mode": "local-fake",
+			"refusePaidCalls": true,
+			"ready": true,
+			"failurePolicy": "stop"
+		},
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"mode\":\"factoryRunRunner\",\"failurePolicy\":\"stop\",\"steps\":[{\"id\":\"trim-name\",\"operation\":\"trim\",\"field\":\"name\"},{\"id\":\"uppercase-name\",\"operation\":\"uppercase\",\"field\":\"name\"},{\"id\":\"increment-count\",\"operation\":\"add\",\"field\":\"count\",\"value\":1}]}"
+				}
+			}
+		}
+	},
+	"run-target-steps:judge-rows": {
+		"targetContract": {
+			"path": "greeter-contract.json",
+			"mode": "judgeRows",
+			"module": "greeter"
+		},
+		"sampleInput": {
+			"name": "  ada "
+		},
+		"environmentGuard": {
+			"mode": "local-fake",
+			"refusePaidCalls": true,
+			"ready": true,
+			"failurePolicy": "stop"
+		},
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"mode\":\"judgeRows\",\"module\":\"greeter\",\"failurePolicy\":\"stop\",\"steps\":[{\"id\":\"trim-name\",\"operation\":\"trim\",\"field\":\"name\"},{\"id\":\"uppercase-name\",\"operation\":\"uppercase\",\"field\":\"name\"}],\"judgeRows\":[{\"id\":\"row-1\",\"input\":{\"name\":\"  ada \"},\"expected\":{\"name\":\"ADA\"}},{\"id\":\"row-2\",\"input\":{\"name\":\" bob \"},\"expected\":{\"name\":\"BOB\"}}]}"
+				}
+			}
+		}
+	},
+	"run-target-steps:transition": {
+		"targetContract": {
+			"path": "transition-contract.json"
+		},
+		"sampleInput": {
+			"name": "  grace ",
+			"count": 2
+		},
+		"environmentGuard": {
+			"mode": "local-fake",
+			"refusePaidCalls": true,
+			"ready": true,
+			"prepared": true,
+			"satisfied": true,
+			"failurePolicy": "stop"
+		},
+		"$actions": {
+			"read-target-files:read": {
+				"reply": {
+					"content": "{\"mode\":\"factoryRunRunner\",\"failurePolicy\":\"stop\",\"steps\":[{\"id\":\"trim-name\",\"operation\":\"trim\",\"field\":\"name\"},{\"id\":\"uppercase-name\",\"operation\":\"uppercase\",\"field\":\"name\"},{\"id\":\"increment-count\",\"operation\":\"add\",\"field\":\"count\",\"value\":1}]}"
+				}
+			}
+		}
+	},
+	"run-target-steps:failure": {
+		"targetContract": {
+			"path": "missing-contract.json"
+		},
+		"sampleInput": {
+			"name": "ada",
+			"count": 1
+		},
+		"environmentGuard": {
+			"mode": "local-fake",
+			"refusePaidCalls": true,
+			"ready": true,
+			"failurePolicy": "stop"
+		},
+		"$actions": {
+			"read-target-files:read": {
+				"error": "TARGET_LOAD_FAILED"
+			}
+		}
+	},
+	"run-target-steps:mock-guard": {
+		"targetContract": {
+			"mode": "factoryRunRunner",
+			"failurePolicy": "stop",
+			"steps": [
+				{
+					"id": "call-paid-api",
+					"operation": "assign",
+					"field": "result",
+					"value": "paid-result",
+					"paidCall": true,
+					"estimatedCost": 25
+				}
+			]
+		},
+		"sampleInput": {
+			"name": "ada"
+		},
+		"environmentGuard": {
+			"mode": "local-fake",
+			"refusePaidCalls": true,
+			"ready": true,
+			"budgetCap": 5,
+			"failurePolicy": "stop"
+		}
+	}
+}

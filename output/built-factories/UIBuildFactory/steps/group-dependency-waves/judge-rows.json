@@ -1,0 +1,29 @@
+[
+	{
+		"id": "group-dependency-waves:call",
+		"lane": "call",
+		"description": "Verify group-dependency-waves returns declared outputs [dependency-waves] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"parts",
+			"concurrency"
+		],
+		"expectedOutputFields": [
+			"dependency-waves"
+		]
+	},
+	{
+		"id": "group-dependency-waves:failure",
+		"lane": "failure",
+		"description": "Verify group-dependency-waves honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"settled-plan",
+			"parts",
+			"concurrency"
+		]
+	}
+]

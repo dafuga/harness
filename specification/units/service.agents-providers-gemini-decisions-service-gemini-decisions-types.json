@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions-service-gemini-decisions-types",
+	"uid": "u_gd3n7v5q2r",
+	"kind": "service",
+	"title": "geminiDecisions",
+	"responsibility": "Owns the geminiDecisions service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts"],
+		"symbols": [
+			"GEMINI_DECISIONS_MODEL",
+			"GEMINI_DECISIONS_ENDPOINT",
+			"GEMINI_DECISIONS_USD_PER_MILLION_INPUT_TOKENS",
+			"DEFAULT_MONTHLY_BUDGET_USD",
+			"DEFAULT_ALERT_RATIO",
+			"DecisionQuestionType",
+			"DecisionNoulQuestion",
+			"DecisionChoiceQuestion",
+			"DecisionScoreQuestion",
+			"DecisionQuestion",
+			"DecisionInputPart",
+			"DecisionAnswer",
+			"GeminiDecisionsRequest",
+			"GeminiDecisionsResponse",
+			"GeminiDecisionsMockCase",
+			"GeminiDecisionsTransportResult",
+			"GeminiDecisionsTransport",
+			"GeminiDecisionsLedgerEntry",
+			"GeminiDecisionsBudgetAlert",
+			"GeminiDecisionsOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "GEMINI_DECISIONS_MODEL",
+				"type": "unknown"
+			},
+			{
+				"name": "GEMINI_DECISIONS_ENDPOINT",
+				"type": "unknown"
+			},
+			{
+				"name": "GEMINI_DECISIONS_USD_PER_MILLION_INPUT_TOKENS",
+				"type": "unknown"
+			},
+			{
+				"name": "DEFAULT_MONTHLY_BUDGET_USD",
+				"type": "unknown"
+			},
+			{
+				"name": "DEFAULT_ALERT_RATIO",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

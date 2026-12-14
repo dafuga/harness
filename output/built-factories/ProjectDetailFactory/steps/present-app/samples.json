@@ -1,0 +1,9 @@
+{
+	"present-app:call": {
+		"id": "hub",
+		"name": "hub",
+		"available": true,
+		"iconMetadata": ""
+	},
+	"present-app:failure": {}
+}

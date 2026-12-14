@@ -1,0 +1,57 @@
+{
+	"schemaVersion": 1,
+	"id": "guide.projects-sessions-framework",
+	"uid": "u_w27jzutfjo",
+	"kind": "guide",
+	"title": "framework",
+	"responsibility": "Provides the static harness info framework guide documenting the active SvelteKit profile, its scaffolds, instructions, and unsupported-stack refusal.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/guides/projects-sessions/framework.ts"],
+		"symbols": ["frameworkGuide"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "frameworkGuide",
+				"type": "Guide",
+				"description": "Static Guide entry for harness info framework describing the active sveltekit profile and its instructions."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "guide.guide",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "workflow.projects-sessions-framework-profiles",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/guides/projects-sessions/framework.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/guides/projects-sessions/framework.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

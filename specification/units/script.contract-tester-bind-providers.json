@@ -1,0 +1,121 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-bind-providers",
+	"uid": "u_p56ijokywc",
+	"kind": "script",
+	"title": "bindProviders",
+	"responsibility": "Resolve injected interaction transcripts against declared unit dependencies and provider operations.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/bindProviders.ts"],
+		"symbols": ["providersFor"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "providersFor.unit",
+				"type": "ComponentManifest",
+				"required": true,
+				"description": "Active consumer manifest that owns the cases and declares providers it can use."
+			},
+			{
+				"name": "providersFor.interactions",
+				"type": "Interaction[]",
+				"required": true,
+				"description": "Expected provider interaction transcript in execution order."
+			},
+			{
+				"name": "providersFor.catalog",
+				"type": "Map<string, ComponentManifest>",
+				"required": true,
+				"description": "Registry of unit manifests keyed by unit ID."
+			}
+		],
+		"outputs": [
+			{
+				"name": "providersFor",
+				"type": "Provider[]",
+				"description": "Injected providers and their permitted members with synchronous or asynchronous behavior."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "providersFor",
+				"inputs": [
+					{
+						"name": "providersFor.unit",
+						"type": "ComponentManifest",
+						"required": true,
+						"description": "Active consumer manifest that owns the cases and declares providers it can use."
+					},
+					{
+						"name": "providersFor.interactions",
+						"type": "Interaction[]",
+						"required": true,
+						"description": "Expected provider interaction transcript in execution order."
+					},
+					{
+						"name": "providersFor.catalog",
+						"type": "Map<string, ComponentManifest>",
+						"required": true,
+						"description": "Registry of unit manifests keyed by unit ID."
+					}
+				],
+				"outputs": [
+					{
+						"name": "providersFor",
+						"type": "Provider[]",
+						"description": "Injected providers and their permitted members with synchronous or asynchronous behavior."
+					}
+				],
+				"errors": [
+					{
+						"name": "providersFor failure",
+						"type": "thrown",
+						"description": "An undeclared provider or operation, unsupported member, or ambiguous member binding."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/bindProviders.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/bindProviders.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

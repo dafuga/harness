@@ -59,12 +59,7 @@
 						"type": "Promise<CanaryWeb>"
 					}
 				],
-				"errors": [
-					{
-						"name": "CanaryBrowserError",
-						"type": "thrown"
-					}
-				],
+				"errors": [],
 				"errorStatus": "unknown"
 			}
 		],

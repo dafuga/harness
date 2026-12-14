@@ -1,0 +1,67 @@
+{
+	"name": "nuc-activation-facc8y",
+	"goal": "Prove fail-closed read-only preflight, ordered activation and recovery on paired mock homes",
+	"createdAt": "2026-12-12T06:05:00.092Z",
+	"updatedAt": "2026-12-12T06:24:33.160Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:06:12.962Z",
+			"evidence": "Revised #1812: NUC pulls one MB2 Git offer, rejects invalid or stale jobs, claims once and returns challenge-bound proof only while lease remains live."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:06:14.145Z",
+			"evidence": "Existing shared-check-unit-workers covers shard and SSH. Missing NUC preflight, pull lifecycle, CAS races and cancellation. Add local bare Git matrix and fake homes."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:28.010Z",
+			"evidence": "Harness recorded d5c4a093fa1 in fake homes. Pull Git offers and publish only under matching ownership."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:29.663Z",
+			"evidence": "53a27ce9bc4. Pull Git offers and publish only under matching ownership."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:33.160Z",
+			"evidence": "Unchanged tests passed at 53a27ce9bc4. Pull Git offers and publish only under matching ownership."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

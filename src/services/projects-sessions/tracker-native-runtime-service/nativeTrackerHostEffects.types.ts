@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { TrackerRelayConfig } from './trackerRelayHealth.types';
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
 import type {
@@ -25,8 +26,15 @@ export interface TrackerHostEffects {
 				chiefOfStaff?: true;
 				idleWorkMinutes?: number;
 				transcriptRoots?: string[];
+				/** Relay LaunchAgents on this computer that get an end-to-end health check. */
+				relays?: TrackerRelayConfig[];
 		  })
-		| { transcriptRoots: string[]; chiefOfStaff?: never; idleWorkMinutes?: never };
+		| {
+				transcriptRoots: string[];
+				chiefOfStaff?: never;
+				idleWorkMinutes?: never;
+				relays?: never;
+		  };
 	adapter?: TrackerHostAdapterConfig & { leaseFile: string };
 }
 

@@ -8,7 +8,8 @@ private struct Command: Decodable {
     let expiresAt: Int64
     let request: VaultApprovalRequest?
     let decision: String?
-    let privateOffer: PrivateBrowserOffer?
+    let offerReply: BrokerClient.PrivateOfferReply?
+    let executorKey: String?
     let privateRequest: PrivateRequest?
 
     struct PrivateRequest: Decodable {
@@ -28,9 +29,17 @@ private struct Command: Decodable {
             }
             return try privateProof(path, payload: BrokerProtocol.decode(privateRequest.payload), sign: sign)
         }
-        if let privateOffer {
+        if let offerReply {
+            let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)
+            guard let privateOffer = pinned else { throw BrokerError.invalidRequest }
             let now = Int64(Date().timeIntervalSince1970 * 1_000)
-            let payload = if privateOffer.fields == nil {
+            let payload = if decision == "deny" {
+                try privateOffer.refusal()
+            } else if privateOffer.profileRequest {
+                try privateOffer.sealProfile(now: now) { syntheticProfileKey }
+            } else if privateOffer.action == "fill-card" || privateOffer.field == "payment-details" {
+                try syntheticCardPayload(privateOffer, broker: origin, now: now)
+            } else if privateOffer.fields == nil {
                 try privateOffer.seal("7", now: now)
             } else {
                 try privateOffer.seal(privateOffer.fieldNames.indices.map { String($0 + 7) }, now: now)
@@ -64,9 +73,18 @@ private struct Command: Decodable {
     }
 }
 
+/// Stands in for the Secure Enclave's wrapped profile key. It never leaves this process unsealed.
+private let syntheticProfileKey = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+
 @main
 enum TestPhone {
     static func main() {
+        if CommandLine.arguments.dropFirst().first == "verify-profile" {
+            exit((try? verifyProfileUnlock()) == true ? 0 : 2)
+        }
+        if CommandLine.arguments.dropFirst().first == "verify-card" {
+            exit((try? verifyCard()) == true ? 0 : 2)
+        }
         if CommandLine.arguments.count == 2 {
             exit((try? verifyLegacyAdd(CommandLine.arguments[1])) == true ? 0 : 2)
         }
@@ -76,8 +94,14 @@ enum TestPhone {
             "signingKey": RemoteCoding.base64url(key.publicKey.x963Representation),
             "decisionKey": RemoteCoding.base64url(decisionKey.publicKey.x963Representation)
         ])
+        var signIn = TestSignIn(key: key)
         while let line = readLine() {
             do {
+                if let step = try TestSignIn.step(line) {
+                    print(try signIn.answer(step))
+                    fflush(stdout)
+                    continue
+                }
                 let command = try JSONDecoder().decode(Command.self, from: Data(line.utf8))
                 let proof = try command.proof(
                     sign: { try key.signature(for: $0).rawRepresentation },
@@ -95,4 +119,66 @@ enum TestPhone {
         print(String(decoding: bytes, as: UTF8.self))
         fflush(stdout)
     }
+}
+
+private func syntheticCardPayload(_ offer: PrivateBrowserOffer, broker: String, now: Int64) throws -> Data {
+    guard offer.permitsPayPalCard(broker: broker, now: now) else { throw BrokerError.invalidRequest }
+    let key = P256.KeyAgreement.PrivateKey()
+    let card = VaultCard(number: String(repeating: "4", count: 16), month: "09",
+                         year: "2099", verificationCode: "123")
+    let stored = try card.seal(to: key.publicKey)
+    return try offer.sealCard(stored, now: now) { try key.sharedSecretFromKeyAgreement(with: $0) }
+}
+
+private func verifyCard() throws -> Bool {
+    let key = P256.KeyAgreement.PrivateKey()
+    let other = P256.KeyAgreement.PrivateKey()
+    let digits = String(repeating: "4", count: 16)
+    let card = VaultCard(number: digits, month: "09", year: "2099", verificationCode: "123")
+    let bytes = try card.seal(to: key.publicKey)
+    let opened = try VaultCard.open(bytes) { try key.sharedSecretFromKeyAgreement(with: $0) }
+    var corrupt = bytes
+    corrupt[corrupt.count - 1] ^= 1
+    let invalid = VaultCard(number: digits, month: "13", year: "2099", verificationCode: "xxx")
+    return opened == card && bytes.range(of: Data(digits.utf8)) == nil
+        && (try? VaultCard.open(bytes) { try other.sharedSecretFromKeyAgreement(with: $0) }) == nil
+        && (try? VaultCard.open(corrupt) { try key.sharedSecretFromKeyAgreement(with: $0) }) == nil
+        && (try? invalid.seal(to: key.publicKey)) == nil
+        && (try? JSONDecoder().decode(VaultContents.self, from: bytes)) == nil
+        && (try? JSONDecoder().decode(VaultEntry.self, from: bytes)) == nil
+}
+
+private func verifyProfileUnlock() throws -> Bool {
+    let profile = "harness-browser-google-slack"
+    let runner = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
+    let key = try BrokerProtocol.random32Bytes()
+    var request: [String: Any] = [
+        "origin": "https://profile.harness.invalid", "executor": profile, "tabId": profile,
+        "field": "profile-key", "action": "unlock-profile", "requestId": UUID().uuidString.lowercased(),
+        "recipeDigest": BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8)),
+        "runnerPublicKey": BrokerProtocol.base64url(runner),
+        "runnerFingerprint": BrokerProtocol.fingerprint(runner), "expiresAt": 61_000
+    ]
+    var accesses = 0
+    func deliver() throws -> Data {
+        let offer = try JSONDecoder().decode(PrivateBrowserOffer.self, from: JSONSerialization.data(withJSONObject: request))
+        return try offer.sealProfile(now: 1_000) {
+            accesses += 1
+            return key
+        }
+    }
+    let payload = try deliver()
+    guard !payload.isEmpty, payload.range(of: Data(BrokerProtocol.base64url(key).utf8)) == nil else { return false }
+    let changes: [(String, Any)] = [
+        ("origin", "https://other.test"), ("field", "password"), ("action", "fill-card"),
+        ("fields", ["profile-key", "password"]), ("executor", "other"), ("tabId", "other"),
+        ("recipeDigest", String(repeating: "f", count: 64)), ("expiresAt", 1_000), ("expiresAt", 61_001),
+        ("runnerFingerprint", String(repeating: "a", count: 64))
+    ]
+    for (name, value) in changes {
+        let previous = request.updateValue(value, forKey: name)
+        guard (try? deliver()) == nil else { return false }
+        request[name] = previous
+    }
+    return accesses == 1
 }

@@ -1,0 +1,207 @@
+{
+	"schemaVersion": 1,
+	"id": "script.prune-host-disk-prune-codex",
+	"uid": "u_u4lc655t3z",
+	"kind": "script",
+	"title": "pruneCodex",
+	"responsibility": "Checks Codex process and SQLite handle quietness and safely prunes and vacuums expired Codex thread history rows using openSqlite.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/prune-host-disk/pruneCodex.ts"],
+		"symbols": ["isCodexProcessLine", "detectLocalCodexQuiet", "pruneCodexDatabase"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isCodexProcessLine.line",
+				"type": "string",
+				"required": true,
+				"description": "One trimmed pgrep output line containing PID and command string."
+			},
+			{
+				"name": "isCodexProcessLine.selfPid",
+				"type": "number",
+				"required": true,
+				"description": "Current process PID to exclude from matches."
+			},
+			{
+				"name": "detectLocalCodexQuiet.codexDbPath",
+				"type": "string",
+				"required": true,
+				"description": "Path to Codex thread_history_1.sqlite file."
+			},
+			{
+				"name": "detectLocalCodexQuiet.deps",
+				"type": "{ run?: CommandRunner; selfPid?: number }",
+				"required": false,
+				"default": null,
+				"description": "Optional command runner and PID overrides; defaults to runCommand and process.pid."
+			},
+			{
+				"name": "pruneCodexDatabase.options",
+				"type": "PruneHostDiskOptions",
+				"required": true,
+				"description": "Codex DB path, retention days, quietness hook, and dry-run/apply mode."
+			},
+			{
+				"name": "pruneCodexDatabase.now",
+				"type": "number",
+				"required": true,
+				"description": "Reference epoch timestamp in milliseconds."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isCodexProcessLine",
+				"type": "boolean",
+				"description": "True only when the line represents an external codex binary process."
+			},
+			{
+				"name": "detectLocalCodexQuiet",
+				"type": "{ quiet: boolean; reason?: string }",
+				"description": "Quietness verdict and reason if open handles or Codex processes are active."
+			},
+			{
+				"name": "pruneCodexDatabase",
+				"type": "CodexPruneReport",
+				"description": "Codex pruning status, deleted row counts, and before/after byte sizes."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Thrown when codexRetentionDays is non-positive or non-finite."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "isCodexProcessLine",
+				"inputs": [
+					{
+						"name": "isCodexProcessLine.line",
+						"type": "string",
+						"required": true,
+						"description": "pgrep output line."
+					},
+					{
+						"name": "isCodexProcessLine.selfPid",
+						"type": "number",
+						"required": true,
+						"description": "Self PID to exclude."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCodexProcessLine",
+						"type": "boolean",
+						"description": "True when line is a live codex binary process."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "detectLocalCodexQuiet",
+				"inputs": [
+					{
+						"name": "detectLocalCodexQuiet.codexDbPath",
+						"type": "string",
+						"required": true,
+						"description": "Codex SQLite database path."
+					},
+					{
+						"name": "detectLocalCodexQuiet.deps",
+						"type": "{ run?: CommandRunner; selfPid?: number }",
+						"required": false,
+						"default": null,
+						"description": "Optional runner and PID overrides; defaults to runCommand and process.pid."
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectLocalCodexQuiet",
+						"type": "{ quiet: boolean; reason?: string }",
+						"description": "Quietness verdict and optional busy reason."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "pruneCodexDatabase",
+				"inputs": [
+					{
+						"name": "pruneCodexDatabase.options",
+						"type": "PruneHostDiskOptions",
+						"required": true,
+						"description": "Host pruning options."
+					},
+					{
+						"name": "pruneCodexDatabase.now",
+						"type": "number",
+						"required": true,
+						"description": "Current epoch milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pruneCodexDatabase",
+						"type": "CodexPruneReport",
+						"description": "Skipped, dry-run, or pruned database report."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Thrown when codexRetentionDays is non-positive or non-finite."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.open-sqlite",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.prune-host-disk-run-command",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/prune-host-disk/pruneCodex.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/prune-host-disk/pruneCodex.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

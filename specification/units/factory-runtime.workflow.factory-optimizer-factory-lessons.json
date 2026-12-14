@@ -1,0 +1,143 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-lessons",
+	"uid": "u_4thk6umy22",
+	"kind": "workflow",
+	"title": "FactoryLessons",
+	"responsibility": "Reads and appends the shared designs/factories/LESSONS.md, one lesson per list line, creating it with its header on first use.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/FactoryLessons.ts"],
+		"symbols": [
+			"FactoryLessons",
+			"FactoryLessons.constructor",
+			"FactoryLessons.read",
+			"FactoryLessons.append"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryLessons.constructor.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryLessons.append.lesson",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryLessons.read",
+				"type": "Promise<string>"
+			},
+			{
+				"name": "FactoryLessons.append",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [
+			{
+				"name": "File read error",
+				"type": "rejected",
+				"description": "The file exists but cannot be read (any error except ENOENT)."
+			},
+			{
+				"name": "File write error",
+				"type": "rejected",
+				"description": "The folder or file cannot be created or appended to."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryLessons.read",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "FactoryLessons.read",
+						"type": "Promise<string>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File read error",
+						"type": "rejected",
+						"description": "The file exists but cannot be read (any error except ENOENT)."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "FactoryLessons.append",
+				"inputs": [
+					{
+						"name": "FactoryLessons.append.lesson",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLessons.append",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [
+					{
+						"name": "File read error",
+						"type": "rejected",
+						"description": "The file exists but cannot be read (any error except ENOENT)."
+					},
+					{
+						"name": "File write error",
+						"type": "rejected",
+						"description": "The folder or file cannot be created or appended to."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "FactoryLessons.constructor",
+				"inputs": [
+					{
+						"name": "FactoryLessons.constructor.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryLessons.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryLessons.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/FactoryLessons.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

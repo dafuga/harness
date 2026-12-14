@@ -5,6 +5,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { isAbsolute } from 'node:path';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { PrivateBrowserAgentAdapterConfig } from './PrivateBrowserAgentAdapter.types';
+import { sessionReply } from './private-browser-agent-adapter/sessionReply';
 
 /** Executor-owned Unix API for reviewed agent operations. It never exposes a browser stream. */
 export class PrivateBrowserAgentAdapter {
@@ -66,21 +67,33 @@ export class PrivateBrowserAgentAdapter {
 		url: string | undefined,
 		response: ServerResponse
 	): Promise<void> {
-		const { gate, reviewedRead } = this.config;
 		if (method === 'GET' && url === '/status') {
-			return send(response, 200, { phase: gate.status(), receipt: gate.receipt() });
+			return send(response, 200, await this.status());
 		}
+		const session = await sessionReply(this.config, method, url);
+		if (session) return send(response, ...session);
 		if (method === 'POST' && url === '/private-entry') {
 			const receipt = await this.requestPrivateEntry();
 			if (receipt) return send(response, 202, receipt);
 			return send(response, 409, { error: 'Private entry unavailable' });
 		}
 		if (method === 'POST' && url === '/read') {
-			const result = await gate.read(reviewedRead);
-			if (result !== undefined && gate.status() === 'ready') return send(response, 200, { result });
-			return send(response, 409, { error: 'Read unavailable' });
+			return this.read(response);
 		}
 		return send(response, 404, { error: 'Unknown route' });
+	}
+
+	private async read(response: ServerResponse): Promise<void> {
+		const { gate, reviewedRead } = this.config;
+		const result = await gate.read(reviewedRead);
+		if (result !== undefined && gate.status() === 'ready') return send(response, 200, { result });
+		return send(response, 409, { error: 'Read unavailable' });
+	}
+
+	private async status(): Promise<object> {
+		const { gate, profile } = this.config;
+		const report = { phase: gate.status(), receipt: gate.receipt() };
+		return profile ? { ...report, profile: await profile.status() } : report;
 	}
 
 	private async requestPrivateEntry(): Promise<{ requestId: string } | undefined> {

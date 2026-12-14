@@ -8,6 +8,7 @@ export interface TrackerContextSample {
 	cwd: string;
 	started: number;
 	tokens: number;
+	wakeupAt?: number;
 	model?: string;
 	effort?: string;
 }
@@ -18,6 +19,7 @@ export type TrackerHandoffTarget = {
 	pane: WatchdogPane;
 	id: string;
 	requested: number;
+	contextLimit?: number | null;
 	runId?: number;
 	cli?: WatchdogCli | 'gemini';
 	reason?: 'context' | 'codex-quota';

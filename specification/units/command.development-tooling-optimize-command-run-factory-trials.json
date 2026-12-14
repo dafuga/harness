@@ -1,0 +1,233 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-run-factory-trials",
+	"uid": "u_rzlg566bjm",
+	"kind": "command",
+	"title": "runFactoryTrials",
+	"responsibility": "Runs a step's own approved test rows three times on the cheaper model through the trial model path with build's judge; a failing row fails that trial.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/runFactoryTrials.ts"],
+		"symbols": ["refuseLiveTrials", "readTrialSubject", "runFactoryTrials", "trialMetrics"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "refuseLiveTrials.live",
+				"type": "boolean | undefined",
+				"required": true,
+				"description": "Whether --live was asked for."
+			},
+			{
+				"name": "readTrialSubject.root",
+				"type": "string",
+				"required": true,
+				"description": "Project root."
+			},
+			{
+				"name": "readTrialSubject.factory",
+				"type": "string",
+				"required": true,
+				"description": "Factory name."
+			},
+			{
+				"name": "readTrialSubject.stepId",
+				"type": "string",
+				"required": true,
+				"description": "Step the pass picked."
+			},
+			{
+				"name": "runFactoryTrials.input",
+				"type": "{ factory: string; part: FactoryPlannedPart; code: string; to: FactoryModelRung; caller: FactoryTrialModelCaller; runs: number; live?: boolean; }",
+				"required": true,
+				"description": "Factory, plan part, built code, cheaper rung, trial model caller, run count and live flag."
+			},
+			{
+				"name": "trialMetrics.trials",
+				"type": "FactoryTrialResult[]",
+				"required": true,
+				"description": "Trial results to summarize."
+			}
+		],
+		"outputs": [
+			{
+				"name": "refuseLiveTrials",
+				"type": "void",
+				"description": "Nothing; throws when live."
+			},
+			{
+				"name": "readTrialSubject",
+				"type": "{ part: FactoryPlannedPart; code: string }",
+				"description": "The step's approved plan part and the code build wrote for it."
+			},
+			{
+				"name": "runFactoryTrials",
+				"type": "Promise<FactoryTrialResult[]>",
+				"description": "One result per trial: passed, failed rows, cost, time and paid."
+			},
+			{
+				"name": "trialMetrics",
+				"type": "FactoryStepMetrics",
+				"description": "Runs, pass rate, average cost and average time of the trials."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "live-refused in v1, no-part for the step, or not-built when the step code is missing."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "refuseLiveTrials",
+				"inputs": [
+					{
+						"name": "refuseLiveTrials.live",
+						"type": "boolean | undefined",
+						"required": true,
+						"description": "Whether --live was asked for."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refuseLiveTrials",
+						"type": "void",
+						"description": "Nothing; throws when live."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readTrialSubject",
+				"inputs": [
+					{
+						"name": "readTrialSubject.root",
+						"type": "string",
+						"required": true,
+						"description": "Project root."
+					},
+					{
+						"name": "readTrialSubject.factory",
+						"type": "string",
+						"required": true,
+						"description": "Factory name."
+					},
+					{
+						"name": "readTrialSubject.stepId",
+						"type": "string",
+						"required": true,
+						"description": "Step the pass picked."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrialSubject",
+						"type": "{ part: FactoryPlannedPart; code: string }",
+						"description": "The step's approved plan part and the code build wrote for it."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runFactoryTrials",
+				"inputs": [
+					{
+						"name": "runFactoryTrials.input",
+						"type": "{ factory: string; part: FactoryPlannedPart; code: string; to: FactoryModelRung; caller: FactoryTrialModelCaller; runs: number; live?: boolean; }",
+						"required": true,
+						"description": "Factory, plan part, built code, cheaper rung, trial model caller, run count and live flag."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactoryTrials",
+						"type": "Promise<FactoryTrialResult[]>",
+						"description": "One result per trial: passed, failed rows, cost, time and paid."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trialMetrics",
+				"inputs": [
+					{
+						"name": "trialMetrics.trials",
+						"type": "FactoryTrialResult[]",
+						"required": true,
+						"description": "Trial results to summarize."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trialMetrics",
+						"type": "FactoryStepMetrics",
+						"description": "Runs, pass rate, average cost and average time of the trials."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-pass-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/runFactoryTrials.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/runFactoryTrials.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

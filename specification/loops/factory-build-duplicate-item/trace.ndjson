@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T02:37:08.994Z","name":"factory-build-duplicate-item","goal":"A twice-failed part notes the already-open tracker item instead of crashing the build and losing its receipt","template":"bug-fix","templateLineage":["bug-fix"]}

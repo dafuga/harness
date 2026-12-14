@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-helper.attention-timing-zoned-wall-clock",
+	"title": "helper.attention-timing-zoned-wall-clock examples",
+	"kind": "headless",
+	"units": ["helper.attention-timing-zoned-wall-clock"],
+	"builds": [],
+	"states": [
+		{
+			"id": "reads-the-wall-clock-in-utc-and-lisbon",
+			"title": "Reads the wall clock in UTC and Lisbon",
+			"coverage": "required"
+		},
+		{
+			"id": "moves-the-date-across-zones",
+			"title": "Moves the date across zones",
+			"coverage": "required"
+		},
+		{
+			"id": "reads-zones-with-partial-hour-offsets",
+			"title": "Reads zones with partial-hour offsets",
+			"coverage": "required"
+		},
+		{
+			"id": "follows-daylight-saving-changes",
+			"title": "Follows daylight saving changes",
+			"coverage": "required"
+		},
+		{
+			"id": "drops-milliseconds-and-keeps-leap-days",
+			"title": "Drops milliseconds and keeps leap days",
+			"coverage": "required"
+		},
+		{
+			"id": "throws-for-an-unknown-zone-or-an-invalid-instant",
+			"title": "Throws for an unknown zone or an invalid instant",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/helper.attention-timing-zoned-wall-clock.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"reads-the-wall-clock-in-utc-and-lisbon",
+				"moves-the-date-across-zones",
+				"reads-zones-with-partial-hour-offsets",
+				"follows-daylight-saving-changes",
+				"drops-milliseconds-and-keeps-leap-days",
+				"throws-for-an-unknown-zone-or-an-invalid-instant"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"reads-the-wall-clock-in-utc-and-lisbon",
+				"moves-the-date-across-zones",
+				"reads-zones-with-partial-hour-offsets",
+				"follows-daylight-saving-changes",
+				"drops-milliseconds-and-keeps-leap-days",
+				"throws-for-an-unknown-zone-or-an-invalid-instant"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"reads-the-wall-clock-in-utc-and-lisbon",
+				"moves-the-date-across-zones",
+				"reads-zones-with-partial-hour-offsets",
+				"follows-daylight-saving-changes",
+				"drops-milliseconds-and-keeps-leap-days",
+				"throws-for-an-unknown-zone-or-an-invalid-instant"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

@@ -1,8 +1,10 @@
 // @harness-uid u_xba7ieg4je
+import { trackerRecentCompletionMs } from '../../utils/projects-sessions/checkTrackerItem';
 import type { SqliteDatabase, SqliteStatement } from '../../core/development-tooling/sqliteTypes';
 import { TrackerRunReadRepository } from './TrackerRunReadRepository';
 import { submittedTitleSql } from './tracker-operation-repository/localTrackerOperation';
 import { TrackerItemReadError } from './tracker-item-read-repository/TrackerItemReadError';
+import { readUrgentTrackerWorkstreams } from './tracker-item-read-repository/readUrgentTrackerWorkstreams';
 import { buildTrackerDigest } from './tracker-item-read-repository/buildTrackerDigest';
 import {
 	buildTrackerBriefDigest,
@@ -17,7 +19,6 @@ import type {
 	TrackerItemListFilters,
 	TrackerItemRow
 } from './TrackerItemReadRepository.types';
-
 import { isTrackerTaskType } from '../../utils/agents-providers/trackerTaskType';
 import {
 	trackerPlanningStageSql,
@@ -35,13 +36,14 @@ export const trackerManualIntakeProjection = `CASE WHEN i.schedule_off = '1' AND
 ) THEN 1 ELSE 0 END AS legacy_adapter_manual`;
 
 const itemProjection = `*, ${trackerManualIntakeProjection}`;
+const titledItemProjection = `${itemProjection}, ${submittedTitleSql('i')} AS submitted_title`;
 const activeStatus = "status NOT IN ('done', 'ignored')";
 const visibleItems = 'deleted = 0 AND title IS NOT NULL';
 const visibleAttention = '(remind_at IS NULL OR remind_at <= ?)';
 const filterColumns = ['kind', 'owner', 'agent', 'parent'] as const;
 const itemStatuses = new Set(['open', 'in_progress', 'blocked', 'done', 'ignored']);
 const defaultTimeZone = 'Europe/Lisbon';
-
+const activeItems = `${visibleItems} AND ${activeStatus}`;
 /** Read public Tracker items and digests from an initialized SQLite store. */
 export class TrackerItemReadRepository {
 	constructor(
@@ -51,28 +53,32 @@ export class TrackerItemReadRepository {
 
 	/** Prefer an exact live ID, then resolve an unambiguous prefix. */
 	get(idOrPrefix: string): TrackerItem {
-		return serializeTrackerItem(this.resolve(idOrPrefix), this.noteQuery(), this.now());
+		return serializeTrackerItem(this.resolve(idOrPrefix), noteQuery(this.database), this.now());
 	}
 
 	/** Read a committed item, including a tombstone, without prefix matching. */
 	getStored(id: string): TrackerItem {
 		const row = this.raw(id);
 		if (!row) throw new TrackerItemReadError(`no item "${id}"`, 404);
-		return serializeTrackerItem(row, this.noteQuery(), this.now());
+		return serializeTrackerItem(row, noteQuery(this.database), this.now());
 	}
 
 	/** Read rows needed by duplicate probing and mutation planning. */
-	candidates(): TrackerItemRow[] {
+	candidates(now: number = this.now()): TrackerItemRow[] {
 		return this.database
 			.prepare(
 				`SELECT *, ${submittedTitleSql('items')} AS submitted_title FROM items WHERE ${visibleItems} AND
-				 (status <> 'done' OR (next_step IS NOT NULL AND needs_daniel = 1 AND resolved = 0))`
+				 (status <> 'done' OR updated_at >= ?
+				   OR (next_step IS NOT NULL AND needs_daniel = 1 AND resolved = 0))`
 			)
-			.all() as TrackerItemRow[];
+			.all(new Date(now - trackerRecentCompletionMs).toISOString()) as TrackerItemRow[];
 	}
-
 	/** Return the item array used by the Tracker loopback list endpoint. */
-	list(filters: TrackerItemListFilters = {}, nowMs: number = this.now()): TrackerItem[] {
+	list(
+		filters: TrackerItemListFilters = {},
+		nowMs: number = this.now(),
+		includeNotes?: (row: TrackerItemRow) => boolean
+	): TrackerItem[] {
 		const where = [visibleItems];
 		const values: string[] = [];
 		addStatusFilter(filters, where, values);
@@ -95,8 +101,9 @@ export class TrackerItemReadRepository {
 				 ORDER BY (due IS NULL), due, created_at LIMIT ?`
 			)
 			.all(...values, taskType ? -1 : limit) as TrackerItemRow[];
-		const notes = this.noteQuery();
-		const items = rows.map((row) => serializeTrackerItem(row, notes, nowMs));
+		const notes = noteQuery(this.database);
+		const notesFor = (row: TrackerItemRow) => (includeNotes?.(row) === false ? undefined : notes);
+		const items = rows.map((row) => serializeTrackerItem(row, notesFor(row), nowMs));
 		// An inferred task type exists only after reading, so that filter and its limit apply here.
 		return taskType ? items.filter((item) => item.task_type === taskType).slice(0, limit) : items;
 	}
@@ -112,14 +119,13 @@ export class TrackerItemReadRepository {
 				)`
 			)
 			.all(new Date(nowMs).toISOString()) as TrackerItemRow[];
-		return buildTrackerDigest(rows, nowMs, timeZone, {
+		const digest = buildTrackerDigest(rows, nowMs, timeZone, {
 			runs: new TrackerRunReadRepository(this.database, ''),
-			projects: readTrackerProjectStatuses(
-				this.database,
-				`${visibleItems} AND ${activeStatus}`,
-				nowMs
-			)
+			projects: readTrackerProjectStatuses(this.database, activeItems, nowMs),
+			doneIds: readDoneItemIds(this.database)
 		});
+		const urgent_workstreams = readUrgentTrackerWorkstreams(this.database, nowMs);
+		return urgent_workstreams ? { ...digest, urgent_workstreams } : digest;
 	}
 
 	/** Build the compact brief digest: project counts, in-progress and flagged items only. */
@@ -142,7 +148,7 @@ export class TrackerItemReadRepository {
 		if (exact && !exact.deleted) return exact;
 		const rows = this.database
 			.prepare(
-				`SELECT ${itemProjection} FROM ${itemChases} WHERE id LIKE ? || '%' AND deleted = 0 LIMIT 2`
+				`SELECT ${titledItemProjection} FROM ${itemChases} WHERE id LIKE ? || '%' AND deleted = 0 LIMIT 2`
 			)
 			.all(id) as TrackerItemRow[];
 		if (!rows.length) throw new TrackerItemReadError(`no item "${id}"`, 404);
@@ -153,15 +159,21 @@ export class TrackerItemReadRepository {
 
 	private raw(id: string): TrackerItemRow | undefined {
 		return this.database
-			.prepare(`SELECT ${itemProjection} FROM ${itemChases} WHERE id = ?`)
+			.prepare(`SELECT ${titledItemProjection} FROM ${itemChases} WHERE id = ?`)
 			.get(id) as TrackerItemRow | undefined;
 	}
+}
 
-	private noteQuery(): SqliteStatement {
-		return this.database.prepare(
-			'SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc'
-		);
-	}
+function noteQuery(database: SqliteDatabase): SqliteStatement {
+	return database.prepare('SELECT hlc, node, text FROM item_notes WHERE item_id = ? ORDER BY hlc');
+}
+
+function readDoneItemIds(database: SqliteDatabase): string[] {
+	return (
+		database.prepare("SELECT id FROM items WHERE deleted = 0 AND status = 'done'").all() as {
+			id: string;
+		}[]
+	).map((row) => row.id);
 }
 
 function addStatusFilter(filters: TrackerItemListFilters, where: string[], values: string[]) {

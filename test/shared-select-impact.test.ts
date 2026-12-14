@@ -63,6 +63,8 @@ const consumers = (entry = select) =>
 			loaded.index.files.get(item.from)?.classification !== 'test' &&
 			owner(item.from) !== owner(select)
 	);
+const owners = (entry = select) => consumers(entry).map((item) => owner(item.from));
+const consumerUnits = () => [...owners(), ...owners(canonicalSelect)];
 test('no import written through a build alias of any package is left as a package from outside', () => {
 	const declared = Object.fromEntries(
 		Object.entries(builds).filter(([, own]) => Object.keys(own).length)
@@ -97,7 +99,7 @@ test('the registry stores Select as a derived dependency of each of its consumer
 			.filter((item) => item.to === select && !consumers().includes(item))
 			.map((item) => item.from)
 	).toEqual([selectTest]);
-	const units = [...consumers(), ...consumers(canonicalSelect)].map((item) => owner(item.from));
+	const units = consumerUnits();
 	expect(units.sort()).toEqual([
 		...[
 			'agent-controls',
@@ -125,38 +127,30 @@ test('a change of Select reaches its consumers, the pages that show them, and th
 	const report = await changed(select);
 	const canonical = await changed(canonicalSelect);
 	expect(canonical.units.direct).toEqual(report.units.direct);
-	expect(canonical.units.indirect).toEqual(
-		expect.arrayContaining(
-			[...consumers(), ...consumers(canonicalSelect)].map((item) => owner(item.from))
-		)
-	);
+	expect(canonical.units.indirect).toEqual(expect.arrayContaining(consumerUnits()));
 	expect(canonical.tests.selected).toEqual(expect.arrayContaining(report.tests.selected));
 	expect(canonical.scenarios.affected).toEqual(expect.arrayContaining(report.scenarios.affected));
 	expect(report.units.direct).toEqual(['reports.component.select']);
-	expect(report.units.indirect).toEqual(
-		expect.arrayContaining(consumers().map((item) => owner(item.from)))
-	);
+	expect(report.units.indirect).toEqual(expect.arrayContaining(owners()));
 	const shown = [
 		'desktop.page.root',
 		'desktop.page.settings',
 		'hub.page.projects-project-id-harness-path',
-		'hub.page.projects'
+		'hub.page.projects',
+		'hub.page.root'
 	];
 	const between = ['desktop.component.runtime-evidence', 'hub.component.members-panel'];
 	expect(report.units.indirect).toEqual(
 		expect.arrayContaining([...shown, 'hub.page.projects-project-id-members', ...between])
 	);
-	expect(report.units.indirect).not.toContain('hub.page.root');
-	// shared-select-reports.spec.ts renders no Select; only false unresolved imports selected it.
-	const own = ['test/components/select.test.ts'];
-	const theirs = ['runtime-screens', 'runtime-evidence'].map(
-		(name) => `desktop/test/components/${name}.test.ts`
-	);
-	expect(report.tests.selected).toEqual(
-		expect.arrayContaining(
-			[...own.map((path) => `reports/${path}`), ...theirs].map((path) => `packages/${path}`)
+	expect(report.units.indirect).not.toContain('hub.page.public-site-about');
+	const tests = [
+		'packages/reports/test/components/select.test.ts',
+		...['runtime-screens', 'runtime-evidence'].map(
+			(name) => `packages/desktop/test/components/${name}.test.ts`
 		)
-	);
+	];
+	expect(report.tests.selected).toEqual(expect.arrayContaining(tests));
 	const scenarios = [
 		'agent-settings',
 		'desktop-native',

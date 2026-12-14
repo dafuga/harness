@@ -1,0 +1,46 @@
+[
+	{
+		"id": "test-and-eye-review-part:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for test-and-eye-review-part; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"generated-part",
+			"module-unit-test-result",
+			"eye"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"part-review"
+		]
+	},
+	{
+		"id": "test-and-eye-review-part:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for test-and-eye-review-part; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"generated-part",
+			"module-unit-test-result",
+			"eye"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "test-and-eye-review-part:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for test-and-eye-review-part; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"generated-part",
+			"module-unit-test-result",
+			"eye"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

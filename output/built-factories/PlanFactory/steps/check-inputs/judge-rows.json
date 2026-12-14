@@ -1,0 +1,52 @@
+[
+	{
+		"id": "check-inputs:call",
+		"lane": "call",
+		"description": "Verify check-inputs returns declared outputs [validated-inputs, replay-source] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"design-ref",
+			"plan-name",
+			"mock-flag",
+			"replies-path",
+			"follow-flag"
+		],
+		"expectedOutputFields": [
+			"validated-inputs",
+			"replay-source"
+		]
+	},
+	{
+		"id": "check-inputs:cli",
+		"lane": "cli",
+		"description": "Verify check-inputs via CLI with --mock returns declared outputs [validated-inputs, replay-source], locating recorded replies from --replies (replies-path) or the newest committed run when no replies path is given.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"design-ref",
+			"plan-name",
+			"mock-flag",
+			"replies-path",
+			"follow-flag"
+		],
+		"expectedOutputFields": [
+			"validated-inputs",
+			"replay-source"
+		]
+	},
+	{
+		"id": "check-inputs:failure",
+		"lane": "failure",
+		"description": "Verify check-inputs honors failurePolicy (stop) on error (INVALID_INPUTS, DESIGN_NOT_APPROVED, VALIDATION_FAILED) for invalid or unapproved inputs, returning no outputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"design-ref",
+			"plan-name",
+			"mock-flag",
+			"replies-path",
+			"follow-flag"
+		]
+	}
+]

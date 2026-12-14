@@ -50,7 +50,8 @@ export async function linkedComputersFixture(
 	const pairing = new HostPairingService({ hostId, keys });
 	const endpoint = `/api/remote/hosts/${hostId}/pairing`;
 	let device: Awaited<ReturnType<typeof pairing.approve>> | undefined;
-	await computerListRoutes(page, { hostId, name: host.name, online: true }, offline);
+	const online = { hostId, name: host.name, online: true };
+	await computerListRoutes(page, online, offline);
 	await page.route('**' + endpoint, async (route) => {
 		const request = route.request();
 		if (request.method() === 'GET')
@@ -76,6 +77,7 @@ export async function linkedComputersFixture(
 		})
 	);
 	await connectFixture(page, { host, keys, grant, home, chats, answer, device: () => device! });
+	return online;
 }
 
 async function connectFixture(

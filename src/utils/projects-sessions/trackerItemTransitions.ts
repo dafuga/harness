@@ -22,9 +22,9 @@ import {
 	guardTrackerDuplicate,
 	trackerMoveOn,
 	trackerNextStepFields,
-	trackerParkNextStep,
-	trackerResolveItem
+	trackerParkNextStep
 } from './trackerItemInput';
+import { trackerResolveItem } from './trackerResolveItem';
 import { finishTrackerOccurrence, finishTrackerReminder } from './finishTrackerOccurrence';
 const start = { status: 'in_progress' };
 

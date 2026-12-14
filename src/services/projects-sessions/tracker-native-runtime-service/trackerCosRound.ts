@@ -1,6 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { acknowledgeCosReceipt, trackerAlertAcknowledged } from './trackerCosAcknowledged';
+import { urgentWorkstreamAlerts } from './trackerUrgentWorkstreamAlerts';
 import { trackerChiefReviewAlerts } from './trackerChiefReviewQueue';
 import { watchCosDelivery } from './trackerCosDelivery';
 import { freshCosInbox, recordFoldedReceipts } from './trackerCosFreshness';
@@ -17,11 +18,16 @@ export function trackerCosRound(
 	driver: TrackerWatchdogPort,
 	ports: TrackerCosRoundPorts
 ) {
-	const { now, local } = ports;
 	let lastRun = -Infinity;
 	let peerAlerts: readonly TrackerWatchdogAlert[] = [];
-	const raised = () => [...local(), ...peerAlerts, ...trackerChiefReviewAlerts(store)];
-	const acknowledged = () => trackerAlertAcknowledged(store);
+	let workstreams: readonly TrackerWatchdogAlert[] = [];
+	const raised = () => [
+		...ports.local(),
+		...peerAlerts,
+		...trackerChiefReviewAlerts(store),
+		...workstreams
+	];
+	const acknowledged = () => trackerAlertAcknowledged(store, ports.now());
 	const alerts = () => {
 		const dealtWith = acknowledged();
 		return raised().filter((alert) => !dealtWith(alert));
@@ -30,14 +36,12 @@ export function trackerCosRound(
 		alerts,
 		acknowledge: (reference: string) => acknowledgeCosReceipt(store, reference, raised()),
 		async run(signal: AbortSignal, urgent: boolean) {
-			if (!urgent && now() - lastRun < interval) return;
-			lastRun = now();
+			if (!urgent && ports.now() - lastRun < interval) return;
+			lastRun = ports.now();
+			workstreams = urgentWorkstreamAlerts(store, lastRun);
 			peerAlerts = (await driver.peers?.(signal)) ?? [];
-			const inbox = freshCosInbox(
-				store,
-				alerts().filter(({ kind }) => kind !== 'missing'),
-				now()
-			);
+			const present = alerts().filter(({ kind }) => kind !== 'missing');
+			const inbox = freshCosInbox(store, present, ports.now());
 			const deliverable = inbox.open;
 			// Receipted, so an alert dealt with before it was sent stays quiet if its item reopens.
 			recordCosReceipts(
@@ -57,8 +61,8 @@ export function trackerCosRound(
 				);
 			// Checked before sending, so a send that throws cannot hide the backlog.
 			const acknowledgedNow = acknowledged();
-			const open = deliverable.filter((alert) => !acknowledgedNow(alert));
-			watchCosDelivery(store, unsentCosAlerts(store, open), now());
+			const open = () => deliverable.filter((alert) => !acknowledgedNow(alert));
+			watchCosDelivery(store, unsentCosAlerts(store, open()), ports.now());
 			await sendWatchdogAlerts(store, driver, open, signal);
 			recordFoldedReceipts(store, inbox);
 		}

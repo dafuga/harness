@@ -179,7 +179,6 @@ function renderNativeTracker(
 		case 'sync':
 			console.log('sync triggered');
 			return;
-
 		case 'digest':
 			console.log(String(data).trimEnd());
 			return;
@@ -206,7 +205,7 @@ function renderNativeTrackerItemOrReport(command: string, data: unknown, first?:
 		return;
 	}
 	const rendered =
-		formatNativeTrackerInspection(command, data as NativeTrackerInspection) ??
+		formatNativeTrackerInspection(command, data as NativeTrackerInspection, first) ??
 		formatNativeTrackerRunRead(command, data as NativeTrackerRunRead);
 	const item = data as NativeTrackerItem;
 	console.log(

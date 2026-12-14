@@ -1,0 +1,26 @@
+{
+	"read-reminders:call": {
+		"liveReminders": [
+			{
+				"itemId": "rem-1",
+				"title": "Submit Q3 budget review",
+				"group": "work",
+				"at": "2026-12-13T09:00:00.000Z",
+				"project": "Finance",
+				"armedAt": "2026-12-13T09:00:00.000Z",
+				"highlighted": true
+			}
+		],
+		"storedReminders": [
+			{
+				"id": "rem-1",
+				"title": "Pick up groceries",
+				"group": "personal",
+				"dueAt": "2026-12-14T18:00:00.000Z",
+				"highlighted": false
+			}
+		],
+		"authorized": true
+	},
+	"read-reminders:failure": {}
+}

@@ -1,0 +1,29 @@
+// @harness-uid u_kw7hf3onif
+import type { z } from 'zod';
+import type { stageSession } from './designPlanProposal';
+
+export interface ProposalInput {
+	name: string;
+	cwd: string;
+	budget: number;
+}
+
+export type Receipt = {
+	stage: string;
+	attempt: number;
+	routingRow: string;
+	model: string;
+	effort: string;
+	minutes: number;
+	costUsd: number;
+	usage?: unknown;
+};
+
+export type Session = ReturnType<typeof stageSession>;
+
+export type Step<T extends z.ZodType> = {
+	stage: string;
+	schema: T;
+	prompt: string;
+	images: Buffer[];
+};

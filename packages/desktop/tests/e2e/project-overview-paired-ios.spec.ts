@@ -10,7 +10,6 @@ import {
 import { scenarioCapture } from './scenario-capture';
 import scenario from '../../../../specification/scenarios/project-overview-ios-renderer.json' with { type: 'json' };
 import type { ScenarioManifest } from '../../../../src/core/unitTypes';
-
 const phone = { width: 390, height: 844 };
 const overviewPath = '/api/tracker-overview';
 const expect = baseExpect.configure({ timeout: 25_000 });

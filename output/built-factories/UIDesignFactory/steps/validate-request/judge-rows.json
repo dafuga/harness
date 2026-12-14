@@ -1,0 +1,73 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify validate-request returns declared output validated-request for valid page-name, canvas-name, budget-usd, and mock inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"page-name",
+			"canvas-name",
+			"budget-usd",
+			"mock"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:cli:mock",
+		"lane": "cli",
+		"description": "Verify validate-request returns validated-request for valid inputs when mock is active via --mock or HARNESS_BUILD_MOCK=1 and no paid calls are made.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"page-name",
+			"canvas-name",
+			"budget-usd",
+			"mock"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:failure:invalid-request",
+		"lane": "failure",
+		"description": "Verify validate-request stops with INVALID_REQUEST when page-name, canvas-name, or budget-usd is missing or invalid.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"page-name",
+			"canvas-name",
+			"budget-usd",
+			"mock"
+		]
+	},
+	{
+		"id": "validate-request:failure:paid-call-refused-in-mock",
+		"lane": "failure",
+		"description": "Verify validate-request stops with PAID_CALL_REFUSED_IN_MOCK when mock is active via --mock or HARNESS_BUILD_MOCK=1 and a paid call would be required.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"page-name",
+			"canvas-name",
+			"budget-usd",
+			"mock"
+		]
+	},
+	{
+		"id": "validate-request:failure:budget-cap-hit",
+		"lane": "failure",
+		"description": "Verify validate-request stops with BUDGET_CAP_HIT when budget-usd exceeds the permitted budget cap.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"page-name",
+			"canvas-name",
+			"budget-usd",
+			"mock"
+		]
+	}
+]

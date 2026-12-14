@@ -161,6 +161,13 @@ function trackerInboxCases(): PreviewCases {
 		},
 		[`${unit}-detail`]: { source, id: trackerItem.id, onchanged: trackerNoop },
 		[`${unit}-record`]: { detail: trackerDetail },
+		[`${unit}-reminder`]: {
+			header: { ...trackerReminders[0], title: 'Renew the sample sign-in' },
+			busy: false,
+			open: true,
+			tap: trackerNoop,
+			onselect: trackerNoop
+		},
 		[`${unit}-reminders`]: {
 			source,
 			mode: 'phone',

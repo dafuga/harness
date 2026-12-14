@@ -233,6 +233,21 @@
 			"id": "attention-timing",
 			"title": "Attention timing",
 			"terms": []
+		},
+		{
+			"id": "factory-spec",
+			"title": "Factory spec",
+			"terms": []
+		},
+		{
+			"id": "factory-line",
+			"title": "Factory line",
+			"terms": []
+		},
+		{
+			"id": "factory-optimizer",
+			"title": "Factory optimizer",
+			"terms": []
 		}
 	],
 	"legacy": [

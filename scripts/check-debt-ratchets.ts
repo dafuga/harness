@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { auditBaselineGrowthSince } from './audit-baseline-ratchet';
 import { selectRatchetBase } from './debt-ratchet-base';
 import type {
 	LayerEdge,
@@ -193,10 +194,13 @@ function main(): void {
 	console.log(
 		`Temporary-directory calls: ${temporary.before} -> ${temporary.after} direct calls (legacy inventory retained).`
 	);
+	const audit = auditBaselineGrowthSince(ref);
+	for (const entry of audit) console.error(`Audit baseline growth: ${entry}`);
 	for (const edge of layers.added) console.error(`New upward import: ${edge}`);
 	for (const entry of reuse.added) console.error(`Reuse baseline growth: ${entry}`);
 	for (const entry of temporary.added) console.error(`New bare mkdtemp call: ${entry}`);
-	if (layers.added.length || reuse.added.length || temporary.added.length) process.exitCode = 1;
+	if ([layers.added, reuse.added, temporary.added, audit].some((added) => added.length))
+		process.exitCode = 1;
 }
 
 if (import.meta.main) main();

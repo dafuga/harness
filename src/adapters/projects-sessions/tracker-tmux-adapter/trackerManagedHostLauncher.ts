@@ -30,7 +30,9 @@ import {
 	launchTmux,
 	trackerSocket
 } from './trackerManagedWorkerProcess';
+import { managedSessionListing } from './trackerManagedSessionList';
 import { stopManagedRun } from './trackerTmuxClose';
+import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
 import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
@@ -53,7 +55,7 @@ export function trackerManagedHostLauncher(
 	return {
 		readUsage: trackerManagedUsage(
 			directory,
-			platform === 'darwin' ? profiles.native?.profile : undefined,
+			platform === 'darwin' || platform === 'linux' ? profiles.native?.profile : undefined,
 			transcriptRoots
 		),
 		inspect: ({ node, keys }, signal) =>
@@ -70,9 +72,12 @@ export function trackerManagedHostLauncher(
 /** What the links point at now: activations and provider updates repoint them under the daemon. */
 function sessionExecutables(config: TrackerManagedLaunchConfig) {
 	const trackerBin = realpathSync(config.trackerBinDirectory);
+	// Validate the installed binary, but give workers the path the installer updates.
+	const trackerExecutable = join(trackerBin, 'harness');
+	controlledTrackerExecutable(trackerExecutable);
 	return {
 		trackerBin,
-		trackerExecutable: controlledTrackerExecutable(join(trackerBin, 'harness')),
+		trackerExecutable,
 		profiles: validateManagedProfiles(config)
 	};
 }
@@ -89,7 +94,15 @@ async function startManagedSession(
 	// Resolved before the attempt is reserved, so a broken link leaves nothing behind.
 	const { trackerBin, trackerExecutable, profiles } = executables();
 	const command = await trackerManagedProviderCommand(profiles, input, briefPath, platform);
-	if (!command || !validStartInput(input)) return { status: 'rejected' };
+	if (!validStartInput(input)) return { status: 'rejected' };
+	if (!command)
+		return {
+			status: 'rejected',
+			...(input.selection.provider === 'muse' && {
+				detail:
+					'Muse requires a native host with Muse Code, a private API key and an eligible launch policy'
+			})
+		};
 	const rejected = existsSync(runDirectory)
 		? undefined
 		: await managedProviderRejection(input, { trackerBin, command }, signal);
@@ -140,12 +153,16 @@ async function managedProviderRejection(
 		const reason = await trackerClaudeAuthProblem(trackerBin, command, signal);
 		return reason ? { status: 'rejected', reason } : undefined;
 	}
+	if (selection.provider === 'muse') {
+		const detail = trackerMuseBudgetHold(Date.now());
+		return detail ? { status: 'rejected', detail } : undefined;
+	}
 	if (selection.provider !== 'gemini') return undefined;
 	const environment = trackerManagedProviderEnvironment(trackerBin, command);
 	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
 	return {
 		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested Gemini model is unavailable on this host'
+		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
 	};
 }
 
@@ -165,8 +182,9 @@ async function inspectManagedSessions(
 	signal: AbortSignal
 ) {
 	const sessions = [];
+	const unlisted = managedSessionListing(tmux, signal);
 	for (const key of keys) {
-		const session = await inspectManagedSession({ directory, tmux, node, key }, signal);
+		const session = await inspectManagedSession({ directory, tmux, node, key }, signal, unlisted);
 		if (session) sessions.push(session);
 	}
 	return sessions;
@@ -174,18 +192,16 @@ async function inspectManagedSessions(
 
 async function inspectManagedSession(
 	{ directory, tmux, node, key }: { directory: string; tmux: string; node: string; key: string },
-	signal: AbortSignal
+	signal: AbortSignal,
+	unlisted?: ReturnType<typeof managedSessionListing>
 ) {
 	const path = join(directory, trackerManagedToken(node, key));
 	const record = checkTrackerManagedReceipt(path, node, key);
 	if (!record) return undefined;
 	const socket = trackerSocket(node, record.socket);
-	const presence = await probeManagedTmuxSession(
-		{ tmux, socket },
-		record.tmux,
-		record.token,
-		signal
-	);
+	const presence = (await unlisted?.(socket, record.tmux))
+		? 'absent'
+		: await probeManagedTmuxSession({ tmux, socket }, record.tmux, record.token, signal);
 	const session = trackerManagedEvidence(path, record, presence);
 	return session && record.checkClaudeStartup
 		? confirmManagedClaudeStartup(

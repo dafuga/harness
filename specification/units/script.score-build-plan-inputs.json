@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-inputs",
+	"uid": "u_sxw7bwjvsf",
+	"kind": "script",
+	"title": "inputs",
+	"responsibility": "Owns the inputs build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/score-build-plan/inputs.ts", "scripts/score-build-plan/inputs.types.ts"],
+		"symbols": [
+			"rect",
+			"readReference",
+			"readGenerated",
+			"Rect",
+			"Row",
+			"Page",
+			"Rect",
+			"Row",
+			"Page"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readReference.output",
+				"type": "unknown",
+				"required": true,
+				"description": "Archived CLI output is validated against the handwritten plan schema before scoring.",
+				"unknownReason": "Archived CLI output is validated against the handwritten plan schema before scoring."
+			},
+			{
+				"name": "readReference.pictures",
+				"type": "unknown",
+				"required": true,
+				"description": "The separate crop manifest is validated before its artboard identity and coordinates are compared.",
+				"unknownReason": "The separate crop manifest is validated before its artboard identity and coordinates are compared."
+			},
+			{
+				"name": "readGenerated.output",
+				"type": "unknown",
+				"required": true,
+				"description": "The generator receipt is validated before reading its plan, crops, and recorded calls.",
+				"unknownReason": "The generator receipt is validated before reading its plan, crops, and recorded calls."
+			}
+		],
+		"outputs": [
+			{
+				"name": "rect",
+				"type": "unknown"
+			},
+			{
+				"name": "readReference",
+				"type": "unknown"
+			},
+			{
+				"name": "readGenerated",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readReference",
+				"inputs": [
+					{
+						"name": "readReference.output",
+						"type": "unknown",
+						"required": true,
+						"description": "Archived CLI output is validated against the handwritten plan schema before scoring.",
+						"unknownReason": "Archived CLI output is validated against the handwritten plan schema before scoring."
+					},
+					{
+						"name": "readReference.pictures",
+						"type": "unknown",
+						"required": true,
+						"description": "The separate crop manifest is validated before its artboard identity and coordinates are compared.",
+						"unknownReason": "The separate crop manifest is validated before its artboard identity and coordinates are compared."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReference",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readGenerated",
+				"inputs": [
+					{
+						"name": "readGenerated.output",
+						"type": "unknown",
+						"required": true,
+						"description": "The generator receipt is validated before reading its plan, crops, and recorded calls.",
+						"unknownReason": "The generator receipt is validated before reading its plan, crops, and recorded calls."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readGenerated",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.score-build-plan-call-report",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/inputs.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/inputs.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

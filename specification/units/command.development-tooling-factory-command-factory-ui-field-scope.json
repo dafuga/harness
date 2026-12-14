@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-ui-field-scope",
+	"uid": "u_ccp7eb3snd",
+	"kind": "command",
+	"title": "factoryUiFieldScope",
+	"responsibility": "Owns the factoryUiFieldScope command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryUiFieldScope.ts"],
+		"symbols": ["fieldProgram"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "fieldProgram.source",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "fieldProgram",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "UnsupportedFieldUsage",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "fieldProgram",
+				"inputs": [
+					{
+						"name": "fieldProgram.source",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "fieldProgram",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "UnsupportedFieldUsage",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-factory-command-ui-field-refusal",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryUiFieldScope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryUiFieldScope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

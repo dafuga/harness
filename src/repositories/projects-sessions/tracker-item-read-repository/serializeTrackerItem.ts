@@ -1,5 +1,6 @@
 // @harness-uid u_xba7ieg4je
 import { isPrivateTrackerReviewNote } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
+import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerAnswerFields } from './trackerAnswerFields';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerAttachments } from '../../../utils/projects-sessions/trackerAttachments';
@@ -23,10 +24,11 @@ import { TrackerItemReadError } from './TrackerItemReadError';
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
 	row: TrackerItemRow,
-	notes: SqliteStatement,
+	notes: SqliteStatement | undefined,
 	now: number
 ): TrackerItem {
-	const log = notesLog(row, notes);
+	const log = notes ? notesLog(row, notes) : [];
+	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,
 		...trackerTaskTypeFields(row, log),
@@ -48,6 +50,7 @@ export function serializeTrackerItem(
 		computer: nullIfEmpty(row.computer),
 		...launchFields(row, now),
 		model: nullIfEmpty(row.model),
+		context_limit: row.context_limit ? Number(row.context_limit) : null,
 		sensitive: Boolean(Number(row.sensitive)),
 		...recurrenceFields(row),
 		owner: row.owner,
@@ -56,6 +59,7 @@ export function serializeTrackerItem(
 		notes: row.notes,
 		...(row.adapter_instructions ? { adapter_instructions: row.adapter_instructions } : {}),
 		...(row.area_claim && { area_claim: row.area_claim }),
+		...(workstream && { workstream }),
 		notes_log: log,
 		needs_daniel: Boolean(row.needs_daniel),
 		question: row.question,

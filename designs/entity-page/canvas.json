@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"title": "EntityPage: entity detail with Uses and Used In",
+	"artboards": [
+		{
+			"file": "PageEntityUsesDesktop.html",
+			"title": "Page entity: Uses (desktop)"
+		},
+		{
+			"file": "ComponentEntityUsedInDesktop.html",
+			"title": "Component entity: Used In (desktop)"
+		},
+		{
+			"file": "PageEntityUsesTablet.html",
+			"title": "Page entity: Uses (tablet)"
+		},
+		{
+			"file": "ComponentEntityUsedInTablet.html",
+			"title": "Component entity: Used In (tablet)"
+		},
+		{
+			"file": "PageEntityUsesMobile.html",
+			"title": "Page entity: Uses (phone)"
+		},
+		{
+			"file": "ComponentEntityUsedInMobile.html",
+			"title": "Component entity: Used In (phone)"
+		},
+		{
+			"file": "EntityPageDesktop.html",
+			"title": "Entity page on desktop"
+		},
+		{
+			"file": "EntityPageTablet.html",
+			"title": "Entity page on tablet"
+		},
+		{
+			"file": "EntityPagePhone.html",
+			"title": "Entity page on phone"
+		},
+		{
+			"file": "Desktop.html",
+			"title": "EntityPage: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Alpha activity entity page: phone"
+		}
+	]
+}

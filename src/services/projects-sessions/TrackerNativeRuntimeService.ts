@@ -41,11 +41,11 @@ import {
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
+import { composeTrackerWatches } from './tracker-native-runtime-service/composeTrackerWatches';
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
 
-/** Composes the Tracker node's API, delivery and link workers over one SQLite journal. */
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
 	readonly role: 'hub' | 'spoke';
@@ -99,7 +99,7 @@ export class TrackerNativeRuntimeService {
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
-		this.items = composeItemApi(this, runs, fleet.apiOptions(options), recurring);
+		this.items = composeItemApi(this, runs, fleet.apiOptions(options), { recurring, dispatch });
 		this.backups = composeTrackerBackups(this, options);
 		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
 	}
@@ -141,7 +141,13 @@ function composeItemApi(
 		manualLaunch,
 		phoneWrite
 	}: TrackerNativeRuntimeOptions,
-	recurring?: ReturnType<typeof composeTrackerRecurrence>
+	{
+		recurring,
+		dispatch
+	}: {
+		recurring?: ReturnType<typeof composeTrackerRecurrence>;
+		dispatch?: TrackerNativeRuntimeOptions['dispatch'];
+	}
 ) {
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
@@ -154,15 +160,13 @@ function composeItemApi(
 		validateModel,
 		planLaunch,
 		manualLaunch,
-		...trackerItemViews(runtime),
+		...trackerItemViews(runtime, dispatch?.policy.pickModel),
 		reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
 		runs,
 		machines: runtime.machines,
 		jobs: recurring?.jobs,
-		recurring: {
-			role,
-			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
-		}
+		watches: composeTrackerWatches(store, items, runtimeNow),
+		recurring: { role, history: recurring && ((id, limit) => recurring.repo.history(id, limit)) }
 	});
 }
 
@@ -178,7 +182,6 @@ function validateLinks({
 	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
 }
-/** What the node sends out: its notification outbox and Daniel's browser notifications. */
 function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
 	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;
 }

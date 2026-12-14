@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { processTable } from '../../src/utils/processDescendants';
+import { recordedTestProcess, stopOwnedTestProcesses } from '../support/ownedTestProcesses';
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 
 const node = process.execPath;
-const started: number[] = [];
+const owned: Array<{ pid: number; identity: string }> = [];
+const directories: string[] = [];
 /** True while a process with this id exists; signal 0 only asks. */
 function alive(pid: number): boolean {
 	try {
@@ -19,9 +21,13 @@ function alive(pid: number): boolean {
 		return false;
 	}
 }
-// Nothing this file starts is left behind, whatever the code under test did with it.
-afterEach(() => {
-	for (const pid of started.splice(0)) if (alive(pid)) process.kill(pid, 'SIGKILL');
+// Cleanup remains independent of the runner's process observer and test assertions.
+afterEach(async () => {
+	for (const directory of directories.splice(0)) {
+		for (const file of ['child-pid', 'pid'])
+			owned.push(recordedTestProcess(join(directory, file), directory));
+	}
+	await stopOwnedTestProcesses(owned.splice(0));
 });
 
 /**
@@ -53,9 +59,14 @@ async function run(
 	options: { onSpawn?: (pid: number) => void; signal?: AbortSignal } = {}
 ) {
 	const directory = await mkdtemp(join(tmpdir(), 'harness-isolated-'));
+	directories.push(directory);
 	const log = join(directory, 'run.log');
 	const result = await runIsolated({
 		...options,
+		onSpawn: (pid) => {
+			owned.push({ pid, identity: directory });
+			options.onSpawn?.(pid);
+		},
 		command: node,
 		args: ['-e', script, directory],
 		cwd: directory,
@@ -141,7 +152,8 @@ test('children of a timed-out or finished command are torn down with it', async 
 	const child = (name: string, delay: number) =>
 		`const kid = require("child_process").spawn(process.execPath, ["-e", ` +
 		`"setTimeout(() => require('fs').writeFileSync(process.argv[1], 'late'), ${delay})", ` +
-		`require("path").join(process.argv[1], "${name}")], { stdio: "ignore" });`;
+		`require("path").join(process.argv[1], "${name}")], { stdio: "ignore" });` +
+		`require("fs").writeFileSync(require("path").join(process.argv[1], "child-pid"), String(kid.pid));`;
 	const hung = await run(`${child('hung.txt', 1200)} setInterval(() => {}, 1000)`, 300);
 	expect(hung.result.status).toBe('timeout');
 	// A child counts as the command's once it was seen under it: the command ends only then.
@@ -166,19 +178,19 @@ test('output beyond the log limit is cut off without stalling the command', asyn
 test('a process that left the group of a finished command is stopped and reported, never left running', async () => {
 	// A daemon: its own session, no shared output, and the command that started it exits cleanly.
 	const daemon =
-		'const child = require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], ' +
+		'const child = require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", process.argv[1]], ' +
 		'{ detached: true, stdio: "ignore" }); child.unref(); ' +
 		'require("fs").writeFileSync(require("path").join(process.argv[1], "pid"), String(child.pid)); ' +
 		'setTimeout(() => process.exit(0), 700);';
 	const left = await run(daemon);
 	const pid = Number(await readFile(join(left.directory, 'pid'), 'utf8'));
-	started.push(pid);
 	expect(left.result).toMatchObject({ exitCode: 0, survivors: [{ pid }] });
 	expect(left.result.status).toBe('failed');
 	expect(alive(pid)).toBe(false);
 	// A command whose children stay with it, and end with it, has left nothing.
 	const kept =
-		'require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" }); ' +
+		'const kid = require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)", process.argv[1]], { stdio: "ignore" }); ' +
+		'require("fs").writeFileSync(require("path").join(process.argv[1], "child-pid"), String(kid.pid)); ' +
 		'setTimeout(() => process.exit(0), 500);';
 	const clean = await run(kept);
 	expect(clean.result).toMatchObject({ status: 'passed', exitCode: 0, survivors: [] });

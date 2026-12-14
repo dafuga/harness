@@ -1,0 +1,52 @@
+[
+	{
+		"id": "review-crops:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for review-crops; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"union bounding box crops",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"vision-checked crops",
+			"crop batch verdicts",
+			"multi-size responsive pictures"
+		],
+		"fixture": "mock/replies/review-crops"
+	},
+	{
+		"id": "review-crops:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for review-crops; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"union bounding box crops",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"vision-checked crops",
+			"crop batch verdicts",
+			"multi-size responsive pictures"
+		],
+		"fixture": "mock/replies/review-crops"
+	},
+	{
+		"id": "review-crops:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for review-crops; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"union bounding box crops",
+			"rendered artboard"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/review-crops"
+	}
+]

@@ -11,8 +11,7 @@ const admittedStatus = new Set([200, 400, 403, 404, 409, 413]);
 
 /** Private to the owner. The Tracker grant and Access service credentials stay server-side. */
 export async function serveOutgoingDrafts(request: Request, deps: OutgoingDraftDeps) {
-	const url = new URL(request.url);
-	if (url.pathname !== path || url.search || !deps.ownerId) return error(404, 'not-found');
+	if (!isOutgoingDraftLocation(new URL(request.url), deps.ownerId)) return error(404, 'not-found');
 	if (!(await verifiedOwner(request, deps))) return error(403, 'forbidden');
 	if (!deps.gateway) return error(503, 'drafts-unavailable');
 	const { method } = request;
@@ -20,6 +19,10 @@ export async function serveOutgoingDrafts(request: Request, deps: OutgoingDraftD
 	if (method === 'POST' && !isJson(request)) return error(415, 'unsupported-media-type');
 	const body = method === 'POST' ? await boundedBody(request) : '';
 	return body instanceof Response ? body : await proxyDraft(method, body, deps.gateway, deps);
+}
+
+function isOutgoingDraftLocation(url: URL, ownerId: OutgoingDraftDeps['ownerId']) {
+	return url.pathname === path && !url.search && Boolean(ownerId);
 }
 
 async function verifiedOwner(request: Request, deps: OutgoingDraftDeps) {

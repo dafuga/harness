@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T02:26:26.621Z","name":"factory-build-outside-actions","goal":"Built parts reach git, tracker, fs and render only through deps; judge refuses node builtins and process access (#1515)","template":"bug-fix","templateLineage":["bug-fix"]}

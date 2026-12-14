@@ -1,0 +1,185 @@
+{
+	"schemaVersion": 1,
+	"revision": "9707b7e12090b6de90bfb4b63af714d72820dfbd",
+	"bugClass": {
+		"id": "full-history-periodic-scan",
+		"title": "Periodic updates rescan and copy append-only history",
+		"cause": "A periodic update loads an entire append-only queue or history into memory, including settled records, then clones, diffs, or serializes the full collection. Because settled records are retained and the scan repeats, idle work grows with total history instead of current open work. This can occur through a SQLite table scan or by reading a whole JSON history value.",
+		"criteria": "A site exhibits this cause if a recurring timer or reactive update reads all rows or the full serialized history, including settled entries, and processes or copies the complete collection on each update without pruning it. Either a whole-table scan of retained queue records or a full JSON-history read is sufficient; look for absent open/pending filtering or key-based access to settled records.",
+		"patterns": [
+			{
+				"kind": "call",
+				"value": "structuredClone",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "diff",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "serialize",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "JSON.stringify",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "setInterval",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "select",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "structuredClone(",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "setInterval(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "JSON.stringify(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "WHERE status",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "ORDER BY",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "setTimeout(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "onMount(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "JSON.parse(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "SELECT *",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "findMany(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "forEach(",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"sqlite",
+			"queue",
+			"history",
+			"settled",
+			"pending",
+			"sent",
+			"dropped",
+			"status",
+			"periodic",
+			"interval",
+			"json",
+			"clone",
+			"diff",
+			"serialize",
+			"prune"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "workers/",
+				"weight": -2
+			},
+			{
+				"contains": "server/",
+				"weight": -1
+			}
+		]
+	}
+}

@@ -17,7 +17,11 @@ export function committedCanvas(root: string, folder: string) {
 
 /** The web address of a GitHub remote; a remote with credentials in it never reaches a link. */
 export function githubRepository(remote: string): string {
-	const match = /github\.com[:/]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(remote);
-	if (!match) throw new DesignCanvasError('origin is not a GitHub repository.');
+	const host = /^(?:(?:https?|ssh|git):\/\/(?:[^\s/@?#\\]+@)?github\.com\/|git@github\.com:)/i;
+	const repository = /^([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/;
+	const prefix = host.exec(remote)?.[0];
+	const match = prefix && repository.exec(remote.slice(prefix.length));
+	if (!match || match.slice(1).some((part) => part === '.' || part === '..'))
+		throw new DesignCanvasError('origin is not a GitHub repository.');
 	return `https://github.com/${match[1]}/${match[2]}`;
 }

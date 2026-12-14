@@ -53,6 +53,7 @@
 			"ProviderRejection",
 			"TaskDispatch",
 			"CheckedTask",
+			"CheckTurns",
 			"workspacePreflight",
 			"taskBlockers"
 		]
@@ -240,8 +241,8 @@
 				"required": true
 			},
 			{
-				"name": "taskCheckLoop.turn",
-				"type": "(input: TaskRunInput) => Promise<TaskExecution>",
+				"name": "taskCheckLoop.turns",
+				"type": "CheckTurns",
 				"required": true
 			},
 			{
@@ -1224,8 +1225,8 @@
 						"required": true
 					},
 					{
-						"name": "taskCheckLoop.turn",
-						"type": "(input: TaskRunInput) => Promise<TaskExecution>",
+						"name": "taskCheckLoop.turns",
+						"type": "CheckTurns",
 						"required": true
 					}
 				],

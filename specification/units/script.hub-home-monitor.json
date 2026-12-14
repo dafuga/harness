@@ -1,17 +1,16 @@
 {
 	"schemaVersion": 1,
 	"id": "script.hub-home-monitor",
+	"uid": "u_g5hbodhwzs",
 	"kind": "script",
 	"title": "hub-home-monitor",
-	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert if linked reads fail persistently.",
+	"responsibility": "Reads production Hub Home in the signed-in automation browser and records a Chief of Staff alert after three consecutive unverified readings or when Home remains stale across scheduled checks.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"scripts/hub-home-monitor.ts",
-			"scripts/hub-home-monitor.types.ts"
-		],
+		"source": ["scripts/hub-home-monitor.ts", "scripts/hub-home-monitor.types.ts"],
 		"symbols": [
+			"shouldSkipCheck",
 			"readHubHome",
 			"observeHome",
 			"HomeCheck",
@@ -22,6 +21,16 @@
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "shouldSkipCheck.previous",
+				"type": "MonitorState | undefined",
+				"required": true
+			},
+			{
+				"name": "shouldSkipCheck.now",
+				"type": "number",
+				"required": true
+			},
 			{
 				"name": "observeHome.previous",
 				"type": "MonitorState | undefined",
@@ -45,6 +54,10 @@
 		],
 		"outputs": [
 			{
+				"name": "shouldSkipCheck",
+				"type": "boolean"
+			},
+			{
 				"name": "readHubHome",
 				"type": "Promise<HomeCheck>"
 			},
@@ -55,12 +68,35 @@
 		],
 		"errors": [
 			{
-				"name": "Error",
+				"name": "ExpectedCliError",
 				"type": "thrown"
 			}
 		],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "shouldSkipCheck",
+				"inputs": [
+					{
+						"name": "shouldSkipCheck.previous",
+						"type": "MonitorState | undefined",
+						"required": true
+					},
+					{
+						"name": "shouldSkipCheck.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldSkipCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "readHubHome",
 				"inputs": [],
@@ -110,6 +146,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "script.needs-you-canary-cdp-connection",
 			"via": "import",

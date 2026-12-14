@@ -1,0 +1,69 @@
+{
+	"name": "e4cr5k-tracker-land-reuse-routing",
+	"goal": "Fix tracker land receipt reuse across enrolled hosts, automatic E2E host routing, and focused check + landing queue serialization stalls",
+	"createdAt": "2026-12-06T14:13:29.587Z",
+	"updatedAt": "2026-12-06T14:50:14.364Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:14:49.598Z",
+			"evidence": "Live evidence from dx5w8d (PR #865, tree 2a8bbfb0aa3c, base 0d59082c36), tracker_landing_queue (18 waiting PRs behind #1104 since 12:01), and MB2 queue.sqlite (14 pending requests): (1) tracker land always reruns local bun run check and SharedCheckCache.checkKey hashed Bun.version (1.2.18 on harbor-mbp-2 vs 1.4.5 on daniel-primary-mbp), causing 0/900 reuse; (2) trackerLandingGit.check fails when local check blocks with needs automated E2E on harbor-mbp-2 instead of routing automatically; (3) focused check on 3-file diff emitted 896 individual serial vitest (547) + playwright (148) processes taking 4.2h (15187659 ms), and trackerLandPull held the exclusive repo landing lock during prepareLanding/check while duplicate waiting rows accumulated."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:14:52.251Z",
+			"evidence": "Existing tests missed all three defects: (1) test/services/projects-sessions/tracker-landing-queue.test.ts never tested cross-host shared-check receipt reuse or concurrent landing while another PR is still checking or duplicate waiting ticket deduplication; (2) test/shared-check-cache.test.ts only ran two hosts with identical Bun.version and never tested cross-runtime/candidate-level receipt reuse; (3) no test covered trackerLandingGit().check() auto-routing to harbor-mbp-2 on E2E block; (4) test/shared-checks.test.ts only ran 1 affected test file with bun {target} and never tested multi-file vitest/playwright batching in checkExecution. Strengthening tracker-landing-queue.test.ts, shared-check-cache.test.ts, and adding shared-check-batching.test.ts before product repair."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:36:02.518Z",
+			"evidence": "Committed failing red tests at 2142623c65f and recorded red checkpoint via loop record --phase red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:36:06.487Z",
+			"evidence": "Committed fix at d4705fa357a: Hub check receipt reuse across enrolled hosts, automatic E2E routing to harbor-mbp-2, non-blocking landing preparation with waiting-ticket dedup, cross-Bun checkKey + candidate receipt refs, and vitest/playwright batching."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:38:16.990Z",
+			"evidence": "Same unchanged 4 regression test files passed 11/11 at fix commit d4705fa357a under identical minimal environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:49:44.749Z",
+			"evidence": "siblings-37585a6a-b0d1-41a3-874b-36eb001d5aa9.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-06T14:50:14.364Z",
+			"evidence": "Verified at d4705fa357a: (1) Red 2142623c65f -> Green d4705fa357a unchanged regression suite passed 11/11 (tracker-landing-queue 6/6, tracker-landing-routing 2/2, shared-check-cache 2/2, shared-check-batching 1/1); (2) shared-check-unit-workers 7/7, tracker-hub-sync, tracker-area-claim, readable-unit-contracts 3/3 passed; (3) ESLint 0 errors, tsc --noEmit 0 errors, harness audit 0 findings on changed files, harness units check 0 stale updates on touched units."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

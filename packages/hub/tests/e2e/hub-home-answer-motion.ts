@@ -1,10 +1,9 @@
+import type { Size } from './hub-home-answer-motion.types';
 import type { WebSocketRoute } from '@playwright/test';
 import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { captureNeedsYou } from './hub-home-capture';
 import { needsYou, rowOf } from './hub-home-click-through';
 import { needsYouHome, needsYouSizes } from './hub-home-fixture';
-
-type Size = keyof typeof needsYouSizes;
 
 export async function liveNeedsYouHome(page: Page, size: Size) {
 	let socket: WebSocketRoute | undefined;

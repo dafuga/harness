@@ -1,0 +1,180 @@
+{
+	"schemaVersion": 1,
+	"id": "script.score-build-plan-design-inputs",
+	"uid": "u_pytstqrdis",
+	"kind": "script",
+	"title": "designInputs",
+	"responsibility": "Owns the designInputs build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"scripts/score-build-plan/designInputs.ts",
+			"scripts/score-build-plan/designInputs.types.ts"
+		],
+		"symbols": [
+			"rectangle",
+			"design",
+			"match",
+			"review",
+			"key",
+			"validateDesign",
+			"readDesignRun",
+			"Design",
+			"Match",
+			"Review",
+			"Design",
+			"Match",
+			"Review"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "key.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "validateDesign.raw",
+				"type": "unknown",
+				"required": true,
+				"description": "The untrusted design reference is validated for shape, duplicate names, and relationships.",
+				"unknownReason": "The untrusted design reference is validated for shape, duplicate names, and relationships."
+			},
+			{
+				"name": "readDesignRun.value",
+				"type": "unknown",
+				"required": true,
+				"description": "The archived generator receipt is validated before its parts, pictures, and caller links are read.",
+				"unknownReason": "The archived generator receipt is validated before its parts, pictures, and caller links are read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "rectangle",
+				"type": "unknown"
+			},
+			{
+				"name": "design",
+				"type": "unknown"
+			},
+			{
+				"name": "match",
+				"type": "unknown"
+			},
+			{
+				"name": "review",
+				"type": "unknown"
+			},
+			{
+				"name": "key",
+				"type": "unknown"
+			},
+			{
+				"name": "validateDesign",
+				"type": "unknown"
+			},
+			{
+				"name": "readDesignRun",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "TypeError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "key",
+				"inputs": [
+					{
+						"name": "key.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "key",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateDesign",
+				"inputs": [
+					{
+						"name": "validateDesign.raw",
+						"type": "unknown",
+						"required": true,
+						"description": "The untrusted design reference is validated for shape, duplicate names, and relationships.",
+						"unknownReason": "The untrusted design reference is validated for shape, duplicate names, and relationships."
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readDesignRun",
+				"inputs": [
+					{
+						"name": "readDesignRun.value",
+						"type": "unknown",
+						"required": true,
+						"description": "The archived generator receipt is validated before its parts, pictures, and caller links are read.",
+						"unknownReason": "The archived generator receipt is validated before its parts, pictures, and caller links are read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readDesignRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/score-build-plan/designInputs.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/score-build-plan/designInputs.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

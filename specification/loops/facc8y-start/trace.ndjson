@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:22:09.830Z","name":"facc8y-start","goal":"CLI starts and stops from fake home","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:22:11.524Z","loop":"facc8y-start","step":"spec","evidence":"After extracting queue admission, start lost its host binding. --serve exited 75."}
+{"event":"step.completed","timestamp":"2026-12-12T06:22:12.343Z","loop":"facc8y-start","step":"coverage","evidence":"Helper coverage missed the import.meta.main CLI. Run it with fake host, lock and transport."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:05.296Z","loop":"facc8y-start","step":"red","evidence":"CLI --serve exited 75 instead of 0 on 4cdb18d082c."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:16.101Z","loop":"facc8y-start","step":"implement","evidence":"4d4953e98de. Exercise foreground startup, one synthetic pull and SIGTERM cleanup."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:19.681Z","loop":"facc8y-start","step":"green","evidence":"Unchanged tests passed at 4d4953e98de. Exercise foreground startup, one synthetic pull and SIGTERM cleanup."}

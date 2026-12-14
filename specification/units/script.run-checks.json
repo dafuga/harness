@@ -9,43 +9,74 @@
 	"status": "active",
 	"owns": {
 		"source": [
+			"scripts/check-test-factory.ts",
 			"scripts/run-checks.ts",
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
+			"scripts/shared-checks/checkBatching.ts",
+			"scripts/shared-checks/checkBatching.types.ts",
 			"scripts/shared-checks/checkCache.ts",
+			"scripts/shared-checks/checkDrainer.ts",
 			"scripts/shared-checks/checkExecution.ts",
 			"scripts/shared-checks/checkExecution.types.ts",
 			"scripts/shared-checks/checkGit.ts",
 			"scripts/shared-checks/checkGitHub.ts",
 			"scripts/shared-checks/checkGitHub.types.ts",
+			"scripts/shared-checks/checkHousekeeping.ts",
 			"scripts/shared-checks/checkInvocation.ts",
 			"scripts/shared-checks/checkLease.ts",
+			"scripts/shared-checks/checkNucActivation.ts",
+			"scripts/shared-checks/checkNucPublisher.ts",
+			"scripts/shared-checks/checkNucPull.ts",
+			"scripts/shared-checks/checkNucQueue.ts",
+			"scripts/shared-checks/checkOrphans.ts",
 			"scripts/shared-checks/checkPlanning.ts",
+			"scripts/shared-checks/checkPorts.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkPrimaryShard.ts",
+			"scripts/shared-checks/checkPriority.ts",
+			"scripts/shared-checks/checkPriority.types.ts",
+			"scripts/shared-checks/checkProgressAlert.ts",
 			"scripts/shared-checks/checkProof.ts",
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
+			"scripts/shared-checks/checkStall.ts",
+			"scripts/shared-checks/checkTestFactory.ts",
+			"scripts/shared-checks/checkTestFactory.types.ts",
+			"scripts/shared-checks/checkTrackerCli.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",
 			"scripts/shared-checks/checkWorker.ts",
+			"scripts/shared-checks/runCommandFactoryTarget.ts",
+			"scripts/shared-checks/runTestFactoryTarget.ts",
 			"scripts/shared-checks/sharedCheck.types.ts"
 		],
 		"symbols": [
+			"factoriesFromGitDiff",
+			"runTestFactoryGate",
 			"checkSteps",
 			"runSteps",
 			"checkParts",
 			"planCheck",
 			"CheckPart",
 			"runSharedChecks",
+			"runBatchedChecks",
+			"BatchDescriptor",
+			"CheckGroup",
 			"trustedCheckRemote",
 			"checkKey",
 			"SharedCheckCache",
 			"SharedCheckCache.constructor",
 			"SharedCheckCache.readShared",
+			"SharedCheckCache.hasCandidateReceipt",
+			"SharedCheckCache.publishCandidateReceipt",
 			"SharedCheckCache.source",
 			"SharedCheckCache.save",
 			"SharedCheckCache.publish",
+			"drainCheckQueue",
+			"startCheckDrainer",
+			"alongsideNuc",
 			"executeCandidate",
+			"completeNucPlan",
 			"CheckOutcome",
 			"CheckSnapshot",
 			"CandidateConflict",
@@ -63,14 +94,39 @@
 			"GitHubRun",
 			"GitHubReceipt",
 			"GitHubCheckProof",
+			"checkHousekeeping",
 			"runCheck",
 			"invokeCheck",
 			"withSharedCheckLease",
+			"publishNucOffer",
+			"preflight",
+			"workerMarker",
+			"serve",
+			"publisher",
+			"pullNuc",
+			"runShard",
+			"withIdleQueue",
+			"listCheckProcesses",
+			"parseCheckProcesses",
+			"orphanedCheckClients",
 			"installCheckDependencies",
+			"installCheckChromium",
 			"checkPlan",
+			"browserTestPortNames",
+			"freeLoopbackPort",
+			"assignBrowserTestPorts",
 			"runUnitAcrossHosts",
 			"runSplitUnitCheck",
 			"primaryShardBootstrap",
+			"nucEnabled",
+			"runNuc",
+			"nucWorker",
+			"checkPriorityRank",
+			"ensureQueuePrioritySchema",
+			"rebalanceCheckPriorities",
+			"PendingEntry",
+			"queueStallAlertMs",
+			"alertStalledQueue",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -95,14 +151,49 @@
 			"backgroundArguments",
 			"checkEnvironment",
 			"checkTypeConfig",
+			"allowsNuc",
+			"nucKey",
+			"nucSelection",
+			"candidateOutcome",
+			"nucReceipt",
+			"validNucJob",
+			"expiredNucMessage",
+			"workerStallLimitMs",
+			"workerStallDetail",
+			"trackCheckStep",
+			"watchWorkerStall",
+			"stalledResults",
+			"DEFAULT_TEST_FACTORY_MAX_MODEL",
+			"DEFAULT_TEST_FACTORY_BUDGET_USD",
+			"configuredTestFactoryModel",
+			"changedFactories",
+			"factoriesFromGitDiff",
+			"isTestFactoryCheck",
+			"testFactoryChecks",
+			"candidateTestFactoryChecks",
+			"validateTargetFactoryFile",
+			"verifyTestFactoryReceipt",
+			"GateMode",
+			"TestFactoryPlanOptions",
+			"TestFactoryGateOptions",
+			"TestFactoryGateEntry",
+			"TestFactoryGateSummary",
+			"trackerNote",
+			"trackerAlert",
+			"trackerRecordReceipt",
 			"unitTestCommand",
 			"isRootUnitCheck",
+			"isVitestBatchCheck",
+			"isPlaywrightBatchCheck",
 			"unitWorkerArguments",
 			"unitShard",
 			"preferredUnitWorkers",
 			"unitWorkerBudget",
 			"workCheckQueue",
+			"batchCompatible",
 			"reportCompleted",
+			"runCommandFactoryTarget",
+			"runOneGateCase",
 			"CheckPriority",
 			"CheckRequest",
 			"CandidateTree",
@@ -114,12 +205,20 @@
 			"CheckBatch",
 			"CheckLeaseTarget",
 			"CheckCliDependencies",
-			"CandidateRun"
+			"CandidateRun",
+			"CheckProcess",
+			"QueueStallWatch",
+			"CheckHousekeepingDependencies"
 		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "runTestFactoryGate.options",
+				"type": "TestFactoryGateOptions",
+				"required": true
+			},
 			{
 				"name": "runSteps.steps",
 				"type": "readonly string[]",
@@ -156,6 +255,31 @@
 				"required": false
 			},
 			{
+				"name": "runBatchedChecks.checks",
+				"type": "SharedCheck[]",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.satisfied",
+				"type": "ReadonlyMap<string, CheckObservation>",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.snapshot",
+				"type": "CheckSnapshot",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.cache",
+				"type": "SharedCheckCache",
+				"required": true
+			},
+			{
+				"name": "runBatchedChecks.observed",
+				"type": "CheckObservation[]",
+				"required": true
+			},
+			{
 				"name": "trustedCheckRemote.repo",
 				"type": "string",
 				"required": true
@@ -186,6 +310,18 @@
 				"required": true
 			},
 			{
+				"name": "SharedCheckCache.hasCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
+			},
+			{
+				"name": "SharedCheckCache.publishCandidateReceipt.mode",
+				"type": "'focused' | 'release'",
+				"required": false,
+				"default": "focused"
+			},
+			{
 				"name": "SharedCheckCache.source.check",
 				"type": "SharedCheck",
 				"required": true
@@ -198,6 +334,46 @@
 			{
 				"name": "SharedCheckCache.publish.checks",
 				"type": "readonly SharedCheck[]",
+				"required": true
+			},
+			{
+				"name": "drainCheckQueue.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "drainCheckQueue.deps",
+				"type": "CheckWorkerDependencies",
+				"required": true
+			},
+			{
+				"name": "startCheckDrainer.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "startCheckDrainer.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "alongsideNuc.queue",
+				"type": "CheckQueue",
+				"required": true
+			},
+			{
+				"name": "alongsideNuc.primary",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "alongsideNuc.deps",
+				"type": "CheckWorkerDependencies",
+				"required": true
+			},
+			{
+				"name": "alongsideNuc.local",
+				"type": "() => Promise<void>",
 				"required": true
 			},
 			{
@@ -217,6 +393,21 @@
 			},
 			{
 				"name": "executeCandidate.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "completeNucPlan.input",
+				"type": "Omit<CandidateRun, 'cache'>",
+				"required": true
+			},
+			{
+				"name": "completeNucPlan.linux",
+				"type": "CheckObservation[]",
+				"required": true
+			},
+			{
+				"name": "completeNucPlan.signal",
 				"type": "AbortSignal",
 				"required": true
 			},
@@ -316,6 +507,11 @@
 				"required": true
 			},
 			{
+				"name": "checkHousekeeping.deps",
+				"type": "CheckHousekeepingDependencies",
+				"required": true
+			},
+			{
 				"name": "runCheck.snapshot",
 				"type": "CheckSnapshot",
 				"required": true
@@ -361,8 +557,139 @@
 				"required": true
 			},
 			{
-				"name": "withSharedCheckLease.check",
-				"type": "(signal: AbortSignal) => Promise<T>",
+				"name": "withSharedCheckLease.operation",
+				"type": "[ check: (signal: AbortSignal, owner?: string) => Promise<T>, requireOwnership?: boolean ]",
+				"required": false
+			},
+			{
+				"name": "publishNucOffer.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishNucOffer.job",
+				"type": "{ nonce: string; expires: number }",
+				"required": true
+			},
+			{
+				"name": "publishNucOffer.receipt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishNucOffer.enabled",
+				"type": "() => boolean",
+				"required": true
+			},
+			{
+				"name": "preflight.host",
+				"type": "ReturnType<typeof machine>",
+				"required": true
+			},
+			{
+				"name": "workerMarker.state",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "workerMarker.unlock",
+				"type": "() => void",
+				"required": true
+			},
+			{
+				"name": "workerMarker.peer",
+				"type": "'dcnuc3' | 'harbor-mbp-2'",
+				"required": false,
+				"default": "harbor-mbp-2"
+			},
+			{
+				"name": "serve.stop",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "serve.lock",
+				"type": "() => () => void",
+				"required": true
+			},
+			{
+				"name": "serve.pull",
+				"type": "() => Promise<void>",
+				"required": true
+			},
+			{
+				"name": "publisher.host",
+				"type": "ReturnType<typeof machine>",
+				"required": true
+			},
+			{
+				"name": "publisher.enable",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "publisher.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "pullNuc.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pullNuc.stop",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "pullNuc.run",
+				"type": "(args: string[], signal: AbortSignal) => Promise<string | undefined>",
+				"required": true
+			},
+			{
+				"name": "pullNuc.check",
+				"type": "() => void",
+				"required": false
+			},
+			{
+				"name": "runShard.host",
+				"type": "{ state: string; repo: string }",
+				"required": true
+			},
+			{
+				"name": "runShard.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "runShard.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "withIdleQueue.state",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withIdleQueue.work",
+				"type": "(check: () => void) => Promise<void>",
+				"required": true
+			},
+			{
+				"name": "parseCheckProcesses.table",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "orphanedCheckClients.table",
+				"type": "CheckProcess[]",
+				"required": true
+			},
+			{
+				"name": "orphanedCheckClients.uid",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -373,6 +700,11 @@
 			{
 				"name": "checkPlan.release",
 				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "assignBrowserTestPorts.env",
+				"type": "Record<string, string | undefined>",
 				"required": true
 			},
 			{
@@ -416,6 +748,56 @@
 				"type": "string",
 				"required": true,
 				"description": "Expected Git tree ID used to confirm candidate contents before the shard runs."
+			},
+			{
+				"name": "nucEnabled.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runNuc.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runNuc.job",
+				"type": "CandidateTree & { signature: string; owner?: string; expected: string }",
+				"required": true
+			},
+			{
+				"name": "runNuc.nonce",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runNuc.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "nucWorker.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "nucWorker.args",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "ensureQueuePrioritySchema.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "rebalanceCheckPriorities.db",
+				"type": "Database",
+				"required": true
+			},
+			{
+				"name": "alertStalledQueue.watch",
+				"type": "QueueStallWatch",
+				"required": true
 			},
 			{
 				"name": "existingProof.cache",
@@ -568,7 +950,228 @@
 				"required": true
 			},
 			{
+				"name": "allowsNuc.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "nucKey.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "nucSelection.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "candidateOutcome.candidate",
+				"type": "CandidateTree",
+				"required": true
+			},
+			{
+				"name": "candidateOutcome.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "candidateOutcome.started",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "nucReceipt.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nucReceipt.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nucReceipt.tree",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nucReceipt.plan",
+				"type": "CheckPlan",
+				"required": true
+			},
+			{
+				"name": "nucReceipt.nonce",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "validNucJob.args",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "expiredNucMessage.raw",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackCheckStep.step",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "watchWorkerStall.limitMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "watchWorkerStall.intervalMs",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "stalledResults.batch",
+				"type": "CheckRequest[]",
+				"required": true
+			},
+			{
+				"name": "configuredTestFactoryModel.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": false
+			},
+			{
+				"name": "changedFactories.changedPaths",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "changedFactories.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "factoriesFromGitDiff.head",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isTestFactoryCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.changedPaths",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "testFactoryChecks.options",
+				"type": "TestFactoryPlanOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "candidateTestFactoryChecks.repo",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.commit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "candidateTestFactoryChecks.headPaths",
+				"type": "ReadonlySet<string>",
+				"required": false
+			},
+			{
+				"name": "validateTargetFactoryFile.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "validateTargetFactoryFile.targetPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyTestFactoryReceipt.receipt",
+				"type": "FactoryRunReceipt",
+				"required": true
+			},
+			{
+				"name": "verifyTestFactoryReceipt.mode",
+				"type": "GateMode",
+				"required": true
+			},
+			{
+				"name": "verifyTestFactoryReceipt.budgetUsd",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerNote.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerNote.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAlert.item",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerAlert.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerRecordReceipt.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "trackerRecordReceipt.result",
+				"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+				"required": true
+			},
+			{
 				"name": "isRootUnitCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "isVitestBatchCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
+				"name": "isPlaywrightBatchCheck.check",
 				"type": "SharedCheck",
 				"required": true
 			},
@@ -603,6 +1206,12 @@
 				"required": true
 			},
 			{
+				"name": "preferredUnitWorkers.cap",
+				"type": "number",
+				"required": false,
+				"default": 4
+			},
+			{
 				"name": "unitWorkerBudget.sample",
 				"type": "ResourceSnapshot",
 				"required": true
@@ -628,13 +1237,38 @@
 				"required": true
 			},
 			{
+				"name": "batchCompatible.first",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
+				"name": "batchCompatible.request",
+				"type": "CheckRequest",
+				"required": true
+			},
+			{
 				"name": "reportCompleted.queue",
 				"type": "CheckQueue",
 				"required": true
 			},
 			{
 				"name": "reportCompleted.deps",
-				"type": "Pick<CheckWorkerDependencies, 'note'>",
+				"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
+				"required": true
+			},
+			{
+				"name": "runCommandFactoryTarget.target",
+				"type": "{ root: string; path: string; name: string; mock: boolean; budgetUsd: number; model: string; modelCaller: FactoryRunModelCaller; }",
+				"required": true
+			},
+			{
+				"name": "runOneGateCase.ctx",
+				"type": "GateCase",
+				"required": true
+			},
+			{
+				"name": "runOneGateCase.runner",
+				"type": "NonNullable<TestFactoryGateOptions['runFactoryFn']>",
 				"required": true
 			}
 		],
@@ -716,6 +1350,24 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "runTestFactoryGate",
+				"inputs": [
+					{
+						"name": "runTestFactoryGate.options",
+						"type": "TestFactoryGateOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runTestFactoryGate",
+						"type": "Promise<TestFactoryGateSummary>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "runSteps",
 				"inputs": [
@@ -816,6 +1468,44 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "runBatchedChecks",
+				"inputs": [
+					{
+						"name": "runBatchedChecks.checks",
+						"type": "SharedCheck[]",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.satisfied",
+						"type": "ReadonlyMap<string, CheckObservation>",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.snapshot",
+						"type": "CheckSnapshot",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.cache",
+						"type": "SharedCheckCache",
+						"required": true
+					},
+					{
+						"name": "runBatchedChecks.observed",
+						"type": "CheckObservation[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runBatchedChecks",
+						"type": "Promise<string | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trustedCheckRemote",
 				"inputs": [
 					{
@@ -863,6 +1553,44 @@
 				"outputs": [
 					{
 						"name": "SharedCheckCache.readShared",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "SharedCheckCache.hasCandidateReceipt",
+				"inputs": [
+					{
+						"name": "SharedCheckCache.hasCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
+				"outputs": [
+					{
+						"name": "SharedCheckCache.hasCandidateReceipt",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "SharedCheckCache.publishCandidateReceipt",
+				"inputs": [
+					{
+						"name": "SharedCheckCache.publishCandidateReceipt.mode",
+						"type": "'focused' | 'release'",
+						"required": false,
+						"default": "focused"
+					}
+				],
+				"outputs": [
+					{
+						"name": "SharedCheckCache.publishCandidateReceipt",
 						"type": "void"
 					}
 				],
@@ -924,6 +1652,85 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "drainCheckQueue",
+				"inputs": [
+					{
+						"name": "drainCheckQueue.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "drainCheckQueue.deps",
+						"type": "CheckWorkerDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drainCheckQueue",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startCheckDrainer",
+				"inputs": [
+					{
+						"name": "startCheckDrainer.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "startCheckDrainer.entry",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "startCheckDrainer",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "alongsideNuc",
+				"inputs": [
+					{
+						"name": "alongsideNuc.queue",
+						"type": "CheckQueue",
+						"required": true
+					},
+					{
+						"name": "alongsideNuc.primary",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "alongsideNuc.deps",
+						"type": "CheckWorkerDependencies",
+						"required": true
+					},
+					{
+						"name": "alongsideNuc.local",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "alongsideNuc",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "executeCandidate",
 				"inputs": [
 					{
@@ -951,6 +1758,34 @@
 					{
 						"name": "executeCandidate",
 						"type": "Promise<CheckOutcome>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "completeNucPlan",
+				"inputs": [
+					{
+						"name": "completeNucPlan.input",
+						"type": "Omit<CandidateRun, 'cache'>",
+						"required": true
+					},
+					{
+						"name": "completeNucPlan.linux",
+						"type": "CheckObservation[]",
+						"required": true
+					},
+					{
+						"name": "completeNucPlan.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "completeNucPlan",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1187,6 +2022,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "checkHousekeeping",
+				"inputs": [
+					{
+						"name": "checkHousekeeping.deps",
+						"type": "CheckHousekeepingDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkHousekeeping",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "runCheck",
 				"inputs": [
 					{
@@ -1266,15 +2119,305 @@
 						"required": true
 					},
 					{
-						"name": "withSharedCheckLease.check",
-						"type": "(signal: AbortSignal) => Promise<T>",
-						"required": true
+						"name": "withSharedCheckLease.operation",
+						"type": "[ check: (signal: AbortSignal, owner?: string) => Promise<T>, requireOwnership?: boolean ]",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "withSharedCheckLease",
 						"type": "Promise<T>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publishNucOffer",
+				"inputs": [
+					{
+						"name": "publishNucOffer.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishNucOffer.job",
+						"type": "{ nonce: string; expires: number }",
+						"required": true
+					},
+					{
+						"name": "publishNucOffer.receipt",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishNucOffer.enabled",
+						"type": "() => boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishNucOffer",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "preflight",
+				"inputs": [
+					{
+						"name": "preflight.host",
+						"type": "ReturnType<typeof machine>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "preflight",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "NUC not ready",
+						"type": "thrown",
+						"description": "Throws when the account, machine, tools, lock, runtime or checkout is not the expected one, or another worker is active."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "workerMarker",
+				"inputs": [
+					{
+						"name": "workerMarker.state",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "workerMarker.unlock",
+						"type": "() => void",
+						"required": true
+					},
+					{
+						"name": "workerMarker.peer",
+						"type": "'dcnuc3' | 'harbor-mbp-2'",
+						"required": false,
+						"default": "harbor-mbp-2"
+					}
+				],
+				"outputs": [
+					{
+						"name": "workerMarker",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "serve",
+				"inputs": [
+					{
+						"name": "serve.stop",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "serve.lock",
+						"type": "() => () => void",
+						"required": true
+					},
+					{
+						"name": "serve.pull",
+						"type": "() => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "serve",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publisher",
+				"inputs": [
+					{
+						"name": "publisher.host",
+						"type": "ReturnType<typeof machine>",
+						"required": true
+					},
+					{
+						"name": "publisher.enable",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "publisher.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publisher",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pullNuc",
+				"inputs": [
+					{
+						"name": "pullNuc.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pullNuc.stop",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "pullNuc.run",
+						"type": "(args: string[], signal: AbortSignal) => Promise<string | undefined>",
+						"required": true
+					},
+					{
+						"name": "pullNuc.check",
+						"type": "() => void",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "pullNuc",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runShard",
+				"inputs": [
+					{
+						"name": "runShard.host",
+						"type": "{ state: string; repo: string }",
+						"required": true
+					},
+					{
+						"name": "runShard.args",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "runShard.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runShard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withIdleQueue",
+				"inputs": [
+					{
+						"name": "withIdleQueue.state",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withIdleQueue.work",
+						"type": "(check: () => void) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withIdleQueue",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "check queue not idle",
+						"type": "thrown",
+						"description": "Throws when the queue files are untrusted, changed or unsettled, or local requests are waiting."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "listCheckProcesses",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "listCheckProcesses",
+						"type": "CheckProcess[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseCheckProcesses",
+				"inputs": [
+					{
+						"name": "parseCheckProcesses.table",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseCheckProcesses",
+						"type": "CheckProcess[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "orphanedCheckClients",
+				"inputs": [
+					{
+						"name": "orphanedCheckClients.table",
+						"type": "CheckProcess[]",
+						"required": true
+					},
+					{
+						"name": "orphanedCheckClients.uid",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "orphanedCheckClients",
+						"type": "number[]"
 					}
 				],
 				"errors": [],
@@ -1298,6 +2441,36 @@
 					{
 						"name": "checkPlan",
 						"type": "Promise<CheckPlan>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "freeLoopbackPort",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "freeLoopbackPort",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "assignBrowserTestPorts",
+				"inputs": [
+					{
+						"name": "assignBrowserTestPorts.env",
+						"type": "Record<string, string | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assignBrowserTestPorts",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1385,6 +2558,134 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "nucEnabled",
+				"inputs": [
+					{
+						"name": "nucEnabled.home",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nucEnabled",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runNuc",
+				"inputs": [
+					{
+						"name": "runNuc.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runNuc.job",
+						"type": "CandidateTree & { signature: string; owner?: string; expected: string }",
+						"required": true
+					},
+					{
+						"name": "runNuc.nonce",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runNuc.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runNuc",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nucWorker",
+				"inputs": [
+					{
+						"name": "nucWorker.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "nucWorker.args",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "nucWorker",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureQueuePrioritySchema",
+				"inputs": [
+					{
+						"name": "ensureQueuePrioritySchema.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureQueuePrioritySchema",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "rebalanceCheckPriorities",
+				"inputs": [
+					{
+						"name": "rebalanceCheckPriorities.db",
+						"type": "Database",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "rebalanceCheckPriorities",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "alertStalledQueue",
+				"inputs": [
+					{
+						"name": "alertStalledQueue.watch",
+						"type": "QueueStallWatch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "alertStalledQueue",
+						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "existingProof",
 				"inputs": [
 					{
@@ -1457,7 +2758,7 @@
 				"outputs": [
 					{
 						"name": "CheckQueue.add",
-						"type": "void"
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -1799,6 +3100,490 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "allowsNuc",
+				"inputs": [
+					{
+						"name": "allowsNuc.plan",
+						"type": "CheckPlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "allowsNuc",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nucKey",
+				"inputs": [
+					{
+						"name": "nucKey.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nucKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nucSelection",
+				"inputs": [
+					{
+						"name": "nucSelection.plan",
+						"type": "CheckPlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nucSelection",
+						"type": "CheckPlan | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "candidateOutcome",
+				"inputs": [
+					{
+						"name": "candidateOutcome.candidate",
+						"type": "CandidateTree",
+						"required": true
+					},
+					{
+						"name": "candidateOutcome.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "candidateOutcome.started",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "candidateOutcome",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "nucReceipt",
+				"inputs": [
+					{
+						"name": "nucReceipt.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nucReceipt.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nucReceipt.tree",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nucReceipt.plan",
+						"type": "CheckPlan",
+						"required": true
+					},
+					{
+						"name": "nucReceipt.nonce",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nucReceipt",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validNucJob",
+				"inputs": [
+					{
+						"name": "validNucJob.args",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validNucJob",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "expiredNucMessage",
+				"inputs": [
+					{
+						"name": "expiredNucMessage.raw",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "expiredNucMessage",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackCheckStep",
+				"inputs": [
+					{
+						"name": "trackCheckStep.step",
+						"type": "() => Promise<T>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackCheckStep",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchWorkerStall",
+				"inputs": [
+					{
+						"name": "watchWorkerStall.limitMs",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "watchWorkerStall.intervalMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchWorkerStall",
+						"type": "{ signal: AbortSignal; stop: ()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stalledResults",
+				"inputs": [
+					{
+						"name": "stalledResults.batch",
+						"type": "CheckRequest[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stalledResults",
+						"type": "Map<string, CheckResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "configuredTestFactoryModel",
+				"inputs": [
+					{
+						"name": "configuredTestFactoryModel.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "configuredTestFactoryModel",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "changedFactories",
+				"inputs": [
+					{
+						"name": "changedFactories.changedPaths",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "changedFactories.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedFactories",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoriesFromGitDiff",
+				"inputs": [
+					{
+						"name": "factoriesFromGitDiff.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoriesFromGitDiff.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "factoriesFromGitDiff.head",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoriesFromGitDiff",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isTestFactoryCheck",
+				"inputs": [
+					{
+						"name": "isTestFactoryCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTestFactoryCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "testFactoryChecks",
+				"inputs": [
+					{
+						"name": "testFactoryChecks.changedPaths",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "testFactoryChecks.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": true
+					},
+					{
+						"name": "testFactoryChecks.options",
+						"type": "TestFactoryPlanOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "testFactoryChecks",
+						"type": "SharedCheck[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "candidateTestFactoryChecks",
+				"inputs": [
+					{
+						"name": "candidateTestFactoryChecks.repo",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.commit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "candidateTestFactoryChecks.headPaths",
+						"type": "ReadonlySet<string>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "candidateTestFactoryChecks",
+						"type": "SharedCheck[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateTargetFactoryFile",
+				"inputs": [
+					{
+						"name": "validateTargetFactoryFile.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "validateTargetFactoryFile.targetPath",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateTargetFactoryFile",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyTestFactoryReceipt",
+				"inputs": [
+					{
+						"name": "verifyTestFactoryReceipt.receipt",
+						"type": "FactoryRunReceipt",
+						"required": true
+					},
+					{
+						"name": "verifyTestFactoryReceipt.mode",
+						"type": "GateMode",
+						"required": true
+					},
+					{
+						"name": "verifyTestFactoryReceipt.budgetUsd",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyTestFactoryReceipt",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerNote",
+				"inputs": [
+					{
+						"name": "trackerNote.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerNote.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerNote",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlert",
+				"inputs": [
+					{
+						"name": "trackerAlert.item",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerAlert.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlert",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerRecordReceipt",
+				"inputs": [
+					{
+						"name": "trackerRecordReceipt.request",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "trackerRecordReceipt.result",
+						"type": "Pick<CheckResult, 'base' | 'tree' | 'testedCommit' | 'mode' | 'checks'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRecordReceipt",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "isRootUnitCheck",
 				"inputs": [
 					{
@@ -1815,6 +3600,42 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "isVitestBatchCheck",
+				"inputs": [
+					{
+						"name": "isVitestBatchCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isVitestBatchCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isPlaywrightBatchCheck",
+				"inputs": [
+					{
+						"name": "isPlaywrightBatchCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isPlaywrightBatchCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "unitWorkerArguments",
@@ -1874,6 +3695,12 @@
 						"name": "preferredUnitWorkers.env",
 						"type": "Record<string, string | undefined>",
 						"required": true
+					},
+					{
+						"name": "preferredUnitWorkers.cap",
+						"type": "number",
+						"required": false,
+						"default": 4
 					}
 				],
 				"outputs": [
@@ -1937,6 +3764,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "batchCompatible",
+				"inputs": [
+					{
+						"name": "batchCompatible.first",
+						"type": "CheckRequest",
+						"required": true
+					},
+					{
+						"name": "batchCompatible.request",
+						"type": "CheckRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "batchCompatible",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "reportCompleted",
 				"inputs": [
 					{
@@ -1946,7 +3796,7 @@
 					},
 					{
 						"name": "reportCompleted.deps",
-						"type": "Pick<CheckWorkerDependencies, 'note'>",
+						"type": "Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>",
 						"required": true
 					}
 				],
@@ -1954,6 +3804,53 @@
 					{
 						"name": "reportCompleted",
 						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runCommandFactoryTarget",
+				"inputs": [
+					{
+						"name": "runCommandFactoryTarget.target",
+						"type": "{ root: string; path: string; name: string; mock: boolean; budgetUsd: number; model: string; modelCaller: FactoryRunModelCaller; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCommandFactoryTarget",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "command factory run incomplete",
+						"type": "thrown",
+						"description": "Throws when a run did not finish its fixture, its receipts disagree, or a live run made no model call."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runOneGateCase",
+				"inputs": [
+					{
+						"name": "runOneGateCase.ctx",
+						"type": "GateCase",
+						"required": true
+					},
+					{
+						"name": "runOneGateCase.runner",
+						"type": "NonNullable<TestFactoryGateOptions['runFactoryFn']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runOneGateCase",
+						"type": "Promise<TestFactoryGateEntry>"
 					}
 				],
 				"errors": [],
@@ -2016,6 +3913,21 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.classify-path",
 			"via": "import",
 			"origin": "derived"
@@ -2071,7 +3983,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.development-tooling-factory-pr-service-open-factory-pr",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.impact",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-commit-and-ask",
 			"via": "import",
 			"origin": "derived"
 		},

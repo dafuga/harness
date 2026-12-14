@@ -18,6 +18,7 @@
 			"TrackerOutgoingDraftRepository.initialize",
 			"TrackerOutgoingDraftRepository.create",
 			"TrackerOutgoingDraftRepository.find",
+			"TrackerOutgoingDraftRepository.findByPrefix",
 			"TrackerOutgoingDraftRepository.list",
 			"TrackerOutgoingDraftRepository.edit",
 			"TrackerOutgoingDraftRepository.discard",
@@ -51,6 +52,16 @@
 				"name": "TrackerOutgoingDraftRepository.find.id",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftRepository.findByPrefix.prefix",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftRepository.findByPrefix.by",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "TrackerOutgoingDraftRepository.list.conversationId",
@@ -116,6 +127,10 @@
 			{
 				"name": "TrackerOutgoingDraftRepository.find",
 				"type": "TrackerOutgoingDraft | undefined"
+			},
+			{
+				"name": "TrackerOutgoingDraftRepository.findByPrefix",
+				"type": "TrackerOutgoingDraft[]"
 			},
 			{
 				"name": "TrackerOutgoingDraftRepository.list",
@@ -184,6 +199,29 @@
 					{
 						"name": "TrackerOutgoingDraftRepository.find",
 						"type": "TrackerOutgoingDraft | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerOutgoingDraftRepository.findByPrefix",
+				"inputs": [
+					{
+						"name": "TrackerOutgoingDraftRepository.findByPrefix.prefix",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftRepository.findByPrefix.by",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerOutgoingDraftRepository.findByPrefix",
+						"type": "TrackerOutgoingDraft[]"
 					}
 				],
 				"errors": [],

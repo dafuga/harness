@@ -119,7 +119,7 @@ export function trackerAreaCommands(
 		commands: {
 			async landing(input: unknown) {
 				const req = landingRequest.parse(input);
-				req.id = items.resolve(req.id).id;
+				if (req.id) req.id = items.resolve(req.id).id;
 				return authority.landing(req);
 			},
 			async claim(input: unknown) {

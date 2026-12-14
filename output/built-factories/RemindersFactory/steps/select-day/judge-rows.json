@@ -1,0 +1,27 @@
+[
+	{
+		"id": "select-day:call",
+		"lane": "call",
+		"description": "Verify select-day returns declared outputs [day] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onToday",
+			"selectedDay",
+			"now"
+		],
+		"expectedOutputFields": [
+			"day"
+		],
+		"fixture": "mock-select-day"
+	},
+	{
+		"id": "select-day:failure",
+		"lane": "failure",
+		"description": "Verify select-day honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-select-day"
+	}
+]

@@ -1,0 +1,106 @@
+{
+	"inputs": {
+		"prompt": "Step 1. What data and behavior does the design of HubListsPage imply?\nUse plain names from the design. Describe only what the pictures support. Exclude global navigation, hidden dialogs and other screens. The implementation will be considered separately.\nDescribe each need, why it is visible or necessary, and which visible part needs it. Stay at the product level. The pictures show the page in its approved sizes.",
+		"images": [
+			"60964314ede083d6d7687614354ea5a34a1dbe60da395192363bb68af1c4f491",
+			"4d07f49f028a2ec46c6b7a02ed2b9706248d3b58021617b8bbebe3e89c5a1622",
+			"5e63beb94195f01cf34a970b182ec9cf5f70bf69a3e0d12263a802b7b814287b"
+		]
+	},
+	"measurement": {
+		"stage": "data",
+		"attempt": 1,
+		"routingRow": "model-status.md PLAN STEPS / claude-haiku-5-5",
+		"model": "claude-haiku-5-5",
+		"effort": "high",
+		"costUsd": 0.0038726999999999998,
+		"minutes": 0.5847082488500001,
+		"usage": {
+			"input_tokens": 1977,
+			"output_tokens": 7350,
+			"cache_creation_input_tokens": 0,
+			"cache_read_input_tokens": 0,
+			"cache_creation": {
+				"ephemeral_5m_input_tokens": 0,
+				"ephemeral_1h_input_tokens": 0
+			}
+		}
+	},
+	"output": {
+		"data": [
+			{
+				"name": "List title",
+				"description": "Each list has a name. The name is the heading of its card, and the cards are the main unit the page presents. Visible on every card.",
+				"usedBy": ["List card heading"]
+			},
+			{
+				"name": "List category",
+				"description": "Each list belongs to either Work or Personal. The page groups lists by this category through the Work / Personal / Both switch, and each card repeats the category as a tag.",
+				"usedBy": ["Work / Personal / Both segmented control", "Category tag on each card"]
+			},
+			{
+				"name": "Home placement",
+				"description": "Each list is either placed on Home or not. Cards on Home show an 'On Home' tag, and cards not on Home (for example Birch beta feedback in the Work view) do not. The page counts how many lists are on Home.",
+				"usedBy": ["'On Home' tag on each card", "On-Home count in the summary line"]
+			},
+			{
+				"name": "Item progress",
+				"description": "Each list has a total number of items and a number of completed items. Cards show this as a progress bar and an 'x of y done' label, so people can see how far each list has got.",
+				"usedBy": ["Progress bar on each card", "'x of y done' label on each card"]
+			},
+			{
+				"name": "Summary totals for the current view",
+				"description": "The page shows aggregate figures for whichever category is selected: number of lists, number of lists on Home, and number of items still left across those lists. The figures change when the category switch changes.",
+				"usedBy": ["Summary line under the page header"]
+			},
+			{
+				"name": "Optional deadline",
+				"description": "A list may carry a deadline, shown as a badge in the card header with a date or time (for example 'Today 18:00', 'Sat 5 Dec') or a state such as 'Due now'. Lists without a deadline show no badge, so the deadline is optional.",
+				"usedBy": ["Deadline badge in each card header"]
+			},
+			{
+				"name": "Completion state",
+				"description": "When every item in a list is done, the list is shown as finished: the card header shows an 'All done' badge, the progress label says all items are done, and the footer records when it was finished.",
+				"usedBy": [
+					"'All done' badge on the card header",
+					"Progress label on the card",
+					"Finished-date note in the card footer"
+				]
+			},
+			{
+				"name": "Latest activity note",
+				"description": "Each list carries a short record of its most recent change: who made it and what they did with a count and time window (for example 'Atlas ticked 2 today', 'Birch added 3 this week', '7 new items from family'), or simply when it last changed ('Changed today 09:12'). The actor can be a family member or a named agent.",
+				"usedBy": ["Footer line on each card"]
+			},
+			{
+				"name": "Attention counts and device alert in the page header",
+				"description": "The page header shows what needs the person's attention right now: a count of items that need them ('4 need you'), a count of reminders due ('3 reminders due'), and a device status alert ('Laptop overheated'). These are visible on the wide layout and are what the header chips summarise.",
+				"usedBy": ["Status chips in the page header (wide layout)"]
+			},
+			{
+				"name": "Category switch behaviour",
+				"description": "The Work / Personal / Both switch filters the cards shown. 'Both' is selected by default. Changing the selection changes which cards appear and recalculates the summary line.",
+				"usedBy": ["Work / Personal / Both segmented control", "Card grid", "Summary line"]
+			},
+			{
+				"name": "Create a new list",
+				"description": "A 'New list' action lets the person add a list from this page. It is visible at the top right of the wide layout and below the summary on the narrow layout.",
+				"usedBy": [
+					"'New list' button in the page header (wide layout)",
+					"'New list' button below the summary (narrow layout)"
+				]
+			},
+			{
+				"name": "Open a list",
+				"description": "Each list can be opened from its card, shown by the chevron at the card's right edge. Opening a list needs each list to have a unique identity the page can navigate to.",
+				"usedBy": ["Chevron on each list card"]
+			},
+			{
+				"name": "Scrollable, responsive card collection",
+				"description": "Cards appear in a multi-column grid on the wide layout and a single column on the narrow layout. The narrow layout shows only some of the lists (5 of 9 in the mock-up), so the collection must scroll to reach the rest.",
+				"usedBy": ["Card grid on the wide layout", "Single-column card list on the narrow layout"]
+			}
+		]
+	},
+	"validation": "passed"
+}

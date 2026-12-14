@@ -14,6 +14,7 @@ import type {
 
 export interface TrackerGithubIssue extends GithubIssueIntakeIssue {
 	state: TrackerAdapterRemoteState;
+	body?: string;
 	user?: { login?: string };
 }
 
@@ -143,6 +144,7 @@ export interface TrackerAdapterEvent {
 	note: string;
 	state?: TrackerAdapterRemoteState;
 	nudge?: boolean;
+	failedRetest?: boolean;
 }
 
 export interface TrackerAdapterPriorityEvent {

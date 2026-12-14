@@ -1,0 +1,29 @@
+[
+	{
+		"id": "filter-requests:call",
+		"lane": "call",
+		"description": "Verify filter-requests returns declared outputs [selectedTab, filteredRequests] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onPending",
+			"onHistory",
+			"currentTab",
+			"requests"
+		],
+		"expectedOutputFields": [
+			"selectedTab",
+			"filteredRequests"
+		],
+		"fixture": "mock-filter-requests"
+	},
+	{
+		"id": "filter-requests:failure",
+		"lane": "failure",
+		"description": "Verify filter-requests honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-filter-requests"
+	}
+]

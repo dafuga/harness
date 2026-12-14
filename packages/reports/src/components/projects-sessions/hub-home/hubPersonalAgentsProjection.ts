@@ -1,3 +1,4 @@
+// @harness-uid u_4pplh2kths
 import type { HomeView } from './hubHomeView.types';
 import type {
 	AgentStatus,

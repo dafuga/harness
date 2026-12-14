@@ -1,0 +1,53 @@
+[
+	{
+		"id": "load-and-capture:call",
+		"lane": "call",
+		"description": "Verify load-and-capture returns declared outputs [DOM element inventory, artboard captures, library pictures, layout crops, shared library index, repo modules index] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"approved page or module design manifest",
+			"latest plan review item",
+			"rework feedback"
+		],
+		"expectedOutputFields": [
+			"DOM element inventory",
+			"artboard captures",
+			"library pictures",
+			"layout crops",
+			"shared library index",
+			"repo modules index"
+		],
+		"fixture": "mock/fixtures/load-and-capture"
+	},
+	{
+		"id": "load-and-capture:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify load-and-capture invokes filesystem.read-design-manifest and playwright.launch with the declared inputs for valid inputs.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"approved page or module design manifest",
+			"latest plan review item",
+			"rework feedback"
+		],
+		"expectedTools": [
+			"filesystem.read-design-manifest",
+			"playwright.launch"
+		],
+		"fixture": "mock/fixtures/load-and-capture"
+	},
+	{
+		"id": "load-and-capture:failure",
+		"lane": "failure",
+		"description": "Verify load-and-capture honors failurePolicy retry:1 when capture fails for the declared inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"approved page or module design manifest",
+			"latest plan review item",
+			"rework feedback"
+		],
+		"fixture": "mock/fixtures/load-and-capture"
+	}
+]

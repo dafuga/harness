@@ -1,0 +1,164 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.service.development-tooling-tracker-bundle-tracker-revision-floor",
+	"uid": "u_o7wjd42x5c",
+	"kind": "service",
+	"title": "trackerRevisionFloor",
+	"responsibility": "Reads the installed Tracker source revision and rejects a candidate without proven compatible ancestry.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor.ts"
+		],
+		"symbols": ["isTrackerRevision", "trackerSourceRevision", "trackerFloorRefusal"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "isTrackerRevision.value",
+				"type": "JavaScript value",
+				"required": true,
+				"description": "Value to check for a full lowercase Git revision."
+			},
+			{
+				"name": "trackerSourceRevision.executable",
+				"type": "string",
+				"required": true,
+				"description": "Executable path to inspect or start."
+			},
+			{
+				"name": "trackerFloorRefusal.executables",
+				"type": "readonly string[]",
+				"required": true,
+				"description": "Paths of the configured, running or linked Tracker executables."
+			},
+			{
+				"name": "trackerFloorRefusal.revision",
+				"type": "string",
+				"required": true,
+				"description": "Full candidate Git revision."
+			},
+			{
+				"name": "trackerFloorRefusal.ancestors",
+				"type": "readonly string[]",
+				"required": false,
+				"default": [],
+				"description": "Signed candidate Git ancestor revisions accepted as the installed floor."
+			}
+		],
+		"outputs": [
+			{
+				"name": "isTrackerRevision",
+				"type": "value is string",
+				"description": "Whether the value has the format of a complete lowercase Git commit."
+			},
+			{
+				"name": "trackerSourceRevision",
+				"type": "Promise<string | null | undefined>",
+				"description": "Verified source revision, null for unknown provenance, or undefined for a missing executable."
+			},
+			{
+				"name": "trackerFloorRefusal",
+				"type": "Promise<string | null>",
+				"description": "A refusal reason for an unknown or incompatible installed revision, or null if compatible."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "isTrackerRevision",
+				"inputs": [
+					{
+						"name": "isTrackerRevision.value",
+						"type": "JavaScript value",
+						"required": true,
+						"description": "Value to check for a full lowercase Git revision."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTrackerRevision",
+						"type": "value is string",
+						"description": "Whether the value has the format of a complete lowercase Git commit."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerSourceRevision",
+				"inputs": [
+					{
+						"name": "trackerSourceRevision.executable",
+						"type": "string",
+						"required": true,
+						"description": "Executable path to inspect or start."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerSourceRevision",
+						"type": "Promise<string | null | undefined>",
+						"description": "Verified source revision, null for unknown provenance, or undefined for a missing executable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerFloorRefusal",
+				"inputs": [
+					{
+						"name": "trackerFloorRefusal.executables",
+						"type": "readonly string[]",
+						"required": true,
+						"description": "Paths of the configured, running or linked Tracker executables."
+					},
+					{
+						"name": "trackerFloorRefusal.revision",
+						"type": "string",
+						"required": true,
+						"description": "Full candidate Git revision."
+					},
+					{
+						"name": "trackerFloorRefusal.ancestors",
+						"type": "readonly string[]",
+						"required": false,
+						"default": [],
+						"description": "Signed candidate Git ancestor revisions accepted as the installed floor."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerFloorRefusal",
+						"type": "Promise<string | null>",
+						"description": "A refusal reason for an unknown or incompatible installed revision, or null if compatible."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/services/development-tooling/tracker-bundle/trackerRevisionFloor.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

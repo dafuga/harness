@@ -1,0 +1,9 @@
+{
+	"authorize-row:call": {
+		"source": "live",
+		"armedAt": "2026-12-13T09:00:00.000Z",
+		"currentArmedAt": "2026-12-13T09:00:00.000Z",
+		"acceptedAction": false
+	},
+	"authorize-row:failure": {}
+}

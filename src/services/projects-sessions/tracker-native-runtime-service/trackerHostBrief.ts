@@ -7,35 +7,53 @@ import { TrackerItemReadError } from '../../../repositories/projects-sessions/tr
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
-import type { TrackerHostTarget } from './trackerHostLaunch.types';
+import type { TrackerHostTarget, TrackerLaunchLimits } from './trackerHostLaunch.types';
 import { floorReasons, projectOf } from '../../../utils/agents-providers/classifyTrackerTask';
 import { mockModePlanningRule } from '../../../utils/agents-providers/mockModePlanningRule';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
 import { trackerBriefNotes } from './trackerBriefNotes';
+import { trackerBriefSections } from './trackerBriefSections';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
+import { needsQueueFixRule, trackerQueueFixRule } from './trackerQueueFixRule';
 import { trackerCpuBudgetRule } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { trackerContextCheckpointPrefix } from './trackerWatchdogContext';
-import { trackerContextLimit } from './trackerHandoffTarget';
+import { trackerContextLimits } from './trackerHandoffTarget';
+import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githubIntakeRecord';
 
-const launchRules = [
-	'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
-	'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
-	'',
-	'## Tests',
-	'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
-	'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
-	'',
-	'## Video evidence',
-	'If the task asks for a video, deliver a screen recording of the real app, extract/inspect key frames, and list the timestamp of each extracted frame with what it shows.',
-	'',
-	'## Keep context small',
-	`Target <=${trackerContextLimit.toLocaleString('en-US')} active context tokens (120,000 hard stop for non-interactive Gemini). Start from this brief; use \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
-	'Use grep/tail/head instead of cat; read files in small ranges; never paste full logs, diffs, or pane dumps (aim <8,000 chars per tool result).',
-	'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`), delegate reading/builds/tests to module jobs, keep state in concise tracker notes rather than chat, stay on Neon medium for coordination, and use Hydrogen/low effort for mechanical steps where quality holds.'
+function trackerLaunchRules(soft: number, hard: number) {
+	const handoffK = `${Math.round(soft / 1000)}k`;
+	return [
+		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+		'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
+		'If a file, credential or tool your task needs is missing or fails silently, run `tracker alert <id> "environment: …"` then `tracker block`.',
+		'',
+		'## Tests',
+		'Add or update relevant tests and run them before tracker done. Run only the tests relevant to your change: focused unit and E2E tests for changed modules and their dependents, plus typecheck and lint the changed files. Reuse GitHub CI results when available; run the full suite once per combined release.',
+		'Portable CPU-heavy suites: `tracker host-work ssh auto -- <command>`. Host-bound heavy suites: `harness resources run --heavy-test -- <command>`.',
+		'',
+		'## Broken in-house commands',
+		'If a Harness or tracker command your work needs (factory commands included) has a bug, fix the command yourself (fix commands, not outputs) unless another live item already owns that exact fix: check with `tracker check "<topic>"`. Test the fix, land it as above, record it on your item, then rerun the command. Do not block on the bug or hand-edit what the command should produce.',
+		'',
+		'## Keep context small',
+		`Hand off with a checkpoint note when most of what's loaded no longer matters for the next step, or at ${handoffK} active context tokens as a backstop (${hard.toLocaleString('en-US')} hard stop for non-interactive Gemini). Re-reading a large stale context each turn is the main token cost; don't paste full logs or transcripts. Start from this brief and \`tracker show <id>\` (never full history, \`--json\` dumps, or prior transcripts).`,
+		'Coordinators: read `.codex/skills/harness-coordinator/SKILL.md` (not the full UI `SKILL.md`) and keep state in concise tracker notes rather than chat.'
+	].join('\n');
+}
+
+const remoteWorkRule = [
+	'## Work on another computer',
+	'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).'
 ].join('\n');
+
+const videoRule = [
+	'## Video evidence',
+	'If the task asks for a video, deliver a screen recording of the real app, extract/inspect key frames, and list the timestamp of each extracted frame with what it shows.'
+].join('\n');
+
+const section = (on: boolean, text: string) => on && `${text}\n`;
 
 export function formatTrackerHostBrief(
 	item: TrackerItem,
@@ -43,36 +61,38 @@ export function formatTrackerHostBrief(
 	{
 		recovery = false,
 		cpuBudget,
-		launch
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string } = {}
+		launch,
+		node
+	}: { recovery?: boolean; cpuBudget?: number; launch?: string; node?: string } = {}
 ): string {
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
+	const sections = trackerBriefSections(item, node);
+	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		trackerSecretSafetyRule,
 		'',
 		trackerAskOptionsRule,
 		'',
-		trackerAutomationBrowserRule,
+		section(sections.automationChrome, trackerAutomationBrowserRule),
+		section(sections.remoteWork, remoteWorkRule),
+		trackerLaunchRules(soft, hard),
+		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
+			`\n${buildFlexityIssueHandling}\n`,
 		'',
-		'## Work on another computer',
-		'Wrap remote checks/builds in `tracker host-work ssh <computer> -- ssh <host> <command>` and Colima proofs in `tracker host-work colima <computer> -- ssh <host> <proof-script>` (with task-owned teardown).',
-		'',
-		launchRules,
-		'',
-		'## Mock mode for costly app tests',
-		mockModePlanningRule,
-		'',
+		section(sections.video, videoRule),
+		section(sections.mockMode, `## Mock mode for costly app tests\n${mockModePlanningRule}`),
 		`# ${item.title}`,
 		'',
 		`Tracker item ${id} (full ID ${item.id}).`,
 		'',
 		cpuBudget && trackerCpuBudgetRule(cpuBudget),
-		item.agent === 'harness' &&
-			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+		trackerCheckRules(item, id),
 		risks.length > 0 &&
-			`Handle with care: ${risks.join(', ')}. Double-check changes, keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
+			`Handle with care: ${risks.join(', ')}. Keep credentials out of output and obtain Daniel’s approval before anything irreversible.`,
 		launch,
+		[item.project, item.agent].some((name) => /^buildflexity(?:-app)?$/i.test(name ?? '')) &&
+			"BuildFlexity issue updates: follow `gh-issue-iteration-loop` in Codex or `bf-reporter-thread-updates` in Claude. Keep the reporter's original Slack thread updated through the QA bot and ask for a ✅ when the reporter needs to approve.",
 		item.adapter_instructions && `## Source instructions\n\n${item.adapter_instructions}`,
 		item.notes && `## Task\n\n${item.notes.slice(0, 32000)}`,
 		...trackerBriefNotes(item, recovery),
@@ -80,7 +100,7 @@ export function formatTrackerHostBrief(
 		trackerAnswerBrief(item),
 		`Start by running \`tracker start ${id}\`.`,
 		'Keep working through verification. Pause when the task is done, a true blocker prevents further work, or you file a context checkpoint.',
-		`At ${trackerContextLimit.toLocaleString('en-US')} active context tokens, run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
+		`To hand off (at ${soft.toLocaleString('en-US')} active context tokens at the latest), run tracker note ${id} with a note starting "${trackerContextCheckpointPrefix}". Include the exact worktree, branch, completed work, pending checks and next step. Leave the item in progress and pause/exit cleanly. Tracker will continue the same item with the same model in a fresh session.`,
 		'',
 		completion,
 		'',
@@ -89,6 +109,15 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
+function trackerCheckRules(item: TrackerItem, id: string): string | false {
+	const rules = [
+		item.agent === 'harness' &&
+			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+		needsQueueFixRule(item) && `\n${trackerQueueFixRule}\n`
+	].filter(Boolean);
+	return rules.length > 0 && rules.join('\n');
+}
+
 function trackerOpenQuestion(item: TrackerItem) {
 	if (!isTrackerAwaitingAnswer(item)) return undefined;
 	return 'An unanswered Tracker question remains open. Continue independent work and preserve any approval gates.';
@@ -118,11 +147,24 @@ function trackerBriefParent(
 	}
 }
 
+/** The run's real clock: when it started, its due time and the dispatcher's caps. */
+export function trackerLaunchClock(
+	startedAt: number,
+	due: string | null | undefined,
+	{ maxRunMinutes = 480, stallMinutes = 45 }: TrackerLaunchLimits = {}
+) {
+	return `Started ${new Date(startedAt).toISOString()}.${due ? ' Due ' + due + '.' : ''} The run ends at ${maxRunMinutes} min; stalls over ${stallMinutes} min past the due time are stopped.`;
+}
+
 export function trackerLaunchContext(
 	store: TrackerPersistenceService,
 	item: TrackerItem,
 	run: TrackerRunReceipt,
-	route: TrackerHostTarget
+	{
+		route,
+		now = Date.now(),
+		limits
+	}: { route: TrackerHostTarget; now?: number; limits?: TrackerLaunchLimits }
 ) {
 	const history = new TrackerRunReadRepository(store.database, store.node).list({
 		itemId: item.id
@@ -137,7 +179,8 @@ export function trackerLaunchContext(
 	);
 	const lines = [
 		`Run ${run.id}, attempt ${run.attempt} on ${run.node}. Rung: ${run.rung}. Model: ${run.model}${run.effort ? ' ' + run.effort : ''}.`,
-		`Project: ${projectOf(item) ?? '(none)'}. ${'repo' in route ? 'Source repo: ' + route.repo : 'Working directory: ' + route.workdir}.${item.due ? ' Due: ' + item.due + '.' : ''}`
+		`Project: ${projectOf(item) ?? '(none)'}. ${'repo' in route ? 'Source repo: ' + route.repo : 'Working directory: ' + route.workdir}.`,
+		trackerLaunchClock(now, item.due, limits)
 	];
 	if (earlier.length) {
 		lines.push(

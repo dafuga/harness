@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-12T05:10:32.562Z","name":"nuc-lease-proof","goal":"Reject a peer receipt after the Git lease is superseded","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T05:10:33.517Z","loop":"nuc-lease-proof","step":"spec","evidence":"Replace a local bare Git lease during execution, before renewal."}
+{"event":"step.completed","timestamp":"2026-12-12T05:10:34.550Z","loop":"nuc-lease-proof","step":"coverage","evidence":"The stall fixture tests aborts but never changes the remote lease before completion."}
+{"event":"step.completed","timestamp":"2026-12-12T05:11:27.395Z","loop":"nuc-lease-proof","step":"red","evidence":"Bare remote replacement still returned accepted at c2cfcadd3f."}
+{"event":"step.completed","timestamp":"2026-12-12T05:15:45.054Z","loop":"nuc-lease-proof","step":"implement","evidence":"Require current ownership on peer results while keeping ordinary queue lease handling."}
+{"event":"step.completed","timestamp":"2026-12-12T05:15:49.303Z","loop":"nuc-lease-proof","step":"green","evidence":"Same command passed at 11fa408778, accepted control and rejected replaced owner."}

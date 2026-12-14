@@ -1,0 +1,364 @@
+{
+	"schemaVersion": 1,
+	"name": "FactoryPlanFactory",
+	"summary": "Plans approved factory.json inputs into legacy-compatible plan.json and review sheets.",
+	"context": {
+		"app": "Harness",
+		"environment": "live",
+		"actsFor": "design approver",
+		"readableData": [
+			"approvedDesign",
+			"approvalHashes",
+			"registry"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [
+		{
+			"action": "git:commit",
+			"scope": "Only plan.json and the two emitted plan table PNGs under the requested repository output folder, no push",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "tracker:request-approval",
+			"scope": "Only the tracker item supplied by --item at invocation",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "model-call:planner",
+			"scope": "Only write-contracts-judge-rows using the invoked model ladder within the run budget. No calls in mock mode.",
+			"limits": {
+				"maxSpendUsd": 2
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "read-approved-design",
+			"summary": "Read the approved design and reject stale approval hashes.",
+			"kind": "code",
+			"inputs": [
+				"approvedDesign",
+				"approvalHashes"
+			],
+			"outputs": [
+				"checkedDesign"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "synthesize-parts",
+			"summary": "Synthesize plan parts from the checked design.",
+			"kind": "code",
+			"inputs": [
+				"checkedDesign"
+			],
+			"outputs": [
+				"parts"
+			],
+			"after": [
+				"read-approved-design"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "write-contracts-judge-rows",
+			"summary": "Write contracts and judge rows for the parts.",
+			"kind": "code",
+			"inputs": [
+				"checkedDesign",
+				"parts"
+			],
+			"outputs": [
+				"contracts",
+				"judgeRows"
+			],
+			"after": [
+				"synthesize-parts"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture",
+				"refusePaidCalls": true
+			},
+			"failurePolicy": "stop",
+			"outsideActions": [
+				"model-call:planner"
+			]
+		},
+		{
+			"id": "reconcile-registry-check-coverage",
+			"summary": "Reconcile the registry and check coverage.",
+			"kind": "code",
+			"inputs": [
+				"contracts",
+				"judgeRows",
+				"root",
+				"checkedDesign"
+			],
+			"outputs": [
+				"reconciledRegistry",
+				"coverage"
+			],
+			"after": [
+				"write-contracts-judge-rows"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "fixture"
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "emit-plan-review-sheets",
+			"summary": "Emit legacy-compatible plan.json and review sheets.",
+			"kind": "code",
+			"inputs": [
+				"reconciledRegistry",
+				"coverage",
+				"outDir",
+				"checkedDesign",
+				"contracts"
+			],
+			"outputs": [
+				"planJson",
+				"reviewSheets"
+			],
+			"after": [
+				"reconcile-registry-check-coverage"
+			],
+			"placement": "host:harness",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "commit-request-approval",
+			"summary": "Commit outputs and request approval on the tracker item.",
+			"kind": "code",
+			"inputs": [
+				"planJson",
+				"reviewSheets",
+				"approvalHashes",
+				"trackerItem",
+				"root",
+				"checkedDesign"
+			],
+			"outputs": [
+				"approvalRequest"
+			],
+			"after": [
+				"emit-plan-review-sheets"
+			],
+			"placement": "host:harness",
+			"outsideActions": [
+				"git:commit",
+				"tracker:request-approval"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"failurePolicy": "stop"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "approvedDesign",
+				"type": "string",
+				"description": "Project-relative path to approvedDesign."
+			},
+			{
+				"name": "approvalHashes",
+				"type": "string",
+				"description": "Project-relative path to approvalHashes."
+			},
+			{
+				"name": "root",
+				"type": "string",
+				"description": "Legacy planner root directory."
+			},
+			{
+				"name": "outDir",
+				"type": "string",
+				"description": "Legacy planner output directory for plan.json and review sheets."
+			},
+			{
+				"name": "trackerItem",
+				"type": "string",
+				"description": "The one tracker item supplied by the invoking command."
+			}
+		],
+		"outputs": [
+			{
+				"name": "planJson",
+				"type": "object",
+				"description": "Legacy-compatible plan.json."
+			},
+			{
+				"name": "reviewSheets",
+				"type": "array",
+				"description": "Review sheets for approval."
+			},
+			{
+				"name": "approvalRequest",
+				"type": "object",
+				"description": "Approval request recorded on the tracker item."
+			}
+		],
+		"errors": [
+			{
+				"code": "STALE_APPROVAL",
+				"when": "The approval hashes no longer match the approved design."
+			},
+			{
+				"code": "BAD_MODEL_OUTPUT",
+				"when": "A model output is malformed."
+			},
+			{
+				"code": "INCOMPLETE_COVERAGE",
+				"when": "Coverage of parts, contracts or judge rows is incomplete."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"approval-requested",
+			"stopped"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for an approved factory.json."
+			},
+			{
+				"id": "planning",
+				"description": "Running the six planning stages in order."
+			},
+			{
+				"id": "approval-requested",
+				"description": "Plan committed and approval requested."
+			},
+			{
+				"id": "stopped",
+				"description": "Stopped on stale approval, bad model output or incomplete coverage."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "planning",
+				"on": "approved design and approval hashes received"
+			},
+			{
+				"from": "planning",
+				"to": "approval-requested",
+				"on": "approval request recorded"
+			},
+			{
+				"from": "planning",
+				"to": "stopped",
+				"on": "stale approval, bad model output or incomplete coverage"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "plan-approved-design",
+			"steps": [
+				"read-approved-design",
+				"synthesize-parts",
+				"write-contracts-judge-rows",
+				"reconcile-registry-check-coverage",
+				"emit-plan-review-sheets",
+				"commit-request-approval"
+			],
+			"description": "Plans one approved design into plan.json and review sheets within the 2 USD run budget, then commits and requests approval."
+		}
+	],
+	"failures": [
+		{
+			"action": "read-approved-design",
+			"failure": "Approval hashes are stale.",
+			"handling": "Stop before any output is written."
+		},
+		{
+			"action": "write-contracts-judge-rows",
+			"failure": "Model output is malformed.",
+			"handling": "Stop before emitting plan or review sheets."
+		},
+		{
+			"action": "reconcile-registry-check-coverage",
+			"failure": "Coverage is incomplete.",
+			"handling": "Stop before emitting plan or review sheets."
+		},
+		{
+			"action": "git:commit",
+			"failure": "Git commit of plan and review outputs fails.",
+			"handling": "Stop before requesting approval."
+		},
+		{
+			"action": "tracker:request-approval",
+			"failure": "Approval request on the tracker item fails.",
+			"handling": "Stop; no approval request is recorded."
+		},
+		{
+			"action": "model-call:planner",
+			"failure": "Planner model budget is exhausted.",
+			"handling": "Refuse the request before starting another paid call."
+		}
+	],
+	"data": [
+		{
+			"name": "plan.json",
+			"owner": "FactoryPlanFactory",
+			"fields": [
+				"parts",
+				"contracts",
+				"judgeRows",
+				"coverage"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "review sheets",
+			"owner": "FactoryPlanFactory",
+			"fields": [
+				"contracts",
+				"judgeRows",
+				"coverage"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "trackerItem",
+			"owner": "tracker",
+			"fields": [
+				"approvalHashes",
+				"approvalRequest"
+			],
+			"persistence": "external"
+		}
+	]
+}

@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "script.contract-tester-bind-cases",
+	"uid": "u_4genzo4imy",
+	"kind": "script",
+	"title": "bindCases",
+	"responsibility": "Resolve case targets and fixtures against active unit manifests and their owned workspace files.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/contract-tester/bindCases.ts"],
+		"symbols": ["bindCases"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "bindCases.root",
+				"type": "string",
+				"required": true,
+				"description": "Absolute repository root that contains the source tree and registry."
+			},
+			{
+				"name": "bindCases.suite",
+				"type": "Suite",
+				"required": true,
+				"description": "Parsed version 1 suite with case IDs, fixture values and expected outcomes."
+			}
+		],
+		"outputs": [
+			{
+				"name": "bindCases",
+				"type": "Promise<BoundModule[]>",
+				"description": "Bound modules with canonical source paths and resolved fixture values."
+			}
+		],
+		"errors": [
+			{
+				"name": "Contract tester error",
+				"type": "thrown",
+				"description": "A built-in Error reports the rejected input, setup condition or mismatch. The callable entries describe their specific failure conditions."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "bindCases",
+				"inputs": [
+					{
+						"name": "bindCases.root",
+						"type": "string",
+						"required": true,
+						"description": "Absolute repository root that contains the source tree and registry."
+					},
+					{
+						"name": "bindCases.suite",
+						"type": "Suite",
+						"required": true,
+						"description": "Parsed version 1 suite with case IDs, fixture values and expected outcomes."
+					}
+				],
+				"outputs": [
+					{
+						"name": "bindCases",
+						"type": "Promise<BoundModule[]>",
+						"description": "Bound modules with canonical source paths and resolved fixture values."
+					}
+				],
+				"errors": [
+					{
+						"name": "bindCases failure",
+						"type": "thrown",
+						"description": "Unknown or duplicate units or cases, invalid fixture references, target binding failures, or undeclared dependency operations."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-contracts-command-read-contract-catalog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.unit-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-bind-providers",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.contract-tester-case-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/contract-tester/bindCases.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/contract-tester/bindCases.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

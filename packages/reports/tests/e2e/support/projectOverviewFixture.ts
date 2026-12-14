@@ -12,7 +12,7 @@ const daysAfter = (days: number) => new Date(NOW + days * 86_400_000).toISOStrin
 const daysBefore = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
 
 const LONG_TITLE =
-	'Reconcile the synthetic ledger export with the archived quarterly totals, including every rounding rule that the older reconciliation script applied to multi-currency rows before the cut-over, and record each difference with its reason';
+	'Reconcile the general ledger export with the archived quarterly totals, including every rounding rule that the older reconciliation script applied to multi-currency rows before the cut-over, and record each difference with its reason';
 
 function item(
 	id: string,

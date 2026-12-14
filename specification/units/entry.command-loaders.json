@@ -39,6 +39,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.accounts-access-vault-management",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.activity",
 			"via": "dynamic-import",
 			"origin": "derived"
@@ -89,7 +94,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-build",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.development-tooling-contracts",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize",
 			"via": "dynamic-import",
 			"origin": "derived"
 		},
@@ -105,6 +120,11 @@
 		},
 		{
 			"unit": "command.execution-runtimes-jobs",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.execution-runtimes-mythos",
 			"via": "dynamic-import",
 			"origin": "derived"
 		},

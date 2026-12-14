@@ -12,7 +12,14 @@
 			"packages/reports/src/lib/projects-sessions/hub-home/homeTrackerAgents.ts",
 			"packages/reports/src/lib/projects-sessions/hub-home/homeTrackerThread.ts"
 		],
-		"symbols": ["buildHomeAgents", "cosChatTitle", "cosChatItem", "liveRunId", "homeThreadMessages"]
+		"symbols": [
+			"buildHomeAgents",
+			"cosChatTitle",
+			"homeThreadLimit",
+			"cosChatItem",
+			"liveRunId",
+			"homeThreadMessages"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -55,6 +62,10 @@
 			},
 			{
 				"name": "cosChatTitle",
+				"type": "unknown"
+			},
+			{
+				"name": "homeThreadLimit",
 				"type": "unknown"
 			},
 			{

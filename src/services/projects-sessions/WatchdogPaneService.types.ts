@@ -39,6 +39,8 @@ export interface WatchdogPane {
 	screen: string | null;
 	cwd?: string;
 	contextTokens?: number;
+	/** When the last ScheduleWakeup the session recorded is due. */
+	wakeupAt?: number;
 	model?: string;
 	effort?: string;
 }
@@ -57,6 +59,7 @@ export interface WatchdogItem {
 	needsDaniel?: boolean;
 	resolved?: boolean;
 	question?: string | null;
+	contextLimit?: number | null;
 	/** Notes in increasing hybrid-clock order. */
 	notes?: readonly WatchdogNote[];
 }

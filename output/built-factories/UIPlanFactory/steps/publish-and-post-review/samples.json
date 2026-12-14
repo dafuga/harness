@@ -1,0 +1,263 @@
+{
+	"publish-and-post-review:call": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"$actions": {
+			"git.commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a5d6"
+				}
+			},
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/harness/registry"
+				}
+			},
+			"git.push-build-plans:push-build-plans": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "TRACKER-42"
+				}
+			}
+		}
+	},
+	"publish-and-post-review:cli": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"--follow": true,
+		"$actions": {
+			"git.commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a5d6"
+				}
+			},
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/harness/registry"
+				}
+			},
+			"git.push-build-plans:push-build-plans": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "TRACKER-42"
+				}
+			}
+		}
+	},
+	"publish-and-post-review:call-tools-inputs-shape": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"$actions": {
+			"git.commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a5d6"
+				}
+			},
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/harness/registry"
+				}
+			},
+			"git.push-build-plans:push-build-plans": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "TRACKER-42"
+				}
+			}
+		}
+	},
+	"publish-and-post-review:failure": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"$actions": {
+			"git.commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a5d6"
+				}
+			},
+			"git.push-registry:push-registry": {
+				"error": "PUBLISH_WARNING_NONFATAL"
+			},
+			"git.push-build-plans:push-build-plans": {
+				"error": "SAVE_FAILED"
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "TRACKER-42"
+				}
+			}
+		}
+	},
+	"publish-and-post-review:call-refused-action": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"mock": true,
+		"refusePaidCalls": true,
+		"mode": "mock"
+	},
+	"publish-and-post-review:transition": {
+		"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
+		"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
+		"check.json": {
+			"ok": true,
+			"passed": true,
+			"status": "passed",
+			"errors": []
+		},
+		"run.json": {
+			"name": "Checkout Redesign",
+			"id": "plan-checkout-redesign",
+			"trackerItem": "TRACKER-42",
+			"status": "approved",
+			"approved": true,
+			"designApproved": true
+		},
+		"shared component marks": [
+			"components/Button.mark",
+			"components/Card.mark",
+			"components/Input.mark"
+		],
+		"$actions": {
+			"git.commit:commit": {
+				"reply": {
+					"commit": "3f2a9c1e7b4a5d6"
+				}
+			},
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/heads/harness/registry"
+				}
+			},
+			"git.push-build-plans:push-build-plans": {
+				"reply": {
+					"ok": true,
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "TRACKER-42"
+				}
+			}
+		}
+	}
+}

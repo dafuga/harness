@@ -163,7 +163,12 @@ export async function classifyProcess(
 	if (!seen) return exists(known.pid) ? protect('its state could not be read', null) : gone;
 	if (!sameTime(seen.started, known.started)) return gone;
 	const live = await probes.executable(known.pid);
-	if (!live) return protect('its program could not be read', null);
+	if (!live) {
+		if (!exists(known.pid)) return gone;
+		const after = await probes.facts(known.pid);
+		if (!after ? !exists(known.pid) : !sameTime(after.started, known.started)) return gone;
+		return protect('its program could not be read', null);
+	}
 	if (named(live, seen.name)) return candidate(known, seen, live, context);
 	return { standing: 'private', reason: "the command's own", executable: live };
 }

@@ -1,0 +1,44 @@
+{
+	"read-card:call": {
+		"cards": [
+			{
+				"project": "harness",
+				"row": {
+					"itemId": "task-891",
+					"title": "Review https://github.com/org/harness/pull/128 on TaskDetail",
+					"owner": "Ada",
+					"now": "Wiring TaskDetail step adapters",
+					"state": "running",
+					"status": "active",
+					"startedAt": "2026-12-12T22:15:00Z"
+				},
+				"notes": [
+					{
+						"at": "2026-12-12T22:20:00Z",
+						"text": "Started reading board card"
+					},
+					{
+						"at": "2026-12-12T22:45:00Z",
+						"text": "Verified authorized note extraction"
+					}
+				]
+			},
+			{
+				"project": "hub",
+				"row": {
+					"itemId": "task-892",
+					"title": "Polish board header",
+					"owner": "Grace",
+					"now": "Queued",
+					"state": "queued",
+					"status": "queued",
+					"startedAt": ""
+				},
+				"notes": []
+			}
+		],
+		"selectedItemId": "task-891",
+		"authorized": true
+	},
+	"read-card:failure": {}
+}

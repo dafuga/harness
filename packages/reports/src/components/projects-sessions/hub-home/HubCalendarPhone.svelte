@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_t8dgqw3nab -->
+<!-- @harness-uid u_5s7bhdle6c -->
 <script lang="ts">
 	import type {
 		HubCalendarWeekModel,

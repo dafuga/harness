@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { checkParts } from '../run-checks';
 import { checkKey, trustedCheckRemote } from './checkCache';
 import { checkGit } from './checkGit';
+import { isTestFactoryCheck } from './checkTestFactory';
 import type { GitHubCheckProof, GitHubJob, GitHubReceipt, GitHubRun } from './checkGitHub.types';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 
@@ -46,6 +47,7 @@ function trustedWorkflow(candidate: CandidateTree): boolean {
 		'--',
 		`.github/workflows/${checkWorkflow}`,
 		'scripts/run-checks.ts',
+		'scripts/check-test-factory.ts',
 		'scripts/with-resources.ts',
 		'scripts/shared-checks.ts',
 		'scripts/shared-checks/',
@@ -60,7 +62,8 @@ function verifiedKeys(input: {
 	plan: CheckPlan;
 }): Set<string> {
 	const { run, jobs, candidate, plan } = input;
-	if (plan.mode !== 'focused' && requiresEveryPart(jobs)) return new Set(plan.checks.map(checkKey));
+	if (plan.mode !== 'focused' && requiresEveryPart(jobs))
+		return new Set(plan.checks.filter((check) => !isTestFactoryCheck(check)).map(checkKey));
 	const focused = jobs.some(
 		(job) =>
 			job.name === 'Relevant checks' &&

@@ -17,11 +17,13 @@ export function deliveryReviewKind(question: string | null | undefined): 'design
 	return found[1] === 'design' ? 'design' : 'plan';
 }
 
-/** Linked canvases always point to an immutable source revision. */
+export const trackerDeliveryReview = deliveryReviewKind;
+
+/** Linked canvases and factory designs always point to an immutable source revision. */
 export function pinnedDesignSource(url: string | undefined) {
 	const match =
 		url &&
-		/^https:\/\/github\.com\/([a-z\d_.-]+\/[a-z\d_.-]+)\/tree\/([a-f\d]{40})\/designs\/([a-z\d][a-z\d-]{0,63})\/?$/i.exec(
+		/^https:\/\/github\.com\/([a-z\d_.-]+\/[a-z\d_.-]+)\/tree\/([a-f\d]{40})\/designs\/(factories\/[A-Za-z][A-Za-z\d_-]{0,63}|[a-z\d][a-z\d-]{0,63})\/?$/i.exec(
 			url
 		);
 	if (!match) return null;

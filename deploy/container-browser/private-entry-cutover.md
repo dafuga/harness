@@ -29,6 +29,36 @@ credential material. Check local admin and sudo policy, remote login, screen
 sharing, Apple Events, Accessibility, Screen Recording and privileged helper
 access for the exact job identity before admitting work.
 
+## Executor key and phone trust
+
+In the administrator install step, run this once as the executor with the same
+`--state` directory the broker serves:
+
+```sh
+harness credential executor-key --state <executor state directory>
+```
+
+It makes `executor-key.pem` there (mode 0600) unless one exists, and prints only
+the public key. The broker does not start a private browser without it. Add that
+public key to `PrivateBrowserExecutorPins` in the iPhone app, keyed by the
+broker’s exact origin, before building the app. The app refuses private entry
+offers from an origin without a pin, and offers the pinned key did not sign.
+A tunnel or proxy change therefore cannot swap the key the phone encrypts to.
+Replacing the key means a new pin and a new app build.
+
+For phone trust, set `phoneSignIn.subject` in the reviewed driver to the one
+Google account ID allowed to bind a phone. Take it from a trusted source and
+keep it out of this repository. The first valid sign-in binds the phone.
+Replacing the phone means removing `private-phone.json` in an administrator
+step.
+
+On the iPhone, a pinned origin without a connection appears under **Protected
+browser** in the Vault’s Requests tab. **Sign in with Google** asks for Face ID,
+opens Google in the system sign-in sheet, sends the ID token and the phone key to
+`/v1/device/bind`, and saves the connection. There is no pairing code or address
+to type. The app does not store Google’s tokens. If a reply is lost, signing in
+again with the same phone succeeds.
+
 ## Host inventory and proof
 
 On each host, collect these read-only checks under the operator identity.
@@ -247,3 +277,32 @@ entry disabled until the failed clause is requalified.
 This runbook stages the order and acceptance. The executor launch definitions,
 production browser callbacks and installed native and viewer transports must
 be completed and pinned before an operator runs activation or rollback.
+
+## PayPal Wallet fill-only proof
+
+Keep this path disabled. The proposed Wallet route and three input controls
+are synthetic assumptions. No live PayPal page has been inspected. A different
+path, form, field order or frame requires a new review and matching phone policy.
+
+The executor-owned driver can compose the callbacks from `paypal-card.mjs`
+with its pinned peer binary, device ID and socket. It must have an exclusive,
+disposable Playwright context with service workers blocked, no debugging access
+for agents, no network recording, no traces, no video and no viewers. Never
+attach to a personal browser. After startup recovery, the operator calls
+`arm(page)` once for a preloaded form. The driver takes that context offline.
+It closes the entire context after use or cancellation. The executor must
+discard the context on crash. Do not share it with other sessions.
+
+Both the operator option `enabled` and the iPhone compile condition
+`HARNESS_PAYPAL_CARD_FILL` default off. Neither is an agent request parameter.
+The paired approver checks the broker, executor, recipe, scope and freshness
+before Face ID. The broker consumes a signed, runner-bound response once.
+Only a completion status and request ID leave the gate. Completion means the
+three inputs matched in memory and the private context closed. There is no
+submit, account link, payment or purchase operation.
+
+On harbor-mbp-2 run `bun x vitest run test/credential-vault-ios-private-entry.e2e.test.ts`.
+The synthetic signer uses disposable keys. Offline Chromium intercepts the
+initial document and denies all other traffic. A physical approval, an
+independent review of the real form and a separate owner decision are still
+required before any live use.

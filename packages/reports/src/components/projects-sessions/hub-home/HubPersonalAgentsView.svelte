@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_p9agview01 -->
+<!-- @harness-uid u_nrnvkk6bdm -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-agents.css';
 	import '$reports/lib/styles/hub-home/personal-workspace.css';

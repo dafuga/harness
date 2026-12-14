@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T03:56:07.515Z","name":"factory-build-rebuild-push","goal":"A rebuild pushes fast-forward onto the open factory branch and updates its PR","template":"bug-fix","templateLineage":["bug-fix"]}

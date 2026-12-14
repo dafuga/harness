@@ -1,13 +1,13 @@
 import { once } from 'node:events';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import type { ElectronApplication } from '../../../../../test/support/browserTest';
 import { TrackerItemReadRepository } from '../../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { trackerRunSchema } from '../../../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerRunReadRepository } from '../../../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { serveTrackerChanges } from '../../../../../src/services/projects-sessions/tracker-change-feed/serveTrackerChanges';
 import { TrackerLocalApiService } from '../../../../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerPersistenceService } from '../../../../../src/services/projects-sessions/TrackerPersistenceService';
+import { isolateMacTrackerFixture } from './macTrackerInboxActions';
 
 async function answer(
 	incoming: IncomingMessage,
@@ -28,16 +28,6 @@ async function answer(
 	outgoing.writeHead(reply.status, Object.fromEntries(reply.headers));
 	outgoing.end(await reply.text());
 }
-
-/** Points the app's fixed tracker address at the fixture's port. */
-const redirectApp = (app: ElectronApplication, port: number) =>
-	app.evaluate((_electron, port) => {
-		const original = globalThis.fetch;
-		globalThis.fetch = ((input, init) => {
-			const text = String(input);
-			return original(text.replace('//127.0.0.1:7701/', `//127.0.0.1:${port}/`), init);
-		}) as typeof fetch;
-	}, port);
 
 /**
  * A real Tracker journal, local API and change feed on a spare loopback port. `cut` takes the
@@ -87,7 +77,7 @@ export async function startMacTrackerFixture() {
 			const fields = { title, project: 'Fixture', status: 'open', ...asked };
 			store.appendLocal({ itemId: id, fields });
 		},
-		redirect: (app: ElectronApplication) => redirectApp(app, port),
+		entrySetup: isolateMacTrackerFixture(port),
 		async stop() {
 			if (server.listening) await cut();
 		}

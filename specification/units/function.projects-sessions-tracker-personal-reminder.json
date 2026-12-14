@@ -23,7 +23,8 @@
 			{
 				"name": "trackerPersonalName.title",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "The Tracker item title to strip reminder labels, parenthetical asides, and CoS notes from."
 			}
 		],
 		"outputs": [
@@ -67,13 +68,15 @@
 					{
 						"name": "trackerPersonalName.title",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "The Tracker item title to strip reminder labels, parenthetical asides, and CoS notes from."
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerPersonalName",
-						"type": "string"
+						"type": "string",
+						"description": "Capitalized bare personal reminder title, or 'Reminder' if nothing remains."
 					}
 				],
 				"errors": [],

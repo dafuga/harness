@@ -72,7 +72,8 @@
 				"name": "HubHomeCosChat.outgoing",
 				"type": "HomeOutgoingActions",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Optional authoritative outgoing draft records and send, edit, and discard callbacks; defaults to the chat context's outgoing actions when omitted."
 			},
 			{
 				"name": "HubHomeCosChat.showCard",

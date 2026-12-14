@@ -1,0 +1,285 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.execution-runtimes-mythos-runner",
+	"uid": "u_mtn3z43pb2",
+	"kind": "adapter",
+	"title": "MythosRunnerAdapter",
+	"responsibility": "Manage the isolated Colima VM, Gluetun NordVPN Canada tunnel, exit-country verification, and Claude Code runner.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/execution-runtimes/MythosRunnerAdapter.ts",
+			"src/adapters/execution-runtimes/MythosRunnerAdapter.types.ts"
+		],
+		"symbols": [
+			"MythosRunnerAdapter",
+			"MythosRunnerAdapter.constructor",
+			"MythosRunnerAdapter.ensureVm",
+			"MythosRunnerAdapter.setup",
+			"MythosRunnerAdapter.status",
+			"MythosRunnerAdapter.verifyCanadaExit",
+			"MythosRunnerAdapter.verifyApiKey",
+			"MythosRunnerAdapter.runClaude",
+			"MythosRunnerAdapter.down",
+			"MythosRunnerAdapterConfig",
+			"MythosRunnerStatus",
+			"MythosClaudeRunInput",
+			"MythosRunnerHost",
+			"MythosSetupOptions",
+			"MythosPipeStream"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "MythosRunnerAdapter.constructor.config",
+				"type": "MythosRunnerAdapterConfig",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "MythosRunnerAdapter.ensureVm.diskImage",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "MythosRunnerAdapter.setup.options",
+				"type": "MythosSetupOptions",
+				"required": true
+			},
+			{
+				"name": "MythosRunnerAdapter.verifyApiKey.apiKey",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "MythosRunnerAdapter.runClaude.input",
+				"type": "MythosClaudeRunInput",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "MythosRunnerAdapter.ensureVm",
+				"type": "Promise<void>"
+			},
+			{
+				"name": "MythosRunnerAdapter.setup",
+				"type": "Promise<MythosRunnerStatus>"
+			},
+			{
+				"name": "MythosRunnerAdapter.status",
+				"type": "Promise<MythosRunnerStatus>"
+			},
+			{
+				"name": "MythosRunnerAdapter.verifyCanadaExit",
+				"type": "Promise<{ containerCountry: string; hostCountry?: string }>"
+			},
+			{
+				"name": "MythosRunnerAdapter.verifyApiKey",
+				"type": "Promise<{ ok: boolean; country: string; status: number }>"
+			},
+			{
+				"name": "MythosRunnerAdapter.runClaude",
+				"type": "Promise<number>"
+			},
+			{
+				"name": "MythosRunnerAdapter.down",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "MythosRunnerAdapter.ensureVm",
+				"inputs": [
+					{
+						"name": "MythosRunnerAdapter.ensureVm.diskImage",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.ensureVm",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.setup",
+				"inputs": [
+					{
+						"name": "MythosRunnerAdapter.setup.options",
+						"type": "MythosSetupOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.setup",
+						"type": "Promise<MythosRunnerStatus>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.status",
+						"type": "Promise<MythosRunnerStatus>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.verifyCanadaExit",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.verifyCanadaExit",
+						"type": "Promise<{ containerCountry: string; hostCountry?: string }>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.verifyApiKey",
+				"inputs": [
+					{
+						"name": "MythosRunnerAdapter.verifyApiKey.apiKey",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.verifyApiKey",
+						"type": "Promise<{ ok: boolean; country: string; status: number }>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.runClaude",
+				"inputs": [
+					{
+						"name": "MythosRunnerAdapter.runClaude.input",
+						"type": "MythosClaudeRunInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.runClaude",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MythosRunnerAdapter.down",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.down",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MythosRunnerAdapter.constructor",
+				"inputs": [
+					{
+						"name": "MythosRunnerAdapter.constructor.config",
+						"type": "MythosRunnerAdapterConfig",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "MythosRunnerAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-container-browser",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-container-browser-adapter-docker-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-runner-adapter-mythos-runner-args",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-runner-adapter-mythos-runner-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-mythos-secret-store",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/execution-runtimes/MythosRunnerAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/execution-runtimes/MythosRunnerAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

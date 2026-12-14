@@ -1,0 +1,31 @@
+[
+	{
+		"id": "read-history:call",
+		"lane": "call",
+		"description": "Verify read-history returns declared outputs [historyAvailable, commitHash, subject, authoredAt] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"commits",
+			"authorized",
+			"now"
+		],
+		"expectedOutputFields": [
+			"historyAvailable",
+			"commitHash",
+			"subject",
+			"authoredAt"
+		],
+		"fixture": "mock-read-history"
+	},
+	{
+		"id": "read-history:failure",
+		"lane": "failure",
+		"description": "Verify read-history honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-read-history"
+	}
+]

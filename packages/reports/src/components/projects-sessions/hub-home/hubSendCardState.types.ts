@@ -1,3 +1,4 @@
+// @harness-uid u_2xqt2fompp
 import type { HomeOutgoingActions } from './hubHomeOutgoingDraft.types';
 
 // Types for the editable Send card state machine (PR 632 batch F).

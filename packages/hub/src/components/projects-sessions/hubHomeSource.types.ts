@@ -3,12 +3,12 @@ import type {
 	HomeChatReceipt,
 	OwnerHomeSnapshot,
 	SendHomeChat
-} from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import type { ReadHomeResult } from '../../../../reports/src/components/projects-sessions/hub-home/hubHomeView.types';
-import type { listedHomeSnapshot } from '../../../../reports/src/lib/projects-sessions/hub-home/homeDirectAgents';
-import type { RealtimeState } from '../../../../reports/src/lib/projects-sessions/realtime/realtime.types';
+} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
+import type { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/realtime.types';
 import type { LinkedHome } from '../../services/networking-security/LinkedHomeService';
-import type { HomeSnapshotCache } from '../../../../reports/src/utils/projects-sessions/homeSnapshotCache.types';
+import type { HomeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache.types';
 import type { HubHomeReads } from './hubHomeReads.types';
 
 /** The one Home reading of a signed-in page, shared by Home and the agents dock. */

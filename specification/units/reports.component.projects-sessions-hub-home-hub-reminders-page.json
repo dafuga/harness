@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-reminders-page",
+	"uid": "u_ggh5elbpyn",
+	"kind": "component",
+	"title": "HubRemindersPage",
+	"responsibility": "The Reminders page: says how many reminders are due now and lists the reminders with Done and Snooze.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"hub.component.projects-sessions-hub-home-reminders",
+			"reports.component.shared-primitives-atoms-html-main",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte"
+		],
+		"symbols": ["HubRemindersPage"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubRemindersPage.reminders",
+				"type": "HomeReminder[] | null",
+				"required": true,
+				"description": "The reminders to show. Null until a linked computer that lists reminders has answered; the page then says it is waiting and shows no list."
+			},
+			{
+				"name": "HubRemindersPage.now",
+				"type": "number",
+				"required": true,
+				"description": "The current time in milliseconds, which decides which reminders are due now."
+			},
+			{
+				"name": "HubRemindersPage.send",
+				"type": "SendHomeChat",
+				"required": true,
+				"description": "Hands a Done or Snooze tap to the Hub and resolves with its receipt."
+			},
+			{
+				"name": "HubRemindersPage.receipt",
+				"type": "(id: string) => Promise<HomeChatReceipt>",
+				"required": true,
+				"description": "Reads the later receipt of a sent tap by its message id."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubRemindersPage",
+				"type": "markup",
+				"description": "A summary line, announced as a status, and below it the reminder groups once reminders are known."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-home-reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-main",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-reminder-times",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

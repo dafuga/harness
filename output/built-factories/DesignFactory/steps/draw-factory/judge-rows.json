@@ -1,0 +1,79 @@
+[
+	{
+		"id": "draw-factory:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model returns a JSON object for draw-factory. Verifies no tools are used, both inputs are fed in, and factory.json is produced as a JSON object.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"factory.json"
+		]
+	},
+	{
+		"id": "draw-factory:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model refuses or attempts a tool or action it is not allowed (tools is empty). Verifies the guard refuses it and that no factory.json is written.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-factory:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model fails on every attempt (2 max attempts). Verifies E_MODEL_FAILED is raised, the stop failure policy halts the run, and no factory.json is written.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-factory:bad-shape",
+		"lane": "failure",
+		"description": "Fake model returns output that is not a JSON object, such as an array or prose. Verifies the output-is-json-object check fails with E_SCHEMA_PROBLEMS and factory.json is not accepted.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-factory:mock-refuses-paid",
+		"lane": "failure",
+		"description": "In mock mode, a step that would make a real paid Sonnet call is refused with E_PAID_CALL_IN_MOCK. Only the local fake runs, and no factory.json comes from a paid call.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-factory:budget-cap",
+		"lane": "failure",
+		"description": "Fake model reports spend over the per-run cap ($0.80) or the per-minute cap ($0.50). Verifies E_BUDGET_CAP is raised and the step stops without writing factory.json.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"checked-brief",
+			"factory-spec-schema"
+		],
+		"expectedOutputFields": []
+	}
+]

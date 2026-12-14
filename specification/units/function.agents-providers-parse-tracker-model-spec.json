@@ -4,7 +4,7 @@
 	"uid": "u_b5x7mlx577",
 	"kind": "function",
 	"title": "parseTrackerModelSpec",
-	"responsibility": "List the automatic Tracker models and resolve explicit pins with the applicable effort defaults.",
+	"responsibility": "Lists Tracker ladder models and resolves explicit model and effort pins, including headless Muse Ember at max.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -14,6 +14,8 @@
 		],
 		"symbols": [
 			"solEfforts",
+			"isAntigravityClaude",
+			"trackerEmberModel",
 			"ladderFrom",
 			"parseTrackerModelSpec",
 			"TrackerFlatPrice",
@@ -27,6 +29,12 @@
 	"contract": {
 		"origin": "declared",
 		"inputs": [
+			{
+				"name": "isAntigravityClaude.model",
+				"type": "string | null",
+				"required": false,
+				"description": "Tracker model identifier before effort is applied. Omit it when the run has no selected model."
+			},
 			{
 				"name": "ladderFrom.config",
 				"type": "TrackerLadderConfig",
@@ -72,6 +80,25 @@
 		],
 		"errorStatus": "declared",
 		"operations": [
+			{
+				"name": "isAntigravityClaude",
+				"inputs": [
+					{
+						"name": "isAntigravityClaude.model",
+						"type": "string | null",
+						"required": false,
+						"description": "Tracker model identifier before effort is applied. Omit it when the run has no selected model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAntigravityClaude",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "ladderFrom",
 				"inputs": [

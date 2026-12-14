@@ -1,0 +1,278 @@
+{
+  "page": "HubListDetailPage",
+  "board": {
+    "path": "designs/lists/ListDesktop.html",
+    "blob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08"
+  },
+  "provenance": {
+    "handwrittenPlan": "0e876f9f5509ea84dda6e123c82c801bebf4474b:specification/features/planned/harness-build-lists-input.plan.json",
+    "cropManifest": "0e876f9f5509ea84dda6e123c82c801bebf4474b:specification/evidence/build-plans/list-detail/crops.json",
+    "dataNeeds": "Reviewer-described user-facing data shown on the approved artboard.",
+    "library": "Approved design sheets in designs/lists/canvas.json at 509ba4b81c548300bbe6e6f18ada0dc5884e3c2d. Match a named reusable pattern as a whole; appearing inside a larger pictured component does not establish a standalone library pattern."
+  },
+  "parts": [
+    {
+      "name": "List detail page",
+      "scope": "main",
+      "description": "Show progress and grouped items. Restore saved changes on reopen.",
+      "uses": [
+        "List detail sidebar",
+        "List item row",
+        "Add item input",
+        "Section heading"
+      ],
+      "rect": {
+        "x": 220,
+        "y": 64,
+        "width": 1220,
+        "height": 836
+      }
+    },
+    {
+      "name": "List detail sidebar",
+      "scope": "main",
+      "description": "Compose three page-specific sections in the detail sidebar.",
+      "uses": [
+        "Progress section",
+        "Tracking section",
+        "Agents that can add"
+      ],
+      "rect": {
+        "x": 1008,
+        "y": 156,
+        "width": 400,
+        "height": 533.390625
+      }
+    },
+    {
+      "name": "List item row",
+      "scope": "shared",
+      "description": "Share To do and Done rows. Show the New badge and Family added time alongside editing and undo.",
+      "uses": [],
+      "rect": {
+        "x": 253,
+        "y": 261,
+        "width": 738,
+        "height": 55
+      },
+      "action": "reuse",
+      "library": "List items"
+    },
+    {
+      "name": "Progress section",
+      "scope": "main",
+      "description": "Show completed and remaining counts, the last change and progress.",
+      "uses": [
+        "Card frame",
+        "Section heading",
+        "Progress bar"
+      ],
+      "rect": {
+        "x": 1008,
+        "y": 156,
+        "width": 400,
+        "height": 139.796875
+      }
+    },
+    {
+      "name": "Tracking section",
+      "scope": "main",
+      "description": "Bind Show on Home, Due and Reminder to the selected list.",
+      "uses": [
+        "Settings list",
+        "Settings row",
+        "Setting toggle"
+      ],
+      "rect": {
+        "x": 1008,
+        "y": 311.796875,
+        "width": 400,
+        "height": 214
+      }
+    },
+    {
+      "name": "Agents that can add",
+      "scope": "main",
+      "description": "Bind the allowed agents, remove action and add picker to this list.",
+      "uses": [
+        "Card frame",
+        "Section heading",
+        "Agent chip",
+        "Add agent button"
+      ],
+      "rect": {
+        "x": 1008,
+        "y": 541.796875,
+        "width": 400,
+        "height": 147.59375
+      }
+    },
+    {
+      "name": "Settings list",
+      "scope": "shared",
+      "description": "Frame settings rows with a labelled card header and optional action.",
+      "uses": [
+        "Card frame",
+        "Section heading",
+        "Settings row"
+      ],
+      "rect": {
+        "x": 1008,
+        "y": 311.796875,
+        "width": 400,
+        "height": 214
+      },
+      "action": "build"
+    },
+    {
+      "name": "Settings row",
+      "scope": "shared",
+      "description": "Render a title and optional subtitle beside a value or control.",
+      "uses": [
+        "Label and value pair"
+      ],
+      "rect": {
+        "x": 1009,
+        "y": 356.796875,
+        "width": 398,
+        "height": 56
+      },
+      "action": "build"
+    },
+    {
+      "name": "Agent chip",
+      "scope": "shared",
+      "description": "Show initials, agent name and an accessible remove button.",
+      "uses": [],
+      "rect": {
+        "x": 1025,
+        "y": 586.796875,
+        "width": 115.1875,
+        "height": 36
+      },
+      "action": "build"
+    },
+    {
+      "name": "Add agent button",
+      "scope": "shared",
+      "description": "Open the agent picker from the dashed add control.",
+      "uses": [],
+      "rect": {
+        "x": 1274.984375,
+        "y": 586.796875,
+        "width": 112.34375,
+        "height": 36
+      },
+      "action": "build"
+    },
+    {
+      "name": "Setting toggle",
+      "scope": "shared",
+      "description": "Expose an accessible on/off switch and disabled state.",
+      "uses": [],
+      "rect": {
+        "x": 1347,
+        "y": 372.296875,
+        "width": 44,
+        "height": 26
+      },
+      "action": "build"
+    },
+    {
+      "name": "Progress bar",
+      "scope": "shared",
+      "description": "Expose completion and render the measured fraction.",
+      "uses": [],
+      "rect": {
+        "x": 1025,
+        "y": 244,
+        "width": 366,
+        "height": 8
+      },
+      "action": "build"
+    },
+    {
+      "name": "Add item input",
+      "scope": "shared",
+      "description": "Add one or several items by keyboard or button.",
+      "uses": [],
+      "rect": {
+        "x": 253,
+        "y": 201,
+        "width": 738,
+        "height": 60
+      },
+      "action": "build"
+    },
+    {
+      "name": "Section heading",
+      "scope": "shared",
+      "description": "Render a label, optional count and trailing action.",
+      "uses": [],
+      "rect": {
+        "x": 253,
+        "y": 157,
+        "width": 738,
+        "height": 44
+      },
+      "action": "build"
+    },
+    {
+      "name": "Card frame",
+      "scope": "shared",
+      "description": "Surround a card and its contents.",
+      "uses": [],
+      "rect": {
+        "x": 1008,
+        "y": 156,
+        "width": 400,
+        "height": 139.796875
+      },
+      "action": "build"
+    },
+    {
+      "name": "Label and value pair",
+      "scope": "shared",
+      "description": "Show related label and value in one row.",
+      "uses": [],
+      "rect": {
+        "x": 1009,
+        "y": 412.796875,
+        "width": 398,
+        "height": 56
+      },
+      "action": "build"
+    }
+  ],
+  "needs": [
+    {
+      "name": "List identity and scope",
+      "description": "The page describes the selected list and whether it is personal or shared."
+    },
+    {
+      "name": "Item text and order",
+      "description": "Each item has its own label and position in the list."
+    },
+    {
+      "name": "Completion and progress",
+      "description": "Separate done and outstanding items and show completed, total and remaining counts."
+    },
+    {
+      "name": "Recent item activity",
+      "description": "Show who added or changed an item, when it changed, and which additions are new."
+    },
+    {
+      "name": "Home visibility",
+      "description": "Remember whether this list appears on Home."
+    },
+    {
+      "name": "Due date and reminder",
+      "description": "Show the due time and the separately scheduled reminder time."
+    },
+    {
+      "name": "Allowed agents and permissions",
+      "description": "Name the agents allowed to add and tick items and distinguish owner-only actions."
+    }
+  ],
+  "root": "List detail page"
+}

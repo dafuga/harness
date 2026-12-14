@@ -1,0 +1,251 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-home-reading",
+	"uid": "u_bh6krp4zmq",
+	"kind": "function",
+	"title": "hubHomeReading",
+	"responsibility": "Starts and refreshes the signed-in Hub Home reading, keeps its last complete snapshot, and stops reads when the account changes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/hubHomeReading.ts"],
+		"symbols": ["refresh", "refreshAll", "readFor"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "refresh.state",
+				"type": "Readings",
+				"required": true,
+				"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+			},
+			{
+				"name": "refresh.reading",
+				"type": "Reading",
+				"required": true,
+				"description": "In-flight reads and turn counter used to discard outdated completions."
+			},
+			{
+				"name": "refresh.computersOnly",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Request linked-computer data without refetching stored Hub Home."
+			},
+			{
+				"name": "refreshAll.state",
+				"type": "Readings",
+				"required": true,
+				"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+			},
+			{
+				"name": "refreshAll.reading",
+				"type": "Reading",
+				"required": true,
+				"description": "In-flight reads and turn counter used to discard outdated completions."
+			},
+			{
+				"name": "readFor.browser",
+				"type": "HostedBrowser",
+				"required": true,
+				"description": "Hosted browser with the authenticated Hub API client and session watcher."
+			},
+			{
+				"name": "readFor.state",
+				"type": "Readings",
+				"required": true,
+				"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+			},
+			{
+				"name": "readFor.reading",
+				"type": "Reading",
+				"required": true,
+				"description": "In-flight reads and turn counter used to discard outdated completions."
+			},
+			{
+				"name": "readFor.account",
+				"type": "string",
+				"required": true,
+				"description": "Signed-in account ID whose Home snapshot may be read and cached."
+			}
+		],
+		"outputs": [
+			{
+				"name": "refresh",
+				"type": "unknown",
+				"description": "Promise that settles once the requested read is applied or superseded."
+			},
+			{
+				"name": "refreshAll",
+				"type": "unknown",
+				"description": "Starts a full refresh and notifies listeners that a new read began."
+			},
+			{
+				"name": "readFor",
+				"type": "unknown",
+				"description": "Stop function that closes reads and clears the account-specific fields."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "refresh",
+				"inputs": [
+					{
+						"name": "refresh.state",
+						"type": "Readings",
+						"required": true,
+						"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+					},
+					{
+						"name": "refresh.reading",
+						"type": "Reading",
+						"required": true,
+						"description": "In-flight reads and turn counter used to discard outdated completions."
+					},
+					{
+						"name": "refresh.computersOnly",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Request linked-computer data without refetching stored Hub Home."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refresh",
+						"type": "unknown",
+						"description": "Promise that settles once the requested read is applied or superseded."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "refreshAll",
+				"inputs": [
+					{
+						"name": "refreshAll.state",
+						"type": "Readings",
+						"required": true,
+						"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+					},
+					{
+						"name": "refreshAll.reading",
+						"type": "Reading",
+						"required": true,
+						"description": "In-flight reads and turn counter used to discard outdated completions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "refreshAll",
+						"type": "unknown",
+						"description": "Starts a full refresh and notifies listeners that a new read began."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readFor",
+				"inputs": [
+					{
+						"name": "readFor.browser",
+						"type": "HostedBrowser",
+						"required": true,
+						"description": "Hosted browser with the authenticated Hub API client and session watcher."
+					},
+					{
+						"name": "readFor.state",
+						"type": "Readings",
+						"required": true,
+						"description": "Mutable Home view data, including account, current feed, cache, and freshness."
+					},
+					{
+						"name": "readFor.reading",
+						"type": "Reading",
+						"required": true,
+						"description": "In-flight reads and turn counter used to discard outdated completions."
+					},
+					{
+						"name": "readFor.account",
+						"type": "string",
+						"required": true,
+						"description": "Signed-in account ID whose Home snapshot may be read and cached."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFor",
+						"type": "unknown",
+						"description": "Stop function that closes reads and clears the account-specific fields."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.browser-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-reads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-source-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.realtime-hub-live-updates",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.page.tracker-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-home-snapshot-cache",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/hubHomeReading.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/hubHomeReading.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

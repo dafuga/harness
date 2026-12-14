@@ -1,0 +1,177 @@
+{
+	"render-result-sheet:call": {
+		"stepResults": [
+			{
+				"step": "load-target",
+				"status": "passed",
+				"passed": true,
+				"costUsd": 0,
+				"paidCalls": 0,
+				"outputs": {
+					"target": "factory-app",
+					"loaded": true
+				}
+			},
+			{
+				"step": "run-contract-checks",
+				"status": "passed",
+				"passed": true,
+				"costUsd": 0.12,
+				"paidCalls": 3,
+				"outputs": {
+					"checks": 18,
+					"failures": 0
+				}
+			},
+			{
+				"step": "compare-baseline",
+				"status": "passed",
+				"passed": true,
+				"costUsd": 0.05,
+				"paidCalls": 1,
+				"outputs": {
+					"mismatches": 0
+				}
+			},
+			{
+				"step": "render-result-sheet",
+				"status": "passed",
+				"passed": true,
+				"costUsd": 0.02,
+				"paidCalls": 1,
+				"outputs": {
+					"sheet": "result-sheet.png",
+					"width": 390
+				}
+			}
+		],
+		"seamChecks": [
+			{
+				"name": "target-load-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "contract-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "baseline-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "budget-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "mock-guard-seam",
+				"status": "passed",
+				"passed": true
+			}
+		],
+		"baselineDiff": {
+			"baseline": "factory-baseline-v12",
+			"status": "match",
+			"passed": true,
+			"mismatches": 0,
+			"diffCount": 0
+		},
+		"diagnosis": {
+			"passed": true,
+			"status": "ok",
+			"conclusion": "healthy",
+			"summary": "All steps passed; no issues found."
+		},
+		"budgetLedger": {
+			"currency": "USD",
+			"budgetCapUsd": 2.5,
+			"costUsd": 0.19,
+			"paidCalls": 5,
+			"maxPaidCalls": 50
+		},
+		"$actions": {
+			"write-test-artifacts:write": {
+				"reply": {
+					"ok": true,
+					"path": "result-sheet.png"
+				}
+			}
+		}
+	},
+	"render-result-sheet:failure": {
+		"stepResults": [
+			{
+				"step": "load-target",
+				"status": "passed",
+				"passed": true,
+				"costUsd": 0,
+				"paidCalls": 0,
+				"outputs": {
+					"target": "factory-app",
+					"loaded": true
+				}
+			},
+			{
+				"step": "run-contract-checks",
+				"status": "failed",
+				"passed": false,
+				"costUsd": 0.42,
+				"paidCalls": 4,
+				"outputs": {
+					"checks": 18,
+					"failures": 1
+				}
+			}
+		],
+		"seamChecks": [
+			{
+				"name": "target-load-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "contract-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "baseline-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "budget-seam",
+				"status": "passed",
+				"passed": true
+			},
+			{
+				"name": "mock-guard-seam",
+				"status": "passed",
+				"passed": true
+			}
+		],
+		"baselineDiff": {
+			"baseline": "factory-baseline-v12",
+			"status": "match",
+			"passed": true,
+			"mismatches": 0,
+			"diffCount": 0
+		},
+		"diagnosis": {
+			"passed": false,
+			"status": "failed",
+			"conclusion": "issue-found",
+			"summary": "Contract checks failed on the stepSummary shape."
+		},
+		"budgetLedger": {
+			"currency": "USD",
+			"budgetCapUsd": 2.5,
+			"costUsd": 0.42,
+			"paidCalls": 4,
+			"maxPaidCalls": 50
+		}
+	}
+}

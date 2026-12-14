@@ -46,6 +46,13 @@ export interface OutboxRow extends RetryRow {
 	sentAt?: number;
 }
 
+/** Read-only history of sent and dropped outbox rows, so an update need not load it all. */
+export interface SettledOutbox {
+	get(key: string): OutboxRow | undefined;
+	sentRows(itemId: string | undefined, kinds: readonly string[], since?: number): OutboxRow[];
+	summary(): { counts: Record<string, number>; lastSent: number };
+}
+
 export interface ReminderRow {
 	key: string;
 	itemId: string;
@@ -117,7 +124,10 @@ export interface TrackerNotificationState {
 	callbacks: Map<string, CallbackRow>;
 	reminders: Map<string, ReminderRow>;
 	flags: Map<string, FlagRow>;
+	/** Unsettled outbox rows, plus the rows of an outbox attempt still in flight. */
 	outbox: Map<string, OutboxRow>;
+	/** Sent and dropped outbox rows a store keeps out of `outbox`; read them through outboxHistory. */
+	settledOutbox?: SettledOutbox;
 	attention: Map<string, AttentionRow>;
 	attentionItems: Map<string, AttentionItemState>;
 	cursor: number | null;

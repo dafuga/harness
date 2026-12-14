@@ -1,0 +1,64 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-attention-chip",
+	"uid": "u_ewkhjl4y5e",
+	"kind": "component",
+	"title": "AttentionChip",
+	"responsibility": "Shows one attention chip: a monitor or dot mark and a short label.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/AttentionChip.svelte"],
+		"symbols": ["AttentionChip", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AttentionChip.label",
+				"type": "string",
+				"required": true,
+				"description": "The chip text."
+			},
+			{
+				"name": "AttentionChip.leading",
+				"type": "'monitor' | 'dot'",
+				"required": true,
+				"description": "The leading mark: a monitor icon or a dot."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AttentionChip",
+				"type": "markup",
+				"description": "One chip."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/AttentionChip.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/AttentionChip.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

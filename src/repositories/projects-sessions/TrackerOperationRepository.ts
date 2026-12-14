@@ -147,7 +147,9 @@ function applyItemFields(database: SqliteDatabase, operation: TrackerOperation):
 	const values: SqliteValue[] = [];
 	for (const [field, value] of Object.entries(fields)) {
 		if (field === appendNoteField) {
-			appendTrackerNote(database, operation, value);
+			database
+				.prepare('INSERT OR IGNORE INTO item_notes(item_id, hlc, node, text) VALUES (?, ?, ?, ?)')
+				.run(operation.item_id, hlc, String(operation.node), String(value));
 			if (!clocks.notes_log || hlc > clocks.notes_log) clocks.notes_log = hlc;
 		} else if (itemFields.has(field) && (!clocks[field] || hlc > clocks[field])) {
 			clocks[field] = hlc;
@@ -161,23 +163,8 @@ function applyItemFields(database: SqliteDatabase, operation: TrackerOperation):
 		.run(...values, JSON.stringify(clocks), itemUpdatedAt(clocks), item);
 }
 
-function appendTrackerNote(
-	database: SqliteDatabase,
-	operation: TrackerOperation,
-	value: unknown
-): void {
-	database
-		.prepare('INSERT OR IGNORE INTO item_notes(item_id, hlc, node, text) VALUES (?, ?, ?, ?)')
-		.run(operation.item_id, operation.hlc, String(operation.node), String(value));
-}
-
 function assertOperation(operation: TrackerOperation): void {
-	if (
-		!operation ||
-		typeof operation.op_id !== 'string' ||
-		typeof operation.item_id !== 'string' ||
-		typeof operation.hlc !== 'string'
-	)
+	if (![operation?.op_id, operation?.item_id, operation?.hlc].every((v) => typeof v === 'string'))
 		throw new TypeError('malformed op');
 	if (!operation.fields || typeof operation.fields !== 'object')
 		throw new TypeError('malformed op fields');
@@ -207,14 +194,19 @@ function persistReceipt(persist: (() => void) | undefined): void {
 }
 
 function trackerWrite<T>(database: SqliteDatabase, write: () => T): T {
-	database.exec('BEGIN IMMEDIATE');
+	const wasOpen = database.inTransaction ?? database.isTransaction ?? false;
+	let began = false;
+	let committed = false;
 	try {
+		database.exec('BEGIN IMMEDIATE');
+		began = true;
 		const result = write();
 		database.exec('COMMIT');
+		committed = true;
 		return result;
-	} catch (error) {
-		database.exec('ROLLBACK');
-		throw error;
+	} finally {
+		const open = database.inTransaction ?? database.isTransaction ?? began;
+		if (!committed && !wasOpen && open) database.exec('ROLLBACK');
 	}
 }
 

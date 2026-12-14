@@ -1,0 +1,41 @@
+[
+	{
+		"id": "run-module-unit-tests:call",
+		"lane": "call",
+		"description": "Verify run-module-unit-tests calls ModuleUnitTestFactory in mock mode for ui-part-code and returns declared output module-test-result.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ui-part-code"
+		],
+		"expectedOutputFields": [
+			"module-test-result"
+		]
+	},
+	{
+		"id": "run-module-unit-tests:call-tools",
+		"lane": "call",
+		"description": "Verify run-module-unit-tests invokes module-tests:invoke with ui-part-code through ModuleUnitTestFactory in mock mode rather than an ad hoc test runner.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"ui-part-code"
+		],
+		"expectedTools": [
+			"module-tests:invoke"
+		],
+		"expectedOutputFields": [
+			"module-test-result"
+		]
+	},
+	{
+		"id": "run-module-unit-tests:failure",
+		"lane": "failure",
+		"description": "Verify run-module-unit-tests surfaces MODULE_UNIT_TESTS_FAILED when ModuleUnitTestFactory reports failing tests for ui-part-code, entering the fix loop (maxRounds 2, exitCheck module-unit-tests-pass) and returning a failing module to code-part for rework.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ui-part-code"
+		]
+	}
+]

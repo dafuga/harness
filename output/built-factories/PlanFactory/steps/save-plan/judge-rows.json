@@ -1,0 +1,36 @@
+[
+	{
+		"id": "save-plan:call",
+		"lane": "call",
+		"description": "Verify save-plan returns declared outputs [plan.txt, plan.md] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"section-plan",
+			"shared-plan",
+			"part-crops",
+			"part-classification",
+			"other-plans",
+			"repo-modules"
+		],
+		"expectedOutputFields": [
+			"plan.txt",
+			"plan.md"
+		]
+	},
+	{
+		"id": "save-plan:failure",
+		"lane": "failure",
+		"description": "Verify save-plan honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"section-plan",
+			"shared-plan",
+			"part-crops",
+			"part-classification",
+			"other-plans",
+			"repo-modules"
+		]
+	}
+]

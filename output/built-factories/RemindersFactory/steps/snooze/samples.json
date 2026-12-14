@@ -1,0 +1,21 @@
+{
+	"snooze:call": {
+		"onSnooze": null,
+		"rowKey": "live:rem-1",
+		"at": "2026-12-13T10:00:00.000Z",
+		"showActions": true
+	},
+	"snooze:failure": {},
+	"snooze:transition": {
+		"onSnooze": null,
+		"rowKey": "stored:rem-1",
+		"at": "2026-12-13T10:00:00.000Z",
+		"showActions": false
+	},
+	"snooze:flow-replay": {
+		"onSnooze": null,
+		"rowKey": "live:rem-1",
+		"at": "2026-12-13T10:00:00.000Z",
+		"showActions": true
+	}
+}

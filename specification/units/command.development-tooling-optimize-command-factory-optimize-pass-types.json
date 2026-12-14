@@ -1,0 +1,59 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize-command-factory-optimize-pass-types",
+	"uid": "u_bktgueskya",
+	"kind": "command",
+	"title": "factoryOptimizePass",
+	"responsibility": "Declares the optimizer pass shapes: trial request, reply and result, mock trial figures, pass options and pass report.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/optimize-command/factoryOptimizePass.types.ts"],
+		"symbols": [
+			"FactoryTrialRequest",
+			"FactoryTrialReply",
+			"FactoryTrialModelCaller",
+			"FactoryTrialResult",
+			"FactoryMockTrialFigure",
+			"FactoryOptimizePassOptions",
+			"FactoryOptimizePassReport"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.development-tooling-factory-pr-service-open-factory-pr",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/optimize-command/factoryOptimizePass.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/optimize-command/factoryOptimizePass.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

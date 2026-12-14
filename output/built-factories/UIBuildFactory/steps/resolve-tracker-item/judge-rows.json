@@ -1,0 +1,27 @@
+[
+	{
+		"id": "resolve-tracker-item:call",
+		"lane": "call",
+		"description": "Verify resolve-tracker-item returns declared outputs [tracker-item] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"item"
+		],
+		"expectedOutputFields": [
+			"tracker-item"
+		]
+	},
+	{
+		"id": "resolve-tracker-item:failure",
+		"lane": "failure",
+		"description": "Verify resolve-tracker-item returns TRACKER_ITEM_NOT_FOUND when no matching tracker item exists for the validated request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"item"
+		]
+	}
+]

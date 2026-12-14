@@ -1,7 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
+import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import { relayDownAlertKind } from './trackerRelayHealth';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 
 export const staleDispatchHeartbeatKind = 'stale-dispatch-heartbeat';
@@ -13,12 +15,14 @@ export function isChiefReviewAlert(kind: string): boolean {
 	);
 }
 
-/** @pure Outage and security alerts: sent first, and raised sooner when they cannot be sent. */
+/** @pure Priority operational, outage and security alerts. */
 export function isOutageAlert(kind: string): boolean {
 	return (
 		kind === urgentQueueAlertKind ||
+		kind === urgentWorkstreamAlertKind ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
+		kind === relayDownAlertKind ||
 		trackerCosInboxKinds.has(kind) ||
 		kind.startsWith('credential exposure')
 	);

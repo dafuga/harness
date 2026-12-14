@@ -1,18 +1,20 @@
 import { expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
+import { verifyLiveAnswerDelivery } from '../../support/trackerSlotAnswer';
 import {
-	codexComposer,
 	composer,
 	protectedPanes,
 	trackerSlotFixture,
 	verifyManualLaunchWithBlockedPane
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
+import { verifyAnswerKeepsBlock } from '../../support/trackerAnswerKeepsBlock';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
 const running = { state: 'running', outcome: null };
+const regionQuestion = 'Choose the synthetic region';
 const finished = (outcome: string) => ({ state: 'finished', outcome });
 const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<void>) =>
 	measureWorkload('service.projects-sessions-tracker-native-runtime', name, () =>
@@ -42,7 +44,42 @@ test('a finished run frees its slot, the queued run starts and the pane closes w
 		expect(hub.runs('second0001')).toEqual([running]);
 		await hub.advance(35_000);
 		expect(hub.panes()).toEqual(['auto-second-r2']);
+		await verifyWatchdogNoteReads(hub);
 	}));
+
+async function verifyWatchdogNoteReads({ runtime, database }: TrackerSlotFixture) {
+	const note = 'Archived note about the finished run';
+	runtime.store.appendLocal({ itemId: 'first00001', fields: { 'note+': note } });
+	const queried: string[] = [];
+	const prepare = database.prepare.bind(database);
+	const spy = vi.spyOn(database, 'prepare').mockImplementation((sql) => {
+		const statement = prepare(sql);
+		if (sql.includes('SELECT hlc, node, text FROM item_notes')) {
+			const all = statement.all.bind(statement);
+			vi.spyOn(statement, 'all').mockImplementation((...bindings) => {
+				queried.push(String(bindings[0]));
+				return all(...bindings);
+			});
+		}
+		return statement;
+	});
+	try {
+		await runtime.watchdog!.inspect(null, new AbortController().signal);
+		expect(queried).toContain('second0001');
+		expect(queried).not.toContain('first00001');
+	} finally {
+		spy.mockRestore();
+	}
+	const item = await runtime.items.handle(
+		new Request('http://tracker-fixture.invalid/items/first00001')
+	);
+	expect(await item.json()).toMatchObject({
+		status: 'done',
+		notes_log: expect.arrayContaining([
+			{ node: 'daniel-primary-mbp', text: note, at: expect.any(String) }
+		])
+	});
+}
 
 test('a session idle with a final report finishes its run and is not relaunched', () =>
 	slotCase('idle-final-report', async (hub) => {
@@ -68,50 +105,6 @@ test('a session idle with a final report finishes its run and is not relaunched'
 		expect(hub.runs('report0001')).toEqual([finished('abandoned')]);
 	}));
 
-async function verifyLiveAnswerDelivery(hub: TrackerSlotFixture) {
-	for (const [item, model, prompt] of [
-		['liveclaude', 'claude-sonnet-5-5:high', composer()],
-		['livecodex0', 'gpt-6.2-sol:medium', codexComposer()]
-	]) {
-		hub.queue(item, model);
-		await hub.advance(5_000);
-		await hub.request(`/items/${item}/start`);
-		await hub.request(`/items/${item}/flag`, {
-			question: 'Choose the synthetic region',
-			options: [
-				{ label: 'First region', detail: 'Use the first synthetic region' },
-				{ label: 'Second region', detail: 'Use the second synthetic region' }
-			]
-		});
-		await hub.request(
-			`/items/${item}/answer`,
-			item === 'liveclaude' ? { answer: 'Synthetic free text' } : { option: 1 },
-			'Chief of Staff'
-		);
-		await hub.advance(3 * minute);
-		expect.soft(hub.runtime.watchdog!.alerts()).toContainEqual(
-			expect.objectContaining({
-				item_id: item,
-				kind: 'answer-delivery'
-			})
-		);
-		const name = hub.panes().find((pane) => pane.startsWith(`auto-${item.slice(0, 6)}-`))!;
-		expect(name).toBeDefined();
-		hub.screen(name, prompt);
-		await hub.advance(minute);
-		await hub.advance(minute);
-		expect
-			.soft(hub.tmuxInput().match(new RegExp(`Tracker answer for item ${item}`, 'g')) ?? [])
-			.toHaveLength(1);
-		const notes = hub.database.prepare('SELECT text FROM item_notes WHERE item_id = ?').all(item);
-		expect
-			.soft(notes.map(({ text }) => text))
-			.toContainEqual(expect.stringContaining(`delivered to ${name}`));
-		await hub.request(`/items/${item}/done`);
-		await hub.advance(minute);
-	}
-}
-
 async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
 	const id = 'resumetest';
 	hub.queue(id);
@@ -119,11 +112,11 @@ async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
 	const name = hub.panes().find((pane) => pane.startsWith('auto-resume-'))!;
 	expect(name).toBeDefined();
 	await hub.request(`/items/${id}/start`);
-	await hub.request(`/items/${id}/block`, { reason: 'Choose the synthetic region' });
+	await hub.request(`/items/${id}/block`, { reason: regionQuestion });
 	hub.screen(name, composer());
 	await hub.advance(5_000);
 	expect(hub.runs(id)).toEqual([finished('blocked')]);
-	await hub.request(`/items/${id}/flag`, { question: 'Choose the synthetic region' });
+	await hub.request(`/items/${id}/flag`, { question: regionQuestion });
 	await hub.request(`/items/${id}/answer`, { answer: 'Use the first region' }, 'Chief of Staff');
 	await hub.advance(minute);
 	expect(hub.panes()).toContain(name);
@@ -138,23 +131,20 @@ test('a blocked run closes and stays down until its answer allows a relaunch', (
 		hub.queue('blocked001');
 		await hub.advance(0);
 		await hub.request('/items/blocked001/start');
-		await hub.request('/items/blocked001/block', { reason: 'Choose the synthetic region' });
+		await hub.request('/items/blocked001/block', { reason: regionQuestion });
 		hub.screen('auto-blocke-r1', composer());
 		await hub.advance(5_000);
 		await hub.advance(35_000);
 		expect(hub.panes()).toEqual([]);
 		// Model a finished run with no closer receipt, such as after the provider exits itself.
 		hub.database.exec("DELETE FROM meta WHERE k = 'tracker_closed_blocked_run:1'");
-		await hub.request(
-			'/items/blocked001/flag',
-			{ question: 'Choose the synthetic region' },
-			'Chief of Staff'
-		);
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		await hub.request('/items/blocked001/answer', { answer: 'Correct, wait', keep_blocked: true });
-		for (let poll = 0; poll < 15; poll++) await hub.advance(2 * minute);
-		expect(hub.item('blocked001').status).toBe('blocked');
-		expect(hub.runs('blocked001')).toEqual([finished('blocked')]);
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Correct, keep it blocked' });
+		const flag = (question: string) =>
+			hub.request('/items/blocked001/flag', { question }, 'Chief of Staff');
+		await flag(regionQuestion);
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Wait', keep_blocked: true });
+		await verifyAnswerKeepsBlock(hub, 'blocked001', { answer: 'Still the right call' });
+		await flag(`${regionQuestion} now`);
 		await hub.request('/items/blocked001/answer', { answer: 'Use the first region' });
 		await hub.advance(minute);
 		expect.soft(hub.item('blocked001').status).toBe('in_progress');

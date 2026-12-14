@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"id": "audit.development-tooling-apply-audit-baseline",
+	"uid": "u_yzueno3zht",
+	"kind": "audit",
+	"title": "applyAuditBaseline",
+	"responsibility": "Keeps only audit findings that are new or worse than recorded, and reports the known debt.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/audit/development-tooling/applyAuditBaseline.ts"],
+		"symbols": ["applyAuditBaseline", "renderAuditBaseline"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "applyAuditBaseline.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory holding the recorded list."
+			},
+			{
+				"name": "applyAuditBaseline.result",
+				"type": "AuditResult",
+				"required": true,
+				"description": "Result of the audit before the list is applied."
+			},
+			{
+				"name": "renderAuditBaseline.known",
+				"type": "number",
+				"required": true,
+				"description": "Number of findings covered by the list."
+			},
+			{
+				"name": "renderAuditBaseline.outdated",
+				"type": "string[]",
+				"required": true,
+				"description": "Entries that are fixed or improved but still listed."
+			}
+		],
+		"outputs": [
+			{
+				"name": "applyAuditBaseline",
+				"type": "AuditResult",
+				"description": "The result with only failing findings and a summary of known debt; unchanged without a list."
+			},
+			{
+				"name": "renderAuditBaseline",
+				"type": "string",
+				"description": "Known debt count and every entry that is outdated, as text."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "applyAuditBaseline",
+				"inputs": [
+					{
+						"name": "applyAuditBaseline.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory holding the recorded list."
+					},
+					{
+						"name": "applyAuditBaseline.result",
+						"type": "AuditResult",
+						"required": true,
+						"description": "Result of the audit before the list is applied."
+					}
+				],
+				"outputs": [
+					{
+						"name": "applyAuditBaseline",
+						"type": "AuditResult",
+						"description": "The result with only failing findings and a summary of known debt; unchanged without a list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderAuditBaseline",
+				"inputs": [
+					{
+						"name": "renderAuditBaseline.known",
+						"type": "number",
+						"required": true,
+						"description": "Number of findings covered by the list."
+					},
+					{
+						"name": "renderAuditBaseline.outdated",
+						"type": "string[]",
+						"required": true,
+						"description": "Entries that are fixed or improved but still listed."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderAuditBaseline",
+						"type": "string",
+						"description": "Known debt count and every entry that is outdated, as text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "audit.adapters-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "audit.development-tooling-audit-baseline",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/audit/development-tooling/applyAuditBaseline.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/audit/development-tooling/applyAuditBaseline.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

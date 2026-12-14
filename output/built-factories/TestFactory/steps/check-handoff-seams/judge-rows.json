@@ -1,0 +1,46 @@
+[
+	{
+		"id": "check-handoff-seams:call",
+		"lane": "call",
+		"description": "Verify check-handoff-seams returns declared outputs [seamChecks, seamFailures] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"targetOutputs",
+			"declaredSchemas"
+		],
+		"expectedOutputFields": [
+			"seamChecks",
+			"seamFailures"
+		]
+	},
+	{
+		"id": "check-handoff-seams:call-seam-mismatch",
+		"lane": "call",
+		"description": "Verify check-handoff-seams reports object-vs-array seam mismatches, missing fields, and undeclared errors in seamFailures while returning seamChecks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"targetOutputs",
+			"declaredSchemas"
+		],
+		"expectedOutputFields": [
+			"seamChecks",
+			"seamFailures"
+		]
+	},
+	{
+		"id": "check-handoff-seams:failure",
+		"lane": "failure",
+		"description": "Verify check-handoff-seams honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"stepResults",
+			"targetOutputs",
+			"declaredSchemas"
+		]
+	}
+]

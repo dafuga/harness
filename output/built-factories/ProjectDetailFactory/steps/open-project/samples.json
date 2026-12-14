@@ -1,0 +1,8 @@
+{
+	"open-project:call": {
+		"onOpenProject": true,
+		"projectId": "proj-harness",
+		"canOpenProject": true
+	},
+	"open-project:failure": {}
+}

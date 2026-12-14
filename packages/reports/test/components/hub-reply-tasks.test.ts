@@ -12,7 +12,6 @@ import {
 	scopedReplyPairs
 } from '../../src/components/projects-sessions/hub-home/hubReplyTasks';
 import type { HubReplyTask } from '../../src/components/projects-sessions/hub-home/hubReplyTasks.types';
-
 const body = 'The 9th works for us. I’ll book the train tonight, arriving Friday';
 
 const task = (overrides: Partial<HubReplyTask> = {}): HubReplyTask => ({

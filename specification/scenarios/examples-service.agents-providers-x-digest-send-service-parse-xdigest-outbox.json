@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-x-digest-send-service-parse-xdigest-outbox",
+	"title": "service.agents-providers-x-digest-send-service-parse-xdigest-outbox examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-x-digest-send-service-parse-xdigest-outbox"],
+	"builds": [],
+	"states": [
+		{
+			"id": "accepts-messages-for-the-day",
+			"title": "Accepts a message outbox for the requested day",
+			"coverage": "required"
+		},
+		{
+			"id": "accepts-blocked-outbox",
+			"title": "Accepts a blocked outbox",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-other-day-or-extra-destination",
+			"title": "Rejects another day's outbox or one naming a destination",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-invalid-json",
+			"title": "Returns undefined for text that is not JSON",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-x-digest-send-service-parse-xdigest-outbox.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"accepts-messages-for-the-day",
+				"accepts-blocked-outbox",
+				"rejects-other-day-or-extra-destination",
+				"rejects-invalid-json"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"accepts-messages-for-the-day",
+				"accepts-blocked-outbox",
+				"rejects-other-day-or-extra-destination",
+				"rejects-invalid-json"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"accepts-messages-for-the-day",
+				"accepts-blocked-outbox",
+				"rejects-other-day-or-extra-destination",
+				"rejects-invalid-json"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

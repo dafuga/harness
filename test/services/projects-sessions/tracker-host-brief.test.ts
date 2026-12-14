@@ -30,18 +30,73 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	expect(brief).toContain('once per combined release');
 	expect(brief).toContain('focused unit and E2E tests for changed modules and their dependents');
 	expect(brief).toContain('typecheck and lint the changed files');
-	expect(brief).toContain('deliver a screen recording of the real app');
-	expect(brief).toContain('list the timestamp of each extracted frame');
+	expect(brief).not.toContain('## Video evidence');
+	const video = formatTrackerHostBrief(
+		{ ...item, notes: 'Send a video of the new flow.' },
+		'Finish by running tracker done.'
+	);
+	expect(video).toContain('deliver a screen recording of the real app');
+	expect(video).toContain('list the timestamp of each extracted frame');
 	const harness = formatTrackerHostBrief(
 		{ ...item, agent: 'harness' },
 		'Finish by running tracker done.'
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).not.toContain('BuildFlexity issue handling');
+	expect(harness).not.toContain('bf-reporter-thread-updates');
+	for (const recovery of [false, true]) {
+		const buildFlexity = formatTrackerHostBrief(
+			{ ...item, project: 'buildflexity', agent: 'fixture' },
+			'Finish by running tracker done.',
+			{ recovery }
+		);
+		expect(buildFlexity).toContain('buildflexity-qa-bot');
+		expect(buildFlexity).toContain('Keep Andriy’s issues open');
+		expect(buildFlexity).toContain('Refs #N');
+		expect(buildFlexity).toContain('closing references');
+		expect(buildFlexity).toContain('live on staging');
+		expect(buildFlexity).toContain('needs testing on staging');
+	}
+	for (const scope of [{ agent: 'buildflexity' }, { project: 'BuildFlexity-app' }]) {
+		const buildflexity = formatTrackerHostBrief({ ...item, ...scope }, 'Finish.');
+		expect(buildflexity).toContain('gh-issue-iteration-loop');
+		expect(buildflexity).toContain('bf-reporter-thread-updates');
+		expect(buildflexity).toContain("reporter's original Slack thread");
+	}
 });
 
-test('every session brief points browser work at the automation Chrome, not the main profile', () => {
+test.each([
+	[undefined, '150k', '150,000', '170,000'],
+	[200_000, '200k', '200,000', '220,000'],
+	[null, '150k', '150,000', '170,000']
+])(
+	'uses the stored context limit %s in the initial and recovery brief',
+	(limit, softK, soft, hard) => {
+		for (const recovery of [false, true]) {
+			const brief = formatTrackerHostBrief({ ...item, context_limit: limit }, '', { recovery });
+			expect(brief).toContain(
+				`or at ${softK} active context tokens as a backstop (${hard} hard stop`
+			);
+			expect(brief).toContain(
+				`To hand off (at ${soft} active context tokens at the latest), run tracker note abcdef`
+			);
+		}
+	}
+);
+
+test('every session brief says to fix a broken in-house command instead of blocking on it', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+	expect(brief).toContain('## Broken in-house commands');
+	expect(brief).toContain('fix the command yourself');
+	expect(brief).toContain('fix commands, not outputs');
+	expect(brief).toContain('unless another live item already owns that exact fix');
+});
+
+test('a primary Mac brief points browser work at the automation Chrome, not the main profile', () => {
+	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.', {
+		node: 'daniel-primary-mbp'
+	});
 	expect(brief).toContain('http://127.0.0.1:9333');
 	expect(brief).toContain('Do not turn on or ask for remote debugging');
 	expect(brief).toContain('~/.local/bin/automation-signin request github');
@@ -96,7 +151,7 @@ test('a truncated Docker brief keeps the done proof rule within its 15,900 byte 
 		const brief = managedBrief({
 			backend: 'docker',
 			itemId: item.id,
-			brief: formatTrackerHostBrief(long, completion)
+			brief: formatTrackerHostBrief({ ...long, title: 'Plan the app feature' }, completion)
 		} as Parameters<typeof managedBrief>[0]);
 		expect(brief).toContain(trackerDoneProofRule);
 		expect(brief).toContain('use the `mock-mode` skill');
@@ -143,4 +198,22 @@ test('a brief for a long-running item stays small and never sends a session to t
 	const short = formatTrackerHostBrief({ ...item, notes_log: [note('only note', 0)] }, 'Finish.');
 	expect(short).toContain('only note');
 	expect(short).not.toContain('earlier notes');
+});
+
+test('shared check queue fix briefs say to clean the live queue before waiting on a check', () => {
+	const queueItem = {
+		...item,
+		title: 'harness#1052: shared check queue 2nd worker + lease renewal'
+	};
+	const brief = formatTrackerHostBrief(queueItem, 'Finish by running tracker done.');
+	expect(brief).toContain('## Shared check queue work: clean the live queue first');
+	expect(brief).toContain('does not stop the process holding the queue');
+	expect(brief).toContain('Never wait on your own check while the queue has finished nothing');
+	expect(formatTrackerHostBrief(item, 'Finish by running tracker done.')).not.toContain(
+		'clean the live queue first'
+	);
+	const retro = { ...item, title: 'Retro: MB2 shared-check queue jammed ~2h' };
+	expect(formatTrackerHostBrief(retro, 'Done.')).toContain('clean the live queue first');
+	const other = { ...item, title: 'Hub: show the land queue position' };
+	expect(formatTrackerHostBrief(other, 'Done.')).not.toContain('clean the live queue first');
 });

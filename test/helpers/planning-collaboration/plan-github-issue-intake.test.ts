@@ -44,6 +44,17 @@ function label(event: string, name: string, at: string): GithubIssueIntakeEvent 
 }
 
 describe('scopeGithubIssueIntake', () => {
+	test('skips [canary] issues so they are never imported or labelled', () => {
+		const canary = makeIssue({ title: '[canary] verified-close probe' });
+		expect(scopeGithubIssueIntake(makeSource(), canary)).toBeNull();
+		expect(scopeGithubIssueIntake(makeSource(), canary, { backfill: true })).toBeNull();
+		expect(scopeGithubIssueIntake(makeSource(), canary, { mapped: true })).toBeNull();
+		expect(planGithubIssueIntake(makeSource(), canary, [])).toBeNull();
+		expect(
+			scopeGithubIssueIntake(makeSource(), makeIssue({ title: 'Canary notes' }))
+		).not.toBeNull();
+	});
+
 	test('skips pull requests and unsafe identifiers', () => {
 		expect(scopeGithubIssueIntake(makeSource(), makeIssue({ pull_request: {} }))).toBeNull();
 		expect(scopeGithubIssueIntake(makeSource(), makeIssue({ id: 2 ** 60 }))).toBeNull();

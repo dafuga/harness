@@ -7,6 +7,7 @@ import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerEr
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
 	VaultChallenge,
+	VaultChallengeEntry,
 	VaultDevice,
 	VaultSignedChallengeScope
 } from './VaultDeviceRepository.types';
@@ -23,10 +24,8 @@ export class VaultDeviceRepository {
 		string,
 		{ device: VaultDevice; key: KeyObject; decisionKey?: KeyObject }
 	>();
-	private readonly challenges = new Map<
-		string,
-		{ device: string; expiresAt: number; path?: string }
-	>();
+	private readonly challenges = new Map<string, VaultChallengeEntry>();
+	private readonly signedChallenges = new Map<string, VaultChallengeEntry>();
 	private readonly signedStarts = new Map<string, number>();
 
 	constructor(
@@ -35,9 +34,12 @@ export class VaultDeviceRepository {
 		private readonly seal = new VaultSealAdapter(),
 		private readonly now: () => number = Date.now
 	) {
-		for (const device of devices) {
-			this.pins.set(device.id, parseDevicePin(device, seal));
-		}
+		for (const device of devices) this.enroll(device);
+	}
+
+	/** Pins a phone the executor has verified, replacing any pin held under the same id. */
+	enroll(device: VaultDevice): void {
+		this.pins.set(device.id, parseDevicePin(device, this.seal));
 	}
 
 	issue(deviceId: string): VaultChallenge {
@@ -63,16 +65,18 @@ export class VaultDeviceRepository {
 	}
 
 	private issueFor(deviceId: string, path?: string): VaultChallenge {
+		// Unsigned queue polling has a separate budget from paired private entry.
+		const pending = path === undefined ? this.challenges : this.signedChallenges;
 		const now = this.now();
-		for (const [nonce, entry] of this.challenges) {
-			if (entry.expiresAt <= now) this.challenges.delete(nonce);
+		for (const [nonce, entry] of pending) {
+			if (entry.expiresAt <= now) pending.delete(nonce);
 		}
-		if (this.challenges.size >= maxChallenges) {
+		if (pending.size >= maxChallenges) {
 			throw new VaultBrokerError(429, 'Too many device challenges.');
 		}
 		const nonce = randomBytes(32).toString('base64url');
 		const expiresAt = now + vaultChallengeMs;
-		this.challenges.set(nonce, { device: deviceId, expiresAt, path });
+		pending.set(nonce, { device: deviceId, expiresAt, path });
 		return { nonce, expiresAt };
 	}
 
@@ -104,14 +108,29 @@ export class VaultDeviceRepository {
 		return decisionKey ?? key;
 	}
 
+	/** The enrolled approver's public record, for pinning it inside an executor's container. */
+	approverDevice(deviceId: string): VaultDevice {
+		return { ...this.approver(deviceId).device };
+	}
+
+	/** Checks the enrolled signature only. The caller owns the nonce and its single use. */
+	isSigned(path: string, proof: VaultProof): boolean {
+		const { key } = this.approver(proof.deviceId);
+		const input = this.seal.deviceSigningInput(this.origin, path, proof);
+		return this.seal.isAuthentic(key, input, proof.signature);
+	}
+
 	private verifyProof(key: KeyObject, path: string, proof: VaultProof): void {
 		const input = this.seal.deviceSigningInput(this.origin, path, proof);
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();
 	}
 
 	private consume(proof: VaultProof, path: string, scope?: 'required'): void {
-		const challenge = this.challenges.get(proof.nonce);
-		this.challenges.delete(proof.nonce);
+		const pending = this.signedChallenges.has(proof.nonce)
+			? this.signedChallenges
+			: this.challenges;
+		const challenge = pending.get(proof.nonce);
+		pending.delete(proof.nonce);
 		if (
 			challenge?.device !== proof.deviceId ||
 			challenge.expiresAt <= this.now() ||

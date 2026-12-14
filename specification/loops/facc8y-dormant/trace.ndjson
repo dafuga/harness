@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-12T06:18:59.356Z","name":"facc8y-dormant","goal":"Preserve dormant queue history and block competing workers","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T06:19:00.235Z","loop":"facc8y-dormant","step":"spec","evidence":"NUC has 286 historic requests, zero pending and idle zero-byte latch. Presence alone should not reject."}
+{"event":"step.completed","timestamp":"2026-12-12T06:19:01.129Z","loop":"facc8y-dormant","step":"coverage","evidence":"Exercise idle history, pending, competing worker and invalid local files with temporary SQLite databases."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:21.247Z","loop":"facc8y-dormant","step":"red","evidence":"Harness recorded 654d0af121e in fake homes. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:22.775Z","loop":"facc8y-dormant","step":"implement","evidence":"a97c472b1a2. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."}
+{"event":"step.completed","timestamp":"2026-12-12T06:24:25.845Z","loop":"facc8y-dormant","step":"green","evidence":"Unchanged tests passed at a97c472b1a2. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."}

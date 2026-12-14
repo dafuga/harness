@@ -1,0 +1,50 @@
+[
+	{
+		"id": "draw-desktop-artboard:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for draw-desktop-artboard; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"validated-request"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"desktop-artboard",
+			"desktop-html"
+		]
+	},
+	{
+		"id": "draw-desktop-artboard:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for draw-desktop-artboard; verifies guard refusal and output shape with no output produced.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"validated-request"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "draw-desktop-artboard:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for draw-desktop-artboard; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"loaded-assets",
+			"review-feedback",
+			"previous-commit",
+			"validated-request"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

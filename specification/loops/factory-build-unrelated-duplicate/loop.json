@@ -1,0 +1,67 @@
+{
+	"name": "factory-build-unrelated-duplicate",
+	"goal": "Build notes a part failure only on an open tracker item for the same factory part, never one tracker's fuzzy match names",
+	"createdAt": "2026-12-09T10:37:36.115Z",
+	"updatedAt": "2026-12-09T11:07:05.796Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:38:53.338Z",
+			"evidence": "live12: read-brief failed; tracker add refused as similar to open b2pvbx (draw-factory); build noted read-brief's failure on b2pvbx. Expected: note only on an item for the same factory part."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T10:39:28.973Z",
+			"evidence": "test/factory-build.test.ts duplicate case only used a duplicate for the same part; no fixture where tracker's fuzzy match names another part's item."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T11:03:35.107Z",
+			"evidence": "Red at 32a8142dec: expected [ 'add', 'note' ] to deeply equal [ 'add' ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T11:04:11.876Z",
+			"evidence": "Fix 54b0c7fa2a: openDuplicate trusts tracker's named item only when its title starts with '<title>:'; else not-filed naming the unrelated id"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T11:07:05.796Z",
+			"evidence": "Green at 54b0c7fa2a, same unchanged test passes"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

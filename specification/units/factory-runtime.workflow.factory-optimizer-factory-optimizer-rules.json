@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-optimizer-factory-optimizer-rules",
+	"uid": "u_3zdify4syo",
+	"kind": "workflow",
+	"title": "factoryOptimizerRules",
+	"responsibility": "Holds the optimizer's rule values: three trial runs, 10% minimum saving, three good runs first, and the Sonnet-to-Haiku ladder.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizerRules.ts"],
+		"symbols": ["factoryOptimizerRules"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "factoryOptimizerRules",
+				"type": "FactoryOptimizerRules"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-optimizer-factory-optimization-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizerRules.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-optimizer/factoryOptimizerRules.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

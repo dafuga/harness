@@ -4,6 +4,7 @@ import { open, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { transcriptFiles } from './trackerTranscriptScan';
+import { lastWakeupAt } from './trackerWakeupRecord';
 
 const headerBytes = 128 * 1024;
 const tailBytes = 512 * 1024;
@@ -56,10 +57,11 @@ function withContext(
 	const matching = samples.get(pane.cwd)?.filter(({ started }) => started >= pane.createdAt - 1000);
 	// A directory may be used by two interactive sessions. Do not attribute either to the pane.
 	if (matching?.length !== 1) return pane;
-	const { tokens, model, effort } = matching[0];
+	const { tokens, wakeupAt, model, effort } = matching[0];
 	return {
 		...pane,
 		contextTokens: tokens,
+		wakeupAt,
 		model: model ?? pane.model,
 		effort: effort ?? pane.effort
 	};
@@ -86,7 +88,7 @@ async function contextSample(
 			return undefined;
 		const lines = await readLines(file, Math.max(0, stat.size - tailBytes), tailBytes);
 		const tokens = lastContextTokens(lines);
-		return { ...head, tokens, ...lastProviderSelection(lines) };
+		return { ...head, tokens, wakeupAt: lastWakeupAt(lines), ...lastProviderSelection(lines) };
 	} finally {
 		await file.close();
 	}

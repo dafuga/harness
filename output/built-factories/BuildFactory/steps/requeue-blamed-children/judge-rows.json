@@ -1,0 +1,29 @@
+[
+	{
+		"id": "requeue-blamed-children:call",
+		"lane": "call",
+		"description": "Verify requeue-blamed-children returns the declared output requeued-children for valid noted-wave, build-receipt, and part-review inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"noted-wave",
+			"build-receipt",
+			"part-review"
+		],
+		"expectedOutputFields": [
+			"requeued-children"
+		]
+	},
+	{
+		"id": "requeue-blamed-children:failure",
+		"lane": "failure",
+		"description": "Verify requeue-blamed-children reports an error for noted-wave, build-receipt, and part-review inputs without producing requeued-children.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"noted-wave",
+			"build-receipt",
+			"part-review"
+		]
+	}
+]

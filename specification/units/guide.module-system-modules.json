@@ -33,6 +33,7 @@
 							"Generate a resource declared by the installed module, implement its application adapters and verify it."
 						],
 						"rules": [
+							"Harness organizes work into two module types, both using harness design|plan|build: UI modules (visual pages, components and features via ui <Name>) and factory modules (non-visual lines of code and AI-powered steps running in a context under granted permissions via factory <Name>). See GLOSSARY.md for the shared module vocabulary.",
 							"Every Code destination is module-declared internally. The Plugins catalog lists external capabilities and testing plugins; standard Code capabilities do not appear there.",
 							"Headless Playwright is available by default. Generate its first test to prepare its dedicated config and dependency, then install dependencies and Chromium. Headless audio is optional and must be added first.",
 							"Use harness plugin list, info, add, generate and test. The existing module commands retain internal capabilities and compatibility.",

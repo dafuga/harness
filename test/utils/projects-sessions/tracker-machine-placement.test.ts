@@ -160,3 +160,56 @@ test('never recommends an overloaded or offline computer', () => {
 	expect(placeTrackerWork([offline, busy], { kind: 'browser-tests' }).recommended).toBeNull();
 	expect(placement.ranked.at(-1)).toMatchObject({ node: 'harbor-mbp-2', score: null });
 });
+
+test('clears critical memory overload immediately on normal pressure', () => {
+	const t0 = Date.parse('2026-12-05T19:00:00Z');
+	const t1 = t0 + 2 * minute;
+	const t2 = t0 + 3 * minute;
+	const base = resourceSample(t0, { cores: 18, swap: { total_mb: 16_384, used_mb: 2048 } });
+	const critical = resourceSample(t1, {
+		cores: 18,
+		ram: {
+			total_mb: 36_864,
+			used_mb: 29_000,
+			available_mb: 7864,
+			available_pct: 21.3,
+			pressure: 'critical',
+			pressure_free_pct: 12
+		},
+		swap: { total_mb: 16_384, used_mb: 8192 }
+	});
+	expect(trackerMachineStatus(critical, [base], t1).status).toBe('overloaded');
+	const normal = resourceSample(t2, {
+		...critical,
+		at: new Date(t2).toISOString(),
+		ram: { ...critical.ram, pressure: 'normal', pressure_free_pct: 79 },
+		swap: { total_mb: 16_384, used_mb: 10_240 }
+	});
+	expect(trackerMachineStatus(normal, [base, critical], t2)).toEqual({
+		status: 'ok',
+		reasons: [],
+		age_s: 0
+	});
+});
+
+test('places overflow work on healthy dcnuc3 when both Macs are overloaded', () => {
+	const critRam = {
+		total_mb: 36_864,
+		used_mb: 30_000,
+		available_mb: 6864,
+		available_pct: 18.6,
+		pressure: 'critical' as const,
+		pressure_free_pct: 12
+	};
+	const healthyNuc = row('dcnuc3', {
+		platform: 'linux',
+		cores: 8,
+		load: [2.0, 2.5, 2.0],
+		cpu_busy_pct: 25,
+		ram: { total_mb: 64_168, used_mb: 10_000, available_mb: 54_168, available_pct: 84.4 },
+		disks: [{ mount: '/', total_gb: 1832.2, free_gb: 975.8, free_pct: 53.3 }]
+	});
+	const mac1 = row('daniel-primary-mbp', { cores: 18, ram: critRam });
+	const mac2 = row('harbor-mbp-2', { ram: critRam });
+	expect(placeTrackerWork([mac1, mac2, healthyNuc], { kind: 'claude' }).recommended).toBe('dcnuc3');
+});

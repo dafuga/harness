@@ -194,8 +194,16 @@ const reaches: Record<string, (page: Page) => Promise<void>> = {
 	async hundreds(page) {
 		await page.goto(`${scale}${tip('main', 'functions')}`);
 		await titled(page, 'Helpers');
-		await expect(content(page).getByRole('article').first()).toBeVisible();
-		expect(await content(page).getByRole('article').count()).toBeGreaterThan(400);
+		const catalog = content(page);
+		const cards = catalog.getByRole('article');
+		const more = catalog.getByRole('button', { name: /^View more\b/i });
+		const batchSize = 60;
+		await expect(cards).toHaveCount(batchSize);
+		for (let count = 2 * batchSize; count <= 420; count += batchSize) {
+			await more.click();
+			await expect(cards).toHaveCount(count);
+		}
+		await page.getByRole('heading', { level: 1, name: 'Helpers' }).scrollIntoViewIfNeeded();
 	}
 };
 /** Each state, reached through one address that is kept so its flow can say what was asked. */

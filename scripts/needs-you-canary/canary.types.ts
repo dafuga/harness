@@ -12,14 +12,17 @@ export interface CanaryItem {
 	needs_daniel?: boolean;
 	answer?: string | null;
 	answered_by?: string | null;
+	answer_origin?: string | null;
 	answered_at?: string | null;
 	answer_option?: number | string | null;
+	/** Set while the ask is a draft that Daniel cannot see yet. */
+	review_status?: string | null;
 }
 
 /** The script's own tab on production Hub. */
 export interface CanaryWeb {
 	signedIn(): Promise<boolean>;
-	/** The labels on the needs-you row holding `marker`, or null while there is no such row. */
+	/** The labels in the answer dialog for the Needs you card holding `marker`, or null while the card is absent. */
 	row(marker: string): Promise<string[] | null>;
 	press(marker: string, label: string): Promise<boolean>;
 	reload(): Promise<void>;
@@ -47,7 +50,8 @@ export interface CanaryOptions {
 	tapTimeoutMs?: number;
 }
 
-export type CanaryState = 'passed' | 'failed' | 'not-seen';
+/** `unconfirmed`: the right answer arrived, but nothing shows which surface sent it. */
+export type CanaryState = 'passed' | 'failed' | 'unconfirmed' | 'not-seen';
 
 export interface CanaryResult {
 	surface: CanarySurface;

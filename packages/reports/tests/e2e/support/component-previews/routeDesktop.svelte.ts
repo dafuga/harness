@@ -1,18 +1,42 @@
+import { setContext } from 'svelte';
 import { allStatesSnapshot } from '../projectOverviewFixture';
 import { exampleDocument } from '../../../../../game/src/index';
 import type { DesktopBridge } from '../../../../../desktop/src/models/DesktopBridge.types';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
-import type { EnvironmentHost } from '../../../../../desktop/src/models/development-tooling/Environment.types';
+import { nativeAccountContext } from '../../../../../desktop/src/models/development-tooling/Environment.types';
+import type {
+	Environment,
+	EnvironmentHost,
+	NativeAccountContext
+} from '../../../../../desktop/src/models/development-tooling/Environment.types';
 import type { DesktopData } from './desktopData.svelte';
 import { desktopData } from './sealedData';
 import { designPreviewPage } from './designCanvasPreviews';
 import { openRoute, page } from './router.svelte';
 import { catalogDesktopHome } from './hubHomeCatalogData';
+import { previewTracker } from './remote.svelte';
 import type { PreviewProps } from './shared';
 const project = encodeURIComponent(desktopData.project.id);
 /** The tip of the orders branch at Pages, where the workspace opens; then under its project. */
 const tip = `/harness/branch/${encodeURIComponent(desktopData.branch)}/pages`;
 const workspace = `/projects/${project}${tip}`;
+
+/** Supply the same signed-in environment as the Desktop layout to its isolated routes. */
+export function provideDesktopPreviewEnvironment(id: string): Environment | undefined {
+	if (!id.startsWith('desktop.page.')) return undefined;
+	const environment: Environment =
+		id === 'desktop.page.tracker'
+			? { kind: 'capacitor', bridge: undefined, local: false, tracker: previewTracker }
+			: { kind: 'electron', bridge: (window as Window & EnvironmentHost).harness, local: true };
+	setContext<NativeAccountContext>(nativeAccountContext, {
+		environment,
+		signedIn: true,
+		accountName: 'Ada Morgan',
+		accountId: 'preview-ada',
+		signOut: () => {}
+	});
+	return environment;
+}
 /** The SvelteKit route a Desktop page module is served under, and the address it is opened at. */
 export const desktopRoutes: Record<string, { route: string; path: string }> = {
 	// No project is chosen yet: the signed-in Home lists the one the bridge remembers.

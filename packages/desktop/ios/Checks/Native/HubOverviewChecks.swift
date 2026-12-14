@@ -13,6 +13,14 @@ func overviewPolicyChecks() {
         HubAccountCall(method: "GET", path: "/api/tracker-overview?x=1"), HubAccountCall(method: "GET", path: "/API/TRACKER-OVERVIEW"),
         HubAccountCall(method: "GET", path: "/api/tracker-overview%2F")]
     check(HubAccountPolicy.allowed(overview) && overviewRefused.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the tracker overview is one plain GET; queries, bodies, other methods and aliases are refused")
+    let personalGet = HubAccountCall(method: "GET", path: "/api/hub-personal")
+    let personalPost = HubAccountCall(method: "POST", path: "/api/hub-personal", body: Data("{\"action\":\"set-scope\",\"scope\":\"personal\"}".utf8))
+    let personalRefused = [HubAccountCall(method: "GET", path: "/api/hub-personal", query: ["x": "1"]),
+        HubAccountCall(method: "GET", path: "/api/hub-personal", body: Data("{}".utf8)),
+        HubAccountCall(method: "POST", path: "/api/hub-personal"),
+        HubAccountCall(method: "DELETE", path: "/api/hub-personal"),
+        HubAccountCall(method: "GET", path: "/api/hub-personal/")]
+    check(HubAccountPolicy.allowed(personalGet) && HubAccountPolicy.allowed(personalPost) && personalRefused.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: hub-personal admits exact GET and bounded JSON POST only")
 }
 
 /// The overview is signed with the kept session, refused aliases and methods are never sent, and

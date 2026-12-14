@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x900">
+<title>Game Views preview: desktop</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:1440px;height:900px;overflow:hidden;background:var(--hx-color-background);font-family:var(--hx-font-family-body);color:var(--hx-color-text)}
+.app{display:flex;width:1440px;height:900px;background:var(--hx-color-background)}
+.i{width:16px;height:16px;flex:none;display:block}
+
+/* Sidebar */
+.sidebar{width:220px;flex:none;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);display:flex;flex-direction:column;padding:18px 12px 20px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 20px;font-size:15px;font-weight:700;white-space:nowrap}
+.brand-mark{width:12px;height:12px;border-radius:3px;background:var(--hx-color-primary);flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--hx-color-text-supporting);white-space:nowrap}
+.nav-item.is-active{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav-foot{margin-top:auto}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 32px;border-bottom:1px solid var(--hx-color-border)}
+.page-back{font-size:13px;color:var(--hx-color-text-supporting);text-decoration:underline;white-space:nowrap}
+.page-title{margin:4px 0 0;font-size:20px;font-weight:700;line-height:1.2}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);border:1px solid var(--hx-color-primary-line)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:var(--hx-color-surface);color:var(--hx-color-text);border:1px solid var(--hx-color-border-strong)}
+.btn-icon{width:36px;padding:0;justify-content:center}
+
+/* Action row */
+.actionrow{display:flex;align-items:center;gap:12px;padding:12px 32px;white-space:nowrap}
+.view-switch{min-width:220px;justify-content:space-between;font-weight:500}
+.view-switch .view-name{flex:1;text-align:left}
+.divider{width:1px;height:24px;background:var(--hx-color-border);margin:0 4px}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:10px}
+.tab{height:30px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--hx-color-text-supporting);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.is-selected{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+
+/* Game stage */
+.stage{flex:1;min-height:0;padding:4px 32px 28px;display:flex;flex-direction:column}
+.stage-card{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+.canvas{position:relative;flex:1;min-height:480px;display:grid;grid-template-columns:100%;grid-template-rows:100%;background:var(--hx-color-text)}
+.canvas > *{grid-area:1 / 1}
+.canvas svg{width:100%;height:100%;display:block}
+.canvas-label{justify-self:start;align-self:start;margin:14px;padding:6px 10px;border-radius:6px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);color:var(--hx-color-text);font-size:12px;font-weight:600;white-space:nowrap}
+.grid-line{stroke:color-mix(in srgb, var(--hx-color-background) 14%, transparent);stroke-width:1;fill:none}
+.s-platform{fill:var(--hx-color-success)}
+.s-block{fill:var(--hx-color-info)}
+.s-tall{fill:var(--hx-color-warning)}
+.s-key{fill:var(--hx-color-primary)}
+.controls{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--hx-color-border);background:var(--hx-color-surface)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span>Harness Hub</span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20h4"/></svg>
+        <span>Reminders</span>
+      </div>
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>
+        <span>Agents</span>
+      </div>
+      <div class="nav-item is-active">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Projects</span>
+      </div>
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <span>Scheduled</span>
+      </div>
+      <div class="nav-item">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+        <span>Plans</span>
+      </div>
+    </nav>
+    <div class="nav-item nav-foot">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      <span>Settings</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <a class="page-back" href="#project">← Back to project</a>
+        <h1 class="page-title">Game Views</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" type="button" disabled>Save</button>
+        <button class="btn btn-ghost" type="button">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+          <span>Live AI video…</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="actionrow">
+      <button class="btn btn-ghost view-switch" type="button" aria-haspopup="listbox">
+        <span class="view-name">The courtyard</span>
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="divider"></span>
+      <div class="tabs" role="tablist">
+        <button class="tab is-selected" type="button" role="tab" aria-selected="true">Preview</button>
+        <button class="tab" type="button" role="tab" aria-selected="false">Checkpoints</button>
+        <button class="tab" type="button" role="tab" aria-selected="false">Mechanics</button>
+      </div>
+      <button class="btn btn-ghost" type="button">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New view</span>
+      </button>
+      <button class="btn btn-ghost btn-icon" type="button" aria-label="Settings">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      </button>
+    </div>
+
+    <section class="stage" aria-label="Game preview">
+      <div class="stage-card">
+        <div class="canvas">
+          <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path class="grid-line" d="M40 0H0V40"/>
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="1000" height="600" fill="url(#grid)"/>
+            <rect class="s-platform" x="120" y="470" width="360" height="28" rx="4"/>
+            <rect class="s-block" x="260" y="430" width="40" height="40" rx="3"/>
+            <rect class="s-tall" x="580" y="290" width="64" height="208" rx="4"/>
+            <g class="s-key">
+              <circle cx="800" cy="220" r="18"/>
+              <rect x="814" y="215" width="60" height="10" rx="2"/>
+              <rect x="856" y="225" width="8" height="14" rx="1"/>
+              <rect x="868" y="225" width="8" height="10" rx="1"/>
+            </g>
+          </svg>
+          <span class="canvas-label">The courtyard</span>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" type="button">
+            <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+            <span>Play</span>
+          </button>
+          <button class="btn btn-ghost" type="button">
+            <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+          <button class="btn btn-ghost" type="button">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg>
+            <span>Restart</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

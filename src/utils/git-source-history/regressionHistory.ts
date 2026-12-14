@@ -12,6 +12,7 @@ import {
 import { canonicalJson } from '../development-tooling/canonicalJson';
 import { checkedMedia, type MediaPlacer } from '../development-tooling/mediaPlace';
 import { mediaFacts } from '../verification-evidence/mediaFacts';
+import { sameRegressionInputs } from '../verification-evidence/regressionFiles';
 import type { ReadNote } from './note-lines/noteCommit';
 export const regressionHash = (bytes: string | Buffer) =>
 	createHash('sha256').update(bytes).digest('hex');
@@ -90,7 +91,8 @@ function sameRun(red: RegressionRecord, green: RegressionRecord): boolean {
 }
 function sameInputs(red: RegressionRecord, green: RegressionRecord): boolean {
 	return (
-		canonicalJson(red.inputs) === canonicalJson(green.inputs) &&
+		canonicalJson(red.fixInputs ?? []) === canonicalJson(green.fixInputs ?? []) &&
+		sameRegressionInputs(red.inputs, green.inputs, red.fixInputs) &&
 		canonicalJson(red.units) === canonicalJson(green.units) &&
 		canonicalJson(red.tests) === canonicalJson(green.tests)
 	);

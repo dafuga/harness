@@ -20,6 +20,17 @@ async function readIfPresent(file: string): Promise<string | null> {
 	}
 }
 
+async function existingRelease(
+	directory: string,
+	revision: string,
+	sums: string
+): Promise<boolean> {
+	return (
+		(await readIfPresent(join(directory, 'SHA256SUMS'))) === sums &&
+		(await readIfPresent(join(directory, 'SOURCE_COMMIT')))?.trim() === revision
+	);
+}
+
 /**
  * Copies the bundled executable and shim to an immutable, content-named release directory
  * outside the app, so a running service survives the app being replaced. An existing release
@@ -31,10 +42,16 @@ export async function stageTrackerRelease(
 	revision: string
 ): Promise<StagedRelease> {
 	const [executable, shim] = await Promise.all([sha256(files.executable), sha256(files.shim)]);
-	const id = createHash('sha256').update(`${executable}:${shim}`).digest('hex').slice(0, 10);
-	const directory = join(releases, id);
 	const sums = `${executable}  harness\n${shim}  tracker-shim.sh\n`;
-	if ((await readIfPresent(join(directory, 'SHA256SUMS'))) === sums) return { id, directory };
+	const legacy = createHash('sha256').update(`${executable}:${shim}`).digest('hex').slice(0, 10);
+	if (await existingRelease(join(releases, legacy), revision, sums))
+		return { id: legacy, directory: join(releases, legacy) };
+	const id = createHash('sha256')
+		.update(`${revision}:${executable}:${shim}`)
+		.digest('hex')
+		.slice(0, 10);
+	const directory = join(releases, id);
+	if (await existingRelease(directory, revision, sums)) return { id, directory };
 	await mkdir(releases, { recursive: true, mode: 0o700 });
 	const staging = await mkdtemp(join(releases, `.stage-${id}-`));
 	try {
@@ -47,7 +64,6 @@ export async function stageTrackerRelease(
 		await writeFile(join(staging, 'SHA256SUMS'), sums, { mode: 0o600 });
 		if ((await sha256(join(staging, 'harness'))) !== executable)
 			throw new TrackerBundleError('The staged Tracker executable does not match the bundle.');
-		await rm(directory, { recursive: true, force: true });
 		await rename(staging, directory);
 	} finally {
 		await rm(staging, { recursive: true, force: true });

@@ -1,7 +1,8 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../shared-primitives/atoms -->
 <!-- @harness-uid u_6monqtdung -->
 <script lang="ts">
+	import Select from '../shared-primitives/Select.svelte';
 	import { shortCommit } from '../../helpers/strings/shortCommit';
 	import type {
 		DesignCanvasPage,
@@ -37,9 +38,12 @@
 		{#if onbranch}
 			<hx-label>
 				Branch
-				<hx-select value={page.branch} onchange={(event) => onbranch?.(event.currentTarget.value)}>
+				<Select
+					label="Branch"
+					bind:value={() => page?.branch ?? '', (branch) => onbranch?.(branch)}
+				>
 					{#each page.branches as name (name)}<hx-option value={name}>{name}</hx-option>{/each}
-				</hx-select>
+				</Select>
 			</hx-label>
 		{/if}
 		<hx-span class="designs-commit"
@@ -94,7 +98,6 @@
 		align-items: center;
 		gap: var(--hx-space-8);
 	}
-	select,
 	button {
 		min-height: 36px;
 		max-width: 60vw;

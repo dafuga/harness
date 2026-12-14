@@ -1,0 +1,485 @@
+{
+	"schemaVersion": 1,
+	"id": "script.native-install-native-install-receipt",
+	"uid": "u_fwa75ljyvf",
+	"kind": "script",
+	"title": "nativeInstallReceipt",
+	"responsibility": "Stores target receipts and determines order and status from exact per-target readback.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/native-install/nativeInstallReceipt.ts"],
+		"symbols": [
+			"receiptPath",
+			"readNativeReceipt",
+			"saveNativeReceipt",
+			"matchesReadback",
+			"receiptMatchesTarget",
+			"nativeInstallStatus",
+			"requirePrimaryInstalled",
+			"iphoneBuildReceipt"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "receiptPath.root",
+				"type": "string",
+				"required": true,
+				"description": "Private receipt directory."
+			},
+			{
+				"name": "receiptPath.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "receiptPath.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Device target from the release plan."
+			},
+			{
+				"name": "readNativeReceipt.file",
+				"type": "string",
+				"required": true,
+				"description": "Absolute receipt path."
+			},
+			{
+				"name": "saveNativeReceipt.file",
+				"type": "string",
+				"required": true,
+				"description": "Absolute receipt path."
+			},
+			{
+				"name": "saveNativeReceipt.receipt",
+				"type": "NativeInstallReceipt",
+				"required": true,
+				"description": "Stored release target receipt."
+			},
+			{
+				"name": "matchesReadback.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "matchesReadback.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Device target from the release plan."
+			},
+			{
+				"name": "matchesReadback.observed",
+				"type": "NativeReadback",
+				"required": true,
+				"description": "Fresh readback received directly from the target."
+			},
+			{
+				"name": "receiptMatchesTarget.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "receiptMatchesTarget.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Device target from the release plan."
+			},
+			{
+				"name": "receiptMatchesTarget.receipt",
+				"type": "NativeInstallReceipt",
+				"required": true,
+				"description": "Stored release target receipt."
+			},
+			{
+				"name": "nativeInstallStatus.root",
+				"type": "string",
+				"required": true,
+				"description": "Private receipt directory."
+			},
+			{
+				"name": "nativeInstallStatus.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "nativeInstallStatus.target",
+				"type": "NativeInstallTarget",
+				"required": true,
+				"description": "Device target from the release plan."
+			},
+			{
+				"name": "requirePrimaryInstalled.plan",
+				"type": "NativeInstallPlan",
+				"required": true,
+				"description": "Validated release plan."
+			},
+			{
+				"name": "requirePrimaryInstalled.root",
+				"type": "string",
+				"required": true,
+				"description": "Private receipt directory."
+			},
+			{
+				"name": "requirePrimaryInstalled.imported",
+				"type": "string",
+				"required": false,
+				"description": "Optional receipt copied from the primary Mac."
+			},
+			{
+				"name": "iphoneBuildReceipt.root",
+				"type": "string",
+				"required": true,
+				"description": "Private receipt directory."
+			},
+			{
+				"name": "iphoneBuildReceipt.device",
+				"type": "string",
+				"required": true,
+				"description": "Paired physical iPhone CoreDevice UUID."
+			},
+			{
+				"name": "iphoneBuildReceipt.build",
+				"type": "string",
+				"required": true,
+				"description": "Reported iPhone bundle build number."
+			}
+		],
+		"outputs": [
+			{
+				"name": "receiptPath",
+				"type": "unknown",
+				"description": "Absolute receipt path for a release target."
+			},
+			{
+				"name": "readNativeReceipt",
+				"type": "Promise<NativeInstallReceipt | null>",
+				"description": "Stored receipt or null when it is missing."
+			},
+			{
+				"name": "saveNativeReceipt",
+				"type": "Promise<void>",
+				"description": "Completion after replacing the receipt atomically."
+			},
+			{
+				"name": "matchesReadback",
+				"type": "boolean",
+				"description": "Whether the observed revision and artifact or build match the target."
+			},
+			{
+				"name": "receiptMatchesTarget",
+				"type": "boolean",
+				"description": "Whether the receipt belongs to the same release, device and artifact."
+			},
+			{
+				"name": "nativeInstallStatus",
+				"type": "unknown",
+				"description": "Installed, pending or unconfirmed status for one target."
+			},
+			{
+				"name": "requirePrimaryInstalled",
+				"type": "Promise<void>",
+				"description": "Completion when the exact release has a confirmed primary Mac receipt."
+			},
+			{
+				"name": "iphoneBuildReceipt",
+				"type": "string",
+				"description": "Path indexing a physical device build to its signed source revision."
+			}
+		],
+		"errors": [
+			{
+				"name": "NativeInstallError",
+				"type": "thrown",
+				"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "receiptPath",
+				"inputs": [
+					{
+						"name": "receiptPath.root",
+						"type": "string",
+						"required": true,
+						"description": "Private receipt directory."
+					},
+					{
+						"name": "receiptPath.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "receiptPath.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Device target from the release plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiptPath",
+						"type": "unknown",
+						"description": "Absolute receipt path for a release target."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readNativeReceipt",
+				"inputs": [
+					{
+						"name": "readNativeReceipt.file",
+						"type": "string",
+						"required": true,
+						"description": "Absolute receipt path."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readNativeReceipt",
+						"type": "Promise<NativeInstallReceipt | null>",
+						"description": "Stored receipt or null when it is missing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "saveNativeReceipt",
+				"inputs": [
+					{
+						"name": "saveNativeReceipt.file",
+						"type": "string",
+						"required": true,
+						"description": "Absolute receipt path."
+					},
+					{
+						"name": "saveNativeReceipt.receipt",
+						"type": "NativeInstallReceipt",
+						"required": true,
+						"description": "Stored release target receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "saveNativeReceipt",
+						"type": "Promise<void>",
+						"description": "Completion after replacing the receipt atomically."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchesReadback",
+				"inputs": [
+					{
+						"name": "matchesReadback.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "matchesReadback.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Device target from the release plan."
+					},
+					{
+						"name": "matchesReadback.observed",
+						"type": "NativeReadback",
+						"required": true,
+						"description": "Fresh readback received directly from the target."
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchesReadback",
+						"type": "boolean",
+						"description": "Whether the observed revision and artifact or build match the target."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "receiptMatchesTarget",
+				"inputs": [
+					{
+						"name": "receiptMatchesTarget.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "receiptMatchesTarget.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Device target from the release plan."
+					},
+					{
+						"name": "receiptMatchesTarget.receipt",
+						"type": "NativeInstallReceipt",
+						"required": true,
+						"description": "Stored release target receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiptMatchesTarget",
+						"type": "boolean",
+						"description": "Whether the receipt belongs to the same release, device and artifact."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "nativeInstallStatus",
+				"inputs": [
+					{
+						"name": "nativeInstallStatus.root",
+						"type": "string",
+						"required": true,
+						"description": "Private receipt directory."
+					},
+					{
+						"name": "nativeInstallStatus.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "nativeInstallStatus.target",
+						"type": "NativeInstallTarget",
+						"required": true,
+						"description": "Device target from the release plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeInstallStatus",
+						"type": "unknown",
+						"description": "Installed, pending or unconfirmed status for one target."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requirePrimaryInstalled",
+				"inputs": [
+					{
+						"name": "requirePrimaryInstalled.plan",
+						"type": "NativeInstallPlan",
+						"required": true,
+						"description": "Validated release plan."
+					},
+					{
+						"name": "requirePrimaryInstalled.root",
+						"type": "string",
+						"required": true,
+						"description": "Private receipt directory."
+					},
+					{
+						"name": "requirePrimaryInstalled.imported",
+						"type": "string",
+						"required": false,
+						"description": "Optional receipt copied from the primary Mac."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requirePrimaryInstalled",
+						"type": "Promise<void>",
+						"description": "Completion when the exact release has a confirmed primary Mac receipt."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "iphoneBuildReceipt",
+				"inputs": [
+					{
+						"name": "iphoneBuildReceipt.root",
+						"type": "string",
+						"required": true,
+						"description": "Private receipt directory."
+					},
+					{
+						"name": "iphoneBuildReceipt.device",
+						"type": "string",
+						"required": true,
+						"description": "Paired physical iPhone CoreDevice UUID."
+					},
+					{
+						"name": "iphoneBuildReceipt.build",
+						"type": "string",
+						"required": true,
+						"description": "Reported iPhone bundle build number."
+					}
+				],
+				"outputs": [
+					{
+						"name": "iphoneBuildReceipt",
+						"type": "string",
+						"description": "Path indexing a physical device build to its signed source revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "NativeInstallError",
+						"type": "thrown",
+						"description": "Activation was refused, or an artifact, target readback or native command did not match expectations."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.native-install-native-install-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.native-install-native-install-plan",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/native-install/nativeInstallReceipt.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/native-install/nativeInstallReceipt.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

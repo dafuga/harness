@@ -1,0 +1,24 @@
+[
+	{
+		"id": "design-file-access:call",
+		"lane": "call",
+		"description": "Verify design-file-access returns declared outputs [design-file-tool] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"design-inputs"
+		],
+		"expectedOutputFields": [
+			"design-file-tool"
+		]
+	},
+	{
+		"id": "design-file-access:failure",
+		"lane": "failure",
+		"description": "Verify design-file-access honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

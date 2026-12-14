@@ -1,5 +1,5 @@
 import { generateKeyPairSync, createVerify } from 'node:crypto';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { GitHubAppAdapter } from '../../../src/adapters/agents-providers/GitHubAppAdapter';
 import { HealthProbeAdapter } from '../../../src/adapters/agents-providers/HealthProbeAdapter';
 import { TrackerCliAdapter } from '../../../src/adapters/agents-providers/TrackerCliAdapter';
@@ -111,18 +111,29 @@ describe('TrackerCliAdapter', () => {
 				return JSON.stringify({ id: 'newnew1234' });
 			}
 		});
-		expect(await tracker.add('Do a thing', 'why')).toEqual({ id: 'newnew' });
+		expect(await tracker.add('Do a thing', 'why', { whyDifferent: 'Independent client' })).toEqual({
+			id: 'newnew'
+		});
 		expect(seen[0]).toContain('--agent');
+		expect(seen[0]).toContain('--notes=why');
+		expect(seen[0]).toContain('--new=Independent client');
+		expect(seen[0].slice(-2)).toEqual(['--', 'Do a thing']);
 		expect(seen[0][seen[0].indexOf('--agent') + 1]).toBe('demo');
 		expect(seen[0][seen[0].indexOf('--owner') + 1]).toBe('Demo assistant');
 	});
 });
 
 describe('tool set and redaction', () => {
-	test('exposes exactly the reviewed tools and nothing that deploys or merges', () => {
+	test('exposes exactly the reviewed tools and nothing that deploys or merges', async () => {
 		const { adapter } = fakeGitHub();
 		const tracker = new TrackerCliAdapter({ agent: 'demo', owner: 'o', run: async () => '[]' });
-		const health = new HealthProbeAdapter({ staging: 'https://example.com/health' });
+		const fetchHealth = Object.assign(vi.fn<typeof fetch>().mockResolvedValue(new Response(null)), {
+			preconnect: vi.fn<typeof fetch.preconnect>()
+		});
+		const health = new HealthProbeAdapter({ staging: 'https://example.com/health' }, fetchHealth);
+		await expect(health.probe('constructor')).rejects.toThrow('Unknown health target.');
+		expect(fetchHealth).not.toHaveBeenCalled();
+		await expect(health.probe('staging')).resolves.toMatchObject({ name: 'staging', status: 200 });
 		const tools = assistantTools(adapter, tracker, health);
 		expect(tools.map((t) => t.name)).toEqual([
 			'github_search_issues',

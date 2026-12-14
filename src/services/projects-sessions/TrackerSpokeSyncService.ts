@@ -29,7 +29,7 @@ export function createTrackerSpokeRequester(options: TrackerSpokeOptions) {
 			...request,
 			timeoutMs,
 			headers: {
-				authorization: auth.authorizationHeader(request),
+				authorization: auth.authorizationHeader(request, options.now?.()),
 				'content-type': 'application/json',
 				'x-tracker-node': store.node
 			}

@@ -15,6 +15,8 @@ work
 
 # Harness writes these records with canonical JSON and checks their bytes.
 /specification/units/**/*.json
+/specification/loops/*/loop.json
+/specification/loops/*/siblings-*.json
 
 target
 **/src/pages/*/plan.json
@@ -56,3 +58,8 @@ packages/reports/output
 # Artboards are authored designs: harness design checks them, and a reformat would change them.
 /designs/
 /output
+
+# Scorer receipts and reviews pin input bytes by SHA-256. Reports preserve scorer stdout.
+/test/support/build-plan-scores/**/*.json
+/specification/evidence/build-plans/design-only/*/run.json
+/specification/evidence/build-plans/scores/**/*.md

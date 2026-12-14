@@ -1,0 +1,52 @@
+[
+	{
+		"id": "commit-design:call",
+		"lane": "call",
+		"description": "With only factory.json and sheet.png staged, commit-design creates a commit containing just those two files and returns the declared output commit.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"sheet.png"
+		],
+		"expectedOutputFields": [
+			"commit"
+		]
+	},
+	{
+		"id": "commit-design:refused-unrelated-staged",
+		"lane": "failure",
+		"description": "If any file other than factory.json and sheet.png is staged, commit-design refuses with E_UNRELATED_STAGED, creates no commit, and stops per failurePolicy (stop).",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"sheet.png"
+		]
+	},
+	{
+		"id": "commit-design:failure-commit-failed",
+		"lane": "failure",
+		"description": "If the git commit of factory.json and sheet.png fails, commit-design reports E_COMMIT_FAILED, emits no commit output, and stops per failurePolicy (stop).",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"sheet.png"
+		]
+	},
+	{
+		"id": "commit-design:transition-after-draw-sheet",
+		"lane": "transition",
+		"description": "After draw-sheet produces sheet.png, commit-design accepts factory.json and sheet.png and produces the commit output.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"factory.json",
+			"sheet.png"
+		],
+		"expectedOutputFields": [
+			"commit"
+		]
+	}
+]

@@ -13,12 +13,19 @@ extension VaultModel {
     }
 
     func save(_ entry: VaultEntry) async -> Bool {
-        await perform {
+        let previousCount = entries.count
+        let saved = await perform {
             let context = try await authenticate("Save this vault entry")
             defer { context.invalidate() }
             try vault.save(entry, context: context)
             try loadEntries()
         }
+        if saved, VaultRecoveryBackup.shouldPromptAfterFirstLogin(
+            previousCount: previousCount, newCount: entries.count, hasRecoveryBackup: recoveryBackup != nil
+        ) {
+            showRecoverySetupPrompt = true
+        }
+        return saved
     }
 
     func delete(_ label: EntryLabel) async {

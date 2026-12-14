@@ -1,6 +1,7 @@
 // @harness-uid u_xwkimz47da
 import type { VaultRunnerKey } from '../../adapters/accounts-access/VaultSealAdapter.types';
 import type { VaultDeviceRepository } from '../../repositories/accounts-access/VaultDeviceRepository';
+import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type { PrivateBrowserGateService } from './PrivateBrowserGateService';
 
 export interface PrivateBrowserFieldScope {
@@ -26,6 +27,8 @@ export interface PrivateBrowserPhoneConfig {
 	devices: VaultDeviceRepository;
 	viewerGrant?: { deviceId: string; approve(code: string): boolean };
 	now?: () => number;
+	/** Signs an offer with the executor's installed key, which the phone app pins. */
+	signOffer(deviceId: string, offer: PrivateBrowserPhoneOffer): string;
 	/**
 	 * Recheck the reviewed tab, origin, fields and action before submitting.
 	 * Plaintext is UTF-8 for one field, or a validated ordered JSON string array for several.
@@ -35,6 +38,17 @@ export interface PrivateBrowserPhoneConfig {
 		plaintext: Buffer,
 		signal: AbortSignal
 	): Promise<void>;
+}
+
+/** What the phone is told: its approval was used, its refusal was taken, or neither. */
+export type PrivateBrowserDelivery = 'completed' | 'refused' | 'unavailable';
+
+/** What the phone listener serves. The unlock relay answers first while a profile is locked. */
+export interface PrivateBrowserPhoneRoutes {
+	challenge(proof: VaultProof): object | Promise<object>;
+	signedOffer(proof: VaultProof): object | Promise<object>;
+	submit(proof: VaultProof): Promise<PrivateBrowserDelivery>;
+	grantViewer(proof: VaultProof): boolean;
 }
 
 export interface PendingPhoneOffer {

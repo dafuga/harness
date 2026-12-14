@@ -11,6 +11,8 @@ import type {
 
 const TRACKED_LABEL = 'tracked';
 const MAX_TITLE_LENGTH = 300;
+/** QA canary probes (title starts with [canary]) must never be imported or labelled. */
+const CANARY_TITLE = /^\s*\[canary\]/i;
 
 /** @pure */
 function lowerLabelNames(issue: GithubIssueIntakeIssue): string[] {
@@ -83,7 +85,10 @@ export function scopeGithubIssueIntake(
 /** @pure */
 function isIntakeIdentity(issue: GithubIssueIntakeIssue): boolean {
 	return (
-		!issue.pull_request && Number.isSafeInteger(issue.id) && Number.isSafeInteger(issue.number)
+		!issue.pull_request &&
+		!CANARY_TITLE.test(issue.title) &&
+		Number.isSafeInteger(issue.id) &&
+		Number.isSafeInteger(issue.number)
 	);
 }
 

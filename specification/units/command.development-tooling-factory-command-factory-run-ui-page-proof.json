@@ -1,0 +1,114 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-ui-page-proof",
+	"uid": "u_h6d7m6p4de",
+	"kind": "command",
+	"title": "factoryRunUiPageProof",
+	"responsibility": "Owns the factoryRunUiPageProof command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts"],
+		"symbols": ["verifyPageContent"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "verifyPageContent.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "verifyPageContent.part",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyPageContent.width",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "verifyPageContent.mount",
+				"type": "{ target: string; props: Record<string, unknown> }",
+				"required": true,
+				"unknownReason": "The props are the fixture values of the rendered part and differ for each part."
+			}
+		],
+		"outputs": [
+			{
+				"name": "verifyPageContent",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "page content without fixture rows",
+				"type": "thrown",
+				"description": "Throws when a part that must show rows has no fixture rows to compare with."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "verifyPageContent",
+				"inputs": [
+					{
+						"name": "verifyPageContent.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "verifyPageContent.part",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyPageContent.width",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "verifyPageContent.mount",
+						"type": "{ target: string; props: Record<string, unknown> }",
+						"required": true,
+						"unknownReason": "The props are the fixture values of the rendered part and differ for each part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyPageContent",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-stage",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -3,7 +3,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { expect } from '../../../../../test/support/browserTest';
 import type { ElectronApplication, Page } from '../../../../../test/support/browserTest';
-import { enableFixtureStorage, nativeGoogleFixture } from './nativeGoogleFixture';
+import {
+	enableFixtureStorage,
+	fixtureStorageSetup,
+	nativeGoogleFixture
+} from './nativeGoogleFixture';
 import type { OverviewSnapshot } from '../../../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
 import type { HubSpy, HubSpyRecord } from './trackerOverviewPublisherFixture.types';
 export type { HubSpy, HubSpyRecord } from './trackerOverviewPublisherFixture.types';
@@ -128,7 +132,7 @@ export async function startHubSpy(overview?: OverviewSnapshot): Promise<HubSpy> 
 	};
 }
 
-/** Sets the profile before loading the compiled main. Electron can ignore --user-data-dir. */
+/** Sets profile and fixture safeStorage before main loads; SSH runs lack an unlocked Keychain. */
 export async function makeTemporaryDesktopEntry(temp: string, desktopRoot: string, setup = '') {
 	const entry = join(temp, 'entry');
 	const profile = join(temp, 'profile');
@@ -144,6 +148,7 @@ export async function makeTemporaryDesktopEntry(temp: string, desktopRoot: strin
 		const { app } = require('electron');
 		app.setPath('userData', ${JSON.stringify(profile)});
 		app.setAppPath(${JSON.stringify(desktopRoot)});
+		${fixtureStorageSetup}
 		${setup}
 		require(${JSON.stringify(join(desktopRoot, 'dist/main.cjs'))});
 	`

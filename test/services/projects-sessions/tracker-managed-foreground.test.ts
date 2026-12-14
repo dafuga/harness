@@ -8,10 +8,11 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { withTempRepo } from '../../support/temporary';
+import { seedManagedFixtureOrigin } from '../../support/trackerManagedGitFixture';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
 import { onIdleHost } from '../../support/trackerHostResourceFixture';
@@ -29,7 +30,7 @@ import {
 } from '../../support/trackerManagedLaunchAssertions';
 
 import { verifyInPlaceBrief } from '../../support/trackerInPlaceFixture';
-import { expectedTokenUsage } from '../../support/trackerCodexUsageExpectation';
+import { expectedTokenUsage, verifyLinuxUsage } from '../../support/trackerCodexUsageExpectation';
 import {
 	verifyClaudeLinkage,
 	verifyClaudeStartupRejection,
@@ -68,9 +69,9 @@ test(
 		})
 );
 
-async function proveManagedForeground({ root, git }: TemporaryRepo) {
-	git('commit', '--allow-empty', '-m', 'Fixture source');
-	git('remote', 'add', 'origin', 'git@github.com:Greymass/synthetic.git');
+async function proveManagedForeground(repo: TemporaryRepo) {
+	const { root } = repo;
+	seedManagedFixtureOrigin(repo, 'git@github.com:Greymass/synthetic.git');
 	const { config, profiles } = managedFixtureBindings(root);
 	const database = new DatabaseSync(':memory:');
 	const signal = new AbortController().signal;
@@ -120,13 +121,15 @@ async function proveManagedForeground({ root, git }: TemporaryRepo) {
 	}
 }
 
-async function proveNativeUsage({ root, git }: TemporaryRepo, competing: boolean, ops?: string) {
+async function proveNativeUsage(repo: TemporaryRepo, competing: boolean, ops?: string) {
+	const { root } = repo;
 	if (ops) mkdirSync(ops, { mode: 0o700 });
-	else git('commit', '--allow-empty', '-m', 'Fixture source');
-	const { config } = managedFixtureBindings(root);
+	else seedManagedFixtureOrigin(repo);
+	const { config, profiles } = managedFixtureBindings(root);
 	if (competing) writeFileSync(join(root, 'competing-codex-transcript'), '', { mode: 0o600 });
 	const database = new DatabaseSync(':memory:');
 	const signal = new AbortController().signal;
+	vi.stubEnv('HOME', profiles.accountHome);
 	try {
 		const runtime = new TrackerNativeRuntimeService(
 			database,
@@ -166,8 +169,10 @@ async function proveNativeUsage({ root, git }: TemporaryRepo, competing: boolean
 			outcome: 'done',
 			...expectedTokenUsage(Boolean(competing || ops))
 		});
+		await verifyLinuxUsage(root, config, database, competing || !!ops);
 	} finally {
 		database.close();
+		vi.unstubAllEnvs();
 	}
 }
 

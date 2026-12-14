@@ -1,0 +1,69 @@
+{
+	"name": "3cg72h-gemini-quota-tmux-leak",
+	"goal": "Fix Gemini quota probe leaking detached tmux server and agy process (#1441)",
+	"createdAt": "2026-12-08T12:26:51.130Z",
+	"updatedAt": "2026-12-08T13:11:08.089Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:29:25.884Z",
+			"evidence": "Issue #1441: readGeminiQuotaScreen spawns detached tmux (-S <tmp>/harness-gemini-quota-XXXX/tmux new-session -d) running agy, then only runs kill-session -t quota with .catch(() => {}) before rm(directory). When agy ignores SIGHUP or kill-session fails/times out, detached tmux servers (ppid 1) and agy accumulate (101 leaked on MB2). Expected: probe kills tmux server and agy on finish/timeout/error and reaps stale leftovers."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:30:00.958Z",
+			"evidence": "packages/desktop/test/services/gemini-quota-source.test.ts only tests createGeminiQuotaSource with an injected fake reader and never exercises readGeminiQuotaScreen's real tmux spawn, cleanup, failure/timeout, or stale-leftover reaping lifecycle. Strengthen gemini-quota-source.test.ts to run createGeminiQuotaSource against real tmux and a fake agy script asserting zero surviving tmux/agy processes after normal finish, kill-session failure, and pre-existing orphaned leftovers."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:38:46.556Z",
+			"evidence": "Committed clean red test failing on surviving tmux/agy processes and un-reaped orphan servers."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:39:29.135Z",
+			"evidence": "Cherry-picked fix commit: added geminiQuotaCleanup.ts and updated geminiQuotaSource.ts to capture server/pane PIDs via new-session -P -F, call kill-server, terminate process trees before removing socket dir, and reap orphaned/stale harness-gemini-quota tmux servers."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:42:57.966Z",
+			"evidence": "Same unchanged regression test passed at fix commit bf4c3652a0."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-08T12:45:50.367Z",
+			"evidence": "siblings-fa0e28f7-0816-4366-a3a8-5d7e2e2e3a26.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-08T13:11:08.089Z",
+			"evidence": "Desktop unit tests (gemini-quota-source.test.ts 5/5, live-quota-refresh.test.ts 2/2), eslint (0 errors), prettier (--check clean), svelte-check (0 errors), harness audit (0 violations on changed source files), and shared check static:lint/static:types/desktop unit tests all passed. Backend-only desktop main-process change (no UI changes)."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

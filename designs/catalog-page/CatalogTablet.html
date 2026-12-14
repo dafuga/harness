@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="artboard-size" content="834x1194" />
+<title>Catalog page (tablet)</title>
+<style>
+			:root {
+				--hx-color-primary: #f3c33b;
+				--hx-color-secondary: #b2b8bf;
+				--hx-color-tertiary: #73b7ff;
+				--hx-color-success: #228065;
+				--hx-color-warning: #f3ad41;
+				--hx-color-error: #ad434b;
+				--hx-color-info: #4875a4;
+				--hx-color-background: #f2efe3;
+				--hx-color-surface: #f2f5fa;
+				--hx-color-text: #0d1a26;
+				--hx-color-border: #d2d6dc;
+				--hx-color-primary-soft: #f3c33b38;
+				--hx-color-primary-tint: #f3c33b57;
+				--hx-color-primary-wash: #f3c33b24;
+				--hx-color-primary-line: #6e612f73;
+				--hx-color-direct: #f2e0a8;
+				--hx-color-primary-light: #ba9936;
+				--hx-color-primary-contrast: #0d1a26;
+				--hx-color-success-soft: #34d3992e;
+				--hx-color-success-line: #22806566;
+				--hx-color-added: #a9c8b7;
+				--hx-color-warning-soft: #f3ad4124;
+				--hx-color-warning-line: #f3ad4166;
+				--hx-color-error-soft: #f2545b1f;
+				--hx-color-error-line: #ad434b66;
+				--hx-color-removed: #dab3ae;
+				--hx-color-info-soft: #73b7ff29;
+				--hx-color-info-line: #4875a466;
+				--hx-color-indirect: #b7c4cd;
+				--hx-color-scrim: #f2efe3db;
+				--hx-color-scrim-strong: #f2efe3db;
+				--hx-color-shadow: #0d1a2629;
+				--hx-color-surface-raised: #e4e8ed;
+				--hx-color-hover: #0d1a260d;
+				--hx-color-selected: #0d1a2614;
+				--hx-color-text-supporting: #3b4650;
+				--hx-color-text-muted: #56606a;
+				--hx-color-border-strong: #b2b8bf;
+				--hx-color-accent: #6e612f;
+				--hx-shadow-popover: 0 8px 24px #0d1a2629;
+				--hx-shadow-overlay: 0 16px 40px #0d1a2629;
+				--hx-shadow-dialog: 0 24px 80px #0d1a2629;
+				--hx-shadow-sheet: 0 -24px 64px #0d1a2629;
+				color-scheme: light;
+			}
+			:root[data-theme='dark'] {
+				--hx-color-primary: #f3c33b;
+				--hx-color-secondary: #2c4259;
+				--hx-color-tertiary: #73b7ff;
+				--hx-color-success: #34d399;
+				--hx-color-warning: #f3ad41;
+				--hx-color-error: #f2545b;
+				--hx-color-info: #73b7ff;
+				--hx-color-background: #0d1a26;
+				--hx-color-surface: #101f2d;
+				--hx-color-text: #f2f5fa;
+				--hx-color-border: #1f3144;
+				--hx-color-primary-soft: #f3c33b1f;
+				--hx-color-primary-tint: #f3c33b38;
+				--hx-color-primary-wash: #f3c33b0f;
+				--hx-color-primary-line: #f3c33b73;
+				--hx-color-direct: #5e552d;
+				--hx-color-primary-light: #f3d06b;
+				--hx-color-primary-contrast: #0d1a26;
+				--hx-color-success-soft: #34d39924;
+				--hx-color-success-line: #34d39966;
+				--hx-color-added: #1b5b4e;
+				--hx-color-warning-soft: #f3ad4124;
+				--hx-color-warning-line: #f3ad4166;
+				--hx-color-error-soft: #f2545b24;
+				--hx-color-error-line: #f2545b66;
+				--hx-color-removed: #5d2e39;
+				--hx-color-info-soft: #73b7ff24;
+				--hx-color-info-line: #73b7ff66;
+				--hx-color-indirect: #315172;
+				--hx-color-scrim: #0d1a26cc;
+				--hx-color-scrim-strong: #0d1a26eb;
+				--hx-color-shadow: #0d1a26e6;
+				--hx-color-surface-raised: #14273a;
+				--hx-color-hover: #f2f5fa0d;
+				--hx-color-selected: #f2f5fa14;
+				--hx-color-text-supporting: #cbd5e1;
+				--hx-color-text-muted: #8fa1b8;
+				--hx-color-border-strong: #2c4259;
+				--hx-color-accent: #f3c33b;
+				--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+				--hx-shadow-overlay: 0 16px 40px #0d1a26e6;
+				--hx-shadow-dialog: 0 24px 80px #0d1a26e6;
+				--hx-shadow-sheet: 0 -24px 64px #0d1a26e6;
+				color-scheme: dark;
+			}
+
+:root{--hx-font-family-body:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--hx-font-family-code:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--hx-color-background);color:var(--hx-color-text);font:14px/1.5 var(--hx-font-family-body);min-height:100vh;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:transparent;cursor:pointer;border:0}
+.top{display:flex;align-items:center;gap:24px;padding:0 32px;height:60px;border-bottom:1px solid var(--hx-color-border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);display:grid;place-items:center;font-size:12px;font-weight:800}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{padding:8px 12px;border-radius:8px;color:var(--hx-color-text-supporting);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.nav a[aria-current]{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.status-chip{margin-left:auto;color:var(--hx-color-text-muted);font-size:12px}
+main{padding:28px 32px 40px}
+.head h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.head p{color:var(--hx-color-text-muted);margin-top:4px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0 24px}
+.search{flex:1 1 320px;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface)}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:15px}
+.search input::placeholder{color:var(--hx-color-text-muted)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface)}
+.seg button{min-height:36px;padding:0 12px;border-radius:7px;border:1px solid transparent;color:var(--hx-color-text-supporting)}
+.seg button[aria-pressed='true']{background:var(--hx-color-text);color:var(--hx-color-background);font-weight:600}
+.select{height:44px;min-width:0;padding:0 36px 0 14px;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface);color:var(--hx-color-text)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--hx-color-border);border-radius:14px;background:var(--hx-color-surface);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{border:1px solid var(--hx-color-border);display:inline-flex;align-items:center;min-height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--hx-color-surface-raised);color:var(--hx-color-text-supporting);white-space:nowrap}
+.pill.unit{background:var(--hx-color-info-soft);color:var(--hx-color-info)}
+.pill.page{background:var(--hx-color-primary-soft);color:var(--hx-color-accent)}
+.pill.component{background:var(--hx-color-success-soft);color:var(--hx-color-success)}
+.pill.function{background:var(--hx-color-warning-soft);color:var(--hx-color-warning)}
+.pill.service{background:var(--hx-color-hover);color:var(--hx-color-text-supporting)}
+.card-name{font-family:var(--hx-font-family-code);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.card-path{font-family:var(--hx-font-family-code);font-size:12px;color:var(--hx-color-text-muted);overflow-wrap:anywhere}
+.card-desc{color:var(--hx-color-text-supporting);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--hx-color-border);display:flex;justify-content:space-between;gap:8px;color:var(--hx-color-text-muted);font-size:12px}
+.card-open{min-height:44px;border-radius:0 0 14px 14px;margin:-10px -16px -16px;padding:0 16px;border-top:1px solid var(--hx-color-border);text-align:left;color:var(--hx-color-accent);font-weight:600;font-size:13px}
+.quiet{margin-top:20px;color:var(--hx-color-text-muted);font-size:13px}
+.more{margin-top:20px;display:flex;justify-content:center}
+.more button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--hx-color-border)!important;color:var(--hx-color-text-supporting)}
+
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav a{min-height:44px}.head h1{font-size:22px}.status-chip{display:none}
+</style>
+</head>
+<body class="tablet">
+<header class="top"><div class="brand"><span class="mark">H</span>Harness Hub</div>
+<nav class="nav" aria-label="Hub"><a href="#">Home</a><a href="#">Sessions</a><a href="#">Scheduled</a><a href="#">Blockers</a><a href="#" aria-current="page">Catalog</a></nav>
+<span class="status-chip">main · b417482 · indexed 2 min ago</span></header>
+<main>
+<section class="head"><h1>Catalog</h1><p>Every registered unit, page, component, function and service in Harness.</p></section>
+<div class="tools" role="search"><label class="search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search name, path or responsibility" aria-label="Search catalog"></label>
+<div class="seg" role="group" aria-label="Kind"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Units</button><button type="button" aria-pressed="false">Pages</button><button type="button" aria-pressed="false">Components</button><button type="button" aria-pressed="false">Functions</button><button type="button" aria-pressed="false">Services</button></div><select class="select" aria-label="Category"><option>All categories</option><option>Explorer</option><option>Contracts</option><option>Services</option></select></div>
+<section class="grid" aria-label="Catalog">
+<article class="card"><div class="card-top"><span class="pill unit">Unit</span><span class="pill">Contract ok</span></div>
+<div class="card-name">CatalogPage</div><div class="card-path">harness/src/pages/catalog/CatalogPage.tsx</div><p class="card-desc">Browsable catalog of every registered entity, with search and kind filters.</p>
+<div class="card-foot"><span>Used in 3</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open unit</button></article>
+<article class="card"><div class="card-top"><span class="pill component">Component</span><span class="pill">Contract ok</span></div>
+<div class="card-name">ExplorerCard</div><div class="card-path">packages/reports/src/components/ExplorerCard.tsx</div><p class="card-desc">The shared catalog card: kind pill, code name, path and one-line responsibility.</p>
+<div class="card-foot"><span>Used in 27</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open component</button></article>
+<article class="card"><div class="card-top"><span class="pill service">Service</span><span class="pill">Contract ok</span></div>
+<div class="card-name">UnitRegistry</div><div class="card-path">src/services/unit/UnitRegistry.ts</div><p class="card-desc">Reads the unit index and answers lookups by id, path or alias.</p>
+<div class="card-foot"><span>Used in 9</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open service</button></article>
+<article class="card"><div class="card-top"><span class="pill function">Function</span><span class="pill">Needs review</span></div>
+<div class="card-name">formatContractStatus</div><div class="card-path">src/utils/contractStatus.ts</div><p class="card-desc">Maps a contract freshness result to a label and tone. Pure.</p>
+<div class="card-foot"><span>Used in 4</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open function</button></article>
+<article class="card"><div class="card-top"><span class="pill page">Page</span><span class="pill">Contract ok</span></div>
+<div class="card-name">Explorer · Units</div><div class="card-path">packages/reports/src/pages/units.tsx</div><p class="card-desc">Detail and list page for registered units, with their History tab.</p>
+<div class="card-foot"><span>Route /units</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open page</button></article>
+<article class="card"><div class="card-top"><span class="pill unit">Unit</span><span class="pill">Contract ok</span></div>
+<div class="card-name">contracts.map</div><div class="card-path">src/cli/contracts/map.ts</div><p class="card-desc">Finds the owning contracts and recorded dependencies for a source path.</p>
+<div class="card-foot"><span>Used in 6</span><span>Changed 2 d ago</span></div><button class="card-open" type="button">Open unit</button></article>
+</section>
+<p class="quiet">Showing 6 of 142 entities · filtered by Unit · sorted by name</p>
+<div class="more"><button type="button">Show more</button></div>
+</main>
+</body>
+</html>

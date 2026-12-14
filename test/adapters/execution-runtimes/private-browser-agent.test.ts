@@ -30,6 +30,7 @@ function deviceDelivery(gate: PrivateBrowserGateService) {
 		origin
 	);
 	const delivery = new PrivateBrowserPhoneService({
+		signOffer: () => 'synthetic-signature',
 		gate,
 		devices,
 		submitField: async () => undefined

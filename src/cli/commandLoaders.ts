@@ -20,6 +20,14 @@ export const commandLoaders = {
 			await import('../commands/projects-sessions/HarborInspectionCommand');
 		new HarborInspectionCommand().register(program);
 	},
+	plan: async (program: Command) => {
+		const { BuildCommand } = await import('../commands/development-tooling/BuildCommand');
+		new BuildCommand().registerPlan(program);
+	},
+	build: async (program: Command) => {
+		const { BuildCommand } = await import('../commands/development-tooling/BuildCommand');
+		new BuildCommand().register(program);
+	},
 	benchmark: async (program: Command) => {
 		const m = await import('./program/BenchmarkCommand');
 		m.registerBenchmarkCommand(program);
@@ -68,6 +76,10 @@ export const commandLoaders = {
 		const m = await import('../commands/development-tooling/ContractsCommand');
 		new m.ContractsCommand().register(program);
 	},
+	optimize: async (program: Command) => {
+		const m = await import('../commands/development-tooling/OptimizeCommand');
+		new m.OptimizeCommand().register(program);
+	},
 	impact: async (program: Command) => {
 		const m = await import('./program/ImpactCommand');
 		m.registerImpactCommand(program);
@@ -112,6 +124,11 @@ export const commandLoaders = {
 		const m = await import('./../commands/networking-security/ApiCommand');
 		new m.ApiCommand().register(program);
 	},
+	vault: async (program: Command) => {
+		const { VaultManagementCommand } =
+			await import('../commands/accounts-access/VaultManagementCommand');
+		new VaultManagementCommand().register(program);
+	},
 	credential: async (program: Command) => {
 		const m = await import('./../commands/accounts-access/CredentialCommand');
 		new m.CredentialCommand().register(program);
@@ -147,6 +164,10 @@ export const commandLoaders = {
 	'container-browser': async (program: Command) => {
 		const m = await import('../commands/execution-runtimes/ContainerBrowserCommand');
 		new m.ContainerBrowserCommand().register(program);
+	},
+	mythos: async (program: Command) => {
+		const m = await import('../commands/execution-runtimes/MythosCommand');
+		new m.MythosCommand().register(program);
 	},
 	'x-digest': async (program: Command) => {
 		const m = await import('../commands/agents-providers/XDigestCommand');

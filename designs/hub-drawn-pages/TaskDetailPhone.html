@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="artboard-size" content="390x844"><title>HubTaskDetailPage phone</title>
+<style>
+:root{
+--hx-color-background:#f2f5fa;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;
+--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary:#755200;
+--hx-color-ask:#f1eede;--hx-color-ask-line:#cdc6a2;--hx-color-ask-head:#6e5a1f;--hx-color-option:#f6f5ef;--hx-color-option-line:#c9c4ac;
+--hx-color-chip-need:#f3dde1;--hx-color-chip-need-text:#2a1a20;--hx-color-chip-rec:#ecdfb4;--hx-color-chip-rec-text:#5e4500;
+--hx-color-chip-run:#d4eee2;--hx-color-chip-run-text:#0c6645;--hx-color-chip-grey:#e3e6eb;--hx-color-chip-grey-text:#33414f;
+}
+:root[data-theme="dark"]{
+--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;
+--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;
+--hx-color-ask:#1d2422;--hx-color-ask-line:#4a4630;--hx-color-ask-head:#e3c36a;--hx-color-option:#14273a;--hx-color-option-line:#2c4259;
+--hx-color-chip-need:#3a2430;--hx-color-chip-need-text:#f6c9d0;--hx-color-chip-rec:#3b3318;--hx-color-chip-rec-text:#f3c33b;
+--hx-color-chip-run:#123a30;--hx-color-chip-run-text:#34d399;--hx-color-chip-grey:#1f3144;--hx-color-chip-grey-text:#cbd5e1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;min-height:844px;background:var(--hx-color-background);color:var(--hx-color-text);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:hidden}
+.top{display:flex;align-items:center;gap:14px;padding:8px 16px 10px 18px;border-bottom:1px solid var(--hx-color-border)}
+.back{width:20px;height:20px;flex:none;color:var(--hx-color-text)}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--hx-color-text-muted)}
+h1{font-size:16px;font-weight:700;margin-top:5px}
+.chip{display:inline-flex;align-items:center;flex:none;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;line-height:1.2;white-space:nowrap}
+.need{background:var(--hx-color-chip-need);color:var(--hx-color-chip-need-text)}
+.rec{background:var(--hx-color-chip-rec);color:var(--hx-color-chip-rec-text);border-radius:4px;padding:2px 7px}
+.run{background:var(--hx-color-chip-run);color:var(--hx-color-chip-run-text)}
+.grey{background:var(--hx-color-chip-grey);color:var(--hx-color-chip-grey-text)}
+main{padding:16px 16px 24px}
+.ask{background:var(--hx-color-ask);border:1px solid var(--hx-color-ask-line);border-radius:10px;padding:12px 12px 12px}
+.ask .from{font-size:12px;font-weight:600;color:var(--hx-color-ask-head);line-height:1.55}
+.ask .q{font-size:14.5px;font-weight:700;line-height:1.45;margin:10px 0 10px}
+.opt{background:var(--hx-color-option);border:1px solid var(--hx-color-option-line);border-radius:8px;padding:9px 12px 9px;margin-top:8px}
+.opt:first-of-type{margin-top:0}
+.opt b{display:flex;align-items:center;gap:8px;font-size:14px}
+.opt p{font-size:12px;font-weight:600;color:var(--hx-color-text-muted);margin-top:4px}
+.note{margin-top:20px;border-left:2px solid var(--hx-color-border-strong);padding:0 0 0 9px;font-size:12px;line-height:1.5;color:var(--hx-color-text-muted)}
+h2{font-size:12.5px;font-weight:600;color:var(--hx-color-text-supporting);margin:16px 0 8px}
+.list{border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-surface)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-top:1px solid var(--hx-color-border)}
+.row:first-child{border-top:0}
+.row b{display:block;font-size:14px;font-weight:400}
+.row span.s{display:block;font-size:12px;color:var(--hx-color-text-muted);margin-top:6px}
+.hist{margin-top:16px}
+.hist h3{font-size:12px;font-weight:600;color:var(--hx-color-text-supporting);margin-bottom:10px}
+.h{display:flex;gap:16px;font-size:12px;color:var(--hx-color-text-supporting);margin-top:6px}
+.h span:first-child{width:36px;flex:none}
+</style></head>
+<body>
+<header class="top">
+<svg class="back" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>
+<div><div class="meta"><span class="chip need">Needs you</span><span>Delta · started 14:05</span></div><h1>Ship the Delta importer</h1></div>
+</header>
+<main>
+<section class="ask">
+<div class="from">Asked by a subsession · Check the importer on staging · waiting 12 min</div>
+<div class="q">14 rows on staging have no customer. Skip them or stop the import?</div>
+<div class="opt"><b>Skip the 14 rows <span class="chip rec">Recommended</span></b><p>Import the other 2,386 and list the skipped rows.</p></div>
+<div class="opt"><b>Stop the import</b><p>Nothing is imported until the rows are fixed.</p></div>
+<div class="opt"><b>Other…</b><p>Write your own answer.</p></div>
+</section>
+<p class="note">Your answer goes to the subsession that asked. The task keeps its place in Needs you until every question is answered.</p>
+<h2>Subsessions · 4 · 1 needs you, 1 running, 1 queued, 1 done</h2>
+<div class="list">
+<div class="row"><div><b>Check the importer on staging</b><span class="s">Asked 12 min ago · Studio Mac</span></div><span class="chip need">Needs you</span></div>
+<div class="row"><div><b>Map the old customer fields</b><span class="s">Started 14:31 · Studio Mac</span></div><span class="chip run">Running</span></div>
+<div class="row"><div><b>Review the importer code</b><span class="s">Starts after the mapping</span></div><span class="chip grey">Queued</span></div>
+<div class="row"><div><b>Write the importer tests</b><span class="s">Finished 14:20 · Laptop</span></div><span class="chip grey">Done</span></div>
+</div>
+<section class="hist"><h3>History</h3>
+<div class="h"><span>14:05</span><span>You asked for this task in chat</span></div>
+<div class="h"><span>14:07</span><span>The session started 4 subsessions</span></div>
+</section>
+</main>
+</body></html>

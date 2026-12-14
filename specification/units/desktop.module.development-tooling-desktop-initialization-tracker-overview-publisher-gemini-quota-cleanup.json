@@ -1,0 +1,153 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-gemini-quota-cleanup",
+	"uid": "u_e5xpgghmq4",
+	"kind": "module",
+	"title": "geminiQuotaCleanup",
+	"responsibility": "Owns the geminiQuotaCleanup library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaCleanup.ts"
+		],
+		"symbols": ["geminiQuotaProbePrefix", "reapStaleGeminiQuotaProbes", "cleanupGeminiQuotaProbe"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "reapStaleGeminiQuotaProbes.rootDir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reapStaleGeminiQuotaProbes.tmux",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reapStaleGeminiQuotaProbes.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": true
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe.run",
+				"type": "(args: string[]) => Promise<string>",
+				"required": true
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe.socket",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe.tracked",
+				"type": "{ serverPid: number; panePid: number }",
+				"required": true
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe.env",
+				"type": "NodeJS.ProcessEnv",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "geminiQuotaProbePrefix",
+				"type": "unknown"
+			},
+			{
+				"name": "reapStaleGeminiQuotaProbes",
+				"type": "unknown"
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "reapStaleGeminiQuotaProbes",
+				"inputs": [
+					{
+						"name": "reapStaleGeminiQuotaProbes.rootDir",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reapStaleGeminiQuotaProbes.tmux",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reapStaleGeminiQuotaProbes.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reapStaleGeminiQuotaProbes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cleanupGeminiQuotaProbe",
+				"inputs": [
+					{
+						"name": "cleanupGeminiQuotaProbe.run",
+						"type": "(args: string[]) => Promise<string>",
+						"required": true
+					},
+					{
+						"name": "cleanupGeminiQuotaProbe.socket",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "cleanupGeminiQuotaProbe.tracked",
+						"type": "{ serverPid: number; panePid: number }",
+						"required": true
+					},
+					{
+						"name": "cleanupGeminiQuotaProbe.env",
+						"type": "NodeJS.ProcessEnv",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cleanupGeminiQuotaProbe",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaCleanup.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaCleanup.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

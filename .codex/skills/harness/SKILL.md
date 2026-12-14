@@ -7,6 +7,10 @@ description: Use this repository's Harness generators, audits, loops and revisio
 
 Use this skill whenever you are planning, implementing, reviewing, or verifying code in this Harness CLI project.
 
+## Module Types
+
+Harness organizes work into two module types, both using `harness design|plan|build`: **UI modules** (visual pages, components, and features under `ui <Name>`) and **factory modules** (non-visual lines of code and AI-powered steps running in a context under granted permissions under `factory <Name>`). See `GLOSSARY.md` for the shared vocabulary covering steps, placement, permissions, grants, limits, guards, receipts, and runtime execution.
+
 ## Contracts first
 
 Start with `harness contracts map <source-path-or-folder>` to find the owning contracts and their recorded dependencies/dependents. Use `harness contracts list --area <category>` or `harness contracts search "term" -i --limit 10`, then `harness contracts show <id-or-path>` before opening implementation. Add `--json` for structured output; search also supports `--regex`, `--folder` and `--kind`. Run `harness info contracts` for examples and exact matching rules.
@@ -443,3 +447,7 @@ When changing a scaffold shape or name, update emitted source, generated tests a
 Pure helper SDK exports keep their callable names. When an existing SDK binding already uses that name, preserve it and qualify the helper export with a Helper suffix (then a numeric suffix if necessary); regenerating the helper must be idempotent. Keep the same-name util/helper CLI compilation scenario alongside export-to-emitted-file coherence coverage when changing helper scaffolds.
 
 When changing a shared Game renderer, include the root `test/game-runtime.test.ts` consumer guard in owning qualification, even when full CLI/native suites are deferred. Verify semantic object visibility and retained references; inactive scene containers must not change what a visibility assertion means.
+
+## Build requests
+
+Use `harness info build` for supported build modes. Run `harness design page <name>` to save its approved artboards, then `harness plan page <name>` to infer data needs, sections and shared controls from design pictures. The later `harness build page <name>` handles contracts and implementation. Inspect the pictures, model usage and cost in the printed run directory. Run `harness build <kind> <name> --goal <text> --dry-run` in the project checkout to see which registered unit, component contracts and design canvases are available at the selected commit. Offline qualification uses `--mock`. A fixture review and fixture tester result provide evidence about command orchestration only.

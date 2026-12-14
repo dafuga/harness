@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "HubBrowserViewerDialog: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Browser viewer dialog: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Browser viewer: phone"
+		}
+	]
+}

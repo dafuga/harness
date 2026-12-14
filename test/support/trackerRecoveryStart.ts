@@ -17,11 +17,15 @@ export async function startAndDrop(
 	for (let index = 0; index < 12; index++)
 		runtime.store.appendLocal({ itemId: id, fields: { 'note+': 'Progress note ' + index } });
 	expect((await managedTrackerItemRequest(runtime, id, 'launch')).ok).toBe(true);
+	// The first tick fetches the fixture's remote default and starts a real tmux worker.
 	await expect
-		.poll(async () => {
-			await dispatch();
-			return database.prepare('SELECT state FROM runs WHERE id = 1').get();
-		})
+		.poll(
+			async () => {
+				await dispatch();
+				return database.prepare('SELECT state FROM runs WHERE id = 1').get();
+			},
+			{ timeout: 5000 }
+		)
 		.toMatchObject({ state: 'running' });
 	const pane = () =>
 		tmux('display-message', '-p', '-t', 'auto-recovr-r1:', '#{pid} #{pane_pid} #{pane_dead}');

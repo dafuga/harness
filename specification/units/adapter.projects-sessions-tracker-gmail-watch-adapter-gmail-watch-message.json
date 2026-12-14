@@ -1,0 +1,118 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-gmail-watch-adapter-gmail-watch-message",
+	"uid": "u_jykyazej2b",
+	"kind": "adapter",
+	"title": "gmailWatchMessage",
+	"responsibility": "Owns the gmailWatchMessage integration boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-gmail-watch-adapter/gmailWatchMessage.ts"],
+		"symbols": ["stripQuotedReplyChain", "toGmailWatchEvent"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "stripQuotedReplyChain.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "toGmailWatchEvent.account",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "toGmailWatchEvent.message",
+				"type": "GmailMessageRecord",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "stripQuotedReplyChain",
+				"type": "string"
+			},
+			{
+				"name": "toGmailWatchEvent",
+				"type": "InboundWatchEvent"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "stripQuotedReplyChain",
+				"inputs": [
+					{
+						"name": "stripQuotedReplyChain.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stripQuotedReplyChain",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "toGmailWatchEvent",
+				"inputs": [
+					{
+						"name": "toGmailWatchEvent.account",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "toGmailWatchEvent.message",
+						"type": "GmailMessageRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toGmailWatchEvent",
+						"type": "InboundWatchEvent"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.projects-sessions-mock-inbound-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-gmail-watch",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-gmail-watch-adapter/gmailWatchMessage.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-gmail-watch-adapter/gmailWatchMessage.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

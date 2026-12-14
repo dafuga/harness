@@ -1,0 +1,99 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.function.projects-sessions-hub-home-hub-personal-workspace-navigation",
+	"uid": "u_bh6qfpwzmq",
+	"kind": "function",
+	"title": "hubPersonalWorkspaceNavigation",
+	"responsibility": "Keeps the selected tab, scope, chat, agent detail and reply drawer for one mounted Hub Home workspace.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte.ts"
+		],
+		"symbols": ["hubPersonalWorkspaceNavigation"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "hubPersonalWorkspaceNavigation.personalScope",
+				"type": "() => HubScope | undefined",
+				"required": true,
+				"description": "Reactive getter for the scope delivered by the personal workspace snapshot."
+			},
+			{
+				"name": "hubPersonalWorkspaceNavigation.setScope",
+				"type": "(scope: HubScope) => Promise<void>",
+				"required": true,
+				"description": "Persists the selected scope through the workspace actions supplied by the caller."
+			}
+		],
+		"outputs": [
+			{
+				"name": "hubPersonalWorkspaceNavigation",
+				"type": "unknown",
+				"description": "Reactive navigation state with actions for changing scope and tabs and opening agent detail."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "hubPersonalWorkspaceNavigation",
+				"inputs": [
+					{
+						"name": "hubPersonalWorkspaceNavigation.personalScope",
+						"type": "() => HubScope | undefined",
+						"required": true,
+						"description": "Reactive getter for the scope delivered by the personal workspace snapshot."
+					},
+					{
+						"name": "hubPersonalWorkspaceNavigation.setScope",
+						"type": "(scope: HubScope) => Promise<void>",
+						"required": true,
+						"description": "Persists the selected scope through the workspace actions supplied by the caller."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubPersonalWorkspaceNavigation",
+						"type": "unknown",
+						"description": "Reactive navigation state with actions for changing scope and tabs and opening agent detail."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-pages-shell-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

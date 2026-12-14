@@ -1,0 +1,69 @@
+{
+	"name": "factory-build-spec-shape",
+	"goal": "Build prompt shows the factory.json shape so built steps read states.nodes, not states keys (#1521)",
+	"createdAt": "2026-12-09T05:55:53.118Z",
+	"updatedAt": "2026-12-09T06:18:57.066Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:10:07.583Z",
+			"evidence": "#1521: built self-check took states keys (initial/terminal/nodes) as state ids; expected states.nodes[].id. Repro: live run-factory on DesignFactory-live10 (buildrun 9cd7acdfde)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:10:42.576Z",
+			"evidence": "test/factory-build.test.ts prompt case only checked contract names; no part read a shared document, so nothing asserted the prompt shows factory.json's shape. Strengthened that case with a factory.json input."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:14:18.497Z",
+			"evidence": "Red at 5bdbb0783b: bun x vitest run test/factory-build.test.ts -t 'kind-specific goal' failed: expected prompt to contain 'factory.json has this shape'."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:14:54.645Z",
+			"evidence": "bfa0e69d54: factoryBuildDocShapes.ts adds a FactorySpec-typed example to the prompt of parts that read or write factory.json."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:15:32.704Z",
+			"evidence": "Green at bfa0e69d54, same unchanged command and test: passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-09T06:18:57.066Z",
+			"evidence": "siblings-5c3d32c6-a7ce-4a6f-baac-cce0e9596386.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-ui-page-slot",
+	"uid": "u_6ajwylqzan",
+	"kind": "command",
+	"title": "factoryUiPageSlot",
+	"responsibility": "Owns the factoryUiPageSlot command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryUiPageSlot.ts"],
+		"symbols": ["slotFiles", "pageRoot", "slotSheets", "pageSlot"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "pageRoot.name",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "pageRoot.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "slotSheets.files",
+				"type": "Map<string, string>",
+				"required": true
+			},
+			{
+				"name": "pageSlot.files",
+				"type": "Map<string, string>",
+				"required": true
+			},
+			{
+				"name": "pageSlot.name",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "slotFiles",
+				"type": "unknown"
+			},
+			{
+				"name": "pageRoot",
+				"type": "unknown"
+			},
+			{
+				"name": "slotSheets",
+				"type": "unknown"
+			},
+			{
+				"name": "pageSlot",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "pageRoot",
+				"inputs": [
+					{
+						"name": "pageRoot.name",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "pageRoot.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageRoot",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "slotSheets",
+				"inputs": [
+					{
+						"name": "slotSheets.files",
+						"type": "Map<string, string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "slotSheets",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageSlot",
+				"inputs": [
+					{
+						"name": "pageSlot.files",
+						"type": "Map<string, string>",
+						"required": true
+					},
+					{
+						"name": "pageSlot.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageSlot",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryUiPageSlot.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryUiPageSlot.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

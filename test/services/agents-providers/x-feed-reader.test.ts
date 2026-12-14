@@ -18,7 +18,13 @@ const row = (id: string) => ({
 });
 
 /** A scripted X tab: its address and what each read of it returns. */
-function browser(options: { url: string; after?: string; check?: boolean; empty?: boolean }) {
+function browser(options: {
+	url: string;
+	after?: string;
+	check?: boolean;
+	empty?: boolean;
+	onEvaluate?: (script: string, setUrl: (next: string) => void) => void;
+}) {
 	const log: string[] = [];
 	let url = options.url;
 	let feed = 'forYou';
@@ -31,11 +37,16 @@ function browser(options: { url: string; after?: string; check?: boolean; empty?
 		},
 		evaluate: async (script: string) => {
 			log.push(`evaluate ${url}`);
-			if (script === siteCheckScript) return !!options.check;
-			if (script === readPostsScript) return options.empty ? [] : feeds[feed].map(row);
-			if (script === selectHomeTabScript(1)) return ((feed = 'following'), 'clicked');
-			if (script === selectHomeTabScript(0)) return ((feed = 'forYou'), 'clicked');
+			const notify = () =>
+				options.onEvaluate?.(script, (next) => {
+					url = next;
+				});
+			if (script === siteCheckScript) return (notify(), !!options.check);
+			if (script === readPostsScript) return (notify(), options.empty ? [] : feeds[feed].map(row));
+			if (script === selectHomeTabScript(1)) return ((feed = 'following'), notify(), 'clicked');
+			if (script === selectHomeTabScript(0)) return ((feed = 'forYou'), notify(), 'clicked');
 			expect(script).toBe(scrollScript);
+			notify();
 			return undefined;
 		},
 		close: () => void log.push('close')
@@ -83,6 +94,41 @@ test('a redirect to sign-in stops before anything on that page is evaluated', as
 test('a verification widget on a feed address stops the read', async () => {
 	const { reader } = browser({ url: 'about:blank', check: true });
 	await expect(reader.read(10)).resolves.toEqual({ status: 'site-check' });
+});
+
+test('a mid-read redirect before tab select stops without evaluating the new page', async () => {
+	const { reader, log } = browser({
+		url: 'https://x.com/home',
+		onEvaluate: (script, setUrl) => {
+			if (script === readPostsScript) setUrl('https://x.com/i/flow/login');
+		}
+	});
+	await expect(reader.read(10)).resolves.toEqual({ status: 'signed-out' });
+	expect(log).not.toContain('evaluate https://x.com/i/flow/login');
+});
+
+test('a mid-read redirect before scrolling stops without evaluating the new page', async () => {
+	let reads = 0;
+	const { reader, log } = browser({
+		url: 'https://x.com/home',
+		onEvaluate: (script, setUrl) => {
+			if (script === readPostsScript && ++reads === 2) setUrl('https://x.com/account/access');
+		}
+	});
+	await expect(reader.read(10)).resolves.toEqual({ status: 'site-check' });
+	expect(log).not.toContain('evaluate https://x.com/account/access');
+});
+
+test('a mid-read redirect during mentions collection stops instead of returning ok', async () => {
+	let scrolls = 0;
+	const { reader, log } = browser({
+		url: 'https://x.com/home',
+		onEvaluate: (script, setUrl) => {
+			if (script === scrollScript && ++scrolls === 9) setUrl('https://x.com/i/flow/login');
+		}
+	});
+	await expect(reader.read(10)).resolves.toEqual({ status: 'signed-out' });
+	expect(log).not.toContain('evaluate https://x.com/i/flow/login');
 });
 
 test('reads Following, For you and mentions; an empty home feed is an error', async () => {

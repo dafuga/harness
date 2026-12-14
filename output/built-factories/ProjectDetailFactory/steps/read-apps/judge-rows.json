@@ -1,0 +1,30 @@
+[
+	{
+		"id": "read-apps:call",
+		"lane": "call",
+		"description": "Verify read-apps returns declared outputs [apps, id, name, platform] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId",
+			"entities",
+			"authorized"
+		],
+		"expectedOutputFields": [
+			"apps",
+			"id",
+			"name",
+			"platform"
+		],
+		"fixture": "mock-read-apps"
+	},
+	{
+		"id": "read-apps:failure",
+		"lane": "failure",
+		"description": "Verify read-apps honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-read-apps"
+	}
+]

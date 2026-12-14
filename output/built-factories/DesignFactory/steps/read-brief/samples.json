@@ -1,0 +1,122 @@
+{
+	"read-brief:call": {
+		"name": "sprint-forge",
+		"spec": "briefs/sprint-forge.md",
+		"trackerItem": "TRK-142",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory that turns sprint notes into release summaries.\nInput: markdown notes from the team wiki.\nOutput: a one-page summary per sprint.\nMust run weekly without manual steps.\nFailures stop the run and notify the owner.\nBudget is tracked per run.\nDone when three sprints are summarised."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	},
+	"read-brief:tools-inputs-shape": {
+		"name": "sprint-forge",
+		"spec": "briefs/sprint-forge.md",
+		"trackerItem": "TRK-142",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory that turns sprint notes into release summaries.\nInput: markdown notes from the team wiki.\nOutput: a one-page summary per sprint.\nMust run weekly without manual steps.\nFailures stop the run and notify the owner.\nBudget is tracked per run.\nDone when three sprints are summarised."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	},
+	"read-brief:refused-no-tracker-item": {
+		"name": "sprint-forge",
+		"goal": "Build a factory that summarises sprints.\nInput: notes.\nOutput: summary.\nRuns weekly.\nStops on failure.",
+		"budget": 25,
+		"mock": false
+	},
+	"read-brief:mock-refuses-paid-calls": {
+		"name": "sprint-forge",
+		"spec": "briefs/sprint-forge.md",
+		"trackerItem": "TRK-142",
+		"budget": 10,
+		"mock": true,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory that turns sprint notes into release summaries.\nInput: markdown notes from the team wiki.\nOutput: a one-page summary per sprint.\nMust run weekly without manual steps.\nFailures stop the run and notify the owner.\nBudget is tracked per run."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	},
+	"read-brief:failure": {
+		"name": "sprint-forge",
+		"spec": "briefs/too-short.md",
+		"trackerItem": "TRK-142",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory.\nMake it fast."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	},
+	"read-brief:invalid-name": {
+		"name": "Bad Name!!",
+		"spec": "briefs/sprint-forge.md",
+		"trackerItem": "TRK-142",
+		"budget": 25,
+		"mock": false,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory that turns sprint notes into release summaries.\nInput: markdown notes from the team wiki.\nOutput: a one-page summary per sprint.\nMust run weekly without manual steps.\nFailures stop the run and notify the owner."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	},
+	"read-brief:budget-cap": {
+		"name": "sprint-forge",
+		"spec": "briefs/sprint-forge.md",
+		"trackerItem": "TRK-142",
+		"budget": 100000,
+		"mock": false,
+		"$actions": {
+			"fs:read-brief": {
+				"reply": {
+					"content": "Build a factory that turns sprint notes into release summaries.\nInput: markdown notes from the team wiki.\nOutput: a one-page summary per sprint.\nMust run weekly without manual steps.\nFailures stop the run and notify the owner."
+				}
+			},
+			"tracker:read-item": {
+				"reply": {
+					"content": "TRK-142: Sprint summary factory"
+				}
+			}
+		}
+	}
+}

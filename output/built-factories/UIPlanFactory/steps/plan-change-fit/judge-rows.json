@@ -1,0 +1,56 @@
+[
+	{
+		"id": "plan-change-fit:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for plan-change-fit; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"vision-checked crops",
+			"plan-sections output",
+			"plan-shared output",
+			"earlier approved board"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"change-fit classification per part: keep/adapt/new/replace",
+			"change-plan"
+		],
+		"fixture": "mock/replies/plan-change-fit"
+	},
+	{
+		"id": "plan-change-fit:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for plan-change-fit; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"vision-checked crops",
+			"plan-sections output",
+			"plan-shared output",
+			"earlier approved board"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"change-fit classification per part: keep/adapt/new/replace",
+			"change-plan"
+		],
+		"fixture": "mock/replies/plan-change-fit"
+	},
+	{
+		"id": "plan-change-fit:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for plan-change-fit; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"vision-checked crops",
+			"plan-sections output",
+			"plan-shared output",
+			"earlier approved board"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/plan-change-fit"
+	}
+]

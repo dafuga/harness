@@ -1,0 +1,135 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-line-plan",
+	"uid": "u_tmu2vzl4j5",
+	"kind": "workflow",
+	"title": "factoryLinePlan",
+	"responsibility": "Plans a factory line from its spec: each step's upstream steps (after, join and the members of a group it joins), its parallel group, its attempt limit and whether a failure stops the line.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/factoryLinePlan.ts"],
+		"symbols": ["planFactoryLine", "attemptLimit", "stopsLineOnFailure"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "planFactoryLine.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "attemptLimit.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "stopsLineOnFailure.step",
+				"type": "FactoryStep",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "planFactoryLine",
+				"type": "FactoryLinePlan"
+			},
+			{
+				"name": "attemptLimit",
+				"type": "number"
+			},
+			{
+				"name": "stopsLineOnFailure",
+				"type": "boolean"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "planFactoryLine",
+				"inputs": [
+					{
+						"name": "planFactoryLine.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planFactoryLine",
+						"type": "FactoryLinePlan"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "attemptLimit",
+				"inputs": [
+					{
+						"name": "attemptLimit.step",
+						"type": "FactoryStep",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "attemptLimit",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "stopsLineOnFailure",
+				"inputs": [
+					{
+						"name": "stopsLineOnFailure.step",
+						"type": "FactoryStep",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "stopsLineOnFailure",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/factoryLinePlan.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/factoryLinePlan.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

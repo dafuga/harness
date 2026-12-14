@@ -1,0 +1,191 @@
+{
+	"resolve-feedback-and-load-assets:call": {
+		"preflight-result": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
+		},
+		"tracker-item": "landing-page-desktop-home",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
+				}
+			},
+			"playwright:launch": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"resolve-feedback-and-load-assets:tools": {
+		"preflight-result": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
+		},
+		"tracker-item": "landing-page-desktop-home",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
+				}
+			},
+			"playwright:launch": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"resolve-feedback-and-load-assets:transition": {
+		"preflight-result": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
+		},
+		"tracker-item": "landing-page-desktop-home",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "# landing-page-desktop-home\nBrief: briefs/landing-page.md\nReference PNG: references/landing-page-desktop-home.png\nShared shell: shared/shell.html\nExisting HTML: pages/landing-page.html\n\nPinned review rework feedback:\n- Header nav overlaps hero on desktop-home canvas; increase top padding and fix CTA contrast.\n- Align pricing cards in a 3-column grid.\n\nPrevious commit: 3f2a9c1e7b4a5d6e8f9012345678abcdef012345"
+				}
+			},
+			"playwright:launch": {
+				"reply": {
+					"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+					"format": "png"
+				}
+			}
+		}
+	},
+	"resolve-feedback-and-load-assets:failure": {
+		"preflight-result": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": false
+		},
+		"tracker-item": "landing-page-desktop-home"
+	},
+	"resolve-feedback-and-load-assets:refused-paid-call": {
+		"preflight-result": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home",
+			"inventory-checked": true,
+			"duplicate-check": "passed",
+			"pairing-check": "passed",
+			"checked-count": 1,
+			"inventory-count": 1,
+			"budget-usd": 10,
+			"mock": true,
+			"no-publish": false,
+			"publish-ready": true,
+			"git": {
+				"publish-skipped": false,
+				"publish-ready": true,
+				"origin-ready": true,
+				"head-pushed": true,
+				"staged": [],
+				"staged-count": 0,
+				"remote": "origin"
+			},
+			"existing-decision": "keep-existing",
+			"keep-existing": true,
+			"preflight-passed": true
+		},
+		"tracker-item": "landing-page-desktop-home",
+		"$actions": {
+			"tracker:read": {
+				"error": "PAID_CALL_REFUSED_IN_MOCK"
+			}
+		}
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "HubPagesShell — canonical Option B layout frame",
+	"artboards": [
+		{
+			"file": "HubPagesShell-desktop.html",
+			"title": "HubPagesShell: desktop"
+		},
+		{
+			"file": "HubPagesShell-tablet.html",
+			"title": "HubPagesShell: tablet"
+		},
+		{
+			"file": "HubPagesShell-phone.html",
+			"title": "HubPagesShell: phone"
+		}
+	]
+}

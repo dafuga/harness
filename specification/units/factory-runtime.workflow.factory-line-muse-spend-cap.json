@@ -1,0 +1,206 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-muse-spend-cap",
+	"uid": "u_vk2mlylgur",
+	"kind": "workflow",
+	"title": "MuseSpendCap",
+	"responsibility": "Owns the MuseSpendCap command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/MuseSpendCap.ts"],
+		"symbols": [
+			"DEFAULT_MUSE_META_CAP_USD",
+			"MUSE_CAP_WARNING_RATIO",
+			"MUSE_MODEL_PRICING",
+			"estimateMuseCostUsd",
+			"MuseSpendCapTracker",
+			"MuseSpendCapTracker.constructor",
+			"MuseSpendCapTracker.status",
+			"MuseSpendCapTracker.assertCanSpend",
+			"MuseSpendCapTracker.recordSpend"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "estimateMuseCostUsd.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "estimateMuseCostUsd.usage",
+				"type": "MuseTokenUsage",
+				"required": true
+			},
+			{
+				"name": "MuseSpendCapTracker.constructor.options",
+				"type": "MuseSpendCapOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "MuseSpendCapTracker.assertCanSpend.estimatedUsd",
+				"type": "number",
+				"required": false,
+				"default": 0
+			},
+			{
+				"name": "MuseSpendCapTracker.recordSpend.costUsd",
+				"type": "number",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "DEFAULT_MUSE_META_CAP_USD",
+				"type": "unknown"
+			},
+			{
+				"name": "MUSE_CAP_WARNING_RATIO",
+				"type": "unknown"
+			},
+			{
+				"name": "MUSE_MODEL_PRICING",
+				"type": "Readonly<Record<string, MuseModelPricing>>"
+			},
+			{
+				"name": "estimateMuseCostUsd",
+				"type": "number"
+			},
+			{
+				"name": "MuseSpendCapTracker.status",
+				"type": "MuseSpendStatus"
+			},
+			{
+				"name": "MuseSpendCapTracker.assertCanSpend",
+				"type": "MuseSpendStatus"
+			},
+			{
+				"name": "MuseSpendCapTracker.recordSpend",
+				"type": "MuseSpendStatus"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "estimateMuseCostUsd",
+				"inputs": [
+					{
+						"name": "estimateMuseCostUsd.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "estimateMuseCostUsd.usage",
+						"type": "MuseTokenUsage",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "estimateMuseCostUsd",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseSpendCapTracker.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "MuseSpendCapTracker.status",
+						"type": "MuseSpendStatus"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseSpendCapTracker.assertCanSpend",
+				"inputs": [
+					{
+						"name": "MuseSpendCapTracker.assertCanSpend.estimatedUsd",
+						"type": "number",
+						"required": false,
+						"default": 0
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseSpendCapTracker.assertCanSpend",
+						"type": "MuseSpendStatus"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "MuseSpendCapTracker.recordSpend",
+				"inputs": [
+					{
+						"name": "MuseSpendCapTracker.recordSpend.costUsd",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseSpendCapTracker.recordSpend",
+						"type": "MuseSpendStatus"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MuseSpendCapTracker.constructor",
+				"inputs": [
+					{
+						"name": "MuseSpendCapTracker.constructor.options",
+						"type": "MuseSpendCapOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "MuseSpendCapTracker.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-muse-meta-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MuseSpendCap.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MuseSpendCap.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

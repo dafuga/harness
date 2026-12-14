@@ -74,10 +74,13 @@
 		frame = requestAnimationFrame(loop);
 	}
 	function loop(now: number) {
-		carry = Math.min(Math.max(0, carry + now - last), tick * 4);
+		carry = Math.min(Math.max(0, carry + now - last), tick * 15);
 		last = now;
 		const { x, y } = arrowDirection(held);
-		for (; carry >= tick; carry -= tick) if (x || y) step({ x: x * speed, y: y * speed });
+		let next = run;
+		for (; carry >= tick; carry -= tick)
+			if (x || y) next = stepGame(next, { x: x * speed, y: y * speed }, view);
+		if (next !== run) onRun((run = next));
 		frame = held.size ? requestAnimationFrame(loop) : 0;
 	}
 	function halt(reason: string) {

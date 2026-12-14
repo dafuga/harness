@@ -1,0 +1,100 @@
+{
+	"preflight-inventory-and-git:call": {
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"existing-design-decision": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"decision": "keep-existing",
+			"action": "stop",
+			"outcome": "keep-existing",
+			"status": "approved",
+			"approved": true,
+			"keepExisting": true,
+			"keep-manifest": true,
+			"keep-artboards": true,
+			"keepManifest": true,
+			"keepArtboards": true,
+			"stop": true,
+			"proceed": false,
+			"reason": "existing-approved-design-found",
+			"source": "tracker",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"$actions": {
+			"git:read": {
+				"reply": {
+					"staged": []
+				}
+			}
+		}
+	},
+	"preflight-inventory-and-git:cli": {
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false,
+			"no-publish": true
+		},
+		"existing-design-decision": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"decision": "keep-existing",
+			"action": "stop",
+			"outcome": "keep-existing",
+			"status": "approved",
+			"approved": true,
+			"keepExisting": true,
+			"keep-manifest": true,
+			"keep-artboards": true,
+			"keepManifest": true,
+			"keepArtboards": true,
+			"stop": true,
+			"proceed": false,
+			"reason": "existing-approved-design-found",
+			"source": "tracker",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"args": [
+			"--no-publish"
+		],
+		"no-publish": true
+	},
+	"preflight-inventory-and-git:failure": {
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"existing-design-decision": {
+			"page-name": "other-page",
+			"canvas-name": "desktop-home",
+			"decision": "keep-existing",
+			"action": "stop",
+			"outcome": "keep-existing",
+			"status": "approved",
+			"approved": true,
+			"keepExisting": true,
+			"keep-manifest": true,
+			"keep-artboards": true,
+			"keepManifest": true,
+			"keepArtboards": true,
+			"stop": true,
+			"proceed": false,
+			"reason": "existing-approved-design-found",
+			"source": "tracker",
+			"tracker-item": "other-page-desktop-home"
+		},
+		"$actions": {
+			"git:read": {
+				"error": "PUBLISH_FAILED"
+			}
+		}
+	}
+}

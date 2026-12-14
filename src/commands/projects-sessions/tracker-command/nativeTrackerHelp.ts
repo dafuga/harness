@@ -11,12 +11,13 @@ export function wantsNativeTrackerHelp(args: string[]): boolean {
 export function printNativeTrackerHelp(): number {
 	console.log(
 		`Usage: tracker <command> [arguments] [--json]\nNative commands: ${nativeTrackerCommands}\n` +
-			'Drafts: draft create <json-file> | draft list\n' +
-			'Local: claim <item> <path...>, land <item> <PR> [--reconcile], instructions [--check] [file...]\n' +
+			'Drafts: draft create <json-file> | draft list | draft show <id> | draft discard <id>\n' +
+			'Local: claim <item> <path...>, land <item> <PR> [--direct | --reconcile], instructions [--check] [file...]\n' +
 			'Launch: launch <id> [--force], unlaunch <id> [--never], launch on <id>\n' +
+			'Context: update <id> --context-limit <tokens|default> (default 150000, maximum 200000)\n' +
 			'Run work on another computer: host-work <ssh|colima> <computer> -- <command> [args...]\n' +
-			'Subcommands: autolaunch [status|dry-run|pause|resume|clear-quota <codex|claude|gemini>|' +
-			'prefer claude|gemini --until <ISO>|prefer default|pause codex --until <ISO>|resume codex], ' +
+			'Subcommands: autolaunch [status|dry-run|pause|resume|clear-quota <codex|claude|gemini|antigravity-claude-gpt>|' +
+			'prefer claude|gemini --until <ISO>|prefer default|pause codex|claude --until <ISO>|resume codex|claude], ' +
 			`${nativeTrackerAdapterUsage}, ` +
 			'backup now|list|verify <file>|restore <file> --to <new path> [--without-local-state], ' +
 			'web-push setup --origin https://<hub> [--rotate]|status\n' +

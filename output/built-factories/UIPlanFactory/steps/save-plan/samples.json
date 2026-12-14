@@ -1,0 +1,259 @@
+{
+	"save-plan:call": {
+		"planName": "checkout-redesign",
+		"runId": "run-1",
+		"failurePolicy": "stop",
+		"planSections": [
+			{
+				"id": "sec-overview",
+				"title": "Overview",
+				"content": "Redesign the checkout flow into three steps with a shared header and cart summary."
+			},
+			{
+				"id": "sec-components",
+				"title": "Components",
+				"content": "Add CartSummary and QuantityStepper and reuse the shared Header and Footer."
+			},
+			{
+				"id": "sec-data",
+				"title": "Data Modules",
+				"content": "Add the checkoutSession data module and reuse existing pricing calculations."
+			}
+		],
+		"planShared": {
+			"sharedComponents": [
+				{
+					"name": "CartSummary",
+					"kind": "component",
+					"description": "Shows line items and totals during checkout."
+				},
+				{
+					"name": "Header",
+					"kind": "component",
+					"description": "Shared application header used across the shell."
+				},
+				{
+					"name": "QuantityStepper",
+					"kind": "component",
+					"description": "Stepper control for changing item quantity."
+				}
+			],
+			"sharedDataModules": [
+				{
+					"name": "checkoutSession",
+					"kind": "data-module",
+					"description": "Holds checkout session state between steps."
+				},
+				{
+					"name": "pricing",
+					"kind": "data-module",
+					"description": "Pricing and tax calculations for the cart."
+				}
+			]
+		},
+		"changeFitClassification": {
+			"CartSummary": "create",
+			"Header": "reuse",
+			"QuantityStepper": "create",
+			"checkoutSession": "create",
+			"pricing": "reuse"
+		},
+		"sharedLibraryIndex": [
+			{
+				"name": "Header",
+				"path": "shared/ui/Header"
+			},
+			{
+				"name": "Footer",
+				"path": "shared/ui/Footer"
+			},
+			{
+				"name": "pricing",
+				"path": "shared/data/pricing"
+			},
+			{
+				"name": "Spinner",
+				"path": "shared/ui/Spinner"
+			}
+		],
+		"repoModulesIndex": [
+			{
+				"name": "Header",
+				"path": "src/shared/Header.tsx"
+			},
+			{
+				"name": "pricing",
+				"path": "src/lib/pricing.ts"
+			},
+			{
+				"name": "cartStore",
+				"path": "src/lib/cartStore.ts"
+			}
+		],
+		"otherBuildPlans": [
+			{
+				"name": "cart-drawer",
+				"sharedComponents": [
+					{
+						"name": "CartSummary",
+						"kind": "component",
+						"description": "Summary variant for the cart drawer."
+					}
+				],
+				"sharedDataModules": [
+					{
+						"name": "cartStore",
+						"kind": "data-module",
+						"description": "Cart drawer state."
+					}
+				]
+			},
+			{
+				"name": "account-settings",
+				"sharedComponents": [
+					{
+						"name": "Footer",
+						"kind": "component",
+						"description": "Shared footer for account pages."
+					}
+				],
+				"sharedDataModules": []
+			}
+		],
+		"$actions": {
+			"filesystem.write-plan:write-plan": {
+				"reply": {
+					"ok": true,
+					"path": "output/build-plans/checkout-redesign/run-1/plan.txt"
+				}
+			}
+		}
+	},
+	"save-plan:failure": {
+		"planName": "checkout-redesign",
+		"runId": "run-1",
+		"failurePolicy": "stop",
+		"planSections": [
+			{
+				"id": "sec-overview",
+				"title": "Overview",
+				"content": "Redesign the checkout flow into three steps with a shared header and cart summary."
+			},
+			{
+				"id": "sec-components",
+				"title": "Components",
+				"content": "Add CartSummary and QuantityStepper and reuse the shared Header and Footer."
+			},
+			{
+				"id": "sec-data",
+				"title": "Data Modules",
+				"content": "Add the checkoutSession data module and reuse existing pricing calculations."
+			}
+		],
+		"planShared": {
+			"sharedComponents": [
+				{
+					"name": "CartSummary",
+					"kind": "component",
+					"description": "Shows line items and totals during checkout."
+				},
+				{
+					"name": "Header",
+					"kind": "component",
+					"description": "Shared application header used across the shell."
+				},
+				{
+					"name": "QuantityStepper",
+					"kind": "component",
+					"description": "Stepper control for changing item quantity."
+				}
+			],
+			"sharedDataModules": [
+				{
+					"name": "checkoutSession",
+					"kind": "data-module",
+					"description": "Holds checkout session state between steps."
+				},
+				{
+					"name": "pricing",
+					"kind": "data-module",
+					"description": "Pricing and tax calculations for the cart."
+				}
+			]
+		},
+		"changeFitClassification": {
+			"CartSummary": "create",
+			"Header": "reuse",
+			"QuantityStepper": "create",
+			"checkoutSession": "create",
+			"pricing": "reuse"
+		},
+		"sharedLibraryIndex": [
+			{
+				"name": "Header",
+				"path": "shared/ui/Header"
+			},
+			{
+				"name": "Footer",
+				"path": "shared/ui/Footer"
+			},
+			{
+				"name": "pricing",
+				"path": "shared/data/pricing"
+			},
+			{
+				"name": "Spinner",
+				"path": "shared/ui/Spinner"
+			}
+		],
+		"repoModulesIndex": [
+			{
+				"name": "Header",
+				"path": "src/shared/Header.tsx"
+			},
+			{
+				"name": "pricing",
+				"path": "src/lib/pricing.ts"
+			},
+			{
+				"name": "cartStore",
+				"path": "src/lib/cartStore.ts"
+			}
+		],
+		"otherBuildPlans": [
+			{
+				"name": "cart-drawer",
+				"sharedComponents": [
+					{
+						"name": "CartSummary",
+						"kind": "component",
+						"description": "Summary variant for the cart drawer."
+					}
+				],
+				"sharedDataModules": [
+					{
+						"name": "cartStore",
+						"kind": "data-module",
+						"description": "Cart drawer state."
+					}
+				]
+			},
+			{
+				"name": "account-settings",
+				"sharedComponents": [
+					{
+						"name": "Footer",
+						"kind": "component",
+						"description": "Shared footer for account pages."
+					}
+				],
+				"sharedDataModules": []
+			}
+		],
+		"$actions": {
+			"filesystem.write-plan:write-plan": {
+				"error": "SAVE_FAILED"
+			}
+		}
+	}
+}

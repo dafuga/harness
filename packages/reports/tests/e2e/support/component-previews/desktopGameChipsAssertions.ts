@@ -2,12 +2,10 @@ import { expect, type Locator } from '@playwright/test';
 
 const chips: Record<string, string> = {
 	dirty: 'Unsaved changes',
-	demo: 'Demo',
 	readonly: 'Read-only',
 	'with-commit': 'History · c725e93'
 };
-/** Demo and unsaved changes are the gold chips; the others keep the neutral text color. */
-const goldStates = ['dirty', 'demo'];
+/** Unsaved changes uses gold; the other chips keep the neutral text color. */
 
 /** Each chip state shows exactly the chip it names; the default state is the unsaved-changes chip. */
 export async function assertGameWorkspaceChips(component: Locator, variant: string) {
@@ -17,7 +15,8 @@ export async function assertGameWorkspaceChips(component: Locator, variant: stri
 		if (state === shown) await expect(chip, `${label} is shown`).toBeVisible();
 		else await expect(chip, `${label} is not shown`).toHaveCount(0);
 	}
-	await assertChipPaint(component, shown);
+	if (shown !== 'demo') await assertChipPaint(component, shown);
+	else await expect(component.getByText('Demo', { exact: true })).toHaveCount(0);
 }
 
 /** The painted color proves the caller's chip styles loaded, not just the text. */
@@ -31,7 +30,7 @@ async function assertChipPaint(component: Locator, shown: string) {
 		return color;
 	});
 	const chip = component.getByText(chips[shown], { exact: true });
-	if (goldStates.includes(shown))
+	if (shown === 'dirty')
 		await expect(chip, `${chips[shown]} is painted in the primary color`).toHaveCSS(
 			'color',
 			primary

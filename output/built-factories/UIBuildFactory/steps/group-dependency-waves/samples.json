@@ -1,0 +1,57 @@
+{
+	"group-dependency-waves:call": {
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"concurrency": 4,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"settledParts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"toBuild": [
+				"shell",
+				"dashboard",
+				"settings"
+			]
+		},
+		"parts": [
+			"shell",
+			"dashboard",
+			"settings"
+		],
+		"concurrency": 4
+	},
+	"group-dependency-waves:failure": {
+		"settled-plan": {
+			"item": "UI-1042",
+			"name": "ui-build-factory",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"from": "main",
+			"target": "production-web",
+			"mode": "resume",
+			"status": "settled",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request."
+		},
+		"concurrency": 0
+	}
+}

@@ -1,0 +1,134 @@
+{
+	"run-test-factory:call": {
+		"landed-wave-parts": {
+			"ok": true,
+			"status": "landed",
+			"passed": true,
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+			"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+		},
+		"requeued-children": [
+			"part-wave-child"
+		],
+		"build-receipt": {
+			"ok": true,
+			"passed": true,
+			"status": "built",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+		},
+		"item": "part-registry-adapter",
+		"kind": "part",
+		"environment": "test",
+		"$actions": {
+			"factory:run-test-factory": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:call-tools-inputs-shape": {
+		"landed-wave-parts": {
+			"ok": true,
+			"status": "landed",
+			"passed": true,
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+			"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+		},
+		"requeued-children": [
+			"part-wave-child"
+		],
+		"build-receipt": {
+			"ok": true,
+			"passed": true,
+			"status": "built",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+		},
+		"item": "part-registry-adapter",
+		"kind": "part",
+		"environment": "test",
+		"$actions": {
+			"factory:run-test-factory": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-test-factory:failure": {
+		"landed-wave-parts": {
+			"ok": true,
+			"status": "landed",
+			"passed": true,
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c",
+			"message": "Land reviewed wave parts for wave-0:part-registry-adapter"
+		},
+		"requeued-children": [
+			"part-wave-child"
+		],
+		"build-receipt": {
+			"ok": true,
+			"passed": true,
+			"status": "built",
+			"part": "part-registry-adapter",
+			"contractId": "wave-0:part-registry-adapter",
+			"waveId": "wave-0",
+			"branch": "build/part-registry-adapter",
+			"paths": [
+				"parts/part-registry-adapter.ts"
+			],
+			"path": "parts/part-registry-adapter.ts",
+			"commit": "3f2a9c1e7b4d5a6c7d8e9f0a1b2c3d4e5f6a7b8c"
+		},
+		"item": "part-registry-adapter",
+		"kind": "part",
+		"environment": "test",
+		"$actions": {
+			"factory:run-test-factory": {
+				"error": "TEST_FACTORY_FAILED"
+			}
+		}
+	}
+}

@@ -6,6 +6,14 @@ import { TrackerSupervisorService } from '../../src/services/projects-sessions/T
 import { watchLaunchRequests } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
 import { trackerNodeApi } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 
+function seedTask(
+	runtime: TrackerNativeRuntimeService,
+	itemId: string,
+	fields: Record<string, unknown>
+) {
+	runtime.store.appendLocal({ itemId, fields: { kind: 'task', status: 'open', ...fields } });
+}
+
 export async function verifyLaunchWatchdogBoundary(
 	runtime: TrackerNativeRuntimeService,
 	signal: AbortSignal,
@@ -13,16 +21,11 @@ export async function verifyLaunchWatchdogBoundary(
 ) {
 	const requestId = 'waiting123';
 	const minute = 60_000;
-	runtime.store.appendLocal({
-		itemId: requestId,
-		fields: {
-			title: 'Remote launch without a run',
-			kind: 'task',
-			status: 'open',
-			launch_target: 'harbor-mbp-2',
-			auto: 'fixture-request',
-			'note+': 'auto-launch requested on harbor-mbp-2'
-		}
+	seedTask(runtime, requestId, {
+		title: 'Remote launch without a run',
+		launch_target: 'harbor-mbp-2',
+		auto: 'fixture-request',
+		'note+': 'auto-launch requested on harbor-mbp-2'
 	});
 	advance(minute - 1);
 	await runtime.watchdog!.tick(signal);
@@ -81,8 +84,7 @@ export async function verifyHostLaunchOutcomes(
 			['next100003', 'waiting on Daniel (flagged)'],
 			['noroute123', 'no approved Tracker repository or platform for this node'],
 			['existing12', 'item already has an open session'],
-			['recurring1', 'recurring item'],
-			['plan123456', 'item is a plan; only tasks can launch']
+			['recurring1', 'recurring item']
 		]) {
 			if (id === 'next100002' || id === 'next100003')
 				await seedBlockedLaunch(runtime, database, id);
@@ -93,6 +95,12 @@ export async function verifyHostLaunchOutcomes(
 			expect.soft(outcome.cancel).toBe(`tracker unlaunch ${id}`);
 			expect.soft(outcome.error).toContain(reason);
 		}
+		runtime.store.appendLocal({ itemId: 'plan123456', fields: { auto: null } });
+		const plan = database.prepare("SELECT auto FROM items WHERE id = 'plan123456'");
+		const launch = await launchReply(runtime, 'plan123456', '');
+		expect.soft(launch.status).toBe(409);
+		expect.soft((await launch.json()).error).toContain('Change it to a task');
+		expect.soft(plan.get()).toEqual({ auto: null });
 	} finally {
 		database.prepare("DELETE FROM runs WHERE item_id = 'existing12'").run();
 		for (const itemId of ['noroute123', 'existing12', 'recurring1', 'plan123456']) {
@@ -109,20 +117,15 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		['recurring1', { every: 'daily' }],
 		['plan123456', { kind: 'plan' }]
 	] as [string, Record<string, string>][]) {
-		runtime.store.appendLocal({
-			itemId: id,
-			fields: {
-				title: id,
-				kind: 'task',
-				status: 'open',
-				project: 'Harness',
-				auto: id,
-				computer,
-				launch_target: computer,
-				launch_source: 'manual',
-				'note+': 'auto-launch requested on ' + computer,
-				...overrides
-			}
+		seedTask(runtime, id, {
+			title: id,
+			project: 'Harness',
+			auto: id,
+			computer,
+			launch_target: computer,
+			launch_source: 'manual',
+			'note+': 'auto-launch requested on ' + computer,
+			...overrides
 		});
 	}
 	database
@@ -132,16 +135,12 @@ function seedUnlaunchableItems(runtime: TrackerNativeRuntimeService, database: D
 		)
 		.run(runtime.now(), runtime.now());
 }
-function launchReply(runtime: TrackerNativeRuntimeService, id: string) {
-	return trackerNodeApi(
-		new Request(`http://tracker-fixture.invalid/items/${id}/launch?outcome=run`, {
-			method: 'POST',
-			body: '{}'
-		}),
-		runtime,
-		new TrackerSupervisorService(runtime),
-		'fixture'
-	);
+function launchReply(runtime: TrackerNativeRuntimeService, id: string, query = '?outcome=run') {
+	const req = new Request(`http://tracker-fixture.invalid/items/${id}/launch${query}`, {
+		method: 'POST',
+		body: '{}'
+	});
+	return trackerNodeApi(req, runtime, new TrackerSupervisorService(runtime), 'fixture');
 }
 export async function verifyIdleCapacityQueue(
 	runtime: TrackerNativeRuntimeService,
@@ -181,11 +180,11 @@ export async function verifyIdleCapacityQueue(
 	});
 	const at = Date.parse(queued.updated_at) + 30 * 60_000;
 	watchLaunchRequests(runtime.store, at);
-	expect(
+	const hasStuck = () =>
 		runtime
 			.watchdog!.alerts()
-			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck')
-	).toBe(false);
+			.some(({ kind, item_id }) => item_id === 'idle-task1' && kind === 'launch-queue-stuck');
+	expect(hasStuck()).toBe(false);
 	watchLaunchRequests(runtime.store, at + 1);
 	expect(runtime.watchdog!.alerts()).toEqual(
 		expect.arrayContaining([
@@ -198,16 +197,11 @@ export async function verifyIdleCapacityQueue(
 function verifyUrgentQueueAlert(runtime: TrackerNativeRuntimeService) {
 	const id = 'urgent0001';
 	const now = runtime.now();
-	runtime.store.appendLocal({
-		itemId: id,
-		fields: {
-			title: 'Urgent tester intake',
-			kind: 'task',
-			status: 'open',
-			priority: 'urgent',
-			adapter_due_owner: runtime.store.node,
-			due: new Date(now).toISOString()
-		}
+	seedTask(runtime, id, {
+		title: 'Urgent tester intake',
+		priority: 'urgent',
+		adapter_due_owner: runtime.store.node,
+		due: new Date(now).toISOString()
 	});
 	const alerts = () => runtime.watchdog!.alerts().filter(({ item_id }) => item_id === id);
 	watchLaunchRequests(runtime.store, now + 15 * 60_000);

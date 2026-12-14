@@ -1,0 +1,44 @@
+[
+	{
+		"id": "land-wave-parts:call",
+		"lane": "call",
+		"description": "Verify land-wave-parts returns declared outputs [landed-wave-parts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review",
+			"generated-part",
+			"module-unit-test-result"
+		],
+		"expectedOutputFields": [
+			"landed-wave-parts"
+		]
+	},
+	{
+		"id": "land-wave-parts:transition",
+		"lane": "transition",
+		"description": "Verify land-wave-parts lands reviewed wave parts after its predecessor steps complete and returns [landed-wave-parts].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review",
+			"generated-part",
+			"module-unit-test-result"
+		],
+		"expectedOutputFields": [
+			"landed-wave-parts"
+		]
+	},
+	{
+		"id": "land-wave-parts:failure",
+		"lane": "failure",
+		"description": "Verify land-wave-parts returns an error instead of landed-wave-parts when the provided part-review, generated-part, or module-unit-test-result indicates failure.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review",
+			"generated-part",
+			"module-unit-test-result"
+		]
+	}
+]

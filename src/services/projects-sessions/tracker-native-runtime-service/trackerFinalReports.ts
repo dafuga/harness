@@ -17,6 +17,7 @@ import type {
 } from '../WatchdogPaneService.types';
 
 import type { TrackerFinalReport, TrackerReportSession } from './trackerFinalReports.types';
+import type { TrackerWakeupCheck } from './trackerPendingWakeup';
 
 const reportIdle = 15 * 60_000;
 const panes = new WatchdogPaneService();
@@ -31,7 +32,11 @@ const contextHandoff = /\bcontext (?:hand-?off|limit)\b|\b(?:80|120|150)(?:,000|
 export async function finishReportedRuns(
 	store: TrackerPersistenceService,
 	dispatch: TrackerDispatcherService,
-	{ scan, skip }: { scan: WatchdogScan; skip: ReadonlySet<string> },
+	{
+		scan,
+		skip,
+		waking
+	}: { scan: WatchdogScan; skip: ReadonlySet<string>; waking: TrackerWakeupCheck },
 	signal: AbortSignal
 ): Promise<Set<string>> {
 	const finished = new Set<string>();
@@ -41,7 +46,7 @@ export async function finishReportedRuns(
 		const item = scan.items.find(({ id }) => id === run.itemId);
 		if (!pane || !item || skip.has(pane.key) || !waitingSince(scan.now, pane, run)) continue;
 		const report = finalReport(item, { pane, run, host: scan.host });
-		if (!report) continue;
+		if (!report || (await waking(pane))) continue;
 		const node = canonicalNode(store.node, {});
 		const receipt = dispatchRunRows(store.database, node, item.id).find(
 			(candidate) => candidate.node === node && candidate.id === run.id

@@ -12,7 +12,13 @@
 			"src/utils/execution-runtimes/withMacHeavyTestLane.ts",
 			"src/utils/execution-runtimes/withMacHeavyTestLane.types.ts"
 		],
-		"symbols": ["isHeavyTestCommand", "withMacHeavyTestLane", "LaneEnvironment", "LaneHost"]
+		"symbols": [
+			"isHeavyTestCommand",
+			"withMacHeavyTestLane",
+			"laneHostLoad",
+			"LaneEnvironment",
+			"LaneHost"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -42,6 +48,12 @@
 				"description": "Optional maximum time in milliseconds to wait for a lane and for the host load to settle."
 			},
 			{
+				"name": "withMacHeavyTestLane.loadWaitCapMs",
+				"type": "number",
+				"required": false,
+				"description": "Longest time in ms to wait under host load pressure before starting anyway with a logged warning. Omitted, the lane waits until load eases."
+			},
+			{
 				"name": "withMacHeavyTestLane.env",
 				"type": "LaneEnvironment",
 				"required": false,
@@ -58,6 +70,12 @@
 				"type": "LaneHost",
 				"required": false,
 				"description": "Optional account home, CPU count and load reader. The current host is used by default."
+			},
+			{
+				"name": "laneHostLoad.env",
+				"type": "LaneEnvironment",
+				"required": true,
+				"description": "Environment read for the fixed load override; three valid comma-separated values replace the host loadavg."
 			}
 		],
 		"outputs": [
@@ -123,6 +141,12 @@
 						"description": "Optional maximum time in milliseconds to wait for a lane and for the host load to settle."
 					},
 					{
+						"name": "withMacHeavyTestLane.loadWaitCapMs",
+						"type": "number",
+						"required": false,
+						"description": "Longest time in ms to wait under host load pressure before starting anyway with a logged warning. Omitted, the lane waits until load eases."
+					},
+					{
 						"name": "withMacHeavyTestLane.env",
 						"type": "LaneEnvironment",
 						"required": false,
@@ -146,6 +170,25 @@
 						"name": "withMacHeavyTestLane",
 						"type": "Promise<T>",
 						"description": "Result of the workload after admission. The account lock is released when the workload exits."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "laneHostLoad",
+				"inputs": [
+					{
+						"name": "laneHostLoad.env",
+						"type": "LaneEnvironment",
+						"required": true,
+						"description": "Environment read for the fixed load override; three valid comma-separated values replace the host loadavg."
+					}
+				],
+				"outputs": [
+					{
+						"name": "laneHostLoad",
+						"type": "()"
 					}
 				],
 				"errors": [],

@@ -1,3 +1,4 @@
+import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accounts-access/serveCredentialBroker.types';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
@@ -7,6 +8,7 @@ import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSea
 import type { VaultRunnerKey } from '../../../src/adapters/accounts-access/VaultSealAdapter.types';
 import { VaultAuditRepository } from '../../../src/repositories/accounts-access/VaultAuditRepository';
 import { VaultDeviceRepository } from '../../../src/repositories/accounts-access/VaultDeviceRepository';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { VaultBrokerService } from '../../../src/services/accounts-access/VaultBrokerService';
 import type { VaultCreated } from '../../../src/services/accounts-access/VaultBrokerService.types';
 import { VaultLeaseKeeperService } from '../../../src/services/accounts-access/VaultLeaseKeeperService';
@@ -121,26 +123,51 @@ export function sign(
 	return fixture.phone.decide(origin, nonce, decision as VaultApproval, binding);
 }
 
+function fixtureExpected(fields?: string[]) {
+	const values = fields?.map((_field, index) => String(index + 7));
+	return Buffer.from(values ? JSON.stringify(values) : '7');
+}
+
+function fixtureField(fields?: string[]) {
+	return {
+		executor: 'mb2-fixture',
+		origin: 'https://private.fixture.test',
+		tabId: 'fixture-tab',
+		field: fields ? 'fixture-form' : 'fixture-code',
+		fields,
+		action: 'submit-code',
+		recipeDigest: 'd'.repeat(64)
+	};
+}
+
+interface ExecutorIngress extends Pick<PrivateBrowserExecutorOptions, 'phonePort' | 'container'> {
+	origin: string;
+	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
+}
+
 export async function privateBrowserExecutorFixture(
 	state: string,
 	device: { id: string; signingKey: string; decisionKey?: string },
-	fields?: string[]
+	fields?: string[],
+	ingress: ExecutorIngress = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
 	const agentSocket = join(state, 'native-agent.sock');
 	const trust = join(state, 'native-trust.json');
 	writeFileSync(trust, JSON.stringify({ devices: [{ ...device, role: 'approver' }] }));
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
-	const values = fields?.map((_field, index) => String(index + 7));
-	const expected = Buffer.from(values ? JSON.stringify(values) : '7');
+	const expected = fixtureExpected(fields);
 	let validField = false;
 	let disposed = 0;
+	new VaultExecutorKeyRepository(state).create();
 	const broker = await serveCredentialBroker({
 		socket: socketPath,
 		state,
 		trust,
-		origin,
+		origin: ingress.origin,
 		privateBrowserExecutor: {
+			phonePort: ingress.phonePort,
+			container: ingress.container,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {
@@ -155,23 +182,17 @@ export async function privateBrowserExecutorFixture(
 				deviceId: device.id,
 				reviewedRead: async () => 'ordinary result'
 			},
-			reviewedField: () => ({
-				executor: 'mb2-fixture',
-				origin: 'https://private.fixture.test',
-				tabId: 'fixture-tab',
-				field: fields ? 'fixture-form' : 'fixture-code',
-				fields,
-				action: 'submit-code',
-				recipeDigest: 'd'.repeat(64)
-			}),
+			reviewedField: () => fixtureField(fields),
 			submitField: async (_scope, plaintext) => {
 				validField = plaintext.equals(expected);
-			}
+			},
+			...ingress.cardDriver
 		}
 	});
 	return {
 		client: new VaultBrokerClientAdapter({ socketPath }),
 		close: broker.close,
+		phonePort: broker.phonePort,
 		disposed: () => disposed,
 		agent: (path: string, method = 'POST') => agentRequest(agentSocket, path, method)
 	};

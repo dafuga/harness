@@ -4,7 +4,7 @@
 	"uid": "u_3wzjmmikbs",
 	"kind": "function",
 	"title": "redactTrackerJobOutput",
-	"responsibility": "Masks obvious key=value secrets and known token formats in box job output before it is stored or sent.",
+	"responsibility": "Masks obvious key=value secrets, authorization credentials and known token formats in box job output before it is stored or sent.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -25,7 +25,7 @@
 			{
 				"name": "redactTrackerJobOutput",
 				"type": "string",
-				"description": "The same text with values after secret-like keys, Stripe-style keys and GitHub tokens replaced by [redacted]. Other secret formats pass through."
+				"description": "The same text with values after secret-like keys (including Bearer and Basic credentials), standalone Bearer credentials, Stripe-style keys and GitHub tokens replaced by [redacted]. Other secret formats pass through."
 			}
 		],
 		"errors": [],
@@ -45,7 +45,7 @@
 					{
 						"name": "redactTrackerJobOutput",
 						"type": "string",
-						"description": "The same text with values after secret-like keys, Stripe-style keys and GitHub tokens replaced by [redacted]. Other secret formats pass through."
+						"description": "The same text with values after secret-like keys (including Bearer and Basic credentials), standalone Bearer credentials, Stripe-style keys and GitHub tokens replaced by [redacted]. Other secret formats pass through."
 					}
 				],
 				"errors": [],

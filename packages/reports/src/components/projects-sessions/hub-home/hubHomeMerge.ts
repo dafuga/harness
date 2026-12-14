@@ -150,6 +150,9 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 		.reduce((a, b) => (betterOverview(b, a) ? b : a));
 	const providers = snapshots.map((entry) => entry.providers);
 	const liveOverview = mergeLiveOverview(snapshots);
+	const providerPreference = snapshots.find(
+		(entry) => entry.providerPreference
+	)?.providerPreference;
 	const directory =
 		snapshots.find((entry) => entry.liveOverview === liveOverview && entry.projectDirectory)
 			?.projectDirectory ?? snapshots.find((entry) => entry.projectDirectory)?.projectDirectory;
@@ -179,6 +182,7 @@ export function mergeHomeSnapshots(snapshots: OwnerHomeSnapshot[]): OwnerHomeSna
 			...mergeRoutines(providers)
 		},
 		liveOverview,
+		...(providerPreference && { providerPreference }),
 		...mergeQuotaUsage(snapshots)
 	};
 }

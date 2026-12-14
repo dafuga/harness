@@ -33,6 +33,7 @@
 			"src/services/projects-sessions/TrackerNativeRuntimeService.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeOutgoingDrafts.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerResponder.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/composeTrackerWatches.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerDestinations.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/configuredTrackerReminderHost.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews.ts",
@@ -44,6 +45,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerTelemetry.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/nativeTrackerTelemetry.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/openTrackerReviewStore.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/readCodexRateLimits.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/readTrackerDuePreview.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAdapterFailover.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
@@ -57,7 +59,11 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAreaPulls.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerAutolaunchAdmin.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefNotes.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerBriefSections.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerClaudePause.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextCompaction.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
@@ -66,7 +72,10 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDelivery.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosDeliveryAsk.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosFreshness.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosInbox.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosMessage.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerCrashResume.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerDueDelegation.ts",
@@ -99,6 +108,7 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogConfig.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogIdle.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogSchema.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState.ts",
@@ -114,10 +124,14 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerObservedRuns.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPaneDeliveryAttempt.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerPendingWakeup.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderHolds.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerProviderPreference.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerQueueAdmission.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerQueueFixRule.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryFlag.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerRecoveryHistory.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerSecretSafetyRule.ts",
@@ -136,12 +150,17 @@
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptExposure.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptExposure.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptPatterns.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptRecords.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerUrgentWorkstreamAlerts.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWakeupRecord.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchHostSessions.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogContext.types.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogItemStates.ts",
+			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogItemStates.types.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPeer.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.types.ts",
@@ -168,12 +187,14 @@
 			"TrackerNativeRuntimeOptions",
 			"composeOutgoingDrafts",
 			"composeTrackerResponder",
+			"composeTrackerWatches",
 			"configuredTrackerDestinations",
 			"configuredTrackerReminderHost",
 			"migrateTrackerChiefReviews",
 			"composeTrackerDispatch",
 			"PeerStarts",
 			"TrackerFleetRuntime",
+			"trackerAutolaunchPaused",
 			"liveTrackerDuePolicy",
 			"observeTrackerDuePolicy",
 			"TrackerHostEffectsMode",
@@ -196,6 +217,11 @@
 			"composeTrackerTelemetry",
 			"TrackerTelemetryParts",
 			"openTrackerReviewStore",
+			"codexRateLimitFreshnessMs",
+			"cachedCodexRateLimitSchema",
+			"readCodexRateLimitCache",
+			"readCodexLogRateLimits",
+			"readCodexRateLimits",
 			"readTrackerDuePreview",
 			"trackerDueItemPreview",
 			"adapterFailover",
@@ -220,13 +246,28 @@
 			"trackerAutolaunchAdmin",
 			"trackerHubDuePolicy",
 			"trackerBriefNotes",
+			"automationChromeNode",
+			"trackerBriefSections",
 			"trackerChiefReviewAlerts",
 			"publishApprovedReviews",
+			"readTrackerClaudePause",
+			"writeTrackerClaudePause",
+			"observeTrackerClaudePause",
+			"trackerClaudePause",
+			"readCodexLogRateLimits",
+			"readCodexRateLimitCache",
+			"readCodexRateLimits",
+			"observeCodexRateLimits",
+			"watchCodexRateLimits",
+			"isCodexRateLimitExhausted",
+			"CodexRateLimitReading",
+			"ReadCodexRateLimitsOptions",
 			"compactClaudeContext",
 			"clearContextCompaction",
 			"contextCloseKey",
 			"trackerContextHandoffs",
 			"trackerAlertAcknowledged",
+			"trackerAlertDisposition",
 			"acknowledgeCosReceipt",
 			"TrackerAcknowledgementRow",
 			"staleDispatchHeartbeatKind",
@@ -240,8 +281,16 @@
 			"TrackerCosSafetyNotice",
 			"TrackerCosRoundPorts",
 			"cosSafetyMessage",
+			"freshCosInbox",
+			"recordFoldedReceipts",
+			"cosFoldedLabel",
+			"TrackerCosInboxQueue",
+			"TrackerCosFolds",
 			"trackerCosInboxKinds",
 			"trackerCosInboxRetention",
+			"selectCosBatch",
+			"cosMessage",
+			"plainCosText",
 			"trackerCosRound",
 			"trackerHostResume",
 			"trackerCrashResume",
@@ -257,6 +306,9 @@
 			"handLaunchSelection",
 			"handLaunchNode",
 			"trackerHandoffHold",
+			"trackerContextLimit",
+			"trackerHardContextLimit",
+			"trackerContextLimits",
 			"handoffTarget",
 			"belowContextLimit",
 			"handoffKey",
@@ -273,13 +325,17 @@
 			"freeHostSessionSlots",
 			"occupiedHostSlots",
 			"occupiedHostRuns",
+			"adapterProjectCapacity",
 			"TrackerOccupiedRun",
 			"formatTrackerHostBrief",
+			"trackerLaunchClock",
 			"trackerLaunchContext",
 			"unsentCosAlerts",
 			"sendWatchdogAlerts",
 			"recordCosReceipts",
+			"conditionReceiptKey",
 			"cosReceiptReference",
+			"cosMessageVersioned",
 			"trackerHostEffectsSchema",
 			"trackerHostInventory",
 			"hasManualTrackerPane",
@@ -299,6 +355,7 @@
 			"TrackerHostLaunchPort",
 			"TrackerVerifyResult",
 			"TrackerHostVerifyCommand",
+			"TrackerLaunchLimits",
 			"TrackerHostRunnerOptions",
 			"CompletedTrackerPaneRun",
 			"TrackerSessionSweep",
@@ -335,6 +392,7 @@
 			"contextAlert",
 			"recordOverdueAlert",
 			"blockMissingItem",
+			"trackerHostWatchdogConfig",
 			"applyIdleDecision",
 			"watchdogScan",
 			"watchdogEffectReceipt",
@@ -355,6 +413,7 @@
 			"pendingHubMessages",
 			"recordHubReceipt",
 			"trackerHubMessageDelivery",
+			"Destination",
 			"HubMessageDelivery",
 			"LocalRun",
 			"spokeGrant",
@@ -377,27 +436,47 @@
 			"legacyTrackerStartupProbe",
 			"trackerLegacySession",
 			"adoptTrackerHandLaunches",
+			"isAddressedTrackerCli",
+			"recordedPaneKey",
+			"trackerPaneDeliveryAttempt",
+			"Attempt",
+			"Deliver",
+			"TrackerWakeupCheck",
+			"trackerPendingWakeup",
+			"trackerQuotaNotice",
 			"trackerProviders",
+			"trackerQuotaPools",
+			"trackerRunQuotaPool",
 			"trackerQuotaHold",
 			"heldTrackerProviders",
 			"clearTrackerQuotaHold",
+			"observeTrackerClaudePause",
+			"readTrackerClaudePause",
+			"trackerClaudePause",
+			"writeTrackerClaudePause",
 			"configuredTrackerProviderHold",
 			"trackerCodexPause",
 			"trackerProviderHold",
-			"trackerQuotaNotice",
 			"watchTrackerQuota",
 			"observeTrackerQuota",
 			"observeTrackerExitQuota",
 			"readTrackerProviderPreference",
 			"writeTrackerProviderPreference",
 			"trackerClaudePreferredUntil",
+			"trackerGeminiPreferredUntil",
 			"trackerClaudePreferredSince",
 			"activeTrackerProviderPreference",
 			"observeTrackerProviderPreference",
+			"trackerAllowanceOrder",
+			"hostGeminiOptions",
+			"TrackerPreferredProvider",
 			"TrackerProviderPreference",
 			"automaticQueueHold",
 			"automaticHostHold",
 			"transferHeldTrackerLaunch",
+			"transferDeclinedRetry",
+			"trackerQueueFixRule",
+			"needsQueueFixRule",
 			"flagRecovery",
 			"saveRecovery",
 			"maxRecoveryAttempts",
@@ -440,12 +519,22 @@
 			"TrackerTaskTableStore",
 			"recordTrackerTranscriptExposure",
 			"TrackerTranscriptExposure",
+			"TrackerTranscriptFile",
+			"TrackerTranscriptRotation",
+			"trackerSecretTypes",
 			"trackerTranscriptMatches",
+			"trackerTranscriptDigest",
+			"trackerReportedValueKey",
+			"trackerTranscriptCursor",
+			"trackerStoredItem",
 			"trackerTranscriptScan",
 			"transcriptFiles",
+			"urgentWorkstreamAlerts",
+			"lastWakeupAt",
 			"watchHostSessions",
 			"WatchdogSessionHost",
 			"WatchdogSessionScan",
+			"HostWatchdogOptions",
 			"launchWithoutRunKind",
 			"queueIdleWork",
 			"watchLaunchRequests",
@@ -457,13 +546,18 @@
 			"TrackerHandoffTarget",
 			"TrackerCompactionAttempts",
 			"TrackerHandoffAttempt",
+			"TrackerHardStopHost",
+			"watchdogItemStates",
+			"WatchdogItemState",
+			"StoredState",
 			"readTrackerWatchdogPeer",
 			"trackerWatchdogPort",
 			"TrackerWatchdogPort",
 			"isHiddenByReview",
 			"isTrackerAwaitingAnswer",
 			"TrackerAwaitingItem",
-			"cosSendWindowStart"
+			"cosSendWindowStart",
+			"trackerCosSendWindow"
 		]
 	},
 	"contract": {
@@ -515,6 +609,21 @@
 				"required": true
 			},
 			{
+				"name": "composeTrackerWatches.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "composeTrackerWatches.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "composeTrackerWatches.now",
+				"type": "() => number",
+				"required": true
+			},
+			{
 				"name": "configuredTrackerDestinations.bindings",
 				"type": "TrackerLegacyDestinationBindings",
 				"required": true
@@ -544,6 +653,16 @@
 				"name": "composeTrackerDispatch.fleet",
 				"type": "TrackerFleetRuntime",
 				"required": false
+			},
+			{
+				"name": "trackerAutolaunchPaused.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAutolaunchPaused.role",
+				"type": "'hub' | 'spoke'",
+				"required": true
 			},
 			{
 				"name": "liveTrackerDuePolicy.store",
@@ -663,6 +782,51 @@
 			{
 				"name": "openTrackerReviewStore.now",
 				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimitCache.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimitCache.directory",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "readCodexLogRateLimits.roots",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "readCodexLogRateLimits.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "readCodexLogRateLimits.signal",
+				"type": "AbortSignal",
+				"required": false
+			},
+			{
+				"name": "readCodexRateLimits.now",
+				"type": "ReadCodexRateLimitsOptions[\"now\"]",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimits.quotaDir",
+				"type": "ReadCodexRateLimitsOptions[\"quotaDir\"]",
+				"required": true
+			},
+			{
+				"name": "readCodexRateLimits.logRoots",
+				"type": "ReadCodexRateLimitsOptions[\"logRoots\"]",
+				"required": false
+			},
+			{
+				"name": "readCodexRateLimits.signal",
+				"type": "ReadCodexRateLimitsOptions[\"signal\"]",
 				"required": true
 			},
 			{
@@ -878,6 +1042,16 @@
 				"required": true
 			},
 			{
+				"name": "trackerBriefSections.item",
+				"type": "TrackerItem",
+				"required": true
+			},
+			{
+				"name": "trackerBriefSections.node",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "trackerChiefReviewAlerts.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -891,6 +1065,81 @@
 				"name": "publishApprovedReviews.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "readTrackerClaudePause.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "writeTrackerClaudePause.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "writeTrackerClaudePause.pause",
+				"type": "z.infer<typeof storedClaudePause>",
+				"required": true
+			},
+			{
+				"name": "observeTrackerClaudePause.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "observeTrackerClaudePause.policy",
+				"type": "TrackerWireValue",
+				"required": true
+			},
+			{
+				"name": "trackerClaudePause.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerClaudePause.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "observeCodexRateLimits.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta' | 'writeMeta' | 'node' | 'appendLocal'>",
+				"required": true
+			},
+			{
+				"name": "observeCodexRateLimits.reading",
+				"type": "CodexRateLimitReading | null",
+				"required": true
+			},
+			{
+				"name": "observeCodexRateLimits.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "watchCodexRateLimits.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "watchCodexRateLimits.options",
+				"type": "ReadCodexRateLimitsOptions",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isCodexRateLimitExhausted.quotaDir",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "compactClaudeContext.host",
@@ -945,6 +1194,21 @@
 			{
 				"name": "trackerAlertAcknowledged.store",
 				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAlertAcknowledged.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "trackerAlertDisposition.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAlertDisposition.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -1030,6 +1294,56 @@
 				"required": true
 			},
 			{
+				"name": "freshCosInbox.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "freshCosInbox.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "freshCosInbox.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.folded",
+				"type": "TrackerCosInboxQueue[\"folded\"]",
+				"required": true
+			},
+			{
+				"name": "recordFoldedReceipts.open",
+				"type": "TrackerCosInboxQueue[\"open\"]",
+				"required": true
+			},
+			{
+				"name": "cosFoldedLabel.earlier",
+				"type": "TrackerWatchdogAlert[\"earlier\"]",
+				"required": true
+			},
+			{
+				"name": "selectCosBatch.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "cosMessage.alerts",
+				"type": "readonly TrackerWatchdogAlert[]",
+				"required": true
+			},
+			{
+				"name": "plainCosText.text",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerCosRound.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1066,7 +1380,7 @@
 			},
 			{
 				"name": "trackerCrashResume.next",
-				"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+				"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source' | 'attempt'>",
 				"required": true
 			},
 			{
@@ -1112,6 +1426,11 @@
 			{
 				"name": "finishReportedRuns.skip",
 				"type": "ReadonlySet<string>",
+				"required": true
+			},
+			{
+				"name": "finishReportedRuns.waking",
+				"type": "TrackerWakeupCheck",
 				"required": true
 			},
 			{
@@ -1211,6 +1530,13 @@
 				"required": true
 			},
 			{
+				"name": "trackerContextLimits.limit",
+				"type": "number | null",
+				"required": false,
+				"default": null,
+				"description": "Stored soft context limit in tokens, or absent for the default policy."
+			},
+			{
 				"name": "handoffTarget.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1226,10 +1552,16 @@
 				"required": true
 			},
 			{
-				"name": "belowContextLimit.contextTokens",
-				"type": "number | undefined",
+				"name": "belowContextLimit.scan",
+				"type": "WatchdogScan",
 				"required": true,
-				"description": "Most recent active-context count, when the pane scan has a reading."
+				"description": "Snapshot used to resolve the pane to its current Tracker item."
+			},
+			{
+				"name": "belowContextLimit.pane",
+				"type": "WatchdogPane",
+				"required": true,
+				"description": "Pane being checked, including its most recent active-context reading."
 			},
 			{
 				"name": "handoffKey.pane",
@@ -1337,6 +1669,16 @@
 				"required": true
 			},
 			{
+				"name": "adapterProjectCapacity.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "adapterProjectCapacity.repositories",
+				"type": "ReadonlyMap<string, TrackerHostRepository>",
+				"required": true
+			},
+			{
 				"name": "formatTrackerHostBrief.item",
 				"type": "TrackerItem",
 				"required": true
@@ -1363,6 +1705,33 @@
 				"required": false
 			},
 			{
+				"name": "formatTrackerHostBrief.node",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "trackerLaunchClock.startedAt",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchClock.due",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "trackerLaunchClock.maxRunMinutes",
+				"type": "number",
+				"required": false,
+				"default": 480
+			},
+			{
+				"name": "trackerLaunchClock.stallMinutes",
+				"type": "number",
+				"required": false,
+				"default": 45
+			},
+			{
 				"name": "trackerLaunchContext.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -1381,6 +1750,16 @@
 				"name": "trackerLaunchContext.route",
 				"type": "TrackerHostTarget",
 				"required": true
+			},
+			{
+				"name": "trackerLaunchContext.now",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "trackerLaunchContext.limits",
+				"type": "TrackerLaunchLimits",
+				"required": false
 			},
 			{
 				"name": "unsentCosAlerts.store",
@@ -1403,8 +1782,8 @@
 				"required": true
 			},
 			{
-				"name": "sendWatchdogAlerts.alerts",
-				"type": "readonly TrackerWatchdogAlert[]",
+				"name": "sendWatchdogAlerts.source",
+				"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 				"required": true
 			},
 			{
@@ -1429,7 +1808,17 @@
 				"default": []
 			},
 			{
+				"name": "conditionReceiptKey.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
 				"name": "cosReceiptReference.alert",
+				"type": "TrackerWatchdogAlert",
+				"required": true
+			},
+			{
+				"name": "cosMessageVersioned.alert",
 				"type": "TrackerWatchdogAlert",
 				"required": true
 			},
@@ -1515,7 +1904,7 @@
 			},
 			{
 				"name": "trackerHostLaunch.effects",
-				"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+				"type": "TrackerHostLaunchEffects",
 				"required": false,
 				"default": {}
 			},
@@ -1567,11 +1956,6 @@
 			{
 				"name": "withTrackerRunUsage.items",
 				"type": "TrackerItemReadRepository",
-				"required": true
-			},
-			{
-				"name": "withTrackerRunUsage.now",
-				"type": "number",
 				"required": true
 			},
 			{
@@ -1737,12 +2121,12 @@
 			},
 			{
 				"name": "trackerHostWatchdog.options",
-				"type": "Pick< WatchdogSessionScan, 'now' | 'launch' | 'settle' | 'idleWork' | 'automaticEnabled' | 'slotCap' | 'dispatchAlerts' >",
+				"type": "HostWatchdogOptions",
 				"required": true
 			},
 			{
 				"name": "configuredHostWatchdog.runtime",
-				"type": "Pick< TrackerNativeRuntimeService, 'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' >",
+				"type": "Pick< TrackerNativeRuntimeService, 'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' | 'duePreview' >",
 				"required": true
 			},
 			{
@@ -1849,6 +2233,11 @@
 				"name": "blockMissingItem.reason",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "trackerHostWatchdogConfig.hostEffects",
+				"type": "Pick<TrackerHostEffects, 'watchdog' | 'launch'>",
+				"required": false
 			},
 			{
 				"name": "applyIdleDecision.store",
@@ -2063,7 +2452,7 @@
 			},
 			{
 				"name": "trackerRetryEvidence.failing",
-				"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+				"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'> & Partial<Pick<TrackerEvidenceRun, 'failure_reason' | 'outcome'>>",
 				"required": false
 			},
 			{
@@ -2105,6 +2494,11 @@
 				"name": "trackerItemViews.runtime",
 				"type": "TrackerNativeRuntimeService",
 				"required": true
+			},
+			{
+				"name": "trackerItemViews.pickModel",
+				"type": "TrackerDispatchPolicy['pickModel']",
+				"required": false
 			},
 			{
 				"name": "trackerLaunchWait.runtime",
@@ -2182,6 +2576,66 @@
 				"required": true
 			},
 			{
+				"name": "isAddressedTrackerCli.cli",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "recordedPaneKey.runId",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.deliver",
+				"type": "Deliver",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.input",
+				"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+				"required": true
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerPendingWakeup.roots",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "trackerPendingWakeup.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerPendingWakeup.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerRunQuotaPool.cli",
+				"type": "Cli",
+				"required": true
+			},
+			{
+				"name": "trackerRunQuotaPool.model",
+				"type": "string | null",
+				"required": false
+			},
+			{
 				"name": "trackerQuotaHold.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -2245,16 +2699,6 @@
 			{
 				"name": "trackerProviderHold.now",
 				"type": "number",
-				"required": true
-			},
-			{
-				"name": "trackerQuotaNotice.screen",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "trackerQuotaNotice.cli",
-				"type": "TrackerProvider",
 				"required": true
 			},
 			{
@@ -2348,6 +2792,16 @@
 				"required": true
 			},
 			{
+				"name": "trackerGeminiPreferredUntil.store",
+				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+				"required": true
+			},
+			{
+				"name": "trackerGeminiPreferredUntil.now",
+				"type": "number",
+				"required": true
+			},
+			{
 				"name": "trackerClaudePreferredSince.store",
 				"type": "Pick<TrackerPersistenceService, 'getMeta'>",
 				"required": true
@@ -2356,6 +2810,11 @@
 				"name": "trackerClaudePreferredSince.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "trackerClaudePreferredSince.provider",
+				"type": "TrackerPreferredProvider",
+				"required": false
 			},
 			{
 				"name": "activeTrackerProviderPreference.store",
@@ -2375,6 +2834,56 @@
 			{
 				"name": "observeTrackerProviderPreference.policy",
 				"type": "TrackerWireValue",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.at",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerAllowanceOrder.native",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.configured",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.local",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.defaultGemini",
+				"type": "'neon'",
+				"required": false
+			},
+			{
+				"name": "hostGeminiOptions.routing",
+				"type": "TrackerLadderConfig['autolaunch']",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.at",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "hostGeminiOptions.platform",
+				"type": "typeof process.platform",
 				"required": true
 			},
 			{
@@ -2409,6 +2918,11 @@
 				"default": []
 			},
 			{
+				"name": "automaticQueueHold.due",
+				"type": "TrackerDuePolicy",
+				"required": false
+			},
+			{
 				"name": "automaticHostHold.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -2430,6 +2944,11 @@
 			},
 			{
 				"name": "automaticHostHold.automaticEnabled",
+				"type": "() => boolean",
+				"required": false
+			},
+			{
+				"name": "automaticHostHold.paused",
 				"type": "() => boolean",
 				"required": false
 			},
@@ -2456,6 +2975,36 @@
 			{
 				"name": "transferHeldTrackerLaunch.hold",
 				"type": "string",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.repository",
+				"type": "TrackerDispatchRepository",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.options",
+				"type": "TrackerDispatchSchedulerOptions",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.event",
+				"type": "TrackerDispatchEvent",
+				"required": true
+			},
+			{
+				"name": "transferDeclinedRetry.observed",
+				"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
+				"required": true
+			},
+			{
+				"name": "needsQueueFixRule.item",
+				"type": "Pick<TrackerItem, 'title' | 'notes'>",
 				"required": true
 			},
 			{
@@ -2840,6 +3389,76 @@
 				"required": true
 			},
 			{
+				"name": "trackerTranscriptMatches.samples",
+				"type": "ReadonlySet<string>",
+				"required": false
+			},
+			{
+				"name": "trackerTranscriptDigest.bytes",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptDigest.type",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.session",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.type",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerReportedValueKey.digest",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.file",
+				"type": "FileHandle",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.dev",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.ino",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "trackerTranscriptCursor.session",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerStoredItem.items",
+				"type": "TrackerItemReadRepository",
+				"required": true
+			},
+			{
+				"name": "trackerStoredItem.id",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "trackerTranscriptScan.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -2864,6 +3483,21 @@
 				"type": "number",
 				"required": false,
 				"default": 0
+			},
+			{
+				"name": "urgentWorkstreamAlerts.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "urgentWorkstreamAlerts.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "lastWakeupAt.lines",
+				"type": "readonly string[]",
+				"required": true
 			},
 			{
 				"name": "watchHostSessions.hosts",
@@ -2939,6 +3573,11 @@
 			{
 				"name": "sampleTrackerContexts.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "watchdogItemStates.database",
+				"type": "SqliteDatabase",
 				"required": true
 			},
 			{
@@ -3371,6 +4010,34 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "composeTrackerWatches",
+				"inputs": [
+					{
+						"name": "composeTrackerWatches.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "composeTrackerWatches.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "composeTrackerWatches.now",
+						"type": "() => number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeTrackerWatches",
+						"type": "TrackerWatchService"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "configuredTrackerDestinations",
 				"inputs": [
 					{
@@ -3449,6 +4116,29 @@
 					{
 						"name": "composeTrackerDispatch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAutolaunchPaused",
+				"inputs": [
+					{
+						"name": "trackerAutolaunchPaused.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAutolaunchPaused.role",
+						"type": "'hub' | 'spoke'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAutolaunchPaused",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -3698,6 +4388,90 @@
 					{
 						"name": "openTrackerReviewStore",
 						"type": "TrackerPersistenceService"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCodexRateLimitCache",
+				"inputs": [
+					{
+						"name": "readCodexRateLimitCache.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimitCache.directory",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexRateLimitCache",
+						"type": "CodexRateLimitReading | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCodexLogRateLimits",
+				"inputs": [
+					{
+						"name": "readCodexLogRateLimits.roots",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "readCodexLogRateLimits.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "readCodexLogRateLimits.signal",
+						"type": "AbortSignal",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexLogRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readCodexRateLimits",
+				"inputs": [
+					{
+						"name": "readCodexRateLimits.now",
+						"type": "ReadCodexRateLimitsOptions[\"now\"]",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimits.quotaDir",
+						"type": "ReadCodexRateLimitsOptions[\"quotaDir\"]",
+						"required": true
+					},
+					{
+						"name": "readCodexRateLimits.logRoots",
+						"type": "ReadCodexRateLimitsOptions[\"logRoots\"]",
+						"required": false
+					},
+					{
+						"name": "readCodexRateLimits.signal",
+						"type": "ReadCodexRateLimitsOptions[\"signal\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readCodexRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
 					}
 				],
 				"errors": [],
@@ -4111,6 +4885,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerBriefSections",
+				"inputs": [
+					{
+						"name": "trackerBriefSections.item",
+						"type": "TrackerItem",
+						"required": true
+					},
+					{
+						"name": "trackerBriefSections.node",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBriefSections",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerChiefReviewAlerts",
 				"inputs": [
 					{
@@ -4146,6 +4943,172 @@
 					{
 						"name": "publishApprovedReviews",
 						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerClaudePause",
+				"inputs": [
+					{
+						"name": "readTrackerClaudePause.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerClaudePause",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeTrackerClaudePause",
+				"inputs": [
+					{
+						"name": "writeTrackerClaudePause.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "writeTrackerClaudePause.pause",
+						"type": "z.infer<typeof storedClaudePause>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeTrackerClaudePause",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeTrackerClaudePause",
+				"inputs": [
+					{
+						"name": "observeTrackerClaudePause.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "observeTrackerClaudePause.policy",
+						"type": "TrackerWireValue",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeTrackerClaudePause",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerClaudePause",
+				"inputs": [
+					{
+						"name": "trackerClaudePause.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerClaudePause.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerClaudePause",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "observeCodexRateLimits",
+				"inputs": [
+					{
+						"name": "observeCodexRateLimits.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta' | 'writeMeta' | 'node' | 'appendLocal'>",
+						"required": true
+					},
+					{
+						"name": "observeCodexRateLimits.reading",
+						"type": "CodexRateLimitReading | null",
+						"required": true
+					},
+					{
+						"name": "observeCodexRateLimits.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "observeCodexRateLimits",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchCodexRateLimits",
+				"inputs": [
+					{
+						"name": "watchCodexRateLimits.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "watchCodexRateLimits.options",
+						"type": "ReadCodexRateLimitsOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchCodexRateLimits",
+						"type": "Promise<CodexRateLimitReading | null>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCodexRateLimitExhausted",
+				"inputs": [
+					{
+						"name": "isCodexRateLimitExhausted.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "isCodexRateLimitExhausted.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "isCodexRateLimitExhausted.quotaDir",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCodexRateLimitExhausted",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -4260,12 +5223,40 @@
 						"name": "trackerAlertAcknowledged.store",
 						"type": "TrackerPersistenceService",
 						"required": true
+					},
+					{
+						"name": "trackerAlertAcknowledged.now",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerAlertAcknowledged",
 						"type": "(alert: TrackerWatchdogAlert)"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerAlertDisposition",
+				"inputs": [
+					{
+						"name": "trackerAlertDisposition.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAlertDisposition.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAlertDisposition",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -4471,6 +5462,134 @@
 				"errorStatus": "none-found"
 			},
 			{
+				"name": "freshCosInbox",
+				"inputs": [
+					{
+						"name": "freshCosInbox.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "freshCosInbox.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					},
+					{
+						"name": "freshCosInbox.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "freshCosInbox",
+						"type": "TrackerCosInboxQueue"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordFoldedReceipts",
+				"inputs": [
+					{
+						"name": "recordFoldedReceipts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordFoldedReceipts.folded",
+						"type": "TrackerCosInboxQueue[\"folded\"]",
+						"required": true
+					},
+					{
+						"name": "recordFoldedReceipts.open",
+						"type": "TrackerCosInboxQueue[\"open\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordFoldedReceipts",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosFoldedLabel",
+				"inputs": [
+					{
+						"name": "cosFoldedLabel.earlier",
+						"type": "TrackerWatchdogAlert[\"earlier\"]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosFoldedLabel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "selectCosBatch",
+				"inputs": [
+					{
+						"name": "selectCosBatch.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectCosBatch",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cosMessage",
+				"inputs": [
+					{
+						"name": "cosMessage.alerts",
+						"type": "readonly TrackerWatchdogAlert[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plainCosText",
+				"inputs": [
+					{
+						"name": "plainCosText.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plainCosText",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerCosRound",
 				"inputs": [
 					{
@@ -4536,7 +5655,7 @@
 					},
 					{
 						"name": "trackerCrashResume.next",
-						"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source'>",
+						"type": "Pick<TrackerRunReceipt, 'node' | 'id' | 'cli' | 'launch_source' | 'attempt'>",
 						"required": true
 					},
 					{
@@ -4608,6 +5727,11 @@
 					{
 						"name": "finishReportedRuns.skip",
 						"type": "ReadonlySet<string>",
+						"required": true
+					},
+					{
+						"name": "finishReportedRuns.waking",
+						"type": "TrackerWakeupCheck",
 						"required": true
 					},
 					{
@@ -4808,6 +5932,27 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerContextLimits",
+				"inputs": [
+					{
+						"name": "trackerContextLimits.limit",
+						"type": "number | null",
+						"required": false,
+						"default": null,
+						"description": "Stored soft context limit in tokens, or absent for the default policy."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerContextLimits",
+						"type": "{ soft: number; hard: number }",
+						"description": "The soft handoff threshold and hard threshold, in active context tokens."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "handoffTarget",
 				"inputs": [
 					{
@@ -4839,20 +5984,27 @@
 				"name": "belowContextLimit",
 				"inputs": [
 					{
-						"name": "belowContextLimit.contextTokens",
-						"type": "number | undefined",
+						"name": "belowContextLimit.scan",
+						"type": "WatchdogScan",
 						"required": true,
-						"description": "Most recent active-context count, when the pane scan has a reading."
+						"description": "Snapshot used to resolve the pane to its current Tracker item."
+					},
+					{
+						"name": "belowContextLimit.pane",
+						"type": "WatchdogPane",
+						"required": true,
+						"description": "Pane being checked, including its most recent active-context reading."
 					}
 				],
 				"outputs": [
 					{
 						"name": "belowContextLimit",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "True when the pane has a reading at or below its effective soft threshold."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "handoffKey",
@@ -5064,6 +6216,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "adapterProjectCapacity",
+				"inputs": [
+					{
+						"name": "adapterProjectCapacity.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "adapterProjectCapacity.repositories",
+						"type": "ReadonlyMap<string, TrackerHostRepository>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "adapterProjectCapacity",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "formatTrackerHostBrief",
 				"inputs": [
 					{
@@ -5091,12 +6266,52 @@
 						"name": "formatTrackerHostBrief.launch",
 						"type": "string",
 						"required": false
+					},
+					{
+						"name": "formatTrackerHostBrief.node",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "formatTrackerHostBrief",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerLaunchClock",
+				"inputs": [
+					{
+						"name": "trackerLaunchClock.startedAt",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchClock.due",
+						"type": "string | null | undefined",
+						"required": true
+					},
+					{
+						"name": "trackerLaunchClock.maxRunMinutes",
+						"type": "number",
+						"required": false,
+						"default": 480
+					},
+					{
+						"name": "trackerLaunchClock.stallMinutes",
+						"type": "number",
+						"required": false,
+						"default": 45
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerLaunchClock",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5124,6 +6339,16 @@
 						"name": "trackerLaunchContext.route",
 						"type": "TrackerHostTarget",
 						"required": true
+					},
+					{
+						"name": "trackerLaunchContext.now",
+						"type": "number",
+						"required": false
+					},
+					{
+						"name": "trackerLaunchContext.limits",
+						"type": "TrackerLaunchLimits",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -5172,8 +6397,8 @@
 						"required": true
 					},
 					{
-						"name": "sendWatchdogAlerts.alerts",
-						"type": "readonly TrackerWatchdogAlert[]",
+						"name": "sendWatchdogAlerts.source",
+						"type": "readonly TrackerWatchdogAlert[] | (() => readonly TrackerWatchdogAlert[])",
 						"required": true
 					},
 					{
@@ -5227,6 +6452,24 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "conditionReceiptKey",
+				"inputs": [
+					{
+						"name": "conditionReceiptKey.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "conditionReceiptKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "cosReceiptReference",
 				"inputs": [
 					{
@@ -5244,6 +6487,24 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "cosMessageVersioned",
+				"inputs": [
+					{
+						"name": "cosMessageVersioned.alert",
+						"type": "TrackerWatchdogAlert",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cosMessageVersioned",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerHostInventory",
@@ -5383,7 +6644,7 @@
 					},
 					{
 						"name": "trackerHostLaunch.effects",
-						"type": "{ tmuxExecutable?: string; recoverDroppedSessions?: boolean; automaticEnabled?(): boolean; adapter?: TrackerHostAdapterConfig; workerClient?: TrackerWorkerClient; transcriptRoots?: readonly string[]; now?: () => number; ladderConfig?: TrackerLadderConfig; hostResources?: TrackerHostResources; }",
+						"type": "TrackerHostLaunchEffects",
 						"required": false,
 						"default": {}
 					}
@@ -5479,11 +6740,6 @@
 					{
 						"name": "withTrackerRunUsage.items",
 						"type": "TrackerItemReadRepository",
-						"required": true
-					},
-					{
-						"name": "withTrackerRunUsage.now",
-						"type": "number",
 						"required": true
 					},
 					{
@@ -5792,7 +7048,7 @@
 					},
 					{
 						"name": "trackerHostWatchdog.options",
-						"type": "Pick< WatchdogSessionScan, 'now' | 'launch' | 'settle' | 'idleWork' | 'automaticEnabled' | 'slotCap' | 'dispatchAlerts' >",
+						"type": "HostWatchdogOptions",
 						"required": true
 					}
 				],
@@ -5810,7 +7066,7 @@
 				"inputs": [
 					{
 						"name": "configuredHostWatchdog.runtime",
-						"type": "Pick< TrackerNativeRuntimeService, 'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' >",
+						"type": "Pick< TrackerNativeRuntimeService, 'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' | 'duePreview' >",
 						"required": true
 					},
 					{
@@ -5992,6 +7248,24 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerHostWatchdogConfig",
+				"inputs": [
+					{
+						"name": "trackerHostWatchdogConfig.hostEffects",
+						"type": "Pick<TrackerHostEffects, 'watchdog' | 'launch'>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostWatchdogConfig",
+						"type": "WatchdogConfig | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			},
 			{
 				"name": "applyIdleDecision",
@@ -6265,7 +7539,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "pendingHubMessages",
@@ -6430,7 +7704,7 @@
 					},
 					{
 						"name": "trackerRetryEvidence.failing",
-						"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+						"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'> & Partial<Pick<TrackerEvidenceRun, 'failure_reason' | 'outcome'>>",
 						"required": false
 					}
 				],
@@ -6537,6 +7811,11 @@
 						"name": "trackerItemViews.runtime",
 						"type": "TrackerNativeRuntimeService",
 						"required": true
+					},
+					{
+						"name": "trackerItemViews.pickModel",
+						"type": "TrackerDispatchPolicy['pickModel']",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -6733,6 +8012,131 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "isAddressedTrackerCli",
+				"inputs": [
+					{
+						"name": "isAddressedTrackerCli.cli",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isAddressedTrackerCli",
+						"type": "cli is TrackerAddressedCli"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "recordedPaneKey",
+				"inputs": [
+					{
+						"name": "recordedPaneKey.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "recordedPaneKey.runId",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordedPaneKey",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPaneDeliveryAttempt",
+				"inputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.deliver",
+						"type": "Deliver",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.input",
+						"type": "Parameters<Deliver>[0] & { identity: string; at: number; exhausted?: boolean }",
+						"required": true
+					},
+					{
+						"name": "trackerPaneDeliveryAttempt.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPaneDeliveryAttempt",
+						"type": "Promise<'delivered' | 'pending' | 'failed'>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPendingWakeup",
+				"inputs": [
+					{
+						"name": "trackerPendingWakeup.roots",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "trackerPendingWakeup.now",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerPendingWakeup.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPendingWakeup",
+						"type": "TrackerWakeupCheck"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerRunQuotaPool",
+				"inputs": [
+					{
+						"name": "trackerRunQuotaPool.cli",
+						"type": "Cli",
+						"required": true
+					},
+					{
+						"name": "trackerRunQuotaPool.model",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerRunQuotaPool",
+						"type": "Cli | typeof antigravityClaudePool"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerQuotaHold",
 				"inputs": [
 					{
@@ -6870,29 +8274,6 @@
 				"outputs": [
 					{
 						"name": "trackerProviderHold",
-						"type": "string | null"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "trackerQuotaNotice",
-				"inputs": [
-					{
-						"name": "trackerQuotaNotice.screen",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "trackerQuotaNotice.cli",
-						"type": "TrackerProvider",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "trackerQuotaNotice",
 						"type": "string | null"
 					}
 				],
@@ -7068,6 +8449,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerGeminiPreferredUntil",
+				"inputs": [
+					{
+						"name": "trackerGeminiPreferredUntil.store",
+						"type": "Pick<TrackerPersistenceService, 'getMeta'>",
+						"required": true
+					},
+					{
+						"name": "trackerGeminiPreferredUntil.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGeminiPreferredUntil",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerClaudePreferredSince",
 				"inputs": [
 					{
@@ -7079,6 +8483,11 @@
 						"name": "trackerClaudePreferredSince.now",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "trackerClaudePreferredSince.provider",
+						"type": "TrackerPreferredProvider",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -7137,6 +8546,82 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerAllowanceOrder",
+				"inputs": [
+					{
+						"name": "trackerAllowanceOrder.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerAllowanceOrder.at",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerAllowanceOrder.native",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerAllowanceOrder",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hostGeminiOptions",
+				"inputs": [
+					{
+						"name": "hostGeminiOptions.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.configured",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.local",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.defaultGemini",
+						"type": "'neon'",
+						"required": false
+					},
+					{
+						"name": "hostGeminiOptions.routing",
+						"type": "TrackerLadderConfig['autolaunch']",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.at",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "hostGeminiOptions.platform",
+						"type": "typeof process.platform",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hostGeminiOptions",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "automaticQueueHold",
 				"inputs": [
 					{
@@ -7169,6 +8654,11 @@
 						"type": "readonly TrackerRunReceipt[]",
 						"required": false,
 						"default": []
+					},
+					{
+						"name": "automaticQueueHold.due",
+						"type": "TrackerDuePolicy",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -7205,6 +8695,11 @@
 					},
 					{
 						"name": "automaticHostHold.automaticEnabled",
+						"type": "() => boolean",
+						"required": false
+					},
+					{
+						"name": "automaticHostHold.paused",
 						"type": "() => boolean",
 						"required": false
 					}
@@ -7251,6 +8746,62 @@
 					{
 						"name": "transferHeldTrackerLaunch",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "transferDeclinedRetry",
+				"inputs": [
+					{
+						"name": "transferDeclinedRetry.repository",
+						"type": "TrackerDispatchRepository",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.options",
+						"type": "TrackerDispatchSchedulerOptions",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.event",
+						"type": "TrackerDispatchEvent",
+						"required": true
+					},
+					{
+						"name": "transferDeclinedRetry.observed",
+						"type": "Extract<TrackerDispatchResult, { status: 'recorded' }>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "transferDeclinedRetry",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "needsQueueFixRule",
+				"inputs": [
+					{
+						"name": "needsQueueFixRule.item",
+						"type": "Pick<TrackerItem, 'title' | 'notes'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "needsQueueFixRule",
+						"type": "boolean"
 					}
 				],
 				"errors": [],
@@ -7964,11 +9515,133 @@
 						"name": "trackerTranscriptMatches.offset",
 						"type": "number",
 						"required": true
+					},
+					{
+						"name": "trackerTranscriptMatches.samples",
+						"type": "ReadonlySet<string>",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerTranscriptMatches",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerTranscriptDigest",
+				"inputs": [
+					{
+						"name": "trackerTranscriptDigest.bytes",
+						"type": "Buffer",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptDigest.type",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTranscriptDigest",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerReportedValueKey",
+				"inputs": [
+					{
+						"name": "trackerReportedValueKey.session",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerReportedValueKey.type",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerReportedValueKey.digest",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerReportedValueKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerTranscriptCursor",
+				"inputs": [
+					{
+						"name": "trackerTranscriptCursor.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.file",
+						"type": "FileHandle",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.dev",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.ino",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "trackerTranscriptCursor.session",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerTranscriptCursor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerStoredItem",
+				"inputs": [
+					{
+						"name": "trackerStoredItem.items",
+						"type": "TrackerItemReadRepository",
+						"required": true
+					},
+					{
+						"name": "trackerStoredItem.id",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerStoredItem",
 						"type": "unknown"
 					}
 				],
@@ -8022,6 +9695,47 @@
 					{
 						"name": "transcriptFiles",
 						"type": "AsyncGenerator<string>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "urgentWorkstreamAlerts",
+				"inputs": [
+					{
+						"name": "urgentWorkstreamAlerts.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "urgentWorkstreamAlerts.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "urgentWorkstreamAlerts",
+						"type": "TrackerWatchdogAlert[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "lastWakeupAt",
+				"inputs": [
+					{
+						"name": "lastWakeupAt.lines",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lastWakeupAt",
+						"type": "number | undefined"
 					}
 				],
 				"errors": [],
@@ -8163,6 +9877,24 @@
 					{
 						"name": "sampleTrackerContexts",
 						"type": "Promise<WatchdogPane[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchdogItemStates",
+				"inputs": [
+					{
+						"name": "watchdogItemStates.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchdogItemStates",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -8327,6 +10059,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-muse-command",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.agents-providers-classify-tracker-task",
 			"via": "import",
 			"origin": "derived"
@@ -8417,6 +10154,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-muse-budget",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-muse-key",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-quota-usage",
 			"via": "import",
 			"origin": "derived"
@@ -8438,6 +10185,11 @@
 		},
 		{
 			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "helper.attention-timing-wall-clock-to-epoch-ms",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -8473,6 +10225,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -8577,6 +10334,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-gemini-hard-stop",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-host-model-pick",
 			"via": "import",
 			"origin": "derived"
@@ -8592,12 +10354,37 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-muse-admission",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-notice",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-quota-reading",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-relay-health",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-relay-health-for",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-spoke-telemetry",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-native-runtime-service-tracker-start-resource-guard",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -8638,6 +10425,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-spoke-sync",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch",
 			"via": "import",
 			"origin": "derived"
 		},

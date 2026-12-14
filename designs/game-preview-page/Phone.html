@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="artboard-size" content="390x844">
+<title>Game Views: phone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden;background:var(--hx-color-background);font-family:var(--hx-font-family-body);color:var(--hx-color-text)}
+.screen{width:390px;height:844px;display:flex;flex-direction:column;background:var(--hx-color-background);overflow:hidden}
+
+.top{padding:12px 16px 14px;background:var(--hx-color-background);border-bottom:1px solid var(--hx-color-border)}
+.back{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;padding:0 4px;margin-left:-4px;font-size:15px;font-weight:600;color:var(--hx-color-info-ink);text-decoration:underline;text-underline-offset:3px}
+h1{font-size:24px;line-height:30px;font-weight:700;margin:2px 0 12px;letter-spacing:-0.01em;color:var(--hx-color-text)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;font-family:inherit;font-size:15px;font-weight:600;line-height:20px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text);cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--hx-color-primary);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-contrast)}
+.btn:disabled{background:var(--hx-color-selected);border-color:var(--hx-color-border);color:var(--hx-color-text-muted);cursor:not-allowed}
+
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic-fill{fill:currentColor;stroke:none}
+
+.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:16px}
+
+.switcher{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);font-family:inherit;font-size:16px;font-weight:600;line-height:20px;color:var(--hx-color-text);text-align:left;cursor:pointer}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface);font-family:inherit;font-size:15px;font-weight:500;line-height:20px;color:var(--hx-color-text-supporting);cursor:pointer;white-space:nowrap}
+.tab-on{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink);font-weight:600}
+.tab-icon{width:44px;padding:0}
+.tab-new{border-color:var(--hx-color-border-strong);color:var(--hx-color-text);font-weight:600}
+
+.game{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--hx-color-border);background:var(--hx-color-surface)}
+.canvas{position:relative;flex:1;min-height:280px;display:flex;flex-direction:column;overflow:hidden;border-radius:10px;background:var(--hx-color-text)}
+.scene{position:absolute;top:0;left:0;width:100%;height:100%}
+.canvas-label{position:relative;align-self:flex-start;margin:10px;padding:4px 8px;border-radius:6px;background:var(--hx-color-surface);color:var(--hx-color-text);font-size:12px;font-weight:600;line-height:16px}
+.bg{fill:var(--hx-color-text)}
+.gridline{fill:none;stroke:color-mix(in srgb, var(--hx-color-text-supporting) 16%, transparent);stroke-width:1}
+.grid-fill{fill:url(#grid)}
+.platform{fill:var(--hx-color-success)}
+.block-tall{fill:var(--hx-color-warning)}
+.block-small{fill:var(--hx-color-info-line)}
+.key{fill:var(--hx-color-primary)}
+
+.controls{display:flex;gap:8px}
+.controls .btn{flex:1;padding:0 8px}
+</style>
+</head>
+<body>
+<div class="screen">
+
+  <header class="top">
+    <a class="back" href="#project">← Back to project</a>
+    <h1>Game Views</h1>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" disabled>Save</button>
+      <button class="btn" type="button">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg>
+        Live AI video…
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <button class="switcher" type="button">
+      <span>The courtyard</span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+
+    <div class="tabs" role="tablist">
+      <button class="tab tab-on" type="button" role="tab" aria-selected="true">Preview</button>
+      <button class="tab" type="button" role="tab" aria-selected="false">Checkpoints</button>
+      <button class="tab" type="button" role="tab" aria-selected="false">Mechanics</button>
+      <button class="tab tab-new" type="button">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New view
+      </button>
+      <button class="tab tab-icon" type="button" aria-label="Settings">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M5.1 18.9l2.1-2.1M16.8 7.2l2.1-2.1"/></svg>
+      </button>
+    </div>
+
+    <section class="game">
+      <div class="canvas">
+        <svg class="scene" viewBox="0 0 358 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path class="gridline" d="M24 0H0V24"/>
+            </pattern>
+          </defs>
+          <rect class="bg" x="0" y="0" width="358" height="420"/>
+          <rect class="grid-fill" x="0" y="0" width="358" height="420"/>
+          <rect class="platform" x="40" y="330" width="200" height="18" rx="4"/>
+          <rect class="block-tall" x="270" y="170" width="34" height="160" rx="3"/>
+          <rect class="block-small" x="110" y="292" width="28" height="28" rx="3"/>
+          <circle class="key" cx="70" cy="200" r="10"/>
+          <rect class="key" x="78" y="197" width="40" height="6" rx="2"/>
+          <rect class="key" x="104" y="203" width="5" height="10"/>
+        </svg>
+        <span class="canvas-label">The courtyard</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" type="button">
+          <svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+          Play
+        </button>
+        <button class="btn" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          Pause
+        </button>
+        <button class="btn" type="button">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/></svg>
+          Restart
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+</body>
+</html>

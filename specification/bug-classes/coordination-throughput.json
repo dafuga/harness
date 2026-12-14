@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"revision": "d4705fa357a7f841f1201fa6c29be6f1b0969a54",
+	"bugClass": {
+		"id": "coordination-throughput",
+		"title": "Coordination receipts and checks are not reused or parallelized",
+		"cause": "Cross-host coordination fails to reuse compatible receipts, routes work to the wrong execution host, holds shared locks during slow checks, or serializes independent checks. Any one of these can add avoidable blocking and elapsed time.",
+		"criteria": "Classify another site when its coordination or validation path independently exhibits at least one of: host/runtime-specific receipt keys prevent valid cross-host reuse; eligible work is blocked instead of routed to its designated execution host; a shared landing or coordination lock is held while slow checks run; or independent validation checks execute serially instead of concurrently. Each behavior qualifies on its own.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Bun.version",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "all",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "checkKey",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "navigator.userAgent",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "process.platform",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "vitest",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "playwright",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "await",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "run",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "acquire",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "release",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["receipt", "check", "host", "lock", "landing", "vitest", "playwright", "bun"],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

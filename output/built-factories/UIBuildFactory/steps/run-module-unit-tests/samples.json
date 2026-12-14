@@ -1,0 +1,35 @@
+{
+	"run-module-unit-tests:call": {
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"module-tests:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-module-unit-tests:call-tools": {
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"module-tests:invoke": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"run-module-unit-tests:failure": {
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"$actions": {
+			"module-tests:invoke": {
+				"reply": {
+					"ok": false,
+					"passed": false
+				}
+			}
+		}
+	}
+}

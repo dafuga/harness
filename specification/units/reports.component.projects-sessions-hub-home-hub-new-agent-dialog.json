@@ -1,0 +1,305 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-new-agent-dialog",
+	"uid": "u_27dircaouq",
+	"kind": "component",
+	"title": "HubNewAgentDialog",
+	"responsibility": "Provides a modal dialog and pure draft helper functions for configuring and creating a new work or personal agent with instructions, followed people, and tool toggles.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-li",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-textarea",
+			"reports.component.shared-primitives-atoms-html-ul"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubNewAgentDialog.svelte"
+		],
+		"symbols": [
+			"HubNewAgentDialog",
+			"emptyDraft",
+			"canCreateAgent",
+			"addFollow",
+			"toggleTool",
+			"submitNewAgent"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubNewAgentDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Controls whether the native modal dialog is open and resets form state when opened."
+			},
+			{
+				"name": "HubNewAgentDialog.defaultArea",
+				"type": "HubArea",
+				"required": false,
+				"default": "personal",
+				"description": "Initial area ('work' or 'personal') selected when resetting a new agent draft. Defaults to 'personal'."
+			},
+			{
+				"name": "HubNewAgentDialog.onSubmit",
+				"type": "(input: CreatePersonalAgentInput) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the trimmed agent creation payload when the form is submitted."
+			},
+			{
+				"name": "HubNewAgentDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when the user cancels or closes the dialog."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubNewAgentDialog",
+				"type": "markup",
+				"description": "Modal dialog form with name, area selector, instructions, followed people chips, tool switches, and submit controls."
+			},
+			{
+				"name": "emptyDraft",
+				"type": "NewAgentDraft",
+				"description": "Factory function returning a blank NewAgentDraft initialized with the given area."
+			},
+			{
+				"name": "canCreateAgent",
+				"type": "boolean",
+				"description": "Predicate returning true when the draft has a non-empty trimmed name."
+			},
+			{
+				"name": "addFollow",
+				"type": "string[]",
+				"description": "Helper returning a new followed-people array with a trimmed, case-insensitive deduplicated entry appended."
+			},
+			{
+				"name": "toggleTool",
+				"type": "unknown",
+				"description": "Helper returning the ordered list of enabled PersonalToolKind values after toggling the specified tool."
+			},
+			{
+				"name": "submitNewAgent",
+				"type": "Promise<boolean>",
+				"description": "Async helper that validates the draft and invokes onSubmit, returning true on submission or false if invalid."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "emptyDraft",
+				"inputs": [
+					{
+						"name": "emptyDraft.area",
+						"type": "HubArea",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "emptyDraft",
+						"type": "NewAgentDraft",
+						"description": "Factory function returning a blank NewAgentDraft initialized with the given area."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "canCreateAgent",
+				"inputs": [
+					{
+						"name": "canCreateAgent.draft",
+						"type": "NewAgentDraft",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canCreateAgent",
+						"type": "boolean",
+						"description": "Predicate returning true when the draft has a non-empty trimmed name."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "addFollow",
+				"inputs": [
+					{
+						"name": "addFollow.follows",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "addFollow.raw",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "addFollow",
+						"type": "string[]",
+						"description": "Helper returning a new followed-people array with a trimmed, case-insensitive deduplicated entry appended."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "toggleTool",
+				"inputs": [
+					{
+						"name": "toggleTool.tools",
+						"type": "readonly PersonalToolKind[]",
+						"required": true
+					},
+					{
+						"name": "toggleTool.kind",
+						"type": "PersonalToolKind",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toggleTool",
+						"type": "unknown",
+						"description": "Helper returning the ordered list of enabled PersonalToolKind values after toggling the specified tool."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "submitNewAgent",
+				"inputs": [
+					{
+						"name": "submitNewAgent.draft",
+						"type": "NewAgentDraft",
+						"required": true
+					},
+					{
+						"name": "submitNewAgent.onSubmit",
+						"type": "(input: CreatePersonalAgentInput) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "submitNewAgent",
+						"type": "Promise<boolean>",
+						"description": "Async helper that validates the draft and invokes onSubmit, returning true on submission or false if invalid."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-li",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-textarea",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-ul",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-labels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewAgentDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubNewAgentDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

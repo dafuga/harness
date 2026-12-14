@@ -1,4 +1,4 @@
-<!-- @harness-tier atom -->
+<!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_wfblmrkmmx -->
 <script lang="ts">

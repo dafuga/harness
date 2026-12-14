@@ -18,3 +18,5 @@ export function cosSendWindowStart(now: number): number | null {
 	if (hour < opensAt || hour >= closesAt) return null;
 	return now - ((hour - opensAt) * 60 + read('minute')) * minute - (now % minute);
 }
+
+export const trackerCosSendWindow = cosSendWindowStart;

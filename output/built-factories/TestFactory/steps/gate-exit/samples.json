@@ -1,0 +1,123 @@
+{
+	"gate-exit:call": {
+		"stepResults": [
+			{
+				"id": "step-1",
+				"status": "passed"
+			},
+			{
+				"id": "step-2",
+				"status": "passed"
+			},
+			{
+				"id": "step-3",
+				"status": "passed"
+			}
+		],
+		"seamChecks": [
+			{
+				"id": "seam-1",
+				"status": "passed"
+			},
+			{
+				"id": "seam-2",
+				"status": "passed"
+			}
+		],
+		"seamFailures": [],
+		"baselinePassed": true,
+		"stepSummary": {
+			"total": 3,
+			"passed": 3,
+			"failed": 0,
+			"status": "passed"
+		}
+	},
+	"gate-exit:failure": {
+		"stepResults": [
+			{
+				"id": "step-1",
+				"status": "failed",
+				"error": "assertion failed"
+			},
+			{
+				"id": "step-2",
+				"status": "passed"
+			}
+		],
+		"seamChecks": [
+			{
+				"id": "seam-1",
+				"status": "passed"
+			}
+		],
+		"seamFailures": [
+			{
+				"id": "seam-1",
+				"error": "hand-off mismatch"
+			}
+		],
+		"baselinePassed": false,
+		"stepSummary": null
+	},
+	"gate-exit:transition": {
+		"stepResults": [
+			{
+				"id": "step-1",
+				"status": "passed"
+			},
+			{
+				"id": "step-2",
+				"status": "passed"
+			}
+		],
+		"seamChecks": [
+			{
+				"id": "seam-1",
+				"status": "passed"
+			}
+		],
+		"seamFailures": [],
+		"baselinePassed": true,
+		"stepSummary": {
+			"total": 2,
+			"passed": 2,
+			"failed": 0,
+			"status": "passed"
+		}
+	},
+	"gate-exit:flow-replay": {
+		"stepResults": [
+			{
+				"id": "step-1",
+				"status": "passed"
+			},
+			{
+				"id": "step-2",
+				"status": "passed"
+			},
+			{
+				"id": "step-3",
+				"status": "passed"
+			}
+		],
+		"seamChecks": [
+			{
+				"id": "seam-1",
+				"status": "passed"
+			},
+			{
+				"id": "seam-2",
+				"status": "passed"
+			}
+		],
+		"seamFailures": [],
+		"baselinePassed": true,
+		"stepSummary": {
+			"total": 3,
+			"passed": 3,
+			"failed": 0,
+			"status": "passed"
+		}
+	}
+}

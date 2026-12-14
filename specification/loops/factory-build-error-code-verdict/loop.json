@@ -1,0 +1,67 @@
+{
+	"name": "factory-build-error-code-verdict",
+	"goal": "Report missing error.code with message and declared codes in failureVerdict, and instruct AI parts to set error.code on refused/failure throws",
+	"createdAt": "2026-12-10T19:04:05.582Z",
+	"updatedAt": "2026-12-10T19:09:16.143Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-10T19:04:55.842Z",
+			"evidence": "Failing behavior: (1) factoryBuildRows.failureVerdict stringifies undefined error.code as 'Undeclared error code: undefined', dropping error.message and not listing declared error codes, giving the retry no usable feedback when an AI/code part throws a plain Error on a refused-action or failure row. (2) factoryBuildJudge.signatureLines only instructs non-AI parts to set error.code to one of the declared Errors, omitting that instruction from AI part prompts. Expected: failureVerdict reports 'Threw an error with no code: <message>. Set error.code to one of <declared>.' when error.code is missing and declared errors exist; buildFactoryTaskPrompt for AI parts instructs throwing an Error with a declared code on refusals/failures."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-10T19:04:57.683Z",
+			"evidence": "Existing test/factory-build-ai.test.ts only tests AI parts that already attach error.code via Object.assign(new Error(...), { code }) and never checks failureVerdict when step code throws a plain Error without .code on an ai-replay refused-action or failure row, nor does it assert that buildFactoryTaskPrompt for AI parts instructs setting error.code to one of the declared Errors. Reusable change: add a regression test in test/factory-build-ai.test.ts covering both missing-code error verdicts (ai-replay refused-action and failure lane) and AI prompt error.code guidance."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-10T19:08:02.022Z",
+			"evidence": "Recorded failing red checkpoint at 304ff27f047: test/factory-build-ai.test.ts failed with 'Undeclared error code: undefined' instead of missing-code message and declared error codes."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-10T19:08:03.862Z",
+			"evidence": "Updated failureVerdict in factoryBuildRows.ts to report error.message and declared codes when error.code is missing, and added error.code instruction to AI part prompts in factoryBuildJudge.ts. Verified with eslint, tsc --noEmit, and 33/33 factory-build tests."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-10T19:09:16.143Z",
+			"evidence": "Recorded passing green checkpoint at 0f9180cb665 against red checkpoint at 304ff27f047 with unchanged test/factory-build-ai.test.ts."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

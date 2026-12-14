@@ -21,6 +21,7 @@ export type TrackerHostSession = z.infer<typeof hostSession>;
 
 export interface TrackerHostDispatchSettings {
 	now: () => number;
+	role?: 'hub' | 'spoke';
 	automaticEnabled?: () => boolean;
 	ladderConfig?: TrackerLadderConfig;
 }
@@ -40,6 +41,7 @@ export interface TrackerHostLaunchContext {
 	node: string;
 	routeFor: TrackerHostRoute;
 	store: TrackerPersistenceService;
+	launchClock?: { now?: number; limits?: TrackerLaunchLimits };
 }
 
 export type TrackerHostStartReply = z.infer<typeof hostStart>;
@@ -85,18 +87,26 @@ export interface TrackerVerifyResult {
 
 export type TrackerHostVerifyCommand = (run: TrackerRunReceipt) => string | undefined;
 
+/** The dispatcher caps a launch brief states; unset values are the 480 and 45 minute defaults. */
+export interface TrackerLaunchLimits {
+	maxRunMinutes?: number;
+	stallMinutes?: number;
+}
+
 export interface TrackerHostRunnerOptions {
 	verifyCommand?: TrackerHostVerifyCommand;
+	limits?: TrackerLaunchLimits;
 	tmux?: TrackerTmuxAdapter;
 	legacyRunDirectory?: string;
 	now?: () => number;
 	automaticEnabled?(): boolean;
+	paused?(): boolean;
 }
 
 export interface CompletedTrackerPaneRun {
 	id: number;
 	itemId: string;
-	cli: 'codex' | 'claude';
+	cli: 'codex' | 'claude' | 'gemini';
 	outcome: string | null;
 	auto: string;
 	attempt: number;

@@ -11,7 +11,7 @@
 		"source": [
 			"src/services/projects-sessions/tracker-native-runtime-service/trackerHostResourceAdmission.ts"
 		],
-		"symbols": ["trackerHostResourceAdmission", "trackerHostRamSlots"]
+		"symbols": ["trackerHostResourceAdmission", "trackerHostPressureHold", "trackerHostRamSlots"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -37,6 +37,26 @@
 				"required": true
 			},
 			{
+				"name": "trackerHostPressureHold.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "trackerHostPressureHold.config",
+				"type": "TrackerHostLaunchConfig",
+				"required": true
+			},
+			{
+				"name": "trackerHostPressureHold.resources",
+				"type": "TrackerHostResources",
+				"required": false
+			},
+			{
+				"name": "trackerHostPressureHold.route",
+				"type": "TrackerHostTarget",
+				"required": true
+			},
+			{
 				"name": "trackerHostRamSlots.node",
 				"type": "string",
 				"required": true
@@ -51,6 +71,10 @@
 			{
 				"name": "trackerHostResourceAdmission",
 				"type": "unknown"
+			},
+			{
+				"name": "trackerHostPressureHold",
+				"type": "string | null"
 			},
 			{
 				"name": "trackerHostRamSlots",
@@ -92,6 +116,39 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "trackerHostPressureHold",
+				"inputs": [
+					{
+						"name": "trackerHostPressureHold.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "trackerHostPressureHold.config",
+						"type": "TrackerHostLaunchConfig",
+						"required": true
+					},
+					{
+						"name": "trackerHostPressureHold.resources",
+						"type": "TrackerHostResources",
+						"required": false
+					},
+					{
+						"name": "trackerHostPressureHold.route",
+						"type": "TrackerHostTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerHostPressureHold",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "trackerHostRamSlots",

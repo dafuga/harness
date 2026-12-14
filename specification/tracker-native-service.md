@@ -140,16 +140,31 @@ operator verifies the stopped database and chooses a rollback.
   		"grok": { "url": "https://example.invalid/digest", "bearerFile": "/private/token" }
   	},
   	"webhook": "claude",
-  	"suggestions": ["play guitar", "practice a language", "just relax"]
+    "suggestions": ["abc123defg", "hjk456mnpq"]
   }
   ```
 
   To switch, change `webhook` to another target ID and restart the service.
   Queued lines go to the new target. Session targets are digest only. Tracker
   types into one only while its composer is idle; a busy session is retried
-  after two minutes. From 08:00 to 22:00 Lisbon each digest adds the next entry of
-  `suggestions`; an empty list turns them off. Setting `webhook` also starts
-  the hub's recurring scheduler.
+  after two minutes. From 08:00 to 22:00 Lisbon, digests rotate through the
+  configured `suggestions` item IDs and show the selected item's ID and current
+  title. Only existing, open, undeleted items are eligible. Omitted or empty
+  lists and lists with no eligible entries produce no footer. Old free-text
+  entries are skipped. Setting `webhook` also starts the hub's recurring scheduler.
+
+- **Urgent workstreams.** Set the parent to urgent, assign its coordinating owner,
+  and use `tracker update ID --workstream JSON`. The JSON takes `review_at`
+  and an ordered `dependencies` array. Each step has a full Tracker `id` and
+  an `action`. An intentional defer carries a `defer` with `reason` and
+  `review_at`. Set `optional` for a defer that does not gate the required steps.
+  Use `tracker update DEPENDENCY --workstream-evidence TEXT` after verifying
+  progress. The digest and watchdog use journaled evidence and confirmed run
+  activity. At two hours without progress on the next required dependency, or
+  when an intentional defer is due for review, the watchdog queues an
+  operational alert for Chief of Staff. The digest carries the blocker,
+  owners and next action, last evidence, and review times. Update the workstream
+  when a hold is reviewed or its dependencies change.
 
 - **Watchdog.** Configure `watchdog.tmux` on each fenced node to run a
   local health scan every ten minutes. Tracker reports missing sessions,
@@ -429,11 +444,13 @@ emergency value of 5. Carry forward 20 on `daniel-primary-mbp`. Preserve any
 explicit `nonHarborSessionLimit` if configured. Verify both installed ceilings
 and each host's RAM-limited free slots after activation.
 
-Managed full checks and browser suites use the separate macOS heavy test
-lanes. On a Mac with at least 10 cores, the first two suites can run at
-background priority and subsequent suites wait for a free lane and lower
-load. Use `harness resources run --heavy-test -- <command>` for other heavy
-suites. In a managed session, `tracker host-work ssh auto -- <command>`
+Managed full checks and browser or E2E suites share the macOS account's
+heavy test lanes across worktrees. A Mac with at least 10 cores has two
+lanes. Smaller Macs have one. Suites run at background priority and wait
+for a free lane and acceptable load before starting. Standard unit suites
+use ordinary CPU and RAM admission. Use
+`harness resources run --heavy-test -- <command>` for other heavy suites.
+In a managed session, `tracker host-work ssh auto -- <command>`
 chooses an eligible Mac for a portable CPU-heavy command and runs it through
 the managed lane with the estimated budget. Remote execution uses the
 existing SSH route for that Tracker computer. The command must use paths
@@ -533,14 +550,17 @@ or recovery attempt. An external driver owns its own host and is not sampled.
   and 1% of inodes free. An unreadable filesystem holds the launch.
 - On the primary Mac, MB2 and the box, the home filesystem needs 30 GB free.
   Disk percentage does not hold a launch.
-- The Macs need at least 25% free memory (unknown holds) and a one-minute load
-  under 15. They also hold when the five-minute load exceeds 1.5 per core. Other
-  hosts use that sustained-load threshold and hold while free memory is under 10%.
+- Mac session launches need a known free-memory reading of at least 25% and
+  enough RAM above the reserve for one more session. New Mac heavy test lanes
+  wait while the one-minute load is at least 15 or the five-minute load exceeds
+  1.5 per core. Other hosts apply that sustained-load threshold to session
+  launches and hold while free memory is under 10%.
 - The shared box also waits while busy: load over 1.0 per core, free memory
   under 15%, or under 100,000 or 3% free inodes.
 
-On MB2, Harbor is the home project and its requests are considered first. All
-other work gets one session at a time, only while the one-minute load is under 4. Its worker runs under `nice -n 10` with a four-core budget in
+On MB2, Harbor is the home project. An explicitly configured
+`nonHarborSessionLimit` caps concurrent sessions for other projects. Their
+workers run under `nice -n 10` with a four-core budget in
 `TRACKER_CPU_BUDGET` and the CMake, Cargo, Make, OpenMP, Rayon and Go
 parallelism variables, and its brief states the budget. These cap
 cooperating build tools; they do not enforce a hard CPU limit.
@@ -946,6 +966,36 @@ supervise`, and install starts it at once. The supervisor holds one lock per
   price for the built-in `haiku`, `terra` or `sol` model IDs),
   `learning.minSamples` (3), `learning.upBelow` (0.5) and `claudeOnlyUntil`.
   Launch, retry and `tracker pick` share it; run reports list the same ladder.
+- **Ember.** When Daniel’s Ember routing rule is the first heading of the hub’s
+  model-status file, Tracker defaults ordinary work to `muse-ember-1.1:max`.
+  Deploys use Claude Opus 5.5 medium even if a different model was pinned.
+  Computer use goes to Terra medium, and hard work or a failed Ember attempt
+  goes to the stronger-model route. The hub syncs this policy to the runners.
+  Ember uses the normal native tmux worker and exits when Muse Code finishes.
+  Install Muse Code at `~/.local/bin/muse` and provision the owner-only
+  `~/.config/muse/meta-api-key` through the approved credential path. Tracker
+  passes the key to Muse on stdin. A host needs a current portal sample from
+  CoS `muse-usage` with monthly budget remaining before it advertises Muse
+  capacity or starts a run. Check `tracker status --json` for `muse_quota` and
+  `tracker autolaunch status` for the hold reason. The sample gates launches
+  against observed billed usage.
+- **Wayfinder and PR landing.** In the current Ember section of the hub's
+  model-status file, add a `- Map escape keywords: ...` line with comma-separated
+  terms. The hub syncs the list to runners. Wayfinder items and PR landing jobs
+  pick Ember max. A matching title or routing label, declared gate, sensitivity,
+  or `Model:` line sends the ticket to Sol medium. Launch selection and
+  `tracker pick` use the submitted title even when its display title was shortened.
+  When Ember cannot start or finishes blocked or failed, the dispatcher records
+  the cause and queues Sol once. If Codex quota is exhausted it uses Antigravity
+  Sonnet 5.5 medium. A fallback on a manual request retains that item's manual
+  authorization and can run during a fleet pause. Item holds still apply.
+- **Review Ember changes.** Register the authored PR on its item with
+  `tracker note ITEM "Ember pull request: https://github.com/OWNER/REPO/pull/PR"`.
+  Request a separate item titled `Sol review for OWNER/REPO#PR at HEAD-SHA`.
+  Complete that item after a passing Sol medium review. The landing authority
+  checks the recorded reviewer model, outcome, and exact rebased head before
+  authorizing the squash. A changed head requires another review. The PR note
+  carries authorship to a separate landing item.
 - **Learning.** A first launch reads finished runs on similar tasks, local and
   replicated, as `tracker pick` does. History only moves a task to a stronger
   rung. Pinned items ignore it, and retries step up the route without it.

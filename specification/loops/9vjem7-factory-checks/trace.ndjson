@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-12T09:02:26.490Z","name":"9vjem7-factory-checks","goal":"Classify factory build receipts, plan artifacts and Svelte targets while keeping unknown files blocked.","template":"fix","templateLineage":["bug-fix","fix"]}
+{"event":"step.completed","timestamp":"2026-12-12T09:02:51.313Z","loop":"9vjem7-factory-checks","step":"spec","evidence":"Shared check 2c64f725 blocked Home. Keep factory metadata as graph seeds, built Svelte as source and unrelated files unknown."}
+{"event":"step.completed","timestamp":"2026-12-12T09:02:52.345Z","loop":"9vjem7-factory-checks","step":"coverage","evidence":"Extend classifyPath workspace cases with all three published plan layouts, built Svelte and adjacent unsupported files."}

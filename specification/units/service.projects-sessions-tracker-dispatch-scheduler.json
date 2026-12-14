@@ -35,6 +35,7 @@
 			"TrackerDispatchFailures.isolate",
 			"TrackerDispatchFailures.timedOut",
 			"TrackerDispatchFailures.isHung",
+			"boundedDispatch",
 			"TrackerDispatchAttempt",
 			"serveQueue",
 			"TrackerDispatchWork",
@@ -100,6 +101,11 @@
 				"required": true
 			},
 			{
+				"name": "TrackerDispatchFailures.constructor.closeInterruptedWrite",
+				"type": "() => void",
+				"required": false
+			},
+			{
 				"name": "TrackerDispatchFailures.isolate.id",
 				"type": "string",
 				"required": true,
@@ -125,11 +131,31 @@
 			},
 			{
 				"name": "TrackerDispatchFailures.isolate.work",
-				"type": "() => Promise<Result>",
+				"type": "(lifetime: AbortSignal) => Promise<Result>",
 				"required": true
 			},
 			{
 				"name": "TrackerDispatchFailures.isHung.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "boundedDispatch.parent",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "boundedDispatch.work",
+				"type": "(signal: AbortSignal) => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "boundedDispatch.ms",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "boundedDispatch.message",
 				"type": "string",
 				"required": true
 			},
@@ -174,8 +200,8 @@
 				"required": true
 			},
 			{
-				"name": "reconcileLegacyRuns.runner",
-				"type": "TrackerDispatchRunner",
+				"name": "reconcileLegacyRuns.target",
+				"type": "| TrackerDispatchRunner | (Pick<TrackerDispatchReconciliation, 'waits' | 'failures'> & Pick<TrackerDispatchSchedulerOptions, 'runner'>)",
 				"required": true
 			},
 			{
@@ -399,7 +425,7 @@
 					},
 					{
 						"name": "TrackerDispatchFailures.isolate.work",
-						"type": "() => Promise<Result>",
+						"type": "(lifetime: AbortSignal) => Promise<Result>",
 						"required": true
 					}
 				],
@@ -441,6 +467,44 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "boundedDispatch",
+				"inputs": [
+					{
+						"name": "boundedDispatch.parent",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Parent cancellation signal for the dispatch tick or worker."
+					},
+					{
+						"name": "boundedDispatch.work",
+						"type": "(signal: AbortSignal) => Promise<T>",
+						"required": true,
+						"description": "Async dispatch operation receiving the bounded per-attempt AbortSignal."
+					},
+					{
+						"name": "boundedDispatch.ms",
+						"type": "number",
+						"required": true,
+						"description": "Maximum milliseconds before aborting the attempt signal."
+					},
+					{
+						"name": "boundedDispatch.message",
+						"type": "string",
+						"required": true,
+						"description": "Error message attached when the attempt deadline expires."
+					}
+				],
+				"outputs": [
+					{
+						"name": "boundedDispatch",
+						"type": "{ completed: Promise<T>; timedOut: () => boolean }",
+						"description": "Bounded completion promise and timeout-status predicate."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "serveQueue",
@@ -525,8 +589,8 @@
 						"required": true
 					},
 					{
-						"name": "reconcileLegacyRuns.runner",
-						"type": "TrackerDispatchRunner",
+						"name": "reconcileLegacyRuns.target",
+						"type": "| TrackerDispatchRunner | (Pick<TrackerDispatchReconciliation, 'waits' | 'failures'> & Pick<TrackerDispatchSchedulerOptions, 'runner'>)",
 						"required": true
 					},
 					{
@@ -647,6 +711,11 @@
 						"name": "TrackerDispatchFailures.constructor.log",
 						"type": "(line: string) => void",
 						"required": true
+					},
+					{
+						"name": "TrackerDispatchFailures.constructor.closeInterruptedWrite",
+						"type": "() => void",
+						"required": false
 					}
 				],
 				"outputs": [

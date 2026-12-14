@@ -1,0 +1,64 @@
+[
+	{
+		"id": "run-test-factory:call",
+		"lane": "call",
+		"description": "Verify run-test-factory calls TestFactory in mock mode on landed-parts and returns test-factory-result.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts"
+		],
+		"expectedOutputFields": [
+			"test-factory-result"
+		]
+	},
+	{
+		"id": "run-test-factory:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify run-test-factory invokes test-factory:invoke with landed-parts using the declared tools inputs shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"landed-parts"
+		],
+		"expectedTools": [
+			"test-factory:invoke"
+		],
+		"expectedOutputFields": [
+			"test-factory-result"
+		]
+	},
+	{
+		"id": "run-test-factory:ai-replay",
+		"lane": "ai-replay",
+		"description": "Verify run-test-factory calls TestFactory in live AI mode within the $0.50 cap on landed-parts and returns test-factory-result.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts"
+		],
+		"expectedOutputFields": [
+			"test-factory-result"
+		]
+	},
+	{
+		"id": "run-test-factory:ai-replay-model-failure",
+		"lane": "ai-replay",
+		"description": "Verify run-test-factory stops the build when live AI TestFactory fails on landed-parts within the $0.50 cap.",
+		"scenario": "model-failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "run-test-factory:failure",
+		"lane": "failure",
+		"description": "Verify run-test-factory honors failurePolicy stop and fails the build when TestFactory fails on landed-parts.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts"
+		]
+	}
+]

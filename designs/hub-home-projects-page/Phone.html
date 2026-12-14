@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="390x2100">
+<title>Projects dialog: phone</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{width:390px;height:2100px}
+body{width:390px;height:2100px;background:var(--hx-color-background);color:var(--hx-color-text);font-family:var(--hx-font-family-body);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+h2,h3,h4,p,ul,li{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;margin:0}
+a{color:inherit}
+.sheet{width:390px;height:2100px;display:flex;flex-direction:column;background:var(--hx-color-background)}
+.grab{display:flex;align-items:center;justify-content:center;height:24px;background:var(--hx-color-surface)}
+.grab-bar{display:block;width:40px;height:4px;border-radius:2px;background:var(--hx-color-border-strong)}
+.head{display:flex;align-items:center;gap:12px;padding:4px 8px 14px 16px;background:var(--hx-color-surface);border-bottom:1px solid var(--hx-color-border)}
+.head-text{flex:1;min-width:0}
+.title{font-size:20px;line-height:26px;font-weight:700;color:var(--hx-color-text)}
+.sub{margin-top:2px;font-size:14px;line-height:20px;color:var(--hx-color-text-muted)}
+.icon-btn{flex:0 0 44px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:999px;background:transparent;color:var(--hx-color-text-supporting);cursor:pointer}
+.ic{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.body{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 16px;font-size:16px;line-height:22px;font-weight:700;color:var(--hx-color-text);border-bottom:1px solid var(--hx-color-border)}
+.plist li+li{border-top:1px solid var(--hx-color-border)}
+.prow{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:0;background:transparent;text-align:left;cursor:pointer;color:var(--hx-color-text)}
+.prow[aria-pressed="true"]{background:var(--hx-color-selected);box-shadow:inset 3px 0 0 var(--hx-color-primary)}
+.p-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.p-name{font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text)}
+.p-stats{font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.p-meta{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.p-hash{font-size:12px;line-height:18px;color:var(--hx-color-text-supporting)}
+.p-time{font-size:12px;line-height:18px;color:var(--hx-color-text-muted)}
+.detail{padding:16px}
+.h3{font-size:18px;line-height:24px;font-weight:700;color:var(--hx-color-text)}
+.muted{margin-top:2px;font-size:14px;line-height:20px;color:var(--hx-color-text-muted)}
+.open{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:0 16px;border-radius:999px;background:var(--hx-color-primary-soft);border:1px solid var(--hx-color-primary-line);color:var(--hx-color-primary-ink);font-size:14px;line-height:20px;font-weight:600;text-decoration:none}
+.open .ic{width:18px;height:18px}
+.rows li+li{border-top:1px solid var(--hx-color-border)}
+.row{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px}
+.app-ico{flex:0 0 36px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink)}
+.app-ico .ic{width:18px;height:18px}
+.row-main{flex:1;min-width:0}
+.row-name{font-size:15px;line-height:20px;font-weight:600;color:var(--hx-color-text)}
+.row-sub{margin-top:2px;font-size:13px;line-height:18px;color:var(--hx-color-text-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+.chip{display:inline-flex;align-items:center;min-height:32px;max-width:100%;padding:6px 12px;border-radius:999px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting);font-size:13px;line-height:18px;font-weight:600;overflow-wrap:anywhere}
+.more{display:flex;align-items:center;min-height:44px;margin:0 8px 8px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:var(--hx-color-primary-ink);font-size:14px;line-height:20px;font-weight:600;cursor:pointer}
+.hist li+li{border-top:1px solid var(--hx-color-border)}
+.commit{padding:12px 16px}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.c-hash{font-size:12px;line-height:18px;color:var(--hx-color-text-supporting)}
+.c-time{font-size:12px;line-height:18px;color:var(--hx-color-text-muted);text-align:right}
+.c-sub{margin-top:4px;font-size:14px;line-height:20px;color:var(--hx-color-text);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+  <div class="grab" aria-hidden="true"><span class="grab-bar"></span></div>
+
+  <header class="head">
+    <div class="head-text">
+      <h2 id="dlg-title" class="title">Projects</h2>
+      <p class="sub">6 projects · 10 apps</p>
+    </div>
+    <button type="button" class="icon-btn" aria-label="Close">
+      <svg class="ic" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="body">
+    <div class="card">
+      <ul class="plist">
+        <li>
+          <button type="button" class="prow" aria-pressed="true">
+            <span class="p-main"><span class="p-name">Harness</span><span class="p-stats">3 apps · 48 pages · 212 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">dab8313</span><span class="p-time">1h</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prow" aria-pressed="false">
+            <span class="p-main"><span class="p-name">Nudge</span><span class="p-stats">2 apps · 14 pages · 63 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">41c09e2</span><span class="p-time">3h</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prow" aria-pressed="false">
+            <span class="p-main"><span class="p-name">Tracker</span><span class="p-stats">2 apps · 3 pages · 9 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">7f2a5b1</span><span class="p-time">5h</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prow" aria-pressed="false">
+            <span class="p-main"><span class="p-name">Chief of Staff</span><span class="p-stats">1 app · 2 pages · 11 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">c3e9d40</span><span class="p-time">yesterday</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prow" aria-pressed="false">
+            <span class="p-main"><span class="p-name">Grok box</span><span class="p-stats">1 app · 0 pages · 4 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">0b7718f</span><span class="p-time">Thu</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prow" aria-pressed="false">
+            <span class="p-main"><span class="p-name">Website</span><span class="p-stats">1 app · 6 pages · 18 components</span></span>
+            <span class="p-meta"><span class="p-hash mono">9ad1e55</span><span class="p-time">Wed</span></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <section class="card detail" aria-labelledby="det-h">
+      <h3 id="det-h" class="h3">Harness</h3>
+      <p class="muted">3 apps · 48 pages · 212 components</p>
+      <a class="open" href="#">Open project
+        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <section class="card" aria-labelledby="apps-h">
+      <h3 id="apps-h" class="card-head">Apps</h3>
+      <ul class="rows">
+        <li class="row">
+          <span class="app-ico"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+          <span class="row-main"><h4 class="row-name">Hub</h4><p class="row-sub">21 pages · 74 components</p></span>
+        </li>
+        <li class="row">
+          <span class="app-ico"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+          <span class="row-main"><h4 class="row-name">Desktop</h4><p class="row-sub">18 pages · 96 components</p></span>
+        </li>
+        <li class="row">
+          <span class="app-ico"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+          <span class="row-main"><h4 class="row-name">iOS</h4><p class="row-sub">9 pages · 42 components</p></span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="pages-h">
+      <h3 id="pages-h" class="card-head">Pages 48</h3>
+      <ul class="chips">
+        <li class="chip">Home</li>
+        <li class="chip">Projects</li>
+        <li class="chip">Project overview</li>
+        <li class="chip">Members</li>
+        <li class="chip">Invitations</li>
+        <li class="chip">Downloads</li>
+      </ul>
+      <button type="button" class="more">+42 more</button>
+    </section>
+
+    <section class="card" aria-labelledby="comp-h">
+      <h3 id="comp-h" class="card-head">Components 212</h3>
+      <ul class="chips">
+        <li class="chip">ProjectOverviewCard</li>
+        <li class="chip">StatusBadge</li>
+        <li class="chip">Modal</li>
+        <li class="chip">Navbar</li>
+        <li class="chip">LoginPanel</li>
+        <li class="chip">AccountMenu</li>
+        <li class="chip">DetailList</li>
+        <li class="chip">Pill</li>
+      </ul>
+      <button type="button" class="more">+204 more</button>
+    </section>
+
+    <section class="card" aria-labelledby="hist-h">
+      <h3 id="hist-h" class="card-head">Change history</h3>
+      <ul class="hist">
+        <li class="commit">
+          <div class="c-top"><span class="c-hash mono">dab8313</span><span class="c-time">1h</span></div>
+          <p class="c-sub">fix: pin the generated Rust project test toolchain</p>
+        </li>
+        <li class="commit">
+          <div class="c-top"><span class="c-hash mono">8d3eb10</span><span class="c-time">3h</span></div>
+          <p class="c-sub">fix: let loop CLI fixtures finish under resource admission</p>
+        </li>
+        <li class="commit">
+          <div class="c-top"><span class="c-hash mono">8a6b0e4</span><span class="c-time">6h</span></div>
+          <p class="c-sub">Persist native Tracker claims and supervise isolated workers (#160)</p>
+        </li>
+        <li class="commit">
+          <div class="c-top"><span class="c-hash mono">caea833</span><span class="c-time">Sat</span></div>
+          <p class="c-sub">feat: show the Tracker project overview across Harness</p>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+</body>
+</html>

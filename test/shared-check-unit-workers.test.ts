@@ -1,13 +1,18 @@
+import { isolatedNucResult } from './shared-check-result.fixture';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
 import type { IsolatedResult } from '../src/utils/reports-media/run-isolated/runIsolated';
+import { invokeCheck } from '../scripts/shared-checks/checkInvocation';
 import {
 	primaryShardBootstrap,
 	runSplitUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
 import {
+	preferredUnitWorkers,
 	unitTestCommand,
 	unitWorkerArguments,
 	unitWorkerBudget
@@ -60,6 +65,38 @@ describe('shared release unit workers', () => {
 	});
 });
 
+describe('shared check worker caps', () => {
+	test('caps Playwright batch checks and honors HARNESS_SHARED_CHECK_MAX_WORKERS', async () => {
+		expect(
+			unitWorkerArguments(
+				{
+					id: 'batch:playwright:.:2',
+					command: ['bun', 'x', '--no-install', 'playwright', 'test', 'a.spec.ts']
+				},
+				2
+			)
+		).toEqual(['bun', 'x', '--no-install', 'playwright', 'test', 'a.spec.ts', '--workers=2']);
+		const home = mkdtempSync(join(tmpdir(), 'harness-workers-'));
+		try {
+			const idle = snapshot({
+				usableCores: 10,
+				logicalCores: 10,
+				cpuAvailableCores: 10,
+				memoryTotalBytes: 32_768 * mib,
+				memoryAvailableBytes: 16_384 * mib
+			});
+			const resources = { home, snapshot: async () => idle };
+			expect(await preferredUnitWorkers(resources, {}, 4)).toBe(4);
+			expect(await preferredUnitWorkers(resources, {}, 2)).toBe(2);
+			expect(
+				await preferredUnitWorkers(resources, { HARNESS_SHARED_CHECK_MAX_WORKERS: '1' }, 4)
+			).toBe(1);
+		} finally {
+			rmSync(home, { recursive: true, force: true });
+		}
+	});
+});
+
 describe('primary shard results', () => {
 	test('falls back to only the remaining local partition when primary admission fails', async () => {
 		const local = vi.fn(async (shard: typeof check) => runResult(0, shard.command.at(-1)!));
@@ -92,6 +129,52 @@ describe('primary shard results', () => {
 	);
 });
 
+describe('headless Linux display wrapper', () => {
+	const hasXvfb = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
+
+	test.skipIf(!hasXvfb)(
+		'wraps browser checks with xvfb-run on Linux when DISPLAY is unset and leaves others alone',
+		async () => {
+			const folder = mkdtempSync(join(tmpdir(), 'harness-check-display-'));
+			const run = (browser: boolean, env: Record<string, string | undefined>) =>
+				invokeCheck(
+					{
+						candidate: { repo: folder, base: 'a', commit: 'b', tree: 'c' },
+						directory: folder,
+						queue: { home: folder },
+						signal: new AbortController().signal,
+						env: {},
+						resources: {} as never,
+						beforeStart: async () => {}
+					},
+					{ env, track: () => {} } as never,
+					{ id: 'display-probe', command: ['/bin/sh', '-c', 'printf "%s" "$DISPLAY"'], browser },
+					1
+				);
+			try {
+				const wrapped = await run(true, { PATH: process.env.PATH });
+				expect(wrapped.status).toBe('passed');
+				expect(readFileSync(wrapped.log.path, 'utf8')).toMatch(/^:\d+$/);
+
+				const nonBrowser = await run(false, { PATH: process.env.PATH });
+				expect(nonBrowser.status).toBe('passed');
+				expect(readFileSync(nonBrowser.log.path, 'utf8')).toBe('');
+
+				const existing = await run(true, { PATH: process.env.PATH, DISPLAY: ':42' });
+				expect(existing.status).toBe('passed');
+				expect(readFileSync(existing.log.path, 'utf8')).toBe(':42');
+
+				symlinkSync('/bin/sh', join(folder, 'sh'));
+				const noXvfb = await run(true, { PATH: folder });
+				expect(noXvfb.status).toBe('passed');
+				expect(readFileSync(noXvfb.log.path, 'utf8')).toBe('');
+			} finally {
+				rmSync(folder, { recursive: true, force: true });
+			}
+		}
+	);
+});
+
 function runResult(exitCode: number, path: string): IsolatedResult {
 	return {
 		exitCode,
@@ -105,3 +188,28 @@ function runResult(exitCode: number, path: string): IsolatedResult {
 		log: { path, bytes: 0, sha256: '' }
 	};
 }
+
+describe.skipIf(process.platform !== 'linux' || process.arch !== 'x64')(
+	'MOCK Linux exact worker',
+	() => {
+		test.each(['valid', 'disabled', 'origin', 'tree', 'plan', 'dirty', 'failure'])(
+			'runs %s in an isolated snapshot',
+			(mode) => {
+				const result = isolatedNucResult(mode);
+				expect(result.files).toEqual(['linux-worker']);
+				expect(result.sibling).toBe('untouched');
+				expect(result.status).toBe(mode === 'valid' ? 0 : 75);
+				expect(result.output).toEqual(mode === 'valid' ? [result.expected] : []);
+				if (mode === 'valid')
+					expect(result.steps).toEqual([
+						'mock-install',
+						'setup:1',
+						'static:types:.',
+						'test/tracker-ember-routing.test.ts'
+					]);
+				else
+					expect(result.steps).toEqual(['dirty', 'failure'].includes(mode) ? ['mock-install'] : []);
+			}
+		);
+	}
+);

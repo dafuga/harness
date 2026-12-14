@@ -1,0 +1,26 @@
+{
+	"check-existing-approved-design:call": {
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"tracker-item": "landing-page-desktop-home",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "Status: approved. Existing approved design found for page landing-page, canvas desktop-home. Manifest and artboards are present and approved. Keep the existing design."
+				}
+			}
+		}
+	},
+	"check-existing-approved-design:failure": {
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		}
+	}
+}

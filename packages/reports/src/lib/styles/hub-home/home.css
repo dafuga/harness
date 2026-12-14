@@ -40,7 +40,7 @@
 	inline-size: 10.5ch;
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-xs);
-	font-variant-numeric: tabular-nums;
+	font-variant-numeric: var(--hx-style-numeric-tabular);
 	text-align: end;
 	white-space: nowrap;
 }

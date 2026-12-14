@@ -1,0 +1,37 @@
+[
+	{
+		"id": "save-plan:call",
+		"lane": "call",
+		"description": "Verify save-plan settles shared components and data modules against other plans and repo modules and returns plan.txt and plan.md under output/build-plans/<name>/run-* for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-sections output",
+			"plan-shared output",
+			"change-fit classification per part",
+			"shared library index",
+			"repo modules index",
+			"other build plans"
+		],
+		"expectedOutputFields": [
+			"plan.txt",
+			"plan.md",
+			"output/build-plans/<name>/run-*"
+		]
+	},
+	{
+		"id": "save-plan:failure",
+		"lane": "failure",
+		"description": "Verify save-plan honors failurePolicy stop on error and does not produce outputs when settling or writing the plan fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-sections output",
+			"plan-shared output",
+			"change-fit classification per part",
+			"shared library index",
+			"repo modules index",
+			"other build plans"
+		]
+	}
+]

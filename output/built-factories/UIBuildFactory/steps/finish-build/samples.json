@@ -1,0 +1,175 @@
+{
+	"finish-build:call": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true
+		},
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"finish-build:failure": {
+		"test-factory-result": {
+			"ok": false,
+			"passed": false
+		},
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		}
+	},
+	"finish-build:transition": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true
+		},
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"finish-build:flow-replay": {
+		"test-factory-result": {
+			"ok": true,
+			"passed": true
+		},
+		"landed-parts": {
+			"branch": "production-web",
+			"remote": "origin",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"updated": 3
+		},
+		"initial-receipt": {
+			"item": "UI-1042",
+			"branch": "build/UI-1042",
+			"requestedBranch": "build/UI-1042",
+			"file": "build.json",
+			"name": "ui-build-factory",
+			"from": "main",
+			"target": "production-web",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"mode": "resume",
+			"concurrency": 4,
+			"status": "initial",
+			"receiptStatus": "continue",
+			"resumable": true,
+			"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+			"pushed": true
+		},
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	}
+}

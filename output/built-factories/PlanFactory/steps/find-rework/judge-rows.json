@@ -1,0 +1,46 @@
+[
+	{
+		"id": "find-rework:call",
+		"lane": "call",
+		"description": "Verify find-rework returns declared outputs [review-item, rework-feedback] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-inputs"
+		],
+		"expectedOutputFields": [
+			"review-item",
+			"rework-feedback"
+		],
+		"fixture": "fixtures/plan/tracker-review-item.json"
+	},
+	{
+		"id": "find-rework:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify find-rework invokes tracker-read with an inputs shape derived only from validated-inputs.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"validated-inputs"
+		],
+		"expectedTools": [
+			"tracker-read"
+		],
+		"expectedOutputFields": [
+			"review-item",
+			"rework-feedback"
+		],
+		"fixture": "fixtures/plan/tracker-review-item.json"
+	},
+	{
+		"id": "find-rework:failure",
+		"lane": "failure",
+		"description": "Verify find-rework honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-inputs"
+		],
+		"fixture": "fixtures/plan/tracker-review-item.json"
+	}
+]

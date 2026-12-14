@@ -1,0 +1,170 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-optimize",
+	"uid": "u_rgpcd55ski",
+	"kind": "command",
+	"title": "OptimizeCommand",
+	"responsibility": "Registers harness optimize factory <name>: prints each step's optimizer status as a table or JSON, or with --pass runs one mock optimizer pass (--live refused in v1).",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/OptimizeCommand.ts"],
+		"symbols": ["OptimizeCommand", "OptimizeCommand.register", "OptimizeCommand.run"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "OptimizeCommand.register.program",
+				"type": "Command",
+				"required": true,
+				"description": "Commander program the optimize command is added to."
+			},
+			{
+				"name": "OptimizeCommand.run.name",
+				"type": "string",
+				"required": true,
+				"description": "Factory name under designs/factories."
+			},
+			{
+				"name": "OptimizeCommand.run.options",
+				"type": "FactoryOptimizeCliOptions",
+				"required": true,
+				"description": "Root, --json, --pass, --mock (default and only pass mode in v1) and --live (refused)."
+			}
+		],
+		"outputs": [
+			{
+				"name": "OptimizeCommand.register",
+				"type": "void",
+				"description": "Nothing; registers optimize factory with --root, --json, --pass, --mock and --live."
+			},
+			{
+				"name": "OptimizeCommand.run",
+				"type": "Promise<string>",
+				"description": "Status table or JSON, or with --pass the printed pass result or its JSON."
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryOptimizerError",
+				"type": "rejected",
+				"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+			},
+			{
+				"name": "ExpectedCliError",
+				"type": "rejected",
+				"description": "With --pass: live-refused, a missing or unapproved plan, not-built step code, or write-failed."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "OptimizeCommand.register",
+				"inputs": [
+					{
+						"name": "OptimizeCommand.register.program",
+						"type": "Command",
+						"required": true,
+						"description": "Commander program the optimize command is added to."
+					}
+				],
+				"outputs": [
+					{
+						"name": "OptimizeCommand.register",
+						"type": "void",
+						"description": "Nothing; registers optimize factory with --root, --json, --pass, --mock and --live."
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "rejected",
+						"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "OptimizeCommand.run",
+				"inputs": [
+					{
+						"name": "OptimizeCommand.run.name",
+						"type": "string",
+						"required": true,
+						"description": "Factory name under designs/factories."
+					},
+					{
+						"name": "OptimizeCommand.run.options",
+						"type": "FactoryOptimizeCliOptions",
+						"required": true,
+						"description": "Root, --json, --pass, --mock (default and only pass mode in v1) and --live (refused)."
+					}
+				],
+				"outputs": [
+					{
+						"name": "OptimizeCommand.run",
+						"type": "Promise<string>",
+						"description": "Status table or JSON, or with --pass the printed pass result or its JSON."
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryOptimizerError",
+						"type": "rejected",
+						"description": "The factory name is unsafe, designs/factories/<Name>/factory.json is missing, or it fails the factory.json v1 validator."
+					},
+					{
+						"name": "ExpectedCliError",
+						"type": "rejected"
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-optimize-command-factory-optimize-status-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-format-factory-optimize-pass",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-format-factory-optimize-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-read-factory-optimize-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-optimize-command-run-factory-optimize-pass",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/OptimizeCommand.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/OptimizeCommand.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

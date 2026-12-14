@@ -1,8 +1,13 @@
 // @harness-uid u_4rnjtzp6cn
 import { randomUUID } from 'node:crypto';
-import { awaitStartEvidence, trackerStartError } from './trackerStartError';
+import {
+	awaitStartEvidence,
+	launchCompletionInstructions,
+	trackerStartError
+} from './trackerStartError';
 import {
 	automaticQueueHold,
+	transferDeclinedRetry,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
@@ -17,6 +22,7 @@ import {
 	ownsLaunch,
 	schedulingHold
 } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { manualMapFallback } from '../agents-providers/tracker-dispatcher-service/runGiveUp';
 import type {
 	TrackerDispatchRunner,
 	TrackerDispatchSchedulerOptions,
@@ -43,6 +49,7 @@ export class TrackerDispatchQueue {
 		// Retire cancelled reservations even if the launch window is closed.
 		if (
 			current?.launch?.token === token &&
+			!manualMapFallback(run) &&
 			!schedulingHold(current, policyNow(this.options)) &&
 			!(await this.automaticPermission(id, current.launch, signal, run))
 		)
@@ -74,7 +81,7 @@ export class TrackerDispatchQueue {
 		const allowed =
 			permission?.decision === 'denied'
 				? !this.transferHeldDue(id, intent)
-				: await this.permitIntent(id, intent, signal);
+				: intent.source === 'manual' || (await this.automaticPermission(id, intent, signal));
 		if (!allowed) return false;
 		signal.throwIfAborted();
 		return this.release(
@@ -93,8 +100,8 @@ export class TrackerDispatchQueue {
 		const { policy, permitAutomatic } = this.options;
 		if (!permitAutomatic) return true;
 		const now = policyNow(this.options);
-		const { item, runs } = this.repository.readSnapshot(id);
-		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs });
+		const { item, runs, due } = this.repository.readSnapshot(id);
+		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs, due });
 		if (hold) {
 			const moved = transferHeldTrackerLaunch(this.repository, this.options, {
 				item,
@@ -104,17 +111,12 @@ export class TrackerDispatchQueue {
 			this.waits.set(id, { token: intent.token, reason: moved ?? hold });
 			return false;
 		}
-		const refused = !(await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal));
-		if (refused)
-			this.waits.set(id, {
-				token: intent.token,
-				reason: 'automatic launch waiting for a fleet slot'
-			});
-		return !refused;
-	}
-
-	private permitIntent(id: string, intent: TrackerLaunchIntent, signal: AbortSignal) {
-		return intent.source === 'manual' || this.automaticPermission(id, intent, signal);
+		if (await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal)) return true;
+		this.waits.set(id, {
+			token: intent.token,
+			reason: 'automatic launch waiting for a fleet slot'
+		});
+		return false;
 	}
 
 	private transferHeldDue(id: string, intent: TrackerLaunchIntent) {
@@ -142,6 +144,8 @@ export class TrackerDispatchQueue {
 		if (!event || (event.type === 'startup-failed' && event.pending))
 			return awaitStartEvidence({ waits: this.waits, dispatcher: this.dispatcher }, run, event);
 		const observed = await this.dispatcher.record(run.item_id, run, event);
+		if (observed.status === 'recorded')
+			transferDeclinedRetry(this.repository, this.options, { run, event, observed });
 		return event.type === 'session' && observed.status === 'recorded';
 	}
 }
@@ -209,14 +213,4 @@ async function startReservedRun(
 		clearTimeout(timer);
 		signal.throwIfAborted();
 	}
-}
-
-function launchCompletionInstructions(itemId: string): string {
-	return [
-		'## Completion and worktree cleanup',
-		'',
-		`After verification passes, run \`tracker done ${itemId.slice(0, 6)} --note "<result, PR link, tests run>"\` first and verify it succeeds.`,
-		'Remove a task-owned worktree only as the final step, after leaving it and only when authorized.',
-		'Never remove your current working directory. Leave cleanup to the launcher or a separate session if you are still in the worktree.'
-	].join('\n');
 }

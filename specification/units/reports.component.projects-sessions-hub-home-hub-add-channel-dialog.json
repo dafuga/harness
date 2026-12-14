@@ -1,0 +1,284 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-add-channel-dialog",
+	"uid": "u_zehdp4xipu",
+	"kind": "component",
+	"title": "HubAddChannelDialog",
+	"responsibility": "Modal dialog for adding a personal agent to a Slack, Telegram, or Messenger channel with a chosen participation behavior.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-dialog",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-form",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-input",
+			"reports.component.shared-primitives-atoms-html-label",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/HubAddChannelDialog.svelte"
+		],
+		"symbols": [
+			"HubAddChannelDialog",
+			"PLATFORM_ORDER",
+			"DEFAULT_PLATFORM",
+			"DEFAULT_BEHAVIOR",
+			"POSTS_AS_AGENT",
+			"BEHAVIOR_OPTIONS",
+			"channelsFor",
+			"listLabel",
+			"submitAddChannel"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubAddChannelDialog.open",
+				"type": "boolean",
+				"required": true,
+				"description": "Controls whether the native modal dialog is open and resets form state on opening."
+			},
+			{
+				"name": "HubAddChannelDialog.agentName",
+				"type": "string",
+				"required": true,
+				"description": "Display name of the agent being added to a channel, shown in the dialog heading."
+			},
+			{
+				"name": "HubAddChannelDialog.availableChannels",
+				"type": "readonly AvailableChannelOption[]",
+				"required": true,
+				"description": "Candidate channels or groups across platforms, including whether the agent has already joined."
+			},
+			{
+				"name": "HubAddChannelDialog.onSubmit",
+				"type": "(input: AddAgentChannelInput) => Promise<void>",
+				"required": true,
+				"description": "Async callback invoked with the chosen channel ID, platform, and participation behavior on submit."
+			},
+			{
+				"name": "HubAddChannelDialog.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked when the dialog is dismissed via Cancel, the close button, or native close."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubAddChannelDialog",
+				"type": "markup",
+				"description": "Modal dialog markup with platform selector, searchable channel radio list, behavior options, and submit/cancel actions."
+			},
+			{
+				"name": "PLATFORM_ORDER",
+				"type": "readonly ChannelPlatform[]",
+				"description": "Ordered list of supported messaging platforms shown in the dialog ('slack', 'telegram', 'messenger')."
+			},
+			{
+				"name": "DEFAULT_PLATFORM",
+				"type": "ChannelPlatform",
+				"description": "Initial platform selected when opening or resetting the dialog ('telegram')."
+			},
+			{
+				"name": "DEFAULT_BEHAVIOR",
+				"type": "ChannelBehavior",
+				"description": "Initial channel participation behavior selected by default ('mention-only')."
+			},
+			{
+				"name": "POSTS_AS_AGENT",
+				"type": "unknown",
+				"description": "Static notice explaining that the agent posts as itself rather than the user."
+			},
+			{
+				"name": "BEHAVIOR_OPTIONS",
+				"type": "readonly { value: ChannelBehavior; label: string; note: string; }[]",
+				"description": "Selectable channel behavior options with display labels and recommendation notes."
+			},
+			{
+				"name": "channelsFor",
+				"type": "AvailableChannelOption[]",
+				"description": "Filters available channels by selected platform and case-insensitive search query."
+			},
+			{
+				"name": "listLabel",
+				"type": "string",
+				"description": "Returns the heading label for the channel list ('Channels you are in' for Slack, 'Groups you are in' otherwise)."
+			},
+			{
+				"name": "submitAddChannel",
+				"type": "Promise<boolean>",
+				"description": "Submits the selected unjoined channel via onSubmit and resolves to true, or resolves to false if invalid or already joined."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "channelsFor",
+				"inputs": [
+					{
+						"name": "channelsFor.channels",
+						"type": "readonly AvailableChannelOption[]",
+						"required": true,
+						"description": "Full list of available channels across platforms."
+					},
+					{
+						"name": "channelsFor.platform",
+						"type": "ChannelPlatform",
+						"required": true,
+						"description": "Platform to filter channels by."
+					},
+					{
+						"name": "channelsFor.query",
+						"type": "string",
+						"required": true,
+						"description": "Case-insensitive search string matched against channel names."
+					}
+				],
+				"outputs": [
+					{
+						"name": "channelsFor",
+						"type": "AvailableChannelOption[]",
+						"description": "Matching channels for the given platform in their original order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listLabel",
+				"inputs": [
+					{
+						"name": "listLabel.platform",
+						"type": "ChannelPlatform",
+						"required": true,
+						"description": "Selected messaging platform."
+					}
+				],
+				"outputs": [
+					{
+						"name": "listLabel",
+						"type": "string",
+						"description": "Plural group heading appropriate to the platform."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "submitAddChannel",
+				"inputs": [
+					{
+						"name": "submitAddChannel.draft",
+						"type": "ChannelDraft",
+						"required": true,
+						"description": "Current dialog draft containing selected channelId and behavior."
+					},
+					{
+						"name": "submitAddChannel.channels",
+						"type": "readonly AvailableChannelOption[]",
+						"required": true,
+						"description": "Available channel options used to look up and validate the selected channel."
+					},
+					{
+						"name": "submitAddChannel.onSubmit",
+						"type": "(input: AddAgentChannelInput) => Promise<void>",
+						"required": true,
+						"description": "Async submission callback invoked when a valid unjoined channel is chosen."
+					}
+				],
+				"outputs": [
+					{
+						"name": "submitAddChannel",
+						"type": "Promise<boolean>",
+						"description": "Resolves to true when onSubmit completes, or false when no unjoined channel is selected."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-form",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-input",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-labels",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAddChannelDialog.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubAddChannelDialog.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

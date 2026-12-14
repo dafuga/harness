@@ -1,6 +1,5 @@
 // @harness-uid u_aownyn25pz
-/** The tokens each group owns, in the order Styles shows them: the purpose-named choices first, then
- *  the foundation scales they draw from. */
+/** Tokens by group, in Styles order: purpose-named choices, then the foundation scales. */
 const groupPrefixes = {
 	Colors: /^--hx-color-/,
 	Typography: /^--hx-(?:font-family-(?:body|heading|code)|type-size-(?:body|heading|caption))$/,
@@ -24,15 +23,13 @@ export const appStyleTokensConfig = {
 	/** The light theme: only catalog colors, reassigned on the root a person switched to light. */
 	themeFile: 'packages/reports/src/lib/styles/app-theme-light.css',
 	groups: Object.keys(groupPrefixes) as (keyof typeof groupPrefixes)[],
-	/** The first group of the foundation inventory, listed compactly after the choices. */
-	foundation: 'Type scale',
+	foundation: 'Type scale', // The first foundation group, listed compactly after the choices.
 	/** Legacy CSS aliases stay valid for existing consumers, but are not catalog choices. */
 	legacyAliases: /^--hx-(?:bg|gold|muted|font-family-sans)$/,
-	/** A token name no group claims stays unclassified. */
-	groupPrefixes,
+	groupPrefixes, // A token name no group claims stays unclassified.
 	groupDescriptions: {
 		Colors:
-			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
+			'One base variable per purpose, then treatments mixed from it: -soft fills behind its text, -line borders that fill, -ink is the text on it, -wash glows, -tint fills checked controls, and direct, indirect, added and removed paint change-map nodes.',
 		Typography: 'The typefaces and sizes to read for body text, headings, code and captions.',
 		'Spacing and corners': 'The gaps and corners to read for page sections, controls and panels.',
 		Shadows: 'Elevation of popovers to sheets, and the outline, halo and selection rings.',
@@ -46,21 +43,21 @@ export const appStyleTokensConfig = {
 		'Effects and opacity': 'Blur and hover treatments, and the translucency of quieter content.',
 		'Responsive breakpoints': 'Reference widths, repeated literally by media queries.'
 	},
-	/** What each choice is for, the one variable that assigns it, and where the apps read it. A
-	 *  color's treatments are subordinate states of its base variable, never a second base. */
+	/** Each choice: its purpose, its one base variable, its readers. Treatments never add a base. */
 	roles: {
 		Colors: [
 			{
 				name: 'Primary',
-				use: 'the main action of a view, the current selection and checked controls.',
+				use: 'the main action of a view, the current selection and checked controls. A quieter action is a -soft fill with a -line border and -ink text.',
 				where:
 					'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 				base: '--hx-color-primary',
 				tokens: [
 					'--hx-color-primary-soft',
+					'--hx-color-primary-line',
+					'--hx-color-primary-ink',
 					'--hx-color-primary-tint',
 					'--hx-color-primary-wash',
-					'--hx-color-primary-line',
 					'--hx-color-primary-light',
 					'--hx-color-primary-contrast',
 					'--hx-color-direct'
@@ -91,14 +88,19 @@ export const appStyleTokensConfig = {
 				use: 'blocked, unproven or interrupted work that needs attention but has not failed.',
 				where: 'Blocked badges, unproven notices, audio and replay warnings, project activity.',
 				base: '--hx-color-warning',
-				tokens: ['--hx-color-warning-soft', '--hx-color-warning-line']
+				tokens: ['--hx-color-warning-soft', '--hx-color-warning-line', '--hx-color-warning-ink']
 			},
 			{
 				name: 'Error',
 				use: 'failed checks, errors and broken states that stopped the work.',
 				where: 'Failed badges and verdicts, error messages and notices, failed deployment steps.',
 				base: '--hx-color-error',
-				tokens: ['--hx-color-error-soft', '--hx-color-error-line', '--hx-color-removed']
+				tokens: [
+					'--hx-color-error-soft',
+					'--hx-color-error-line',
+					'--hx-color-error-ink',
+					'--hx-color-removed'
+				]
 			},
 			{
 				name: 'Info',
@@ -116,17 +118,30 @@ export const appStyleTokensConfig = {
 			},
 			{
 				name: 'Surface',
-				use: 'panels, cards and bars on the background; raised layers and row states sit on it.',
+				use: 'panels, dialogs and bars on the background; raised layers and row states sit on it. A card or control inside a panel is the brighter -card fill with a -card-line edge.',
 				where: 'The Reports navigation bar, cards, notices and search field, and Hub cards.',
 				base: '--hx-color-surface',
-				tokens: ['--hx-color-surface-raised', '--hx-color-hover', '--hx-color-selected']
+				tokens: [
+					'--hx-color-surface-raised',
+					'--hx-color-surface-card',
+					'--hx-color-surface-card-line',
+					'--hx-color-hover',
+					'--hx-color-selected'
+				]
+			},
+			{
+				name: 'Neutral chip',
+				use: 'counts and quiet chips that carry no status; its -text is the label on it, and text-paused labels a paused chip or row.',
+				where: 'Count badges, paused chips and paused rows of the approved Hub designs.',
+				base: '--hx-color-chip-grey',
+				tokens: ['--hx-color-chip-grey-text', '--hx-color-text-paused']
 			},
 			{
 				name: 'Text',
-				use: 'headings, values and key labels; quieter levels rank body copy, then captions.',
+				use: 'headings, values and key labels; quieter levels rank body copy, then captions. -dialog is the text the approved Hub dialog and drawer designs draw.',
 				where: 'The default text of Reports, Desktop and Hub, and the current breadcrumb.',
 				base: '--hx-color-text',
-				tokens: ['--hx-color-text-supporting', '--hx-color-text-muted']
+				tokens: ['--hx-color-text-supporting', '--hx-color-text-muted', '--hx-color-text-dialog']
 			},
 			{
 				name: 'Border',

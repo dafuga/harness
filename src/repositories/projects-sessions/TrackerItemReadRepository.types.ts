@@ -1,4 +1,8 @@
 // @harness-uid u_xba7ieg4je
+import type {
+	TrackerUrgentWorkstream,
+	TrackerWorkstream
+} from '../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerTaskType } from '../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
@@ -10,17 +14,21 @@ import type {
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
 
-type OptionalSchedule = 'schedule_hold_reason' | 'schedule_never';
+import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
+
+type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 
 export type TrackerItemRow = Omit<
 	Record<(typeof trackerItemFields)[number], string | null>,
-	ItemFlags | OptionalSchedule
+	ItemFlags | OptionalFields
 > &
-	Partial<Record<OptionalSchedule, string | null>> &
+	Partial<Record<OptionalFields, string | null>> &
 	Record<ItemFlags, number> & {
 		legacy_adapter_manual?: number | null;
+		submitted_title?: string | null;
 		id: string;
 		updated_at: string | null;
 		clocks: string;
@@ -96,6 +104,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		schedule_hold?: { reason: string; until: string | null };
 		schedule_status: string | null;
 		model: string | null;
+		context_limit?: number | null;
 		/** The model last named with --model; while it equals `model` it always wins. */
 		explicit_model?: string;
 		/** Set with --kind or inferred from the title and brief; only work items have one. */
@@ -110,6 +119,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		missed: string | null;
 		adapter_instructions?: string;
 		area_claim?: string;
+		workstream?: TrackerWorkstream;
 		notes_log: TrackerItemNote[];
 		/** When the open ask with choices was raised. */
 		asked_at?: string;
@@ -118,6 +128,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		/** Documents of the ask; their text is read one at a time. */
 		attachments?: TrackerAttachment[];
 		answer_option?: number;
+		answer_origin?: string;
 		needs_daniel: boolean;
 		resolved: boolean;
 		/** Set while an ask is held from Daniel. */
@@ -146,22 +157,13 @@ export type TrackerDigestItem = Pick<
 	| 'updated_at'
 > &
 	TrackerChase &
-	Partial<Pick<TrackerItem, 'options' | 'confirm'>> &
+	Partial<Pick<TrackerItem, 'options' | 'confirm' | 'review_status'>> &
 	TrackerNextStep & {
 		project?: string;
 		remind_at?: string;
 		asked_at?: string;
 		waiting_minutes?: number;
 	};
-
-export type TrackerRecurringProblem = TrackerDigestItem & {
-	every: string;
-	every_tz: string;
-	missed: string | null;
-	missed_local: string | null;
-	failed: { occurrence: string; note: string | null } | null;
-	failed_local: string | null;
-};
 
 export type TrackerDigestGroups = {
 	blocked: TrackerDigestItem[];
@@ -195,9 +197,13 @@ export type TrackerProjectStatus = TrackerStatusCounts & {
 };
 
 export type TrackerDigest = TrackerDigestGroups & {
+	/** Operational review for Chief of Staff, independent of Daniel decisions. */
+	urgent_workstreams?: TrackerUrgentWorkstream[];
 	projects: TrackerProjectStatus[];
 	/** Every action only Daniel can take: open decisions, then unflagged blockers waiting on Daniel. */
 	to_unblock: TrackerDigestItem[];
+	/** Items awaiting Chief of Staff review, blocked on CoS, or blocked on an already-done item. */
+	blocked_on_cos: TrackerDigestItem[];
 	generated_at: string;
 	local_time: string;
 	today: string;
@@ -206,5 +212,6 @@ export type TrackerDigest = TrackerDigestGroups & {
 		stale_decisions: number;
 		projects: number;
 		to_unblock: number;
+		blocked_on_cos: number;
 	};
 };

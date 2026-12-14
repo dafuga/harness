@@ -208,6 +208,9 @@
 			],
 			"consumers": [
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "function.unit-identity",
 					"symbol": "named"
 				},
@@ -400,6 +403,9 @@
 					"symbol": "storeRule"
 				},
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "function.case",
 					"symbol": "toCamelCase"
 				},
@@ -539,6 +545,9 @@
 				{
 					"unit": "audit.scaffold-naming-rules",
 					"symbol": "hookRule"
+				},
+				{
+					"unit": "command.development-tooling-build"
 				},
 				{
 					"unit": "function.fields",

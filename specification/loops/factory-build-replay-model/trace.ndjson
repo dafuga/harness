@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-09T02:48:21.072Z","name":"factory-build-replay-model","goal":"AI-replay rows use the sample's $model reply so code that validates its reply can pass","template":"bug-fix","templateLineage":["bug-fix"]}

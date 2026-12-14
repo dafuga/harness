@@ -121,6 +121,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "service.projects-sessions-tracker-health-service-tracker-health-relay-checks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "service.projects-sessions-tracker-health-service-tracker-health-state",
 			"via": "import",
 			"origin": "derived"

@@ -1,0 +1,8 @@
+{
+	"check-rules:call": {
+		"artboards-html": "artboards-html-sample",
+		"layout-metrics": "layout-metrics-sample",
+		"design-inputs": "design-inputs-sample"
+	},
+	"check-rules:failure": {}
+}

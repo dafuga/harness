@@ -1,0 +1,63 @@
+{
+	"poll-tracker-for-approval:call": {
+		"published-commit": "3f2a9c1e7b",
+		"tracker-item": "landing-page-review-42",
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "Pinned: Approve 3f2a9c1e7b\nReviewer signed off for landing-page desktop-home."
+				}
+			}
+		}
+	},
+	"poll-tracker-for-approval:failure": {
+		"published-commit": "",
+		"tracker-item": "landing-page-review-42",
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		}
+	},
+	"poll-tracker-for-approval:transition": {
+		"published-commit": "3f2a9c1e7b",
+		"tracker-item": "landing-page-review-42",
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "Status: existing-approved. The pinned Approve for commit 3f2a9c1e7b was recorded before this polling pass began."
+				}
+			}
+		}
+	},
+	"poll-tracker-for-approval:flow-replay": {
+		"published-commit": "3f2a9c1e7b",
+		"tracker-item": "landing-page-review-42",
+		"validated-request": {
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"budget-usd": 10,
+			"mock": false
+		},
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": "Pinned reviewer comment: Approved for commit 3f2a9c1e7b. Please proceed to plan and build."
+				}
+			}
+		}
+	}
+}

@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
-	import { homeSnapshotCache } from '../../../reports/src/utils/projects-sessions/homeSnapshotCache';
+	import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 	import NativeHomeShell from '../components/projects-sessions/NativeHomeShell.svelte';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
 	import type { NativeHostedStatus } from '../models/projects-sessions/ProjectContext.types';

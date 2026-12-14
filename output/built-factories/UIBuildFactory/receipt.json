@@ -1,0 +1,2474 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0.09865758,
+	"paidCalls": 13,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateBuildRequest",
+			"stepId": "validate-build-request",
+			"unitId": "adapter.uibuildfactory-validate-build-request",
+			"attempts": 1,
+			"costUsd": 0.01256808,
+			"startedAt": 1796927400672,
+			"finishedAt": 1796927574278,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-build-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"name": "ui-build-factory",
+						"from": "main",
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						],
+						"target": "production-web",
+						"concurrency": 4,
+						"mode": "resume",
+						"item": "UI-1042",
+						"mock": true,
+						"$actions": {
+							"receipt:read": {
+								"reply": {
+									"ok": true,
+									"receipt": {
+										"id": "receipt-ui-1042-1",
+										"item": "UI-1042",
+										"branch": "main",
+										"status": "continue",
+										"action": "continue",
+										"resumable": true
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "validate-build-request:tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"name": "ui-build-factory",
+						"from": "main",
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						],
+						"target": "production-web",
+						"concurrency": 4,
+						"mode": "resume",
+						"item": "UI-1042",
+						"mock": true,
+						"$actions": {
+							"receipt:read": {
+								"reply": {
+									"ok": true,
+									"receipt": {
+										"id": "receipt-ui-1042-1",
+										"item": "UI-1042",
+										"branch": "main",
+										"status": "continue",
+										"action": "continue",
+										"resumable": true
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "validate-build-request:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with BUILD_CANCELLED.",
+					"sample": {
+						"name": "ui-build-factory",
+						"from": "main",
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						],
+						"target": "production-web",
+						"concurrency": 4,
+						"mode": "resume",
+						"item": "UI-1042",
+						"mock": true,
+						"$actions": {
+							"receipt:read": {
+								"reply": {
+									"ok": true,
+									"receipt": {
+										"id": "receipt-ui-1042-1",
+										"item": "UI-1042",
+										"branch": "main",
+										"status": "cancelled",
+										"action": "cancel",
+										"resumable": false
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 31.827,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/validate-build-request/validate-build-request.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/validate-build-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/validate-build-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ResolveTrackerItem",
+			"stepId": "resolve-tracker-item",
+			"unitId": "adapter.uibuildfactory-resolve-tracker-item",
+			"attempts": 1,
+			"costUsd": 0.00381976,
+			"startedAt": 1796927574279,
+			"finishedAt": 1796927626696,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-tracker-item:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [tracker-item] for success.",
+					"sample": {
+						"validated-request": {
+							"name": "ui-build-factory",
+							"from": "main",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"target": "production-web",
+							"concurrency": 4,
+							"mode": "resume",
+							"item": "UI-1042",
+							"mock": true,
+							"resumable": true,
+							"receiptStatus": "continue",
+							"receiptAction": "continue"
+						},
+						"item": "UI-1042",
+						"$actions": {
+							"tracker:read": {
+								"reply": {
+									"content": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request."
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "resolve-tracker-item:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TRACKER_ITEM_NOT_FOUND.",
+					"sample": {
+						"validated-request": {
+							"name": "ui-build-factory",
+							"from": "main",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"target": "production-web",
+							"concurrency": 4,
+							"mode": "resume",
+							"item": "UI-1042",
+							"mock": true,
+							"resumable": true,
+							"receiptStatus": "continue",
+							"receiptAction": "continue"
+						},
+						"item": "UI-1042",
+						"$actions": {
+							"tracker:read": {
+								"error": "TRACKER_ITEM_NOT_FOUND"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.724,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/resolve-tracker-item/resolve-tracker-item.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/resolve-tracker-item/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/resolve-tracker-item/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "WriteInitialReceipt",
+			"stepId": "write-initial-receipt",
+			"unitId": "adapter.uibuildfactory-write-initial-receipt",
+			"attempts": 1,
+			"costUsd": 0.00460362,
+			"startedAt": 1796927626696,
+			"finishedAt": 1796927678794,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "write-initial-receipt:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [initial-receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"name": "ui-build-factory",
+							"from": "main",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"target": "production-web",
+							"concurrency": 4,
+							"mode": "resume",
+							"item": "UI-1042",
+							"mock": true,
+							"resumable": true,
+							"receiptStatus": "continue",
+							"receiptAction": "continue"
+						},
+						"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/UI-1042"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "write-initial-receipt:call-tools",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [initial-receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"name": "ui-build-factory",
+							"from": "main",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"target": "production-web",
+							"concurrency": 4,
+							"mode": "resume",
+							"item": "UI-1042",
+							"mock": true,
+							"resumable": true,
+							"receiptStatus": "continue",
+							"receiptAction": "continue"
+						},
+						"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "build/UI-1042"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "write-initial-receipt:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_BUILD_REQUEST.",
+					"sample": {
+						"validated-request": {
+							"name": "ui-build-factory",
+							"from": "main",
+							"parts": [],
+							"target": "production-web",
+							"concurrency": 4,
+							"mode": "resume",
+							"mock": true,
+							"resumable": true,
+							"receiptStatus": "continue",
+							"receiptAction": "continue"
+						},
+						"tracker-item": ""
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 21.458,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/write-initial-receipt/write-initial-receipt.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/write-initial-receipt/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/write-initial-receipt/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "VerifyPlanAndSettleParts",
+			"stepId": "verify-plan-and-settle-parts",
+			"unitId": "service.uibuildfactory-verify-plan-and-settle-parts",
+			"attempts": 1,
+			"costUsd": 0.00974967,
+			"startedAt": 1796927678794,
+			"finishedAt": 1796927808986,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-plan-and-settle-parts:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [settled-plan] for success.",
+					"sample": {
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						},
+						"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						]
+					}
+				},
+				{
+					"rowId": "verify-plan-and-settle-parts:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TRACKER_ITEM_NOT_FOUND.",
+					"sample": {
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						},
+						"tracker-item": "",
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 18.34,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/verify-plan-and-settle-parts.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "PrepareTargetsAndJudge",
+			"stepId": "prepare-targets-and-judge",
+			"unitId": "adapter.uibuildfactory-prepare-targets-and-judge",
+			"attempts": 1,
+			"costUsd": 0.00694554,
+			"startedAt": 1796927808987,
+			"finishedAt": 1796927902279,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "prepare-targets-and-judge:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [prepared-targets, judge-rows] for success.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"concurrency": 4,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"settledParts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"toBuild": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						},
+						"target": {
+							"host": "dcnuc3",
+							"target": "production-web"
+						},
+						"$actions": {
+							"target:prepare": {
+								"reply": {
+									"ok": true,
+									"prepared": [
+										{
+											"target": "production-web",
+											"host": "dcnuc3",
+											"status": "prepared",
+											"parts": [
+												"shell",
+												"dashboard",
+												"settings"
+											]
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-targets-and-judge:call-tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [prepared-targets, judge-rows] for success.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"concurrency": 4,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"settledParts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"toBuild": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						},
+						"target": {
+							"host": "dcnuc3",
+							"target": "production-web"
+						},
+						"$actions": {
+							"target:prepare": {
+								"reply": {
+									"ok": true,
+									"prepared": [
+										{
+											"target": "production-web",
+											"host": "dcnuc3",
+											"status": "prepared",
+											"parts": [
+												"shell",
+												"dashboard",
+												"settings"
+											]
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-targets-and-judge:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [prepared-targets, judge-rows] for transition.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"concurrency": 4,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"settledParts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"toBuild": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						},
+						"target": {
+							"host": "dcnuc3",
+							"target": "production-web"
+						},
+						"$actions": {
+							"target:prepare": {
+								"reply": {
+									"ok": true,
+									"prepared": [
+										{
+											"target": "production-web",
+											"host": "dcnuc3",
+											"status": "prepared",
+											"parts": [
+												"shell",
+												"dashboard",
+												"settings"
+											]
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "prepare-targets-and-judge:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with BUILD_CANCELLED.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"concurrency": 4,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"settledParts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"toBuild": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						},
+						"target": {
+							"host": "dcnuc3",
+							"target": "production-web"
+						},
+						"$actions": {
+							"target:prepare": {
+								"error": "BUILD_CANCELLED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 14.962,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/prepare-targets-and-judge.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 5,
+			"name": "GroupDependencyWaves",
+			"stepId": "group-dependency-waves",
+			"unitId": "service.uibuildfactory-group-dependency-waves",
+			"attempts": 1,
+			"costUsd": 0.00996429,
+			"startedAt": 1796927902280,
+			"finishedAt": 1796928049194,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "group-dependency-waves:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [dependency-waves] for success.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"concurrency": 4,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"settledParts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"toBuild": [
+								"shell",
+								"dashboard",
+								"settings"
+							]
+						},
+						"parts": [
+							"shell",
+							"dashboard",
+							"settings"
+						],
+						"concurrency": 4
+					}
+				},
+				{
+					"rowId": "group-dependency-waves:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_BUILD_REQUEST.",
+					"sample": {
+						"settled-plan": {
+							"item": "UI-1042",
+							"name": "ui-build-factory",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"from": "main",
+							"target": "production-web",
+							"mode": "resume",
+							"status": "settled",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request."
+						},
+						"concurrency": 0
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 16.412,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/group-dependency-waves/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/group-dependency-waves/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 6,
+			"name": "QueueWaveWork",
+			"stepId": "queue-wave-work",
+			"unitId": "service.uibuildfactory-queue-wave-work",
+			"attempts": 1,
+			"costUsd": 0.00656537,
+			"startedAt": 1796928049195,
+			"finishedAt": 1796928133474,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "queue-wave-work:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [wave-work] for success.",
+					"sample": {
+						"dependency-waves": [
+							[
+								"shell"
+							],
+							[
+								"dashboard",
+								"settings"
+							]
+						]
+					}
+				},
+				{
+					"rowId": "queue-wave-work:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_BUILD_REQUEST.",
+					"sample": {
+						"dependency-waves": []
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 16.685,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/queue-wave-work/queue-wave-work.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/queue-wave-work/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/queue-wave-work/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 7,
+			"name": "CodePart",
+			"stepId": "code-part",
+			"unitId": "service.uibuildfactory-code-part",
+			"attempts": 1,
+			"costUsd": 0.00604275,
+			"startedAt": 1796928133474,
+			"finishedAt": 1796928209880,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "code-part:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"wave-work": {
+							"queue": "ui-wave-pool",
+							"totalWaves": 2,
+							"totalItems": 3,
+							"waves": [
+								{
+									"waveIndex": 0,
+									"id": "wave-0",
+									"items": [
+										"shell"
+									],
+									"queuedCount": 1,
+									"dependsOn": [],
+									"work": [
+										{
+											"id": "wave-0-0-shell",
+											"name": "shell",
+											"task": "shell",
+											"item": "shell",
+											"waveIndex": 0,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [],
+											"position": 0
+										}
+									]
+								},
+								{
+									"waveIndex": 1,
+									"id": "wave-1",
+									"items": [
+										"dashboard",
+										"settings"
+									],
+									"queuedCount": 2,
+									"dependsOn": [
+										"wave-0-0-shell"
+									],
+									"work": [
+										{
+											"id": "wave-1-0-dashboard",
+											"name": "dashboard",
+											"task": "dashboard",
+											"item": "dashboard",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 0
+										},
+										{
+											"id": "wave-1-1-settings",
+											"name": "settings",
+											"task": "settings",
+											"item": "settings",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 1
+										}
+									]
+								}
+							]
+						},
+						"prepared-targets": [
+							{
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "prepared",
+								"parts": [
+									"shell",
+									"dashboard",
+									"settings"
+								]
+							}
+						],
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"reply": {
+								"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "code-part:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for refused-action.",
+					"sample": {
+						"wave-work": {
+							"queue": "ui-wave-pool",
+							"totalWaves": 2,
+							"totalItems": 3,
+							"waves": [
+								{
+									"waveIndex": 0,
+									"id": "wave-0",
+									"items": [
+										"shell"
+									],
+									"queuedCount": 1,
+									"dependsOn": [],
+									"work": [
+										{
+											"id": "wave-0-0-shell",
+											"name": "shell",
+											"task": "shell",
+											"item": "shell",
+											"waveIndex": 0,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [],
+											"position": 0
+										}
+									]
+								},
+								{
+									"waveIndex": 1,
+									"id": "wave-1",
+									"items": [
+										"dashboard",
+										"settings"
+									],
+									"queuedCount": 2,
+									"dependsOn": [
+										"wave-0-0-shell"
+									],
+									"work": [
+										{
+											"id": "wave-1-0-dashboard",
+											"name": "dashboard",
+											"task": "dashboard",
+											"item": "dashboard",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 0
+										},
+										{
+											"id": "wave-1-1-settings",
+											"name": "settings",
+											"task": "settings",
+											"item": "settings",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 1
+										}
+									]
+								}
+							]
+						},
+						"prepared-targets": [
+							{
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "prepared",
+								"parts": [
+									"shell",
+									"dashboard",
+									"settings"
+								]
+							}
+						],
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"reply": {
+								"ui-part-code": "REFUSED: BUDGET_CAP_EXCEEDED - spend guard refused coding this UI part until spend is reserved for the part on production-web (dcnuc3)."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "code-part:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"wave-work": {
+							"queue": "ui-wave-pool",
+							"totalWaves": 2,
+							"totalItems": 3,
+							"waves": [
+								{
+									"waveIndex": 0,
+									"id": "wave-0",
+									"items": [
+										"shell"
+									],
+									"queuedCount": 1,
+									"dependsOn": [],
+									"work": [
+										{
+											"id": "wave-0-0-shell",
+											"name": "shell",
+											"task": "shell",
+											"item": "shell",
+											"waveIndex": 0,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [],
+											"position": 0
+										}
+									]
+								},
+								{
+									"waveIndex": 1,
+									"id": "wave-1",
+									"items": [
+										"dashboard",
+										"settings"
+									],
+									"queuedCount": 2,
+									"dependsOn": [
+										"wave-0-0-shell"
+									],
+									"work": [
+										{
+											"id": "wave-1-0-dashboard",
+											"name": "dashboard",
+											"task": "dashboard",
+											"item": "dashboard",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 0
+										},
+										{
+											"id": "wave-1-1-settings",
+											"name": "settings",
+											"task": "settings",
+											"item": "settings",
+											"waveIndex": 1,
+											"queue": "ui-wave-pool",
+											"status": "queued",
+											"dependsOn": [
+												"wave-0-0-shell"
+											],
+											"position": 1
+										}
+									]
+								}
+							]
+						},
+						"prepared-targets": [
+							{
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "prepared",
+								"parts": [
+									"shell",
+									"dashboard",
+									"settings"
+								]
+							}
+						],
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"error": "BUDGET_CAP_EXCEEDED"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 17.887,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/code-part/code-part.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/code-part/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/code-part/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 8,
+			"name": "RunModuleUnitTests",
+			"stepId": "run-module-unit-tests",
+			"unitId": "adapter.uibuildfactory-run-module-unit-tests",
+			"attempts": 1,
+			"costUsd": 0.00276752,
+			"startedAt": 1796928209880,
+			"finishedAt": 1796928250127,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "run-module-unit-tests:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [module-test-result] for success.",
+					"sample": {
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"module-tests:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-module-unit-tests:call-tools",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [module-test-result] for success.",
+					"sample": {
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"module-tests:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-module-unit-tests:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MODULE_UNIT_TESTS_FAILED.",
+					"sample": {
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"module-tests:invoke": {
+								"reply": {
+									"ok": false,
+									"passed": false
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 20.423,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-module-unit-tests/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-module-unit-tests/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 9,
+			"name": "TestPartAndEyeReview",
+			"stepId": "test-part-and-eye-review",
+			"unitId": "service.uibuildfactory-test-part-and-eye-review",
+			"attempts": 1,
+			"costUsd": 0.01041789,
+			"startedAt": 1796928250127,
+			"finishedAt": 1796928384195,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "test-part-and-eye-review:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"reply": {
+								"part-review-result": {
+									"ok": true,
+									"passed": true,
+									"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+									"results": [
+										{
+											"part": "shell",
+											"target": "production-web",
+											"testerPassed": true,
+											"eyeReviewPassed": true,
+											"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+										},
+										{
+											"part": "dashboard",
+											"target": "production-web",
+											"testerPassed": true,
+											"eyeReviewPassed": true,
+											"notes": "Dashboard layout renders cleanly with aligned regions and no overlapping or clipped content."
+										},
+										{
+											"part": "settings",
+											"target": "production-web",
+											"testerPassed": true,
+											"eyeReviewPassed": true,
+											"notes": "Settings layout renders cleanly with readable labels and no visual defects."
+										}
+									],
+									"visualFailures": [],
+									"eyeReview": {
+										"reviewedParts": 3,
+										"visualFailures": 0,
+										"conclusion": "pass"
+									}
+								}
+							}
+						},
+						"$actions": {
+							"part-tester:run": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "test-part-and-eye-review:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with PART_REVIEW_FAILED.",
+					"sample": {
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Eye review cannot be completed because visual rendering evidence for the judge rows is insufficient"
+							}
+						},
+						"$actions": {
+							"part-tester:run": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "test-part-and-eye-review:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"judge-rows": [
+							{
+								"part": "shell",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "dashboard",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							},
+							{
+								"part": "settings",
+								"target": "production-web",
+								"host": "dcnuc3",
+								"status": "pending-review"
+							}
+						],
+						"$model": {
+							"error": "BUDGET_CAP_EXCEEDED"
+						},
+						"$actions": {
+							"part-tester:run": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 14.905,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 10,
+			"name": "LandWave",
+			"stepId": "land-wave",
+			"unitId": "adapter.uibuildfactory-land-wave",
+			"attempts": 1,
+			"costUsd": 0.00638211,
+			"startedAt": 1796928384196,
+			"finishedAt": 1796928469621,
+			"lanes": [
+				"call",
+				"transition",
+				"cli",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "land-wave:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [landed-parts] for success.",
+					"sample": {
+						"part-review-result": {
+							"ok": true,
+							"passed": true,
+							"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+							"results": [
+								{
+									"part": "shell",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+								},
+								{
+									"part": "dashboard",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+								},
+								{
+									"part": "settings",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+								}
+							]
+						},
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							},
+							"registry:update": {
+								"reply": {
+									"ok": true,
+									"updated": 3
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "land-wave:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [landed-parts] for transition.",
+					"sample": {
+						"part-review-result": {
+							"ok": true,
+							"passed": true,
+							"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+							"results": [
+								{
+									"part": "shell",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+								},
+								{
+									"part": "dashboard",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+								},
+								{
+									"part": "settings",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+								}
+							]
+						},
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							},
+							"registry:update": {
+								"reply": {
+									"ok": true,
+									"updated": 3
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "land-wave:cli-tools",
+					"lane": "cli",
+					"passed": true,
+					"reason": "Returned [landed-parts] for success.",
+					"sample": {
+						"part-review-result": {
+							"ok": true,
+							"passed": true,
+							"summary": "All three UI parts passed the part tester and AI eye review for production-web.",
+							"results": [
+								{
+									"part": "shell",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Shell header, app-root main landmark, and Primary navigation render in the correct structure with no visual defects."
+								},
+								{
+									"part": "dashboard",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+								},
+								{
+									"part": "settings",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+								}
+							]
+						},
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							},
+							"registry:update": {
+								"reply": {
+									"ok": true,
+									"updated": 3
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "land-wave:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with PART_REVIEW_FAILED.",
+					"sample": {
+						"part-review-result": {
+							"ok": false,
+							"passed": false,
+							"summary": "UI part review failed for production-web.",
+							"results": [
+								{
+									"part": "shell",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": false,
+									"notes": "Shell visual defect detected in header alignment."
+								},
+								{
+									"part": "dashboard",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Dashboard layout renders cleanly with aligned regions and no visual defects."
+								},
+								{
+									"part": "settings",
+									"target": "production-web",
+									"testerPassed": true,
+									"eyeReviewPassed": true,
+									"notes": "Settings panel renders cleanly with aligned regions and no visual defects."
+								}
+							]
+						},
+						"module-test-result": {
+							"ok": true,
+							"passed": true
+						},
+						"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 13.576,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/land-wave/land-wave.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/land-wave/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/land-wave/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 11,
+			"name": "RunTestFactory",
+			"stepId": "run-test-factory",
+			"unitId": "adapter.uibuildfactory-run-test-factory",
+			"attempts": 1,
+			"costUsd": 0.01050637,
+			"startedAt": 1796928469621,
+			"finishedAt": 1796928616508,
+			"lanes": [
+				"call",
+				"ai-replay",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "run-test-factory:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [test-factory-result] for success.",
+					"sample": {
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"$model": {
+							"reply": {
+								"test-factory-result": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						},
+						"$actions": {
+							"test-factory:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [test-factory-result] for success.",
+					"sample": {
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"$model": {
+							"reply": {
+								"test-factory-result": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						},
+						"$actions": {
+							"test-factory:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:ai-replay",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"$model": {
+							"reply": {
+								"test-factory-result": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						},
+						"$actions": {
+							"test-factory:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:ai-replay-model-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"$model": {
+							"error": "BUDGET_CAP_EXCEEDED"
+						},
+						"$actions": {
+							"test-factory:invoke": {
+								"reply": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-test-factory:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"$model": {
+							"reply": {
+								"test-factory-result": {
+									"ok": true,
+									"passed": true
+								}
+							}
+						},
+						"$actions": {
+							"test-factory:invoke": {
+								"error": "TEST_FACTORY_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 9.625,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-test-factory/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/run-test-factory/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 12,
+			"name": "FinishBuild",
+			"stepId": "finish-build",
+			"unitId": "adapter.uibuildfactory-finish-build",
+			"attempts": 1,
+			"costUsd": 0.00832461,
+			"startedAt": 1796928616509,
+			"finishedAt": 1796928742068,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "finish-build:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt, build-sheet] for success.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true
+						},
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						},
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "finish-build:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with TEST_FACTORY_FAILED.",
+					"sample": {
+						"test-factory-result": {
+							"ok": false,
+							"passed": false
+						},
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						}
+					}
+				},
+				{
+					"rowId": "finish-build:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [receipt, build-sheet] for transition.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true
+						},
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						},
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "finish-build:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [receipt, build-sheet] for success.",
+					"sample": {
+						"test-factory-result": {
+							"ok": true,
+							"passed": true
+						},
+						"landed-parts": {
+							"branch": "production-web",
+							"remote": "origin",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"updated": 3
+						},
+						"initial-receipt": {
+							"item": "UI-1042",
+							"branch": "build/UI-1042",
+							"requestedBranch": "build/UI-1042",
+							"file": "build.json",
+							"name": "ui-build-factory",
+							"from": "main",
+							"target": "production-web",
+							"parts": [
+								"shell",
+								"dashboard",
+								"settings"
+							],
+							"mode": "resume",
+							"concurrency": 4,
+							"status": "initial",
+							"receiptStatus": "continue",
+							"resumable": true,
+							"trackerItem": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+							"pushed": true
+						},
+						"$actions": {
+							"git:push-branch": {
+								"reply": {
+									"ok": true,
+									"branch": "production-web"
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 23.887,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/finish-build/finish-build.ts",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/finish-build/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/steps/finish-build/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"name": "UIBuildFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-validate-build-request",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.01256808,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-resolve-tracker-item",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00381976,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-write-initial-receipt",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00460362,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.uibuildfactory-verify-plan-and-settle-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00974967,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-prepare-targets-and-judge",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00694554,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.uibuildfactory-group-dependency-waves",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00996429,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.uibuildfactory-queue-wave-work",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00656537,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.uibuildfactory-code-part",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00604275,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-run-module-unit-tests",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00276752,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.uibuildfactory-test-part-and-eye-review",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.01041789,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-land-wave",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00638211,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-run-test-factory",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.01050637,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.uibuildfactory-finish-build",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0.00832461,
+			"paid": true
+		}
+	],
+	"judgeHash": "f5405a167c02319a2984cf66dbceaa9c3c442b89891f682fd6a65c78c22bce9c",
+	"waves": [
+		[
+			"validate-build-request"
+		],
+		[
+			"resolve-tracker-item"
+		],
+		[
+			"write-initial-receipt"
+		],
+		[
+			"verify-plan-and-settle-parts"
+		],
+		[
+			"prepare-targets-and-judge"
+		],
+		[
+			"group-dependency-waves"
+		],
+		[
+			"queue-wave-work"
+		],
+		[
+			"code-part"
+		],
+		[
+			"run-module-unit-tests"
+		],
+		[
+			"test-part-and-eye-review"
+		],
+		[
+			"land-wave"
+		],
+		[
+			"run-test-factory"
+		],
+		[
+			"finish-build"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "UIBuildFactory",
+		"runId": "build-mxhwz73p",
+		"mode": "live",
+		"commit": "d1c154145f9553c10369be25552619957d901e11",
+		"recordedAt": "2026-12-10T18:52:22.122Z",
+		"status": "passed",
+		"spentUsd": 0.098658,
+		"steps": [
+			{
+				"stepId": "validate-build-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.012568,
+				"durationMs": 173606
+			},
+			{
+				"stepId": "resolve-tracker-item",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.00382,
+				"durationMs": 52417
+			},
+			{
+				"stepId": "write-initial-receipt",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.004604,
+				"durationMs": 52098
+			},
+			{
+				"stepId": "verify-plan-and-settle-parts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.00975,
+				"durationMs": 130192
+			},
+			{
+				"stepId": "prepare-targets-and-judge",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.006946,
+				"durationMs": 93292
+			},
+			{
+				"stepId": "group-dependency-waves",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.009964,
+				"durationMs": 146914
+			},
+			{
+				"stepId": "queue-wave-work",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.006565,
+				"durationMs": 84279
+			},
+			{
+				"stepId": "code-part",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.006043,
+				"durationMs": 76406
+			},
+			{
+				"stepId": "run-module-unit-tests",
+				"kind": "call-factory",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.002768,
+				"durationMs": 40247
+			},
+			{
+				"stepId": "test-part-and-eye-review",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.010418,
+				"durationMs": 134068
+			},
+			{
+				"stepId": "land-wave",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.006382,
+				"durationMs": 85425
+			},
+			{
+				"stepId": "run-test-factory",
+				"kind": "call-factory",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.010506,
+				"durationMs": 146887
+			},
+			{
+				"stepId": "finish-build",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0.008325,
+				"durationMs": 125559
+			}
+		]
+	},
+	"pr": {
+		"opened": true,
+		"branch": "factory/UIBuildFactory",
+		"title": "feat: build factory UIBuildFactory",
+		"body": "Factory UIBuildFactory built from its approved plan.\n- validate-build-request: 3 rows passed, 1 attempt(s)\n- resolve-tracker-item: 2 rows passed, 1 attempt(s)\n- write-initial-receipt: 3 rows passed, 1 attempt(s)\n- verify-plan-and-settle-parts: 2 rows passed, 1 attempt(s)\n- prepare-targets-and-judge: 4 rows passed, 1 attempt(s)\n- group-dependency-waves: 2 rows passed, 1 attempt(s)\n- queue-wave-work: 2 rows passed, 1 attempt(s)\n- code-part: 3 rows passed, 1 attempt(s)\n- run-module-unit-tests: 3 rows passed, 1 attempt(s)\n- test-part-and-eye-review: 3 rows passed, 1 attempt(s)\n- land-wave: 4 rows passed, 1 attempt(s)\n- run-test-factory: 5 rows passed, 1 attempt(s)\n- finish-build: 4 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/UIBuildFactory/steps/validate-build-request/validate-build-request.ts",
+			"output/built-factories/UIBuildFactory/steps/validate-build-request/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/validate-build-request/samples.json",
+			"output/built-factories/UIBuildFactory/steps/resolve-tracker-item/resolve-tracker-item.ts",
+			"output/built-factories/UIBuildFactory/steps/resolve-tracker-item/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/resolve-tracker-item/samples.json",
+			"output/built-factories/UIBuildFactory/steps/write-initial-receipt/write-initial-receipt.ts",
+			"output/built-factories/UIBuildFactory/steps/write-initial-receipt/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/write-initial-receipt/samples.json",
+			"output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/verify-plan-and-settle-parts.ts",
+			"output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/samples.json",
+			"output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/prepare-targets-and-judge.ts",
+			"output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/samples.json",
+			"output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"output/built-factories/UIBuildFactory/steps/group-dependency-waves/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/group-dependency-waves/samples.json",
+			"output/built-factories/UIBuildFactory/steps/queue-wave-work/queue-wave-work.ts",
+			"output/built-factories/UIBuildFactory/steps/queue-wave-work/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/queue-wave-work/samples.json",
+			"output/built-factories/UIBuildFactory/steps/code-part/code-part.ts",
+			"output/built-factories/UIBuildFactory/steps/code-part/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/code-part/samples.json",
+			"output/built-factories/UIBuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"output/built-factories/UIBuildFactory/steps/run-module-unit-tests/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/run-module-unit-tests/samples.json",
+			"output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review.ts",
+			"output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/samples.json",
+			"output/built-factories/UIBuildFactory/steps/land-wave/land-wave.ts",
+			"output/built-factories/UIBuildFactory/steps/land-wave/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/land-wave/samples.json",
+			"output/built-factories/UIBuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"output/built-factories/UIBuildFactory/steps/run-test-factory/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/run-test-factory/samples.json",
+			"output/built-factories/UIBuildFactory/steps/finish-build/finish-build.ts",
+			"output/built-factories/UIBuildFactory/steps/finish-build/judge-rows.json",
+			"output/built-factories/UIBuildFactory/steps/finish-build/samples.json"
+		],
+		"commit": "f8753d3fb7463a54b019f87537ddcab580cb7df2",
+		"url": "https://github.com/dafuga/harness/pull/1580"
+	},
+	"receiptPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/built-factories/UIBuildFactory/receipt.json"
+}

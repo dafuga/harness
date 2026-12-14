@@ -1,0 +1,151 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.function.projects-sessions-native-personal-actions",
+	"uid": "u_dkuminnb45",
+	"kind": "function",
+	"title": "nativePersonalActions",
+	"responsibility": "Reads pending native Vault requests, opens the native Vault safely, and bridges personal workspace draft actions onto the native outgoing bridge.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts"],
+		"symbols": ["readVaultPendingCount", "openNativeVault", "nativePersonalActions"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "openNativeVault.open",
+				"type": "() => Promise<void>",
+				"required": false,
+				"description": "Optional async callback that opens the native Vault UI."
+			},
+			{
+				"name": "nativePersonalActions.outgoing",
+				"type": "() => HomeOutgoingSource | undefined",
+				"required": true,
+				"description": "Accessor returning the current native outgoing draft bridge, or undefined when disconnected."
+			},
+			{
+				"name": "nativePersonalActions.sync",
+				"type": "() => void",
+				"required": true,
+				"description": "Callback invoked after editing, sending, or discarding an outgoing draft to refresh local state."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readVaultPendingCount",
+				"type": "Promise<number>",
+				"description": "Non-negative integer count of pending HarnessVault requests, or 0 when unavailable or on error."
+			},
+			{
+				"name": "openNativeVault",
+				"type": "Promise<string>",
+				"description": "Empty string on success, or an error message if opening the Vault fails."
+			},
+			{
+				"name": "nativePersonalActions",
+				"type": "PersonalWorkspaceActions",
+				"description": "PersonalWorkspaceActions object wired to local scope storage and native outgoing draft mutations."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readVaultPendingCount",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "readVaultPendingCount",
+						"type": "Promise<number>",
+						"description": "Non-negative integer count of pending HarnessVault requests, or 0 when unavailable or on error."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "openNativeVault",
+				"inputs": [
+					{
+						"name": "openNativeVault.open",
+						"type": "() => Promise<void>",
+						"required": false,
+						"description": "Optional async callback that opens the native Vault UI."
+					}
+				],
+				"outputs": [
+					{
+						"name": "openNativeVault",
+						"type": "Promise<string>",
+						"description": "Empty string on success, or an error message if opening the Vault fails."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativePersonalActions",
+				"inputs": [
+					{
+						"name": "nativePersonalActions.outgoing",
+						"type": "() => HomeOutgoingSource | undefined",
+						"required": true,
+						"description": "Accessor returning the current native outgoing draft bridge, or undefined when disconnected."
+					},
+					{
+						"name": "nativePersonalActions.sync",
+						"type": "() => void",
+						"required": true,
+						"description": "Callback invoked after editing, sending, or discarding an outgoing draft to refresh local state."
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativePersonalActions",
+						"type": "PersonalWorkspaceActions",
+						"description": "PersonalWorkspaceActions object wired to local scope storage and native outgoing draft mutations."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/utils/projects-sessions/nativePersonalActions.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

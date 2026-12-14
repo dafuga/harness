@@ -1,7 +1,10 @@
 // @harness-uid u_bl6xl2h4a3
+import { trackerQuotaNotice } from './trackerQuotaNotice';
+export { trackerQuotaNotice } from './trackerQuotaNotice';
 import { createHash } from 'node:crypto';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
-import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
+import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -9,24 +12,23 @@ import { trackerWatchdogSessionName } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { isCodexRateLimitExhausted, watchCodexRateLimits } from './trackerCodexRateLimits';
-import { trackerQuotaRemaining } from './trackerQuotaReading';
+import { trackerClaudePause } from './trackerClaudePause';
+import {
+	antigravityClaudePool,
+	trackerAntigravityRemaining,
+	trackerQuotaRemaining
+} from './trackerQuotaReading';
 import type { TrackerHostSession } from './trackerHostLaunch.types';
 
 export const trackerProviders = ['codex', 'claude', 'gemini'] as const;
+export const trackerQuotaPools = [...trackerProviders, antigravityClaudePool] as const;
 
-// A notice counts only behind the CLI's own glyph, so quoted text in a transcript is ignored.
-const notices: Record<TrackerProvider, RegExp> = {
-	codex:
-		/^\s*■\s+(?:you['’]ve hit your usage limit|workspace (?:owner|member) credits (?:are )?depleted|(?:you['’]re )?out of credits|spend limit (?:was )?reached)/i,
-	claude:
-		/^\s*⎿\s+(?:you['’]ve (?:hit|reached) your (?:(?:session|5-hour|weekly|usage) )?limit|you['’]ve reached your usage limit|you['’]re out of (?:extra )?usage|credit balance is too low)/i,
-	gemini:
-		/^\s*(?:Error:|✖|✕)\s+(?:.*\b(?:baseline quota|(?:five|5)[ -]hour (?:quota|limit)|weekly (?:quota|limit))\b.*\b(?:exhausted|reached|exceeded)\b|you have exhausted your capacity on this model)/i
-};
-const creditWarning =
-	/using (?:available )?credits|continu(?:e|ing) (?:with|on) credits automatically/i;
-const escape = '\u001b';
-const styles = new RegExp(escape + '\\[[0-9;:]*m', 'g');
+export function trackerRunQuotaPool<Cli extends string>(
+	cli: Cli,
+	model?: string | null
+): Cli | typeof antigravityClaudePool {
+	return cli === 'gemini' && isAntigravityClaude(model) ? antigravityClaudePool : cli;
+}
 
 const holdKey = (cli: string) => `autolaunch_quota_${cli}`;
 
@@ -35,7 +37,7 @@ export function trackerQuotaHold(store: TrackerPersistenceService, cli: string):
 	return held === '' ? null : held;
 }
 
-export function heldTrackerProviders(store: TrackerPersistenceService): TrackerProvider[] {
+export function heldTrackerProviders(store: TrackerPersistenceService) {
 	return trackerProviders.filter((cli) => trackerQuotaHold(store, cli));
 }
 
@@ -45,6 +47,13 @@ export function clearTrackerQuotaHold(store: TrackerPersistenceService, cli: str
 
 const codexPauseKey = 'tracker_codex_paused_until';
 
+export {
+	observeTrackerClaudePause,
+	readTrackerClaudePause,
+	trackerClaudePause,
+	writeTrackerClaudePause
+} from './trackerClaudePause';
+
 /** The launcher records its configured pause so every reader on this computer agrees. */
 export function configuredTrackerProviderHold(
 	store: TrackerPersistenceService,
@@ -53,7 +62,8 @@ export function configuredTrackerProviderHold(
 ) {
 	if ((store.getMeta(codexPauseKey) ?? '') !== codexPausedUntil)
 		store.writeMeta({ [codexPauseKey]: codexPausedUntil });
-	return (cli: string) => trackerProviderHold(store, cli, now());
+	return (cli: string, model?: string) =>
+		trackerProviderHold(store, trackerRunQuotaPool(cli, model), now());
 }
 
 export function trackerCodexPause(store: TrackerPersistenceService, now: number) {
@@ -69,25 +79,37 @@ export function trackerProviderHold(
 	now: number
 ): string | null {
 	if (trackerQuotaHold(store, cli)) return `${cli} quota exhausted on ${store.node}`;
+	if (cli === 'muse') return trackerMuseBudgetHold(now);
 	if (cli === 'codex' && isCodexRateLimitExhausted(store, now))
 		return `codex quota exhausted on ${store.node}`;
-	if (cli === 'gemini' && trackerQuotaRemaining(cli, now) === 0)
-		return `gemini quota exhausted on ${store.node}`;
+	if (cli === 'claude' && trackerQuotaRemaining(cli, now) === 0)
+		return `claude quota exhausted on ${store.node}`;
+	if (cli === 'gemini' || cli === antigravityClaudePool)
+		return antigravityQuotaHold(store, cli, now);
+	return providerPauseHold(store, cli, now);
+}
+
+function providerPauseHold(store: TrackerPersistenceService, cli: string, now: number) {
+	if (cli === 'claude') {
+		const pause = trackerClaudePause(store, now);
+		return pause.claude_paused ? `Claude paused until ${pause.claude_paused_until}` : null;
+	}
 	const pause = trackerCodexPause(store, now);
 	return cli === 'codex' && pause.codex_paused
 		? `Codex paused until ${pause.codex_paused_until}`
 		: null;
 }
 
-/** The exhaustion notice on a screen. Codex never falls back to credits; Claude warnings still ignore credits. */
-export function trackerQuotaNotice(screen: string, cli: TrackerProvider): string | null {
-	const lines = screen.replace(styles, '').split('\n');
-	const found = lines.find(
-		(line, index) =>
-			notices[cli].test(line) &&
-			(cli === 'codex' || !creditWarning.test(`${line} ${lines[index + 1]?.trim() ?? ''}`))
-	);
-	return found?.trim() ?? null;
+function antigravityQuotaHold(
+	store: TrackerPersistenceService,
+	pool: 'gemini' | typeof antigravityClaudePool,
+	now: number
+) {
+	const left = trackerAntigravityRemaining(store, pool, now);
+	if (left === 0) return `${pool} quota exhausted on ${store.node}`;
+	return left === null && pool === antigravityClaudePool
+		? `Antigravity Claude and GPT quota is unknown on ${store.node}`
+		: null;
 }
 
 /** Capture only the panes of this computer's own runs. */
@@ -125,7 +147,8 @@ export function observeTrackerQuota(
 		if (!cli) continue;
 		const pane = panes.find(({ name, runnerSocket }) => runnerSocket && name === run.tmux);
 		const notice = pane?.screen && trackerQuotaNotice(pane.screen, cli);
-		if (notice) recordExhaustion(store, { run, cli, notice, now });
+		if (notice)
+			recordExhaustion(store, { run, cli: trackerRunQuotaPool(cli, run.model), notice, now });
 	}
 }
 
@@ -149,7 +172,8 @@ export function observeTrackerExitQuota(
 		const run = geminiRuns.get(key);
 		if (!run || state !== 'exited' || !diagnostic) continue;
 		const notice = trackerQuotaNotice(diagnostic, 'gemini');
-		if (notice) recordExhaustion(store, { run, cli: 'gemini', notice, now });
+		if (notice)
+			recordExhaustion(store, { run, cli: trackerRunQuotaPool('gemini', run.model), notice, now });
 	}
 }
 
@@ -160,7 +184,12 @@ function recordExhaustion(
 		cli,
 		notice,
 		now
-	}: { run: TrackerRunReceipt; cli: TrackerProvider; notice: string; now: number }
+	}: {
+		run: TrackerRunReceipt;
+		cli: (typeof trackerQuotaPools)[number];
+		notice: string;
+		now: number;
+	}
 ) {
 	// Remember each run's notice, even during a hold, so clearing is not undone by old screen text.
 	const evidenceKey = `autolaunch_quota_evidence_${cli}:${run.id}`;

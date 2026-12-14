@@ -116,5 +116,14 @@ async function preview(component: Locator, variant: string) {
 			component.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().length)
 		)
 		.toBeGreaterThan(1000);
-	await expect(component.getByRole('button', { name: 'Start AI video' })).toBeDisabled();
+	await component.getByRole('button', { name: 'Live AI video…' }).click();
+	const dialog = component.getByRole('dialog', { name: 'Live AI video' });
+	await expect(dialog.getByRole('button', { name: 'Start AI video' })).toBeDisabled();
+	if (variant === 'readonly')
+		await expect(
+			dialog.getByRole('status'),
+			'Read-only previews explain why AI video is disabled'
+		).toContainText(/read-only/i);
+	await component.page().keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
 }

@@ -4,14 +4,16 @@
 	"uid": "u_jbitb4ddsm",
 	"kind": "module",
 	"title": "trackerReadTargets",
-	"responsibility": "Owns the trackerReadTargets library module.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Define fixed loopback Tracker addresses, item and machine states, and the schemas for machine resources.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts"],
 		"symbols": [
 			"TRACKER_TIMEOUT_MS",
 			"TRACKER_GET_URLS",
+			"trackerStepsUrl",
+			"trackerItemUrl",
 			"ITEM_STATUSES",
 			"MACHINE_STATUSES",
 			"trackerUtilizationSchema",
@@ -21,45 +23,117 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
-		"inputs": [],
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "trackerStepsUrl.id",
+				"type": "string",
+				"required": true,
+				"description": "Exact plan id to use as the parent filter."
+			},
+			{
+				"name": "trackerItemUrl.id",
+				"type": "string",
+				"required": true,
+				"description": "Exact id of the requested Tracker item."
+			}
+		],
 		"outputs": [
 			{
 				"name": "TRACKER_TIMEOUT_MS",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Default deadline in milliseconds for local Tracker reads."
 			},
 			{
 				"name": "TRACKER_GET_URLS",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Fixed loopback targets for overview, activity, Home list selection, details and privacy checks."
+			},
+			{
+				"name": "trackerStepsUrl",
+				"type": "string | null",
+				"description": "Local address for all steps of the plan, or null for an invalid id."
+			},
+			{
+				"name": "trackerItemUrl",
+				"type": "string | null",
+				"description": "Local item address, or null for an invalid id."
 			},
 			{
 				"name": "ITEM_STATUSES",
-				"type": "ReadonlySet<string>"
+				"type": "ReadonlySet<string>",
+				"description": "Item states understood by the overview."
 			},
 			{
 				"name": "MACHINE_STATUSES",
-				"type": "ReadonlySet<string>"
+				"type": "ReadonlySet<string>",
+				"description": "Computer states understood by the overview."
 			},
 			{
 				"name": "trackerUtilizationSchema",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Checks measured and target CPU and memory utilization."
 			},
 			{
 				"name": "trackerMemoryPressureSchema",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Checks the reported memory pressure level."
 			},
 			{
 				"name": "trackerMachineRamSchema",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Checks available and total memory and optional pressure."
 			},
 			{
 				"name": "trackerMachineAgentsSchema",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Checks the counts of agent processes and test runners."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
-		"operations": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "trackerStepsUrl",
+				"inputs": [
+					{
+						"name": "trackerStepsUrl.id",
+						"type": "string",
+						"required": true,
+						"description": "Exact plan id to use as the parent filter."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerStepsUrl",
+						"type": "string | null",
+						"description": "Local address for all steps of the plan, or null for an invalid id."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerItemUrl",
+				"inputs": [
+					{
+						"name": "trackerItemUrl.id",
+						"type": "string",
+						"required": true,
+						"description": "Exact id of the requested Tracker item."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerItemUrl",
+						"type": "string | null",
+						"description": "Local item address, or null for an invalid id."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [],

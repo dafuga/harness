@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.validator.factory-spec-call-factory-schema",
+	"uid": "u_6cn253zpgx",
+	"kind": "validator",
+	"title": "callFactorySchema",
+	"responsibility": "Owns the callFactorySchema input validation.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/validators/factory-spec/callFactorySchema.ts"],
+		"symbols": ["callFactoryConfigSchema"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "callFactoryConfigSchema",
+				"type": "z.ZodType<FactoryCallFactoryConfig>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-call-factory-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/validators/factory-spec/callFactorySchema.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/validators/factory-spec/callFactorySchema.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"close-detail:call": {
+		"onBack": true
+	},
+	"close-detail:failure": {},
+	"close-detail:transition": {
+		"onBack": true
+	},
+	"close-detail:flow-replay": {
+		"onBack": true
+	}
+}

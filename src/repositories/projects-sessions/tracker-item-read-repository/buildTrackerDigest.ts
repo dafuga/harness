@@ -4,23 +4,27 @@ import type {
 	TrackerDigest,
 	TrackerDigestGroups,
 	TrackerDigestItem,
-	TrackerItemRow,
-	TrackerRecurringProblem
+	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
 import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
+import { listBlockedOnCos } from './listBlockedOnCos';
 import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
+import { trackerReviewStatus } from './trackerAnswerFields';
+import { readChiefReview } from '../tracker-operation-repository/chiefReviewFields';
 import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
-import type { StoredRecurringResult, TrackerDigestSources } from './buildTrackerDigest.types';
+import type { TrackerDigestSources } from './buildTrackerDigest.types';
+import { recurringDigestProblem } from './recurringDigestProblem';
 
 /** Group active items by the configured calendar day and current recurring outcome. */
 export function buildTrackerDigest(
 	rows: TrackerItemRow[],
 	nowMs: number,
 	timeZone: string,
-	{ runs, projects }: TrackerDigestSources
+	sources: TrackerDigestSources
 ): TrackerDigest {
+	const { runs, projects, doneIds } = sources;
 	const localTime = stampTrackerTime(nowMs, timeZone);
 	const [today] = localTime.split(' ');
 	const groups: TrackerDigestGroups = {
@@ -36,8 +40,10 @@ export function buildTrackerDigest(
 		queued: [],
 		launch_holds: []
 	};
+	const itemsById = new Map<string, TrackerDigestItem>();
 	for (const row of rows) {
 		const item = summarize(row, nowMs);
+		itemsById.set(row.id, item);
 		followThrough(groups, { row, item, nowMs, runs });
 		if (digestActive(row, nowMs)) {
 			groupActive(groups, row, item, { today, timeZone });
@@ -49,6 +55,7 @@ export function buildTrackerDigest(
 	groups.chased_7d.sort((a, b) => (b.chased_at ?? '').localeCompare(a.chased_at ?? ''));
 	groups.queued.sort((a, b) => a.requested_at.localeCompare(b.requested_at));
 	const toUnblock = listTrackerUnblocks(groups);
+	const blockedOnCos = listBlockedOnCos(rows, itemsById, doneIds);
 	return {
 		generated_at: new Date(nowMs).toISOString(),
 		local_time: `${localTime} ${timeZone}`,
@@ -56,14 +63,25 @@ export function buildTrackerDigest(
 		...groups,
 		projects,
 		to_unblock: toUnblock,
-		counts: {
-			...(Object.fromEntries(
-				Object.entries(groups).map(([key, items]) => [key, items.length])
-			) as Record<keyof TrackerDigestGroups, number>),
-			stale_decisions: groups.daniel_decisions.filter(isStaleDecision).length,
-			projects: projects.length,
-			to_unblock: toUnblock.length
-		}
+		blocked_on_cos: blockedOnCos,
+		counts: digestCounts(groups, projects.length, toUnblock.length, blockedOnCos.length)
+	};
+}
+
+function digestCounts(
+	groups: TrackerDigestGroups,
+	projects: number,
+	to_unblock: number,
+	blocked_on_cos: number
+) {
+	return {
+		...(Object.fromEntries(
+			Object.entries(groups).map(([key, items]) => [key, items.length])
+		) as Record<keyof TrackerDigestGroups, number>),
+		stale_decisions: groups.daniel_decisions.filter(isStaleDecision).length,
+		projects,
+		to_unblock,
+		blocked_on_cos
 	};
 }
 
@@ -91,7 +109,7 @@ function groupActive(
 ) {
 	if (row.status === 'blocked') groups.blocked.push(item);
 	if (row.every) {
-		const problem = recurringProblem(row, row.every, item, timeZone);
+		const problem = recurringDigestProblem(row, row.every, item, timeZone);
 		if (problem) groups.recurring_missed.push(problem);
 	} else if (row.due) {
 		const day =
@@ -113,6 +131,7 @@ function digestActive(row: TrackerItemRow, now: number): boolean {
 }
 function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 	const needsDaniel = row.status !== 'ignored' && Boolean(row.needs_daniel) && !row.resolved;
+	const review = readChiefReview(row.chief_review);
 	return {
 		id: row.id,
 		kind: row.kind,
@@ -122,6 +141,7 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		stage: trackerPlanningStage(row),
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
 		needs_daniel: needsDaniel,
+		...(review && { review_status: trackerReviewStatus(review.mode) }),
 		...(row.next_step && {
 			next_step: row.next_step,
 			...(row.project && { project: row.project })
@@ -157,53 +177,4 @@ function queuedLaunch(
 		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000)),
 		computer: row.launch_target ?? row.computer
 	};
-}
-
-function recurringProblem(
-	row: TrackerItemRow,
-	every: string,
-	item: TrackerDigestItem,
-	timeZone: string
-): TrackerRecurringProblem | null {
-	const result = recurringResult(row.last_result);
-	const missed = unresolvedMiss(row.missed, result);
-	const failed = currentFailure(row.occurrence, result);
-	if (!missed && !failed) return null;
-	const occurrenceZone = row.every_tz === '' ? null : row.every_tz;
-	const displayZone = occurrenceZone ?? timeZone;
-	return {
-		...item,
-		every,
-		every_tz: occurrenceZone ?? 'Europe/Lisbon',
-		missed,
-		missed_local: missed ? stampTrackerTime(Date.parse(missed), displayZone) : null,
-		failed,
-		failed_local: failed ? stampTrackerTime(Date.parse(failed.occurrence), displayZone) : null
-	};
-}
-
-function unresolvedMiss(
-	missed: string | null,
-	result: StoredRecurringResult | null
-): string | null {
-	if (!missed) return null;
-	if (result?.status === 'done' && result.occurrence && result.occurrence > missed) return null;
-	return missed;
-}
-
-function currentFailure(
-	occurrence: string | null,
-	result: StoredRecurringResult | null
-): TrackerRecurringProblem['failed'] {
-	if (result?.status !== 'failed' || result.occurrence !== occurrence) return null;
-	const note = result.note === '' ? null : (result.note ?? null);
-	return { occurrence: result.occurrence, note };
-}
-
-function recurringResult(raw: string | null): StoredRecurringResult | null {
-	try {
-		return raw ? JSON.parse(raw) : null;
-	} catch {
-		return null;
-	}
 }

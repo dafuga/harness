@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-11T19:06:52.086Z","name":"7vekt3-haiku-factory-envelope","goal":"DesignFactory validates and saves the real Haiku factory spec from the nested factory.json reply, preserving refusal of invalid drafts.","template":"bug-fix","templateLineage":["bug-fix"]}

@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-factory-event-bus",
+	"uid": "u_fnzpsmpvpq",
+	"kind": "workflow",
+	"title": "FactoryEventBus",
+	"responsibility": "Holds a run's named events: an event delivered before a step waits for it is kept, so events may arrive in any order.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/FactoryEventBus.ts",
+			"packages/factory-runtime/src/workflows/factory-line/FactoryEventBus.types.ts"
+		],
+		"symbols": [
+			"FactoryEventBus",
+			"FactoryEventBus.deliver",
+			"FactoryEventBus.wait",
+			"FactoryEventWaiter"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "FactoryEventBus.deliver.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryEventBus.deliver.payload",
+				"type": "unknown",
+				"required": false,
+				"unknownReason": "An event carries whatever the app sends (a webhook body, an answer); the bus passes it through untouched."
+			},
+			{
+				"name": "FactoryEventBus.wait.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "FactoryEventBus.wait.signal",
+				"type": "AbortSignal",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactoryEventBus.deliver",
+				"type": "void"
+			},
+			{
+				"name": "FactoryEventBus.wait",
+				"type": "Promise<unknown>"
+			}
+		],
+		"errors": [
+			{
+				"name": "AbortSignal.reason",
+				"type": "thrown",
+				"description": "wait rejects with the stop reason when the waiting step is cancelled or times out."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "FactoryEventBus.deliver",
+				"inputs": [
+					{
+						"name": "FactoryEventBus.deliver.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactoryEventBus.deliver.payload",
+						"type": "unknown",
+						"required": false,
+						"unknownReason": "An event carries whatever the app sends (a webhook body, an answer); the bus passes it through untouched."
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryEventBus.deliver",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "FactoryEventBus.wait",
+				"inputs": [
+					{
+						"name": "FactoryEventBus.wait.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactoryEventBus.wait.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactoryEventBus.wait",
+						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryEventBus.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/FactoryEventBus.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

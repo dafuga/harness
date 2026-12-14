@@ -1,0 +1,176 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hidden-names",
+	"uid": "u_mwuga6hvqp",
+	"kind": "module",
+	"title": "hiddenNames",
+	"responsibility": "Lists what names hidden items, their ids and titles, and finds those names in other text. It does not recognise a description in other words.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/hiddenNames.ts"],
+		"symbols": ["wordsOf", "hiddenNames", "quotes"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "wordsOf.text",
+				"type": "string",
+				"required": true,
+				"description": "Any text."
+			},
+			{
+				"name": "hiddenNames.hidden",
+				"type": "TrackerHiddenItem[]",
+				"required": true,
+				"description": "The items that may not be shown."
+			},
+			{
+				"name": "hiddenNames.least",
+				"type": "(item: TrackerHiddenItem) => number",
+				"required": true,
+				"description": "The shortest title of an item that is looked for, in characters."
+			},
+			{
+				"name": "quotes.ids",
+				"type": "string[]",
+				"required": true,
+				"description": "Full ids of the hidden items, in lower case."
+			},
+			{
+				"name": "quotes.titles",
+				"type": "Map<string, string[][]>",
+				"required": true,
+				"description": "Their titles as words, found by their first two words."
+			}
+		],
+		"outputs": [
+			{
+				"name": "wordsOf",
+				"type": "string[]",
+				"description": "Its words in lower case, without punctuation."
+			},
+			{
+				"name": "hiddenNames",
+				"type": "HiddenNames",
+				"description": "The ids and titles to look for in other text."
+			},
+			{
+				"name": "quotes",
+				"type": "(text?: string | null) => boolean",
+				"description": "A test that says whether a text names one of these items by title or id."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "wordsOf",
+				"inputs": [
+					{
+						"name": "wordsOf.text",
+						"type": "string",
+						"required": true,
+						"description": "Any text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "wordsOf",
+						"type": "string[]",
+						"description": "Its words in lower case, without punctuation."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "hiddenNames",
+				"inputs": [
+					{
+						"name": "hiddenNames.hidden",
+						"type": "TrackerHiddenItem[]",
+						"required": true,
+						"description": "The items that may not be shown."
+					},
+					{
+						"name": "hiddenNames.least",
+						"type": "(item: TrackerHiddenItem) => number",
+						"required": true,
+						"description": "The shortest title of an item that is looked for, in characters."
+					}
+				],
+				"outputs": [
+					{
+						"name": "hiddenNames",
+						"type": "HiddenNames",
+						"description": "The ids and titles to look for in other text."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "quotes",
+				"inputs": [
+					{
+						"name": "quotes.ids",
+						"type": "string[]",
+						"required": true,
+						"description": "Full ids of the hidden items, in lower case."
+					},
+					{
+						"name": "quotes.titles",
+						"type": "Map<string, string[][]>",
+						"required": true,
+						"description": "Their titles as words, found by their first two words."
+					}
+				],
+				"outputs": [
+					{
+						"name": "quotes",
+						"type": "QuoteTest",
+						"description": "A test that says whether a text names one of these items by title or id."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-tracker-personal-reminder",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hidden-guard",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenNames.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenNames.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

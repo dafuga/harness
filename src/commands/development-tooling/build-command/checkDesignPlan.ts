@@ -1,0 +1,62 @@
+// @harness-uid u_kw7hf3onif
+import type { CheckInput } from './checkDesignPlan.types';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { ExpectedCliError } from '../../../core/errors';
+export async function checkDesignPlan(run: string, plan: CheckInput, tableText: string) {
+	const order = [...new Set(plan.generation.steps.map((s) => s.stage))];
+	if (order.join(',') !== 'data,main,shared')
+		throw new ExpectedCliError('Incomplete model-step receipts.');
+	const primary = plan.pictures[0];
+	const rows = [...plan.main, ...plan.shared].map((p) => p.image);
+	if (!primary || rows.length !== plan.pictures.length || new Set(rows).size !== rows.length)
+		throw new ExpectedCliError('A visual row lacks a unique picture.');
+	await verifyPictures(run, plan.pictures, rows);
+	if (plan.shared.some((p) => (p.decision === 'new') !== !p.designMatch))
+		throw new ExpectedCliError('Invalid design library decision.');
+	const saved = await readFile(join(run, 'plan.txt'), 'utf8');
+	if (
+		saved !== tableText + '\n' ||
+		!saved.includes('Non-visual modules') ||
+		rows.some((file) => !saved.includes('/' + file + ')'))
+	)
+		throw new ExpectedCliError('Final table failed readback.');
+	const total = plan.generation.steps.reduce((sum, s) => sum + s.costUsd, 0);
+	if (total !== plan.generation.costUsd)
+		throw new ExpectedCliError('Provider cost accounting mismatch.');
+	return {
+		passed: true,
+		pictures: rows.length,
+		main: plan.main.length,
+		shared: plan.shared.length,
+		behaviors: plan.data.length,
+		chargedAttempts: plan.generation.steps.length
+	};
+}
+
+async function verifyPictures(run: string, pictures: CheckInput['pictures'], rows: string[]) {
+	const primary = pictures[0];
+	for (const p of pictures) {
+		const bytes = await readFile(join(run, p.file));
+		if (!validPicture(p, primary, bytes, rows))
+			throw new ExpectedCliError('Invalid final crop ' + p.file);
+	}
+}
+function validPicture(
+	p: CheckInput['pictures'][number],
+	primary: CheckInput['pictures'][number],
+	bytes: Buffer,
+	rows: string[]
+) {
+	return !(
+		!rows.includes(p.file) ||
+		p.x < 0 ||
+		p.y < 0 ||
+		p.x + p.width > primary.width ||
+		p.y + p.height > primary.height ||
+		bytes.readUInt32BE(16) !== p.width ||
+		bytes.readUInt32BE(20) !== p.height ||
+		createHash('sha256').update(bytes).digest('hex') !== p.sha256
+	);
+}

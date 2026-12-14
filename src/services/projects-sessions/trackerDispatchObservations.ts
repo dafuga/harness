@@ -6,6 +6,7 @@ import type {
 } from '../agents-providers/TrackerDispatcherService';
 import { liveOverdueSuffix } from '../agents-providers/tracker-dispatcher-service/runMonitor';
 import type { TrackerDispatchReconciliation } from './trackerDispatchObservations.types';
+import { TrackerDispatchFailures } from './trackerDispatchFailures';
 import { attemptKey } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { launchStartupGrace } from '../agents-providers/tracker-dispatcher-service/runClaim';
 import type {
@@ -39,7 +40,7 @@ export async function reconcileManagedRuns(
 			continue;
 		}
 		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
-		await failures.isolate(attempt, () => reconcileRun(context, run, signal));
+		await failures.isolate(attempt, (lifetime) => reconcileRun(context, run, lifetime));
 	}
 	return queued;
 }
@@ -97,19 +98,44 @@ async function expiredStartEvent(
 
 export async function reconcileLegacyRuns(
 	repository: TrackerDispatchRepository,
-	runner: TrackerDispatchRunner,
+	target:
+		| TrackerDispatchRunner
+		| (Pick<TrackerDispatchReconciliation, 'waits' | 'failures'> &
+				Pick<TrackerDispatchSchedulerOptions, 'runner'>),
 	signal: AbortSignal
 ): Promise<void> {
+	const runner = 'runner' in target ? target.runner : target;
 	if (!runner.legacySession && !runner.confirmLegacyNeverStarted) return;
+	const waits = 'waits' in target ? target.waits : new Map();
+	const failures =
+		'failures' in target
+			? target.failures
+			: new TrackerDispatchFailures(
+					(line) => console.error(line),
+					() => repository.rollbackInterruptedWrite()
+				);
 	for (const run of repository.legacyRuns()) {
 		signal.throwIfAborted();
-		if (run.state === 'queued') {
-			const absent = await runner.confirmLegacyNeverStarted?.(run, signal).catch(() => false);
-			signal.throwIfAborted();
-			if (absent) repository.retireLegacy(run);
-			continue;
-		}
-		const session = runner.legacySession?.(run);
-		if (session) repository.adoptLegacy(run, session);
+		const attempt = { id: run.item_id, token: run.auto_token, waits, signal };
+		await failures.isolate(attempt, (lifetime) =>
+			reconcileLegacyRun({ repository, runner }, run, lifetime, !('failures' in target))
+		);
 	}
+}
+
+async function reconcileLegacyRun(
+	{ repository, runner }: { repository: TrackerDispatchRepository; runner: TrackerDispatchRunner },
+	run: TrackerRunReceipt,
+	signal: AbortSignal,
+	swallowConfirmError = false
+) {
+	if (run.state === 'queued') {
+		const confirm = runner.confirmLegacyNeverStarted?.(run, signal);
+		const absent = swallowConfirmError ? await confirm?.catch(() => false) : await confirm;
+		signal.throwIfAborted();
+		if (absent) repository.retireLegacy(run);
+		return;
+	}
+	const session = runner.legacySession?.(run);
+	if (session) repository.adoptLegacy(run, session);
 }

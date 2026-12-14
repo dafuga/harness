@@ -40,10 +40,27 @@ export const readMethods = [
 	'pendingComments',
 	'providers'
 ] as const;
+/** One Home operation each: its answer holds that operation's data and nothing else. */
+export const homeReadMethods = [
+	'homeOpenAsks',
+	'homeTasksBoard',
+	'homeTaskDetail',
+	'homeChiefMessages',
+	'homeReminders',
+	'homeAgents',
+	'homePlans'
+] as const;
+/** The version of those answers. Both sides name it, so an older or newer app is recognised. */
+export const homeReadVersion = 1;
 /**
  * The account's Home view of this computer, its open ask documents, and its Tracker chat.
  */
-export const homeMethods = ['homeSnapshot', 'homeDocument', 'homeChat'] as const;
+export const homeMethods = [
+	'homeSnapshot',
+	'homeDocument',
+	'homeChat',
+	...homeReadMethods
+] as const;
 /** A person's own comment, and the thread it needs. No planning, approval or run comes with it. */
 export const commentMethods = ['addComment', 'openThread'] as const;
 /** Planning writes and agent runs: only with the `agents` permission of a grant. */

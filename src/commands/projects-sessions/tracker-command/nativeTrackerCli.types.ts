@@ -1,6 +1,9 @@
 // @harness-uid u_r7qgepnoax
+export type CommandFailureInput = unknown;
+import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
+import type { TrackerOutgoingDraft } from '../../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
 import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type {
@@ -35,6 +38,7 @@ export interface NativeTrackerItem {
 	id: string;
 	kind: string;
 	task_type?: string;
+	context_limit?: number | null;
 	task_type_inferred?: boolean;
 	priority?: 'urgent' | 'normal' | 'low';
 	title: string;
@@ -55,6 +59,7 @@ export interface NativeTrackerItem {
 	remind_at?: string | null;
 	next_step?: string;
 	parked_until?: string;
+	workstream?: TrackerWorkstream;
 	schedule_hold?: { reason: string; until: string | null };
 	owner?: string;
 	agent?: string;
@@ -166,3 +171,17 @@ export type NativeTrackerRunRead =
 	| NativeTrackerListedRun[]
 	| NativeTrackerRunReport
 	| NativeTrackerPick;
+
+export interface NativeTrackerDraftSummary {
+	id: string;
+	itemId: string;
+	channel: string;
+	status: string;
+	delivery: string;
+	revision: number;
+}
+
+export type NativeTrackerDraftResponse =
+	| TrackerOutgoingDraft
+	| NativeTrackerDraftSummary
+	| NativeTrackerDraftSummary[];

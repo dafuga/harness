@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { nativeTrackerAskBody } from './nativeTrackerAskOptions';
 import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 import { nativeTrackerAdapterOptions } from './nativeTrackerAdapterRequest';
+import { nativeTrackerWatchOptions } from './nativeTrackerWatchRequest';
 
 const text = { type: 'string' } as const;
 const flag = { type: 'boolean' } as const;
@@ -25,6 +26,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 			([key]) =>
 				!Object.hasOwn(nativeTrackerCommonOptions, key) &&
 				![
+					'context-limit',
 					'callback-url',
 					'callback-cmd',
 					'option',
@@ -32,6 +34,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 					'confirm',
 					'needs-daniel',
 					'next-step',
+					'workstream-evidence',
 					'note',
 					'tz',
 					'reminder',
@@ -42,11 +45,13 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	);
 	return {
 		...fields,
+		context_limit: input['context-limit'],
 		callback_url: input['callback-url'],
 		callback_cmd: input['callback-cmd'],
 		needs_daniel: input['needs-daniel'],
 		...nativeTrackerAskBody(input),
 		next_step: input['next-step'],
+		workstream_evidence: input['workstream-evidence'],
 		remind_at: input['remind-at'] ?? input.at,
 		every_tz: tz,
 		repo: typeof repo === 'string' && repo ? resolve(repo) : repo
@@ -82,7 +87,17 @@ export const nativeTrackerCommandOptions = new Map<
 	['add', { ...itemOptions, later: flag, reminder: flag, at: text }],
 	['plan', itemOptions],
 	['goal', itemOptions],
-	['update', { ...itemOptions, note: text, 'remind-at': text }],
+	[
+		'update',
+		{
+			...itemOptions,
+			note: text,
+			'remind-at': text,
+			workstream: text,
+			'workstream-evidence': text,
+			'context-limit': text
+		}
+	],
 	['note', {}],
 	['alert', { peer: flag }],
 	['progress', {}],
@@ -130,6 +145,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['reply', {}],
 	['autolaunch', { until: text }],
 	['adapter', nativeTrackerAdapterOptions],
+	['watch', nativeTrackerWatchOptions],
 	['backup', { to: text }],
 	['job', { cmd: text, 'wake-on': text, timeout: text }],
 	['start', {}],

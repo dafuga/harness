@@ -1,27 +1,51 @@
 // @harness-uid u_r7qgepnoax
-import type { LandingPort, Checkout } from './trackerLandPull.types';
+import type {
+	CommonTicket,
+	LandingGit,
+	LandingPort,
+	Checkout,
+	LandingTarget
+} from './trackerLandPull.types';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { setInterval, clearInterval } from 'node:timers';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { LandingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
-import type { trackerLandingGit } from './trackerLandingGit';
+import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
+import { ensureLandingChecked } from './trackerLandingCheck';
 
-/** The caller owns its checkout. Only the hub authorizes the final, non-expiring merge slot. */
+/** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
-	target: { id: string; pr: number },
+	target: LandingTarget,
 	queue: LandingPort,
-	git: ReturnType<typeof trackerLandingGit>,
+	git: LandingGit,
 	signal: AbortSignal
 ) {
 	const { id, pr } = target;
-	const original = await git.checkout();
-	const common = { repo: original.repo, id, pr, ticket: randomUUID() };
+	let original = await git.checkout();
+	if (target.direct && original.repo.toLowerCase() !== 'dafuga/harness')
+		throw new ExpectedCliError('Managed direct landing is available for dafuga/harness only.');
+	for (let attempt = 0; attempt < 4; attempt++) {
+		const common: CommonTicket = { repo: original.repo, id, pr, ticket: randomUUID() };
+		const candidate = await prepareLanding(original, target, { common, queue, git });
+		signal.throwIfAborted();
+		const merged = await claimAndMerge(candidate, { common, queue, git, signal });
+		if (merged) return merged;
+		original = await git.checkout();
+	}
+	throw new ExpectedCliError('Default branch moved repeatedly before the landing slot opened');
+}
+
+async function claimAndMerge(
+	candidate: { base: string; head: string; baseBranch: string },
+	ctx: { common: CommonTicket; queue: LandingPort; git: LandingGit; signal: AbortSignal }
+) {
+	const { common, queue, git, signal } = ctx;
 	let release = true;
-	await waitForTurn(() => queue({ ...common, action: 'wait' }), signal);
+	const waited = await waitForTurn(() => queue({ ...common, action: 'wait' }), signal);
 	const heartbeat = renewSlot(() => queue({ ...common, action: 'renew' }));
 	try {
-		const candidate = await prepareLanding(original, target, git);
+		if (waited && (await git.base(candidate.baseBranch)) !== candidate.base) return undefined;
 		await heartbeat.stop();
 		signal.throwIfAborted();
 		if (heartbeat.lost()) throw new ExpectedCliError('Repository landing lease was interrupted');
@@ -36,45 +60,54 @@ export async function trackerLandPull(
 			throw new ExpectedCliError(`${candidate.baseBranch} moved after the focused check`);
 		// A lost GitHub reply leaves the slot held until the merged state can be reconciled.
 		release = false;
-		try {
-			await git.merge(original.repo, pr, candidate.head);
-		} catch {
-			/* Read back the actual GitHub result before releasing the slot. */
-		}
-		const result = await git.pull(original.repo, pr);
-		if (result.state !== 'MERGED' || !result.mergeCommit || result.headRefOid !== candidate.head)
-			throw new ExpectedCliError(
-				`Merge unconfirmed. Run tracker land ${id} ${pr} --reconcile on this computer`
-			);
-		await git.verifyMerged(
-			result.mergeCommit.oid,
-			candidate.base,
-			candidate.head,
-			candidate.baseBranch
-		);
+		const message = await executeMerge(candidate, common, git);
 		release = true;
-		return `Merged ${original.repo}#${pr} at ${result.mergeCommit.oid} from checked head ${candidate.head}`;
+		return message;
 	} finally {
 		await heartbeat.stop();
 		if (release) await queue({ ...common, action: 'release' });
 	}
 }
 
+async function executeMerge(
+	candidate: { base: string; head: string; baseBranch: string },
+	common: CommonTicket,
+	git: LandingGit
+) {
+	try {
+		await git.merge(common.repo, common.pr, candidate.head);
+	} catch {
+		/* Read back the actual GitHub result before releasing the slot. */
+	}
+	const result = await git.pull(common.repo, common.pr);
+	if (result.state !== 'MERGED' || !result.mergeCommit || result.headRefOid !== candidate.head)
+		throw new ExpectedCliError(
+			`Merge unconfirmed. Run tracker land ${common.id} ${common.pr} --reconcile on this computer`
+		);
+	await git.verifyMerged(
+		result.mergeCommit.oid,
+		candidate.base,
+		candidate.head,
+		candidate.baseBranch
+	);
+	return `Merged ${common.repo}#${common.pr} at ${result.mergeCommit.oid} from checked head ${candidate.head}`;
+}
+
 async function prepareLanding(
-	original: Awaited<ReturnType<ReturnType<typeof trackerLandingGit>['checkout']>>,
-	{ id, pr }: { id: string; pr: number },
-	git: ReturnType<typeof trackerLandingGit>
+	original: Checkout,
+	{ id, pr, direct }: LandingTarget,
+	{ common, queue, git }: { common: CommonTicket; queue: LandingPort; git: LandingGit }
 ) {
 	const baseBranch = await git.defaultBranch();
-	const info = await git.pull(original.repo, pr);
-	assertPull(info, original, baseBranch);
-	const checkout = await git.checkout();
-	if (!sameCheckout(checkout, original))
+	assertPull(await git.pull(original.repo, pr), original, baseBranch);
+	if (!sameCheckout(await git.checkout(), original))
 		throw new ExpectedCliError('Checkout changed while waiting');
 	const base = await git.base(baseBranch);
 	const head = await git.rebase(base, original.sha, baseBranch);
 	await git.publish(original.branch, original.sha, head);
-	await git.check(id, head, base);
+	const factoryChanges = await git.factoryChanges(base, head);
+	if (!direct) await ensureLandingChecked(common, { id, head, base, factoryChanges }, queue, git);
+	else if (factoryChanges) await git.checkFactories(base, head);
 	const checked = await git.checkout();
 	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base(baseBranch)) !== base)
 		throw new ExpectedCliError(`Checked candidate or ${baseBranch} moved during focused checks`);
@@ -83,11 +116,13 @@ async function prepareLanding(
 }
 
 async function waitForTurn(poll: () => Promise<LandingDecision>, signal: AbortSignal) {
+	let waited = false;
 	for (;;) {
 		signal.throwIfAborted();
 		const decision = await pollLandingQueue(poll, signal);
-		if (decision.allowed) return;
+		if (decision.allowed) return waited;
 		if (!decision.reason.startsWith('queued behind ')) throw new ExpectedCliError(decision.reason);
+		waited = true;
 		await delay(5000, undefined, { signal });
 	}
 }
@@ -115,8 +150,6 @@ function renewSlot(renew: () => Promise<LandingDecision>) {
 				(reply) => {
 					if (!reply.allowed) lost = true;
 				},
-				// A temporary transport failure is inconclusive. Authorization checks
-				// the same ticket against the hub's current lease before GitHub is called.
 				() => {}
 			)
 			.finally(() => {
@@ -132,44 +165,16 @@ function renewSlot(renew: () => Promise<LandingDecision>) {
 	};
 }
 
-function sameCheckout(a: Checkout, b: Checkout) {
-	return a.sha === b.sha && a.branch === b.branch && a.repo === b.repo;
-}
-function assertPull(
-	pr: {
-		baseRefName: string;
-		state: string;
-		headRefOid: string;
-		headRefName: string;
-		isDraft: boolean;
-		closingIssuesReferences: unknown[];
-	},
-	checkout: Checkout,
-	baseBranch: string
-) {
-	if (pr.isDraft)
-		throw new ExpectedCliError('PR is a draft. Mark it ready for review before landing');
-	if (pr.baseRefName !== baseBranch)
-		throw new ExpectedCliError(`PR must target the repository default branch ${baseBranch}`);
-	if (
-		pr.closingIssuesReferences.length ||
-		pr.state !== 'OPEN' ||
-		pr.headRefOid !== checkout.sha ||
-		pr.headRefName !== checkout.branch
-	)
-		throw new ExpectedCliError('PR head must match the checked-out feature branch');
-}
-
 export async function reconcileLanding(
-	target: { id: string; pr: number },
+	{ id, pr }: { id: string; pr: number },
 	queue: LandingPort,
-	git: ReturnType<typeof trackerLandingGit>
+	git: LandingGit
 ) {
 	const { repo } = await git.checkout();
-	const common = { ...target, repo, ticket: randomUUID() };
+	const common = { id, pr, repo, ticket: randomUUID() };
 	const { pinned, reason } = await queue({ ...common, action: 'inspect' });
 	if (!pinned) throw new ExpectedCliError(reason);
-	const result = await git.pull(repo, target.pr);
+	const result = await git.pull(repo, pr);
 	if (result.state === 'MERGED') {
 		if (!result.mergeCommit || result.headRefOid !== pinned.head)
 			throw new ExpectedCliError(
@@ -184,5 +189,5 @@ export async function reconcileLanding(
 	}
 	const released = await queue({ ...common, ticket: pinned.ticket, action: 'release' });
 	if (!released.allowed) throw new ExpectedCliError(released.reason);
-	return 'Reconciled ' + repo + '#' + target.pr + ' and released the landing slot';
+	return 'Reconciled ' + repo + '#' + pr + ' and released the landing slot';
 }

@@ -68,8 +68,12 @@ extension BrokerClient {
         let reply: PrivateOfferReply = try await authenticated(
             .privateBrowserOffer, payload: Data("{}".utf8), sign: sign
         )
-        _ = try reply.offer?.recipient(now: Int64(Date().timeIntervalSince1970 * 1_000))
-        return reply.offer
+        let offer = try reply.verified(
+            origin: origin, deviceID: deviceID,
+            executorKey: PrivateBrowserExecutorPins.keys[origin]
+        )
+        _ = try offer?.recipient(now: Int64(Date().timeIntervalSince1970 * 1_000))
+        return offer
     }
 
     public func approveBrowserViewer(code: String, challengeSign: Sign? = nil, sign: Sign) async throws -> Bool {
@@ -86,10 +90,20 @@ extension BrokerClient {
         _ values: [String], for offer: PrivateBrowserOffer, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> Bool {
         let payload = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))
-        let reply: PrivateSubmitReply = try await authenticated(
-            .privateBrowserSubmit, payload: payload, challengeSign: challengeSign, sign: sign
-        )
+        return try await submitSealedFields(payload, challengeSign: challengeSign, sign: sign)
+    }
+
+    func submitSealedFields(_ payload: Data, challengeSign: Sign?, sign: Sign) async throws -> Bool {
+        let reply: PrivateSubmitReply = try await authenticated(.privateBrowserSubmit, payload: payload, challengeSign: challengeSign, sign: sign)
         return reply.status == .completed
+    }
+
+    /// True once the broker has ended this request. Nothing sealed is sent.
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, challengeSign: Sign?, sign: Sign) async throws -> Bool {
+        let reply: PrivateSubmitReply = try await authenticated(
+            .privateBrowserSubmit, payload: offer.refusal(), challengeSign: challengeSign, sign: sign
+        )
+        return reply.status == .refused
     }
 
     public func completeImport(_ completion: PasswordImportCompletion, sign: Sign) async throws {

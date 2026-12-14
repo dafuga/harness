@@ -1,0 +1,621 @@
+{
+	"schemaVersion": 1,
+	"id": "service.execution-runtimes-private-browser-unlock",
+	"uid": "u_5eoo74k57m",
+	"kind": "service",
+	"title": "PrivateBrowserUnlockService",
+	"responsibility": "Open an encrypted browser profile only after the enrolled phone approves, and lock it again on refusal, expiry, crash or close.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/execution-runtimes/PrivateBrowserUnlockService.ts",
+			"src/services/execution-runtimes/PrivateBrowserUnlockService.types.ts",
+			"src/services/execution-runtimes/private-browser-unlock-service/UnlockRequests.ts",
+			"src/services/execution-runtimes/private-browser-unlock-service/exchange.ts",
+			"src/services/execution-runtimes/private-browser-unlock-service/profileOffer.ts"
+		],
+		"symbols": [
+			"PrivateBrowserUnlockService",
+			"PrivateBrowserUnlockService.constructor",
+			"PrivateBrowserUnlockService.unlocked",
+			"PrivateBrowserUnlockService.status",
+			"PrivateBrowserUnlockService.recover",
+			"PrivateBrowserUnlockService.open",
+			"PrivateBrowserUnlockService.close",
+			"PrivateBrowserUnlockService.challenge",
+			"PrivateBrowserUnlockService.offer",
+			"PrivateBrowserUnlockService.submit",
+			"ProtectedBrowserContainer",
+			"ProtectedBrowserContainer",
+			"PrivateBrowserUnlockConfig",
+			"PrivateBrowserProfilePhase",
+			"PrivateBrowserLockReason",
+			"PrivateBrowserProfileStatus",
+			"UnlockRequests",
+			"UnlockRequests.constructor",
+			"UnlockRequests.begin",
+			"UnlockRequests.issued",
+			"UnlockRequests.claim",
+			"UnlockRequests.offered",
+			"UnlockRequests.refuses",
+			"exchange",
+			"profileOffer"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PrivateBrowserUnlockService.constructor.config",
+				"type": "PrivateBrowserUnlockConfig",
+				"required": true,
+				"description": "The container, enrolled devices, the one phone allowed to unlock, the offer signer and an optional window and clock."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.challenge.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The phone’s signed request for a challenge."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.offer.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The phone’s signed poll, answering a challenge from this attempt."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.submit.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The phone’s signed answer holding the sealed profile key."
+			},
+			{
+				"name": "UnlockRequests.constructor.devices",
+				"type": "Pick<VaultDeviceRepository, 'isSigned'>",
+				"required": true,
+				"description": "Checks enrolled signatures."
+			},
+			{
+				"name": "UnlockRequests.constructor.deviceId",
+				"type": "string",
+				"required": true,
+				"description": "The one phone allowed to unlock."
+			},
+			{
+				"name": "UnlockRequests.begin.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "A signed challenge request."
+			},
+			{
+				"name": "UnlockRequests.issued.nonce",
+				"type": "string",
+				"required": true,
+				"description": "The nonce the container issued."
+			},
+			{
+				"name": "UnlockRequests.issued.path",
+				"type": "string",
+				"required": true,
+				"description": "The only path that nonce may answer."
+			},
+			{
+				"name": "UnlockRequests.claim.path",
+				"type": "string",
+				"required": true,
+				"description": "The path being called."
+			},
+			{
+				"name": "UnlockRequests.claim.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The signed request answering an issued nonce."
+			},
+			{
+				"name": "UnlockRequests.offered.requestId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "UnlockRequests.refuses.proof",
+				"type": "VaultProof",
+				"required": true
+			},
+			{
+				"name": "exchange.container",
+				"type": "Pick<ProtectedBrowserContainer, 'connect'>",
+				"required": true,
+				"description": "The container to ask."
+			},
+			{
+				"name": "exchange.path",
+				"type": "string",
+				"required": true,
+				"description": "The private browser route to call."
+			},
+			{
+				"name": "exchange.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The signed request to pass on unchanged."
+			},
+			{
+				"name": "profileOffer.name",
+				"type": "string",
+				"required": true,
+				"description": "The profile the executor started."
+			},
+			{
+				"name": "profileOffer.reply",
+				"type": "object | undefined",
+				"required": true,
+				"description": "The container’s untrusted reply."
+			},
+			{
+				"name": "profileOffer.now",
+				"type": "number",
+				"required": true,
+				"description": "The executor’s clock in milliseconds."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PrivateBrowserUnlockService.unlocked",
+				"type": "boolean",
+				"description": "Whether the browser is open now."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.status",
+				"type": "Promise<PrivateBrowserProfileStatus>",
+				"description": "The profile name, its phase, why it is locked, and when a waiting request ends."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.recover",
+				"type": "Promise<void>",
+				"description": "Resolves after any browser left by an earlier executor is stopped."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.open",
+				"type": "Promise<boolean>",
+				"description": "True when the phone has been asked. False when the profile is not locked or the container could not start."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.close",
+				"type": "Promise<boolean>",
+				"description": "True when the browser’s latest state was encrypted and saved."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.challenge",
+				"type": "Promise<object | undefined>",
+				"description": "The container’s challenge, or undefined when the request is not about the unlock."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.offer",
+				"type": "Promise<object | undefined>",
+				"description": "The unlock offer with the executor’s signature, or undefined when the request is not about the unlock."
+			},
+			{
+				"name": "PrivateBrowserUnlockService.submit",
+				"type": "Promise<boolean | undefined>",
+				"description": "Whether the profile opened, or undefined when the request is not about the unlock."
+			},
+			{
+				"name": "UnlockRequests.begin",
+				"type": "string | undefined",
+				"description": "The requested path, or undefined when it is not about the unlock."
+			},
+			{
+				"name": "UnlockRequests.issued",
+				"type": "void",
+				"description": "Nothing; the nonce is now usable once."
+			},
+			{
+				"name": "UnlockRequests.claim",
+				"type": "boolean",
+				"description": "True once per issued nonce."
+			},
+			{
+				"name": "exchange",
+				"type": "Promise<unknown>",
+				"description": "The parsed reply, or undefined on any failure."
+			},
+			{
+				"name": "profileOffer",
+				"type": "PrivateBrowserPhoneOffer | undefined",
+				"description": "The offer when it asks for exactly this profile’s key, otherwise undefined."
+			}
+		],
+		"errors": [
+			{
+				"name": "VaultBrokerError",
+				"type": "thrown",
+				"description": "The request is forged or repeated (401), or the attempt has ended (409)."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "PrivateBrowserUnlockService.unlocked",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.unlocked",
+						"type": "boolean",
+						"description": "Whether the browser is open now."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.status",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.status",
+						"type": "Promise<PrivateBrowserProfileStatus>",
+						"description": "The profile name, its phase, why it is locked, and when a waiting request ends."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.recover",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.recover",
+						"type": "Promise<void>",
+						"description": "Resolves after any browser left by an earlier executor is stopped."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.open",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.open",
+						"type": "Promise<boolean>",
+						"description": "True when the phone has been asked. False when the profile is not locked or the container could not start."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.close",
+						"type": "Promise<boolean>",
+						"description": "True when the browser’s latest state was encrypted and saved."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.challenge",
+				"inputs": [
+					{
+						"name": "PrivateBrowserUnlockService.challenge.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The phone’s signed request for a challenge."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.challenge",
+						"type": "Promise<object | undefined>",
+						"description": "The container’s challenge, or undefined when the request is not about the unlock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.offer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserUnlockService.offer.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The phone’s signed poll, answering a challenge from this attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.offer",
+						"type": "Promise<object | undefined>",
+						"description": "The unlock offer with the executor’s signature, or undefined when the request is not about the unlock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "PrivateBrowserUnlockService.submit",
+				"inputs": [
+					{
+						"name": "PrivateBrowserUnlockService.submit.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The phone’s signed answer holding the sealed profile key."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.submit",
+						"type": "Promise<PrivateBrowserDelivery | undefined>",
+						"description": "Whether the profile opened, or undefined when the request is not about the unlock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "UnlockRequests.begin",
+				"inputs": [
+					{
+						"name": "UnlockRequests.begin.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "A signed challenge request."
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.begin",
+						"type": "string | undefined",
+						"description": "The requested path, or undefined when it is not about the unlock."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "UnlockRequests.issued",
+				"inputs": [
+					{
+						"name": "UnlockRequests.issued.nonce",
+						"type": "string",
+						"required": true,
+						"description": "The nonce the container issued."
+					},
+					{
+						"name": "UnlockRequests.issued.path",
+						"type": "string",
+						"required": true,
+						"description": "The only path that nonce may answer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.issued",
+						"type": "void",
+						"description": "Nothing; the nonce is now usable once."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "UnlockRequests.claim",
+				"inputs": [
+					{
+						"name": "UnlockRequests.claim.path",
+						"type": "string",
+						"required": true,
+						"description": "The path being called."
+					},
+					{
+						"name": "UnlockRequests.claim.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The signed request answering an issued nonce."
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.claim",
+						"type": "boolean",
+						"description": "True once per issued nonce."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "UnlockRequests.offered",
+				"inputs": [
+					{
+						"name": "UnlockRequests.offered.requestId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.offered",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "UnlockRequests.refuses",
+				"inputs": [
+					{
+						"name": "UnlockRequests.refuses.proof",
+						"type": "VaultProof",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.refuses",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "exchange",
+				"inputs": [
+					{
+						"name": "exchange.container",
+						"type": "Pick<ProtectedBrowserContainer, 'connect'>",
+						"required": true,
+						"description": "The container to ask."
+					},
+					{
+						"name": "exchange.path",
+						"type": "string",
+						"required": true,
+						"description": "The private browser route to call."
+					},
+					{
+						"name": "exchange.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The signed request to pass on unchanged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "exchange",
+						"type": "Promise<object | undefined>",
+						"description": "The parsed reply, or undefined on any failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "profileOffer",
+				"inputs": [
+					{
+						"name": "profileOffer.name",
+						"type": "string",
+						"required": true,
+						"description": "The profile the executor started."
+					},
+					{
+						"name": "profileOffer.reply",
+						"type": "object | undefined",
+						"required": true,
+						"description": "The container’s untrusted reply."
+					},
+					{
+						"name": "profileOffer.now",
+						"type": "number",
+						"required": true,
+						"description": "The executor’s clock in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "profileOffer",
+						"type": "PrivateBrowserPhoneOffer | undefined",
+						"description": "The offer when it asks for exactly this profile’s key, otherwise undefined."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "PrivateBrowserUnlockService.constructor",
+				"inputs": [
+					{
+						"name": "PrivateBrowserUnlockService.constructor.config",
+						"type": "PrivateBrowserUnlockConfig",
+						"required": true,
+						"description": "The container, enrolled devices, the one phone allowed to unlock, the offer signer and an optional window and clock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserUnlockService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "UnlockRequests.constructor",
+				"inputs": [
+					{
+						"name": "UnlockRequests.constructor.devices",
+						"type": "Pick<VaultDeviceRepository, 'isSigned'>",
+						"required": true,
+						"description": "Checks enrolled signatures."
+					},
+					{
+						"name": "UnlockRequests.constructor.deviceId",
+						"type": "string",
+						"required": true,
+						"description": "The one phone allowed to unlock."
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.accounts-access-vault-seal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-phone",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "validator.accounts-access-vault-wire",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/execution-runtimes/PrivateBrowserUnlockService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/execution-runtimes/PrivateBrowserUnlockService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

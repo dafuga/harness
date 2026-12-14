@@ -1,0 +1,107 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-hub-scope-switch",
+	"uid": "u_mtry4eusj7",
+	"kind": "component",
+	"title": "HubScopeSwitch",
+	"responsibility": "Renders a segmented button group for switching Hub views between Work, Personal, and Both.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte"],
+		"symbols": ["HubScopeSwitch"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubScopeSwitch.value",
+				"type": "HubScope",
+				"required": true,
+				"description": "Currently selected Hub scope ('work', 'personal', or 'both')."
+			},
+			{
+				"name": "HubScopeSwitch.onChange",
+				"type": "(next: HubScope) => void",
+				"required": true,
+				"description": "Callback invoked with the chosen HubScope when a segment button is clicked."
+			},
+			{
+				"name": "HubScopeSwitch.compact",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Optional flag setting data-compact for condensed styling. Defaults to false."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubScopeSwitch",
+				"type": "markup",
+				"description": "Markup for the accessible scope switch button group with Work, Personal, and Both segments."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/HubScopeSwitch.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

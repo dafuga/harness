@@ -1,3 +1,4 @@
+// @harness-uid u_skvctryox2
 /**
  * Fixed option lists and labels for the Personal agents dialogs. They are values, so they live
  * beside the type declarations in personalAgents.types.ts rather than inside it.

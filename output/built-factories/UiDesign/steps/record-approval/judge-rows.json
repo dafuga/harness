@@ -1,0 +1,41 @@
+[
+	{
+		"id": "record-approval:call",
+		"lane": "call",
+		"description": "Verify record-approval returns declared outputs [approved-json] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"canvas-commit",
+			"request",
+			"review-request"
+		],
+		"expectedOutputFields": [
+			"approved-json"
+		]
+	},
+	{
+		"id": "record-approval:failure",
+		"lane": "failure",
+		"description": "Verify record-approval honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "record-approval:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [approved, refused, blocked, changes-requested, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "record-approval:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against UiDesign.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

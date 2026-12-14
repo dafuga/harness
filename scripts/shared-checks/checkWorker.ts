@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { nucEnabled } from './checkPrimaryDispatch';
 import { hostname } from 'node:os';
 import {
 	CandidateConflict,
@@ -8,6 +9,7 @@ import {
 	unpinCandidate
 } from './checkGit';
 import type { CheckQueue } from './checkQueue';
+import { stalledResults, watchWorkerStall } from './checkStall';
 import type {
 	CheckBatch,
 	CheckRequest,
@@ -27,7 +29,11 @@ export async function workCheckQueue(
 			const first = waiting[0];
 			if (first) {
 				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
-				await finishBatch(queue, batch, deps);
+				const local = () => finishBatch(queue, batch, deps);
+				if (first.exact && nucEnabled(queue.home)) {
+					const { alongsideNuc } = await import('./checkDrainer');
+					await alongsideNuc(queue, first, deps, local);
+				} else await local();
 			}
 		}
 		await reportCompleted(queue, deps);
@@ -41,7 +47,8 @@ async function finishBatch(
 ) {
 	while (batch.length) {
 		const interruption = new AbortController();
-		const signal = AbortSignal.any([interruption.signal, deps.signal]);
+		const stall = watchWorkerStall(deps.stallLimitMs);
+		const signal = AbortSignal.any([interruption.signal, deps.signal, stall.signal]);
 		const inspect = () => {
 			if (queue.interrupted(batch)) interruption.abort();
 		};
@@ -50,24 +57,27 @@ async function finishBatch(
 			inspect();
 			const results = await runBatch(batch, { ...deps, signal });
 			deps.signal.throwIfAborted();
+			stall.signal.throwIfAborted();
 			if (queue.finish(results, batch)) return;
 		} catch (error) {
 			deps.signal.throwIfAborted();
-			if (!interruption.signal.aborted) throw error;
+			if (stall.signal.aborted && queue.finish(stalledResults(batch), batch)) return;
+			if (!interruption.signal.aborted && !stall.signal.aborted) throw error;
 		} finally {
 			clearInterval(watcher);
+			stall.stop();
 		}
 		await reportCompleted(queue, deps);
 		batch = batch.filter(({ id }) => !queue.result(id));
 	}
 }
 
-function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
+export function batchCompatible(first: CheckRequest, request: CheckRequest): boolean {
 	return (
 		first.repo === request.repo &&
 		first.release === request.release &&
 		first.base === request.base &&
-		first.exact === request.exact &&
+		Boolean(first.exact) === Boolean(request.exact) &&
 		(!first.exact || first.commit === request.commit)
 	);
 }
@@ -157,13 +167,22 @@ function remember(
 
 export async function reportCompleted(
 	queue: CheckQueue,
-	deps: Pick<CheckWorkerDependencies, 'note'>
+	deps: Pick<CheckWorkerDependencies, 'note' | 'recordReceipt'>
 ): Promise<void> {
 	for (const { request, result } of queue.unreported()) {
 		try {
 			unpinCandidate(request);
 		} catch {
 			// A retained ref does not make an otherwise durable result disappear.
+		}
+		if (
+			result.status === 'passed' &&
+			(result.mode === 'focused' || result.mode === 'release') &&
+			result.base &&
+			result.tree &&
+			result.checks.length > 0
+		) {
+			await deps.recordReceipt?.(request, result).catch(() => {});
 		}
 		try {
 			if (request.item) await deps.note(request.item, trackerResult(request, result));

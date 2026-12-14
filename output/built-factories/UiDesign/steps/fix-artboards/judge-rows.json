@@ -1,0 +1,57 @@
+[
+	{
+		"id": "fix-artboards:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for fix-artboards; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"check-report",
+			"artboards-html",
+			"design-inputs",
+			"design-file-tool"
+		],
+		"expectedTools": [
+			"design-file-access"
+		],
+		"expectedOutputFields": [
+			"artboards-html",
+			"artboard-pngs",
+			"check-report"
+		],
+		"fixture": "fixtures/ui-design/fixed-artboards/"
+	},
+	{
+		"id": "fix-artboards:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for fix-artboards; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"check-report",
+			"artboards-html",
+			"design-inputs",
+			"design-file-tool"
+		],
+		"expectedTools": [
+			"design-file-access"
+		],
+		"expectedOutputFields": [
+			"artboards-html",
+			"artboard-pngs",
+			"check-report"
+		],
+		"fixture": "fixtures/ui-design/fixed-artboards/"
+	},
+	{
+		"id": "fix-artboards:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for fix-artboards; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "fixtures/ui-design/fixed-artboards/"
+	}
+]

@@ -1,6 +1,7 @@
 // @harness-uid u_vqnqshfas2
 import type { TrackerNotificationOptions } from '../TrackerNotificationService.types';
 import type { OutboxRow } from './notificationState.types';
+import { outboxCounts } from './outboxHistory';
 
 export function trackerNotificationStatus(options: TrackerNotificationOptions) {
 	const { role, webhook, queue, destinations, now } = options;
@@ -13,8 +14,10 @@ export function trackerNotificationStatus(options: TrackerNotificationOptions) {
 			role === 'hub' ? 'webhook sender is disabled' : 'only the hub sends webhook events';
 		return { chiefOfStaff, webhook: { sender: false, note } };
 	}
-	return queue.update(({ outbox, flags, paused }) => {
-		const { counts, lastSent, stuck } = outboxStatus(outbox.values(), now());
+	return queue.update((state) => {
+		const { flags, paused } = state;
+		const { counts, lastSent } = outboxCounts(state);
+		const stuck = stuckRows(state.outbox.values(), now());
 		const routes = Object.entries(webhook.routes ?? {}).map(([name, route]) => ({
 			name,
 			ready: destinations.available(route.destination)
@@ -37,15 +40,10 @@ export function trackerNotificationStatus(options: TrackerNotificationOptions) {
 	});
 }
 
-function outboxStatus(rows: Iterable<OutboxRow>, now: number) {
-	const counts: Record<string, number> = {};
-	let lastSent = 0;
-	let stuck = 0;
+function stuckRows(rows: Iterable<OutboxRow>, now: number) {
 	const cutoff = now - 3600_000;
-	for (const row of rows) {
-		counts[row.status] = (counts[row.status] ?? 0) + 1;
-		lastSent = Math.max(lastSent, row.sentAt ?? 0);
+	let stuck = 0;
+	for (const row of rows)
 		if (row.status === 'pending' && row.attempts >= 3 && row.createdAt < cutoff) stuck++;
-	}
-	return { counts, lastSent, stuck };
+	return stuck;
 }

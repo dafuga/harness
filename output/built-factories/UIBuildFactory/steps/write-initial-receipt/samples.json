@@ -1,0 +1,71 @@
+{
+	"write-initial-receipt:call": {
+		"validated-request": {
+			"name": "ui-build-factory",
+			"from": "main",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
+		},
+		"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"write-initial-receipt:call-tools": {
+		"validated-request": {
+			"name": "ui-build-factory",
+			"from": "main",
+			"parts": [
+				"shell",
+				"dashboard",
+				"settings"
+			],
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"item": "UI-1042",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
+		},
+		"tracker-item": "UI-1042: Production web UI build covering shell layout, dashboard, and settings pages for the approved ui-build-factory request.",
+		"$actions": {
+			"git:push-branch": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"write-initial-receipt:failure": {
+		"validated-request": {
+			"name": "ui-build-factory",
+			"from": "main",
+			"parts": [],
+			"target": "production-web",
+			"concurrency": 4,
+			"mode": "resume",
+			"mock": true,
+			"resumable": true,
+			"receiptStatus": "continue",
+			"receiptAction": "continue"
+		},
+		"tracker-item": ""
+	}
+}

@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-mock-model-ladder",
+	"uid": "u_snzypx24d6",
+	"kind": "workflow",
+	"title": "MockModelLadder",
+	"responsibility": "Owns the MockModelLadder command workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/factory-runtime/src/workflows/factory-line/MockModelLadder.ts",
+			"packages/factory-runtime/src/workflows/factory-line/MockModelLadder.types.ts"
+		],
+		"symbols": [
+			"createMockLadderCaller",
+			"MockLadderRungOutcome",
+			"MockLadderScript",
+			"MockLadderCallRecord",
+			"MockLadderCallerResult",
+			"MockLadderHarness"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "createMockLadderCaller.script",
+				"type": "MockLadderScript",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "createMockLadderCaller",
+				"type": "MockLadderHarness"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [
+			{
+				"name": "createMockLadderCaller",
+				"inputs": [
+					{
+						"name": "createMockLadderCaller.script",
+						"type": "MockLadderScript",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockLadderCaller",
+						"type": "MockLadderHarness"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MockModelLadder.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MockModelLadder.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -74,7 +74,7 @@ export function service(w: QaSyncWorld): QaSyncService {
 			addLabel: async (issue, label) => void w.labels.get(issue)?.push(label)
 		},
 		tracker: {
-			openItems: async () => w.items,
+			commentItems: async () => w.items,
 			note: async (id, text) => {
 				if (w.failNotes) throw new Error('tracker down');
 				w.notes.push({ id, text });

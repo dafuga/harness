@@ -18,7 +18,9 @@
 			"src/repositories/projects-sessions/tracker-notification-queue-repository/queueExclusivity.ts",
 			"src/repositories/projects-sessions/tracker-notification-queue-repository/queueMetadata.ts",
 			"src/repositories/projects-sessions/tracker-notification-queue-repository/queueTable.ts",
-			"src/repositories/projects-sessions/tracker-notification-queue-repository/queueTable.types.ts"
+			"src/repositories/projects-sessions/tracker-notification-queue-repository/queueTable.types.ts",
+			"src/repositories/projects-sessions/tracker-notification-queue-repository/settledOutbox.ts",
+			"src/repositories/projects-sessions/tracker-notification-queue-repository/settledOutbox.types.ts"
 		],
 		"symbols": [
 			"TrackerNotificationQueueRepository",
@@ -47,7 +49,10 @@
 			"validateTable",
 			"readQueueTable",
 			"writeQueueTable",
-			"QueueTable"
+			"QueueTable",
+			"readOpenOutbox",
+			"settledOutbox",
+			"StoredOutboxRow"
 		]
 	},
 	"contract": {
@@ -167,6 +172,21 @@
 				"name": "writeQueueTable.draft",
 				"type": "ReadonlyMap<string, Row>",
 				"required": true
+			},
+			{
+				"name": "readOpenOutbox.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readOpenOutbox.inFlight",
+				"type": "TrackerNotificationState['inFlight']",
+				"required": true
+			},
+			{
+				"name": "settledOutbox.database",
+				"type": "SqliteDatabase",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -229,6 +249,14 @@
 			{
 				"name": "writeQueueTable",
 				"type": "void"
+			},
+			{
+				"name": "readOpenOutbox",
+				"type": "Map<string, OutboxRow>"
+			},
+			{
+				"name": "settledOutbox",
+				"type": "SettledOutbox"
 			}
 		],
 		"errors": [
@@ -478,6 +506,47 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "readOpenOutbox",
+				"inputs": [
+					{
+						"name": "readOpenOutbox.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readOpenOutbox.inFlight",
+						"type": "TrackerNotificationState['inFlight']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOpenOutbox",
+						"type": "Map<string, OutboxRow>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settledOutbox",
+				"inputs": [
+					{
+						"name": "settledOutbox.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settledOutbox",
+						"type": "SettledOutbox"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
 			}
 		],
 		"initialization": [

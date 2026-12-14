@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import {
 	classifyProcess,
 	macAuthority,
@@ -15,6 +15,7 @@ import {
 	cleared,
 	journal,
 	pause,
+	stopFixtureProcesses,
 	syntheticServices,
 	type SyntheticServices
 } from '../support/syntheticServices';
@@ -27,6 +28,9 @@ const mac = process.platform === 'darwin';
 let made: SyntheticServices;
 beforeAll(() => {
 	if (mac) made = syntheticServices();
+});
+afterEach(() => {
+	if (mac) stopFixtureProcesses(made.home);
 });
 afterAll(async () => {
 	if (mac) await cleared(made.home);
@@ -87,6 +91,45 @@ test.skipIf(!mac)(
 		expect([alive(unreadable), journal(join(made.home, 'vanished'))]).toEqual([true, '']);
 	}
 );
+
+test('a process that exits or is replaced before its program is read is gone, not protected', async () => {
+	const started = 'Fri Dec 11 02:02:02 2026';
+	const exitedPid = 999_999_999;
+	const exitedVerdict = await classifyProcess(
+		{ pid: exitedPid, started },
+		{
+			authority: () => null,
+			group: 1,
+			probes: {
+				facts: async () => ({ parent: 1, group: exitedPid, terminal: '??', started, name: 'node' }),
+				executable: async () => null,
+				ran: async () => ({ ok: false, out: '' })
+			}
+		}
+	);
+	expect(exitedVerdict.standing).toBe('gone');
+
+	let factCalls = 0;
+	const replacedVerdict = await classifyProcess(
+		{ pid: process.pid, started },
+		{
+			authority: () => null,
+			group: 1,
+			probes: {
+				facts: async () => ({
+					parent: 1,
+					group: process.pid,
+					terminal: '??',
+					started: ++factCalls === 1 ? started : 'Fri Dec 11 02:02:03 2026',
+					name: 'node'
+				}),
+				executable: async () => null,
+				ran: async () => ({ ok: false, out: '' })
+			}
+		}
+	);
+	expect(replacedVerdict.standing).toBe('gone');
+});
 
 test.skipIf(!mac)(
 	'another process under the same id is not the one that was followed',

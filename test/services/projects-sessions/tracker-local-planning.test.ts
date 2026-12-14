@@ -177,15 +177,19 @@ test('publishing a pinned canvas opens one review and stores feedback on that ve
 });
 
 test('publishing a plan makes its summary available as a Tracker review document', async () => {
-	const { item, request, artifact } = planningFixture('plan');
+	const { id, item, request, artifact, store } = planningFixture('plan');
 	const draft = await (await artifact({ summary: 'Open the overview first.' })).json();
 	expect(draft).toMatchObject({
 		needs_daniel: true,
 		attachments: [{ kind: 'doc', title: 'Plan' }]
 	});
-	expect(
-		await (await request(`${item}/attachments/${draft.attachments[0].id}`)).json()
-	).toMatchObject({
-		markdown: '# Plan\n\nOpen the overview first.'
-	});
+	const path = `${item}/attachments/${draft.attachments[0].id}`;
+	store.appendLocal({ itemId: id, fields: { sensitive: '1' } });
+	const sensitive = await request(path);
+	expect(sensitive.status).toBe(404);
+	expect(await sensitive.json()).toEqual({ error: 'no such attachment' });
+	store.appendLocal({ itemId: id, fields: { sensitive: '0' } });
+	const cleared = await request(path);
+	expect(cleared.status).toBe(200);
+	expect(await cleared.json()).toMatchObject({ markdown: '# Plan\n\nOpen the overview first.' });
 });

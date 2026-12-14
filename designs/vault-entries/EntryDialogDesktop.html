@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /><meta name="artboard-size" content="1440x900" /><title>Vault entry dialog: add or edit (web and Mac)</title>
+<style>
+:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-error: #ad434b;
+	--hx-color-scrim: #0d1a2666;
+	--hx-color-shadow: #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-muted: #9aa6b2;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-error: #f2545b;
+	--hx-color-scrim: #00000080;
+	--hx-color-shadow: #00000066;
+	color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 900px; background: var(--hx-color-background); color: var(--hx-color-text); font: 15px/1.4 system-ui, sans-serif; position: relative; }
+.behind { padding: 32px 48px; opacity: 0.5; }
+.behind h1 { font-size: 26px; margin: 0 0 16px; }
+.scrim { position: absolute; inset: 0; background: var(--hx-color-scrim); }
+.dialog { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); width: 520px; background: var(--hx-color-surface); border: 1px solid var(--hx-color-border); border-radius: 16px; box-shadow: 0 24px 80px var(--hx-color-shadow); padding: 24px; }
+.dialog h2 { font-size: 20px; margin: 0 0 4px; }
+.quiet { color: var(--hx-color-text-muted); font-size: 14px; margin: 0 0 20px; }
+label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+.field { min-height: 44px; border: 1px solid var(--hx-color-border-strong); border-radius: 10px; padding: 0 14px; display: flex; align-items: center; background: var(--hx-color-background); color: var(--hx-color-text-muted); }
+.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; min-height: 44px; font-size: 14px; }
+.check input { width: 20px; height: 20px; margin-top: 2px; }
+.check-label { margin: 0; font-weight: 600; }
+.check .muted { color: var(--hx-color-text-muted); display: block; font-weight: 400; }
+.foot { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--hx-color-border-strong); background: transparent; color: var(--hx-color-text); font: inherit; }
+.btn.primary { background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); border-color: var(--hx-color-primary); font-weight: 600; }
+.btn.danger { color: var(--hx-color-error); border-color: transparent; padding: 0 4px; }
+.right { display: flex; gap: 10px; }
+</style></head>
+<body data-theme="light">
+<div class="behind" aria-hidden="true">
+  <h1>Vault</h1>
+  <div>Add entry · Search service names · Mail service · Code host · Chat workspace · Bank portal</div>
+</div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+  <h2 id="entry-title">Edit entry</h2>
+  <p class="quiet">Use the service name your broker requests.</p>
+
+  <label for="svc">Service</label>
+  <div class="field" id="svc">Mail service</div>
+
+  <label for="user">Username</label>
+  <div class="field" id="user">name@example.com</div>
+
+  <label for="pw">Password</label>
+  <div class="field" id="pw">••••••••••••</div>
+
+  <div class="check">
+    <input type="checkbox" id="approve" checked />
+    <label for="approve" class="check-label">Require phone approval for every request
+      <span class="muted">Each use asks for a fresh verification code and phone approval.</span>
+    </label>
+  </div>
+
+  <div class="foot">
+    <button class="btn danger" type="button">Delete</button>
+    <div class="right">
+      <button class="btn" type="button">Cancel</button>
+      <button class="btn primary" type="button">Save</button>
+    </div>
+  </div>
+</div>
+</body></html>

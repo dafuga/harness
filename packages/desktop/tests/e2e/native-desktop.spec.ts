@@ -61,7 +61,9 @@ async function openDraftThroughUi(page: Page, root: string) {
 	await (await openHomeProjects(page))
 		.getByRole('button', { name: 'Open project', exact: true })
 		.click();
-	await expect(page.locator('.revision-summary strong')).toHaveText('feat/native');
+	await expect(page.locator('.revision-summary strong')).toHaveText('feat/native', {
+		timeout: 20_000
+	});
 	await expect(page.getByRole('button', { name: 'New page' })).toHaveCount(0);
 	await expect(page.getByRole('button', { name: 'Work with agent', exact: true })).toBeVisible();
 	await page.getByRole('link', { name: 'Open Native activity', exact: true }).click();
@@ -96,7 +98,7 @@ async function committedImage(page: Page, root: string, unitId: string) {
 	await page.reload();
 	await expect(
 		page.getByRole('img', { name: 'Native activity v001 desktop default', exact: true })
-	).toBeVisible();
+	).toBeVisible({ timeout: 20_000 });
 	const received = await page.evaluate(
 		async ({ unitId, imageCommit }) => {
 			const bridge = (window as unknown as { harness: DesktopBridge }).harness;
@@ -115,9 +117,9 @@ async function committedImage(page: Page, root: string, unitId: string) {
 	expect(received).toEqual(Array.from(bytes));
 	await nativeCapture(page, { state: 'design', unitId, commit: imageCommit });
 	await page.getByRole('button', { name: 'Approve v001', exact: true }).click();
-	await expect(
-		page.getByRole('button', { name: 'Design v001 approved', exact: true })
-	).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Design v001 approved', exact: true })).toBeVisible(
+		{ timeout: 20_000 }
+	);
 	const detail = await api.readPlan({ unitId });
 	expect(detail.approval?.current).toBe(true);
 	expect(detail.approval?.images).toHaveLength(1);

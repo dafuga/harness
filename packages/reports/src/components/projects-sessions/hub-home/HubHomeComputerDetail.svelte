@@ -9,7 +9,7 @@
 	import { count } from './hubHomePresentation';
 	import { boardComputer } from './hubHomeBoardView';
 
-	type ResourceReading = { label: string; value: string };
+	import type { ResourceReading } from './HubHomeComputerDetail.types';
 
 	let { machine, close }: { machine: HomeComputer; close: () => void } = $props();
 	const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });

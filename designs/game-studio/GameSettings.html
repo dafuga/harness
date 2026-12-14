@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="artboard-size" content="1440x1000" /><title>Game settings: name, camera, difficulty, controls, sound and saving</title><style>
+:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #e4e8ed;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #3b4650;
+	--hx-color-text-muted: #56606a;
+	--hx-color-border: #d2d6dc;
+	--hx-color-border-strong: #b2b8bf;
+	--hx-color-accent: #6e612f;
+	--hx-color-error: #ad434b;
+	--hx-color-success: #228065;
+	--hx-color-selected: #0d1a2614;
+	--hx-shadow-popover: 0 8px 24px #0d1a2629;
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	--hx-color-primary: #f3c33b;
+	--hx-color-primary-contrast: #0d1a26;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-surface-raised: #14273a;
+	--hx-color-text: #f2f5fa;
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-border: #1f3144;
+	--hx-color-border-strong: #2c4259;
+	--hx-color-accent: #f3c33b;
+	--hx-color-error: #f2545b;
+	--hx-color-success: #34d399;
+	--hx-color-selected: #f2f5fa14;
+	--hx-shadow-popover: 0 8px 24px #0d1a26e6;
+	color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hx-color-primary: #f3c33b; --hx-color-primary-contrast: #0d1a26; --hx-color-background: #0d1a26; --hx-color-surface: #101f2d; --hx-color-surface-raised: #14273a; --hx-color-text: #f2f5fa; --hx-color-text-supporting: #cbd5e1; --hx-color-text-muted: #8fa1b8; --hx-color-border: #1f3144; --hx-color-border-strong: #2c4259; --hx-color-accent: #f3c33b; --hx-color-error: #f2545b; --hx-color-success: #34d399; --hx-color-selected: #f2f5fa14; color-scheme: dark; } }
+body { margin: 0; background: var(--hx-color-background); color: var(--hx-color-text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.gs { box-sizing: border-box; max-width: 880px; margin: 0 auto; padding: 32px 40px; }
+.back { color: var(--hx-color-text-muted); text-decoration: none; font-size: 15px; }
+.title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 12px; }
+h1 { margin: 0; font-size: 32px; font-weight: 650; }
+.status { margin: 6px 0 0; color: var(--hx-color-text-muted); font-size: 14px; }
+.primary { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); font: inherit; font-weight: 600; cursor: pointer; }
+.panel { margin-top: 24px; background: var(--hx-color-surface); border: 1px solid var(--hx-color-border); border-radius: 12px; padding: 8px 28px; }
+.group { padding: 16px 0; border-top: 1px solid var(--hx-color-border); }
+.group:first-child { border-top: 0; }
+h2 { margin: 0 0 12px; font-size: 15px; font-weight: 650; color: var(--hx-color-text-supporting); }
+.row { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.label { width: 140px; color: var(--hx-color-text-supporting); font-size: 15px; }
+.value { font-size: 15px; }
+.num { width: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--hx-color-text-muted); }
+.chip { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--hx-color-selected); color: var(--hx-color-text-supporting); }
+.seg { display: inline-flex; border: 1px solid var(--hx-color-border-strong); border-radius: 8px; overflow: hidden; }
+.seg span { min-height: 44px; min-width: 96px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--hx-color-text-supporting); }
+.seg span + span { border-left: 1px solid var(--hx-color-border-strong); }
+.seg .on { background: var(--hx-color-selected); color: var(--hx-color-text); font-weight: 650; }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--hx-color-surface-raised); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--hx-color-accent); }
+.toggle { width: 48px; height: 28px; border-radius: 14px; background: var(--hx-color-border-strong); position: relative; display: inline-block; }
+.toggle i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--hx-color-surface); }
+.toggle.on { background: var(--hx-color-success); }
+.toggle.on i { left: 23px; }
+.hint { margin: 10px 0 0; font-size: 13px; color: var(--hx-color-text-muted); }
+@media (max-width: 480px) {
+	.gs { padding: 24px 16px; }
+	.title-row { flex-direction: column; align-items: stretch; }
+	.label { width: 100px; }
+	.seg span { min-width: 0; flex: 1; }
+	.seg { display: flex; }
+}
+</style></head><body>
+<main class="gs">
+	<header class="top">
+		<a class="back" href="#">&larr; Game</a>
+		<div class="title-row">
+			<div>
+				<h1>Game settings</h1>
+				<p class="status">Saved 2 minutes ago · mock mode</p>
+			</div>
+			<button class="primary">Save settings</button>
+		</div>
+	</header>
+	<section class="panel">
+		<div class="group">
+			<h2>Game</h2>
+			<div class="row"><span class="label">Name</span><span class="value">Harbor Run</span></div>
+			<div class="row"><span class="label">Camera</span><span class="value">Side view (2D)</span></div>
+			<div class="row"><span class="label">Start level</span><span class="value">Level 1 · Docks</span></div>
+		</div>
+		<div class="group">
+			<h2>Difficulty</h2>
+			<div class="seg" role="radiogroup" aria-label="Difficulty">
+				<span>Easy</span><span class="on">Normal</span><span>Hard</span>
+			</div>
+			<p class="hint">Changes enemy speed and how many checkpoints can be missed.</p>
+		</div>
+		<div class="group">
+			<h2>Controls</h2>
+			<div class="row"><span class="label">Keyboard</span><span class="value">Arrows and Space</span></div>
+			<div class="row"><span class="label">Gamepad</span><span class="chip">Detected</span></div>
+		</div>
+		<div class="group">
+			<h2>Sound</h2>
+			<div class="row"><span class="label">Music</span><div class="bar"><i style="width:70%"></i></div><span class="num">70</span></div>
+			<div class="row"><span class="label">Effects</span><div class="bar"><i style="width:85%"></i></div><span class="num">85</span></div>
+		</div>
+		<div class="group">
+			<h2>Saving</h2>
+			<div class="row"><span class="label">Auto-save</span><span class="toggle on"><i></i></span></div>
+			<p class="hint">Not recorded yet: the last save time appears after the first play.</p>
+		</div>
+	</section>
+</main>
+</body></html>

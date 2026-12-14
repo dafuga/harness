@@ -1,0 +1,47 @@
+{
+	"name": "rgeqhj-vault-requests",
+	"goal": "Prove that the CLI manages login request metadata and reads device state over the existing authenticated broker socket, with approvals confined to the phone.",
+	"createdAt": "2026-12-03T11:55:41.799Z",
+	"updatedAt": "2026-12-03T12:06:52.327Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T11:56:08.138Z",
+			"evidence": "Tracker rgeqhj scope and mock proof plan; authenticated broker socket only, allowlisted public output, explicit rollback-safe protocol, phone-only decisions."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:06:50.534Z",
+			"evidence": "Vault CLI operations use the existing Unix adapter and a metadata-only response projection. Credential Broker PR #39 implements the owner socket and phone-bound retry."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-03T12:06:52.327Z",
+			"evidence": "6 CLI/help/validator tests pass on Primary Mac; 23 broker units pass; exact broker 4beee49 socket E2E and combined broker/APNs #25 build, 28 units and socket E2E pass on harbor-mbp-2."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

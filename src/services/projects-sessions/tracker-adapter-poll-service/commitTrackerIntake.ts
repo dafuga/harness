@@ -13,7 +13,7 @@ import type {
 	TrackerAdapterIntakeContext,
 	TrackerAdapterIntakeRecord
 } from '../TrackerAdapterPollService.types';
-import { matchesGithubIssue } from './githubIntakeRecord';
+import { matchesGithubIssue } from './githubIssueReference';
 
 export function planTrackerIntake(
 	context: TrackerAdapterIntakeContext,

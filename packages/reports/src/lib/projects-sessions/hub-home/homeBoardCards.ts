@@ -1,11 +1,18 @@
 // @harness-uid u_ycw5bcrd23
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
-import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
-import { automatedNote } from './homeWorkNow';
+import { automatedNote, latestFailedRetest } from './homeWorkNow';
 import type * as Board from './homeBoard.types';
-import type { HomeBoard, HomeBoardCard, HomeBoardColumn, HomeBoardCount } from './homeBoard.types';
+import type {
+	HomeBoard,
+	HomeBoardCard,
+	HomeBoardColumn,
+	HomeBoardCount,
+	HomeBoardWork
+} from './homeBoard.types';
 import type { HomeWorkRow } from './homeLive.types';
+
+export type { HomeBoardWork } from './homeBoard.types';
 
 /** Upper bound accepted by the linked Home payload. Counts include every eligible item. */
 const homeBoardCardLimit = 8000;
@@ -40,33 +47,39 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 	}
 }
 
-/** One listed item with its first (most pressing) row. */
-export interface HomeBoardWork {
-	item: IncludedTrackerItem;
-	row: HomeWorkRow;
-}
-
-function latestNotes(notes: { at: string; text: string }[]) {
+/** @pure The newest notes people or sessions wrote, newest first; automated ones are left out. */
+export function latestNotes(notes: { at: string; text: string }[], most = 2, longest = 180) {
 	return notes
 		.filter((note) => !automatedNote.test(note.text.trim()))
-		.slice(-2)
+		.slice(-most)
 		.reverse()
-		.map((note) => ({ at: new Date(note.at).toISOString(), text: homeText(note.text, 180) ?? '' }))
+		.map((note) => ({
+			at: new Date(note.at).toISOString(),
+			text: homeText(note.text, longest) ?? ''
+		}))
 		.filter((note) => note.text);
 }
 
-function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
+function retestRow(row: HomeWorkRow, failedRetest: boolean): HomeWorkRow {
+	if (!failedRetest) return row;
+	return { ...row, title: homeText(`Failed retest · ${row.title}`, 200) ?? row.title };
+}
+
+/** @pure One listed item with its most pressing row. */
+export function boardCard(work: HomeBoardWork): HomeBoardCard {
+	const { item, row } = work;
 	const notes = item.notes_log ?? [];
 	const pr = pullRequest(notes);
+	const failedRetest = latestFailedRetest(item);
 	return {
 		column: homeBoardColumn(row),
 		project: homeText(item.project || item.agent, 200) ?? 'No project',
-		row,
+		row: retestRow(row, failedRetest),
 		priority: priorities.find((priority) => priority === item.priority) ?? 'normal',
 		due: item.due ? new Date(item.due).toISOString() : null,
 		...(pr && { pr }),
 		// A week of finished work would triple the answer with notes few people open.
-		...(row.status !== 'done' && { notes: latestNotes(notes) })
+		...((row.status !== 'done' || failedRetest) && { notes: latestNotes(notes) })
 	};
 }
 

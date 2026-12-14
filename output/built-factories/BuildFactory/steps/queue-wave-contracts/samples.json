@@ -1,0 +1,41 @@
+{
+	"queue-wave-contracts:call": {
+		"dependency-waves": [
+			[
+				"part-registry-adapter"
+			],
+			[
+				"part-settle-registry-parts"
+			]
+		],
+		"$actions": {
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "buildfactory/wave-contracts.json"
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:transition": {
+		"dependency-waves": [
+			[
+				"part-registry-adapter"
+			],
+			[
+				"part-settle-registry-parts"
+			]
+		],
+		"$actions": {
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "buildfactory/wave-contracts.json"
+				}
+			}
+		}
+	},
+	"queue-wave-contracts:failure": {
+		"dependency-waves": []
+	}
+}

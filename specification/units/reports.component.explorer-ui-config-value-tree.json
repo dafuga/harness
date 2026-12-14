@@ -74,7 +74,7 @@
 			{
 				"name": "ConfigValueTree",
 				"type": "markup",
-				"description": "Renders a Value contents section with the node source and any listed entries. Collections with listed entries use nested disclosures, and source text is displayed without evaluation."
+				"description": "Renders a Value contents section with the node source and any listed entries. Collections with listed entries use nested disclosures, and source text is displayed without evaluation. A short expression is shown as written in native code.ex-value-code inside that section, with no shape paragraph."
 			},
 			{
 				"name": "collection",

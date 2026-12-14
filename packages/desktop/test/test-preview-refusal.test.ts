@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -16,26 +16,31 @@ import playwright from '../playwright.config';
 const desktop = fileURLToPath(new URL('..', import.meta.url));
 const servers: Server[] = [];
 afterEach(async () => {
-	for (const server of servers.splice(0)) await new Promise((closed) => server.close(closed));
+	for (const server of servers.splice(0)) {
+		server.closeAllConnections();
+		await new Promise((closed) => server.close(closed));
+	}
 });
 
 /** Another checkout's server: it answers every path as a page and keeps who asked. */
-async function foreign() {
+async function foreign(port = 0) {
 	const agents: string[] = [];
 	const server = createServer((request, response) => {
 		agents.push(request.headers['user-agent'] ?? '');
 		response.writeHead(200, { 'content-type': 'text/html' }).end('<h1>Foreign content</h1>');
 	});
 	servers.push(server);
-	await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
+	await new Promise<void>((listening) => server.listen(port, '127.0.0.1', listening));
 	return { port: String((server.address() as AddressInfo).port), agents };
 }
 
-/** One real spec file as `bun run test:e2e` runs it outside a verification, on a named port. */
-function ordinaryRun(port: string) {
-	const env: NodeJS.ProcessEnv = { ...process.env, HARNESS_DESKTOP_TEST_PORT: port, NO_COLOR: '1' };
+/** One real spec file as `bun run test:e2e` runs it outside a verification, on a named or free port. */
+function ordinaryRun(port?: string, spec = 'ui-hosted.spec.ts') {
+	const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
+	if (port === undefined) delete env.HARNESS_DESKTOP_TEST_PORT;
+	else env.HARNESS_DESKTOP_TEST_PORT = port;
 	delete env.HARNESS_VERIFY;
-	const args = ['run', 'test:e2e', 'ui-hosted.spec.ts', '-x'];
+	const args = ['run', 'test:e2e', spec, '-x'];
 	return new Promise<{ code: number; said: string }>((resolve) => {
 		execFile('bun', args, { cwd: desktop, env }, (error, stdout, stderr) =>
 			resolve({ code: error ? 1 : 0, said: stdout + stderr })
@@ -44,12 +49,105 @@ function ordinaryRun(port: string) {
 }
 const browsers = (agents: string[]) => agents.filter((agent) => /Mozilla|Chrome/.test(agent));
 
+type WebServerConfig = { command: string; url: string; reuseExistingServer: boolean };
+
+/** Read the Playwright webServer config with no port named, as concurrent shared checks do. */
+function readUnnamedConfig() {
+	const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: '1' };
+	delete env.HARNESS_DESKTOP_TEST_PORT;
+	delete env.HARNESS_VERIFY;
+	const script =
+		"import('./playwright.config.ts').then((m) => console.log(JSON.stringify(m.default.webServer)))";
+	return new Promise<WebServerConfig>((done, fail) => {
+		execFile('bun', ['-e', script], { cwd: desktop, env }, (error, stdout, stderr) => {
+			if (error) fail(new Error(stdout + stderr));
+			else done(JSON.parse(stdout) as WebServerConfig);
+		});
+	});
+}
+
+/** Start a Playwright webServer command and wait until its URL answers or the server exits. */
+async function startWebServer(config: WebServerConfig, cleanups: Array<() => void>) {
+	const child = spawn('/bin/sh', ['-c', config.command], {
+		cwd: desktop,
+		detached: true,
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
+	let output = '';
+	child.stdout?.on('data', (chunk) => (output += String(chunk)));
+	child.stderr?.on('data', (chunk) => (output += String(chunk)));
+	let exited: number | null = null;
+	child.on('exit', (code) => (exited = code ?? 1));
+	cleanups.push(() => {
+		try {
+			if (child.pid) process.kill(-child.pid, 'SIGTERM');
+		} catch {
+			// Process group already exited.
+		}
+	});
+	const deadline = Date.now() + 60_000;
+	while (Date.now() < deadline) {
+		if (exited !== null) throw new Error(`webServer exited (${exited}): ${output}`);
+		try {
+			const response = await fetch(config.url);
+			if (response.ok) return { url: config.url };
+		} catch {
+			// Still starting.
+		}
+		await new Promise((wait) => setTimeout(wait, 250));
+	}
+	throw new Error(`webServer timed out for ${config.url}: ${output}`);
+}
+
 test('a server that already answers on the preview port is refused, and no test is run on it', async () => {
 	const other = await foreign();
 	const run = await ordinaryRun(other.port);
 	expect(browsers(other.agents)).toEqual([]);
 	expect(run.said).toContain(`http://127.0.0.1:${other.port} is already used`);
 	expect(run.code).not.toBe(0);
+}, 120_000);
+
+/** Occupy a known port if nothing else holds it yet; EADDRINUSE means it is already occupied. */
+async function occupy(port: number) {
+	const agents: string[] = [];
+	const server = createServer((request, response) => {
+		agents.push(request.headers['user-agent'] ?? '');
+		response.writeHead(200, { 'content-type': 'text/html' }).end('<h1>Foreign content</h1>');
+	});
+	const bound = await new Promise<boolean>((resolve, reject) => {
+		server.once('error', (error: NodeJS.ErrnoException) =>
+			error.code === 'EADDRINUSE' ? resolve(false) : reject(error)
+		);
+		server.listen(port, '127.0.0.1', () => resolve(true));
+	});
+	if (bound) servers.push(server);
+	return { agents };
+}
+
+test('an unnamed run starts on a free port and passes even when 5796 is occupied', async () => {
+	const occupied = await occupy(5796);
+	const run = await ordinaryRun(undefined, 'agent-model-choices.spec.ts');
+	expect(browsers(occupied.agents)).toEqual([]);
+	expect(run.said).not.toContain('is already used');
+	expect(run.code).toBe(0);
+}, 120_000);
+
+test('two concurrent unnamed webServers start on distinct ports without a port clash', async () => {
+	const [firstConfig, secondConfig] = await Promise.all([readUnnamedConfig(), readUnnamedConfig()]);
+	const cleanups: Array<() => void> = [];
+	try {
+		const [first, second] = await Promise.all([
+			startWebServer(firstConfig, cleanups),
+			startWebServer(secondConfig, cleanups)
+		]);
+		expect(first.url).not.toBe(second.url);
+		expect([firstConfig.reuseExistingServer, secondConfig.reuseExistingServer]).toEqual([
+			false,
+			false
+		]);
+	} finally {
+		for (const stop of cleanups) stop();
+	}
 }, 120_000);
 
 test('a port override that is no port is refused by its name before anything starts', async () => {

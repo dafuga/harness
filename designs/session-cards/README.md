@@ -18,7 +18,7 @@ All names, stores, places and numbers in the artboards are sample content.
 
 ## Artboards
 
-Each renders in light and dark with `bun run dev -- design render session-cards`.
+Each renders in light and dark with `harness design render session-cards`.
 
 | Card | In the chat | Expanded | States |
 | --- | --- | --- | --- |

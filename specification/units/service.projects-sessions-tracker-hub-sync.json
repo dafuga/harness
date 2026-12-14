@@ -22,8 +22,10 @@
 			"src/services/projects-sessions/tracker-hub-sync/serveSyncedDraft.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.types.ts",
+			"src/services/projects-sessions/tracker-hub-sync/trackerEmberLandingReview.ts",
 			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
-			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts"
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types.ts",
+			"src/services/projects-sessions/tracker-hub-sync/trackerLandingReceipts.ts"
 		],
 		"symbols": [
 			"TrackerHubSyncService",
@@ -61,12 +63,18 @@
 			"AreaDecision",
 			"AreaReservation",
 			"Owner",
+			"trackerEmberLandingReview",
+			"checkReceipt",
 			"landingRequest",
 			"landingDecision",
 			"trackerLandingAuthority",
+			"CheckReceipt",
 			"LandingRequest",
 			"LandingDecision",
-			"Entry"
+			"Entry",
+			"receiptSchema",
+			"recordLandingReceipt",
+			"lookupLandingReceipt"
 		]
 	},
 	"contract": {
@@ -222,6 +230,11 @@
 				"required": true
 			},
 			{
+				"name": "serveSyncedDraft.subPath",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "serveSyncedDraft.body",
 				"type": "string",
 				"required": true
@@ -247,6 +260,36 @@
 				"required": true
 			},
 			{
+				"name": "trackerEmberLandingReview.db",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "trackerEmberLandingReview.id",
+				"type": "LandingRequest['id']",
+				"required": true
+			},
+			{
+				"name": "trackerEmberLandingReview.repo",
+				"type": "LandingRequest['repo']",
+				"required": true
+			},
+			{
+				"name": "trackerEmberLandingReview.pr",
+				"type": "LandingRequest['pr']",
+				"required": true
+			},
+			{
+				"name": "trackerEmberLandingReview.head",
+				"type": "LandingRequest['head']",
+				"required": true
+			},
+			{
+				"name": "trackerEmberLandingReview.node",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "trackerLandingAuthority.store",
 				"type": "TrackerPersistenceService",
 				"required": true
@@ -255,6 +298,36 @@
 				"name": "trackerLandingAuthority.now",
 				"type": "() => number",
 				"required": false
+			},
+			{
+				"name": "recordLandingReceipt.db",
+				"type": "TrackerPersistenceService['database']",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.req",
+				"type": "LandingRequest",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.node",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recordLandingReceipt.time",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "lookupLandingReceipt.db",
+				"type": "TrackerPersistenceService['database']",
+				"required": true
+			},
+			{
+				"name": "lookupLandingReceipt.req",
+				"type": "LandingRequest",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -590,6 +663,11 @@
 						"required": true
 					},
 					{
+						"name": "serveSyncedDraft.subPath",
+						"type": "string",
+						"required": true
+					},
+					{
 						"name": "serveSyncedDraft.body",
 						"type": "string",
 						"required": true
@@ -651,6 +729,49 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerEmberLandingReview",
+				"inputs": [
+					{
+						"name": "trackerEmberLandingReview.db",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "trackerEmberLandingReview.id",
+						"type": "LandingRequest['id']",
+						"required": true
+					},
+					{
+						"name": "trackerEmberLandingReview.repo",
+						"type": "LandingRequest['repo']",
+						"required": true
+					},
+					{
+						"name": "trackerEmberLandingReview.pr",
+						"type": "LandingRequest['pr']",
+						"required": true
+					},
+					{
+						"name": "trackerEmberLandingReview.head",
+						"type": "LandingRequest['head']",
+						"required": true
+					},
+					{
+						"name": "trackerEmberLandingReview.node",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerEmberLandingReview",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerLandingAuthority",
 				"inputs": [
 					{
@@ -667,6 +788,62 @@
 				"outputs": [
 					{
 						"name": "trackerLandingAuthority",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordLandingReceipt",
+				"inputs": [
+					{
+						"name": "recordLandingReceipt.db",
+						"type": "TrackerPersistenceService['database']",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.req",
+						"type": "LandingRequest",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.node",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "recordLandingReceipt.time",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordLandingReceipt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "lookupLandingReceipt",
+				"inputs": [
+					{
+						"name": "lookupLandingReceipt.db",
+						"type": "TrackerPersistenceService['database']",
+						"required": true
+					},
+					{
+						"name": "lookupLandingReceipt.req",
+						"type": "LandingRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "lookupLandingReceipt",
 						"type": "unknown"
 					}
 				],
@@ -739,6 +916,26 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-operation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "service.networking-security-tracker-sync-auth",
 			"via": "import",

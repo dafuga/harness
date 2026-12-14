@@ -1,0 +1,97 @@
+{
+	"schemaVersion": 1,
+	"id": "script.gemini-decisions-trials-flag-triage-trial",
+	"uid": "u_wtmqozbcrz",
+	"kind": "script",
+	"title": "flagTriageTrial",
+	"responsibility": "Owns the flagTriageTrial build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/gemini-decisions-trials/flagTriageTrial.ts"],
+		"symbols": ["FLAG_TRIAGE_REPLAY_CASES", "runFlagTriageTrial"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "runFlagTriageTrial.options",
+				"type": "TrialRunOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "runFlagTriageTrial.cases",
+				"type": "readonly FlagTriageCase[]",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "FLAG_TRIAGE_REPLAY_CASES",
+				"type": "readonly FlagTriageCase[]"
+			},
+			{
+				"name": "runFlagTriageTrial",
+				"type": "Promise<TrialSideBySideReport>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "runFlagTriageTrial",
+				"inputs": [
+					{
+						"name": "runFlagTriageTrial.options",
+						"type": "TrialRunOptions",
+						"required": false,
+						"default": {}
+					},
+					{
+						"name": "runFlagTriageTrial.cases",
+						"type": "readonly FlagTriageCase[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFlagTriageTrial",
+						"type": "Promise<TrialSideBySideReport>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.gemini-decisions-trials-metrics",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/gemini-decisions-trials/flagTriageTrial.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/gemini-decisions-trials/flagTriageTrial.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

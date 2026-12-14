@@ -1,0 +1,24 @@
+[
+	{
+		"id": "render-artboards:call",
+		"lane": "call",
+		"description": "Verify render-artboards returns declared outputs [artboard-pngs, layout-metrics] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"artboards-html"
+		],
+		"expectedOutputFields": [
+			"artboard-pngs",
+			"layout-metrics"
+		]
+	},
+	{
+		"id": "render-artboards:failure",
+		"lane": "failure",
+		"description": "Verify render-artboards honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

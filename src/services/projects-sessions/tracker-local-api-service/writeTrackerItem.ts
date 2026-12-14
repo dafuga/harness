@@ -3,6 +3,7 @@ import { cancelQueuedDispatchRuns } from '../../../repositories/projects-session
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
 import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import { notifyBlockedWaitersOnDone } from './notifyBlockedWaitersOnDone';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
 import { readActor } from './trackerLocalActor';
@@ -59,6 +60,7 @@ function applyItemWrite(
 ): Response {
 	const { store, items } = ports;
 	const { id, verb, action } = route;
+	if (action === 'add') return createItem(ports, { actor, input });
 	const context = itemMutationContext(store, items, ports.options, verb === 'launch');
 	const body = trackerMutationBody(input, action, actor, Boolean(context.planLaunch));
 	const plan = action
@@ -78,7 +80,28 @@ function applyItemWrite(
 	if (!cosOnly && plan.fields)
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
-	return itemWriteResponse(items, plan, action === 'add' ? 201 : 200, cosOnly);
+	if (action === 'done') {
+		const doneItem = items.getStored(plan.itemId);
+		notifyBlockedWaitersOnDone(
+			store,
+			{ itemId: plan.itemId, action, title: doneItem.title },
+			context.now
+		);
+	}
+	return itemWriteResponse(items, plan, 200, cosOnly);
+}
+
+function createItem(
+	{ store, items, options }: TrackerLocalApiDependencies,
+	{ actor, input }: TrackerItemWrite
+): Response {
+	const plan = store.commitLocal(() => {
+		const context = itemMutationContext(store, items, options);
+		const body = trackerMutationBody(input, 'add', actor, Boolean(context.planLaunch));
+		const next = planTrackerItemMutation(itemMutation('add', '', body, items), context);
+		return { result: next, operation: { itemId: next.itemId, fields: next.fields, actor } };
+	});
+	return itemWriteResponse(items, plan, 201, false);
 }
 
 function manualPlan(

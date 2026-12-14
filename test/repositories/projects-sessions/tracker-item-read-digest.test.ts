@@ -112,6 +112,7 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 		pings: [],
 		projects: [fixtureProject],
 		to_unblock: [blocked],
+		blocked_on_cos: [],
 		recurring_missed: [problem],
 		queued: [],
 		launch_holds: [],
@@ -130,7 +131,8 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 			launch_holds: 0,
 			chased_7d: 0,
 			projects: 1,
-			to_unblock: 1
+			to_unblock: 1,
+			blocked_on_cos: 0
 		}
 	});
 	const utc = fixture.repository.digest(NOW, 'UTC');
@@ -209,4 +211,9 @@ test('digestBrief and brief digestText show project counts, in-progress and flag
 	expect(text).not.toContain('\nBLOCKED (');
 	expect(text).not.toContain('\nOVERDUE (');
 	expect(text).not.toContain('\nDUE TODAY (');
+});
+
+test('CoS digest reports the stalled login workstream at the two-hour boundary', async () => {
+	const { verifyUrgentWorkstream } = await import('../../support/trackerUrgentWorkstreamFixture');
+	await verifyUrgentWorkstream();
 });

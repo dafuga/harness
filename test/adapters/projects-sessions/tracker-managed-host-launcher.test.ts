@@ -1,5 +1,5 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import type * as Os from 'node:os';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
@@ -15,8 +15,19 @@ import {
 	verifyClaudeRefusals,
 	verifyUnusableWorktree
 } from '../../support/trackerClaudeStartupFixture';
-import { verifyNativeInvocations } from '../../support/trackerNativeInvocationAssertions';
+import {
+	managedTrackerTools,
+	verifyNativeInvocations,
+	verifySecretSafety,
+	verifyTrackerCliUpgrade
+} from '../../support/trackerNativeInvocationAssertions';
 import { withTempRepo } from '../../support/temporary';
+import {
+	advanceFixtureOrigin,
+	startManagedWorkers,
+	verifyManagedWorktreeRevisions,
+	verifyUnavailableManagedOrigin
+} from '../../support/trackerManagedGitFixture';
 import type { TemporaryRepo } from '../../support/temporary.types';
 import { measureWorkload } from '../../support/measureWorkload';
 
@@ -36,10 +47,12 @@ test(
 		)
 );
 
-async function proveManagedWorker({ root, git }: TemporaryRepo) {
-	git('commit', '--allow-empty', '-m', 'Fixture source');
+async function proveManagedWorker(repo: TemporaryRepo) {
+	const { root } = repo;
+	const revision = advanceFixtureOrigin(repo);
 	const paths = managedFixtureBindings(root);
-	const managed = loadManagedFixture(root, paths.config);
+	const trackerBinDirectory = managedTrackerTools(root);
+	const managed = loadManagedFixture(root, { ...paths.config, trackerBinDirectory });
 	const { trackerManagedHostLauncher } =
 		await import('../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher');
 	const scoped = {
@@ -60,13 +73,10 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	} satisfies TrackerHostStartRequest;
 	vi.stubEnv('HOME', paths.profiles.accountHome);
 	vi.stubEnv('USER', 'untrusted-fixture-user');
+	vi.stubEnv('LOGNAME', 'untrusted-fixture-login');
 	try {
-		for (const input of [docker, native, claude]) {
-			expect(await launcher.start(input, signal)).toMatchObject({
-				status: 'started',
-				session: { key: input.key, state: 'exited', exitCode: 0 }
-			});
-		}
+		const worktrees = await startManagedWorkers(launcher, [docker, native, claude], signal);
+		verifyManagedWorktreeRevisions(repo, worktrees, revision);
 		await verifyClaudeRefusals(launcher, claude, paths.profiles.accountHome);
 		await verifyUnusableWorktree(launcher, native);
 	} finally {
@@ -74,20 +84,31 @@ async function proveManagedWorker({ root, git }: TemporaryRepo) {
 	}
 	verifyLaunchSockets(root);
 	const restarted = trackerManagedHostLauncher(managed, { client: scoped, platform: 'darwin' });
-	const replies = await restarted.inspect(
-		{ node, keys: [docker.key, native.key, 'wrong'] },
-		signal
-	);
+	const replies = await verifyEndedAttemptInspection(root, restarted, [docker.key, native.key]);
 	expect(replies.map(({ key, state, exitCode }) => ({ key, state, exitCode }))).toEqual([
 		{ key: docker.key, state: 'exited', exitCode: 0 },
 		{ key: native.key, state: 'exited', exitCode: 0 }
 	]);
 	await restarted.start(docker, signal);
-	verifyWorkerInvocations(paths.profiles);
+	verifyWorkerInvocations(paths.profiles, trackerBinDirectory);
 	await verifyNativeLinux(
 		trackerManagedHostLauncher(managed, { client, platform: 'linux' }),
 		native
 	);
+	await verifyUnavailableManagedOrigin(repo, launcher, native, signal);
+}
+
+/** Ended attempts pile up forever, so inspecting them cannot cost one tmux process each. */
+async function verifyEndedAttemptInspection(
+	root: string,
+	launcher: ReturnType<typeof createLauncher>,
+	ended: string[]
+) {
+	const reads = join(root, 'tmux-reads');
+	writeFileSync(reads, '');
+	const replies = await launcher.inspect({ node, keys: [...ended, 'wrong'] }, signal);
+	expect(readFileSync(reads, 'utf8').trim().split('\n')).toEqual(['list-sessions default']);
+	return replies;
 }
 
 async function verifyNativeLinux(
@@ -162,7 +183,10 @@ function launchInput(repo: string, runId: number, backend: 'native' | 'docker') 
 	} satisfies TrackerHostStartRequest;
 }
 
-function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindings>['profiles']) {
+function verifyWorkerInvocations(
+	profiles: ReturnType<typeof managedFixtureBindings>['profiles'],
+	trackerBinDirectory: string
+) {
 	const read = (profile: string) =>
 		readFileSync(join(profile, 'invoked.ndjson'), 'utf8')
 			.trim()
@@ -174,6 +198,10 @@ function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindi
 	expect(docker).toHaveLength(1);
 	expect(native).toHaveLength(1);
 	expect(claude).toHaveLength(1);
+	const account = execFileSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).trim();
+	for (const invocation of [docker[0], native[0], claude[0]]) {
+		expect(invocation).toMatchObject({ user: account, logname: account });
+	}
 	verifySecretSafety(profiles, [docker[0].brief, native[0].brief, claude[0].brief]);
 	expect(docker[0]).toMatchObject({
 		argv: [
@@ -191,26 +219,11 @@ function verifyWorkerInvocations(profiles: ReturnType<typeof managedFixtureBindi
 			'high'
 		],
 		image,
-		user: null,
 		secret: false,
 		brief: expect.stringContaining('First run tracker done.')
 	});
 	expect(Buffer.byteLength(docker[0].brief)).toBeLessThan(16_000);
 	expect(docker[0].cwd).toMatch(/\/effects\/[a-f0-9]{64}\/worktree$/);
 	verifyNativeInvocations(native[0], claude[0], { dockerWorktree: docker[0].cwd, client });
-}
-
-function verifySecretSafety(profiles: { native: string; docker: string }, briefs: string[]) {
-	const skill = 'skills/secret-safe-computer-use/SKILL.md';
-	const install = spawnSync('/bin/bash', ['deploy/vault/install-secret-safe-skill.sh'], {
-		env: { PATH: process.env.PATH, HOME: profiles.native }
-	});
-	expect(install.status).toBe(0);
-	const codex = readFileSync(join(profiles.native, '.codex', skill), 'utf8');
-	expect(readFileSync(join(profiles.native, '.claude', skill), 'utf8')).toBe(codex);
-	const rule = codex.split('---\n')[2].trim();
-	for (const brief of briefs) {
-		expect(brief.startsWith(rule + '\n\n')).toBe(true);
-		expect(brief.split(rule)).toHaveLength(2);
-	}
+	verifyTrackerCliUpgrade(trackerBinDirectory, profiles.native);
 }

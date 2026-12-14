@@ -12,31 +12,51 @@ import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerSe
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
 import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
+import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
+import { createProfileUnlock } from './serve-credential-broker/createProfileUnlock';
 import type {
 	CredentialBrokerOptions,
 	PrivateBrowserExecutorOptions,
-	PrivateBrowserRuntime
+	PrivateBrowserRuntime,
+	PrivateBrowserTrust
 } from './serveCredentialBroker.types';
 
 /** Starts the broker on its Unix socket and sweeps leases every second until closed. */
 export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	const trust = JSON.parse(readFileSync(options.trust, 'utf8')) as { devices: VaultDevice[] };
-	const devices = new VaultDeviceRepository(trust.devices, options.origin);
+	const executor = options.privateBrowserExecutor;
+	const trusted = fileTrust(trust.devices, executor);
+	const devices = new VaultDeviceRepository(trusted, options.origin);
+	const phoneSignIn =
+		executor?.phoneSignIn &&
+		createPhoneSignIn({
+			signIn: executor.phoneSignIn,
+			devices,
+			origin: options.origin,
+			state: options.state,
+			deviceId: executor.agent.deviceId
+		});
 	const audit = new VaultAuditRepository(join(options.state, 'audit'));
 	const broker = new VaultBrokerService(devices, audit);
 	const keeper = new VaultLeaseKeeperService(broker, audit, join(options.state, 'run'));
-	const privateBrowser = options.privateBrowserExecutor
-		? await preparePrivateBrowser(options.privateBrowserExecutor, devices, trust.devices)
+	const privateBrowser = executor
+		? await preparePrivateBrowser(executor, {
+				devices,
+				trusted,
+				signOffer: createOfferSigner(options.state, options.origin)
+			})
 		: undefined;
 	const server = new VaultBrokerServerAdapter({
 		broker,
 		keeper,
 		devices,
 		privateBrowser: privateBrowser?.delivery,
+		phoneSignIn,
 		socketPath: options.socket
 	});
-	const viewerPort = await listen(server, privateBrowser);
+	const ports = await listen(server, privateBrowser, options.privateBrowserExecutor?.phonePort);
 	const timer = setInterval(
 		() => keeper.sweep().forEach((plan) => options.onTeardown?.(plan)),
 		1_000
@@ -45,7 +65,7 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	let closing: Promise<void> | undefined;
 	return {
 		socket: options.socket,
-		viewerPort,
+		...ports,
 		close: () => {
 			clearInterval(timer);
 			return (closing ??= close(server, privateBrowser));
@@ -53,12 +73,20 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 	};
 }
 
+/** With sign-in trust on, the file may not supply the private entry phone. */
+function fileTrust(devices: VaultDevice[], executor?: PrivateBrowserExecutorOptions) {
+	if (!executor?.phoneSignIn) return devices;
+	return devices.filter(({ id }) => id !== executor.agent.deviceId);
+}
+
 async function preparePrivateBrowser(
 	options: PrivateBrowserExecutorOptions,
-	devices: VaultDeviceRepository,
-	trusted: VaultDevice[]
+	{ devices, trusted, signOffer }: PrivateBrowserTrust
 ): Promise<PrivateBrowserRuntime> {
-	if (!trusted.some(({ id, role }) => id === options.agent.deviceId && role === 'approver')) {
+	const pinned = trusted.some(
+		({ id, role }) => id === options.agent.deviceId && role === 'approver'
+	);
+	if (!options.phoneSignIn && !pinned) {
 		throw new ExpectedCliError('The private browser executor requires an enrolled approver.');
 	}
 	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
@@ -73,22 +101,30 @@ async function preparePrivateBrowser(
 	if (!(await gate.recover())) {
 		throw new ExpectedCliError('The private browser executor could not confirm browser recovery.');
 	}
-	const delivery = new PrivateBrowserPhoneService({
+	const entry = new PrivateBrowserPhoneService({
 		devices,
+		signOffer,
 		gate,
 		viewerGrant: viewer?.grant,
 		submitField: options.submitField
 	});
+	const { profile, delivery } = createProfileUnlock(options, { devices, signOffer }, entry);
+	await profile?.recover();
 	const agent = new PrivateBrowserAgentAdapter({
 		...options.agent,
 		gate,
-		nativeEntry: { delivery, reviewedField: options.reviewedField },
-		viewerEntry: viewer
+		nativeEntry: { delivery: entry, reviewedField: options.reviewedField },
+		viewerEntry: viewer,
+		profile
 	});
-	return { gate, delivery, agent, viewer };
+	return { gate, delivery, agent, viewer, profile };
 }
 
-async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserRuntime) {
+async function listen(
+	server: VaultBrokerServerAdapter,
+	runtime?: PrivateBrowserRuntime,
+	port?: number
+) {
 	try {
 		await server.listen();
 	} catch (error) {
@@ -98,8 +134,9 @@ async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowser
 	try {
 		const viewerPort =
 			runtime?.viewer && (await runtime.viewer.service.listen(runtime.viewer.port));
+		const phonePort = port === undefined ? undefined : await server.listenPhone(port);
 		await runtime?.agent.listen();
-		return viewerPort;
+		return { viewerPort, phonePort };
 	} catch (error) {
 		await close(server, runtime);
 		throw error;
@@ -108,7 +145,7 @@ async function listen(server: VaultBrokerServerAdapter, runtime?: PrivateBrowser
 
 async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserRuntime) {
 	const [disposed, agent, vault, viewer] = await Promise.allSettled([
-		runtime?.gate.close(),
+		runtime && lockBrowser(runtime),
 		runtime?.agent.close(),
 		server.close(),
 		runtime?.viewer?.service.close()
@@ -119,6 +156,15 @@ async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserR
 	if (agent.status === 'rejected') throw agent.reason;
 	if (vault.status === 'rejected') throw vault.reason;
 	if (viewer.status === 'rejected') throw viewer.reason;
+}
+
+/** Once the browser's work has drained, encrypt its state and lock it, whatever cleanup said. */
+async function lockBrowser({ gate, profile }: PrivateBrowserRuntime): Promise<boolean> {
+	try {
+		return await gate.close();
+	} finally {
+		await profile?.close();
+	}
 }
 
 export type { CredentialBrokerOptions } from './serveCredentialBroker.types';

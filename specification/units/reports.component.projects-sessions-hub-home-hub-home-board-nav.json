@@ -4,8 +4,8 @@
 	"uid": "u_ycw5bnav23",
 	"kind": "component",
 	"title": "HubHomeBoardNav",
-	"responsibility": "Owns the HubHomeBoardNav Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Renders the secondary page navigation bar for opening Projects, Scheduled, Plans, and Agents dialogs from the Home board.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -19,18 +19,20 @@
 		"symbols": ["HubHomeBoardNav"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubHomeBoardNav.open",
 				"type": "OpenHomeSection",
-				"required": true
+				"required": true,
+				"description": "Callback invoked with the chosen section identifier when a navigation button is clicked."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubHomeBoardNav",
-				"type": "markup"
+				"type": "markup",
+				"description": "Navigation landmark containing buttons for Projects, Scheduled, Plans, and Agents."
 			}
 		],
 		"errors": [],

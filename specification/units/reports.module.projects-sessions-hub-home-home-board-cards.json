@@ -9,7 +9,14 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeBoardCards.ts"],
-		"symbols": ["homeBoardColumn", "HomeBoardWork", "compareHomeBoardCards", "buildHomeBoard"]
+		"symbols": [
+			"HomeBoardWork",
+			"homeBoardColumn",
+			"latestNotes",
+			"boardCard",
+			"compareHomeBoardCards",
+			"buildHomeBoard"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -17,6 +24,28 @@
 			{
 				"name": "homeBoardColumn.row",
 				"type": "HomeWorkRow",
+				"required": true
+			},
+			{
+				"name": "latestNotes.notes",
+				"type": "{ at: string; text: string }[]",
+				"required": true
+			},
+			{
+				"name": "latestNotes.most",
+				"type": "number",
+				"required": false,
+				"default": 2
+			},
+			{
+				"name": "latestNotes.longest",
+				"type": "number",
+				"required": false,
+				"default": 180
+			},
+			{
+				"name": "boardCard.work",
+				"type": "HomeBoardWork",
 				"required": true
 			},
 			{
@@ -44,6 +73,14 @@
 			{
 				"name": "homeBoardColumn",
 				"type": "HomeBoardColumn"
+			},
+			{
+				"name": "latestNotes",
+				"type": "unknown"
+			},
+			{
+				"name": "boardCard",
+				"type": "HomeBoardCard"
 			},
 			{
 				"name": "compareHomeBoardCards",
@@ -74,6 +111,54 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "latestNotes",
+				"inputs": [
+					{
+						"name": "latestNotes.notes",
+						"type": "{ at: string; text: string }[]",
+						"required": true
+					},
+					{
+						"name": "latestNotes.most",
+						"type": "number",
+						"required": false,
+						"default": 2
+					},
+					{
+						"name": "latestNotes.longest",
+						"type": "number",
+						"required": false,
+						"default": 180
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestNotes",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "boardCard",
+				"inputs": [
+					{
+						"name": "boardCard.work",
+						"type": "HomeBoardWork",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "boardCard",
+						"type": "HomeBoardCard"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "compareHomeBoardCards",
@@ -147,11 +232,6 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
 			"via": "import",
 			"origin": "derived"
 		}

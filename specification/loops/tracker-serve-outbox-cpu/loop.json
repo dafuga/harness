@@ -1,0 +1,69 @@
+{
+	"name": "tracker-serve-outbox-cpu",
+	"goal": "tracker serve stops reloading and cloning settled webhook outbox rows on every notification update, so idle CPU stays low as history grows",
+	"createdAt": "2026-12-07T15:56:00.179Z",
+	"updatedAt": "2026-12-07T16:32:34.011Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-07T15:58:34.503Z",
+			"evidence": "Failing: tracker serve on the primary hub holds ~1 core (top 66-176% per 1 s sample, 7 Dec 15:4x). Rig profile (bun --cpu-prof on a copy of the live DB, active watchdog+launch, read-only tmux) put 54% of busy JS in runNotificationTick: each TrackerNotificationQueueRepository.update() reads all 16,645 webhook_outbox rows (all dropped, never pruned), structuredClones them and diffs every row; >=4 updates per 5 s tick, ~85 ms each (bench). Expected: an update loads only unsettled and in-flight outbox rows; settled history answers by key. Repro: settledOutbox.test.ts with 2000 settled rows."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-07T15:58:35.120Z",
+			"evidence": "Existing queue tests (tracker-notification-queue.test.ts, in-memory fixture queues) use a handful of outbox rows, so no test held a long-running hub's settled history or checked what one update loads. Gap: no fixture with large settled history and no assertion on the loaded row set. New guard: settledOutbox.test.ts seeds 2000 sent/dropped rows and asserts update() loads only the open row, while lookups, duplicate checks, status counts and in-flight rows keep working."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-07T15:58:36.728Z",
+			"evidence": "Red recorded at 42d63e6ee6d: settledOutbox.test.ts fails; update() loads 2001 outbox rows (expected only the open row) and settled lookups are missing. In-flight guard passes before repair."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:05:46.503Z",
+			"evidence": "9707b7e1209: readOpenOutbox loads pending/failed + in-flight outbox rows; settledOutbox reader (get/sentRows/summary) attached to each update draft; outboxHistory helpers used by webhookEvents, webhookReminders, attentionInitialization, trackerNotificationStatus. Bench on live-DB copy: update 85 ms -> 15 ms; rig busy JS samples 10,306 -> 6,651 over ~100 s."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:05:48.981Z",
+			"evidence": "green recorded at 9707b7e1209: settledOutbox.test.ts 3/3 pass with the unchanged red test. Related suites: 26 notification/webhook/attention/digest/reminder/queue files 105/105, 9 runtime/health/node files 33/33; eslint + tsc --noEmit clean."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:15:36.638Z",
+			"evidence": "siblings-1733eb25-ccff-42db-a4c9-940d6cc5af56.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-07T16:32:34.011Z",
+			"evidence": "Final tree (f9d8a6227d6, same outbox code as e39b4516a3b): 40 related test files 186/186; tsc --noEmit clean; eslint + prettier clean on changed files; harness audit: no findings on src/test. Bench on live-DB copy: notification update ~85 ms -> ~15 ms; rig CPU avg ~25% -> ~14% with both fixes. No UI path affected. Shared check: local focused run blocked ('needs automated E2E or a full check on harbor-mbp-2'); that gate runs in tracker land."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

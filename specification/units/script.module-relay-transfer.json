@@ -1,0 +1,133 @@
+{
+	"schemaVersion": 1,
+	"id": "script.module-relay-transfer",
+	"uid": "u_ejaxoaffnr",
+	"kind": "script",
+	"title": "transfer",
+	"responsibility": "Owns the transfer build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/module-relay/transfer.ts"],
+		"symbols": ["transferAssignment", "transferCheckpoint"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "transferAssignment.target",
+				"type": "RelayTarget",
+				"required": true
+			},
+			{
+				"name": "transferAssignment.relay",
+				"type": "RemoteRelay",
+				"required": false
+			},
+			{
+				"name": "transferCheckpoint.target",
+				"type": "RelayTarget",
+				"required": true
+			},
+			{
+				"name": "transferCheckpoint.relay",
+				"type": "RemoteRelay",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "transferAssignment",
+				"type": "unknown"
+			},
+			{
+				"name": "transferCheckpoint",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "transferAssignment",
+				"inputs": [
+					{
+						"name": "transferAssignment.target",
+						"type": "RelayTarget",
+						"required": true
+					},
+					{
+						"name": "transferAssignment.relay",
+						"type": "RemoteRelay",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "transferAssignment",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "transferCheckpoint",
+				"inputs": [
+					{
+						"name": "transferCheckpoint.target",
+						"type": "RelayTarget",
+						"required": true
+					},
+					{
+						"name": "transferCheckpoint.relay",
+						"type": "RemoteRelay",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "transferCheckpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.module-relay",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-exchange",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.module-relay-ssh",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/module-relay/transfer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/module-relay/transfer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

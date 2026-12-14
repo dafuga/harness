@@ -3,6 +3,7 @@ import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessi
 import type { TrackerItemRecord } from '../project-overview/projectOverviewTracker.types';
 import { homeText } from './homeTrackerText';
 import type { HomeAgent, HomeOpenAsk } from './hubHome.types';
+import type { HomeOpenAsksRead } from './homeReads.types';
 
 const listed = 100;
 const containerViewerUrl = 'https://browser-viewer.novaylo.com/';
@@ -35,6 +36,15 @@ export function buildHomeOpenAsks(items: TrackerItemRecord[]): HomeOpenAsk[] {
 				since: new Date(askedAt(item)).toISOString()
 			};
 		});
+}
+
+/** @pure The open-questions answer: the listed asks, and how many are open in all. */
+export function homeOpenAsksRead(items: TrackerItemRecord[], now: number): HomeOpenAsksRead {
+	return {
+		asks: buildHomeOpenAsks(items),
+		total: items.filter(trackerStructuredAsk).length,
+		readAt: new Date(now).toISOString()
+	};
 }
 
 function askedAt(item: TrackerItemRecord): string {

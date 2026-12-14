@@ -1,0 +1,31 @@
+[
+	{
+		"id": "resolve-build-item:call",
+		"lane": "call",
+		"description": "Verify resolve-build-item returns declared outputs [resolved-plan] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"item",
+			"kind",
+			"from"
+		],
+		"expectedOutputFields": [
+			"resolved-plan"
+		]
+	},
+	{
+		"id": "resolve-build-item:failure",
+		"lane": "failure",
+		"description": "Verify resolve-build-item honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"item",
+			"kind",
+			"from"
+		]
+	}
+]

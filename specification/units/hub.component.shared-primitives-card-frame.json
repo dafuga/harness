@@ -1,0 +1,70 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.shared-primitives-card-frame",
+	"uid": "u_vtdir4z4f6",
+	"kind": "component",
+	"title": "CardFrame",
+	"responsibility": "Shows a bordered card with a heading, a count and simple reminder rows.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/built/components/shared-primitives/CardFrame.svelte"],
+		"symbols": ["CardFrame", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "CardFrame.heading",
+				"type": "string",
+				"required": true,
+				"description": "The card heading."
+			},
+			{
+				"name": "CardFrame.count",
+				"type": "string",
+				"required": true,
+				"description": "The count text beside the heading."
+			},
+			{
+				"name": "CardFrame.rows",
+				"type": "{\n\t\t\ttitle: string;\n\t\t\tdueLabel: string;\n\t\t\tsourceLabel: string;\n\t\t}[]",
+				"required": true,
+				"description": "Rows with a title, due label and source label."
+			}
+		],
+		"outputs": [
+			{
+				"name": "CardFrame",
+				"type": "markup",
+				"description": "The framed card."
+			},
+			{
+				"name": "example",
+				"type": "unknown",
+				"description": "Example props from the approved design crop, used by its tests; never rendered by the app."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

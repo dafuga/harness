@@ -1,0 +1,246 @@
+{
+	"generate-part:ai-success": {
+		"wave-contracts": [
+			{
+				"waveId": "wave-0",
+				"waveIndex": 0,
+				"parts": [
+					"part-registry-adapter"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
+			}
+		],
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
+		},
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
+		"$model": {
+			"reply": {
+				"generated-part": {
+					"part": "part-registry-adapter",
+					"contractId": "wave-0:part-registry-adapter",
+					"waveId": "wave-0",
+					"waveIndex": 0,
+					"path": "parts/part-registry-adapter.ts",
+					"content": "export async function executeRegistryAdapter(input: Record<string, unknown>): Promise<Record<string, unknown>> {\n  return { ok: true, input };\n}\n",
+					"status": "generated"
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-part": {
+				"reply": {
+					"ok": true,
+					"path": "parts/part-registry-adapter.ts"
+				}
+			}
+		}
+	},
+	"generate-part:ai-refused": {
+		"wave-contracts": [
+			{
+				"waveId": "wave-0",
+				"waveIndex": 0,
+				"parts": [
+					"part-registry-adapter"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
+			}
+		],
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
+		},
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"status": "refused",
+				"reason": "Guard refused the generate-part action for part-registry-adapter"
+			}
+		}
+	},
+	"generate-part:ai-failure": {
+		"wave-contracts": [
+			{
+				"waveId": "wave-0",
+				"waveIndex": 0,
+				"parts": [
+					"part-registry-adapter"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-0:part-registry-adapter",
+						"part": "part-registry-adapter",
+						"waveId": "wave-0",
+						"waveIndex": 0,
+						"dependsOnWaves": [],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [],
+				"dependsOn": [],
+				"parallel": true,
+				"status": "queued"
+			},
+			{
+				"waveId": "wave-1",
+				"waveIndex": 1,
+				"parts": [
+					"part-settle-registry-parts"
+				],
+				"partCount": 1,
+				"contracts": [
+					{
+						"contractId": "wave-1:part-settle-registry-parts",
+						"part": "part-settle-registry-parts",
+						"waveId": "wave-1",
+						"waveIndex": 1,
+						"dependsOnWaves": [
+							"wave-0"
+						],
+						"status": "queued"
+					}
+				],
+				"dependsOnWaves": [
+					"wave-0"
+				],
+				"dependsOn": [
+					"wave-0"
+				],
+				"parallel": true,
+				"status": "queued"
+			}
+		],
+		"item": {
+			"contractId": "wave-0:part-registry-adapter",
+			"part": "part-registry-adapter",
+			"waveId": "wave-0",
+			"waveIndex": 0,
+			"title": "Registry adapter",
+			"status": "queued"
+		},
+		"coder": {
+			"id": "coder-1",
+			"name": "coder",
+			"role": "generator",
+			"capabilities": [
+				"typescript",
+				"module-generation"
+			]
+		},
+		"$model": {
+			"error": "CAP_EXCEEDED"
+		}
+	}
+}

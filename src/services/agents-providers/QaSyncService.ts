@@ -53,7 +53,7 @@ export class QaSyncService {
 			ports: this.ports,
 			report: { dryRun, threads: 0, actions: [], warnings: [], errors: [] },
 			workspaceUrl,
-			items: () => (items ??= this.ports.tracker.openItems())
+			items: () => (items ??= this.ports.tracker.commentItems())
 		};
 	}
 

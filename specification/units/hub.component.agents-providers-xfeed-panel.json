@@ -4,12 +4,14 @@
 	"uid": "u_mapg2fnmdv",
 	"kind": "component",
 	"title": "XfeedPanel",
-	"responsibility": "Owns the XfeedPanel Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Displays the Hub X feed reader with source selector buttons, loading/error notices, and fetched post links when mock mode is enabled.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"reports.component.explorer-ui-explorer-kit-notice",
+			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-atoms-html-a",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
@@ -27,30 +29,38 @@
 		"symbols": ["XfeedPanel"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-notice",
+			"reports.component.explorer-ui-explorer-kit-pill"
+		],
 		"inputs": [
 			{
 				"name": "XfeedPanel.mock",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Whether X feed mock mode is enabled; shows an unavailable notice when false."
 			},
 			{
 				"name": "XfeedPanel.snapshot",
 				"type": "XFeedSnapshot",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Latest fetched X feed snapshot with the active source name and list of posts."
 			},
 			{
 				"name": "XfeedPanel.error",
 				"type": "string",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Error message displayed in an alert notice when a feed request fails."
 			}
 		],
 		"outputs": [
 			{
 				"name": "XfeedPanel",
-				"type": "markup"
+				"type": "markup",
+				"description": "Markup for the X feed section with source submission form, status/error notices, and post list."
 			}
 		],
 		"errors": [],
@@ -59,6 +69,16 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-notice",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-a",
 			"via": "import",

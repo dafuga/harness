@@ -31,6 +31,14 @@ export function detectRetest(text: string, retest: QaSyncConfig['retest']): stri
 	return anywhere.length === 1 ? anywhere : [retest.defaultEnvironment];
 }
 
+export function detectFailedRetest(text: string): boolean {
+	return sentences(text).some((sentence) =>
+		/\b(?:re-?test|qa|verification)\s*(?::|-)?\s*(?:has\s+)?failed\b|\b(?:still (?:broken|fails?|failing)|does not (?:open|load|display|work|save)|steps to reproduce)\b/i.test(
+			sentence
+		)
+	);
+}
+
 function isRequest(sentence: string): boolean {
 	if (negated.test(sentence) || ownPlans.test(sentence)) return false;
 	if (sentence.endsWith('?') && !politeRequest.test(sentence)) return false;

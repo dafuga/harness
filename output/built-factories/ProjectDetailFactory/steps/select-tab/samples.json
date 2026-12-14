@@ -1,0 +1,10 @@
+{
+	"select-tab:call": {
+		"onApps": false,
+		"onHistory": true,
+		"currentTab": "Apps",
+		"previousProjectId": "proj-harness",
+		"projectId": "proj-harness"
+	},
+	"select-tab:failure": {}
+}

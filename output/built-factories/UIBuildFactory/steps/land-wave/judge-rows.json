@@ -1,0 +1,63 @@
+[
+	{
+		"id": "land-wave:call",
+		"lane": "call",
+		"description": "Verify land-wave returns declared outputs [landed-parts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave:transition",
+		"lane": "transition",
+		"description": "Verify land-wave lands parts only at the wave join when all predecessor results are present.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave:cli-tools",
+		"lane": "cli",
+		"description": "Verify land-wave performs git:push-branch and registry:update to produce landed-parts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
+		],
+		"expectedTools": [
+			"git:push-branch",
+			"registry:update"
+		],
+		"expectedOutputFields": [
+			"landed-parts"
+		]
+	},
+	{
+		"id": "land-wave:failure",
+		"lane": "failure",
+		"description": "Verify land-wave fails without landing parts when a predecessor result indicates failure.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"part-review-result",
+			"module-test-result",
+			"ui-part-code"
+		]
+	}
+]

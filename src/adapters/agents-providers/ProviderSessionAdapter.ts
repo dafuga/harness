@@ -5,6 +5,7 @@ import type {
 } from '../../repositories/agents-providers/ModuleTaskRepository.types';
 import type {
 	ClaudeMessage,
+	GeminiLine,
 	LiveProviderEvent,
 	SessionObservation,
 	TokenCountEvent
@@ -116,13 +117,6 @@ function providerEvent(line: string): LiveProviderEvent | undefined {
 	} catch {
 		return undefined;
 	}
-}
-
-interface GeminiLine {
-	event?: string;
-	conversation_id?: string;
-	step_update?: { usage?: { input_tokens?: unknown } };
-	result?: { usage?: { input_tokens?: unknown } };
 }
 
 function parseGeminiObservation(line: string): { sessionId?: string; peak?: number } | undefined {

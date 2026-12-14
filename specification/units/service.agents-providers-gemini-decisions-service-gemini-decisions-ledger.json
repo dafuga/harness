@@ -1,0 +1,270 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-gemini-decisions-service-gemini-decisions-ledger",
+	"uid": "u_gd4w4c6t5z",
+	"kind": "service",
+	"title": "geminiDecisionsLedger",
+	"responsibility": "Owns the geminiDecisionsLedger service workflow.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/agents-providers/gemini-decisions-service/geminiDecisionsLedger.ts"],
+		"symbols": [
+			"GeminiDecisionsError",
+			"GeminiDecisionsBudgetError",
+			"GeminiDecisionsBudgetError.constructor",
+			"utcMonthKey",
+			"costUsdForInputTokens",
+			"estimateRequestInputTokens",
+			"readMonthlySpendUsd",
+			"readLedgerEntries",
+			"appendLedgerEntry"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "GeminiDecisionsBudgetError.constructor.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "utcMonthKey.date",
+				"type": "Date",
+				"required": true
+			},
+			{
+				"name": "costUsdForInputTokens.inputTokens",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "estimateRequestInputTokens.request",
+				"type": "GeminiDecisionsRequest",
+				"required": true
+			},
+			{
+				"name": "readMonthlySpendUsd.logPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readMonthlySpendUsd.month",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readLedgerEntries.logPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendLedgerEntry.logPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendLedgerEntry.entry",
+				"type": "GeminiDecisionsLedgerEntry",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "utcMonthKey",
+				"type": "string"
+			},
+			{
+				"name": "costUsdForInputTokens",
+				"type": "number"
+			},
+			{
+				"name": "estimateRequestInputTokens",
+				"type": "number"
+			},
+			{
+				"name": "readMonthlySpendUsd",
+				"type": "Promise<number>"
+			},
+			{
+				"name": "readLedgerEntries",
+				"type": "Promise<GeminiDecisionsLedgerEntry[]>"
+			},
+			{
+				"name": "appendLedgerEntry",
+				"type": "Promise<void>"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "utcMonthKey",
+				"inputs": [
+					{
+						"name": "utcMonthKey.date",
+						"type": "Date",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "utcMonthKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "costUsdForInputTokens",
+				"inputs": [
+					{
+						"name": "costUsdForInputTokens.inputTokens",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "costUsdForInputTokens",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "estimateRequestInputTokens",
+				"inputs": [
+					{
+						"name": "estimateRequestInputTokens.request",
+						"type": "GeminiDecisionsRequest",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "estimateRequestInputTokens",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readMonthlySpendUsd",
+				"inputs": [
+					{
+						"name": "readMonthlySpendUsd.logPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readMonthlySpendUsd.month",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readMonthlySpendUsd",
+						"type": "Promise<number>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readLedgerEntries",
+				"inputs": [
+					{
+						"name": "readLedgerEntries.logPath",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readLedgerEntries",
+						"type": "Promise<GeminiDecisionsLedgerEntry[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendLedgerEntry",
+				"inputs": [
+					{
+						"name": "appendLedgerEntry.logPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "appendLedgerEntry.entry",
+						"type": "GeminiDecisionsLedgerEntry",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendLedgerEntry",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "GeminiDecisionsBudgetError.constructor",
+				"inputs": [
+					{
+						"name": "GeminiDecisionsBudgetError.constructor.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "GeminiDecisionsBudgetError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-gemini-decisions-service-gemini-decisions-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisionsLedger.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/gemini-decisions-service/geminiDecisionsLedger.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

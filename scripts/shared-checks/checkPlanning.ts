@@ -20,9 +20,9 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { candidateTestFactoryChecks } from './checkTestFactory';
 import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
-
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
 	'test:e2e',
@@ -38,8 +38,18 @@ export const installCheckDependencies = {
 	timeoutMs: 600_000
 };
 
+export const installCheckChromium = {
+	id: 'setup:chromium',
+	command: ['node', 'node_modules/@playwright/test/cli.js', 'install', 'chromium'],
+	timeoutMs: 600_000
+};
+
 export async function checkPlan(candidate: CandidateTree, release: boolean): Promise<CheckPlan> {
-	if (release) return broadPlan('release');
+	if (release) {
+		const plan = broadPlan('release');
+		plan.checks.unshift(...candidateTestFactoryChecks(candidate));
+		return plan;
+	}
 	try {
 		if (candidate.base === candidate.commit) return await smokePlan(candidate);
 		return await focusedPlan(candidate);
@@ -59,6 +69,7 @@ async function smokePlan(candidate: CandidateTree): Promise<CheckPlan> {
 		mode: 'focused',
 		importsChecked: true,
 		checks: [
+			...candidateTestFactoryChecks(candidate),
 			smoke
 				? {
 						id: unitSmoke,
@@ -149,6 +160,10 @@ async function selectedPlan(
 		config,
 		unitsConfig: head.config
 	});
+	const changedPaths = impact.changed
+		.filter(({ status }) => status !== 'removed')
+		.map(({ path }) => path);
+	const headPaths = new Set(head.entries.map(({ path }) => path));
 	return {
 		mode: 'focused',
 		importsChecked: true,
@@ -162,10 +177,8 @@ async function selectedPlan(
 							command: ['git', 'diff', '--check', candidate.base, 'HEAD']
 						}
 					]),
-			...changedStaticFiles(
-				impact.changed.filter(({ status }) => status !== 'removed').map(({ path }) => path),
-				head.config
-			),
+			...changedStaticFiles(changedPaths, head.config),
+			...candidateTestFactoryChecks(candidate, headPaths),
 			...planned.map((check) => ({
 				id: check.id,
 				cwd: check.cwd,

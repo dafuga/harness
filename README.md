@@ -106,6 +106,28 @@ handles the account session and records its own result. See the
 
 The Explorer’s APIs catalog lists HTTP endpoints and method exports at the selected project revision. Each page has an APIs tab for source-recorded usage through its components and services. API cards open contracts and consumer links in the same revision. Computed or external requests are not presented as confirmed same-app endpoint dependencies.
 
+### Vault login requests and devices
+
+Run these commands on the broker computer, typically the Primary Mac.
+
+```sh
+harness vault requests
+harness vault request <id>
+harness vault cancel <id>
+harness vault resend <id>
+harness vault devices
+```
+
+The commands use the Credential Broker's owner-only Unix socket
+(`~/.credential-broker/client.sock` by default, or select `--socket` before the subcommand).
+The broker must support Vault management. The output is JSON with millisecond timestamps.
+Request history covers the current broker process, with pending entries first. Device
+status includes the broker computer and enrolled approvers, based on their latest
+signed poll. A null push status means the broker cannot report subscriptions.
+
+Resend signals the original requester during its short retry window. A retry
+creates a fresh request and fingerprint. Approval happens on the iPhone with Face ID.
+
 ## Tracker
 
 ```bash
@@ -224,7 +246,9 @@ exists; there is none today, so the setting has no effect yet.
 `harness tracker autolaunch prefer claude --until <ISO>` sends every launch to
 Claude until that time: auto-launches, retries, watchdog handoffs, and choices
 saved before the switch. `pause codex --until <ISO>` does the same, and
-`prefer default` or `resume codex` ends it early. Simple work uses Sonnet low,
+`prefer default` or `resume codex` ends it early. `pause claude --until <ISO>`
+holds new Claude launches (and removes Claude from the subscription allowance
+order) until that time or `resume claude`. Simple work uses Sonnet low,
 default work Sonnet medium, hard work Sonnet high and Harness module jobs Haiku
 medium. Computer use stays on Terra, and hard escalation stops at Fable. A Codex
 model saved on an item before the preference began is replaced; a Claude one is
@@ -1370,7 +1394,7 @@ A task without an exact model uses `auto`: `gpt-6-luna` at medium for headless
 work, or `claude-haiku-5-5` at medium when `verificationFiles` name a `*.spec.*`
 or `e2e/` file. A confirmed quota rejection retries once on the other provider.
 While the local Tracker prefers Claude only (`tracker autolaunch status` shows
-`provider_preference`), `task worker` runs every `auto` task on
+`provider_preference`), `harness task worker` runs every `auto` task on
 `claude-haiku-5-5` at medium, and a Claude quota rejection fails the attempt
 without falling back to Codex. The worker reads the preference before each claim
 and again at a Claude quota rejection. The usual choice returns when the
@@ -1540,7 +1564,7 @@ do not inflate usage counts.
 
 ## Bug and Regression Loops
 
-Follow the canonical [bug and regression loop rules](AGENTS.md#bug-and-regression-loops) and [browser error rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops).
+Follow the canonical [bug and regression loop rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops) and [browser error rules](.codex/skills/harness/SKILL.md#bug-and-regression-loops).
 
 ### Experimental Codex gateway
 

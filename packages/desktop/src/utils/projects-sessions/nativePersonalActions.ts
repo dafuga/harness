@@ -1,3 +1,4 @@
+// @harness-uid u_dkuminnb45
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { writeStoredScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';

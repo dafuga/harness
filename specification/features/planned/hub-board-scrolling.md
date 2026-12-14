@@ -1,3 +1,8 @@
+---
+status: planned
+shippedIn: null
+---
+
 # Scroll the Hub board and reminders
 
 Tracker item `mqp8ca`.

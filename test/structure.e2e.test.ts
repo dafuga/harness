@@ -41,17 +41,23 @@ test('Codex marketplace structure is accepted while unrelated hidden folders are
 		await runHarness(['new', 'lib', 'marketplace-project'], root);
 		const project = join(root, 'marketplace-project');
 		await mkdir(join(project, '.agents/plugins'), { recursive: true });
+		const steps = join(project, 'output/built-factories/InboxFactory/steps');
+		await mkdir(steps, { recursive: true });
+		await writeFile(join(steps, 'samples.json'), '{}');
 		await writeFile(
 			join(project, '.agents/plugins/marketplace.json'),
 			'{"name":"fixture","plugins":[]}'
 		);
 		const accepted = await runHarness(['audit', '.'], project, false);
 		expect(accepted.exitCode).toBe(0);
+		await mkdir(join(steps, 'WrongCase'));
+		await writeFile(join(steps, 'WrongCase', 'samples.json'), '{}');
 		await mkdir(join(project, '.unrelated-hidden'), { recursive: true });
 		await writeFile(join(project, '.unrelated-hidden/fixture.txt'), 'fixture');
 		const rejected = await runHarness(['audit', '.'], project, false);
 		expect(rejected.exitCode).toBe(1);
 		expect(commandOutput(rejected)).toContain('folder-name-pattern');
+		expect(commandOutput(rejected)).toContain('WrongCase');
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}

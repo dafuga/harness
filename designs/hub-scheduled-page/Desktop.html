@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-primary-contrast:#0d1a26;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-ink:#6e4c12;--hx-color-error:#d9373f;--hx-color-error-soft:#f8d6d7;--hx-color-error-line:#e8a0a3;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success:#1fa06e;--hx-color-success-soft:#d2efe1;--hx-color-success-ink:#0c6645;--hx-color-info:#3a7fc0;--hx-color-info-soft:#d7e7f8;--hx-color-info-line:#9cc2e8;--hx-color-info-ink:#1b5a99;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#4f6f9a;--hx-color-on-accent:#ffffff;--hx-color-surface-raised:#f2f5fa}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-selected:color-mix(in srgb, var(--hx-color-text) 8%, transparent);--hx-color-text:#f2f5fa;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary-soft:color-mix(in srgb, var(--hx-color-primary) 14%, transparent);--hx-color-primary-line:color-mix(in srgb, var(--hx-color-primary) 40%, transparent);--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb, var(--hx-color-warning) 14%, transparent);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error:#f2545b;--hx-color-error-soft:color-mix(in srgb, var(--hx-color-error) 14%, transparent);--hx-color-error-line:color-mix(in srgb, var(--hx-color-error) 40%, transparent);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success:#34d399;--hx-color-success-soft:color-mix(in srgb, var(--hx-color-success) 14%, transparent);--hx-color-success-ink:var(--hx-color-success);--hx-color-info:#73b7ff;--hx-color-info-soft:color-mix(in srgb, var(--hx-color-info) 14%, transparent);--hx-color-info-line:color-mix(in srgb, var(--hx-color-info) 40%, transparent);--hx-color-info-ink:var(--hx-color-info);--hx-color-secondary:#2c4259;--hx-color-tertiary:#73b7ff;--hx-color-on-accent:#0d1a26;--hx-color-surface-raised:#14273a}
+</style>
+<meta charset="utf-8">
+<meta name="artboard-size" content="1440x920">
+<title>Scheduled tasks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:920px;overflow:hidden}
+body{position:relative;font-family:var(--hx-font-family-body);font-size:14px;line-height:1.4;color:var(--hx-color-text);background:var(--hx-color-background)}
+
+/* Page behind the dialog */
+.behind{position:absolute;inset:0;display:flex;background:var(--hx-color-background)}
+.side{width:240px;flex:none;background:var(--hx-color-surface);border-right:1px solid var(--hx-color-border);padding:20px 16px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 20px;font-weight:700;font-size:15px}
+.mark{width:12px;height:12px;border-radius:3px;background:var(--hx-color-primary);flex:none}
+.nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border-radius:8px;color:var(--hx-color-text-supporting);font-size:14px;font-weight:500}
+.nav svg{width:16px;height:16px;flex:none}
+.nav.on{background:var(--hx-color-selected);color:var(--hx-color-text);font-weight:600}
+.nav.bottom{margin-top:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:60px;flex:none;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--hx-color-border);background:var(--hx-color-background);font-size:18px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:32px}
+.tile{display:flex;align-items:center;gap:12px;padding:20px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:12px;font-weight:600;font-size:15px}
+.tile-ico{width:36px;height:36px;border-radius:9px;background:var(--hx-color-selected);color:var(--hx-color-text-supporting);display:flex;align-items:center;justify-content:center;flex:none}
+.tile-ico svg{width:18px;height:18px}
+
+/* Scrim over the page */
+.scrim{position:absolute;inset:0;background:color-mix(in srgb, var(--hx-color-text) 40%, transparent)}
+
+/* Dialog */
+.dialog{position:absolute;left:280px;top:72px;width:880px;background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:16px;box-shadow:0 24px 60px color-mix(in srgb, var(--hx-color-text) 30%, transparent);overflow:hidden}
+.dhead{display:flex;align-items:center;gap:16px;padding:24px 24px 18px}
+.dhead h2{font-size:22px;font-weight:700;letter-spacing:-0.01em;line-height:1.3}
+.sub{margin-top:4px;font-size:14px;color:var(--hx-color-text-muted)}
+.actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--hx-color-primary);color:var(--hx-color-primary-contrast);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary svg{width:14px;height:14px;flex:none}
+.btn-close{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hx-color-border-strong);border-radius:10px;background:var(--hx-color-surface);color:var(--hx-color-text-supporting);cursor:pointer}
+.btn-close svg{width:16px;height:16px}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;border-top:1px solid var(--hx-color-border);border-bottom:1px solid var(--hx-color-border)}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface);color:var(--hx-color-text-supporting);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.chip .n{font-variant-numeric:tabular-nums;color:var(--hx-color-text-muted);font-weight:600}
+.chip.on{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);color:var(--hx-color-primary-ink);font-weight:600}
+.chip.on .n{color:var(--hx-color-primary-ink)}
+
+.body{padding:8px 24px 24px}
+.group+.group{margin-top:16px}
+.day{font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--hx-color-text-muted);padding:8px 4px 8px}
+.list{border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface-raised);overflow:hidden}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid var(--hx-color-border);color:inherit;text-decoration:none}
+.row:last-child{border-bottom:0}
+.row.paused{opacity:0.55}
+.time{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;color:var(--hx-color-text-supporting)}
+.info{min-width:0;display:block}
+.ttl{display:block;font-size:15px;font-weight:600;color:var(--hx-color-text)}
+.agent{display:block;margin-top:2px;font-size:13px;color:var(--hx-color-text-muted)}
+.status{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-selected);color:var(--hx-color-text-supporting);font-size:12px;font-weight:600;white-space:nowrap}
+.status svg{width:12px;height:12px;flex:none}
+.status.warn{background:var(--hx-color-warning-soft);border-color:transparent;color:var(--hx-color-warning-ink)}
+</style>
+</head>
+<body>
+
+<div class="behind" data-behind>
+  <aside class="side">
+    <div class="brand"><span class="mark"></span><span>Harness Hub</span></div>
+    <div class="nav on">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/></svg>
+      <span>Home</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M5 6.5h6M5 9.5h4"/></svg>
+      <span>Tasks</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1H3z"/><path d="M6.5 13.5h3"/></svg>
+      <span>Reminders</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><circle cx="6.5" cy="7.5" r="0.6"/><circle cx="9.5" cy="7.5" r="0.6"/></svg>
+      <span>Agents</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg>
+      <span>Projects</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>
+      <span>Scheduled</span>
+    </div>
+    <div class="nav">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h4M6.5 11.5h4"/></svg>
+      <span>Plans</span>
+    </div>
+    <div class="nav bottom">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5"/></svg>
+      <span>Settings</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">Home</header>
+    <div class="tiles">
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M5 6.5h6M5 9.5h4"/></svg></span><span>Tasks</span></div>
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1H3z"/><path d="M6.5 13.5h3"/></svg></span><span>Reminders</span></div>
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><circle cx="6.5" cy="7.5" r="0.6"/><circle cx="9.5" cy="7.5" r="0.6"/></svg></span><span>Agents</span></div>
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h4l1.5 1.5h5.5v6.5h-11z"/></svg></span><span>Projects</span></div>
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg></span><span>Scheduled</span></div>
+      <div class="tile"><span class="tile-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h5l3 3v8H4z"/><path d="M6.5 9h4M6.5 11.5h4"/></svg></span><span>Plans</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" data-scrim></div>
+
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="sched-title">
+  <div class="dhead">
+    <div>
+      <h2 id="sched-title">Scheduled tasks</h2>
+      <p class="sub">6 upcoming · 5 routines</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-primary">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        <span>Schedule</span>
+      </button>
+      <button type="button" class="btn-close" aria-label="Close">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button type="button" class="chip on" aria-pressed="true"><span>All</span><span class="n">6</span></button>
+    <button type="button" class="chip" aria-pressed="false"><span>Routines</span><span class="n">5</span></button>
+    <button type="button" class="chip" aria-pressed="false"><span>One-off</span><span class="n">1</span></button>
+    <button type="button" class="chip" aria-pressed="false"><span>Paused</span><span class="n">1</span></button>
+  </div>
+
+  <div class="body">
+    <section class="group">
+      <h3 class="day">TODAY</h3>
+      <div class="list">
+        <a class="row" href="#nightly-tracker-backup" aria-labelledby="t-nightly">
+          <span class="time">23:00</span>
+          <span class="info">
+            <span class="ttl" id="t-nightly">Nightly tracker backup</span>
+            <span class="agent">Tracker keeper · the box</span>
+          </span>
+          <span class="status">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5V6a2 2 0 0 1 2-2h8.5"/><path d="M11 2.5 13 4l-2 1.5"/><path d="M13.5 8.5V10a2 2 0 0 1-2 2H3"/><path d="M5 11.5 3 10l2-1.5"/></svg>
+            <span>Daily</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3 class="day">TOMORROW</h3>
+      <div class="list">
+        <a class="row" href="#morning-brief" aria-labelledby="t-brief">
+          <span class="time">07:30</span>
+          <span class="info">
+            <span class="ttl" id="t-brief">Morning brief for Daniel</span>
+            <span class="agent">Chief of Staff · primary Mac</span>
+          </span>
+          <span class="status">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5V6a2 2 0 0 1 2-2h8.5"/><path d="M11 2.5 13 4l-2 1.5"/><path d="M13.5 8.5V10a2 2 0 0 1-2 2H3"/><path d="M5 11.5 3 10l2-1.5"/></svg>
+            <span>Every day</span>
+          </span>
+        </a>
+        <a class="row" href="#nudge-production-call-test" aria-labelledby="t-nudge">
+          <span class="time">09:00</span>
+          <span class="info">
+            <span class="ttl" id="t-nudge">Nudge production call test</span>
+            <span class="agent">Grok Bot · the box</span>
+          </span>
+          <span class="status">
+            <span>One-off</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3 class="day">MON 23 NOV</h3>
+      <div class="list">
+        <a class="row" href="#dependency-update-sweep" aria-labelledby="t-deps">
+          <span class="time">10:00</span>
+          <span class="info">
+            <span class="ttl" id="t-deps">Dependency update sweep</span>
+            <span class="agent">Harness builder · MB2</span>
+          </span>
+          <span class="status">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5V6a2 2 0 0 1 2-2h8.5"/><path d="M11 2.5 13 4l-2 1.5"/><path d="M13.5 8.5V10a2 2 0 0 1-2 2H3"/><path d="M5 11.5 3 10l2-1.5"/></svg>
+            <span>Weekly</span>
+          </span>
+        </a>
+        <a class="row" href="#weekly-cost-report" aria-labelledby="t-cost">
+          <span class="time">12:00</span>
+          <span class="info">
+            <span class="ttl" id="t-cost">Weekly cost report</span>
+            <span class="agent">Chief of Staff · primary Mac</span>
+          </span>
+          <span class="status">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5V6a2 2 0 0 1 2-2h8.5"/><path d="M11 2.5 13 4l-2 1.5"/><path d="M13.5 8.5V10a2 2 0 0 1-2 2H3"/><path d="M5 11.5 3 10l2-1.5"/></svg>
+            <span>Weekly</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group">
+      <h3 class="day">TUE 1 DEC</h3>
+      <div class="list">
+        <a class="row paused" href="#rotate-service-tokens-reminder" aria-labelledby="t-tokens">
+          <span class="time">09:00</span>
+          <span class="info">
+            <span class="ttl" id="t-tokens">Rotate service tokens reminder</span>
+            <span class="agent">Chief of Staff · primary Mac</span>
+          </span>
+          <span class="status warn">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="0.8"/><rect x="9.4" y="3" width="2.6" height="10" rx="0.8"/></svg>
+            <span>Paused</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
+</section>
+
+</body>
+</html>

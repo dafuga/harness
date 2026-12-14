@@ -4,8 +4,8 @@
 	"uid": "u_cvrv7wxraw",
 	"kind": "function",
 	"title": "hubDockModel",
-	"responsibility": "Owns the hubDockModel shared function.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Builds the Hub chat dock view model grouping asking, working, and reachable agents with wait and summary formatting.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
@@ -26,64 +26,76 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "dockActivity.agent",
 				"type": "HomeAgent",
-				"required": true
+				"required": true,
+				"description": "Home agent record used to summarize its watched sessions or active task."
 			},
 			{
 				"name": "hubDockModel.source",
 				"type": "HubDockSource",
-				"required": true
+				"required": true,
+				"description": "Snapshot of user-controlled agents, external asking agents, and open asks."
 			},
 			{
 				"name": "hubDockModel.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in milliseconds used for the Chief of Staff placeholder when absent."
 			},
 			{
 				"name": "dockWait.since",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "ISO timestamp string when an open question was asked."
 			},
 			{
 				"name": "dockWait.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Current timestamp in milliseconds used to compute elapsed wait duration."
 			},
 			{
 				"name": "dockPillText.model",
 				"type": "HubDockModel",
-				"required": true
+				"required": true,
+				"description": "Computed dock model containing asking and working agent lists."
 			},
 			{
 				"name": "dockSummary.model",
 				"type": "HubDockModel",
-				"required": true
+				"required": true,
+				"description": "Computed dock model containing asking and working agent lists."
 			}
 		],
 		"outputs": [
 			{
 				"name": "dockActivity",
-				"type": "string"
+				"type": "string",
+				"description": "Single-line summary of the agent's current task or watched sub-agent session count."
 			},
 			{
 				"name": "hubDockModel",
-				"type": "HubDockModel"
+				"type": "HubDockModel",
+				"description": "Grouped dock model with oldest-first asking agents, non-asking working agents, and reachable agents led by Chief of Staff."
 			},
 			{
 				"name": "dockWait",
-				"type": "string"
+				"type": "string",
+				"description": "Compact elapsed wait string formatted as minutes, hours and minutes, or days and hours."
 			},
 			{
 				"name": "dockPillText",
-				"type": "string | null"
+				"type": "string | null",
+				"description": "Closed dock pill label showing question or working counts, or null when idle."
 			},
 			{
 				"name": "dockSummary",
-				"type": "string"
+				"type": "string",
+				"description": "Single-line header summary combining open question count and working agent count."
 			}
 		],
 		"errors": [],
@@ -95,13 +107,15 @@
 					{
 						"name": "dockActivity.agent",
 						"type": "HomeAgent",
-						"required": true
+						"required": true,
+						"description": "Home agent record used to summarize its watched sessions or active task."
 					}
 				],
 				"outputs": [
 					{
 						"name": "dockActivity",
-						"type": "string"
+						"type": "string",
+						"description": "Single-line summary of the agent's current task or watched sub-agent session count."
 					}
 				],
 				"errors": [],
@@ -113,18 +127,21 @@
 					{
 						"name": "hubDockModel.source",
 						"type": "HubDockSource",
-						"required": true
+						"required": true,
+						"description": "Snapshot of user-controlled agents, external asking agents, and open asks."
 					},
 					{
 						"name": "hubDockModel.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current timestamp in milliseconds used for the Chief of Staff placeholder when absent."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubDockModel",
-						"type": "HubDockModel"
+						"type": "HubDockModel",
+						"description": "Grouped dock model with oldest-first asking agents, non-asking working agents, and reachable agents led by Chief of Staff."
 					}
 				],
 				"errors": [],
@@ -136,18 +153,21 @@
 					{
 						"name": "dockWait.since",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "ISO timestamp string when an open question was asked."
 					},
 					{
 						"name": "dockWait.now",
 						"type": "number",
-						"required": true
+						"required": true,
+						"description": "Current timestamp in milliseconds used to compute elapsed wait duration."
 					}
 				],
 				"outputs": [
 					{
 						"name": "dockWait",
-						"type": "string"
+						"type": "string",
+						"description": "Compact elapsed wait string formatted as minutes, hours and minutes, or days and hours."
 					}
 				],
 				"errors": [],
@@ -159,17 +179,19 @@
 					{
 						"name": "dockPillText.model",
 						"type": "HubDockModel",
-						"required": true
+						"required": true,
+						"description": "Computed dock model containing asking and working agent lists."
 					}
 				],
 				"outputs": [
 					{
 						"name": "dockPillText",
-						"type": "string | null"
+						"type": "string | null",
+						"description": "Closed dock pill label showing question or working counts, or null when idle."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "dockSummary",
@@ -177,17 +199,19 @@
 					{
 						"name": "dockSummary.model",
 						"type": "HubDockModel",
-						"required": true
+						"required": true,
+						"description": "Computed dock model containing asking and working agent lists."
 					}
 				],
 				"outputs": [
 					{
 						"name": "dockSummary",
-						"type": "string"
+						"type": "string",
+						"description": "Single-line header summary combining open question count and working agent count."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -195,6 +219,16 @@
 	"dependencies": [
 		{
 			"unit": "hub.function.projects-sessions-hub-home-presentation",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-direct-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
 			"origin": "derived"
 		}

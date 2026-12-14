@@ -1,0 +1,8 @@
+{
+	"request-review:call": {
+		"artboards-html": "artboards-html-sample",
+		"artboard-pngs": "artboard-pngs-sample",
+		"request": "request-sample"
+	},
+	"request-review:failure": {}
+}

@@ -1,0 +1,15 @@
+{
+	"name": "x9d4g6-haiku",
+	"goal": "Prove pinned Haiku sends text and PNGs only through logged-in Claude subscription and refuses missing login, keys, quota and invalid replies.",
+	"createdAt": "2026-12-12T12:26:52.886Z",
+	"updatedAt": "2026-12-12T12:29:52.413Z",
+	"steps": [
+		{
+			"id": "route",
+			"title": "Verify Claude child login, image delivery and fail-closed quota with a synthetic CLI",
+			"status": "complete",
+			"completedAt": "2026-12-12T12:29:52.413Z",
+			"evidence": "18 passing focused tests including temporary Claude executable and factory runner. ESLint clean. No real model calls."
+		}
+	]
+}

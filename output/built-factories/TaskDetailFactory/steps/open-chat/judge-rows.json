@@ -1,0 +1,30 @@
+[
+	{
+		"id": "open-chat:call",
+		"lane": "call",
+		"description": "Verify open-chat returns declared outputs [chatOpened, openedTarget] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onOpenChat",
+			"id",
+			"title",
+			"chatAvailable",
+			"chatTarget"
+		],
+		"expectedOutputFields": [
+			"chatOpened",
+			"openedTarget"
+		],
+		"fixture": "mock-open-chat"
+	},
+	{
+		"id": "open-chat:failure",
+		"lane": "failure",
+		"description": "Verify open-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-chat"
+	}
+]

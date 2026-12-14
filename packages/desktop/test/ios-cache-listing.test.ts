@@ -12,6 +12,7 @@ import { expect } from '../../../test/verificationExpect';
  * stay as they were.
  */
 const native = resolve(import.meta.dirname, '../ios/App/App/Remote');
+const account = resolve(import.meta.dirname, '../ios/App/App/Account');
 const checks = resolve(import.meta.dirname, '../ios/Checks/Native');
 const program = `import CryptoKit
 import Foundation
@@ -102,6 +103,7 @@ test.runIf(process.platform === 'darwin')(
 			const sources = readdirSync(native)
 				.filter((name) => name.endsWith('.swift') && name !== 'HarnessRemotePlugin.swift')
 				.map((name) => join(native, name));
+			sources.push(join(account, 'HubAccountModels.swift'), join(account, 'HubAccountVault.swift'));
 			const support = ['Bench.swift', 'Support.swift'].map((name) => join(checks, name));
 			const compile = spawnSync('xcrun', ['swiftc', ...sources, ...support, main, '-o', binary], {
 				encoding: 'utf8'

@@ -24,6 +24,10 @@ import {
 	writeQueueMetadata
 } from './tracker-notification-queue-repository/queueMetadata';
 import {
+	readOpenOutbox,
+	settledOutbox
+} from './tracker-notification-queue-repository/settledOutbox';
+import {
 	readQueueTable,
 	validateTable,
 	writeQueueTable
@@ -59,6 +63,7 @@ export class TrackerNotificationQueueRepository implements TrackerNotificationQu
 		return this.storage.transaction(() => {
 			const before = this.read();
 			const draft = globalThis.structuredClone(before);
+			draft.settledOutbox = settledOutbox(this.database);
 			const result = change(draft);
 			this.write(before, draft);
 			return result;
@@ -67,14 +72,15 @@ export class TrackerNotificationQueueRepository implements TrackerNotificationQu
 
 	private read(): TrackerNotificationState {
 		const db = this.database;
+		const metadata = readQueueMetadata(db);
 		return {
 			callbacks: readQueueTable(db, this.callbacks),
 			reminders: readQueueTable(db, reminderTable),
 			flags: readQueueTable(db, flagTable),
-			outbox: readQueueTable(db, outboxTable),
+			outbox: readOpenOutbox(db, metadata.inFlight),
 			attention: readQueueTable(db, attentionTable),
 			attentionItems: readQueueTable(db, attentionItemsTable),
-			...readQueueMetadata(db)
+			...metadata
 		};
 	}
 

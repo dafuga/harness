@@ -31,6 +31,7 @@
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerRunRequest.ts",
 			"src/commands/projects-sessions/tracker-command/nativeTrackerTimedItemRequest.ts",
+			"src/commands/projects-sessions/tracker-command/nativeTrackerWatchRequest.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerAddHint.ts",
 			"src/commands/projects-sessions/tracker-command/printNativeTrackerError.ts",
 			"src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts",
@@ -42,7 +43,13 @@
 			"src/commands/projects-sessions/tracker-command/trackerInstructionsBlock.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandPull.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingCheck.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingFailure.ts",
 			"src/commands/projects-sessions/tracker-command/trackerLandingGit.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemote.types.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteRetry.ts",
+			"src/commands/projects-sessions/tracker-command/trackerLandingRemoteScript.ts",
 			"src/commands/projects-sessions/tracker-command/trackerRequestTimeout.ts"
 		],
 		"symbols": [
@@ -55,6 +62,7 @@
 			"nativeJsonCommands",
 			"formatNativeTrackerInspection",
 			"formatNativeTrackerAdapterReply",
+			"renderNativeTrackerLaunch",
 			"formatNativeTrackerItem",
 			"nativeItemSuffix",
 			"nativeItemPrefix",
@@ -73,7 +81,9 @@
 			"nativeTrackerFlagBody",
 			"nativeTrackerAnswerBody",
 			"nativeTrackerBlockBody",
+			"nativeTrackerActionBody",
 			"nativeTrackerAutolaunchRequest",
+			"CommandFailureInput",
 			"NativeTrackerRefusal",
 			"NativeTrackerListener",
 			"NativeTrackerRequest",
@@ -90,7 +100,10 @@
 			"NativeTrackerRunReport",
 			"NativeTrackerPick",
 			"NativeTrackerRunRead",
+			"NativeTrackerDraftSummary",
+			"NativeTrackerDraftResponse",
 			"nativeTrackerDraftRequest",
+			"formatNativeTrackerDraft",
 			"wantsNativeTrackerHelp",
 			"printNativeTrackerHelp",
 			"nativeTrackerInspectionRequest",
@@ -105,6 +118,9 @@
 			"nativeTrackerRunRequest",
 			"nativeTrackerQuery",
 			"nativeTrackerTimedItemRequest",
+			"nativeTrackerWatchOptions",
+			"nativeTrackerWatchUsage",
+			"nativeTrackerWatchRequest",
 			"printNativeTrackerAddHint",
 			"refuseNativeTrackerRequest",
 			"readTrackerJsonFile",
@@ -124,12 +140,41 @@
 			"reconcileLanding",
 			"LandingPort",
 			"Checkout",
+			"LandingGit",
+			"CommonTicket",
+			"LandingTarget",
+			"PullSummary",
+			"CheckedReceipt",
+			"runLandingCheck",
+			"ensureLandingChecked",
+			"describeCommandFailure",
 			"trackerLandingGit",
+			"RemoteCheckTarget",
+			"RemoteResult",
+			"ReconnectOptions",
+			"LandingOptions",
+			"CommandResult",
+			"LandingCheckRunner",
+			"verifyCheckReceipt",
+			"e2eRequiredHost",
+			"remoteCheckInvocation",
+			"remoteCancelInvocation",
+			"repositoryName",
+			"assertSharedCheckScript",
+			"extractCommandStdout",
+			"isCheckTimeoutError",
+			"runCheckWithResume",
+			"sameCheckout",
+			"assertPull",
+			"isConnectionLost",
+			"runRemoteCheck",
+			"remoteCancelScript",
+			"remoteCheckScript",
 			"trackerRequestTimeout"
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "TrackerCommand.register.program",
@@ -177,8 +222,33 @@
 				"required": true
 			},
 			{
+				"name": "formatNativeTrackerInspection.first",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "formatNativeTrackerAdapterReply.reply",
 				"type": "NativeTrackerAdapterReply",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.data",
+				"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.ok",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.json",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderNativeTrackerLaunch.legacyRefusal",
+				"type": "() => Promise<number>",
 				"required": true
 			},
 			{
@@ -322,6 +392,21 @@
 				"required": true
 			},
 			{
+				"name": "nativeTrackerActionBody.command",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.words",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerActionBody.values",
+				"type": "NativeTrackerAskValues",
+				"required": true
+			},
+			{
 				"name": "nativeTrackerAutolaunchRequest.[mode, ...rest]",
 				"type": "string[]",
 				"required": true
@@ -332,8 +417,18 @@
 				"required": false
 			},
 			{
-				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+				"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerDraft.action",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerDraft.data",
+				"type": "NativeTrackerDraftResponse",
 				"required": true
 			},
 			{
@@ -428,12 +523,22 @@
 				"required": true
 			},
 			{
-				"name": "nativeTrackerTimedItemRequest.[id, ...words]",
+				"name": "nativeTrackerTimedItemRequest.words",
 				"type": "string[]",
 				"required": true
 			},
 			{
 				"name": "nativeTrackerTimedItemRequest.values",
+				"type": "Record<string, string | boolean | undefined>",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerWatchRequest.[action, target, ...rest]",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "nativeTrackerWatchRequest.values",
 				"type": "Record<string, string | boolean | undefined>",
 				"required": true
 			},
@@ -544,7 +649,7 @@
 			},
 			{
 				"name": "trackerLandPull.target",
-				"type": "{ id: string; pr: number }",
+				"type": "LandingTarget",
 				"required": true
 			},
 			{
@@ -554,7 +659,7 @@
 			},
 			{
 				"name": "trackerLandPull.git",
-				"type": "ReturnType<typeof trackerLandingGit>",
+				"type": "LandingGit",
 				"required": true
 			},
 			{
@@ -563,8 +668,13 @@
 				"required": true
 			},
 			{
-				"name": "reconcileLanding.target",
-				"type": "{ id: string; pr: number }",
+				"name": "reconcileLanding.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reconcileLanding.pr",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -574,7 +684,47 @@
 			},
 			{
 				"name": "reconcileLanding.git",
-				"type": "ReturnType<typeof trackerLandingGit>",
+				"type": "LandingGit",
+				"required": true
+			},
+			{
+				"name": "runLandingCheck.runner",
+				"type": "LandingCheckRunner",
+				"required": true
+			},
+			{
+				"name": "runLandingCheck.target",
+				"type": "{ id: string; head: string; base: string }",
+				"required": true
+			},
+			{
+				"name": "runLandingCheck.options",
+				"type": "LandingOptions",
+				"required": false
+			},
+			{
+				"name": "ensureLandingChecked.common",
+				"type": "CommonTicket",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.target",
+				"type": "{ id: string; head: string; base: string; factoryChanges: boolean }",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.queue",
+				"type": "LandingPort",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.git",
+				"type": "LandingGit",
+				"required": true
+			},
+			{
+				"name": "describeCommandFailure.error",
+				"type": "CommandFailureInput",
 				"required": true
 			},
 			{
@@ -585,6 +735,150 @@
 			{
 				"name": "trackerLandingGit.signal",
 				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "trackerLandingGit.options",
+				"type": "LandingOptions",
+				"required": false
+			},
+			{
+				"name": "verifyCheckReceipt.output",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.head",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.base",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifyCheckReceipt.expectedTree",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "e2eRequiredHost.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCheckInvocation.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCheckInvocation.target",
+				"type": "RemoteCheckTarget",
+				"required": true
+			},
+			{
+				"name": "remoteCancelInvocation.host",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "remoteCancelInvocation.target",
+				"type": "RemoteCheckTarget",
+				"required": true
+			},
+			{
+				"name": "repositoryName.remote",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertSharedCheckScript.packageJson",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractCommandStdout.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+			},
+			{
+				"name": "isCheckTimeoutError.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+			},
+			{
+				"name": "isCheckTimeoutError.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.run",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "runCheckWithResume.maxAttempts",
+				"type": "number",
+				"required": false,
+				"default": 6
+			},
+			{
+				"name": "sameCheckout.a",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "sameCheckout.b",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "assertPull.pr",
+				"type": "PullSummary",
+				"required": true
+			},
+			{
+				"name": "assertPull.checkout",
+				"type": "Checkout",
+				"required": true
+			},
+			{
+				"name": "assertPull.baseBranch",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isConnectionLost.error",
+				"type": "object | null | undefined",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.run",
+				"type": "() => Promise<T>",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
+				"name": "runRemoteCheck.options",
+				"type": "ReconnectOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "remoteCancelScript.target",
+				"type": "RemoteCheckTarget",
+				"required": true
+			},
+			{
+				"name": "remoteCheckScript.target",
+				"type": "RemoteCheckTarget",
 				"required": true
 			},
 			{
@@ -625,6 +919,10 @@
 			{
 				"name": "formatNativeTrackerAdapterReply",
 				"type": "string"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
+				"type": "unknown"
 			},
 			{
 				"name": "formatNativeTrackerItem",
@@ -695,6 +993,10 @@
 				"type": "unknown"
 			},
 			{
+				"name": "nativeTrackerActionBody",
+				"type": "unknown"
+			},
+			{
 				"name": "nativeTrackerAutolaunchRequest",
 				"type": "NativeTrackerRequest | undefined"
 			},
@@ -759,6 +1061,18 @@
 				"type": "NativeTrackerRequest | undefined"
 			},
 			{
+				"name": "nativeTrackerWatchOptions",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchUsage",
+				"type": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchRequest",
+				"type": "NativeTrackerRequest"
+			},
+			{
 				"name": "printNativeTrackerAddHint",
 				"type": "Promise<void>"
 			},
@@ -820,6 +1134,46 @@
 			},
 			{
 				"name": "trackerLandingGit",
+				"type": "unknown"
+			},
+			{
+				"name": "verifyCheckReceipt",
+				"type": "CheckedReceipt"
+			},
+			{
+				"name": "e2eRequiredHost",
+				"type": "string | undefined"
+			},
+			{
+				"name": "remoteCheckInvocation",
+				"type": "{ bin: string; args: string[] }"
+			},
+			{
+				"name": "repositoryName",
+				"type": "unknown"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"type": "unknown"
+			},
+			{
+				"name": "extractCommandStdout",
+				"type": "string"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"type": "boolean"
+			},
+			{
+				"name": "runCheckWithResume",
+				"type": "Promise<T>"
+			},
+			{
+				"name": "sameCheckout",
+				"type": "unknown"
+			},
+			{
+				"name": "assertPull",
 				"type": "unknown"
 			},
 			{
@@ -951,6 +1305,11 @@
 						"name": "formatNativeTrackerInspection.data",
 						"type": "NativeTrackerInspection",
 						"required": true
+					},
+					{
+						"name": "formatNativeTrackerInspection.first",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -975,6 +1334,39 @@
 					{
 						"name": "formatNativeTrackerAdapterReply",
 						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderNativeTrackerLaunch",
+				"inputs": [
+					{
+						"name": "renderNativeTrackerLaunch.data",
+						"type": "Parameters<typeof renderLaunch>[0] & { launch_state?: string; error?: string }",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.ok",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.json",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderNativeTrackerLaunch.legacyRefusal",
+						"type": "() => Promise<number>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderNativeTrackerLaunch",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -1331,6 +1723,34 @@
 				"errorStatus": "found"
 			},
 			{
+				"name": "nativeTrackerActionBody",
+				"inputs": [
+					{
+						"name": "nativeTrackerActionBody.command",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.words",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerActionBody.values",
+						"type": "NativeTrackerAskValues",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerActionBody",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "nativeTrackerAutolaunchRequest",
 				"inputs": [
 					{
@@ -1362,7 +1782,7 @@
 				"name": "nativeTrackerDraftRequest",
 				"inputs": [
 					{
-						"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+						"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 						"type": "string[]",
 						"required": true
 					}
@@ -1379,6 +1799,29 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerDraft",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerDraft.action",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "formatNativeTrackerDraft.data",
+						"type": "NativeTrackerDraftResponse",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerDraft",
+						"type": "string"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1612,7 +2055,7 @@
 						"required": true
 					},
 					{
-						"name": "nativeTrackerTimedItemRequest.[id, ...words]",
+						"name": "nativeTrackerTimedItemRequest.words",
 						"type": "string[]",
 						"required": true
 					},
@@ -1629,6 +2072,34 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "nativeTrackerWatchRequest",
+				"inputs": [
+					{
+						"name": "nativeTrackerWatchRequest.[action, target, ...rest]",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "nativeTrackerWatchRequest.values",
+						"type": "Record<string, string | boolean | undefined>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "nativeTrackerWatchRequest",
+						"type": "NativeTrackerRequest"
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -1911,7 +2382,7 @@
 				"inputs": [
 					{
 						"name": "trackerLandPull.target",
-						"type": "{ id: string; pr: number }",
+						"type": "LandingTarget",
 						"required": true
 					},
 					{
@@ -1921,7 +2392,7 @@
 					},
 					{
 						"name": "trackerLandPull.git",
-						"type": "ReturnType<typeof trackerLandingGit>",
+						"type": "LandingGit",
 						"required": true
 					},
 					{
@@ -1948,8 +2419,13 @@
 				"name": "reconcileLanding",
 				"inputs": [
 					{
-						"name": "reconcileLanding.target",
-						"type": "{ id: string; pr: number }",
+						"name": "reconcileLanding.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reconcileLanding.pr",
+						"type": "number",
 						"required": true
 					},
 					{
@@ -1959,7 +2435,7 @@
 					},
 					{
 						"name": "reconcileLanding.git",
-						"type": "ReturnType<typeof trackerLandingGit>",
+						"type": "LandingGit",
 						"required": true
 					}
 				],
@@ -1978,6 +2454,90 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "runLandingCheck",
+				"inputs": [
+					{
+						"name": "runLandingCheck.runner",
+						"type": "LandingCheckRunner",
+						"required": true
+					},
+					{
+						"name": "runLandingCheck.target",
+						"type": "{ id: string; head: string; base: string }",
+						"required": true
+					},
+					{
+						"name": "runLandingCheck.options",
+						"type": "LandingOptions",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runLandingCheck",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureLandingChecked",
+				"inputs": [
+					{
+						"name": "ensureLandingChecked.common",
+						"type": "CommonTicket",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.target",
+						"type": "{ id: string; head: string; base: string; factoryChanges: boolean }",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.queue",
+						"type": "LandingPort",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.git",
+						"type": "LandingGit",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureLandingChecked",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "describeCommandFailure",
+				"inputs": [
+					{
+						"name": "describeCommandFailure.error",
+						"type": "CommandFailureInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "describeCommandFailure",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "trackerLandingGit",
 				"inputs": [
 					{
@@ -1989,12 +2549,371 @@
 						"name": "trackerLandingGit.signal",
 						"type": "AbortSignal",
 						"required": true
+					},
+					{
+						"name": "trackerLandingGit.options",
+						"type": "LandingOptions",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "trackerLandingGit",
 						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyCheckReceipt",
+				"inputs": [
+					{
+						"name": "verifyCheckReceipt.output",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.head",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.base",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifyCheckReceipt.expectedTree",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyCheckReceipt",
+						"type": "CheckedReceipt"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "e2eRequiredHost",
+				"inputs": [
+					{
+						"name": "e2eRequiredHost.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "e2eRequiredHost",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCheckInvocation",
+				"inputs": [
+					{
+						"name": "remoteCheckInvocation.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "remoteCheckInvocation.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCheckInvocation",
+						"type": "{ bin: string; args: string[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCancelInvocation",
+				"inputs": [
+					{
+						"name": "remoteCancelInvocation.host",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "remoteCancelInvocation.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCancelInvocation",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "repositoryName",
+				"inputs": [
+					{
+						"name": "repositoryName.remote",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "repositoryName",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertSharedCheckScript",
+				"inputs": [
+					{
+						"name": "assertSharedCheckScript.packageJson",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertSharedCheckScript",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractCommandStdout",
+				"inputs": [
+					{
+						"name": "extractCommandStdout.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractCommandStdout",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isCheckTimeoutError",
+				"inputs": [
+					{
+						"name": "isCheckTimeoutError.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A caught exception may be any thrown value; the function inspects it before use."
+					},
+					{
+						"name": "isCheckTimeoutError.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isCheckTimeoutError",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "runCheckWithResume",
+				"inputs": [
+					{
+						"name": "runCheckWithResume.run",
+						"type": "() => Promise<T>",
+						"required": true
+					},
+					{
+						"name": "runCheckWithResume.maxAttempts",
+						"type": "number",
+						"required": false,
+						"default": 6
+					}
+				],
+				"outputs": [
+					{
+						"name": "runCheckWithResume",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sameCheckout",
+				"inputs": [
+					{
+						"name": "sameCheckout.a",
+						"type": "Checkout",
+						"required": true
+					},
+					{
+						"name": "sameCheckout.b",
+						"type": "Checkout",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameCheckout",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "assertPull",
+				"inputs": [
+					{
+						"name": "assertPull.pr",
+						"type": "PullSummary",
+						"required": true
+					},
+					{
+						"name": "assertPull.checkout",
+						"type": "Checkout",
+						"required": true
+					},
+					{
+						"name": "assertPull.baseBranch",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertPull",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "isConnectionLost",
+				"inputs": [
+					{
+						"name": "isConnectionLost.error",
+						"type": "object | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isConnectionLost",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runRemoteCheck",
+				"inputs": [
+					{
+						"name": "runRemoteCheck.run",
+						"type": "() => Promise<T>",
+						"required": true
+					},
+					{
+						"name": "runRemoteCheck.signal",
+						"type": "AbortSignal",
+						"required": true
+					},
+					{
+						"name": "runRemoteCheck.options",
+						"type": "ReconnectOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "runRemoteCheck",
+						"type": "Promise<T>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCancelScript",
+				"inputs": [
+					{
+						"name": "remoteCancelScript.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCancelScript",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "remoteCheckScript",
+				"inputs": [
+					{
+						"name": "remoteCheckScript.target",
+						"type": "RemoteCheckTarget",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "remoteCheckScript",
+						"type": "string"
 					}
 				],
 				"errors": [],
@@ -2044,6 +2963,11 @@
 		},
 		{
 			"unit": "command.projects-sessions-tracker-command-run-local-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.projects-sessions-tracker-command-tracker-landing-messages",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -2118,6 +3042,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-normalize-tracker-item-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-ask-options",
 			"via": "import",
 			"origin": "derived"
@@ -2144,6 +3073,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

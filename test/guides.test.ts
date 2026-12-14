@@ -109,4 +109,5 @@ test('available guide topics are unique for CLI error output', () => {
 
 	expect(topics).toEqual([...new Set(topics)]);
 	expect(topics.filter((topic) => topic === 'controller')).toHaveLength(1);
+	expect(topics).toContain('framework');
 });

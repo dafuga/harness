@@ -71,7 +71,7 @@ test('Provides strict unit indexing defaults', () => {
 			'specification/budgets/ledger.ndjson',
 			'specification/workloads'
 		],
-		globalFileCount: 21,
+		globalFileCount: 22,
 		includesConfigFile: true,
 		defaults: {
 			schemaVersion: 1,

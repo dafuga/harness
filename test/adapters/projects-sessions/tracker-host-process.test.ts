@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { expect, test, vi } from 'vitest';
 import { TrackerHostProcessAdapter } from '../../../src/adapters/projects-sessions/TrackerHostProcessAdapter';
+import { runTrackerHostCommand } from '../../../src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
 import { measureWorkload } from '../../support/measureWorkload';
 import { withTempDir } from '../../support/temporary';
 
@@ -67,12 +68,35 @@ async function proveProcessIsolation(root: string) {
 		const aborted = new AbortController();
 		aborted.abort(new Error('fixture cancellation'));
 		expect(() => driver.request('inspect', {}, aborted.signal)).toThrow('fixture cancellation');
+		await proveCommandCause(path);
 		await proveMissingCompletion(driver);
 		await proveExitedWithoutCallback(driver);
 		chmodSync(path, 0o722);
 		expect(() => new TrackerHostProcessAdapter(path)).toThrow('owner-controlled executable');
 	} finally {
 		vi.unstubAllEnvs();
+	}
+}
+
+async function proveCommandCause(path: string) {
+	const child = new childProcess.ChildProcess();
+	const kill = vi.spyOn(child, 'kill').mockReturnValue(true);
+	const spawn = vi.mocked(childProcess.spawn).mockReturnValue(child);
+	vi.useFakeTimers();
+	try {
+		const pending = runTrackerHostCommand(path, ['inspect'], new AbortController().signal).catch(
+			(error) => error
+		);
+		await vi.advanceTimersByTimeAsync(30_000);
+		const error = await pending;
+		expect(error).toMatchObject({
+			message: 'Tracker host command did not complete',
+			cause: expect.objectContaining({ message: '30-second host command deadline expired' })
+		});
+		expect(kill).toHaveBeenCalledWith('SIGKILL');
+	} finally {
+		spawn.mockReset();
+		vi.useRealTimers();
 	}
 }
 

@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { boardHome, noSidewaysScroll, sizes } from './hub-home-board-page';
+import { captureNeedsYou } from './hub-home-capture';
+import { canaryAsk } from '../../../../scripts/needs-you-canary/canaryAsk';
+import {
+	pressOptionScript,
+	rowLabelsScript
+} from '../../../../scripts/needs-you-canary/hubRowScripts';
 
 /** The Needs you and Waiting columns, drawn from made-up records a synthetic linked Mac answers with. */
 test.setTimeout(60000);
@@ -12,7 +18,7 @@ for (const size of ['desktop', 'phone'] as const)
 	test(`Waiting says what it waits on, and only Needs you says Urgent (${size})`, async ({
 		page
 	}) => {
-		await boardHome(page, size);
+		const chats = await boardHome(page, size);
 		await showColumn(page, 'Needs you');
 		await expect(column(page, 'Needs you').locator('.hb-urgent')).toHaveText(['Urgent']);
 		await showColumn(page, 'Waiting');
@@ -27,16 +33,52 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(panel).toContainText('Waiting on the sample account from [ab12cd]');
 		await expect(panel).toContainText('Draft is ready; waiting on the sample account');
 		await expect(panel).not.toContainText('Blocked');
+		const question = 'Which layout should the catalogue open with?';
+		expect(await page.evaluate(rowLabelsScript('the sample account'))).toBeNull();
+		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(false);
+		await panel.getByRole('button', { name: 'Close viewer' }).click();
+		await page.goto('/');
+		await expect(page.locator('.hs-shell')).toHaveAttribute('data-page', 'home');
+		const readChoices = () => page.evaluate<string[] | null>(rowLabelsScript(question));
+		try {
+			await expect.poll(readChoices).toEqual(expect.arrayContaining(['Grid', 'List']));
+		} finally {
+			await captureNeedsYou(page, `canary-board-${size}`);
+		}
+		expect(await page.evaluate(pressOptionScript('the sample account', 'List'))).toBe(false);
+		expect(await page.evaluate(pressOptionScript(question, 'List'))).toBe(true);
+		await expect
+			.poll(() => chats)
+			.toMatchObject([{ kind: 'answer', itemId: 'catalogue', option: 2, text: 'List' }]);
 		await noSidewaysScroll(page, sizes[size].width);
 	});
 
 for (const size of ['desktop', 'phone'] as const)
 	test(`Needs you is first and never cut short (${size})`, async ({ page }) => {
-		await boardHome(page, size, 'dark', { questions: 6 });
+		const recentCanary = canaryAsk({
+			surface: 'web',
+			release: 'sample',
+			nonce: 'a0b1c2',
+			expected: 2,
+			byHand: false
+		});
+		const chats = await boardHome(page, size, 'dark', { questions: 30, recentCanary });
 		await showColumn(page, 'Needs you');
-		await expect(needCards(page).filter({ visible: true })).toHaveCount(7);
+		await expect(needCards(page).first()).toBeVisible();
+		await expect(needCards(page).filter({ hasText: recentCanary.marker })).toHaveCount(0);
 		await expect(column(page, 'Needs you').getByRole('button', { name: /more$/ })).toHaveCount(0);
 		await expect(page.locator('.hb-column').first()).toHaveAttribute('data-column', 'needs');
+		try {
+			await expect
+				.poll(() => page.evaluate(rowLabelsScript(recentCanary.marker)))
+				.toEqual(expect.arrayContaining(recentCanary.labels));
+		} finally {
+			await captureNeedsYou(page, `canary-long-board-${size}`);
+		}
+		expect(await page.evaluate(pressOptionScript(recentCanary.marker, 'Canary B'))).toBe(true);
+		await expect
+			.poll(() => chats)
+			.toMatchObject([{ kind: 'answer', itemId: 'catalogue', option: 2, text: 'Canary B' }]);
 		await noSidewaysScroll(page, sizes[size].width);
 	});
 

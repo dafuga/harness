@@ -1,0 +1,106 @@
+[
+	{
+		"id": "read-brief:call",
+		"lane": "call",
+		"description": "Verify read-brief returns the declared output checked-brief (a 5-15 line brief with a valid factory name and budget) when given a tracker item.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		],
+		"expectedOutputFields": [
+			"checked-brief"
+		]
+	},
+	{
+		"id": "read-brief:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify read-brief reads the brief file and the tracker item, and takes the declared inputs.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		],
+		"expectedTools": [
+			"fs:read-brief",
+			"tracker:read-item"
+		]
+	},
+	{
+		"id": "read-brief:refused-no-tracker-item",
+		"lane": "failure",
+		"description": "Verify read-brief refuses with E_NO_TRACKER_ITEM and produces no checked-brief when no tracker item is given.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"budget",
+			"mock"
+		]
+	},
+	{
+		"id": "read-brief:mock-refuses-paid-calls",
+		"lane": "call",
+		"description": "Verify that in mock mode read-brief runs locally and refuses any paid call with E_PAID_CALL_IN_MOCK.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		]
+	},
+	{
+		"id": "read-brief:failure",
+		"lane": "failure",
+		"description": "Verify read-brief honors failurePolicy (stop) on error. A brief outside 5-15 lines raises E_BRIEF_SIZE, the step stops, and no checked-brief is produced.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		]
+	},
+	{
+		"id": "read-brief:invalid-name",
+		"lane": "failure",
+		"description": "Verify read-brief stops with E_NAME_INVALID when the factory name is invalid.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		]
+	},
+	{
+		"id": "read-brief:budget-cap",
+		"lane": "failure",
+		"description": "Verify read-brief stops with E_BUDGET_CAP when the budget is invalid or over the cap.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"name",
+			"goal|spec|from",
+			"trackerItem",
+			"budget",
+			"mock"
+		]
+	}
+]

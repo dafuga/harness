@@ -1,19 +1,33 @@
 // @harness-uid u_sbz3zzk4fx
 import { randomUUID } from 'node:crypto';
-import { unlinkSync } from 'node:fs';
+import { existsSync, unlinkSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
 import type { ResourceContext } from '../../src/core/execution-runtimes/resourceTypes';
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import type { CheckSnapshot } from './checkExecution.types';
+import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
-import { isRootUnitCheck, preferredUnitWorkers, unitWorkerArguments } from './checkUnitWorkers';
+import { trackCheckStep } from './checkStall';
+import {
+	isPlaywrightBatchCheck,
+	isRootUnitCheck,
+	isVitestBatchCheck,
+	preferredUnitWorkers,
+	unitWorkerArguments
+} from './checkUnitWorkers';
 import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 	const { resources, env, signal } = snapshot;
-	const preferred = isRootUnitCheck(check) ? await preferredUnitWorkers(resources, env) : 1;
+	const usesWorkers =
+		isRootUnitCheck(check) ||
+		isVitestBatchCheck(check) ||
+		isPlaywrightBatchCheck(check) ||
+		check.id === 'test:e2e';
+	const cap = check.browser ? 2 : 4;
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(
@@ -26,8 +40,10 @@ export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 			async (context) => {
 				started = true;
 				await snapshot.beforeStart();
-				return await runUnitAcrossHosts(snapshot, check, (shard) =>
-					invokeCheck(snapshot, context, shard, workers)
+				return await trackCheckStep(() =>
+					runUnitAcrossHosts(snapshot, check, (shard) =>
+						invokeCheck(snapshot, context, shard, workers)
+					)
 				);
 			},
 			{ signal, env, waitTimeoutMs }
@@ -59,11 +75,14 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
-	if (isRootUnitCheck(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (isRootUnitCheck(check) || check.id === 'test:e2e')
+		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (check.browser) await assignBrowserTestPorts(env);
+	const commandArgs = displayArguments(args, check.browser, env);
 	try {
 		return await runIsolated({
 			command: '/usr/bin/nice',
-			args: backgroundArguments(args),
+			args: backgroundArguments(commandArgs),
 			cwd,
 			env,
 			signal: snapshot.signal,
@@ -75,4 +94,24 @@ export async function invokeCheck(
 	} finally {
 		if (config) unlinkSync(config);
 	}
+}
+
+function displayArguments(
+	args: string[],
+	browser: boolean | undefined,
+	env: Record<string, string | undefined>
+): string[] {
+	if (!browser || process.platform !== 'linux' || env.DISPLAY) return args;
+	const xvfbRun = findExecutable('xvfb-run', env);
+	if (!xvfbRun) return args;
+	return [xvfbRun, '-a', '-s', '-screen 0 1920x1080x24', '--', ...args];
+}
+
+function findExecutable(name: string, env: Record<string, string | undefined>): string | undefined {
+	for (const dir of (env.PATH ?? '/usr/bin:/bin').split(':')) {
+		if (!dir) continue;
+		const candidate = join(dir, name);
+		if (existsSync(candidate)) return candidate;
+	}
+	return undefined;
 }

@@ -2,7 +2,9 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_cjl5w5l4gh -->
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
+	import Modal from '$shared/Modal.svelte';
 	import WorkspaceShell from '$desktop/components/projects-sessions/WorkspaceShell.svelte';
 	import { createWorkspaceStore } from '$desktop/lib/stores/projects-sessions/workspace.svelte';
 	import { ProjectSyncService } from '$desktop/services/projects-sessions/ProjectSyncService';
@@ -14,6 +16,14 @@
 	import HubFrame from '../shared-primitives/HubFrame.svelte';
 	const { api, session } = browserContext();
 	const workspace = createWorkspaceStore();
+	const phone = new MediaQuery('(max-width: 560px)');
+	let menuOpen = $state(false);
+	let menuButton: HTMLButtonElement;
+	async function closeMenu() {
+		menuOpen = false;
+		await tick();
+		menuButton?.focus();
+	}
 	/** The account whose projects are open; the route shows this only while one is signed in. */
 	let holder = session.actor?.id ?? null;
 	const show = () => {
@@ -61,10 +71,24 @@
 	></svelte:head
 >
 {#if workspace.snapshot}<WorkspaceShell {workspace}
-		>{#snippet account()}<AccountMenu
-				projectId={workspace.projectId ?? undefined}
-			/>{/snippet}</WorkspaceShell
-	>{:else}<HubFrame
+		>{#snippet account()}
+			{#if phone.current}
+				<hx-button
+					bind:this={menuButton}
+					class="account-menu-button"
+					type="button"
+					aria-haspopup="dialog"
+					onclick={() => (menuOpen = true)}>Menu</hx-button
+				>
+			{:else}
+				<AccountMenu projectId={workspace.projectId ?? undefined} />
+			{/if}
+		{/snippet}</WorkspaceShell
+	><Modal open={phone.current && menuOpen} title="Menu" variant="text" onClose={closeMenu}>
+		<hx-div class="account account-rows"
+			><AccountMenu projectId={workspace.projectId ?? undefined} /></hx-div
+		>
+	</Modal>{:else}<HubFrame
 		><hx-section class="hub-card">
 			{#if workspace.error}<hx-h1>This project could not be opened</hx-h1>
 				<hx-p class="error" role="alert">{workspace.error}</hx-p>{:else}<hx-p class="muted">

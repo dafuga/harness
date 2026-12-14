@@ -2,8 +2,8 @@ import { isHubHomePreview } from './hubHomeCatalogData';
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
 import { recordPreviewCapture } from './recordPreviewCapture';
-import { captureClip, usesNativePopup } from './previewCapturePolicy';
-import { routeShellCatalog } from './shellCatalogRoutes';
+import { captureClip, requiresCaptureForGeometry, usesNativePopup } from './previewCapturePolicy';
+import { assertHubRouteReady, routeShellCatalog } from './shellCatalogRoutes';
 import type { PreviewCaptureTarget } from './previewPage.types';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { join } from 'node:path';
@@ -23,6 +23,7 @@ import {
 	assertPreviewCaptureState,
 	assertPreviewLoading,
 	assertPreviewMessages,
+	isBrokenPreviewImage,
 	previewWaitUntil,
 	settlePreviewImages
 } from './previewReadinessAssertions';
@@ -88,7 +89,9 @@ export async function readyPreview(page: Page, id: string, variant = '') {
 	const content = page.locator(`[data-preview-unit="${id}"]`);
 	await expect(content).toBeAttached();
 	if (['desktop.page.root', 'desktop.component.projects-sessions-desktop-home'].includes(id))
-		await expect(content.getByRole('list', { name: 'Project directory' })).toBeVisible();
+		await expect(content.getByRole('list', { name: 'Summary', exact: true })).toContainText(
+			'Needs you 1'
+		);
 	if (id === 'hub.component.projects-sessions-hub-home-dialogs')
 		await expect(content.getByRole('dialog', { name: 'Plans' })).toBeVisible();
 	if (id === 'hub.component.projects-sessions-hub-home-plan-detail')
@@ -122,8 +125,6 @@ async function openDeploymentDialog(page: Page, content: Locator, id: string) {
 		if (dialog === 'Deploy') await expect(page.getByText('Loading promotion…')).toHaveCount(0);
 	}
 }
-const hubHeadline = /^\d+ sessions? running(?: for \d+ agents?)?, 1 needs you$/;
-
 /** Wait for the real route store, rather than its earlier gate or loading frame. */
 async function readyRoute(page: Page, id: string) {
 	if (overviewPreviews.has(id))
@@ -142,16 +143,7 @@ async function readyRoute(page: Page, id: string) {
 	};
 	if (headings[id])
 		await expect(page.getByRole('heading', { name: headings[id], exact: true })).toBeVisible();
-	if (id === 'hub.page.projects-project-id-harness-path')
-		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
-	if (id === 'hub.page.projects-project-id-members')
-		await expect(
-			page.getByRole('cell', { name: 'ada@example.invalid', exact: true })
-		).toBeVisible();
-	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
-		await expect(page.getByRole('heading', { name: hubHeadline })).toBeVisible();
-	else if (isHubHomePreview(id))
-		await expect(page.locator('[data-catalog-home-part]')).toBeAttached();
+	await assertHubRouteReady(page, id);
 }
 const publicDownloadPreview = new Set([
 	'hub.component.public-site-home-page',
@@ -159,13 +151,12 @@ const publicDownloadPreview = new Set([
 ]);
 const overviewPreviews = new Set([
 	'desktop.page.projects',
-	'hub.page.projects',
 	'hub.page.tracker-overview',
 	'reports.page.harness-projects'
 ]);
 
 async function routeProjectOverview(page: Page, id: string) {
-	if (overviewPreviews.has(id) && id !== 'desktop.page.projects') {
+	if ((overviewPreviews.has(id) || id === 'hub.page.projects') && id !== 'desktop.page.projects') {
 		const path = id === 'reports.page.harness-projects' ? 'project-overview' : 'tracker-overview';
 		await page.route(`**/api/${path}`, (route) => route.fulfill({ json: allStatesSnapshot() }));
 	}
@@ -173,13 +164,6 @@ async function routeProjectOverview(page: Page, id: string) {
 		await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>
 			route.fulfill({ status: 200, contentType: 'application/zip' })
 		);
-}
-
-function isBrokenPreviewImage(id: string, variant: string) {
-	return (
-		variant === 'image-error' &&
-		['reports.component.evidence-card', 'reports.component.entity-states'].includes(id)
-	);
 }
 
 export async function capturePreview(
@@ -194,7 +178,13 @@ export async function capturePreview(
 	await assertPreviewCaptureState(page.locator(`[data-preview-unit="${id}"]`), id, interaction);
 	await settlePreviewAudio(page.locator(`[data-preview-unit="${id}"]`), id, variant);
 	await frameDesktopCapture(page, id);
-	if (!evidenceRequested() && !process.env.COMPONENT_PREVIEW_SHOTS && !nativeOpen) return;
+	if (
+		!evidenceRequested() &&
+		!process.env.COMPONENT_PREVIEW_SHOTS &&
+		!nativeOpen &&
+		!requiresCaptureForGeometry(id, interaction)
+	)
+		return;
 	const bounds = await previewCaptureBounds(page, id, variant);
 	// A native popup is captured from the visible viewport, so its declared bounds stop there.
 	const clip = captureClip(page, bounds, nativeOpen);
@@ -205,15 +195,17 @@ export async function capturePreview(
 		animations: 'disabled',
 		caret: 'hide'
 	});
-	const state = previewState(id, variant);
-	if (process.env.COMPONENT_PREVIEW_SHOTS) {
-		mkdirSync(process.env.COMPONENT_PREVIEW_SHOTS, { recursive: true });
-		await import('node:fs/promises').then((fs) =>
-			fs.writeFile(join(process.env.COMPONENT_PREVIEW_SHOTS!, `${state}-${viewport}.png`), bytes)
-		);
-	}
+	await savePreviewShot(bytes, `${previewState(id, variant)}-${viewport}.png`);
 	if (!evidenceRequested()) return { clip, bytes };
 	await recordPreviewCapture(home, { id, variant, viewport, clip, bytes, reportDialog });
 	if (pageUnitIds.has(id)) await previewNavigation(page, id, viewport, variant);
 	return { clip, bytes };
+}
+
+async function savePreviewShot(bytes: Buffer, name: string) {
+	const directory = process.env.COMPONENT_PREVIEW_SHOTS;
+	if (!directory) return;
+	mkdirSync(directory, { recursive: true });
+	const { writeFile } = await import('node:fs/promises');
+	await writeFile(join(directory, name), bytes);
 }

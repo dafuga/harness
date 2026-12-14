@@ -1,0 +1,167 @@
+{
+	"artboard": "designs/lists/ListDesktop.html",
+	"artboardBlob": "bd3207a05cf340e38f492c41c2ba92e57d92cf08",
+	"revision": "509ba4b81c548300bbe6e6f18ada0dc5884e3c2d",
+	"crops": {
+		"list-detail.png": {
+			"selector": "main.content",
+			"rect": {
+				"x": 220,
+				"y": 64,
+				"width": 1220,
+				"height": 836
+			},
+			"blob": "3ad9709ad48bcca42c2b4d8012bfeb8ead8ad090"
+		},
+		"sidebar.png": {
+			"selector": ".stack",
+			"rect": {
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 533.390625
+			},
+			"blob": "b5b45068ccb2211af7fe91f11d34587db4dda272"
+		},
+		"item-row.png": {
+			"selector": ".it:has-text(\"Oat milk\")",
+			"rect": {
+				"x": 253,
+				"y": 261,
+				"width": 738,
+				"height": 55
+			},
+			"blob": "bfbf16dbcd11e7cf3d335ebe477e09041b5334d5"
+		},
+		"progress-section.png": {
+			"selector": ".stack .card:has(h3:text-is(\"Progress\"))",
+			"rect": {
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 139.796875
+			},
+			"blob": "9d11cbd804464a7faabbdf1807ea25124a1994a6"
+		},
+		"tracking-section.png": {
+			"selector": ".stack .card:has(h3:text-is(\"Tracking\"))",
+			"rect": {
+				"x": 1008,
+				"y": 311.796875,
+				"width": 400,
+				"height": 214
+			},
+			"blob": "08d70740b5ea67508883262ac4ed176b4dedf881"
+		},
+		"agents-section.png": {
+			"selector": ".stack .card:has(h3:text-is(\"Agents that can add\"))",
+			"rect": {
+				"x": 1008,
+				"y": 541.796875,
+				"width": 400,
+				"height": 147.59375
+			},
+			"blob": "7e34eccb55e9d5ad14f7fbf53e1c86e8b980b1e0"
+		},
+		"settings-list.png": {
+			"selector": ".stack .card:has(.kv)",
+			"rect": {
+				"x": 1008,
+				"y": 311.796875,
+				"width": 400,
+				"height": 214
+			},
+			"blob": "08d70740b5ea67508883262ac4ed176b4dedf881"
+		},
+		"settings-row.png": {
+			"selector": ".kv:has-text(\"Show on Home\")",
+			"rect": {
+				"x": 1009,
+				"y": 356.796875,
+				"width": 398,
+				"height": 56
+			},
+			"blob": "9d5599187fd0a7a09127cb1b6e32cc04568e3eda"
+		},
+		"agent-chip.png": {
+			"selector": ".pchip:not(.add)",
+			"rect": {
+				"x": 1025,
+				"y": 586.796875,
+				"width": 115.1875,
+				"height": 36
+			},
+			"blob": "afb85989972fd4edd5aaefaeb59c456991764a73"
+		},
+		"add-agent.png": {
+			"selector": ".pchip.add",
+			"rect": {
+				"x": 1274.984375,
+				"y": 586.796875,
+				"width": 112.34375,
+				"height": 36
+			},
+			"blob": "d3d463390b450c92d122d3ad8bd9a86cb6e86079"
+		},
+		"tracking-toggle.png": {
+			"selector": ".kv .tog",
+			"rect": {
+				"x": 1347,
+				"y": 372.296875,
+				"width": 44,
+				"height": 26
+			},
+			"blob": "895448a665efc65097ac8cfc3ccf86a5e622294e"
+		},
+		"progress-bar.png": {
+			"selector": ".stack .prog",
+			"rect": {
+				"x": 1025,
+				"y": 244,
+				"width": 366,
+				"height": 8
+			},
+			"blob": "1ca73729af0c3fd02aa2939c81fcf9dc784a90c4"
+		},
+		"add-item.png": {
+			"selector": ".addrow",
+			"rect": {
+				"x": 253,
+				"y": 201,
+				"width": 738,
+				"height": 60
+			},
+			"blob": "82db2099a8f1c501850763edfd0386981d0d4d17"
+		},
+		"section-heading.png": {
+			"selector": "main .card-head:has-text(\"To do\")",
+			"rect": {
+				"x": 253,
+				"y": 157,
+				"width": 738,
+				"height": 44
+			},
+			"blob": "945c2263d527c38568c557a53235ce3255c9d6cb"
+		},
+		"card-frame.png": {
+			"selector": ".stack .card:has(.prog)",
+			"rect": {
+				"x": 1008,
+				"y": 156,
+				"width": 400,
+				"height": 139.796875
+			},
+			"blob": "9d11cbd804464a7faabbdf1807ea25124a1994a6"
+		},
+		"detail-list.png": {
+			"selector": ".kv:has-text(\"Reminder\")",
+			"rect": {
+				"x": 1009,
+				"y": 412.796875,
+				"width": 398,
+				"height": 56
+			},
+			"blob": "cd59ec6e1f47c7a099bdfda191e4182db29e559f"
+		}
+	}
+}

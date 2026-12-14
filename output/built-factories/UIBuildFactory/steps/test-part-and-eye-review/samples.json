@@ -1,0 +1,143 @@
+{
+	"test-part-and-eye-review:ai-success": {
+		"validated-request": {
+			"mock": true
+		},
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"part-review-result": {
+					"ok": true,
+					"passed": true,
+					"summary": "MOCK review of the requested parts",
+					"results": [
+						{
+							"part": "{{part}}",
+							"target": "{{target}}",
+							"testerPassed": true,
+							"eyeReviewPassed": true,
+							"notes": "MOCK review"
+						}
+					],
+					"visualFailures": [],
+					"eyeReview": {
+						"reviewedParts": 1,
+						"visualFailures": 0,
+						"conclusion": "pass"
+					}
+				}
+			}
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"test-part-and-eye-review:ai-refused": {
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Eye review cannot be completed because visual rendering evidence for the judge rows is insufficient"
+			}
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	},
+	"test-part-and-eye-review:ai-failure": {
+		"module-test-result": {
+			"ok": true,
+			"passed": true
+		},
+		"ui-part-code": "export function ShellPart() { return (<section data-part='shell' data-target='production-web'><header>Shell</header><main id='app-root' /><nav aria-label='Primary' /></section>); }",
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		},
+		"$actions": {
+			"part-tester:run": {
+				"reply": {
+					"ok": true,
+					"passed": true
+				}
+			}
+		}
+	}
+}

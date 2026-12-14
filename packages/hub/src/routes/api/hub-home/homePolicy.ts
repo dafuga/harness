@@ -39,7 +39,6 @@ async function verifiedOwner(request: Request, deps: HomeDeps) {
 	const session = await deps.sessions.resolve(request);
 	return session?.actor.id === deps.ownerId ? session : null;
 }
-
 export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Response> {
 	const url = new URL(request.url);
 	const read = url.pathname === root && request.method === 'GET';

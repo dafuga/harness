@@ -44,11 +44,10 @@ function withLive(external: HomeProviderReadings, live: HomeSubscription[]): Hom
  */
 export function createHomeProviderReader(file?: string, sources: QuotaSource[] = []) {
 	let lastRead = -Infinity;
+	let pending: Promise<HomeProviderReadings> | undefined;
 	let cached: HomeProviderReadings = noProviders;
 	const last = new Map<QuotaSource, HomeSubscription>();
-	return async (now: number): Promise<HomeProviderReadings> => {
-		if (now - lastRead < every) return cached;
-		lastRead = now;
+	async function refresh(now: number): Promise<HomeProviderReadings> {
 		const [external] = await Promise.all([
 			readExternal(file),
 			...sources.map(async (source) => {
@@ -56,7 +55,16 @@ export function createHomeProviderReader(file?: string, sources: QuotaSource[] =
 				if (reading) last.set(source, reading);
 			})
 		]);
+		lastRead = now;
 		cached = withLive(external, [...last.values()]);
 		return cached;
+	}
+	return async (now: number): Promise<HomeProviderReadings> => {
+		if (pending) return pending;
+		if (now - lastRead < every) return cached;
+		pending = refresh(now).finally(() => {
+			pending = undefined;
+		});
+		return pending;
 	};
 }

@@ -1,0 +1,67 @@
+{
+	"name": "facc8y-dormant",
+	"goal": "Preserve dormant queue history and block competing workers",
+	"createdAt": "2026-12-12T06:18:59.356Z",
+	"updatedAt": "2026-12-12T06:24:25.845Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:19:00.235Z",
+			"evidence": "NUC has 286 historic requests, zero pending and idle zero-byte latch. Presence alone should not reject."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:19:01.129Z",
+			"evidence": "Exercise idle history, pending, competing worker and invalid local files with temporary SQLite databases."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:21.247Z",
+			"evidence": "Harness recorded 654d0af121e in fake homes. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:22.775Z",
+			"evidence": "a97c472b1a2. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T06:24:25.845Z",
+			"evidence": "Unchanged tests passed at a97c472b1a2. Reserve idle latch and preserve 286 rows. Refuse busy or pending queues."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

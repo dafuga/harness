@@ -4,7 +4,7 @@
 	"uid": "u_xba7ieg4je",
 	"kind": "repository",
 	"title": "TrackerItemReadRepository",
-	"responsibility": "Read Tracker items and digests from SQLite with stage projection and stage filters.",
+	"responsibility": "Read Tracker items and digests from SQLite, including compact Home lists and the selected cards with their notes.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -17,10 +17,16 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readHomeItems.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/recurringDigestProblem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields.ts",
-			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts"
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerTaskTypeFields.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts"
 		],
 		"symbols": [
 			"trackerManualIntakeProjection",
@@ -37,12 +43,12 @@
 			"TrackerDigest",
 			"TrackerItem",
 			"TrackerItemListFilters",
+			"TrackerRecurringProblem",
 			"TrackerItemRow",
 			"TrackerItemListFilters",
 			"TrackerItemNote",
 			"TrackerItem",
 			"TrackerDigestItem",
-			"TrackerRecurringProblem",
 			"TrackerDigestGroups",
 			"TrackerProjectStatus",
 			"TrackerDigest",
@@ -51,6 +57,7 @@
 			"buildTrackerDigest",
 			"StoredRecurringResult",
 			"TrackerDigestSources",
+			"TrackerRecurringProblem",
 			"TrackerBriefDigest",
 			"TrackerBriefInProgressItem",
 			"buildTrackerBriefDigest",
@@ -58,6 +65,15 @@
 			"TrackerBriefInProgressItem",
 			"TrackerBriefDigest",
 			"formatTrackerDigest",
+			"listBlockedOnCos",
+			"readHomeItems",
+			"readHomeDetails",
+			"readUrgentTrackerWorkstreams",
+			"WorkstreamRow",
+			"WorkstreamJournalRow",
+			"WorkstreamStepState",
+			"WorkstreamHistory",
+			"recurringDigestProblem",
 			"serializeTrackerItem",
 			"trackerChaseFields",
 			"trackerAskAge",
@@ -67,7 +83,9 @@
 			"StoredTrackerCallback",
 			"trackerAnswerFields",
 			"trackerReviewStatus",
-			"trackerTaskTypeFields"
+			"trackerTaskTypeFields",
+			"readWorkstreamStepHistory",
+			"workstreamCreatedAt"
 		]
 	},
 	"contract": {
@@ -96,6 +114,12 @@
 				"required": true
 			},
 			{
+				"name": "TrackerItemReadRepository.candidates.now",
+				"type": "number",
+				"required": false,
+				"description": "Reference epoch timestamp used to include completions within the recent 14-day window."
+			},
+			{
 				"name": "TrackerItemReadRepository.list.filters",
 				"type": "TrackerItemListFilters",
 				"required": false,
@@ -107,6 +131,11 @@
 				"type": "number",
 				"required": false,
 				"description": "Clock in milliseconds for filtering future reminders and parked decisions from flagged lists. Defaults to the current time."
+			},
+			{
+				"name": "TrackerItemReadRepository.list.includeNotes",
+				"type": "(row: TrackerItemRow) => boolean",
+				"required": false
 			},
 			{
 				"name": "TrackerItemReadRepository.digest.nowMs",
@@ -182,13 +211,8 @@
 				"required": true
 			},
 			{
-				"name": "buildTrackerDigest.runs",
-				"type": "TrackerRunReadRepository",
-				"required": true
-			},
-			{
-				"name": "buildTrackerDigest.projects",
-				"type": "TrackerProjectStatus[]",
+				"name": "buildTrackerDigest.sources",
+				"type": "TrackerDigestSources",
 				"required": true
 			},
 			{
@@ -212,13 +236,83 @@
 				"required": true
 			},
 			{
+				"name": "listBlockedOnCos.rows",
+				"type": "readonly TrackerItemRow[]",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.itemsById",
+				"type": "ReadonlyMap<string, TrackerDigestItem>",
+				"required": true
+			},
+			{
+				"name": "listBlockedOnCos.extraDoneIds",
+				"type": "readonly string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "readHomeItems.database",
+				"type": "SqliteDatabase",
+				"required": true,
+				"description": "The initialized local Tracker database."
+			},
+			{
+				"name": "readHomeItems.remindersOnly",
+				"type": "boolean",
+				"required": true,
+				"description": "Select reminder and timing fields instead of the project and board selection fields."
+			},
+			{
+				"name": "readHomeDetails.items",
+				"type": "TrackerItemReadRepository",
+				"required": true,
+				"description": "The local repository that reads each exact item and its public notes."
+			},
+			{
+				"name": "readHomeDetails.ids",
+				"type": "string",
+				"required": true,
+				"description": "One to one hundred comma-separated item ids selected on the Mac."
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.row",
+				"type": "TrackerItemRow",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.every",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.item",
+				"type": "TrackerDigestItem",
+				"required": true
+			},
+			{
+				"name": "recurringDigestProblem.timeZone",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "serializeTrackerItem.row",
 				"type": "TrackerItemRow",
 				"required": true
 			},
 			{
 				"name": "serializeTrackerItem.notes",
-				"type": "SqliteStatement",
+				"type": "SqliteStatement | undefined",
 				"required": true
 			},
 			{
@@ -291,6 +385,31 @@
 			{
 				"name": "trackerTaskTypeFields.notes",
 				"type": "TrackerItem['notes_log']",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.row",
+				"type": "WorkstreamRow | undefined",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.events",
+				"type": "WorkstreamJournalRow[]",
+				"required": true
+			},
+			{
+				"name": "readWorkstreamStepHistory.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.row",
+				"type": "WorkstreamRow",
+				"required": true
+			},
+			{
+				"name": "workstreamCreatedAt.now",
+				"type": "number",
 				"required": true
 			}
 		],
@@ -408,7 +527,14 @@
 			},
 			{
 				"name": "TrackerItemReadRepository.candidates",
-				"inputs": [],
+				"inputs": [
+					{
+						"name": "TrackerItemReadRepository.candidates.now",
+						"type": "number",
+						"required": false,
+						"description": "Reference epoch timestamp used to include completions within the recent 14-day window."
+					}
+				],
 				"outputs": [
 					{
 						"name": "TrackerItemReadRepository.candidates",
@@ -433,6 +559,11 @@
 						"type": "number",
 						"required": false,
 						"description": "Clock in milliseconds for filtering future reminders and parked decisions from flagged lists. Defaults to the current time."
+					},
+					{
+						"name": "TrackerItemReadRepository.list.includeNotes",
+						"type": "(row: TrackerItemRow) => boolean",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -605,13 +736,8 @@
 						"required": true
 					},
 					{
-						"name": "buildTrackerDigest.runs",
-						"type": "TrackerRunReadRepository",
-						"required": true
-					},
-					{
-						"name": "buildTrackerDigest.projects",
-						"type": "TrackerProjectStatus[]",
+						"name": "buildTrackerDigest.sources",
+						"type": "TrackerDigestSources",
 						"required": true
 					}
 				],
@@ -690,6 +816,149 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "listBlockedOnCos",
+				"inputs": [
+					{
+						"name": "listBlockedOnCos.rows",
+						"type": "readonly TrackerItemRow[]",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.itemsById",
+						"type": "ReadonlyMap<string, TrackerDigestItem>",
+						"required": true
+					},
+					{
+						"name": "listBlockedOnCos.extraDoneIds",
+						"type": "readonly string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "listBlockedOnCos",
+						"type": "TrackerDigestItem[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readHomeItems",
+				"inputs": [
+					{
+						"name": "readHomeItems.database",
+						"type": "SqliteDatabase",
+						"required": true,
+						"description": "The initialized local Tracker database."
+					},
+					{
+						"name": "readHomeItems.remindersOnly",
+						"type": "boolean",
+						"required": true,
+						"description": "Select reminder and timing fields instead of the project and board selection fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeItems",
+						"type": "unknown",
+						"description": "Item identities and timestamps with list-specific fields, without notes or planning documents."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readHomeDetails",
+				"inputs": [
+					{
+						"name": "readHomeDetails.items",
+						"type": "TrackerItemReadRepository",
+						"required": true,
+						"description": "The local repository that reads each exact item and its public notes."
+					},
+					{
+						"name": "readHomeDetails.ids",
+						"type": "string",
+						"required": true,
+						"description": "One to one hundred comma-separated item ids selected on the Mac."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeDetails",
+						"type": "unknown",
+						"description": "Fields used by board and agent cards, including notes and the inferred task type, in request order."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerItemReadError",
+						"type": "thrown",
+						"description": "Rejects invalid selections, missing exact ids and deleted items."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readUrgentTrackerWorkstreams",
+				"inputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams.database",
+						"type": "SqliteDatabase",
+						"required": true
+					},
+					{
+						"name": "readUrgentTrackerWorkstreams.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readUrgentTrackerWorkstreams",
+						"type": "TrackerUrgentWorkstream[] | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recurringDigestProblem",
+				"inputs": [
+					{
+						"name": "recurringDigestProblem.row",
+						"type": "TrackerItemRow",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.every",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.item",
+						"type": "TrackerDigestItem",
+						"required": true
+					},
+					{
+						"name": "recurringDigestProblem.timeZone",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recurringDigestProblem",
+						"type": "TrackerRecurringProblem | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "serializeTrackerItem",
 				"inputs": [
 					{
@@ -699,7 +968,7 @@
 					},
 					{
 						"name": "serializeTrackerItem.notes",
-						"type": "SqliteStatement",
+						"type": "SqliteStatement | undefined",
 						"required": true
 					},
 					{
@@ -891,6 +1160,57 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWorkstreamStepHistory",
+				"inputs": [
+					{
+						"name": "readWorkstreamStepHistory.row",
+						"type": "WorkstreamRow | undefined",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.events",
+						"type": "WorkstreamJournalRow[]",
+						"required": true
+					},
+					{
+						"name": "readWorkstreamStepHistory.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWorkstreamStepHistory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workstreamCreatedAt",
+				"inputs": [
+					{
+						"name": "workstreamCreatedAt.row",
+						"type": "WorkstreamRow",
+						"required": true
+					},
+					{
+						"name": "workstreamCreatedAt.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workstreamCreatedAt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [
@@ -952,6 +1272,11 @@
 		},
 		{
 			"unit": "function.agents-providers-classify-tracker-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.projects-sessions-check-tracker-item",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -1047,6 +1372,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
 			"via": "import",
 			"origin": "derived"
 		}

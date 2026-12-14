@@ -5,12 +5,9 @@ import { assertRevisionTriggerContent } from './desktopRevisionTriggerAssertions
 async function assertPickerReview(component: Locator, id: string, variant: string) {
 	if (id === 'desktop.component.project-switcher') {
 		if (['open', 'shared'].includes(variant)) {
+			const projects = component.getByRole('dialog', { name: 'Choose workbench', exact: true });
 			await expect(
-				component.getByRole('listbox', { name: 'Project', exact: true }),
-				'Opening a project picker displays its choices'
-			).toBeVisible();
-			await expect(
-				component.getByRole('option', { name: 'Orders', exact: true }),
+				projects.getByRole('button', { name: 'Orders', exact: true }),
 				'An opened project list paints its available project'
 			).toBeVisible();
 		}
@@ -33,11 +30,16 @@ async function assertPickerReview(component: Locator, id: string, variant: strin
 			).toContainText('Loading project');
 		}
 	}
-	if (id === 'desktop.component.revision-picker' && variant.endsWith('-open'))
+	if (id === 'desktop.component.revision-picker' && variant.endsWith('-open')) {
+		const branch = variant === 'branch-open';
 		await expect(
-			component.getByRole('listbox'),
+			component
+				.getByRole('dialog', { name: branch ? 'Choose branch' : 'Choose commit' })
+				.getByRole('group', { name: branch ? 'Branches' : 'Commits' })
+				.getByRole('button', { pressed: true }),
 			'Opening a revision picker displays its choices'
 		).toBeVisible();
+	}
 	if (['desktop.component.project-gate', 'desktop.component.project-switcher'].includes(id)) {
 		await expect(component).not.toContainText(/Preview project|Shared workbench|A workbench with/);
 		await expect(component.getByText('preview', { exact: true })).toHaveCount(0);
@@ -66,11 +68,12 @@ export async function assertPickerPresentation(component: Locator, id: string, v
 		).toContainText(commits.middle.slice(0, 7));
 	if (id !== 'desktop.component.project-switcher') return;
 	if (variant === 'shared') {
-		const project = component.getByRole('listbox', { name: 'Project', exact: true });
-		await expect(project, 'Shared project is selected in the visible picker').toHaveValue(
-			'shared-project'
+		const shared = component.getByRole('group', { name: 'Shared', exact: true });
+		const selected = shared.getByRole('button', { name: 'Orders Operations', exact: true });
+		await expect(selected, 'Shared project is selected in the visible picker').toHaveAttribute(
+			'aria-pressed',
+			'true'
 		);
-		await expect(project.locator('option:checked')).toHaveText('Orders Operations');
 	}
 	if (variant === 'busy') {
 		await expect(component.getByRole('dialog')).toHaveCount(0);
@@ -146,7 +149,7 @@ async function assertRevisionPresentation(component: Locator, variant: string) {
 	const tip = component.getByRole('button', { name: 'Go to tip', exact: true });
 	await expect(tip).toBeVisible();
 	const ordinary = component.getByRole('button', {
-		name: 'View branch',
+		name: 'Choose branch',
 		exact: true,
 		includeHidden: true
 	});

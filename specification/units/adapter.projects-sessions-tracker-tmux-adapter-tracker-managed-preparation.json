@@ -127,6 +127,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-worker-script",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-working-directory",
 			"via": "import",
 			"origin": "derived"

@@ -26,7 +26,7 @@ const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
 /**
  * The canvases committed at a branch's tip, or at one commit, with the artboards of the asked
- * canvas (else the first). Membership was checked by the caller's project read.
+ * canvas (else the first with a readable manifest). Membership was checked by the caller's project read.
  */
 export async function hubDesignCanvases(
 	input: Input,
@@ -34,7 +34,7 @@ export async function hubDesignCanvases(
 ): Promise<DesignCanvasPage> {
 	const { context, branch, branches } = await revision(input, query);
 	const found = await manifests(context);
-	const asked = query.canvas ?? [...found.keys()][0];
+	const asked = query.canvas ?? [...found].find(([, manifest]) => manifest !== null)?.[0];
 	if (query.canvas && !found.has(query.canvas)) return hubFail('not-found');
 	return {
 		commit: context.commit,
@@ -74,15 +74,35 @@ async function manifests(context: HubSourceContext) {
 		.filter((match) => match !== null)
 		.sort((a, b) => a[1].localeCompare(b[1]))
 		.slice(0, maxCanvases);
-	const read = paths.map(async ([path, name]) => {
-		const text = decode(await hubRead(context, path));
-		try {
-			return [name, canvasManifest(text)] as const;
-		} catch {
-			return [name, null] as const;
-		}
-	});
+	const read = paths.map(
+		async ([path, name]) => [name, await readManifest(context, path)] as const
+	);
 	return new Map<string, CanvasManifest | null>(await Promise.all(read));
+}
+
+async function readManifest(
+	context: HubSourceContext,
+	path: string
+): Promise<CanvasManifest | null> {
+	let text: string;
+	try {
+		text = decode(await hubRead(context, path));
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			'code' in error &&
+			(error.code === 'artifact-corrupt' ||
+				error.code === 'blob-integrity' ||
+				error.code === 'not-found')
+		)
+			return null;
+		throw error;
+	}
+	try {
+		return canvasManifest(text);
+	} catch {
+		return null;
+	}
 }
 
 /** Ask previews read one pinned, self-contained canvas from the authorized project. */

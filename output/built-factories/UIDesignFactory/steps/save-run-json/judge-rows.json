@@ -1,0 +1,31 @@
+[
+	{
+		"id": "save-run-json:call",
+		"lane": "call",
+		"description": "Verify save-run-json returns declared outputs [run-json] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"self-check-report",
+			"rendered-artboards",
+			"revised-artboards",
+			"revised-html"
+		],
+		"expectedOutputFields": [
+			"run-json"
+		]
+	},
+	{
+		"id": "save-run-json:failure",
+		"lane": "failure",
+		"description": "Verify save-run-json fails without producing run-json on error for the fed inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"self-check-report",
+			"rendered-artboards",
+			"revised-artboards",
+			"revised-html"
+		]
+	}
+]

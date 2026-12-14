@@ -85,6 +85,11 @@
 			"unit": "function.resource-types",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-resource-queue-service-resource-monitor-service-host-resources-adapter-resource-cpu-types",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

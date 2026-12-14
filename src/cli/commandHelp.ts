@@ -10,17 +10,16 @@ export const commandHelp = [
 	},
 	plainHelp('provider', 'Open the installed provider sign-in tools.'),
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
+	plainHelp('plan', 'Plan a page, component, feature or factory from its approved designs.'),
+	plainHelp('build', 'Design, review and build a page, component or feature.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
 	plainHelp('analytics', 'Query durable local cross-project Harness history.'),
-	{
-		name: 'activity',
-		signature: 'activity',
-		description: 'What this repository is doing: recent work, checkouts and registered agents.',
-		term: 'activity',
-		aliases: []
-	},
+	plainHelp(
+		'activity',
+		'What this repository is doing: recent work, checkouts and registered agents.'
+	),
 	plainHelp('projects', 'Read local Harness project cards.'),
 	{
 		name: 'report',
@@ -29,13 +28,7 @@ export const commandHelp = [
 		term: 'report [args...]',
 		aliases: []
 	},
-	{
-		name: 'new',
-		signature: 'new',
-		description: 'Create a new Harness project.',
-		term: 'new',
-		aliases: []
-	},
+	plainHelp('new', 'Create a new Harness project.'),
 	{
 		name: 'generate',
 		signature: 'generate',
@@ -50,13 +43,7 @@ export const commandHelp = [
 		term: 'info [options] <topic>',
 		aliases: []
 	},
-	{
-		name: 'loop',
-		signature: 'loop',
-		description: 'Define and trace verifiable agent work loops.',
-		term: 'loop',
-		aliases: []
-	},
+	plainHelp('loop', 'Define and trace verifiable agent work loops.'),
 	{
 		name: 'units',
 		signature: 'units',
@@ -71,6 +58,10 @@ export const commandHelp = [
 		term: 'contracts [options]',
 		aliases: []
 	},
+	plainHelp(
+		'optimize',
+		'Make factories cheaper and faster over time without lowering their proof.'
+	),
 	{
 		name: 'impact',
 		signature: 'impact',
@@ -200,9 +191,19 @@ export const commandHelp = [
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(
+		'vault',
+		'Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
+		'vault [options]'
+	),
+	plainHelp(
 		'container-browser',
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
+	),
+	plainHelp(
+		'mythos',
+		'Run Claude Code Mythos inside an isolated Canada VPN container.',
+		'mythos [options]'
 	),
 	plainHelp('x-digest', 'Send a read-only X digest.', 'x-digest [options] [action]'),
 	plainHelp(

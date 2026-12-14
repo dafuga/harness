@@ -4,7 +4,7 @@
 	"uid": "u_gfe5ygxpac",
 	"kind": "adapter",
 	"title": "trackerManagedGeminiCommand",
-	"responsibility": "Builds a managed Antigravity CLI command and checks that the signed-in CLI exposes its exact Gemini model.",
+	"responsibility": "Builds an interactive Antigravity CLI command and checks that the signed-in CLI exposes its exact Gemini model.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -143,6 +143,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
 			"via": "import",
 			"origin": "derived"
 		},

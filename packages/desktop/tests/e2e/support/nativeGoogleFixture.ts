@@ -44,6 +44,17 @@ export function nativeGoogleFixture() {
 	};
 }
 
+/**
+ * Pre-main setup for temporary Electron fixture entries. Substitutes safeStorage before
+ * initializeDesktop() runs, because SSH/headless macOS runners have no unlocked Keychain.
+ */
+export const fixtureStorageSetup = `Object.assign(require('electron').safeStorage, {
+	isEncryptionAvailable: () => true,
+	getSelectedStorageBackend: () => 'gnome_libsecret',
+	encryptString: (value) => Buffer.from(value),
+	decryptString: (value) => value.toString('utf8')
+});`;
+
 export async function enableFixtureStorage(app: ElectronApplication, profile: string) {
 	const actual = await app.evaluate(({ app, safeStorage }) => {
 		Object.assign(safeStorage, {

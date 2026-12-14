@@ -1,0 +1,387 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hub-scope",
+	"uid": "u_3vc2pbfrwx",
+	"kind": "module",
+	"title": "hubScope",
+	"responsibility": "Owns the hubScope library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts"
+		],
+		"symbols": [
+			"HUB_SCOPES",
+			"HUB_AREA_ICON",
+			"parseHubScope",
+			"filterByScope",
+			"showAreaTag",
+			"splitAreaCounts",
+			"defaultItemArea",
+			"scopedCount",
+			"hubScopeStorageKey",
+			"readStoredScope",
+			"writeStoredScope",
+			"HubScope",
+			"HubArea",
+			"HubScopeCounts",
+			"HubScopeStore"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "parseHubScope.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Candidate scope value validated against the allowed HubScope literals.",
+				"unknownReason": "Unvalidated stored or URL query value coerced to a valid HubScope."
+			},
+			{
+				"name": "filterByScope.items",
+				"type": "readonly T[]",
+				"required": true
+			},
+			{
+				"name": "filterByScope.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "filterByScope.getArea",
+				"type": "(item: T) => HubArea",
+				"required": true
+			},
+			{
+				"name": "showAreaTag.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "splitAreaCounts.items",
+				"type": "readonly T[]",
+				"required": true
+			},
+			{
+				"name": "splitAreaCounts.getArea",
+				"type": "(item: T) => HubArea",
+				"required": true
+			},
+			{
+				"name": "defaultItemArea.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "scopedCount.split",
+				"type": "{ work: number; personal: number }",
+				"required": true
+			},
+			{
+				"name": "scopedCount.scope",
+				"type": "HubScope",
+				"required": true
+			},
+			{
+				"name": "hubScopeStorageKey.userId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readStoredScope.store",
+				"type": "HubScopeStore | null",
+				"required": true
+			},
+			{
+				"name": "readStoredScope.userId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writeStoredScope.store",
+				"type": "HubScopeStore | null",
+				"required": true
+			},
+			{
+				"name": "writeStoredScope.userId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "writeStoredScope.scope",
+				"type": "HubScope",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "HUB_SCOPES",
+				"type": "readonly HubScope[]"
+			},
+			{
+				"name": "HUB_AREA_ICON",
+				"type": "Record<HubArea, string>"
+			},
+			{
+				"name": "parseHubScope",
+				"type": "HubScope"
+			},
+			{
+				"name": "filterByScope",
+				"type": "T[]"
+			},
+			{
+				"name": "showAreaTag",
+				"type": "boolean"
+			},
+			{
+				"name": "splitAreaCounts",
+				"type": "HubScopeCounts"
+			},
+			{
+				"name": "defaultItemArea",
+				"type": "HubArea | null"
+			},
+			{
+				"name": "scopedCount",
+				"type": "number"
+			},
+			{
+				"name": "hubScopeStorageKey",
+				"type": "string"
+			},
+			{
+				"name": "readStoredScope",
+				"type": "HubScope"
+			},
+			{
+				"name": "writeStoredScope",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "parseHubScope",
+				"inputs": [
+					{
+						"name": "parseHubScope.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Candidate scope value validated against the allowed HubScope literals.",
+						"unknownReason": "Unvalidated stored or URL query value coerced to a valid HubScope."
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseHubScope",
+						"type": "HubScope"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "filterByScope",
+				"inputs": [
+					{
+						"name": "filterByScope.items",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "filterByScope.scope",
+						"type": "HubScope",
+						"required": true
+					},
+					{
+						"name": "filterByScope.getArea",
+						"type": "(item: T) => HubArea",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "filterByScope",
+						"type": "T[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "showAreaTag",
+				"inputs": [
+					{
+						"name": "showAreaTag.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "showAreaTag",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "splitAreaCounts",
+				"inputs": [
+					{
+						"name": "splitAreaCounts.items",
+						"type": "readonly T[]",
+						"required": true
+					},
+					{
+						"name": "splitAreaCounts.getArea",
+						"type": "(item: T) => HubArea",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "splitAreaCounts",
+						"type": "HubScopeCounts"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultItemArea",
+				"inputs": [
+					{
+						"name": "defaultItemArea.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "defaultItemArea",
+						"type": "HubArea | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "scopedCount",
+				"inputs": [
+					{
+						"name": "scopedCount.split",
+						"type": "{ work: number; personal: number }",
+						"required": true
+					},
+					{
+						"name": "scopedCount.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopedCount",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "hubScopeStorageKey",
+				"inputs": [
+					{
+						"name": "hubScopeStorageKey.userId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubScopeStorageKey",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "readStoredScope",
+				"inputs": [
+					{
+						"name": "readStoredScope.store",
+						"type": "HubScopeStore | null",
+						"required": true
+					},
+					{
+						"name": "readStoredScope.userId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readStoredScope",
+						"type": "HubScope"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeStoredScope",
+				"inputs": [
+					{
+						"name": "writeStoredScope.store",
+						"type": "HubScopeStore | null",
+						"required": true
+					},
+					{
+						"name": "writeStoredScope.userId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "writeStoredScope.scope",
+						"type": "HubScope",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeStoredScope",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

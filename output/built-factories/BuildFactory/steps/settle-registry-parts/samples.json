@@ -1,0 +1,142 @@
+{
+	"settle-registry-parts:call": {
+		"build-receipt": {
+			"id": "build-receipt-2025-001",
+			"status": "completed",
+			"ok": true,
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
+			]
+		},
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
+		"$actions": {
+			"registry:settle-parts": {
+				"reply": {
+					"ok": true,
+					"settled": [
+						{
+							"id": "part-registry-adapter",
+							"kind": "adapter",
+							"name": "registry",
+							"status": "settled"
+						},
+						{
+							"id": "part-settle-registry-parts",
+							"kind": "module",
+							"name": "settle-registry-parts",
+							"status": "settled"
+						}
+					]
+				}
+			}
+		}
+	},
+	"settle-registry-parts:tools-inputs-shape": {
+		"build-receipt": {
+			"id": "build-receipt-2025-001",
+			"status": "completed",
+			"ok": true,
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
+			]
+		},
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
+		"$actions": {
+			"registry:settle-parts": {
+				"reply": {
+					"ok": true,
+					"settled": [
+						{
+							"id": "part-registry-adapter",
+							"kind": "adapter",
+							"name": "registry",
+							"status": "settled"
+						},
+						{
+							"id": "part-settle-registry-parts",
+							"kind": "module",
+							"name": "settle-registry-parts",
+							"status": "settled"
+						}
+					]
+				}
+			}
+		}
+	},
+	"settle-registry-parts:failure": {
+		"build-receipt": {
+			"id": "build-receipt-2025-001",
+			"status": "completed",
+			"ok": true,
+			"commit": "3f2a9c1e7b",
+			"artifacts": [
+				"dist/adapter.buildfactory-settle-registry-parts.js"
+			]
+		},
+		"resolved-plan": {
+			"id": "resolved-plan-2025-001",
+			"status": "approved",
+			"goal": "Settle the registry parts required by the approved plan.",
+			"steps": [
+				"settle-registry-parts"
+			]
+		},
+		"parts": [
+			{
+				"id": "part-registry-adapter",
+				"kind": "adapter",
+				"name": "registry"
+			},
+			{
+				"id": "part-settle-registry-parts",
+				"kind": "module",
+				"name": "settle-registry-parts"
+			}
+		],
+		"$actions": {
+			"registry:settle-parts": {
+				"error": "INVALID_REQUEST"
+			}
+		}
+	}
+}

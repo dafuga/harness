@@ -7,8 +7,8 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import type { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import { ladderFrom } from '../../../utils/agents-providers/parseTrackerModelSpec';
-import type { TrackerRetryOptions } from '../../../utils/agents-providers/pickTrackerModel.types';
 import { pickTrackerModelFromRuns } from '../../../utils/agents-providers/pickTrackerModelFromRuns';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import { trackerRunReport } from '../../../utils/agents-providers/trackerRunReport';
 import { trackerBrief } from '../../../utils/projects-sessions/trackerBrief';
 import { trackerItemModelEvidence } from '../tracker-native-runtime-service/trackerItemModelEvidence';
@@ -73,7 +73,7 @@ export function readTrackerRunEndpoint(
 		case 'items':
 			if (parts.length === 3 && parts[2] === 'pick') {
 				const item = namedItem(items, parts[1]);
-				return itemPick(item, runs, pickOptions(item, runs, options));
+				return itemPick(item, runs, options);
 			}
 			return undefined;
 		default:
@@ -99,22 +99,25 @@ function pickOptions(
 
 // The preview needs to know when the item's model was written, as a launch does.
 function namedItem(items: TrackerItemReadRepository, idOrPrefix: string) {
-	const { id, clocks } = items.resolve(idOrPrefix);
+	const { id, clocks, submitted_title } = items.resolve(idOrPrefix);
 	const written = (JSON.parse(clocks) as Record<string, string>).model;
-	return { ...items.get(id), ...(written && { modelNamedAt: trackerClockMilliseconds(written) }) };
+	return {
+		...items.get(id),
+		submittedTitle: submitted_title,
+		...(written && { modelNamedAt: trackerClockMilliseconds(written) })
+	};
 }
 
 function itemPick(
-	item: TrackerItem & { modelNamedAt?: number },
+	item: TrackerItem & { modelNamedAt?: number; submittedTitle?: string | null },
 	runs: TrackerRunReadRepository,
-	selection: TrackerRetryOptions
+	options: TrackerLocalApiOptions
 ) {
 	const input = { ...item, brief: trackerBrief(item.notes_log) };
-	const { rung, kind, reason, taskType } = pickTrackerModelFromRuns(
-		input,
-		() => runs.finished(),
-		selection
-	);
+	const picked =
+		options.previewModel?.(item) ??
+		pickTrackerModelFromRuns(input, () => runs.finished(), pickOptions(item, runs, options));
+	const { rung, kind, reason } = picked;
 	return {
 		item_id: item.id,
 		rung: rung.id,
@@ -122,7 +125,7 @@ function itemPick(
 		cli: rung.cli,
 		effort: rung.effort,
 		kind,
-		task_type: taskType,
+		task_type: 'taskType' in picked ? picked.taskType : trackerTaskType(input),
 		pinned: Boolean(rung.pinned),
 		reason,
 		auto: Boolean(item.auto),

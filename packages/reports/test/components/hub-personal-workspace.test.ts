@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { render } from 'svelte/server';
+import { createRawSnippet } from 'svelte';
 import {
 	buildAgentDetail,
 	buildDashboardTiles,
@@ -170,13 +171,38 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 				personal,
 				actions,
 				open: () => {},
-				send: async () => ({ status: 'sent', messageId: 'm1' }),
-				receipt: async () => ({ status: 'sent', messageId: 'm1' })
+				send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
+				receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' })
 			}
 		});
 		expect(body).toContain('MOCK');
 		expect(body).toContain('Show work, personal or both');
 		expect(body).toContain('Reply to Camille about the January visit');
 		expect(body).not.toMatch(/data-page="personal"/);
+	});
+});
+
+describe('HubPersonalWorkspace page overrides', () => {
+	test('a page override replaces that page body, gets the scope and keeps the shell', () => {
+		const props = {
+			view,
+			personal,
+			actions,
+			open: () => {},
+			send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
+			receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
+			initialPage: 'reminders' as const
+		};
+		const built = createRawSnippet((context: () => { scope: string }) => ({
+			render: () => `<p>built reminders ${context().scope}</p>`
+		}));
+		const old = render(HubPersonalWorkspace, { props }).body;
+		expect(old).toContain('data-harness-component="calendar-page"');
+		const { body } = render(HubPersonalWorkspace, {
+			props: { ...props, pageOverrides: { reminders: built } }
+		});
+		expect(body).toContain(`built reminders ${personal.scope}`);
+		expect(body).not.toContain('data-harness-component="calendar-page"');
+		expect(body).toContain('Show work, personal or both');
 	});
 });

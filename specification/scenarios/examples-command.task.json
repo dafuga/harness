@@ -1,0 +1,111 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-command.task",
+	"title": "command.task examples",
+	"kind": "headless",
+	"units": ["command.task"],
+	"builds": [],
+	"states": [
+		{
+			"id": "run-defaults-kind-to-coding-and-empty-goal",
+			"title": "run without flags audits a coding task with an empty goal and no units",
+			"coverage": "required"
+		},
+		{
+			"id": "run-passes-flag-values-and-splits-units",
+			"title": "run forwards kind, goal and plan and splits --units on commas, trimming and dropping blanks",
+			"coverage": "required"
+		},
+		{
+			"id": "run-with-loop-uses-declared-completion",
+			"title": "run with --loop takes kind, goal and plan from the stored loop and ignores the other flags",
+			"coverage": "required"
+		},
+		{
+			"id": "run-with-loop-without-completion-defaults-kind",
+			"title": "a loop with no completion block defaults to a coding task",
+			"coverage": "required"
+		},
+		{
+			"id": "run-rejects-a-bad-loop-name",
+			"title": "a loop name that is not lowercase kebab-case is rejected before anything is read",
+			"coverage": "required"
+		},
+		{
+			"id": "render-task-audit-lists-checks",
+			"title": "renderTaskAudit prints the verdict, each check, the limitation and the audit id",
+			"coverage": "required"
+		},
+		{
+			"id": "check-subcommand-prints-text-and-sets-exit-code",
+			"title": "task check prints the rendered audit and sets exit code 1 when the audit failed",
+			"coverage": "required"
+		},
+		{
+			"id": "check-subcommand-json-leaves-exit-code-on-pass",
+			"title": "task check --json prints the audit as JSON and leaves the exit code unset when it passed",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/command.task.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"run-defaults-kind-to-coding-and-empty-goal",
+				"run-passes-flag-values-and-splits-units",
+				"run-with-loop-uses-declared-completion",
+				"run-with-loop-without-completion-defaults-kind",
+				"run-rejects-a-bad-loop-name",
+				"render-task-audit-lists-checks",
+				"check-subcommand-prints-text-and-sets-exit-code",
+				"check-subcommand-json-leaves-exit-code-on-pass"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"run-defaults-kind-to-coding-and-empty-goal",
+				"run-passes-flag-values-and-splits-units",
+				"run-with-loop-uses-declared-completion",
+				"run-with-loop-without-completion-defaults-kind",
+				"run-rejects-a-bad-loop-name",
+				"render-task-audit-lists-checks",
+				"check-subcommand-prints-text-and-sets-exit-code",
+				"check-subcommand-json-leaves-exit-code-on-pass"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"run-defaults-kind-to-coding-and-empty-goal",
+				"run-passes-flag-values-and-splits-units",
+				"run-with-loop-uses-declared-completion",
+				"run-with-loop-without-completion-defaults-kind",
+				"run-rejects-a-bad-loop-name",
+				"render-task-audit-lists-checks",
+				"check-subcommand-prints-text-and-sets-exit-code",
+				"check-subcommand-json-leaves-exit-code-on-pass"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

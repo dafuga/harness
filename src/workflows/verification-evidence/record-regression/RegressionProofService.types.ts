@@ -9,6 +9,7 @@ export interface RegressionRun {
 	loop: string;
 	phase: RegressionPhase;
 	tests: string[];
+	fixInputs?: string[];
 	units: string[];
 	knownUnits?: string[];
 	command: string;

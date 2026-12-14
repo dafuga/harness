@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubInviteDialog",
+  "decision": "approved",
+  "approvalItem": "qyxc5j2sds",
+  "revision": "22d3280a664900ee78d936529cc3b0df091925bd",
+  "artboards": [
+    {
+      "name": "HubInviteDialog: desktop over Members",
+      "path": "designs/hub-invite-dialog/Desktop.html",
+      "blob": "88f5029a3b469de0e22c8036fb32fd65f74b0ee1"
+    },
+    {
+      "name": "Invite someone: phone sheet",
+      "path": "designs/hub-invite-dialog/Phone.html",
+      "blob": "7e7e299457addbba9309257f102ca54f035c1ea1"
+    }
+  ],
+  "library": []
+}

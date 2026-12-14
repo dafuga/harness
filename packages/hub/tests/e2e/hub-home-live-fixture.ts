@@ -21,7 +21,6 @@ import {
 	boardComputerName,
 	boardModel
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardText';
-
 /** What an updated Mac answers `homeSnapshot` with, built from the recorded Tracker reading. */
 export async function macAnswer(tracker: RecordedTracker) {
 	const now = Date.parse(tracker.recordedAt);

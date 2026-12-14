@@ -1,0 +1,47 @@
+{
+	"write-receipt:call": {
+		"task-build": {
+			"item": "item-checkout-service-001",
+			"title": "Checkout Service",
+			"kind": "service",
+			"summary": "Approved plan for checkout service API, worker, and UI.",
+			"steps": [
+				"Implement API endpoint for checkout",
+				"Implement background worker for order handling",
+				"Integrate checkout UI with the service"
+			],
+			"approved": true,
+			"branch": "build/item-checkout-service-001",
+			"branchName": "build/item-checkout-service-001",
+			"baseRef": "main",
+			"from": "repo:buildfactory/checkout-service@main",
+			"sourceRef": "repo:buildfactory/checkout-service@main"
+		},
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"environment": {
+			"name": "default",
+			"repo": "repo:buildfactory/checkout-service@main",
+			"baseRef": "main",
+			"branch": "build/item-checkout-service-001"
+		},
+		"$actions": {
+			"fs:write-build-json": {
+				"reply": {
+					"ok": true,
+					"path": "build.json"
+				}
+			}
+		}
+	},
+	"write-receipt:failure": {
+		"item": "item-checkout-service-001",
+		"kind": "service",
+		"environment": {
+			"name": "default",
+			"repo": "repo:buildfactory/checkout-service@main",
+			"baseRef": "main",
+			"branch": "build/item-checkout-service-001"
+		}
+	}
+}

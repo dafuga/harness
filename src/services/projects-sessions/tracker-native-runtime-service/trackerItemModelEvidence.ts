@@ -30,7 +30,8 @@ export function trackerItemModelEvidence(
 export function trackerRetryEvidence(
 	saved: readonly TrackerEvidenceRun[],
 	notes: TrackerEvidenceNotes,
-	failing?: Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>
+	failing?: Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'> &
+		Partial<Pick<TrackerEvidenceRun, 'failure_reason' | 'outcome'>>
 ): TrackerModelEvidence {
 	const same = (run: TrackerEvidenceRun) => failing?.id === run.id && failing.node === run.node;
 	const evidence = trackerItemModelEvidence(
@@ -46,15 +47,28 @@ function modelFailure(
 	run: Pick<TrackerEvidenceRun, 'model' | 'effort'> & Partial<TrackerEvidenceRun>,
 	notes: TrackerEvidenceNotes
 ) {
-	const { model, effort = null } = run;
+	const { model, effort = null, failure_reason: reason, outcome } = run;
 	const lost = lostWithoutHandoff(run as TrackerEvidenceRun, notes);
-	return { model, effort, ...(lost && { lost }) };
+	return {
+		model,
+		effort,
+		...(reason && { reason }),
+		...(outcome && { outcome }),
+		...(lost && { lost })
+	};
 }
 
 function attemptFailed(run: TrackerEvidenceRun, notes: TrackerEvidenceNotes) {
 	if (run.redone_by != null) return true;
 	if (run.state !== 'finished') return false;
-	return failures.has(run.outcome ?? '') || lostWithoutHandoff(run, notes);
+	return (
+		failures.has(run.outcome ?? '') ||
+		(run.model === 'muse-ember-1.1' &&
+			(run.outcome === 'blocked' ||
+				(run.started_at == null &&
+					/startup|start failed|failed to start/i.test(run.failure_reason ?? '')))) ||
+		lostWithoutHandoff(run, notes)
+	);
 }
 
 /** A started session that vanished without a context checkpoint is a failed attempt. */

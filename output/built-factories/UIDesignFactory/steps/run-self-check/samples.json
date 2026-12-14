@@ -1,0 +1,101 @@
+{
+	"run-self-check:call": {
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"tablet-artboard": "Tablet artboard for landing-page desktop-home canvas adapted to 768x1024: header nav with CTA stacked, hero section with adjusted top padding, pricing cards in a 2-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, inheriting desktop HTML, content and colour tokens.",
+		"phone-artboard": "Phone artboard for landing-page phone-home canvas 390x844: stacked header nav with CTA, hero section with clear CTA contrast, pricing cards in a single-column stack, footer. Inherited from desktop-home 1440x900, briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, preserving content and colour tokens.",
+		"desktop-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Desktop Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}footer{padding:24px}</style></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Landing Page - Phone Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"shared-browser": {
+			"browser": "chromium",
+			"launched": true,
+			"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+			"format": "png",
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"mock": true,
+		"scenario": "success"
+	},
+	"run-self-check:refused-action": {
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"tablet-artboard": "Tablet artboard for landing-page desktop-home canvas adapted to 768x1024: header nav with CTA stacked, hero section with adjusted top padding, pricing cards in a 2-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, inheriting desktop HTML, content and colour tokens.",
+		"phone-artboard": "Phone artboard for landing-page phone-home canvas 390x844: stacked header nav with CTA, hero section with clear CTA contrast, pricing cards in a single-column stack, footer. Inherited from desktop-home 1440x900, briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, preserving content and colour tokens.",
+		"desktop-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Desktop Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}footer{padding:24px}</style></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Landing Page - Phone Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"shared-browser": {
+			"browser": "chromium",
+			"launched": true,
+			"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+			"format": "png",
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"mock": true,
+		"mode": "local-fake",
+		"refusePaidCalls": true,
+		"paidCall": true,
+		"scenario": "refused-action"
+	},
+	"run-self-check:failure": {
+		"desktop-artboard": "broken desktop artboard",
+		"tablet-artboard": "broken tablet artboard",
+		"phone-artboard": "broken phone artboard",
+		"desktop-html": "<html><body><p>broken desktop page without header hero pricing or footer</p></body></html>",
+		"tablet-html": "<html><body><p>broken tablet page</p></body></html>",
+		"phone-html": "<html><body><p>broken phone page without viewport</p></body></html>",
+		"shared-browser": {
+			"browser": "firefox",
+			"launched": false,
+			"png": "",
+			"format": "jpeg",
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"mock": true,
+		"scenario": "failure",
+		"failurePolicy": "continue"
+	},
+	"run-self-check:transition": {
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"tablet-artboard": "Tablet artboard for landing-page desktop-home canvas adapted to 768x1024: header nav with CTA stacked, hero section with adjusted top padding, pricing cards in a 2-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, inheriting desktop HTML, content and colour tokens.",
+		"phone-artboard": "Phone artboard for landing-page phone-home canvas 390x844: stacked header nav with CTA, hero section with clear CTA contrast, pricing cards in a single-column stack, footer. Inherited from desktop-home 1440x900, briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, preserving content and colour tokens.",
+		"desktop-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Desktop Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}footer{padding:24px}</style></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Landing Page - Phone Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"shared-browser": {
+			"browser": "chromium",
+			"launched": true,
+			"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+			"format": "png",
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"mock": true,
+		"scenario": "transition"
+	},
+	"run-self-check:flow-replay": {
+		"desktop-artboard": "Desktop artboard for landing-page desktop-home canvas 1440x900: header nav with CTA, hero section with increased top padding, pricing cards in a 3-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html.",
+		"tablet-artboard": "Tablet artboard for landing-page desktop-home canvas adapted to 768x1024: header nav with CTA stacked, hero section with adjusted top padding, pricing cards in a 2-column grid, footer. Based on briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, inheriting desktop HTML, content and colour tokens.",
+		"phone-artboard": "Phone artboard for landing-page phone-home canvas 390x844: stacked header nav with CTA, hero section with clear CTA contrast, pricing cards in a single-column stack, footer. Inherited from desktop-home 1440x900, briefs/landing-page.md, references/landing-page-desktop-home.png and shared/shell.html, preserving content and colour tokens.",
+		"desktop-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Desktop Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"tablet-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Landing Page - Tablet Home</title><style>body{font-family:sans-serif;margin:0}.site-header{display:flex;flex-wrap:wrap;gap:12px;padding:16px}.hero{padding:48px 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px}footer{padding:24px}</style></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"phone-html": "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Landing Page - Phone Home</title></head><body><header class=\"site-header\"><nav><a href=\"/\">Home</a><a href=\"/pricing\">Pricing</a></nav><a class=\"cta\" href=\"/signup\">Get started</a></header><main><section class=\"hero\"><h1>Build faster</h1><p>Hero copy with clear CTA contrast.</p></section><section class=\"pricing\"><div class=\"grid\"><article>Starter</article><article>Pro</article><article>Team</article></div></section></main><footer>Footer</footer></body></html>",
+		"shared-browser": {
+			"browser": "chromium",
+			"launched": true,
+			"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+			"format": "png",
+			"page-name": "landing-page",
+			"canvas-name": "desktop-home",
+			"tracker-item": "landing-page-desktop-home"
+		},
+		"mock": true,
+		"scenario": "success"
+	}
+}

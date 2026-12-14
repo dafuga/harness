@@ -79,7 +79,8 @@ sudo bash deploy/vault/mb2-executor-account.sh undo
 ## Secret-safe session setup
 
 Run `bash deploy/vault/install-secret-safe-skill.sh` as the session owner to install the
-same skill for Codex and Claude. For a managed profile, set its `HOME` or provide its
+same skills for Codex and Claude: `secret-safe-computer-use` and `google-sign-in`
+(provider-approved Google sign-in states, what to wait on and what to escalate). For a managed profile, set its `HOME` or provide its
 `CODEX_HOME` and `CLAUDE_CONFIG_DIR` explicitly. The Harness Tracker launcher also
 puts the rule at the head of the brief for native and Docker workers. See
 [provider recipes](secret-safe-computer-use/recipes.md) for the capture and transfer paths.
@@ -89,6 +90,8 @@ existing watchdog configuration. List the actual Codex `sessions` and Claude
 `projects` directories, including managed profiles when present. Use absolute paths.
 On nodes without a pane watchdog, set `hostEffects.watchdog` to an object containing
 only `transcriptRoots` to enable scanning without pane inspection, nudging or recovery.
+A node whose `hostEffects.launch` is `managed` always watches its own tmux panes with
+that launcher's tmux, so context handoffs relaunch without Chief of Staff.
 The scanner reads newly written text in JSONL files named with provider session UUIDs.
 It also sees tool output embedded in those records. It never opens screenshot images,
 audio, or other binary attachments. Restrict access to transcripts and configure

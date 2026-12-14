@@ -1,7 +1,34 @@
 /** Runs in the page: the name of each component marker drawn in the window, or anywhere. */
 export function markersInView(whole: boolean): string[] {
+	const clips = (value: string) =>
+		value === 'hidden' || value === 'clip' || value === 'scroll' || value === 'auto';
+	const clippedBox = (element: Element): DOMRect => {
+		const raw = element.getBoundingClientRect();
+		let left = raw.left;
+		let top = raw.top;
+		let right = raw.right;
+		let bottom = raw.bottom;
+		for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+			const style = getComputedStyle(ancestor);
+			if (style.display === 'contents') continue;
+			const clipX = clips(style.overflowX);
+			const clipY = clips(style.overflowY);
+			if (!clipX && !clipY) continue;
+			const bounds = ancestor.getBoundingClientRect();
+			if (clipX) {
+				left = Math.max(left, bounds.left);
+				right = Math.min(right, bounds.right);
+			}
+			if (clipY) {
+				top = Math.max(top, bounds.top);
+				bottom = Math.min(bottom, bounds.bottom);
+			}
+			if (right <= left || bottom <= top) return new DOMRect();
+		}
+		return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+	};
 	const boxOf = (element: Element): DOMRect => {
-		if (getComputedStyle(element).display !== 'contents') return element.getBoundingClientRect();
+		if (getComputedStyle(element).display !== 'contents') return clippedBox(element);
 		// A marker that draws no box of its own stands for the boxes of what it holds.
 		const parts = [...element.children].map(boxOf).filter((box) => box.width * box.height > 0);
 		if (parts.length === 0) return new DOMRect();

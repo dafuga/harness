@@ -23,15 +23,19 @@ export class RunbookCanvasService {
 		);
 		const digest = createHash('sha256').update(markdown).digest('hex');
 		const state = await this.ports.loadState();
-		if (state?.digest === digest) return { status: 'unchanged', canvasId: state.canvasId };
+		if (state?.digest === digest && !state.pendingShare)
+			return { status: 'unchanged', canvasId: state.canvasId };
+		let canvasId: string;
 		if (state) {
-			await this.ports.replace(state.canvasId, markdown);
-			await this.ports.saveState({ canvasId: state.canvasId, digest });
-			return { status: 'updated', canvasId: state.canvasId };
+			canvasId = state.canvasId;
+			if (state.digest !== digest) await this.ports.replace(canvasId, markdown);
+		} else {
+			canvasId = await this.ports.create(this.options.title, markdown);
+			await this.ports.saveState({ canvasId, digest, pendingShare: true });
 		}
-		const canvasId = await this.ports.create(this.options.title, markdown);
-		await this.ports.share(canvasId, this.options.channels);
+		const needsShare = !state || state.pendingShare;
+		if (needsShare) await this.ports.share(canvasId, this.options.channels);
 		await this.ports.saveState({ canvasId, digest });
-		return { status: 'created', canvasId };
+		return { status: needsShare ? 'created' : 'updated', canvasId };
 	}
 }

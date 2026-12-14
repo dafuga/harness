@@ -1,0 +1,29 @@
+[
+	{
+		"id": "read-request:call",
+		"lane": "call",
+		"description": "Verify read-request returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"--kind page|component|feature",
+			"--name",
+			"--goal",
+			"--from",
+			"--mock"
+		],
+		"expectedOutputFields": [
+			"request"
+		],
+		"fixture": "fixtures/ui-design/request.json"
+	},
+	{
+		"id": "read-request:failure",
+		"lane": "failure",
+		"description": "Verify read-request honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "fixtures/ui-design/request.json"
+	}
+]

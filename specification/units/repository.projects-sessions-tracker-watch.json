@@ -1,0 +1,425 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-watch",
+	"uid": "u_dwjfzzxmmp",
+	"kind": "repository",
+	"title": "TrackerWatchRepository",
+	"responsibility": "Owns the TrackerWatchRepository persistence boundary.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/TrackerWatchRepository.ts",
+			"src/repositories/projects-sessions/TrackerWatchRepository.types.ts"
+		],
+		"symbols": [
+			"TrackerWatchRepository",
+			"TrackerWatchRepository.constructor",
+			"TrackerWatchRepository.initialize",
+			"TrackerWatchRepository.create",
+			"TrackerWatchRepository.find",
+			"TrackerWatchRepository.list",
+			"TrackerWatchRepository.cancel",
+			"TrackerWatchRepository.updateCursor",
+			"TrackerWatchRepository.markTriggered",
+			"TrackerWatchRepository.hasEvent",
+			"TrackerWatchRepository.recordEvent",
+			"TrackerWatchRepository.events",
+			"TrackerWatchState",
+			"TrackerWatchCriteria",
+			"TrackerWatch",
+			"NewTrackerWatch",
+			"TrackerWatchFilter",
+			"TrackerWatchEvent",
+			"TrackerWatchRow",
+			"TrackerWatchEventRow"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "TrackerWatchRepository.constructor.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.create.watch",
+				"type": "NewTrackerWatch",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.find.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.list.filter",
+				"type": "TrackerWatchFilter",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "TrackerWatchRepository.cancel.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.cancel.updatedAt",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.updateCursor.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.updateCursor.cursor",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.updateCursor.updatedAt",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.markTriggered.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.markTriggered.triggeredAt",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.hasEvent.watchId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.hasEvent.externalEventId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.recordEvent.event",
+				"type": "TrackerWatchEvent",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.events.watchId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerWatchRepository.events.limit",
+				"type": "number",
+				"required": false,
+				"default": 50
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerWatchRepository.initialize",
+				"type": "void"
+			},
+			{
+				"name": "TrackerWatchRepository.create",
+				"type": "TrackerWatch"
+			},
+			{
+				"name": "TrackerWatchRepository.find",
+				"type": "TrackerWatch | undefined"
+			},
+			{
+				"name": "TrackerWatchRepository.list",
+				"type": "TrackerWatch[]"
+			},
+			{
+				"name": "TrackerWatchRepository.cancel",
+				"type": "TrackerWatch | undefined"
+			},
+			{
+				"name": "TrackerWatchRepository.updateCursor",
+				"type": "void"
+			},
+			{
+				"name": "TrackerWatchRepository.markTriggered",
+				"type": "TrackerWatch | undefined"
+			},
+			{
+				"name": "TrackerWatchRepository.hasEvent",
+				"type": "boolean"
+			},
+			{
+				"name": "TrackerWatchRepository.recordEvent",
+				"type": "boolean"
+			},
+			{
+				"name": "TrackerWatchRepository.events",
+				"type": "TrackerWatchEvent[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "TrackerWatchRepository.initialize",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.initialize",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.create",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.create.watch",
+						"type": "NewTrackerWatch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.create",
+						"type": "TrackerWatch"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.find",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.find.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.find",
+						"type": "TrackerWatch | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.list",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.list.filter",
+						"type": "TrackerWatchFilter",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.list",
+						"type": "TrackerWatch[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.cancel",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.cancel.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.cancel.updatedAt",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.cancel",
+						"type": "TrackerWatch | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.updateCursor",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.updateCursor.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.updateCursor.cursor",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.updateCursor.updatedAt",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.updateCursor",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.markTriggered",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.markTriggered.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.markTriggered.triggeredAt",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.markTriggered",
+						"type": "TrackerWatch | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.hasEvent",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.hasEvent.watchId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.hasEvent.externalEventId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.hasEvent",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.recordEvent",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.recordEvent.event",
+						"type": "TrackerWatchEvent",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.recordEvent",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "TrackerWatchRepository.events",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.events.watchId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerWatchRepository.events.limit",
+						"type": "number",
+						"required": false,
+						"default": 50
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.events",
+						"type": "TrackerWatchEvent[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerWatchRepository.constructor",
+				"inputs": [
+					{
+						"name": "TrackerWatchRepository.constructor.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerWatchRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-redact-inbound-watch-summary",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/TrackerWatchRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/TrackerWatchRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

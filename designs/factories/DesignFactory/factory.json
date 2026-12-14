@@ -1,0 +1,903 @@
+{
+	"schemaVersion": 1,
+	"name": "DesignFactory",
+	"summary": "harness design factory <Name> rebuilt as a factory (v2) beside the v1 command. It checks a short brief, has Sonnet draw factory.json, self-checks it against the factory spec schema, lets Sonnet fix it for at most 2 rounds, draws a 390px review sheet, commits only factory.json and sheet.png, asks for review on a tracker item, and records approved.json on --approve <commit>. Simplest working version: no plan or build.",
+	"context": {
+		"app": "harness",
+		"environment": "live",
+		"actsFor": "the operator running harness design factory",
+		"readableData": [
+			"brief text (--goal, --spec file, or --from tracker item)",
+			"tracker item for the review question",
+			"factory spec schema (factory.json v1)",
+			"git index and commits of this repo",
+			"designs/factories/<Name>/"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.3,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "fs:read-brief",
+			"scope": "the file given by --spec, nothing else",
+			"limits": {
+				"maxPerRun": 1,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "tracker:read-item",
+			"scope": "the single tracker item given for the review question (or by --from)",
+			"limits": {
+				"maxPerRun": 2,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "model-call:sonnet",
+			"scope": "draw-factory and fix-factory only; Sonnet only; no tools; never in --mock",
+			"limits": {
+				"maxPerRun": 3,
+				"maxSpendUsd": 2
+			}
+		},
+		{
+			"action": "fs:write-design-dir",
+			"scope": "designs/factories/<Name>/ only (factory.json, sheet.png, approved.json, receipt.json)",
+			"limits": {
+				"maxPerRun": 8
+			}
+		},
+		{
+			"action": "render:headless-browser",
+			"scope": "local render of the factory-line diagram from factory.json at 390px wide; no network",
+			"limits": {
+				"maxPerRun": 2
+			}
+		},
+		{
+			"action": "git:read",
+			"scope": "this repo's index, status and the commit given to --approve",
+			"limits": {
+				"maxPerRun": 6,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "git:commit",
+			"scope": "only designs/factories/<Name>/factory.json and designs/factories/<Name>/sheet.png; no push, no other paths",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "tracker:comment",
+			"scope": "the single tracker item given for the review question; one review request carrying the commit",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "read-brief",
+			"summary": "Read and check the brief (5-15 lines from --goal, --spec file or --from tracker item), the factory name and the budget. Refuse without a tracker item.",
+			"inputs": [
+				"name",
+				"goal|spec|from",
+				"trackerItem",
+				"budget",
+				"mock"
+			],
+			"outputs": [
+				"checked-brief"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"fs:read-brief",
+				"tracker:read-item"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "draw-factory",
+			"summary": "Sonnet draws factory.json from the checked brief, following factory.json v1.",
+			"inputs": [
+				"checked-brief",
+				"factory-spec-schema"
+			],
+			"outputs": [
+				"factory.json"
+			],
+			"after": [
+				"read-brief"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"model-call:sonnet",
+				"fs:write-design-dir"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"claude-sonnet-5-5"
+				],
+				"promptFile": "prompts/design-factory-draw.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.8,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "output-is-json-object",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "self-check",
+			"summary": "Check factory.json against the factory spec schema (plus reachable states and permission/failure rows for outside actions). Output the list of problems; empty means pass.",
+			"inputs": [
+				"factory.json",
+				"factory-spec-schema"
+			],
+			"outputs": [
+				"self-check-problems"
+			],
+			"after": [
+				"draw-factory"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "fix-factory",
+			"summary": "Skipped when self-check passes. Otherwise Sonnet fixes factory.json from the self-check problems; self-check runs again after each round. At most 2 rounds, then stop with the problems.",
+			"inputs": [
+				"factory.json",
+				"self-check-problems"
+			],
+			"outputs": [
+				"factory.json"
+			],
+			"after": [
+				"self-check"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"model-call:sonnet",
+				"fs:write-design-dir"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 2000,
+				"retryInfrastructure": true
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "self-check returns zero problems"
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"claude-sonnet-5-5"
+				],
+				"promptFile": "prompts/design-factory-fix.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.6,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "factory-json-v1-schema",
+					"mode": "schema",
+					"schema": "factory.json v1"
+				}
+			}
+		},
+		{
+			"id": "draw-sheet",
+			"summary": "Draw the review sheet sheet.png: only the factory-line diagram (steps as boxes with kind/model, arrows, one-line title), 390px wide with no sideways scroll.",
+			"inputs": [
+				"factory.json"
+			],
+			"outputs": [
+				"sheet.png"
+			],
+			"after": [
+				"fix-factory"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"render:headless-browser",
+				"fs:write-design-dir"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "commit-design",
+			"summary": "Commit only factory.json and sheet.png. Refuse if anything else is staged.",
+			"inputs": [
+				"factory.json",
+				"sheet.png"
+			],
+			"outputs": [
+				"commit"
+			],
+			"after": [
+				"draw-sheet"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"git:read",
+				"git:commit"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "ask-review",
+			"summary": "Ask for review on the tracker item with the commit. Mock mode uses a fake tracker.",
+			"inputs": [
+				"commit",
+				"trackerItem"
+			],
+			"outputs": [
+				"review-request"
+			],
+			"after": [
+				"commit-design"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"tracker:comment"
+			],
+			"retries": {
+				"maxAttempts": 3,
+				"backoffMs": 1000,
+				"retryInfrastructure": true
+			},
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "write-receipt",
+			"summary": "Write receipt.json (cost, model calls, fix rounds) from the step receipts. The runner also runs this on every stop or failure exit.",
+			"inputs": [
+				"step-receipts"
+			],
+			"outputs": [
+				"receipt.json"
+			],
+			"after": [
+				"ask-review"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"fs:write-design-dir"
+			],
+			"failurePolicy": "continue",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "record-approval",
+			"summary": "Only on --approve <commit>: check the commit holds the current factory.json, then record approved.json (commit + sha256 of factory.json). Approval is stale when factory.json's sha256 no longer matches.",
+			"inputs": [
+				"approve-commit",
+				"factory.json"
+			],
+			"outputs": [
+				"approved.json"
+			],
+			"after": [
+				"ask-review"
+			],
+			"placement": "host:local",
+			"placementDetails": {
+				"mode": "native",
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"git:read",
+				"fs:write-design-dir"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordInputsHash": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "name",
+				"type": "string",
+				"description": "Factory name; becomes the folder designs/factories/<Name>/."
+			},
+			{
+				"name": "goal",
+				"type": "string (optional)",
+				"description": "--goal: the 5-15 line brief inline."
+			},
+			{
+				"name": "spec",
+				"type": "file path (optional)",
+				"description": "--spec: file holding the 5-15 line brief."
+			},
+			{
+				"name": "from",
+				"type": "tracker item id (optional)",
+				"description": "--from: take the brief from a tracker item."
+			},
+			{
+				"name": "trackerItem",
+				"type": "tracker item id",
+				"description": "Tracker item for the review question. Required."
+			},
+			{
+				"name": "budget",
+				"type": "number USD",
+				"description": "Run budget, default 2."
+			},
+			{
+				"name": "mock",
+				"type": "boolean",
+				"description": "--mock: same steps, fake model and fake tracker, zero paid calls."
+			},
+			{
+				"name": "approve",
+				"type": "git commit sha (optional)",
+				"description": "--approve <commit>: record approval of that commit."
+			}
+		],
+		"outputs": [
+			{
+				"name": "factory.json",
+				"type": "file",
+				"description": "designs/factories/<Name>/factory.json, the drawn design."
+			},
+			{
+				"name": "sheet.png",
+				"type": "file",
+				"description": "designs/factories/<Name>/sheet.png, 390px wide factory-line diagram."
+			},
+			{
+				"name": "approved.json",
+				"type": "file",
+				"description": "designs/factories/<Name>/approved.json with commit and sha256; written only on --approve."
+			},
+			{
+				"name": "receipt.json",
+				"type": "file",
+				"description": "designs/factories/<Name>/receipt.json with cost, model calls and fix rounds."
+			}
+		],
+		"errors": [
+			{
+				"code": "E_NAME_INVALID",
+				"when": "The factory name is empty or not a safe folder name."
+			},
+			{
+				"code": "E_BRIEF_SIZE",
+				"when": "The brief is missing, has several sources, or is not 5-15 lines."
+			},
+			{
+				"code": "E_NO_TRACKER_ITEM",
+				"when": "No tracker item is given or it cannot be found; the run is refused."
+			},
+			{
+				"code": "E_BUDGET_CAP",
+				"when": "The next paid call would go past the run budget; the run stops."
+			},
+			{
+				"code": "E_PAID_CALL_IN_MOCK",
+				"when": "A paid call is attempted under --mock; refused."
+			},
+			{
+				"code": "E_MODEL_FAILED",
+				"when": "The Sonnet call fails or times out after retries."
+			},
+			{
+				"code": "E_SCHEMA_PROBLEMS",
+				"when": "factory.json still fails self-check after 2 fix rounds; stops with the problems."
+			},
+			{
+				"code": "E_SHEET_RENDER",
+				"when": "The sheet cannot be rendered, or is not 390px wide, or scrolls sideways."
+			},
+			{
+				"code": "E_UNRELATED_STAGED",
+				"when": "Files other than factory.json and sheet.png are staged; commit refused."
+			},
+			{
+				"code": "E_COMMIT_FAILED",
+				"when": "git commit fails."
+			},
+			{
+				"code": "E_REVIEW_REQUEST_FAILED",
+				"when": "The tracker comment cannot be posted after retries."
+			},
+			{
+				"code": "E_APPROVE_COMMIT_MISMATCH",
+				"when": "--approve <commit> is unknown or does not hold the current factory.json."
+			},
+			{
+				"code": "E_APPROVAL_STALE",
+				"when": "approved.json sha256 no longer matches factory.json."
+			}
+		]
+	},
+	"states": {
+		"initial": "new",
+		"terminal": [
+			"refused",
+			"stopped-with-problems",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "new",
+				"description": "Run started, nothing checked yet."
+			},
+			{
+				"id": "checking",
+				"description": "Step 1: reading and checking name, brief, budget and tracker item."
+			},
+			{
+				"id": "drawing",
+				"description": "Step 2: Sonnet draws factory.json."
+			},
+			{
+				"id": "self-checking",
+				"description": "Step 3: factory.json checked against the schema."
+			},
+			{
+				"id": "fixing",
+				"description": "Step 4: Sonnet fixes factory.json, round 1 or 2."
+			},
+			{
+				"id": "sheet-drawing",
+				"description": "Step 5: drawing sheet.png."
+			},
+			{
+				"id": "committing",
+				"description": "Step 6: committing factory.json and sheet.png."
+			},
+			{
+				"id": "requesting-review",
+				"description": "Step 7: asking for review on the tracker item."
+			},
+			{
+				"id": "awaiting-review",
+				"description": "Review asked; waiting for --approve <commit>."
+			},
+			{
+				"id": "approved",
+				"description": "approved.json recorded for the commit and factory.json sha256."
+			},
+			{
+				"id": "stale",
+				"description": "factory.json changed after the review request or approval; approval no longer counts."
+			},
+			{
+				"id": "refused",
+				"description": "Run refused before any paid work or commit (bad brief, no tracker item, unrelated staged changes)."
+			},
+			{
+				"id": "stopped-with-problems",
+				"description": "Self-check problems remain after 2 fix rounds; stopped and reported."
+			},
+			{
+				"id": "failed",
+				"description": "Run stopped by a model, render, git, tracker, file or budget failure."
+			}
+		],
+		"transitions": [
+			{
+				"from": "new",
+				"to": "checking",
+				"on": "run start"
+			},
+			{
+				"from": "checking",
+				"to": "drawing",
+				"on": "name, brief, budget and tracker item are ok"
+			},
+			{
+				"from": "checking",
+				"to": "refused",
+				"on": "brief or name invalid, or no tracker item"
+			},
+			{
+				"from": "drawing",
+				"to": "self-checking",
+				"on": "factory.json drawn"
+			},
+			{
+				"from": "drawing",
+				"to": "failed",
+				"on": "model call failed or budget cap reached"
+			},
+			{
+				"from": "self-checking",
+				"to": "sheet-drawing",
+				"on": "zero schema problems"
+			},
+			{
+				"from": "self-checking",
+				"to": "fixing",
+				"on": "problems found and fewer than 2 fix rounds used"
+			},
+			{
+				"from": "self-checking",
+				"to": "stopped-with-problems",
+				"on": "problems found and 2 fix rounds used"
+			},
+			{
+				"from": "fixing",
+				"to": "self-checking",
+				"on": "fix round done"
+			},
+			{
+				"from": "fixing",
+				"to": "failed",
+				"on": "model call failed or budget cap reached"
+			},
+			{
+				"from": "sheet-drawing",
+				"to": "committing",
+				"on": "sheet.png is 390px wide with no sideways scroll"
+			},
+			{
+				"from": "sheet-drawing",
+				"to": "failed",
+				"on": "render failed or sheet too wide"
+			},
+			{
+				"from": "committing",
+				"to": "requesting-review",
+				"on": "commit made with only factory.json and sheet.png"
+			},
+			{
+				"from": "committing",
+				"to": "refused",
+				"on": "unrelated staged changes"
+			},
+			{
+				"from": "committing",
+				"to": "failed",
+				"on": "git commit failed"
+			},
+			{
+				"from": "requesting-review",
+				"to": "awaiting-review",
+				"on": "review request posted on the tracker item"
+			},
+			{
+				"from": "requesting-review",
+				"to": "failed",
+				"on": "tracker comment failed after retries"
+			},
+			{
+				"from": "awaiting-review",
+				"to": "approved",
+				"on": "--approve <commit> matches the committed, current factory.json"
+			},
+			{
+				"from": "awaiting-review",
+				"to": "awaiting-review",
+				"on": "--approve with unknown commit; refused, keep waiting"
+			},
+			{
+				"from": "awaiting-review",
+				"to": "stale",
+				"on": "factory.json changed since the commit"
+			},
+			{
+				"from": "awaiting-review",
+				"to": "failed",
+				"on": "approved.json could not be written"
+			},
+			{
+				"from": "approved",
+				"to": "stale",
+				"on": "factory.json sha256 no longer matches approved.json"
+			},
+			{
+				"from": "stale",
+				"to": "checking",
+				"on": "design re-run for the same factory"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "design",
+			"steps": [
+				"read-brief",
+				"draw-factory",
+				"self-check",
+				"fix-factory",
+				"draw-sheet",
+				"commit-design",
+				"ask-review",
+				"write-receipt"
+			],
+			"description": "Normal run: brief to reviewed design. read-brief checks name, brief and tracker item (refuses without one); draw-factory has Sonnet draw factory.json; self-check checks it against the schema; fix-factory runs only if there are problems, at most 2 rounds, then stops with the problems; draw-sheet makes the 390px factory-line diagram; commit-design commits factory.json and sheet.png only; ask-review comments on the tracker item with the commit; write-receipt records cost, model calls and fix rounds."
+		},
+		{
+			"name": "approve",
+			"steps": [
+				"read-brief",
+				"record-approval",
+				"write-receipt"
+			],
+			"description": "harness design factory <Name> --approve <commit>: record approval. read-brief checks name and tracker item only; record-approval verifies the commit holds the current factory.json and writes approved.json (commit + sha256); write-receipt updates the receipt."
+		},
+		{
+			"name": "mock",
+			"steps": [
+				"read-brief",
+				"draw-factory",
+				"self-check",
+				"fix-factory",
+				"draw-sheet",
+				"commit-design",
+				"ask-review",
+				"write-receipt"
+			],
+			"description": "--mock: the same design steps with a fake model and fake tracker; zero paid calls. read-brief uses a fake tracker item lookup; draw-factory and fix-factory use a fake model (fix only if problems); self-check is the real schema check; draw-sheet is a real local render; commit-design is a real local commit; ask-review posts a fake tracker comment; write-receipt shows 0 USD and 0 paid calls."
+		}
+	],
+	"failures": [
+		{
+			"action": "fs:read-brief",
+			"failure": "--spec file missing, unreadable, or not 5-15 lines",
+			"handling": "Refuse with E_BRIEF_SIZE; nothing drawn, nothing spent."
+		},
+		{
+			"action": "tracker:read-item",
+			"failure": "Tracker item missing, not found, or tracker unreachable",
+			"handling": "Retry once; if still failing, refuse with E_NO_TRACKER_ITEM before any paid call."
+		},
+		{
+			"action": "model-call:sonnet",
+			"failure": "Call fails, times out, or returns output that is not a JSON object",
+			"handling": "Retry once with backoff; then stop in failed with E_MODEL_FAILED and write the receipt."
+		},
+		{
+			"action": "model-call:sonnet",
+			"failure": "Next call would go past the run budget (default $2) or any call under --mock",
+			"handling": "Stop with E_BUDGET_CAP or E_PAID_CALL_IN_MOCK; keep the last factory.json and write the receipt."
+		},
+		{
+			"action": "fix-factory",
+			"failure": "Self-check problems remain after 2 fix rounds",
+			"handling": "Stop in stopped-with-problems with E_SCHEMA_PROBLEMS; list the problems in the receipt; no sheet, no commit."
+		},
+		{
+			"action": "fs:write-design-dir",
+			"failure": "Cannot write into designs/factories/<Name>/ (disk, permission, path outside folder)",
+			"handling": "Stop in failed; never write outside the folder; report the path."
+		},
+		{
+			"action": "render:headless-browser",
+			"failure": "Browser missing, render fails, sheet is not 390px wide, or it scrolls sideways",
+			"handling": "Retry once; then stop in failed with E_SHEET_RENDER; no commit."
+		},
+		{
+			"action": "git:read",
+			"failure": "Cannot read the index or the --approve commit is unknown",
+			"handling": "Refuse with E_APPROVE_COMMIT_MISMATCH (approve) or stop in failed (design); nothing committed or recorded."
+		},
+		{
+			"action": "git:commit",
+			"failure": "Unrelated staged changes, or git commit fails",
+			"handling": "Unrelated staged: refuse with E_UNRELATED_STAGED and leave the index untouched. Commit failure: stop in failed with E_COMMIT_FAILED."
+		},
+		{
+			"action": "tracker:comment",
+			"failure": "Review request cannot be posted",
+			"handling": "Retry up to 3 times; then stop in failed with E_REVIEW_REQUEST_FAILED. The commit stays; re-run posts the request again."
+		}
+	],
+	"data": [
+		{
+			"name": "factory-brief",
+			"owner": "operator",
+			"fields": [
+				"name",
+				"brief text (5-15 lines)",
+				"source (goal|spec|from)",
+				"trackerItem",
+				"budgetUsd",
+				"mock"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "factory.json",
+			"owner": "DesignFactory",
+			"fields": [
+				"schemaVersion",
+				"name",
+				"summary",
+				"steps",
+				"states",
+				"permissions",
+				"failures",
+				"data"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "sheet.png",
+			"owner": "DesignFactory",
+			"fields": [
+				"title line",
+				"step boxes (kind/model)",
+				"arrows",
+				"width 390px"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "approved.json",
+			"owner": "DesignFactory",
+			"fields": [
+				"commit",
+				"factory.json sha256",
+				"approvedAt"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "receipt.json",
+			"owner": "DesignFactory",
+			"fields": [
+				"costUsd",
+				"modelCalls",
+				"fixRounds",
+				"mock",
+				"problems",
+				"result state"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "review-request",
+			"owner": "tracker",
+			"fields": [
+				"trackerItem",
+				"commit",
+				"review question"
+			],
+			"persistence": "external"
+		}
+	]
+}

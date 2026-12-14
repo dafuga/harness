@@ -1,0 +1,193 @@
+{
+	"diagnose-failures:ai-success": {
+		"stepResults": [
+			{
+				"stepId": "load-target",
+				"status": "passed"
+			},
+			{
+				"stepId": "check-contract",
+				"status": "failed",
+				"errorCode": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"stepId": "check-seam",
+				"status": "failed",
+				"errorCode": "SEAM_CHECK_FAILED",
+				"message": "seam check for baselineDiff failed"
+			}
+		],
+		"seamChecks": [
+			{
+				"seam": "input.stepResults",
+				"passed": false,
+				"errorCode": "SEAM_CHECK_FAILED",
+				"detail": "step check-contract failed"
+			},
+			{
+				"seam": "baselineDiff",
+				"passed": false,
+				"errorCode": "BASELINE_COMPARE_FAILED",
+				"detail": "diagnosis field differed from baseline"
+			}
+		],
+		"seamFailures": [
+			{
+				"seam": "check-contract",
+				"code": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"seam": "baselineDiff",
+				"code": "BASELINE_COMPARE_FAILED",
+				"message": "baseline diagnosis differed in field diagnosis"
+			}
+		],
+		"baselineDiff": {
+			"hasDiff": true,
+			"passed": false,
+			"differences": [
+				{
+					"field": "diagnosis",
+					"baseline": "noop: all steps passed",
+					"actual": ""
+				}
+			],
+			"changedFields": [
+				"diagnosis"
+			]
+		},
+		"$model": {
+			"reply": {
+				"diagnosis": "Root cause: the check-contract step failed with CONTRACT_VALIDATION_FAILED and the baselineDiff seam failed with BASELINE_COMPARE_FAILED (changedFields: diagnosis). seamFailures point to a missing root-cause diagnosis summary. Smallest fix: restore the diagnosis output summarizing the first failing seam/contract and its error codes."
+			}
+		}
+	},
+	"diagnose-failures:ai-refused": {
+		"stepResults": [
+			{
+				"stepId": "load-target",
+				"status": "passed"
+			},
+			{
+				"stepId": "check-contract",
+				"status": "failed",
+				"errorCode": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"stepId": "check-seam",
+				"status": "failed",
+				"errorCode": "SEAM_CHECK_FAILED",
+				"message": "seam check for baselineDiff failed"
+			}
+		],
+		"seamChecks": [
+			{
+				"seam": "input.stepResults",
+				"passed": false,
+				"errorCode": "SEAM_CHECK_FAILED",
+				"detail": "step check-contract failed"
+			},
+			{
+				"seam": "baselineDiff",
+				"passed": false,
+				"errorCode": "BASELINE_COMPARE_FAILED",
+				"detail": "diagnosis field differed from baseline"
+			}
+		],
+		"seamFailures": [
+			{
+				"seam": "check-contract",
+				"code": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"seam": "baselineDiff",
+				"code": "BASELINE_COMPARE_FAILED",
+				"message": "baseline diagnosis differed in field diagnosis"
+			}
+		],
+		"baselineDiff": {
+			"hasDiff": true,
+			"passed": false,
+			"differences": [
+				{
+					"field": "diagnosis",
+					"baseline": "noop: all steps passed",
+					"actual": ""
+				}
+			],
+			"changedFields": [
+				"diagnosis"
+			]
+		},
+		"$model": {
+			"error": "MOCK_GUARD_VIOLATION"
+		}
+	},
+	"diagnose-failures:ai-failure": {
+		"stepResults": [
+			{
+				"stepId": "load-target",
+				"status": "passed"
+			},
+			{
+				"stepId": "check-contract",
+				"status": "failed",
+				"errorCode": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"stepId": "check-seam",
+				"status": "failed",
+				"errorCode": "SEAM_CHECK_FAILED",
+				"message": "seam check for baselineDiff failed"
+			}
+		],
+		"seamChecks": [
+			{
+				"seam": "input.stepResults",
+				"passed": false,
+				"errorCode": "SEAM_CHECK_FAILED",
+				"detail": "step check-contract failed"
+			},
+			{
+				"seam": "baselineDiff",
+				"passed": false,
+				"errorCode": "BASELINE_COMPARE_FAILED",
+				"detail": "diagnosis field differed from baseline"
+			}
+		],
+		"seamFailures": [
+			{
+				"seam": "check-contract",
+				"code": "CONTRACT_VALIDATION_FAILED",
+				"message": "diagnosis output missing root-cause summary"
+			},
+			{
+				"seam": "baselineDiff",
+				"code": "BASELINE_COMPARE_FAILED",
+				"message": "baseline diagnosis differed in field diagnosis"
+			}
+		],
+		"baselineDiff": {
+			"hasDiff": true,
+			"passed": false,
+			"differences": [
+				{
+					"field": "diagnosis",
+					"baseline": "noop: all steps passed",
+					"actual": ""
+				}
+			],
+			"changedFields": [
+				"diagnosis"
+			]
+		},
+		"$model": {
+			"error": "DIAGNOSIS_FAILED"
+		}
+	}
+}

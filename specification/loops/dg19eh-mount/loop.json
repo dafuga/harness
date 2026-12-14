@@ -1,0 +1,67 @@
+{
+	"name": "dg19eh-mount",
+	"goal": "Reject partial page mounts and identify each captured target before eye review",
+	"createdAt": "2026-12-12T13:44:57.222Z",
+	"updatedAt": "2026-12-12T14:14:40.984Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-12T13:47:46.165Z",
+			"evidence": "gvDcPP was SectionHeading. Distinguish every target and reject a heading-only Agents page before eye review."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-12T13:47:47.184Z",
+			"evidence": "Old test mocked inspect and never checked per-target paths. Real Chromium now exercises missing headings, rows, titles and actions at three widths."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-12T13:49:38.027Z",
+			"evidence": "42bbbff415 10 regressions fail before repair. Chromium accepted heading-only page, hidden buttons and wrong titles."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-12T14:14:38.257Z",
+			"evidence": "801f10ee1c labels each directory by component and records the plan row, target and code digest. It validates live content before capture."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T14:14:40.984Z",
+			"evidence": "Unchanged tests at 72b8e79232 red, 801f10ee1c green. Six focused suites including Chromium passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

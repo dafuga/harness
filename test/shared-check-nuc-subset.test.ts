@@ -1,0 +1,73 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { fixture, git } from './shared-checks.fixture';
+
+const proof = `
+import {mock} from 'bun:test';
+import {nucReceipt} from './scripts/shared-checks/checkScheduling';
+const [repo,base,commit,tree,mode]=process.argv.slice(1);
+const id='test/cli/render-unit.test.ts';
+const reviewed={id,cwd:'.',command:['/bin/sh','-c','bun x vitest run '+id],timeoutMs:600000};
+const rest={id:'static:types:.',cwd:'.',command:['tsc-files','src/unreviewed.ts']};
+const plan={mode:'focused',importsChecked:true,checks:[rest,reviewed]};
+const candidate={repo,base,commit,tree};
+const nonce=crypto.randomUUID();
+const signature=nucReceipt(candidate,plan,'plan');
+const expected=nucReceipt(candidate,plan,nonce);
+if(mode==='changed') rest.command.push('another.ts');
+if(mode==='unsafe')reviewed.command[2]+=' && false';
+const steps=[];
+mock.module('./scripts/shared-checks/checkCache',()=>({trustedCheckRemote:()=>true}));
+mock.module('./scripts/shared-checks/checkPlanning',()=>({checkPlan:async()=>plan,installCheckDependencies:{id:'mock-install'}}));
+mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
+ if(!snapshot.directory.startsWith(process.env.HOME+'/.local/'))throw Error('wrong worktree');
+ steps.push(step.id);
+ return {status:mode==='fail'?'failed':'passed'};
+}}));
+const {nucWorker}=await import('./scripts/shared-checks/checkPrimaryShard');
+process.chdir(repo);
+Object.defineProperty(process,'platform',{value:'linux'});
+Object.defineProperty(process,'arch',{value:'x64'});
+const status=await nucWorker(new AbortController().signal,[base,commit,tree,nonce,signature]);
+console.log(JSON.stringify({status,steps,expected}));
+`;
+
+test.each(['pass', 'changed', 'unsafe', 'fail'])(
+	'MOCK full-plan binding for mixed NUC subset %s',
+	(mode) => {
+		const { folder, home, repo, first } = fixture();
+		try {
+			const state = join(home, '.local/state/harness/shared-checks');
+			mkdirSync(state, { recursive: true });
+			mkdirSync(join(home, '.config/harness'), { recursive: true });
+			writeFileSync(join(home, '.config/harness/tracker.json'), '{"node":"dcnuc3"}');
+			writeFileSync(join(state, 'linux-worker'), 'harbor-mbp-2\n');
+			git(repo, 'remote', 'add', 'origin', repo);
+			const base = git(repo, 'rev-parse', 'main');
+			const tree = git(repo, 'rev-parse', first + '^{tree}');
+			const output = execFileSync('bun', ['-e', proof, repo, base, first, tree, mode], {
+				env: {
+					HOME: home,
+					PATH: process.env.PATH,
+					GIT_ALLOW_PROTOCOL: 'file',
+					GIT_CONFIG_NOSYSTEM: '1'
+				},
+				encoding: 'utf8',
+				timeout: 10000
+			})
+				.trim()
+				.split('\n');
+			const { status, steps, expected } = JSON.parse(output.pop()!);
+			expect(status).toBe(mode === 'pass' ? 0 : 75);
+			expect(output).toEqual(mode === 'pass' ? [expected] : []);
+			const executed = mode === 'fail' ? ['mock-install'] : [];
+			expect(steps).toEqual(
+				mode === 'pass' ? ['mock-install', 'test/cli/render-unit.test.ts'] : executed
+			);
+		} finally {
+			rmSync(folder, { recursive: true, force: true });
+		}
+	}
+);

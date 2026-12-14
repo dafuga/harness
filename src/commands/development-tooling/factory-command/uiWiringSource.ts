@@ -1,0 +1,216 @@
+// @harness-uid u_kw7hf3onif
+import { parse, type AST } from 'svelte/compiler';
+import ts from 'typescript';
+import { z } from 'zod';
+import { draftBindings } from './uiWiringDraft';
+import { uiInstance } from './factoryUiProps';
+import type { wiring } from './uiWiringPlan';
+
+const wave = z.strictObject({
+	files: z
+		.array(z.strictObject({ path: z.string(), content: z.string().max(1048576) }))
+		.min(1)
+		.max(100)
+});
+const control = new Set(['button', 'a', 'input', 'textarea', 'select', 'form', 'summary']);
+const roles = new Set([
+	'button',
+	'link',
+	'tab',
+	'switch',
+	'checkbox',
+	'radio',
+	'menuitem',
+	'slider',
+	'option'
+]);
+function propNames(s: ts.Statement) {
+	if (
+		!ts.isVariableStatement(s) ||
+		s.declarationList.declarations.length !== 1 ||
+		s.modifiers?.length
+	)
+		throw Error();
+	const d = s.declarationList.declarations[0];
+	if (d.initializer?.getText() !== '$props()' || !ts.isObjectBindingPattern(d.name)) throw Error();
+	return d.name.elements.map((item) => {
+		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken || item.initializer)
+			throw Error();
+		return item.name.text;
+	});
+}
+function typeOnly(s: ts.Statement) {
+	return (
+		ts.isTypeAliasDeclaration(s) ||
+		ts.isInterfaceDeclaration(s) ||
+		(ts.isImportDeclaration(s) && s.importClause?.isTypeOnly)
+	);
+}
+function declared(source: string) {
+	const file = uiInstance(source);
+	const props = new Set<string>();
+	for (const s of file?.statements ?? []) {
+		if (typeOnly(s)) continue;
+		for (const key of propNames(s)) {
+			if (props.has(key)) throw Error();
+			props.add(key);
+		}
+	}
+	return props;
+}
+function literal(attr: AST.Attribute | undefined) {
+	const val = attr?.value;
+	if (!Array.isArray(val) || val.length !== 1 || val[0].type !== 'Text') return '';
+	return val[0].data;
+}
+function reference(attr: AST.Attribute) {
+	if (Array.isArray(attr.value) && attr.value.length !== 1) return '';
+	const val = Array.isArray(attr.value) ? attr.value[0] : attr.value;
+	if (val === true || val.type !== 'ExpressionTag' || val.expression.type !== 'Identifier')
+		return '';
+	return val.expression.name;
+}
+export function walk(value: unknown, visit: (node: Record<string, unknown>) => void) {
+	if (!value || typeof value !== 'object') return;
+	if (Array.isArray(value)) {
+		for (const item of value) walk(item, visit);
+		return;
+	}
+	const node = value as Record<string, unknown>;
+	visit(node);
+	for (const [key, item] of Object.entries(node))
+		if (!['loc', 'metadata', 'parent'].includes(key)) walk(item, visit);
+}
+function reads(node: AST.RegularElement, key: string) {
+	let found = false;
+	walk(node.fragment, (n) => {
+		if (n.type === 'ExpressionTag' && (n.expression as { name?: string })?.name === key)
+			found = true;
+		if (n.type === 'EachBlock' && (n.expression as { name?: string })?.name === key) found = true;
+	});
+	return found;
+}
+const eventNames = new Set([
+	'onclick',
+	'onsubmit',
+	'onchange',
+	'oninput',
+	'onkeydown',
+	'onkeyup',
+	'onpointerdown',
+	'onpointerup',
+	'ontoggle'
+]);
+function wiredEvent(action: string, events: AST.Attribute[], attrs: AST.Attribute[]) {
+	return (
+		action &&
+		events.length === 1 &&
+		eventNames.has(events[0].name) &&
+		reference(events[0]) === action &&
+		!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name))
+	);
+}
+function mark(seen: Set<string>, key: string, issues: string[]) {
+	if (seen.has(key)) issues.push('Duplicate binding ' + key);
+	seen.add(key);
+}
+function controls(node: AST.RegularElement, seen: Set<string>, issues: string[]) {
+	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
+	const attr = (key: string) => attrs.find((a) => a.name === key);
+	const events = attrs.filter((a) => a.name.toLowerCase().startsWith('on'));
+	const action = literal(attr('data-action'));
+	if (
+		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
+	) {
+		if (!wiredEvent(action, events, attrs))
+			issues.push('Unwired action or hand-written handler on ' + node.name);
+		else mark(seen, 'action ' + action, issues);
+	}
+	const field = literal(attr('data-field'));
+	if (!field && ['input', 'select', 'textarea', 'output'].includes(node.name))
+		issues.push('Unwired input field on ' + node.name);
+	if (field) {
+		if (
+			reads(node, field) ||
+			attrs.some(
+				(a) =>
+					['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field
+			)
+		)
+			mark(seen, 'field ' + field, issues);
+		else issues.push('Unwired field ' + field);
+	}
+}
+function sourceBindings(source: string, expected: Set<string>) {
+	const doc = parse(source, { modern: true });
+	if (doc.module) throw Error();
+	const props = declared(source);
+	const seen = new Set<string>();
+	const issues: string[] = [];
+	walk(doc.fragment, (n) => {
+		if (n.type === 'RegularElement') controls(n as unknown as AST.RegularElement, seen, issues);
+		if (
+			[
+				'OnDirective',
+				'SpreadAttribute',
+				'BindDirective',
+				'UseDirective',
+				'CallExpression',
+				'AssignmentExpression',
+				'ArrowFunctionExpression',
+				'HtmlTag',
+				'SvelteElement',
+				'ImportExpression',
+				'NewExpression',
+				'SvelteWindow',
+				'SvelteBody',
+				'SvelteDocument',
+				'SvelteComponent',
+				'ConstTag',
+				'SnippetBlock',
+				'FunctionExpression',
+				'AwaitExpression',
+				'TaggedTemplateExpression'
+			].includes(String(n.type))
+		)
+			issues.push('Hand-written glue: ' + n.type);
+	});
+	for (const key of seen) if (!expected.has(key)) issues.push('Undeclared ' + key);
+	for (const key of expected)
+		if (!seen.has(key) || !props.delete(key.split(' ')[1])) issues.push('Missing ' + key);
+	for (const prop of props) issues.push('Unmapped prop ' + prop);
+	return issues;
+}
+export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?: unknown) {
+	const issues = [...plan.issues];
+	const paths = new Set(plan.bindings.map((b) => b.component));
+	const seen = new Set<string>();
+	let files: z.infer<typeof wave>['files'];
+	try {
+		files = wave.parse(JSON.parse(z.string().parse(code))).files;
+	} catch {
+		return [...issues, 'Invalid UI file bundle. Expected JSON with Svelte files.'];
+	}
+	for (const { path, content } of files) {
+		if (seen.has(path)) issues.push('Duplicate component ' + path);
+		seen.add(path);
+		paths.delete(path);
+		const bindings = plan.bindings.filter((b) => b.component === path);
+		const expected = new Set(bindings.map((b) => b.kind + ' ' + b.prop));
+		try {
+			const findings = approved
+				? draftBindings(content, path, plan, { approved, walk, literal })
+				: sourceBindings(content, expected);
+			for (const issue of findings) issues.push(path + ' — ' + issue);
+		} catch {
+			issues.push(
+				path +
+					(approved
+						? ' — Invalid Svelte syntax or unsupported $props pattern. Use typed object destructuring.'
+						: ' — hand-written glue or unsupported component source')
+			);
+		}
+	}
+	for (const path of paths) issues.push('Missing component ' + path);
+	return [...new Set(issues)].slice(0, 100);
+}

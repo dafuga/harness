@@ -8,8 +8,69 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/planning-collaboration/DesignCommand.ts"],
-		"symbols": ["DesignCommand", "DesignCommand.register"]
+		"source": [
+			"src/commands/planning-collaboration/DesignCommand.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesign.types.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignBrief.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignCheck.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignDiagrams.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignDraw.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignReview.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignRunner.ts",
+			"src/commands/planning-collaboration/design-command/factoryDesignSheet.ts",
+			"src/commands/planning-collaboration/design-command/registerFactoryDesign.ts"
+		],
+		"symbols": [
+			"DesignCommand",
+			"DesignCommand.register",
+			"FactoryDesignModelId",
+			"FactoryDesignEffortLevel",
+			"FactoryDesignExample",
+			"FactoryDesignCheckOptions",
+			"FactoryDesignSelfCheckResult",
+			"FactoryDesignDiagrams",
+			"FactoryDesignModelRole",
+			"FactoryDesignModelRequest",
+			"FactoryDesignModelResponse",
+			"FactoryDesignModelCaller",
+			"FactoryDesignModelCall",
+			"FactoryDesignDrawInput",
+			"FactoryDesignDrawResult",
+			"FactoryDesignSheet",
+			"FactoryDesignOptions",
+			"FactoryDesignCliOptions",
+			"FactoryDesignReceipt",
+			"FACTORY_BRIEF_MIN_LINES",
+			"FACTORY_BRIEF_MAX_LINES",
+			"validateFactoryName",
+			"readFactoryBrief",
+			"checkFactoryDesign",
+			"renderFactoryDesignDiagrams",
+			"FACTORY_DESIGN_MAX_FIX_ROUNDS",
+			"drawFactoryJson",
+			"assertMockFactoryDesignSafe",
+			"buildMockFactorySpec",
+			"createMockFactoryDesignCaller",
+			"emitAndAskFactoryDesign",
+			"approveFactoryDesign",
+			"checkFactoryDesignApproval",
+			"buildDesignReceipt",
+			"FACTORY_DESIGN_MODEL",
+			"FACTORY_DESIGN_EFFORT",
+			"FACTORY_DESIGN_MAX_FIX_ROUNDS",
+			"checkFactoryDesign",
+			"renderFactoryDesignDiagrams",
+			"readFactoryBrief",
+			"commitAndAsk",
+			"createFakeAskNotifier",
+			"approveFactoryDesign",
+			"checkFactoryDesignApproval",
+			"runFactoryDesign",
+			"buildFactoryReviewSheetHtml",
+			"renderFactoryReviewSheet",
+			"registerFactoryDesign"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -19,6 +80,169 @@
 				"type": "Command",
 				"required": true,
 				"description": "Root CLI program."
+			},
+			{
+				"name": "validateFactoryName.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactoryBrief.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readFactoryBrief.options",
+				"type": "{ goal?: string; specPath?: string }",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesign.input",
+				"type": "FactorySpecInput",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesign.options",
+				"type": "FactoryDesignCheckOptions",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "renderFactoryDesignDiagrams.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "drawFactoryJson.input",
+				"type": "FactoryDesignDrawInput",
+				"required": true
+			},
+			{
+				"name": "assertMockFactoryDesignSafe.options",
+				"type": "FactoryDesignOptions",
+				"required": true
+			},
+			{
+				"name": "buildMockFactorySpec.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildMockFactorySpec.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildMockFactorySpec.goal",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "createMockFactoryDesignCaller.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "createMockFactoryDesignCaller.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "createMockFactoryDesignCaller.brief",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "emitAndAskFactoryDesign.options",
+				"type": "{ outDir?: string; skipPngRender?: boolean; item?: string; notifier: AskNotifier }",
+				"required": true
+			},
+			{
+				"name": "approveFactoryDesign.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "approveFactoryDesign.options",
+				"type": "{ root: string; commit: string }",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesignApproval.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "checkFactoryDesignApproval.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "buildDesignReceipt.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "buildDesignReceipt.ctx",
+				"type": "{ mock: boolean; targetRoot: string; designDir: string; item: string; env: Record<string, string | undefined>; }",
+				"required": true,
+				"description": "Validated project and design paths, mode, environment and review item."
+			},
+			{
+				"name": "buildDesignReceipt.options",
+				"type": "FactoryDesignOptions",
+				"required": true,
+				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
+				"name": "buildDesignReceipt.result",
+				"type": "{ receipt: FactoryRunReceipt; spec?: FactorySpec; commit?: string }",
+				"required": true,
+				"description": "Completed factory run with its emitted specification and commit."
+			},
+			{
+				"name": "runFactoryDesign.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the requested target."
+			},
+			{
+				"name": "runFactoryDesign.options",
+				"type": "FactoryDesignOptions",
+				"required": false,
+				"default": {},
+				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
+				"name": "buildFactoryReviewSheetHtml.spec",
+				"type": "FactorySpec",
+				"required": true
+			},
+			{
+				"name": "renderFactoryReviewSheet.options",
+				"type": "{ root: string; outDir: string; sheetPath: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
+				"required": true
+			},
+			{
+				"name": "registerFactoryDesign.design",
+				"type": "Command",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -50,11 +274,431 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateFactoryName",
+				"inputs": [
+					{
+						"name": "validateFactoryName.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateFactoryName",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readFactoryBrief",
+				"inputs": [
+					{
+						"name": "readFactoryBrief.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readFactoryBrief.options",
+						"type": "{ goal?: string; specPath?: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFactoryBrief",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkFactoryDesign",
+				"inputs": [
+					{
+						"name": "checkFactoryDesign.input",
+						"type": "FactorySpecInput",
+						"required": true
+					},
+					{
+						"name": "checkFactoryDesign.options",
+						"type": "FactoryDesignCheckOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkFactoryDesign",
+						"type": "FactoryDesignSelfCheckResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderFactoryDesignDiagrams",
+				"inputs": [
+					{
+						"name": "renderFactoryDesignDiagrams.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderFactoryDesignDiagrams",
+						"type": "FactoryDesignDiagrams"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "drawFactoryJson",
+				"inputs": [
+					{
+						"name": "drawFactoryJson.input",
+						"type": "FactoryDesignDrawInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "drawFactoryJson",
+						"type": "Promise<FactoryDesignDrawResult>"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertMockFactoryDesignSafe",
+				"inputs": [
+					{
+						"name": "assertMockFactoryDesignSafe.options",
+						"type": "FactoryDesignOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertMockFactoryDesignSafe",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildMockFactorySpec",
+				"inputs": [
+					{
+						"name": "buildMockFactorySpec.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildMockFactorySpec.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "buildMockFactorySpec.goal",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildMockFactorySpec",
+						"type": "FactorySpec"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createMockFactoryDesignCaller",
+				"inputs": [
+					{
+						"name": "createMockFactoryDesignCaller.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "createMockFactoryDesignCaller.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "createMockFactoryDesignCaller.brief",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createMockFactoryDesignCaller",
+						"type": "FactoryDesignModelCaller"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "emitAndAskFactoryDesign",
+				"inputs": [
+					{
+						"name": "emitAndAskFactoryDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.spec",
+						"type": "FactorySpec",
+						"required": true
+					},
+					{
+						"name": "emitAndAskFactoryDesign.options",
+						"type": "{ outDir?: string; skipPngRender?: boolean; item?: string; notifier: AskNotifier }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "emitAndAskFactoryDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "approveFactoryDesign",
+				"inputs": [
+					{
+						"name": "approveFactoryDesign.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "approveFactoryDesign.options",
+						"type": "{ root: string; commit: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "approveFactoryDesign",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "checkFactoryDesignApproval",
+				"inputs": [
+					{
+						"name": "checkFactoryDesignApproval.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "checkFactoryDesignApproval.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkFactoryDesignApproval",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildDesignReceipt",
+				"inputs": [
+					{
+						"name": "buildDesignReceipt.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "buildDesignReceipt.ctx",
+						"type": "{ mock: boolean; targetRoot: string; designDir: string; item: string; env: Record<string, string | undefined>; }",
+						"required": true,
+						"description": "Validated project and design paths, mode, environment and review item."
+					},
+					{
+						"name": "buildDesignReceipt.options",
+						"type": "FactoryDesignOptions",
+						"required": true,
+						"description": "Parsed command options, including mock mode and model selection."
+					},
+					{
+						"name": "buildDesignReceipt.result",
+						"type": "{ receipt: FactoryRunReceipt; spec?: FactorySpec; commit?: string }",
+						"required": true,
+						"description": "Completed factory run with its emitted specification and commit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildDesignReceipt",
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "Review evidence after checking the factory name, design contract and saved files."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "runFactoryDesign",
+				"inputs": [
+					{
+						"name": "runFactoryDesign.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the requested target."
+					},
+					{
+						"name": "runFactoryDesign.options",
+						"type": "FactoryDesignOptions",
+						"required": false,
+						"default": {},
+						"description": "Parsed command options, including mock mode and model selection."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runFactoryDesign",
+						"type": "Promise<FactoryDesignReceipt>",
+						"description": "DesignFactory review receipt with a resolved local HTML sheet path when available."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildFactoryReviewSheetHtml",
+				"inputs": [
+					{
+						"name": "buildFactoryReviewSheetHtml.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildFactoryReviewSheetHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderFactoryReviewSheet",
+				"inputs": [
+					{
+						"name": "renderFactoryReviewSheet.options",
+						"type": "{ root: string; outDir: string; sheetPath: string; spec: FactorySpec; diagrams: FactoryDesignDiagrams; skipPngRender?: boolean; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderFactoryReviewSheet",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "registerFactoryDesign",
+				"inputs": [
+					{
+						"name": "registerFactoryDesign.design",
+						"type": "Command",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "registerFactoryDesign",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.planning-collaboration-design-command-factory-design-via-factory",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "command.planning-collaboration-design-command-register-design-edits",
 			"via": "import",
@@ -62,6 +706,36 @@
 		},
 		{
 			"unit": "command.planning-collaboration-design-command-register-design-output",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "config.agents-providers-factory-ai-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-design-canvas-service-load-chromium",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-commit-and-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.planning-collaboration-factory-review-service-record-approval",
 			"via": "import",
 			"origin": "derived"
 		}

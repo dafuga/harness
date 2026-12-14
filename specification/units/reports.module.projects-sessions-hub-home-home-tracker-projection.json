@@ -9,11 +9,32 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection.ts"],
-		"symbols": ["noProviders", "buildHomeSnapshot"]
+		"symbols": [
+			"noProviders",
+			"countPlans",
+			"listPlans",
+			"visibleTrackerItems",
+			"buildHomeSnapshot"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "countPlans.items",
+				"type": "TrackerItemRecord[]",
+				"required": true
+			},
+			{
+				"name": "listPlans.items",
+				"type": "TrackerItemRecord[]",
+				"required": true
+			},
+			{
+				"name": "visibleTrackerItems.sources",
+				"type": "Pick<TrackerSources, 'items'> | null",
+				"required": true
+			},
 			{
 				"name": "buildHomeSnapshot.sources",
 				"type": "TrackerSources | null",
@@ -36,6 +57,18 @@
 				"type": "HomeProviderReadings"
 			},
 			{
+				"name": "countPlans",
+				"type": "unknown"
+			},
+			{
+				"name": "listPlans",
+				"type": "HomePlan[]"
+			},
+			{
+				"name": "visibleTrackerItems",
+				"type": "unknown"
+			},
+			{
 				"name": "buildHomeSnapshot",
 				"type": "OwnerHomeSnapshot"
 			}
@@ -43,6 +76,60 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "countPlans",
+				"inputs": [
+					{
+						"name": "countPlans.items",
+						"type": "TrackerItemRecord[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "countPlans",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listPlans",
+				"inputs": [
+					{
+						"name": "listPlans.items",
+						"type": "TrackerItemRecord[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "listPlans",
+						"type": "HomePlan[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "visibleTrackerItems",
+				"inputs": [
+					{
+						"name": "visibleTrackerItems.sources",
+						"type": "Pick<TrackerSources, 'items'> | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleTrackerItems",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "buildHomeSnapshot",
 				"inputs": [

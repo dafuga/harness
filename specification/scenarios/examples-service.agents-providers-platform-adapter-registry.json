@@ -1,0 +1,79 @@
+{
+	"schemaVersion": 1,
+	"id": "examples-service.agents-providers-platform-adapter-registry",
+	"title": "service.agents-providers-platform-adapter-registry examples",
+	"kind": "headless",
+	"units": ["service.agents-providers-platform-adapter-registry"],
+	"builds": [],
+	"states": [
+		{
+			"id": "resolves-registered-adapter",
+			"title": "Resolves the adapter registered for a platform installation",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-invalid-binding-keys",
+			"title": "Rejects invalid platform or installation keys",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-duplicate-binding",
+			"title": "Rejects binding the same installation twice",
+			"coverage": "required"
+		},
+		{
+			"id": "rejects-unknown-binding-on-resolve",
+			"title": "Rejects resolving an installation that was never bound",
+			"coverage": "required"
+		}
+	],
+	"viewports": [],
+	"tests": [
+		{
+			"id": "examples",
+			"kind": "unit",
+			"runner": "command",
+			"target": "bun test/verification-output.ts vitest test/examples/service.agents-providers-platform-adapter-registry.test.ts",
+			"cwd": ".",
+			"timeoutMs": 180000
+		}
+	],
+	"evidence": [
+		{
+			"id": "examples-output",
+			"kind": "output",
+			"states": [
+				"resolves-registered-adapter",
+				"rejects-invalid-binding-keys",
+				"rejects-duplicate-binding",
+				"rejects-unknown-binding-on-resolve"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-assertions",
+			"kind": "assertions",
+			"states": [
+				"resolves-registered-adapter",
+				"rejects-invalid-binding-keys",
+				"rejects-duplicate-binding",
+				"rejects-unknown-binding-on-resolve"
+			],
+			"viewports": [],
+			"required": true
+		},
+		{
+			"id": "examples-cases",
+			"kind": "trace",
+			"states": [
+				"resolves-registered-adapter",
+				"rejects-invalid-binding-keys",
+				"rejects-duplicate-binding",
+				"rejects-unknown-binding-on-resolve"
+			],
+			"viewports": [],
+			"required": true
+		}
+	]
+}

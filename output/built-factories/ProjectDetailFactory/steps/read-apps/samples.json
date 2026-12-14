@@ -1,0 +1,20 @@
+{
+	"read-apps:call": {
+		"projectId": "proj-harness",
+		"entities": [
+			{
+				"id": "hub/home-page",
+				"kind": "page",
+				"app": "hub",
+				"platform": "web"
+			},
+			{
+				"id": "hub/header-nav",
+				"kind": "component",
+				"app": "hub"
+			}
+		],
+		"authorized": true
+	},
+	"read-apps:failure": {}
+}

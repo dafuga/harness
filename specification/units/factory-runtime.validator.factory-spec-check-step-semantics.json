@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.validator.factory-spec-check-step-semantics",
+	"uid": "u_r6tcqpqwek",
+	"kind": "validator",
+	"title": "checkStepSemantics",
+	"responsibility": "Checks factory.json v1 step graph semantics: unique IDs, AI code-step tools, after/join references, cycles, permissions, and budget reserves.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/validators/factory-spec/checkStepSemantics.ts"],
+		"symbols": ["checkStepSemantics"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "checkStepSemantics.spec",
+				"type": "FactorySpec",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "checkStepSemantics",
+				"type": "FactoryValidationIssue[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "checkStepSemantics",
+				"inputs": [
+					{
+						"name": "checkStepSemantics.spec",
+						"type": "FactorySpec",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkStepSemantics",
+						"type": "FactoryValidationIssue[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/validators/factory-spec/checkStepSemantics.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/validators/factory-spec/checkStepSemantics.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

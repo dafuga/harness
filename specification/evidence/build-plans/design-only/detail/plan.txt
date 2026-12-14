@@ -1,0 +1,196 @@
+HubListDetailPage — approved design plan
+output/build-plans/HubListDetailPage/run-wIZzz7
+
+Step   | Model                      | Minutes | USD
+-------+----------------------------+---------+---------
+data   | claude-sonnet-5-5 (medium) | 0.29    | 0.023976
+main   | claude-sonnet-5-5 (medium) | 0.10    | 0.015520
+shared | claude-sonnet-5-5 (medium) | 0.12    | 0.020732
+shared | claude-opus-5-5 (high)     | 0.56    | 0.099044
+Planning cost $0.159272
+
+Main page components
+Part                         | What it does                                           | Used by           | Image
+-----------------------------+--------------------------------------------------------+-------------------+-----------------------------------------------------------------------
+HubListDetailPage            | The complete approved page.                            | —                 | [View](output/build-plans/HubListDetailPage/run-wIZzz7/artboard-0.png)
+Page header and list summary | Breadcrumb 'Lists / Groceries' with the meta line      | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-0.png)
+                             | 'Personal list · 12 items · 7 left' below it.          |                   |
+Status chips                 | Top-right chips: 'Laptop overbooked', '4 need you', '3 | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-1.png)
+                             | reminders due'.                                        |                   |
+List actions                 | 'Edit list' and 'Delete list' buttons, with Delete     | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-2.png)
+                             | styled in red.                                         |                   |
+To do section                | 'To do' heading with the add-item input and yellow Add | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-3.png)
+                             | button, followed by open item rows. Each row has a     |                   |
+                             | drag handle, a checkbox, a title and a provenance      |                   |
+                             | line. Some rows have a 'New' badge. The Olive oil row  |                   |
+                             | is highlighted and shows a trash icon.                 |                   |
+Done section                 | 'Done 5' heading with a 'Clear done' link, checked and | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-4.png)
+                             | struck-through items (Bread, Eggs), and a 'Show 3      |                   |
+                             | more' link.                                            |                   |
+Progress card                | 'Progress' card showing '5 of 12 done', a green        | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-5.png)
+                             | progress bar, and the line '7 left · last change 13:28 |                   |
+                             | by Family'.                                            |                   |
+Tracking card                | 'Tracking' card with a 'Change the data' link, a Show  | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-6.png)
+                             | on Home toggle, and Due and Reminder rows with their   |                   |
+                             | dates.                                                 |                   |
+Agents that can add card     | Card with Family and Chores agent chips, an 'Add an    | HubListDetailPage | [View](output/build-plans/HubListDetailPage/run-wIZzz7/main-7.png)
+                             | agent' button, and helper text about permissions.      |                   |
+
+Shared components
+Part                    | What it does                                     | Used by                            | Design library match | Image
+------------------------+--------------------------------------------------+------------------------------------+----------------------+----------------------------------------------------------------------
+Lists breadcrumb        | Breadcrumb 'Lists / Groceries': a muted 'Lists   | Page header and list summary       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-0.png)
+                        | /' link followed by the list name in bold.       |                                    |                      |
+List meta line          | Small muted summary line 'Personal list · 12     | Page header and list summary       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-1.png)
+                        | items · 7 left'.                                 |                                    |                      |
+Status chip             | Rounded pill-shaped chip with a leading icon or  | Status chips                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-2.png)
+                        | dot and a short status label, for example        |                                    |                      |
+                        | 'Laptop overloaded', '4 need you' and '3         |                                    |                      |
+                        | reminders due'.                                  |                                    |                      |
+Edit list button        | Outlined button with a pencil icon and the label | List actions                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-3.png)
+                        | 'Edit list'.                                     |                                    |                      |
+Delete list button      | Outlined destructive button with a red trash     | List actions                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-4.png)
+                        | icon, red label 'Delete list' and a reddish      |                                    |                      |
+                        | border.                                          |                                    |                      |
+Section heading         | 'To do' section label at the top of the open     | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-5.png)
+                        | items column.                                    |                                    |                      |
+Add item field          | Text input with the placeholder 'Add an item'    | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-6.png)
+                        | for quickly entering a new list item.            |                                    |                      |
+Add button              | Small yellow primary button labelled 'Add' next  | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-7.png)
+                        | to the add-item input.                           |                                    |                      |
+Open item row           | Item row with a drag handle, an empty checkbox,  | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-8.png)
+                        | the item title and a muted provenance line such  |                                    |                      |
+                        | as 'Family added 18:36'.                         |                                    |                      |
+Drag handle             | Small grip icon at the left of each open item    | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-9.png)
+                        | row.                                             |                                    |                      |
+Item checkbox           | Empty square checkbox before an open item's      | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-10.png)
+                        | title.                                           |                                    |                      |
+New badge               | Small light-blue pill labelled 'New' on the      | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-11.png)
+                        | right of recently added item rows.               |                                    |                      |
+Highlighted item row    | The Olive oil row with a shaded background and a | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-12.png)
+                        | trash icon visible at its right edge.            |                                    |                      |
+Row remove icon         | Trash icon at the right edge of the highlighted  | To do section                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-13.png)
+                        | item row.                                        |                                    |                      |
+Done heading with count | 'Done' label followed by the completed count,    | Done section                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-14.png)
+                        | here 5.                                          |                                    |                      |
+Clear done link         | Underlined text link 'Clear done' to the right   | Done section                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-15.png)
+                        | of the Done heading.                             |                                    |                      |
+Done item row           | Completed item row with a filled green checkbox  | Done section                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-16.png)
+                        | and the title shown struck through, for example  |                                    |                      |
+                        | Bread.                                           |                                    |                      |
+Show more link          | Text link 'Show 3 more' below the visible done   | Done section                       | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-17.png)
+                        | items.                                           |                                    |                      |
+Side card               | White rounded card with a bold title, used for   | Progress card, Tracking card,      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-18.png)
+                        | the right-column panels.                         | Agents that can add card           |                      |
+Progress count          | Large '5 of 12' figure followed by a smaller     | Progress card                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-19.png)
+                        | 'done' label.                                    |                                    |                      |
+Progress bar            | Horizontal track partly filled in green to show  | Progress card                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-20.png)
+                        | the share of items done.                         |                                    |                      |
+Change the data link    | Underlined text link 'Change the data' in the    | Tracking card                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-21.png)
+                        | Tracking card header.                            |                                    |                      |
+Show on Home toggle     | Green on/off switch for the Show on Home         | Tracking card                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-22.png)
+                        | setting.                                         |                                    |                      |
+Tracking setting row    | Setting row with a bold label and muted          | Tracking card                      | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-23.png)
+                        | explanation on the left and its value on the     |                                    |                      |
+                        | right, for example 'Due' with 'Sat 5 Dec,        |                                    |                      |
+                        | 10:00'.                                          |                                    |                      |
+Agent chip              | Pill-shaped chip with an agent icon, the agent   | Agents that can add card           | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-24.png)
+                        | name and a remove x, for example Family and      |                                    |                      |
+                        | Chores.                                          |                                    |                      |
+Add an agent button     | Outlined pill button labelled 'Add an agent'.    | Agents that can add card           | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-25.png)
+Permission helper text  | Muted text in a tinted box explaining that       | Agents that can add card           | Proposed design      | [View](output/build-plans/HubListDetailPage/run-wIZzz7/shared-26.png)
+                        | agents can add items and tick the ones they      |                                    |                      |
+                        | finish, but only you can rename, reorder or      |                                    |                      |
+                        | delete.                                          |                                    |                      |
+
+Non-visual modules
+Module                         | What it does                                            | Used by                          | Status
+-------------------------------+---------------------------------------------------------+----------------------------------+------------------
+List identity and breadcrumb   | Each list has a name (Groceries, Atlas release          | Page header / breadcrumb, Mobile | Implied by design
+                               | checklist) shown in a Lists / name breadcrumb on        | top bar with back arrow          |
+                               | desktop and as the heading on mobile. Users need to     |                                  |
+                               | know which list they are on and get back to the Lists   |                                  |
+                               | index (back arrow on mobile). The list belongs to a     |                                  |
+                               | collection of lists.                                    |                                  |
+List summary meta              | A line of descriptive meta: ownership or privacy        | Subtitle under the page title    | Implied by design
+                               | (Personal list), count of items and how many are open   |                                  |
+                               | or done (12 items · 7 left; 9 items · 2 left), and on   |                                  |
+                               | one list a 'Write list' style access note. Needed to    |                                  |
+                               | give quick context about the list size and who can see  |                                  |
+                               | or change it. The counts must stay consistent with the  |                                  |
+                               | items.                                                  |                                  |
+List-level actions             | Users can edit the list (rename or change its settings) | Edit list button, Delete list    | Implied by design
+                               | and delete the whole list. Delete is visually distinct  | button, Mobile overflow menu     |
+                               | as destructive. Both are list-level and only available  |                                  |
+                               | on desktop in the header. On mobile a more-options menu |                                  |
+                               | (three dots) presumably holds list actions.             |                                  |
+Attention status chips         | Cross-list status counts shown at the top of the page:  | Top-right status chips           | Implied by design
+                               | items like 'Laptop overbooked', 'N need you', and 'N    |                                  |
+                               | reminders due'. They give the user ambient awareness of |                                  |
+                               | things needing attention elsewhere in the product. They |                                  |
+                               | are summary counts and states, not part of this list's  |                                  |
+                               | items. Shown on desktop only.                           |                                  |
+Progress                       | Progress of the list: done count out of total (5 of 12  | Progress card, Mobile progress   | Implied by design
+                               | done, 7 of 9 done) with a proportional bar. A           | bar and '5 of 12 done' label     |
+                               | supporting line says how many are left and when and by  |                                  |
+                               | whom the list was last changed (e.g. last change 13:28  |                                  |
+                               | by Family; by Atlas). Users need to see how close the   |                                  |
+                               | list is to completion and who or what touched it        |                                  |
+                               | recently. Derived from item completion and a change     |                                  |
+                               | history with actor and time.                            |                                  |
+Open items (To do)             | The list of unfinished items under a To do heading with | To do section, Item rows, New    | Implied by design
+                               | an open count. Each item has a title, an unchecked      | badge, Provenance line           |
+                               | checkbox, and an optional secondary line saying who or  |                                  |
+                               | what added it and when (Family added 18:36; Chores      |                                  |
+                               | added Mon 30 Nov; Atlas added 15:70), or a status note  |                                  |
+                               | (Waiting on you · Atlas asked 4D ago). Some items carry |                                  |
+                               | a 'New' marker for recent additions. Users need to see  |                                  |
+                               | what remains and where each item came from. Item        |                                  |
+                               | sources can be a person group, a system area, or an     |                                  |
+                               | agent.                                                  |                                  |
+Item completion toggle         | Each item can be checked to move it to done, and        | Item checkboxes, Done section    | Implied by design
+                               | unchecked in Done to move back. Checking changes the    | rows, Progress card, Counts      |
+                               | progress, counts and list placement. Done items show    |                                  |
+                               | struck through text with a filled check.                |                                  |
+Item ordering                  | Open items have drag handles, so users can reorder      | Drag handles on open items       | Implied by design
+                               | them. The order is kept per list. Done items do not     |                                  |
+                               | show handles.                                           |                                  |
+Item row hover / selection     | A row (Olive oil) is highlighted and shows an extra     | Highlighted item row, Row action | Implied by design
+state                          | control (a trash or remove icon) at its right on        | icon                             |
+                               | desktop, implying per-item actions appear on hover or   |                                  |
+                               | focus, such as deleting an item.                        |                                  |
+Add item                       | A text input with an Add button to create a new item.   | Add an item field, Add button    | Implied by design
+                               | On desktop it sits at the top of the To do section; on  |                                  |
+                               | mobile it is pinned at the bottom. Needed for quick     |                                  |
+                               | capture. Empty input should presumably not add. New     |                                  |
+                               | items appear as open items, attributed to the current   |                                  |
+                               | user.                                                   |                                  |
+Done items and clearing        | A Done section with its count lists completed items,    | Done section, Show more link,    | Implied by design
+                               | collapsed to a few with a 'Show N more' link to expand  | Clear done link                  |
+                               | the rest. A Clear done action removes all completed     |                                  |
+                               | items. Needed to keep the list tidy while preserving    |                                  |
+                               | recent completions. Done items on the Atlas list show   |                                  |
+                               | agent-completed ones too.                               |                                  |
+Tracking settings              | A Tracking card with a 'Change the data' (change the    | Tracking card, Show on Home      | Implied by design
+                               | details) link. It shows three list settings: Show on    | toggle, Due row, Reminder row,   |
+                               | Home toggle (with explanation that progress appears in  | Mobile chips and Tracking link   |
+                               | the Lists card on Home), Due date (with a note it       |                                  |
+                               | appears on Reminders and the calendar; e.g. Sat 5 Dec,  |                                  |
+                               | 10:00; Today, 10:00), and Reminder (delivered in Hub    |                                  |
+                               | and on iPhone; Fri 4 Dec, 19:00 or At the due time).    |                                  |
+                               | Users need to control whether and when the list         |                                  |
+                               | surfaces elsewhere. On mobile these are condensed to a  |                                  |
+                               | due date chip, a On Home chip and a Tracking link.      |                                  |
+Agents that can add            | A card listing which agents are allowed to add items to | Agents that can add card, Agent  | Implied by design
+                               | this list (Family and Chores; or Atlas), each as a      | chips with remove, Add an agent  |
+                               | removable chip, plus an Add an agent control. Helper    | button, Permission explanation   |
+                               | text explains that they can add and tick the ones they  |                                  |
+                               | finish, but only you can rename, reorder or delete.     |                                  |
+                               | This sets permissions per list and explains the limits. |                                  |
+                               | Not shown on mobile.                                    |                                  |
+Responsive differences         | On mobile the page is a single column: header with back | Mobile layout                    | Implied by design
+                               | and more menu, progress, due and Home chips with        |                                  |
+                               | Tracking link, items, Done, and a pinned add bar. The   |                                  |
+                               | side cards (progress, tracking, agents), status chips   |                                  |
+                               | and header buttons are condensed or moved into the menu |                                  |
+                               | and Tracking link.                                      |                                  |

@@ -9,7 +9,11 @@ import {
 	captureGame as capture
 } from './game-unsaved-fixture';
 import { expect, test } from '../../../../test/support/browserTest';
-import { checkProjectCreation, checkCheckpointFocus } from './game-authoring-cases';
+import {
+	checkProjectCreation,
+	checkCheckpointFocus,
+	checkSlowFrameMovement
+} from './game-authoring-cases';
 import * as level from './game-level-fixture';
 if (process.env.TAKE_SCREENSHOT === 'true') test.use({ video: 'on' });
 test('game authoring exposes independent mechanics and executable checkpoint graph', async ({
@@ -197,3 +201,5 @@ test('held arrow keys animate the 3D game through the vault branch', async ({ pa
 });
 test('a new checkpoint does not take focus from the field the author already chose', ({ page }) =>
 	checkCheckpointFocus(page));
+test('held arrow keys keep real-time speed under slow 250 ms frames', ({ page }) =>
+	checkSlowFrameMovement(page));

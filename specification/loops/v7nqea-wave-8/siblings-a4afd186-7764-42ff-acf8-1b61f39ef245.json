@@ -1,0 +1,421 @@
+{
+	"schemaVersion": 1,
+	"revision": "1a4260747df161044fb459dee2bb6672a5410bbb",
+	"bugClass": {
+		"id": "unreadable-default-entry",
+		"title": "Default selection can land on unreadable catalog entries",
+		"cause": "When no item is explicitly selected, a catalog loader chooses the first entry without checking whether its manifest or backing file can be read. An unreadable default then prevents the page from opening with usable content or a visible catalog. The loader should select the earliest readable entry and keep the catalog available; an explicitly selected unreadable entry should surface its error. The same cause can occur independently in hosted or local loaders.",
+		"criteria": "A site exhibits this cause if its optional-selection path defaults to the first catalog item without validating readability, so an unreadable manifest or file breaks the default view; qualifying cases may occur in hosted or local loading paths independently. Explicit selection of an unreadable item should produce an error, while no selection should fall through to the earliest readable item and preserve the catalog.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "??",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "findIndex(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "selectedIndex ?? 0",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "entries[0]",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "manifest.json",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "readFile(",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "onMount",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "readFile",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "find",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["manifest", "catalog", "selectedindex", "readfile", "designs", "onmount"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/repositories/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "specification/designs/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "test/services/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 10536,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "d6a9b0c6e0fc97d41f23",
+			"path": "src/services/verification-evidence/evidence-attach-service/EvidenceAttachService.ts",
+			"line": 87,
+			"lastLine": 95,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "manifest.json",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`persist` reads `record.json` for a stored verification record and then writes its evidence manifest (`EvidenceAttachService.ts`, lines 87–95). This is persistence for an explicitly supplied record, not a catalog loader defaulting to its first entry; no unreadable-default trigger is shown."
+		},
+		{
+			"id": "28a3305477210c073a42",
+			"path": "src/services/development-tooling/ModelDependencyService.ts",
+			"line": 11,
+			"lastLine": 19,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`ensure` reads the project's `package.json`, treating only `ENOENT` as an absent package and rethrowing other read errors (`ModelDependencyService.ts`, lines 11–19). This is package dependency maintenance, not catalog selection or default content loading."
+		},
+		{
+			"id": "2edafb05c1bfd8d5e6bc",
+			"path": "src/services/module-system/ModulePackageService.ts",
+			"line": 15,
+			"lastLine": 16,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`plan` reads the project's `package.json` to plan a pinned dependency and checks for a conflicting existing version (`ModulePackageService.ts`, lines 15–16). This package-management path has no catalog or default-entry selection."
+		},
+		{
+			"id": "861fba7952d9382cbc89",
+			"path": "src/services/module-system/modulePlan.ts",
+			"line": 13,
+			"lastLine": 17,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 1–17 read the project’s `package.json` to plan module dependencies and check the project kind. This is a fixed configuration read, not a catalog loader with an optional selection or first-entry default."
+		},
+		{
+			"id": "8282a7c487a3680d1490",
+			"path": "src/repositories/agents-providers/module-task-repository/taskOwner.ts",
+			"line": 18,
+			"lastLine": 21,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`taskOwner` reads a single local identity file it creates or reuses, then validates its UUID format (`taskOwner.ts`, lines 6–21). This is identity initialization with a visible validation guard, not catalog selection."
+		},
+		{
+			"id": "1de0355865527eff9753",
+			"path": "src/services/networking-security/PermissionCatalogService.ts",
+			"line": 42,
+			"lastLine": 44,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 30–44 show a permission-profile catalog reading each matching JSON file inside a `try` block. The excerpt ends before the error handling, and it has no optional selection or first-entry default path; it does not establish the candidate cause."
+		},
+		{
+			"id": "e0ff3a3b0b013302cd63",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/startBundledTracker.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 26–38 read a fixed bundled `package.json` when the packaged app starts; an invalid revision returns `not-bundled`. There is no catalog, optional selection, or unreadable default-entry fallback."
+		},
+		{
+			"id": "26f521f13aeb218c2909",
+			"path": "src/services/projects-sessions/trackerDispatchObservations.ts",
+			"line": 22,
+			"lastLine": 24,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "entries[0]",
+					"weight": 4
+				},
+				{
+					"kind": "call",
+					"value": "map",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`entries` is a slice of a waits map, and `entries[0]?.[1].reason ?? null` reports the first wait reason (`trackerDispatchObservations.ts`, lines 22–24). It does not load catalog entries or check manifest/file readability."
+		},
+		{
+			"id": "2349f98d68b1d38d6dec",
+			"path": "packages/reports/tests/e2e/harness-site-scope.spec.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "manifest.json",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "readFile(",
+					"weight": 3
+				},
+				{
+					"kind": "call",
+					"value": "readFile",
+					"weight": 4
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The excerpt reads a report run's `manifest.json` to capture pre-upload state in an E2E scope test (`harness-site-scope.spec.ts`, lines 138–150). It is test setup for an explicitly identified run, not a catalog loader selecting a default."
+		},
+		{
+			"id": "728a58f43ff2cd44b13d",
+			"path": "src/services/development-tooling/source-index-service/ComponentPropsResolver.ts",
+			"line": 120,
+			"lastLine": 121,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "findIndex(",
+					"weight": 3
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "`binding` uses `findIndex` to match an import specifier, then resolves the corresponding source reference (`ComponentPropsResolver.ts`, lines 120–121). It selects no catalog entry and contains no unreadable-default path."
+		},
+		{
+			"id": "35bd513384479bc423e4",
+			"path": "packages/desktop/src/components/development-tooling/DeploymentActivity.svelte",
+			"line": 37,
+			"lastLine": 40,
+			"score": 14,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "call",
+					"value": "find",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "onMount",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "The component selects a deployment only when its ID equals the user-chosen value; otherwise it returns `null` (`DeploymentActivity.svelte`, lines 25–40). The excerpt shows neither a first-entry default nor manifest/file loading."
+		},
+		{
+			"id": "6cccb0809ba05f86f515",
+			"path": "packages/desktop/src/components/git-source-history/ThreadHistory.svelte",
+			"line": 31,
+			"lastLine": 38,
+			"score": 13,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "??",
+					"weight": 2
+				},
+				{
+					"kind": "text",
+					"value": "findIndex(",
+					"weight": 3
+				},
+				{
+					"kind": "text",
+					"value": "{#each",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 19–38 show option thumbnail selection within a thread history component. `findIndex` checks for an approved option and falls back to the label “Approved”; there is no catalog default selection or manifest/file readability path."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/unreadable-default-entry.json",
+	"unreviewedCandidateCount": 9769,
+	"fullReportCommit": "d376d966a7"
+}

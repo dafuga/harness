@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"title": "PhonePairingPage: drawn from references",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Phone pairing: desktop"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Pairing: phone"
+		}
+	]
+}

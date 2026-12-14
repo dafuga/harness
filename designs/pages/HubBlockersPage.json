@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "page": "HubBlockersPage",
+  "decision": "approved",
+  "approvalItem": "bbvcxw8j54",
+  "revision": "d9a7007c5b712642cfab28a2a7df100fab33e4aa",
+  "artboards": [
+    {
+      "name": "Blockers: desktop",
+      "path": "designs/hub-blockers-page/Desktop.html",
+      "blob": "87726237b72b3cb3e57fc80dc08a8eda795e6527"
+    },
+    {
+      "name": "Blockers: phone",
+      "path": "designs/hub-blockers-page/Phone.html",
+      "blob": "b263713bdb656d192f839e23419c7bc07a5dfe28"
+    }
+  ],
+  "library": []
+}

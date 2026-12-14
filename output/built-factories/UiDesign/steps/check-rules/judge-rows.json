@@ -1,0 +1,25 @@
+[
+	{
+		"id": "check-rules:call",
+		"lane": "call",
+		"description": "Verify check-rules returns declared outputs [check-report] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"artboards-html",
+			"layout-metrics",
+			"design-inputs"
+		],
+		"expectedOutputFields": [
+			"check-report"
+		]
+	},
+	{
+		"id": "check-rules:failure",
+		"lane": "failure",
+		"description": "Verify check-rules honors failurePolicy (continue) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

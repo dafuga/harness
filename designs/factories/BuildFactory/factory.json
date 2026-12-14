@@ -1,0 +1,1018 @@
+{
+	"schemaVersion": 1,
+	"name": "BuildFactory",
+	"summary": "Builds an approved page or feature plan wave by wave on branch build/<item>, resumable via build.json receipts in mock or live mode.",
+	"context": {
+		"app": "harness",
+		"environment": "mock",
+		"actsFor": "harness-owner",
+		"readableData": [
+			"approved-plan",
+			"parts-registry",
+			"build-receipt"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 12,
+		"reserveBeforeCallUsd": 0.25,
+		"onCap": "stop"
+	},
+	"permissions": [
+		{
+			"action": "fs:read-plan",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:create-build-branch",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "fs:write-build-json",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "registry:settle-parts",
+			"scope": "registry",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "judge:prepare",
+			"scope": "host:dcnuc3",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "fs:write-part",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "factory:run-module-unit-tests",
+			"scope": "factory:ModuleUnitTestFactory",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "test:run-part-tester",
+			"scope": "host:dcnuc3",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "git:commit-wave-parts",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "queue:requeue-blamed-children",
+			"scope": "build",
+			"limits": {
+				"maxPerRun": 100
+			}
+		},
+		{
+			"action": "factory:run-test-factory",
+			"scope": "factory:TestFactory",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "fs:write-build-outcome",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "fs:write-build-sheet",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		},
+		{
+			"action": "git:push-build-branch",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"parallelGroups": [
+		{
+			"id": "wave-pool",
+			"fanOut": "runtime",
+			"concurrencyLimit": 12,
+			"joinStep": "land-wave-parts"
+		}
+	],
+	"steps": [
+		{
+			"id": "validate-request",
+			"summary": "Validate the build item, kind, source, parts, coder, eye, and environment.",
+			"inputs": [
+				"item",
+				"kind",
+				"from",
+				"parts",
+				"coder",
+				"eye",
+				"environment"
+			],
+			"outputs": [
+				"validated-request"
+			],
+			"placement": "host:local",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "resolve-build-item",
+			"summary": "Resolve the approved page or feature plan for the item.",
+			"inputs": [
+				"validated-request",
+				"item",
+				"kind",
+				"from"
+			],
+			"outputs": [
+				"resolved-plan"
+			],
+			"after": [
+				"validate-request"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"fs:read-plan"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-task-build",
+			"summary": "Prepare the build workspace and branch build/<item> from the resolved plan.",
+			"inputs": [
+				"resolved-plan"
+			],
+			"outputs": [
+				"task-build"
+			],
+			"after": [
+				"resolve-build-item"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:create-build-branch"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "write-receipt",
+			"summary": "Write the initial resumable build.json receipt for this run.",
+			"inputs": [
+				"task-build",
+				"item",
+				"kind",
+				"environment"
+			],
+			"outputs": [
+				"build-receipt"
+			],
+			"after": [
+				"prepare-task-build"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"fs:write-build-json"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "settle-registry-parts",
+			"summary": "Settle the registry parts required by the approved plan.",
+			"inputs": [
+				"build-receipt",
+				"resolved-plan",
+				"parts"
+			],
+			"outputs": [
+				"settled-parts"
+			],
+			"after": [
+				"write-receipt"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"registry:settle-parts"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "prepare-judge",
+			"summary": "Prepare the judge for wave planning and part decisions.",
+			"inputs": [
+				"settled-parts",
+				"build-receipt"
+			],
+			"outputs": [
+				"judge-ready"
+			],
+			"after": [
+				"settle-registry-parts"
+			],
+			"placement": "host:dcnuc3",
+			"outsideActions": [
+				"judge:prepare"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "plan-dependency-waves",
+			"summary": "Plan dependency waves for the settled parts.",
+			"inputs": [
+				"judge-ready",
+				"settled-parts",
+				"parts"
+			],
+			"outputs": [
+				"dependency-waves"
+			],
+			"after": [
+				"prepare-judge"
+			],
+			"placement": "host:local",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "queue-wave-contracts",
+			"summary": "Queue the per-wave contracts for parallel part generation.",
+			"inputs": [
+				"dependency-waves"
+			],
+			"outputs": [
+				"wave-contracts"
+			],
+			"after": [
+				"plan-dependency-waves"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"fs:write-build-json"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "generate-part",
+			"summary": "Generate and wire one module or part from its wave contract.",
+			"inputs": [
+				"wave-contracts",
+				"item",
+				"coder"
+			],
+			"outputs": [
+				"generated-part"
+			],
+			"after": [
+				"queue-wave-contracts"
+			],
+			"parallelGroup": "wave-pool",
+			"placement": "server",
+			"outsideActions": [
+				"fs:write-part"
+			],
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"promptFile": "prompts/generate-part.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.25,
+					"perMinuteUsd": 0.25
+				},
+				"timeoutMs": 1020000,
+				"validationCheck": {
+					"name": "part-generated",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "run-module-unit-tests",
+			"summary": "Run the generated module's unit tests through ModuleUnitTestFactory, reworking the part on failure.",
+			"inputs": [
+				"generated-part"
+			],
+			"outputs": [
+				"module-unit-test-result"
+			],
+			"after": [
+				"generate-part"
+			],
+			"parallelGroup": "wave-pool",
+			"placement": "server",
+			"outsideActions": [
+				"factory:run-module-unit-tests"
+			],
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "module-unit-tests-pass"
+			},
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "ModuleUnitTestFactory",
+				"modes": [
+					"mock"
+				],
+				"budgetUsd": 0
+			}
+		},
+		{
+			"id": "test-and-eye-review-part",
+			"summary": "Run the part tester and AI eye review for one part.",
+			"inputs": [
+				"generated-part",
+				"module-unit-test-result",
+				"eye"
+			],
+			"outputs": [
+				"part-review"
+			],
+			"after": [
+				"run-module-unit-tests"
+			],
+			"parallelGroup": "wave-pool",
+			"placement": "host:dcnuc3",
+			"outsideActions": [
+				"test:run-part-tester"
+			],
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"promptFile": "prompts/test-and-eye-review-part.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.5,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 150000,
+				"validationCheck": {
+					"name": "part-review-present",
+					"mode": "shape"
+				}
+			}
+		},
+		{
+			"id": "land-wave-parts",
+			"summary": "Land the reviewed wave parts and commit them on build/<item>.",
+			"inputs": [
+				"part-review",
+				"generated-part",
+				"module-unit-test-result"
+			],
+			"outputs": [
+				"landed-wave-parts"
+			],
+			"after": [
+				"generate-part",
+				"run-module-unit-tests",
+				"test-and-eye-review-part"
+			],
+			"join": [
+				"generate-part",
+				"run-module-unit-tests",
+				"test-and-eye-review-part"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"git:commit-wave-parts"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "note-wave",
+			"summary": "Note the landed wave in the resumable build.json receipt.",
+			"inputs": [
+				"landed-wave-parts",
+				"build-receipt"
+			],
+			"outputs": [
+				"noted-wave"
+			],
+			"after": [
+				"land-wave-parts"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"fs:write-build-json"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "requeue-blamed-children",
+			"summary": "Requeue children blamed by the wave review.",
+			"inputs": [
+				"noted-wave",
+				"build-receipt",
+				"part-review"
+			],
+			"outputs": [
+				"requeued-children"
+			],
+			"after": [
+				"note-wave"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"queue:requeue-blamed-children"
+			],
+			"fixLoop": {
+				"maxRounds": 1,
+				"exitCheck": "page-tester-passes"
+			},
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
+			"id": "run-test-factory",
+			"summary": "Call TestFactory on the built item as the final gate; a TestFactory failure fails the build.",
+			"inputs": [
+				"landed-wave-parts",
+				"requeued-children",
+				"build-receipt",
+				"item",
+				"kind",
+				"environment"
+			],
+			"outputs": [
+				"test-factory-result"
+			],
+			"after": [
+				"requeue-blamed-children"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory:run-test-factory"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "TestFactory",
+				"modes": [
+					"mock",
+					"live"
+				],
+				"budgetUsd": 0.5,
+				"timeoutMs": 300000
+			}
+		},
+		{
+			"id": "record-outcome",
+			"summary": "Write the build outcome and build sheet and push the final build.json receipt.",
+			"inputs": [
+				"test-factory-result",
+				"build-receipt",
+				"item",
+				"kind"
+			],
+			"outputs": [
+				"build-outcome",
+				"build-sheet",
+				"build-receipt"
+			],
+			"after": [
+				"run-test-factory"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"fs:write-build-outcome",
+				"fs:write-build-sheet",
+				"fs:write-build-json",
+				"git:push-build-branch"
+			],
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "item",
+				"type": "string",
+				"description": "Approved page or feature item to build."
+			},
+			{
+				"name": "kind",
+				"type": "string",
+				"description": "Build kind: \"page\" or \"feature\"."
+			},
+			{
+				"name": "from",
+				"type": "string",
+				"description": "Approved plan or source revision to build from."
+			},
+			{
+				"name": "parts",
+				"type": "array",
+				"description": "Parts included in the approved plan."
+			},
+			{
+				"name": "coder",
+				"type": "string",
+				"description": "Coder identity or configuration used to generate parts."
+			},
+			{
+				"name": "eye",
+				"type": "string",
+				"description": "Eye reviewer identity or configuration used for part review."
+			},
+			{
+				"name": "environment",
+				"type": "string",
+				"description": "Run environment: \"mock\" or \"live\"."
+			}
+		],
+		"outputs": [
+			{
+				"name": "build-receipt",
+				"type": "object",
+				"description": "Resumable build.json receipt for the run on build/<item>."
+			},
+			{
+				"name": "build-outcome",
+				"type": "object",
+				"description": "Final outcome of the build, including the TestFactory result."
+			},
+			{
+				"name": "build-sheet",
+				"type": "object",
+				"description": "Sheet summarizing the waves, parts, and outcome of the build."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_REQUEST",
+				"when": "The item, kind, source, parts, coder, eye, or environment is missing or invalid."
+			},
+			{
+				"code": "ITEM_NOT_FOUND",
+				"when": "The approved build item or plan cannot be resolved."
+			},
+			{
+				"code": "CAP_EXCEEDED",
+				"when": "The applicable run budget cap is reached and the build stops."
+			},
+			{
+				"code": "MODULE_UNIT_TESTS_FAILED",
+				"when": "A module's unit tests still fail after the fix loop."
+			},
+			{
+				"code": "TEST_FACTORY_FAILED",
+				"when": "TestFactory fails the final gate on the built item."
+			}
+		]
+	},
+	"states": {
+		"initial": "idle",
+		"terminal": [
+			"done",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "idle",
+				"description": "Waiting to validate a build request."
+			},
+			{
+				"id": "validated",
+				"description": "Build request validated."
+			},
+			{
+				"id": "resolved",
+				"description": "Approved build item resolved."
+			},
+			{
+				"id": "prepared",
+				"description": "Task build prepared on build/<item>."
+			},
+			{
+				"id": "receipt-written",
+				"description": "Initial resumable build.json receipt written."
+			},
+			{
+				"id": "registry-settled",
+				"description": "Registry parts settled."
+			},
+			{
+				"id": "judge-prepared",
+				"description": "Judge prepared on host:dcnuc3."
+			},
+			{
+				"id": "waves-planned",
+				"description": "Dependency waves planned."
+			},
+			{
+				"id": "wave-queued",
+				"description": "Wave contracts queued."
+			},
+			{
+				"id": "generating-parts",
+				"description": "Generating wave parts in wave-pool."
+			},
+			{
+				"id": "unit-testing-parts",
+				"description": "Running module unit tests."
+			},
+			{
+				"id": "eye-reviewing-parts",
+				"description": "Running part tester and AI eye review."
+			},
+			{
+				"id": "landing-wave",
+				"description": "Landing reviewed wave parts."
+			},
+			{
+				"id": "wave-noted",
+				"description": "Wave noted in build.json."
+			},
+			{
+				"id": "requeued",
+				"description": "Blamed children requeued."
+			},
+			{
+				"id": "test-factory-running",
+				"description": "Running the TestFactory final gate."
+			},
+			{
+				"id": "done",
+				"description": "Build outcome recorded and final receipt pushed."
+			},
+			{
+				"id": "failed",
+				"description": "Build failed and stopped at the last recorded receipt."
+			}
+		],
+		"transitions": [
+			{
+				"from": "idle",
+				"to": "validated",
+				"on": "validate-request"
+			},
+			{
+				"from": "validated",
+				"to": "resolved",
+				"on": "resolve-build-item"
+			},
+			{
+				"from": "resolved",
+				"to": "prepared",
+				"on": "prepare-task-build"
+			},
+			{
+				"from": "prepared",
+				"to": "receipt-written",
+				"on": "write-receipt"
+			},
+			{
+				"from": "receipt-written",
+				"to": "registry-settled",
+				"on": "settle-registry-parts"
+			},
+			{
+				"from": "registry-settled",
+				"to": "judge-prepared",
+				"on": "prepare-judge"
+			},
+			{
+				"from": "judge-prepared",
+				"to": "waves-planned",
+				"on": "plan-dependency-waves"
+			},
+			{
+				"from": "waves-planned",
+				"to": "wave-queued",
+				"on": "queue-wave-contracts"
+			},
+			{
+				"from": "wave-queued",
+				"to": "generating-parts",
+				"on": "generate-part"
+			},
+			{
+				"from": "generating-parts",
+				"to": "unit-testing-parts",
+				"on": "run-module-unit-tests"
+			},
+			{
+				"from": "unit-testing-parts",
+				"to": "eye-reviewing-parts",
+				"on": "test-and-eye-review-part"
+			},
+			{
+				"from": "eye-reviewing-parts",
+				"to": "landing-wave",
+				"on": "land-wave-parts"
+			},
+			{
+				"from": "landing-wave",
+				"to": "wave-noted",
+				"on": "note-wave"
+			},
+			{
+				"from": "wave-noted",
+				"to": "requeued",
+				"on": "requeue-blamed-children"
+			},
+			{
+				"from": "requeued",
+				"to": "test-factory-running",
+				"on": "run-test-factory"
+			},
+			{
+				"from": "test-factory-running",
+				"to": "done",
+				"on": "record-outcome"
+			},
+			{
+				"from": "idle",
+				"to": "failed",
+				"on": "validate-request"
+			},
+			{
+				"from": "generating-parts",
+				"to": "failed",
+				"on": "generate-part"
+			},
+			{
+				"from": "unit-testing-parts",
+				"to": "failed",
+				"on": "run-module-unit-tests"
+			},
+			{
+				"from": "eye-reviewing-parts",
+				"to": "failed",
+				"on": "test-and-eye-review-part"
+			},
+			{
+				"from": "landing-wave",
+				"to": "failed",
+				"on": "land-wave-parts"
+			},
+			{
+				"from": "test-factory-running",
+				"to": "failed",
+				"on": "run-test-factory"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "main",
+			"steps": [
+				"validate-request",
+				"resolve-build-item",
+				"prepare-task-build",
+				"write-receipt",
+				"settle-registry-parts",
+				"prepare-judge",
+				"plan-dependency-waves",
+				"queue-wave-contracts",
+				"generate-part",
+				"run-module-unit-tests",
+				"test-and-eye-review-part",
+				"land-wave-parts",
+				"note-wave",
+				"requeue-blamed-children",
+				"run-test-factory",
+				"record-outcome"
+			],
+			"description": "Build the approved item wave by wave, repeating wave-pool per part and wave, then pass the TestFactory gate and record the outcome."
+		}
+	],
+	"failures": [
+		{
+			"action": "fs:read-plan",
+			"failure": "approved plan cannot be read",
+			"handling": "stop"
+		},
+		{
+			"action": "git:create-build-branch",
+			"failure": "build branch cannot be created",
+			"handling": "stop"
+		},
+		{
+			"action": "fs:write-build-json",
+			"failure": "build.json receipt cannot be written",
+			"handling": "stop"
+		},
+		{
+			"action": "registry:settle-parts",
+			"failure": "registry parts cannot be settled",
+			"handling": "stop"
+		},
+		{
+			"action": "judge:prepare",
+			"failure": "judge cannot be prepared on host:dcnuc3",
+			"handling": "stop"
+		},
+		{
+			"action": "fs:write-part",
+			"failure": "generated part cannot be written",
+			"handling": "stop"
+		},
+		{
+			"action": "factory:run-module-unit-tests",
+			"failure": "module unit tests do not pass after the fix loop",
+			"handling": "stop"
+		},
+		{
+			"action": "test:run-part-tester",
+			"failure": "part tester or eye review fails",
+			"handling": "stop"
+		},
+		{
+			"action": "git:commit-wave-parts",
+			"failure": "wave parts cannot be committed",
+			"handling": "stop"
+		},
+		{
+			"action": "queue:requeue-blamed-children",
+			"failure": "blamed children cannot be requeued or the page tester still fails after the fix loop",
+			"handling": "stop"
+		},
+		{
+			"action": "factory:run-test-factory",
+			"failure": "TestFactory fails",
+			"handling": "stop"
+		},
+		{
+			"action": "fs:write-build-outcome",
+			"failure": "build outcome cannot be written",
+			"handling": "stop"
+		},
+		{
+			"action": "fs:write-build-sheet",
+			"failure": "build sheet cannot be written",
+			"handling": "stop"
+		},
+		{
+			"action": "git:push-build-branch",
+			"failure": "final build branch push is refused",
+			"handling": "stop"
+		}
+	],
+	"data": [
+		{
+			"name": "approved-plan",
+			"owner": "harness-owner",
+			"fields": [
+				"item",
+				"kind",
+				"from",
+				"parts"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "parts-registry",
+			"owner": "harness-owner",
+			"fields": [
+				"part",
+				"contract",
+				"wave"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "build-receipt",
+			"owner": "harness-owner",
+			"fields": [
+				"item",
+				"kind",
+				"branch",
+				"environment",
+				"wave",
+				"step",
+				"status",
+				"spendUsd"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "wave-contracts",
+			"owner": "harness-owner",
+			"fields": [
+				"wave",
+				"part",
+				"contract",
+				"dependencies"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "generated-part",
+			"owner": "harness-owner",
+			"fields": [
+				"id",
+				"wave",
+				"contract",
+				"files"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "build-outcome",
+			"owner": "harness-owner",
+			"fields": [
+				"item",
+				"kind",
+				"status",
+				"testFactory",
+				"spendUsd"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "build-sheet",
+			"owner": "harness-owner",
+			"fields": [
+				"item",
+				"kind",
+				"waves",
+				"parts",
+				"outcome"
+			],
+			"persistence": "git"
+		}
+	]
+}

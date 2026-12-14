@@ -1,0 +1,2189 @@
+{
+	"fix-factory:ai-success": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "fs:write-design-dir",
+					"scope": "design-dir",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/categorize.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 45000,
+						"validationCheck": {
+							"name": "categories-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "store-report",
+					"summary": "Write the category report.",
+					"kind": "code",
+					"inputs": [
+						"categories"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"categorize"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"fs:write-design-dir"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Category report."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_RECEIPT",
+						"when": "Receipt text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a receipt."
+					},
+					{
+						"id": "finished",
+						"description": "Report written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "store-report"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to report."
+				}
+			],
+			"failures": [
+				{
+					"action": "fs:write-design-dir",
+					"failure": "disk full",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "report",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "file"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt-text"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.6,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-design-dir",
+							"scope": "design-dir",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "categorize",
+							"summary": "Assign a category to each receipt line.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/categorize.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.3,
+									"perMinuteUsd": 0.3
+								},
+								"timeoutMs": 45000,
+								"validationCheck": {
+									"name": "categories-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"receipt-text"
+							],
+							"outputs": [
+								"categories"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-report",
+							"summary": "Write the category report.",
+							"kind": "code",
+							"inputs": [
+								"categories"
+							],
+							"outputs": [
+								"report"
+							],
+							"after": [
+								"categorize"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-design-dir"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt-text",
+								"type": "string",
+								"description": "Raw receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Category report."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_RECEIPT",
+								"when": "Receipt text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a receipt."
+							},
+							{
+								"id": "finished",
+								"description": "Report written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "store-report"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"categorize",
+								"store-report"
+							],
+							"description": "Receipt text to report."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-design-dir",
+							"failure": "disk full",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "report",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:ai-refused": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "fs:write-design-dir",
+					"scope": "design-dir",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/categorize.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 45000,
+						"validationCheck": {
+							"name": "categories-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "store-report",
+					"summary": "Write the category report.",
+					"kind": "code",
+					"inputs": [
+						"categories"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"categorize"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"fs:write-design-dir"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Category report."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_RECEIPT",
+						"when": "Receipt text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a receipt."
+					},
+					{
+						"id": "finished",
+						"description": "Report written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "store-report"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to report."
+				}
+			],
+			"failures": [
+				{
+					"action": "fs:write-design-dir",
+					"failure": "disk full",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "report",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "file"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt-text"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.6,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-design-dir",
+							"scope": "design-dir",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "categorize",
+							"summary": "Assign a category to each receipt line.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/categorize.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.3,
+									"perMinuteUsd": 0.3
+								},
+								"timeoutMs": 45000,
+								"validationCheck": {
+									"name": "categories-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"receipt-text"
+							],
+							"outputs": [
+								"categories"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-report",
+							"summary": "Write the category report.",
+							"kind": "code",
+							"inputs": [
+								"categories"
+							],
+							"outputs": [
+								"report"
+							],
+							"after": [
+								"categorize"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-design-dir"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt-text",
+								"type": "string",
+								"description": "Raw receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Category report."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_RECEIPT",
+								"when": "Receipt text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a receipt."
+							},
+							{
+								"id": "finished",
+								"description": "Report written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "store-report"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"categorize",
+								"store-report"
+							],
+							"description": "Receipt text to report."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-design-dir",
+							"failure": "disk full",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "report",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:ai-failure": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"error": "E_MODEL_FAILED"
+		}
+	},
+	"fix-factory:skip-when-clean": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": []
+	},
+	"fix-factory:fixed-in-one-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "fs:write-design-dir",
+					"scope": "design-dir",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/categorize.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 45000,
+						"validationCheck": {
+							"name": "categories-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "store-report",
+					"summary": "Write the category report.",
+					"kind": "code",
+					"inputs": [
+						"categories"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"categorize"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"fs:write-design-dir"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Category report."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_RECEIPT",
+						"when": "Receipt text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a receipt."
+					},
+					{
+						"id": "finished",
+						"description": "Report written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "store-report"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to report."
+				}
+			],
+			"failures": [
+				{
+					"action": "fs:write-design-dir",
+					"failure": "disk full",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "report",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "file"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt-text"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.6,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-design-dir",
+							"scope": "design-dir",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "categorize",
+							"summary": "Assign a category to each receipt line.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/categorize.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.3,
+									"perMinuteUsd": 0.3
+								},
+								"timeoutMs": 45000,
+								"validationCheck": {
+									"name": "categories-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"receipt-text"
+							],
+							"outputs": [
+								"categories"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-report",
+							"summary": "Write the category report.",
+							"kind": "code",
+							"inputs": [
+								"categories"
+							],
+							"outputs": [
+								"report"
+							],
+							"after": [
+								"categorize"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-design-dir"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt-text",
+								"type": "string",
+								"description": "Raw receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Category report."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_RECEIPT",
+								"when": "Receipt text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a receipt."
+							},
+							{
+								"id": "finished",
+								"description": "Report written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "store-report"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"categorize",
+								"store-report"
+							],
+							"description": "Receipt text to report."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-design-dir",
+							"failure": "disk full",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "report",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:fixed-in-second-round": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "fs:write-design-dir",
+					"scope": "design-dir",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/categorize.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 45000,
+						"validationCheck": {
+							"name": "categories-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "store-report",
+					"summary": "Write the category report.",
+					"kind": "code",
+					"inputs": [
+						"categories"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"categorize",
+						"tally"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"fs:write-design-dir"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Category report."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_RECEIPT",
+						"when": "Receipt text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a receipt."
+					},
+					{
+						"id": "finished",
+						"description": "Report written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "store-report"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to report."
+				}
+			],
+			"failures": [
+				{
+					"action": "fs:write-design-dir",
+					"failure": "disk full",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "report",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "file"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\"",
+			"steps[1].after references unknown step \"tally\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt-text"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.6,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-design-dir",
+							"scope": "design-dir",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "categorize",
+							"summary": "Assign a category to each receipt line.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/categorize.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.3,
+									"perMinuteUsd": 0.3
+								},
+								"timeoutMs": 45000,
+								"validationCheck": {
+									"name": "categories-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"receipt-text"
+							],
+							"outputs": [
+								"categories"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-report",
+							"summary": "Write the category report.",
+							"kind": "code",
+							"inputs": [
+								"categories"
+							],
+							"outputs": [
+								"report"
+							],
+							"after": [
+								"categorize"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-design-dir"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt-text",
+								"type": "string",
+								"description": "Raw receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Category report."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_RECEIPT",
+								"when": "Receipt text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a receipt."
+							},
+							{
+								"id": "finished",
+								"description": "Report written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "store-report"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"categorize",
+								"store-report"
+							],
+							"description": "Receipt text to report."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-design-dir",
+							"failure": "disk full",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "report",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	},
+	"fix-factory:rounds-exhausted": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"steps": [],
+					"flows": []
+				}
+			}
+		}
+	},
+	"fix-factory:invalid-model-output": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 2,
+					"name": "",
+					"steps": "categorize"
+				}
+			}
+		}
+	},
+	"fix-factory:budget-cap": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"error": "E_BUDGET_CAP"
+		}
+	},
+	"fix-factory:mock-refuses-paid-call": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "code",
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "host:local",
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "categories",
+						"type": "string",
+						"description": "Categories."
+					}
+				],
+				"errors": []
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting."
+					},
+					{
+						"id": "finished",
+						"description": "Done."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "categorize"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to categories."
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"error": "E_PAID_CALL_IN_MOCK"
+		}
+	},
+	"fix-factory:call-contract": {
+		"factory.json": {
+			"schemaVersion": 1,
+			"name": "ReceiptSorter",
+			"summary": "Sorts receipt text into expense categories.",
+			"context": {
+				"app": "expenses",
+				"environment": "mock",
+				"actsFor": "owner",
+				"readableData": [
+					"receipt-text"
+				]
+			},
+			"budget": {
+				"maxRunUsd": 0.6,
+				"reserveBeforeCallUsd": 0.1
+			},
+			"permissions": [
+				{
+					"action": "fs:write-design-dir",
+					"scope": "design-dir",
+					"limits": {
+						"maxPerRun": 1
+					}
+				}
+			],
+			"steps": [
+				{
+					"id": "categorize",
+					"summary": "Assign a category to each receipt line.",
+					"kind": "ai",
+					"ai": {
+						"model": "claude-sonnet-5-5",
+						"effort": "low",
+						"fallbackOrder": [
+							"claude-sonnet-5-5"
+						],
+						"promptFile": "prompts/categorize.md",
+						"tools": [],
+						"spendCap": {
+							"perRunUsd": 0.3,
+							"perMinuteUsd": 0.3
+						},
+						"timeoutMs": 45000,
+						"validationCheck": {
+							"name": "categories-present",
+							"mode": "shape"
+						}
+					},
+					"inputs": [
+						"receipt-text"
+					],
+					"outputs": [
+						"categories"
+					],
+					"placement": "server",
+					"mock": {
+						"mode": "fixture"
+					}
+				},
+				{
+					"id": "store-report",
+					"summary": "Write the category report.",
+					"kind": "code",
+					"inputs": [
+						"categories"
+					],
+					"outputs": [
+						"report"
+					],
+					"after": [
+						"categorize"
+					],
+					"placement": "host:local",
+					"outsideActions": [
+						"fs:write-design-dir"
+					],
+					"mock": {
+						"mode": "local-fake"
+					}
+				}
+			],
+			"interface": {
+				"inputs": [
+					{
+						"name": "receipt-text",
+						"type": "string",
+						"description": "Raw receipt text."
+					}
+				],
+				"outputs": [
+					{
+						"name": "report",
+						"type": "string",
+						"description": "Category report."
+					}
+				],
+				"errors": [
+					{
+						"code": "EMPTY_RECEIPT",
+						"when": "Receipt text is empty."
+					}
+				]
+			},
+			"states": {
+				"initial": "waiting",
+				"terminal": [
+					"finished"
+				],
+				"nodes": [
+					{
+						"id": "waiting",
+						"description": "Waiting for a receipt."
+					},
+					{
+						"id": "finished",
+						"description": "Report written."
+					}
+				],
+				"transitions": [
+					{
+						"from": "waiting",
+						"to": "finished",
+						"on": "store-report"
+					}
+				]
+			},
+			"flows": [
+				{
+					"name": "main",
+					"steps": [
+						"categorize",
+						"save-report"
+					],
+					"description": "Receipt text to report."
+				}
+			],
+			"failures": [
+				{
+					"action": "fs:write-design-dir",
+					"failure": "disk full",
+					"handling": "stop"
+				}
+			],
+			"data": [
+				{
+					"name": "report",
+					"owner": "owner",
+					"fields": [
+						"text"
+					],
+					"persistence": "file"
+				}
+			]
+		},
+		"self-check-problems": [
+			"flows[0].steps references unknown step \"save-report\""
+		],
+		"$model": {
+			"reply": {
+				"factory.json": {
+					"schemaVersion": 1,
+					"name": "ReceiptSorter",
+					"summary": "Sorts receipt text into expense categories.",
+					"context": {
+						"app": "expenses",
+						"environment": "mock",
+						"actsFor": "owner",
+						"readableData": [
+							"receipt-text"
+						]
+					},
+					"budget": {
+						"maxRunUsd": 0.6,
+						"reserveBeforeCallUsd": 0.1
+					},
+					"permissions": [
+						{
+							"action": "fs:write-design-dir",
+							"scope": "design-dir",
+							"limits": {
+								"maxPerRun": 1
+							}
+						}
+					],
+					"steps": [
+						{
+							"id": "categorize",
+							"summary": "Assign a category to each receipt line.",
+							"kind": "ai",
+							"ai": {
+								"model": "claude-sonnet-5-5",
+								"effort": "low",
+								"fallbackOrder": [
+									"claude-sonnet-5-5"
+								],
+								"promptFile": "prompts/categorize.md",
+								"tools": [],
+								"spendCap": {
+									"perRunUsd": 0.3,
+									"perMinuteUsd": 0.3
+								},
+								"timeoutMs": 45000,
+								"validationCheck": {
+									"name": "categories-present",
+									"mode": "shape"
+								}
+							},
+							"inputs": [
+								"receipt-text"
+							],
+							"outputs": [
+								"categories"
+							],
+							"placement": "server",
+							"mock": {
+								"mode": "fixture"
+							}
+						},
+						{
+							"id": "store-report",
+							"summary": "Write the category report.",
+							"kind": "code",
+							"inputs": [
+								"categories"
+							],
+							"outputs": [
+								"report"
+							],
+							"after": [
+								"categorize"
+							],
+							"placement": "host:local",
+							"outsideActions": [
+								"fs:write-design-dir"
+							],
+							"mock": {
+								"mode": "local-fake"
+							}
+						}
+					],
+					"interface": {
+						"inputs": [
+							{
+								"name": "receipt-text",
+								"type": "string",
+								"description": "Raw receipt text."
+							}
+						],
+						"outputs": [
+							{
+								"name": "report",
+								"type": "string",
+								"description": "Category report."
+							}
+						],
+						"errors": [
+							{
+								"code": "EMPTY_RECEIPT",
+								"when": "Receipt text is empty."
+							}
+						]
+					},
+					"states": {
+						"initial": "waiting",
+						"terminal": [
+							"finished"
+						],
+						"nodes": [
+							{
+								"id": "waiting",
+								"description": "Waiting for a receipt."
+							},
+							{
+								"id": "finished",
+								"description": "Report written."
+							}
+						],
+						"transitions": [
+							{
+								"from": "waiting",
+								"to": "finished",
+								"on": "store-report"
+							}
+						]
+					},
+					"flows": [
+						{
+							"name": "main",
+							"steps": [
+								"categorize",
+								"store-report"
+							],
+							"description": "Receipt text to report."
+						}
+					],
+					"failures": [
+						{
+							"action": "fs:write-design-dir",
+							"failure": "disk full",
+							"handling": "stop"
+						}
+					],
+					"data": [
+						{
+							"name": "report",
+							"owner": "owner",
+							"fields": [
+								"text"
+							],
+							"persistence": "file"
+						}
+					]
+				}
+			}
+		},
+		"$actions": {
+			"fs:write-design-dir": {
+				"reply": {
+					"ok": true,
+					"path": "factory.json"
+				}
+			}
+		}
+	}
+}

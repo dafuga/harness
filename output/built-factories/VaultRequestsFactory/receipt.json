@@ -1,0 +1,493 @@
+{
+	"mode": "MOCK",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ReadSummaries",
+			"stepId": "read-summaries",
+			"unitId": "adapter.vaultrequestsfactory-read-summaries",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349019,
+			"finishedAt": 1797121349105,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-summaries:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [requests, agent, task, status, time, outcome] for success.",
+					"sample": {
+						"rawRequests": [
+							{
+								"agent": "ReleaseBot",
+								"task": "Use deploy token=sk_live_998877665544 for staging release",
+								"status": "pending",
+								"time": "2026-12-13T10:15:00.000Z",
+								"secret": "top-secret-value",
+								"body": "{\"apiKey\":\"should-never-appear\"}"
+							},
+							{
+								"agent": "BillingSync",
+								"task": "Verify card 4111111111111111 invoice summary",
+								"status": "approved",
+								"time": "2026-12-12T18:30:00.000Z",
+								"outcome": "Approved on iPhone",
+								"cvv": "999"
+							}
+						],
+						"authorized": true,
+						"timeZone": "UTC"
+					}
+				},
+				{
+					"rowId": "read-summaries:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 29.575,
+				"memoryBytes": 12075887,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/read-summaries/read-summaries.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/read-summaries/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/read-summaries/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "FilterRequests",
+			"stepId": "filter-requests",
+			"unitId": "adapter.vaultrequestsfactory-filter-requests",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349105,
+			"finishedAt": 1797121349122,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "filter-requests:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedTab, filteredRequests] for success.",
+					"sample": {
+						"onPending": false,
+						"onHistory": false,
+						"currentTab": "Pending",
+						"requests": [
+							{
+								"agent": "ReleaseBot",
+								"task": "Use deploy [redacted] for staging release",
+								"status": "Pending on iPhone",
+								"time": "13/12/2026, 10:15",
+								"outcome": ""
+							},
+							{
+								"agent": "BillingSync",
+								"task": "Verify card [redacted] invoice summary",
+								"status": "Approved",
+								"time": "12/12/2026, 18:30",
+								"outcome": "Approved on iPhone"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "filter-requests:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 12.665,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/filter-requests/filter-requests.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/filter-requests/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/filter-requests/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ResolveLaunch",
+			"stepId": "resolve-launch",
+			"unitId": "adapter.vaultrequestsfactory-resolve-launch",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349111,
+			"finishedAt": 1797121349123,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-launch:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [vaultAvailable] for success.",
+					"sample": {
+						"nativeHandlerAvailable": true,
+						"authorized": true
+					}
+				},
+				{
+					"rowId": "resolve-launch:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 10.126,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/resolve-launch/resolve-launch.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/resolve-launch/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/resolve-launch/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReturnHome",
+			"stepId": "return-home",
+			"unitId": "adapter.vaultrequestsfactory-return-home",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349114,
+			"finishedAt": 1797121349124,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "return-home:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [closed, restoredContext] for success.",
+					"sample": {
+						"onBack": "home",
+						"previousContext": "chief-of-staff"
+					}
+				},
+				{
+					"rowId": "return-home:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 8.287,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/return-home/return-home.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/return-home/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/return-home/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ShellHandoff",
+			"stepId": "shell-handoff",
+			"unitId": "adapter.vaultrequestsfactory-shell-handoff",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349117,
+			"finishedAt": 1797121349126,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "shell-handoff:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [chiefLabel, phoneLabel] for success.",
+					"sample": {
+						"onChief": "chief"
+					}
+				},
+				{
+					"rowId": "shell-handoff:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				},
+				{
+					"rowId": "shell-handoff:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [chiefLabel, phoneLabel] for transition.",
+					"sample": {
+						"onChief": "chief"
+					}
+				},
+				{
+					"rowId": "shell-handoff:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [chiefLabel, phoneLabel] for success.",
+					"sample": {
+						"onChief": "chief"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.527,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/shell-handoff/shell-handoff.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/shell-handoff/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/shell-handoff/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "OpenNative",
+			"stepId": "open-native",
+			"unitId": "adapter.vaultrequestsfactory-open-native",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349126,
+			"finishedAt": 1797121349133,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-native:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [launched] for success.",
+					"sample": {
+						"onReview": "vault://requests",
+						"vaultAvailable": true
+					}
+				},
+				{
+					"rowId": "open-native:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 4.834,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/open-native/open-native.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/open-native/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/open-native/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "PresentGuidance",
+			"stepId": "present-guidance",
+			"unitId": "adapter.vaultrequestsfactory-present-guidance",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121349129,
+			"finishedAt": 1797121349134,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-guidance:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approvalGuidance, reviewLabel] for success.",
+					"sample": {
+						"vaultAvailable": true
+					}
+				},
+				{
+					"rowId": "present-guidance:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 3.892,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/present-guidance/present-guidance.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/present-guidance/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/steps/present-guidance/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "VaultRequestsFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [],
+	"judgeHash": "073bd6d76b7fb46cfe7caeb3c360de9906a1b0e0a6e739a21f6a75673f384cb5",
+	"waves": [
+		[
+			"read-summaries"
+		],
+		[
+			"filter-requests",
+			"resolve-launch",
+			"return-home",
+			"shell-handoff"
+		],
+		[
+			"open-native",
+			"present-guidance"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "VaultRequestsFactory",
+		"runId": "build-mxl3nfnz",
+		"mode": "mock",
+		"commit": "58cb4865cfa3fcbadb41fb13563513fae5cca44f",
+		"recordedAt": "2026-12-13T00:22:29.147Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "read-summaries",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 86
+			},
+			{
+				"stepId": "filter-requests",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 17
+			},
+			{
+				"stepId": "resolve-launch",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 12
+			},
+			{
+				"stepId": "present-guidance",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 5
+			},
+			{
+				"stepId": "open-native",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "return-home",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 10
+			},
+			{
+				"stepId": "shell-handoff",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 9
+			}
+		]
+	},
+	"pr": {
+		"opened": false,
+		"branch": "factory/VaultRequestsFactory",
+		"title": "feat: build factory VaultRequestsFactory",
+		"body": "Factory VaultRequestsFactory built from its approved plan.\n- read-summaries: 2 rows passed, 0 attempt(s)\n- filter-requests: 2 rows passed, 0 attempt(s)\n- resolve-launch: 2 rows passed, 0 attempt(s)\n- return-home: 2 rows passed, 0 attempt(s)\n- shell-handoff: 4 rows passed, 0 attempt(s)\n- open-native: 2 rows passed, 0 attempt(s)\n- present-guidance: 2 rows passed, 0 attempt(s)",
+		"files": [
+			"output/built-factories/VaultRequestsFactory/steps/read-summaries/read-summaries.ts",
+			"output/built-factories/VaultRequestsFactory/steps/read-summaries/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/read-summaries/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/filter-requests/filter-requests.ts",
+			"output/built-factories/VaultRequestsFactory/steps/filter-requests/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/filter-requests/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/resolve-launch/resolve-launch.ts",
+			"output/built-factories/VaultRequestsFactory/steps/resolve-launch/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/resolve-launch/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/return-home/return-home.ts",
+			"output/built-factories/VaultRequestsFactory/steps/return-home/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/return-home/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/shell-handoff/shell-handoff.ts",
+			"output/built-factories/VaultRequestsFactory/steps/shell-handoff/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/shell-handoff/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/open-native/open-native.ts",
+			"output/built-factories/VaultRequestsFactory/steps/open-native/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/open-native/samples.json",
+			"output/built-factories/VaultRequestsFactory/steps/present-guidance/present-guidance.ts",
+			"output/built-factories/VaultRequestsFactory/steps/present-guidance/judge-rows.json",
+			"output/built-factories/VaultRequestsFactory/steps/present-guidance/samples.json"
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/VaultRequestsFactory/receipt.json"
+}

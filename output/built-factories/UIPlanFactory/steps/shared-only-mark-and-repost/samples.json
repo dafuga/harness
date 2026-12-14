@@ -1,0 +1,159 @@
+{
+	"shared-only-mark-and-repost:call": {
+		"validated target name": "CustomerDashboard",
+		"latest published plan": "Review plan: CustomerDashboard. Published plan v3 with dashboard layout, navigation header, footer, and data table. Status: published and approved.",
+		"shared component marks from latest published plan": [
+			"Header",
+			"Footer",
+			"DataTable"
+		],
+		"flag": "--shared-only",
+		"$actions": {
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"git:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: CustomerDashboard"
+				}
+			},
+			"tracker:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: CustomerDashboard"
+				}
+			}
+		}
+	},
+	"shared-only-mark-and-repost:cli": {
+		"validated target name": "OrdersPage",
+		"latest published plan": "Review plan: OrdersPage. Published plan v2 with order table, filter bar, and status badge. Status: published and approved.",
+		"shared component marks from latest published plan": [
+			"OrderTable",
+			"FilterBar",
+			"StatusBadge"
+		],
+		"flag": "--shared-only",
+		"args": [
+			"--shared-only"
+		],
+		"$actions": {
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"git:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: OrdersPage"
+				}
+			},
+			"tracker:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: OrdersPage"
+				}
+			}
+		}
+	},
+	"shared-only-mark-and-repost:failure": {
+		"validated target name": "CustomerDashboard",
+		"latest published plan": "Review plan: CustomerDashboard. Published plan v3 with dashboard layout, navigation header, footer, and data table. Status: published and approved.",
+		"shared component marks from latest published plan": [
+			"Header",
+			"Footer",
+			"DataTable"
+		],
+		"flag": "--create-new-plan"
+	},
+	"shared-only-mark-and-repost:transition": {
+		"validated target name": "ProfilePage",
+		"latest published plan": "Review plan: ProfilePage. Published plan v4 with avatar, profile form, and address card. Status: published and approved.",
+		"shared component marks from latest published plan": [
+			"Avatar",
+			"ProfileForm",
+			"AddressCard"
+		],
+		"flag": "--shared-only",
+		"$actions": {
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"git:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: ProfilePage"
+				}
+			},
+			"tracker:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: ProfilePage"
+				}
+			}
+		}
+	},
+	"shared-only-mark-and-repost:flow-replay": {
+		"validated target name": "ReportsHome",
+		"latest published plan": "Review plan: ReportsHome. Published plan v5 with report chart, summary cards, and export button. Status: published and approved.",
+		"shared component marks from latest published plan": [
+			"ReportChart",
+			"SummaryCards",
+			"ExportButton"
+		],
+		"flag": "--shared-only",
+		"$actions": {
+			"git.push-registry:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"git:push-registry": {
+				"reply": {
+					"ok": true,
+					"ref": "registry"
+				}
+			},
+			"tracker.flag-review:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: ReportsHome"
+				}
+			},
+			"tracker:flag-review": {
+				"reply": {
+					"ok": true,
+					"item": "Review plan: ReportsHome"
+				}
+			}
+		}
+	}
+}

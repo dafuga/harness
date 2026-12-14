@@ -1,0 +1,67 @@
+{
+	"name": "hub-quota-nuc-gemini-usage",
+	"goal": "NUC native Gemini runs (managed/<id>/brief.md) record their agy token counts on the run",
+	"createdAt": "2026-12-03T22:18:05.206Z",
+	"updatedAt": "2026-12-03T22:21:28.271Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:18:36.864Z",
+			"evidence": "Live NUC (dcnuc3) finished Gemini runs #148/#149/#151 on 2026-12-03 have null tokens although the 3ftqh5 attempt transcript under /home/harness/.gemini holds planner token counts. 55 of 55 recent NUC agy briefs are under tracker/managed/<token>/brief.md; trackerManagedGeminiUsage matches only attempts/<token>/brief.md. Expected: run records the transcript counts."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:18:40.491Z",
+			"evidence": "No standardized test exercised trackerManagedGeminiUsage with a brief marker at all; the NUC folder name was never in a fixture. New table test runs both service folder layouts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:39.408Z",
+			"evidence": "Same test at the red commit failed 'expected undefined to deeply equal' for tracker/managed; recorded by loop record."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:44.421Z",
+			"evidence": "One matcher in trackerManagedGeminiUsage accepts attempts/ or managed/ before the attempt token."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:19:47.072Z",
+			"evidence": "Unchanged test passed at fix commit 77576f57d1, recorded by loop record --phase green."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-03T22:21:28.271Z",
+			"evidence": "siblings-79e405a9-d838-4213-b9c9-7a167232511e.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

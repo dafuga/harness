@@ -1,7 +1,7 @@
 // @harness-uid u_5g22klsioo
 import type { ProcessProbes, ProcessFacts, ProbeLimits } from './processProbes.types';
 import { BoundedCommandAdapter } from '../../adapters/execution-runtimes/BoundedCommandAdapter';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 
 /** How long one tool may take before it is ended. It is this process's own child. */
 const probeMs = 3000;
@@ -30,9 +30,12 @@ async function facts(ran: ProcessProbes['ran'], pid: number): Promise<ProcessFac
 	return { parent, group, terminal: found[3], started: found[4], name: found[5] };
 }
 
+/** lsof lives in /usr/sbin on macOS, which a launcher's PATH may lack; without it no program can be read. */
+const lsof = existsSync('/usr/sbin/lsof') ? '/usr/sbin/lsof' : 'lsof';
+
 /** By the file the system holds open as the program of the process, not by a name it gives. */
 async function executable(ran: ProcessProbes['ran'], pid: number): Promise<string | null> {
-	const { out } = await ran('lsof', ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
+	const { out } = await ran(lsof, ['-a', '-p', String(pid), '-d', 'txt', '-Fn']);
 	const first = out.split('\n').find((line) => line.startsWith('n/'));
 	try {
 		return first ? realpathSync(first.slice(1)) : null;

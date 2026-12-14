@@ -1,0 +1,324 @@
+{
+	"code-part:ai-success": {
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
+			{
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
+				"parts": [
+					"shell",
+					"dashboard",
+					"settings"
+				]
+			}
+		],
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"ui-part-code": "export const mockBuild = true;"
+			}
+		}
+	},
+	"code-part:ai-refused": {
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
+			{
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
+				"parts": [
+					"shell",
+					"dashboard",
+					"settings"
+				]
+			}
+		],
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"reply": {
+				"ui-part-code": "REFUSED: BUDGET_CAP_EXCEEDED - spend guard refused coding this UI part until spend is reserved for the part on production-web (dcnuc3)."
+			}
+		}
+	},
+	"code-part:ai-failure": {
+		"wave-work": {
+			"queue": "ui-wave-pool",
+			"totalWaves": 2,
+			"totalItems": 3,
+			"waves": [
+				{
+					"waveIndex": 0,
+					"id": "wave-0",
+					"items": [
+						"shell"
+					],
+					"queuedCount": 1,
+					"dependsOn": [],
+					"work": [
+						{
+							"id": "wave-0-0-shell",
+							"name": "shell",
+							"task": "shell",
+							"item": "shell",
+							"waveIndex": 0,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [],
+							"position": 0
+						}
+					]
+				},
+				{
+					"waveIndex": 1,
+					"id": "wave-1",
+					"items": [
+						"dashboard",
+						"settings"
+					],
+					"queuedCount": 2,
+					"dependsOn": [
+						"wave-0-0-shell"
+					],
+					"work": [
+						{
+							"id": "wave-1-0-dashboard",
+							"name": "dashboard",
+							"task": "dashboard",
+							"item": "dashboard",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 0
+						},
+						{
+							"id": "wave-1-1-settings",
+							"name": "settings",
+							"task": "settings",
+							"item": "settings",
+							"waveIndex": 1,
+							"queue": "ui-wave-pool",
+							"status": "queued",
+							"dependsOn": [
+								"wave-0-0-shell"
+							],
+							"position": 1
+						}
+					]
+				}
+			]
+		},
+		"prepared-targets": [
+			{
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "prepared",
+				"parts": [
+					"shell",
+					"dashboard",
+					"settings"
+				]
+			}
+		],
+		"judge-rows": [
+			{
+				"part": "shell",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "dashboard",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			},
+			{
+				"part": "settings",
+				"target": "production-web",
+				"host": "dcnuc3",
+				"status": "pending-review"
+			}
+		],
+		"$model": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		}
+	}
+}

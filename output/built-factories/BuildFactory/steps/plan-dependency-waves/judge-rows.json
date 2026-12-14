@@ -1,0 +1,29 @@
+[
+	{
+		"id": "plan-dependency-waves:call",
+		"lane": "call",
+		"description": "Verify plan-dependency-waves returns declared outputs [dependency-waves] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"judge-ready",
+			"settled-parts",
+			"parts"
+		],
+		"expectedOutputFields": [
+			"dependency-waves"
+		]
+	},
+	{
+		"id": "plan-dependency-waves:failure",
+		"lane": "failure",
+		"description": "Verify plan-dependency-waves honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"judge-ready",
+			"settled-parts",
+			"parts"
+		]
+	}
+]

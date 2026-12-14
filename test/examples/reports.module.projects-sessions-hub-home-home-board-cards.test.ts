@@ -146,7 +146,7 @@ test('Caps visible cards without losing totals', () => {
 		work(`work-${String(index).padStart(2, '0')}`, index === 15 ? 'urgent' : 'normal')
 	);
 	const board = buildHomeBoard(works, Date.parse('2026-01-03T00:00:00.000Z'));
-	expect(board.cards).toHaveLength(15);
+	expect(board.cards).toHaveLength(16);
 	expect(board.counts).toEqual([
 		{ project: 'Project', todo: 16, progress: 0, blocked: 0, done: 0 }
 	]);

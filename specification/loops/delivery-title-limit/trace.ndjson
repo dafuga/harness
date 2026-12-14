@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-11-30T21:49:40.290Z","name":"delivery-title-limit","goal":"Deliver recordings for Tracker items with titles longer than the receipt limit","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-11-30T21:50:05.366Z","loop":"delivery-title-limit","step":"spec","evidence":"A title over 500 Unicode code points fails receipt validation after successful capture."}
+{"event":"step.completed","timestamp":"2026-11-30T21:50:06.768Z","loop":"delivery-title-limit","step":"coverage","evidence":"Parameterize the existing success flow with short, exact-limit, and over-limit titles, including a supplementary character at the boundary."}
+{"event":"step.completed","timestamp":"2026-11-30T21:52:34.413Z","loop":"delivery-title-limit","step":"red","evidence":"Both 501-code-point cases fail after capture with a title length error."}
+{"event":"step.completed","timestamp":"2026-11-30T21:53:00.381Z","loop":"delivery-title-limit","step":"implement","evidence":"Bound the sanitized title by the schema's Unicode code-point limit before capture."}
+{"event":"step.completed","timestamp":"2026-11-30T21:53:03.025Z","loop":"delivery-title-limit","step":"green","evidence":"The unchanged eight-case delivery test passes on 2c31443abd."}

@@ -1,0 +1,45 @@
+[
+	{
+		"id": "infer-data:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for infer-data; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"DOM element inventory"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"infer-data output: non-visual data and behaviour needs"
+		],
+		"fixture": "mock/replies/infer-data"
+	},
+	{
+		"id": "infer-data:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for infer-data; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"DOM element inventory"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"infer-data output: non-visual data and behaviour needs"
+		],
+		"fixture": "mock/replies/infer-data"
+	},
+	{
+		"id": "infer-data:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for infer-data; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"DOM element inventory"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [],
+		"fixture": "mock/replies/infer-data"
+	}
+]

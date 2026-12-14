@@ -1,0 +1,122 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-call-factory-step",
+	"uid": "u_xjg6gtmol7",
+	"kind": "workflow",
+	"title": "callFactoryStep",
+	"responsibility": "Makes one call of a step implementation: reserves the AI spend before the call, runs it under its timeout and the run's stop signal, then settles or releases the reservation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/callFactoryStep.ts"],
+		"symbols": ["callFactoryStep"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "callFactoryStep.run",
+				"type": "FactoryLineRun",
+				"required": true
+			},
+			{
+				"name": "callFactoryStep.step",
+				"type": "FactoryStep",
+				"required": true
+			},
+			{
+				"name": "callFactoryStep.context",
+				"type": "FactoryCallContext",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "callFactoryStep",
+				"type": "Promise<FactoryStepOutcome>"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryLineError",
+				"type": "thrown",
+				"description": "Rejects when the step has no implementation, when the budget refuses the reservation, when the step times out (retryable), or when the run stops (cancelled). Errors thrown by the implementation pass through."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "callFactoryStep",
+				"inputs": [
+					{
+						"name": "callFactoryStep.run",
+						"type": "FactoryLineRun",
+						"required": true
+					},
+					{
+						"name": "callFactoryStep.step",
+						"type": "FactoryStep",
+						"required": true
+					},
+					{
+						"name": "callFactoryStep.context",
+						"type": "FactoryCallContext",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "callFactoryStep",
+						"type": "Promise<FactoryStepOutcome>"
+					}
+				],
+				"errors": [
+					{
+						"name": "FactoryLineError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.validator.factory-spec-factory-spec-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/callFactoryStep.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/callFactoryStep.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -9,11 +9,18 @@ import { trackerResourceHoldPrefix } from '../../../utils/projects-sessions/trac
 import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type {
+	TrackerDispatchEvent,
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
+	TrackerDispatchResult,
+	TrackerDuePolicy,
 	TrackerLaunchIntent,
 	TrackerRunReceipt
 } from '../../agents-providers/TrackerDispatcherService';
+import {
+	declinedHostLaunch,
+	manualMapFallback
+} from '../../agents-providers/tracker-dispatcher-service/runGiveUp';
 import {
 	automaticRequestHold,
 	canonicalNode,
@@ -29,23 +36,22 @@ export function automaticQueueHold(
 		intent,
 		now,
 		queued,
-		runs = []
+		runs = [],
+		due
 	}: {
 		policy?: TrackerDispatchPolicy;
 		intent: TrackerLaunchIntent;
 		now: number;
 		queued?: TrackerRunReceipt;
 		runs?: readonly TrackerRunReceipt[];
+		due?: TrackerDuePolicy;
 	}
 ) {
 	if (!item || item.launch?.token !== intent.token) return 'launch request changed or is missing';
 	if (!policy) return null;
-	const held = automaticRequestHold(
-		item,
-		policy,
-		now,
-		continuesStartedRun(intent.source, runs, policy)
-	);
+	const held =
+		automaticRequestHold(item, policy, now, continuesStartedRun(intent.source, runs, policy)) ??
+		pausedQueueHold(intent.source, due, Boolean(queued));
 	if (held) return held;
 	// Admit with the model, so a held provider never takes a fleet slot from another one.
 	const retrying = queued && queuedRung(item, queued, { runs, policy });
@@ -56,15 +62,34 @@ export function automaticHostHold(
 	store: TrackerPersistenceService,
 	item: TrackerItem,
 	run: TrackerRunReceipt,
-	{ now, automaticEnabled }: { now: () => number; automaticEnabled?: () => boolean }
+	{
+		now,
+		automaticEnabled,
+		paused
+	}: { now: () => number; automaticEnabled?: () => boolean; paused?: () => boolean }
 ) {
 	if (run.launch_source === 'manual' && run.attempt <= 1) return false;
 	const at = now();
-	if (automaticEnabled?.() === false || trackerStoredSchedulingHold(item, at)) return true;
+	if (trackerStoredSchedulingHold(item, at)) return true;
+	if (manualMapFallback(run)) return false;
+	if (hostAutomaticDisabled(automaticEnabled, paused)) return true;
 	if (!item.due || isDueNow(item.due, trackerTimeZone, at)) return false;
 	if (run.launch_source !== 'recovery') return true;
 	const runs = dispatchRunRows(store.database, store.node, item.id);
 	return !continuesStartedRun(run.launch_source, runs, { node: store.node });
+}
+
+function pausedQueueHold(
+	source: TrackerLaunchIntent['source'],
+	due: TrackerDuePolicy | undefined,
+	retry: boolean
+) {
+	if (!due?.paused || (source === 'manual' && !retry)) return null;
+	return source === 'due' ? 'due scheduling is paused' : 'automatic launch is paused';
+}
+
+function hostAutomaticDisabled(automaticEnabled?: () => boolean, paused?: () => boolean) {
+	return automaticEnabled?.() === false || paused?.() === true;
 }
 
 function intendedRung(
@@ -131,4 +156,35 @@ function isHostPlacementHold(hold: string) {
 
 function hasPortableSource(source: TrackerLaunchIntent['source']): source is 'due' | 'automatic' {
 	return source === 'due' || source === 'automatic';
+}
+
+/** Route a host-declined portable launch to another eligible host when one is available. */
+export function transferDeclinedRetry(
+	repository: TrackerDispatchRepository,
+	options: TrackerDispatchSchedulerOptions,
+	{
+		run,
+		event,
+		observed
+	}: {
+		run: TrackerRunReceipt;
+		event: TrackerDispatchEvent;
+		observed: Extract<TrackerDispatchResult, { status: 'recorded' }>;
+	}
+): boolean {
+	const { policy, alternateAdapterHost } = options;
+	if (event.type !== 'startup-failed' || !declinedHostLaunch(event.reason) || !policy) return false;
+	const { item } = repository.readSnapshot(run.item_id);
+	if (item?.launch?.token !== run.auto_token) return false;
+	const local = canonicalNode(policy.node, policy);
+	const alternate = alternateLaunchNode({ policy, alternateAdapterHost, local }, item, item.launch);
+	if (!alternate || canonicalNode(alternate, policy) === local) return false;
+	const reason = `Automatic launch moved from ${local} to ${alternate} (${event.reason})`;
+	return repository.transferDeclinedLaunch({
+		id: item.id,
+		token: run.auto_token,
+		target: alternate,
+		reason,
+		retry: observed.retry
+	});
 }

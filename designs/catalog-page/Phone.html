@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style data-design-tokens>
+:root{--hx-color-primary:#f3c33b;--hx-color-secondary:#b2b8bf;--hx-color-tertiary:#73b7ff;--hx-color-success:#228065;--hx-color-warning:#f3ad41;--hx-color-error:#ad434b;--hx-color-info:#4875a4;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-text:#0d1a26;--hx-color-border:#d2d6dc;--hx-color-primary-soft:#f3c33b38;--hx-color-primary-tint:#f3c33b57;--hx-color-primary-wash:#f3c33b24;--hx-color-primary-line:#6e612f73;--hx-color-direct:#f2e0a8;--hx-color-primary-light:#ba9936;--hx-color-primary-contrast:#0d1a26;--hx-color-success-soft:#34d3992e;--hx-color-success-line:#22806566;--hx-color-added:#a9c8b7;--hx-color-warning-soft:#f3ad4124;--hx-color-warning-line:#f3ad4166;--hx-color-error-soft:#f2545b1f;--hx-color-error-line:#ad434b66;--hx-color-removed:#dab3ae;--hx-color-info-soft:#73b7ff29;--hx-color-info-line:#4875a466;--hx-color-indirect:#b7c4cd;--hx-color-scrim:#f2efe3db;--hx-color-scrim-strong:#f2efe3db;--hx-color-shadow:#0d1a2629;--hx-color-surface-raised:#e4e8ed;--hx-color-hover:#0d1a260d;--hx-color-selected:#0d1a2614;--hx-color-text-supporting:#3b4650;--hx-color-text-muted:#56606a;--hx-color-border-strong:#b2b8bf;--hx-color-accent:#6e612f;--hx-shadow-popover:0 8px 24px #0d1a2629;--hx-shadow-overlay:0 16px 40px #0d1a2629;--hx-shadow-dialog:0 24px 80px #0d1a2629;--hx-shadow-sheet:0 -24px 64px #0d1a2629;--hx-font-family-body:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;--hx-color-primary-ink:#6b4a00;--hx-color-warning-ink:#6e4c12;--hx-color-error-ink:#a1181f;--hx-color-on-error:#ffffff;--hx-color-success-ink:#0c6645;--hx-color-info-ink:#1b5a99;--hx-color-on-accent:#ffffff}
+:root[data-theme="dark"]{--hx-color-secondary:#2c4259;--hx-color-success:#34d399;--hx-color-error:#f2545b;--hx-color-info:#73b7ff;--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-text:#f2f5fa;--hx-color-border:#1f3144;--hx-color-primary-soft:#f3c33b1f;--hx-color-primary-tint:#f3c33b38;--hx-color-primary-wash:#f3c33b0f;--hx-color-primary-line:#f3c33b73;--hx-color-direct:#5e552d;--hx-color-primary-light:#f3d06b;--hx-color-success-soft:#34d39924;--hx-color-success-line:#34d39966;--hx-color-added:#1b5b4e;--hx-color-error-soft:#f2545b24;--hx-color-error-line:#f2545b66;--hx-color-removed:#5d2e39;--hx-color-info-soft:#73b7ff24;--hx-color-info-line:#73b7ff66;--hx-color-indirect:#315172;--hx-color-scrim:#0d1a26cc;--hx-color-scrim-strong:#0d1a26eb;--hx-color-shadow:#0d1a26e6;--hx-color-surface-raised:#14273a;--hx-color-hover:#f2f5fa0d;--hx-color-selected:#f2f5fa14;--hx-color-text-supporting:#cbd5e1;--hx-color-text-muted:#8fa1b8;--hx-color-border-strong:#2c4259;--hx-color-accent:#f3c33b;--hx-shadow-popover:0 8px 24px #0d1a26e6;--hx-shadow-overlay:0 16px 40px #0d1a26e6;--hx-shadow-dialog:0 24px 80px #0d1a26e6;--hx-shadow-sheet:0 -24px 64px #0d1a26e6;--hx-color-primary-ink:var(--hx-color-primary);--hx-color-warning-ink:var(--hx-color-warning);--hx-color-error-ink:var(--hx-color-error);--hx-color-on-error:#0d1a26;--hx-color-success-ink:var(--hx-color-success);--hx-color-info-ink:var(--hx-color-info);--hx-color-on-accent:#0d1a26}
+</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<meta name="artboard-size" content="390x1160">
+<title>Components catalog: phone</title>
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;width:390px;overflow:hidden;background:var(--hx-color-background);}
+button{font-family:inherit;}
+.artboard{width:390px;height:1160px;display:flex;flex-direction:column;overflow:hidden;background:var(--hx-color-background);font-family:var(--hx-font-family-body);color:var(--hx-color-text);}
+
+/* page behind the sheet */
+.page{position:relative;flex:1 1 auto;min-height:0;padding:16px;background:var(--hx-color-background);}
+.page::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:color-mix(in srgb, var(--hx-color-scrim) 55%, transparent);pointer-events:none;}
+.page-head h1{margin:0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.01em;}
+.count{margin:2px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-muted);}
+
+.search-row{display:flex;gap:8px;margin-top:14px;align-items:stretch;}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface);color:var(--hx-color-text-muted);}
+.search svg{width:18px;height:18px;flex:none;}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:0;padding:0;background:transparent;font-family:inherit;font-size:15px;color:var(--hx-color-text);}
+.search input::placeholder{color:var(--hx-color-text-muted);opacity:1;}
+.icon-btn{flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-surface);color:var(--hx-color-text);}
+.icon-btn svg{width:20px;height:20px;}
+
+/* compact list card */
+.card{margin-top:12px;padding:14px;border:1px solid var(--hx-color-border);border-radius:14px;background:var(--hx-color-surface);}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.card-head h2{margin:0;font-size:16px;line-height:22px;font-weight:600;}
+.card-head svg{width:16px;height:16px;flex:none;color:var(--hx-color-text-muted);}
+.summary{margin:6px 0 0;font-size:13px;line-height:18px;color:var(--hx-color-text-supporting);}
+.preview{margin-top:10px;height:64px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hx-color-border);border-radius:10px;background:var(--hx-color-background);font-size:12px;line-height:16px;color:var(--hx-color-text-muted);}
+.meta{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:18px;color:var(--hx-color-text-muted);}
+.cross{width:16px;height:16px;flex:none;color:var(--hx-color-error);}
+.open-btn{margin-top:12px;width:100%;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid var(--hx-color-primary-line);border-radius:12px;background:var(--hx-color-primary-soft);color:var(--hx-color-primary-ink);font-size:14px;font-weight:600;}
+.open-btn svg{width:16px;height:16px;flex:none;}
+
+/* filter sheet */
+.sheet{flex:none;padding:8px 16px 20px;border-radius:24px 24px 0 0;background:var(--hx-color-surface);box-shadow:var(--hx-shadow-sheet);}
+.handle{width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--hx-color-border-strong);}
+.switch-row{display:flex;align-items:center;justify-content:space-between;min-height:48px;}
+.switch-label{font-size:15px;font-weight:500;}
+.switch{position:relative;display:block;width:44px;height:26px;flex:none;border-radius:13px;background:var(--hx-color-secondary);}
+.knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--hx-color-surface);}
+.rule{height:1px;margin:8px 0 14px;background:var(--hx-color-border);}
+.group{margin-bottom:14px;}
+.group.last{margin-bottom:0;}
+.field-label{margin-bottom:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--hx-color-text-muted);}
+.select{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-background);}
+.select span{font-size:15px;}
+.select svg{width:18px;height:18px;flex:none;color:var(--hx-color-text-muted);}
+.options{margin-top:6px;overflow:hidden;border:1px solid var(--hx-color-border);border-radius:12px;background:var(--hx-color-background);}
+.option{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 14px;font-size:15px;border-top:1px solid var(--hx-color-border);}
+.option:first-child{border-top:0;}
+.option.on{font-weight:600;background:var(--hx-color-selected);}
+.option svg{width:16px;height:16px;flex:none;color:var(--hx-color-primary-ink);}
+</style>
+</head>
+<body>
+<div class="artboard">
+  <main class="page">
+    <header class="page-head">
+      <h1>Components</h1>
+      <p class="count" role="status">1 component</p>
+    </header>
+
+    <div class="search-row">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+        <input type="text" aria-label="Search components" placeholder="Search components…">
+      </div>
+      <button type="button" class="icon-btn" aria-label="Filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="15" cy="17" r="2.5" fill="currentColor"/></svg>
+      </button>
+    </div>
+
+    <article class="card">
+      <div class="card-head">
+        <h2>Alpha button</h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+      </div>
+      <p class="summary">The activity page of Alpha.</p>
+      <div class="preview"><span>No screenshot recorded</span></div>
+      <div class="meta">
+        <span>component</span>
+        <svg class="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </div>
+      <button type="button" class="open-btn">
+        Open component
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
+      </button>
+    </article>
+  </main>
+
+  <section class="sheet" role="dialog" aria-modal="true">
+    <div class="handle" aria-hidden="true"></div>
+
+    <div class="switch-row">
+      <span class="switch-label">Changed only</span>
+      <span class="switch" role="switch" aria-checked="false" aria-label="Changed only"><span class="knob"></span></span>
+    </div>
+    <div class="rule"></div>
+
+    <div class="group">
+      <div class="field-label" id="f-verification">Verification</div>
+      <div class="select" role="combobox" aria-labelledby="f-verification" aria-expanded="true">
+        <span>All verification</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="options" role="listbox" aria-labelledby="f-verification">
+        <div class="option on" role="option" aria-selected="true">
+          <span>All verification</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12 10 17 19 7"/></svg>
+        </div>
+        <div class="option" role="option" aria-selected="false"><span>Verified</span></div>
+        <div class="option" role="option" aria-selected="false"><span>Not verified</span></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="field-label" id="f-planning">Planning</div>
+      <div class="select" role="combobox" aria-labelledby="f-planning" aria-expanded="true">
+        <span>All planning</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="options" role="listbox" aria-labelledby="f-planning">
+        <div class="option on" role="option" aria-selected="true">
+          <span>All planning</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12 10 17 19 7"/></svg>
+        </div>
+        <div class="option" role="option" aria-selected="false"><span>Planned</span></div>
+        <div class="option" role="option" aria-selected="false"><span>Implemented</span></div>
+      </div>
+    </div>
+
+    <div class="group last">
+      <div class="field-label" id="f-order">Order</div>
+      <div class="select" role="combobox" aria-labelledby="f-order" aria-expanded="true">
+        <span>Name</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="options" role="listbox" aria-labelledby="f-order">
+        <div class="option on" role="option" aria-selected="true">
+          <span>Name</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12 10 17 19 7"/></svg>
+        </div>
+        <div class="option" role="option" aria-selected="false"><span>Design version</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
