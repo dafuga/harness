@@ -99,15 +99,16 @@ function normalizeState(raw: unknown, root: string, target: string) {
 	const when = clip(s.when),
 		shows = clip(s.shows);
 	if (when && shows) {
+		const reach = record.safeParse(s.reach).data;
 		const props = record.safeParse(s.fixtureProps).data;
-		if (!props) return { name, when, shows };
+		if (!props) return { name, when, shows, ...(reach ? { reach } : {}) };
 		const fixtureProps = Object.fromEntries(
 			Object.entries(props).map(([key, value]) => [
 				svelteRe.test(key) ? (rebindTargetComponent(root, target, key, false) ?? key) : key,
 				value
 			])
 		);
-		return { name, when, shows, fixtureProps };
+		return { name, when, shows, fixtureProps, ...(reach ? { reach } : {}) };
 	}
 	const notApplicable = clip(s.notApplicable);
 	return notApplicable ? { name, notApplicable } : undefined;

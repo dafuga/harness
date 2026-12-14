@@ -37,8 +37,24 @@ const binding = z.object({
 	kind: z.enum(['action', 'field', 'route']), selector: label, label, component, prop: identifier,
 	factory: label, step: label, port: label, route: label.optional(), apiRequest: label.optional()
 });
+const stateReach = z.strictObject({
+	steps: z.array(z.strictObject({ click: label })).min(1).max(12),
+	stub: z
+		.strictObject({
+			action: identifier,
+			outcome: z.enum(['pending', 'resolve', 'reject']),
+			error: label.optional()
+		})
+		.optional()
+});
 const state = z.union([
-	z.strictObject({ name: label, when: label, shows: label, fixtureProps: z.record(component, z.record(identifier, z.json())).optional() }),
+	z.strictObject({
+		name: label,
+		when: label,
+		shows: label,
+		fixtureProps: z.record(component, z.record(identifier, z.json())).optional(),
+		reach: stateReach.optional()
+	}),
 	z.strictObject({ name: label, notApplicable: label })
 ]);
 export const proposal = z.object({ bindings: z.array(binding).max(500), states: z.array(state).max(80) });

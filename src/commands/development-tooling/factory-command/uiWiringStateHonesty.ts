@@ -76,11 +76,31 @@ function fixShortNames(val: unknown, stateName: string, changes: string[]): unkn
 	return out;
 }
 
+function dataBoundTitleComponents(plan: Record<string, unknown>): Set<string> {
+	const out = new Set<string>();
+	const bindings = Array.isArray(plan.bindings) ? plan.bindings : [];
+	for (const b of bindings) {
+		if (!isPlainObject(b)) continue;
+		if (
+			b.kind === 'field' &&
+			b.prop === 'title' &&
+			typeof b.component === 'string' &&
+			typeof b.factory === 'string' &&
+			b.factory !== 'ui-local' &&
+			b.factory !== 'route'
+		) {
+			out.add(b.component);
+		}
+	}
+	return out;
+}
+
 function normalizeFixtureEntry(
 	stateName: string,
 	lower: string,
 	fixtureProps: Record<string, unknown>,
 	canonicalTitles: Map<string, string>,
+	dataBoundTitles: Set<string>,
 	changes: string[]
 ): Record<string, unknown> {
 	const nextProps: Record<string, unknown> = {};
@@ -91,7 +111,13 @@ function normalizeFixtureEntry(
 		}
 		const compProps = fixShortNames(rawCompProps, stateName, changes) as Record<string, unknown>;
 		const canonical = canonicalTitles.get(compPath);
-		if (canonical && typeof compProps.title === 'string' && compProps.title.trim() !== canonical) {
+		const allowEmptyFallbackTitle = lower === 'empty' && dataBoundTitles.has(compPath);
+		if (
+			canonical &&
+			!allowEmptyFallbackTitle &&
+			typeof compProps.title === 'string' &&
+			compProps.title.trim() !== canonical
+		) {
 			changes.push(`${stateName}:title("${compProps.title}"->"${canonical}")`);
 			compProps.title = canonical;
 		}
@@ -122,6 +148,7 @@ export function normalizePlanStates<T extends Record<string, unknown>>(
 	const fieldsByComp = fieldsByComponentFromPlan(plan);
 	const checkRouteOwned = hasAnyFieldProp(fieldsByComp) && !hasStatusFieldProp(fieldsByComp);
 	const canonicalTitles = canonicalTitlesFromStates(plan.states, options?.canonicalTitle);
+	const dataBoundTitles = dataBoundTitleComponents(plan);
 	const nextStates = plan.states.map((raw) => {
 		if (!isPlainObject(raw)) return raw;
 		if (typeof raw.notApplicable === 'string' && raw.notApplicable.trim()) return raw;
@@ -137,6 +164,7 @@ export function normalizePlanStates<T extends Record<string, unknown>>(
 			lower,
 			raw.fixtureProps,
 			canonicalTitles,
+			dataBoundTitles,
 			changes
 		);
 		return { ...raw, fixtureProps };
@@ -155,6 +183,7 @@ function checkTitleConsistency(
 	stateName: string,
 	fixtureProps: Record<string, unknown>,
 	titleByComponent: Map<string, { title: string; stateName: string }>,
+	dataBoundTitles: Set<string>,
 	issues: string[]
 ): void {
 	for (const [compPath, compProps] of Object.entries(fixtureProps)) {
@@ -166,6 +195,7 @@ function checkTitleConsistency(
 			continue;
 		}
 		if (typeof compProps.title !== 'string') continue;
+		if (stateName.toLowerCase() === 'empty' && dataBoundTitles.has(compPath)) continue;
 		const title = compProps.title.trim();
 		if (!title) continue;
 		const first = titleByComponent.get(compPath);
@@ -198,6 +228,7 @@ export function stateHonestyIssues(
 	);
 	const populatedFixtures = isPlainObject(populatedProps) ? populatedProps.fixtureProps : undefined;
 	const titleByComponent = new Map<string, { title: string; stateName: string }>();
+	const dataBoundTitles = dataBoundTitleComponents(plan);
 
 	for (const raw of states) {
 		if (!isPlainObject(raw)) continue;
@@ -227,7 +258,7 @@ export function stateHonestyIssues(
 			);
 		}
 		if (isPlainObject(raw.fixtureProps)) {
-			checkTitleConsistency(stateName, raw.fixtureProps, titleByComponent, issues);
+			checkTitleConsistency(stateName, raw.fixtureProps, titleByComponent, dataBoundTitles, issues);
 		}
 	}
 }
