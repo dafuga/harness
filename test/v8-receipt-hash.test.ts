@@ -14,7 +14,8 @@ describe('parseVerifiedReceipt (last landed round + TestFactory codeSha256 match
 			['Projects', 'output/ember/opus/builds/011431/_fallback_hydrogen/Projects/run-receipt.json', 'f5284f4b48'],
 			['Scheduled', 'output/ember/opus/builds/011431/_fallback_hydrogen/Scheduled/run-receipt.json', '6f59b45ab0'],
 			['Agents', 'output/ember/opus/builds/013210/Agents/run-receipt.json', '84ac5901f9'],
-			['Vault', 'output/ember/opus/builds/013211/Vault/run-receipt.json', '98f1700619']
+			['Vault', 'output/ember/opus/builds/013211/Vault/run-receipt.json', '98f1700619'],
+			['Tasks', 'output/ember/opus/builds/013933/Tasks/run-receipt.json', '4b43c36414']
 		];
 		for (const [page, rel, prefix] of cases) {
 			const full = join(ROOT, rel);

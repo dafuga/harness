@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
-import { digest } from '../src/commands/development-tooling/factory-command/uiWiringRegistry';
+import { digest, resolveOwner } from '../src/commands/development-tooling/factory-command/uiWiringRegistry';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 
@@ -106,5 +106,11 @@ describe('readWiring diagnostics', () => {
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
+	});
+
+	test('resolves field route.route-param bindings to module route-param', () => {
+		expect(
+			resolveOwner('/tmp', { kind: 'field', factory: 'route', step: 'route-param', port: 'projectId' })
+		).toEqual({ module: 'route-param', moduleSha256: null, definitionSha256: null });
 	});
 });

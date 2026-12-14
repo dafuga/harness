@@ -97,6 +97,9 @@ export function resolveOwner(
 		const path = step.startsWith('/') ? step : '/' + step.replace(/^\/+/, '');
 		return { module: `route ${path}`, moduleSha256: null, definitionSha256: null };
 	}
+	if (kind === 'field' && factory === 'route' && step === 'route-param') {
+		return { module: 'route-param', moduleSha256: null, definitionSha256: null };
+	}
 	segment.parse(factory);
 	segment.parse(step);
 	port.parse(row.port);
