@@ -27,7 +27,7 @@ function evaluateCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot
 	if (message.kind === 'note') return agent?.itemId === message.itemId ? { ok: true } : { ok: false };
 	const ask = answerTarget(message, snapshot.openAsks, agent);
 	if (!ask) return { ok: false, reason: 'question-closed', message: 'This question is no longer open.' };
-	if (ask.question !== message.question) {
+	if (typeof ask.question !== 'string' || ask.question !== message.question) {
 		return { ok: false, reason: 'question-changed', message: 'This question has changed.' };
 	}
 	if (ask.confirm && message.confirmed !== true) {

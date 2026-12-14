@@ -32,12 +32,15 @@ function normalizeTaskStatus(raw?: string | null): TaskStatus {
 
 /** Requires BOTH overview.projects and agents to be present arrays; else leaves hub_tasks untouched. */
 export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>): MappedRows<SyncTaskRow> | null {
-	const hasOverview = Boolean(snapshot.overview && Array.isArray(snapshot.overview.projects));
+	const overview =
+		snapshot.overview && 'projects' in snapshot.overview && Array.isArray(snapshot.overview.projects)
+			? snapshot.overview
+			: null;
 	const hasAgents = Array.isArray(snapshot.agents);
-	if (!hasOverview || !hasAgents) return null;
+	if (!overview || !hasAgents) return null;
 	const byId = new Map<string, SyncTaskRow>();
 	let skipped = 0;
-	for (const proj of snapshot.overview!.projects ?? []) {
+	for (const proj of overview.projects ?? []) {
 		for (const item of proj.items ?? []) {
 			if (!item.id) continue;
 			const updatedAt = parseEpochMs(item.updatedAt);
@@ -49,7 +52,7 @@ export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>): MappedRows<Sy
 				id: item.id,
 				title: item.title || item.id,
 				status: normalizeTaskStatus(item.status),
-				project: proj.name ?? null,
+				project: typeof (proj as { name?: unknown }).name === 'string' ? (proj as { name: string }).name : null,
 				assignedAgent: null,
 				assignedAt: null,
 				latestNote: null,
