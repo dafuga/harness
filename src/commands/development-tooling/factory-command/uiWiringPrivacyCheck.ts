@@ -152,6 +152,10 @@ function collectPlanPrivacyIssues(
 	if (val && typeof val === 'object') {
 		for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
 			const seg = /^[A-Za-z_$][\w$]*$/.test(k) ? `.${k}` : `[${JSON.stringify(k)}]`;
+			for (const err of privacyIssuesInText(k, `${path}${seg} (key)`, opts)) {
+				out.push(err);
+				if (out.length >= 8) return;
+			}
 			collectPlanPrivacyIssues(v, `${path}${seg}`, opts, out);
 			if (out.length >= 8) return;
 		}

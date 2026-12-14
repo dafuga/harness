@@ -205,5 +205,17 @@ let { children, topbarActions, pathname = '/home', accountIdentityNameAvatar = '
 		});
 		expect(hits.some((h) => h.includes('plan(ProjectParts).states[0].fixtureProps["src/pages/ProjectParts.svelte"].overview.changedParts[0].title'))).toBe(true);
 		expect(hits.some((h) => h.includes('plan(ProjectParts).states[0].fixtureProps["src/pages/ProjectParts.svelte"].overview.changedParts[0].screenshot'))).toBe(true);
+
+		// Object keys containing personal names or home paths must also be caught
+		const keyLeakPlan = {
+			...plan,
+			states: [{ name: 'populated', fixtureProps: { '/Users/taylormorgan/ProjectParts.svelte': { ok: true } } }]
+		};
+		const keyHits = privacyIssuesInPlan(keyLeakPlan, {
+			gitUserName: 'Taylor Morgan',
+			gitUserEmail: 'taylormorgan@company.dev',
+			homeDir: '/Users/taylormorgan'
+		});
+		expect(keyHits.some((h) => h.includes('(key)') && h.includes('home directory path'))).toBe(true);
 	});
 });
