@@ -112,6 +112,8 @@ test('every session brief requires per-requirement, per-computer proof before tr
 			{ recovery }
 		);
 		expect(brief).toContain('Never merge into a Greymass repository');
+		expect(brief).toContain('Never deploy to Greymass');
+		expect(brief).toContain('BuildFlexity preprod and production require Daniel’s direct approval');
 		expect(brief).toContain('standing authorization for Harness PRs');
 		expect(brief).toMatch(/production.{0,100}explicit approval/i);
 		expect(brief).toMatch(/database change.*approval before.*irreversible/i);

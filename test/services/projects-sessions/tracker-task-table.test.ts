@@ -96,6 +96,8 @@ test('the hub rereads the file, and keeps the last good table when it cannot', (
 				model: 'claude-sonnet-5-5'
 			});
 			expect((await host.api('GET', '/autolaunch')).body).toBeDefined();
+			writeFileSync(file, '## EVERY SESSION ON ASTRA MEDIUM, EXCEPT CHIEF OF STAFF\n' + rules);
+			expect(await model()).toBe('gpt-6.3-astra');
 		} finally {
 			host.database.close();
 		}
@@ -106,7 +108,7 @@ test("the hub's table reaches another computer over its hub link", () =>
 		const file = join(root, 'model-status.md');
 		writeFileSync(file, rules);
 		const databases = [new DatabaseSync(':memory:'), new DatabaseSync(':memory:')];
-		let clock = start;
+		let clock = Date.now();
 		const hub = new TrackerNativeRuntimeService(databases[0], {
 			node: quotaNode,
 			role: 'hub',
@@ -144,6 +146,9 @@ test("the hub's table reaches another computer over its hub link", () =>
 			clock += 1000;
 			writeFileSync(file, cheaper);
 			await received({ ...parsed, coordinator: 'claude-sonnet-5-5:high' });
+			clock += 1000;
+			writeFileSync(file, '## EVERY SESSION ON ASTRA MEDIUM, EXCEPT CHIEF OF STAFF\n' + rules);
+			await received({ defaultAstra: true });
 		} finally {
 			lifetime.abort();
 			await links;

@@ -1,6 +1,7 @@
 // @harness-uid u_gqqgholp7b
 import { classifyTrackerTask, floorReasons, trackerTaskRoute } from './classifyTrackerTask';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
+import { trackerExplicitModel } from './trackerExplicitModel';
 import { trackerEscalation } from './trackerEscalation';
 import { parseUnpinned } from './fixedTaskRoute';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
@@ -34,6 +35,7 @@ export function trackerEmberRoute(
 	options: TrackerModelSelectionOptions,
 	previousModel?: string
 ) {
+	if (options.taskTable?.defaultAstra) return astraSelection(item, ladder);
 	const current = options.taskTable?.defaultEmber;
 	const museModel = [item.model, previousModel].some((model) => emberName.test(model ?? ''));
 	if (!current && !museModel) return undefined;
@@ -47,6 +49,20 @@ export function trackerEmberRoute(
 			}
 		: current && currentEmberSelection(item, ladder, options, previousModel);
 	return selection ? { ...selection, kind: classifyTrackerTask(item) } : undefined;
+}
+
+function astraSelection(item: TrackerModelItem, ladder: TrackerModelRung[]) {
+	const kind = classifyTrackerTask(item);
+	const named = trackerExplicitModel(item, ladder, kind);
+	const blocked = named && (named.rung.cli === 'muse' || /haiku/i.test(named.rung.model));
+	if (named && (!blocked || !trackerDeployItem(item))) return named;
+	return {
+		kind,
+		rung: parseUnpinned('gpt-6.3-astra:medium', ladder),
+		reason: blocked
+			? 'Ember and Haiku cannot deploy'
+			: 'Astra medium is the default in model-status.md'
+	};
 }
 
 function currentEmberSelection(

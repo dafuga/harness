@@ -23,7 +23,8 @@ export function redirectTrackerRung(
 	choice: TrackerEarlierChoice,
 	options: TrackerModelSelectionOptions
 ): TrackerModelSelection | null {
-	if (options.taskTable?.defaultEmber) return pickedRedirect(item, choice, options);
+	if (options.taskTable?.defaultAstra || options.taskTable?.defaultEmber)
+		return pickedRedirect(item, choice, options);
 	if (choice.cli === 'muse' && trackerDeployItem(item))
 		return pickedRedirect({ ...item, model: choice.model }, choice, options);
 	if (hasExplicitModel(item)) return explicitRedirect(item, choice, options);

@@ -68,7 +68,7 @@ function defaults(home: string) {
 		directory: join(home, 'chief-of-staff'),
 		name: 'Chief of Staff',
 		model: 'claude-opus-5-5',
-		effort: 'high',
+		effort: 'medium',
 		item: 'wgv8gr',
 		claude: join(home, '.local', 'bin', 'claude'),
 		tracker: join(home, '.local', 'bin', 'tracker'),

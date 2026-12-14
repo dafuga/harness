@@ -15,7 +15,7 @@ export function trackerMuseAdmission(
 	item: TrackerDispatchItem,
 	now: number
 ): string | null {
-	if (trackerDeployItem(item)) return 'Deployment requires Claude Opus 5.5 medium';
+	if (trackerDeployItem(item)) return 'Ember cannot deploy to any environment';
 	if ('driver' in config || !config.managed.native || trackerRouteBackend(route) !== 'native')
 		return trackerMuseSetupHold;
 	if (config.managed.native.egress?.items.includes(item.id))
