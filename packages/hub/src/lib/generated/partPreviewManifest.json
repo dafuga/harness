@@ -8,7 +8,12 @@
     "runId": "024557",
     "commit": "c9e8830855",
     "thumbUrl": "/part-previews/b1c6cc084a13-thumb.webp",
-    "fullUrl": "/part-previews/b1c6cc084a13-full.webp"
+    "fullUrl": "/part-previews/b1c6cc084a13-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/80e3e14882a6-desktop.webp",
+      "tablet": "/part-previews/gallery/118d84699864-tablet.webp",
+      "phone": "/part-previews/gallery/1fa568d74c75-phone.webp"
+    }
   },
   "AskAnswerForm": {
     "scenario": "populated",
@@ -19,18 +24,28 @@
     "runId": "025447",
     "commit": "31d23dcc14",
     "thumbUrl": "/part-previews/3b7c53f8025d-thumb.webp",
-    "fullUrl": "/part-previews/3b7c53f8025d-full.webp"
+    "fullUrl": "/part-previews/3b7c53f8025d-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/ddeaae4059ab-desktop.webp",
+      "tablet": "/part-previews/gallery/3648b3f8d50f-tablet.webp",
+      "phone": "/part-previews/gallery/4c32c06309f2-phone.webp"
+    }
   },
   "AskCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "4f529d139848ae68b3610978c913c721d2aa0e5d1b44b7ba298de3081797c474",
+    "sha256": "e82fd13fc5c23fed0beae7875d9d0b48278a2c971b44d2175a03990bf41ab743",
     "receiptSha256": "e28aab7c03bf89ff92bfc71e62c37665d1ef7d8e7293461397ac6e25623bdc0d",
     "runId": "023638",
     "commit": "3f535891dd",
-    "thumbUrl": "/part-previews/4f529d139848-thumb.webp",
-    "fullUrl": "/part-previews/4f529d139848-full.webp"
+    "thumbUrl": "/part-previews/e82fd13fc5c2-thumb.webp",
+    "fullUrl": "/part-previews/e82fd13fc5c2-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/3e3e93c2f876-desktop.webp",
+      "tablet": "/part-previews/gallery/e594cde89df9-tablet.webp",
+      "phone": "/part-previews/gallery/4e5df7528264-phone.webp"
+    }
   },
   "BuildFactory": {
     "scenario": "plan-sheet",
@@ -45,12 +60,17 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "5bbbf209a5aa1e1814c94a41f93cb34bc3ccabdfbae1b5e00ddfb2eb99ae91f9",
-    "receiptSha256": "ec6f4a9e9ddce0777583a5402a45b84efaf1221e1261d1b73b3d5100f049e937",
-    "runId": "030004",
-    "commit": "43df97aee9",
-    "thumbUrl": "/part-previews/5bbbf209a5aa-thumb.webp",
-    "fullUrl": "/part-previews/5bbbf209a5aa-full.webp"
+    "sha256": "8c07ef37bb15906845d008f9e11256a8048ebfa597cf0b4dabcd7c1ffbe585f6",
+    "receiptSha256": "3456319da328c5656b0d652b2fa70a480d30eb8002fcf555c9188a1462d5775a",
+    "runId": "063828",
+    "commit": "d15040c7a8",
+    "thumbUrl": "/part-previews/8c07ef37bb15-thumb.webp",
+    "fullUrl": "/part-previews/8c07ef37bb15-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/8e363b00c011-desktop.webp",
+      "tablet": "/part-previews/gallery/5ad15ed58eef-tablet.webp",
+      "phone": "/part-previews/gallery/fd2dd4634f41-phone.webp"
+    }
   },
   "DesignFactory": {
     "scenario": "plan-sheet",
@@ -69,6 +89,17 @@
     "receiptSha256": "e815ae22d122cdc53dfb304120011f13625bdde4eb56c809134aeae861a3c0ed",
     "thumbUrl": "/part-previews/d471364c8fb2-thumb.webp",
     "fullUrl": "/part-previews/d471364c8fb2-full.webp"
+  },
+  "FeedbackWidget": {
+    "scenario": "open",
+    "state": "open",
+    "viewport": "desktop",
+    "sha256": "4a54c2cf1271c4cae1fdf06801d277ca661d31e16912b0bb2606741a3ff500f7",
+    "receiptSha256": "73ac7235867ef9dddf67b3db41e128c7072e9759a7060e3475d1cce3dccacb79",
+    "runId": "060811",
+    "commit": "acbad70de0",
+    "thumbUrl": "/part-previews/4a54c2cf1271-thumb.webp",
+    "fullUrl": "/part-previews/4a54c2cf1271-full.webp"
   },
   "HubAgentsPage": {
     "scenario": "populated",
@@ -161,11 +192,12 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "d7bc5a05b146df591f93bfebe2bac65a3c789ea029054607050172a3e8c36d21",
-    "receiptSha256": "923837df031f48191db9865de1d4bef2e7c52529d1ca22d00429b2409e3fc8e1",
-    "runId": "013219",
-    "thumbUrl": "/part-previews/d7bc5a05b146-thumb.webp",
-    "fullUrl": "/part-previews/d7bc5a05b146-full.webp"
+    "sha256": "bea51cfad8bf97843da2cf48136dd5b8db9d29916fa0a255aab7aeb2b6d83a37",
+    "receiptSha256": "055d71c6c9cb3d14e4c04b7efca46d7b29019470e9c53fd054b3a7be4266e74f",
+    "runId": "065206",
+    "commit": "67e7feb73d",
+    "thumbUrl": "/part-previews/bea51cfad8bf-thumb.webp",
+    "fullUrl": "/part-previews/bea51cfad8bf-full.webp"
   },
   "HubScheduledPage": {
     "scenario": "populated",
@@ -182,11 +214,12 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "1421ccd7ac2f0a104102ec0d75b91166c8c81eb51c40f6a3ff942b73089fc997",
-    "receiptSha256": "d6a3ec0bf107f8dac9bac9eb83bbf5d8d1b79b05b80442e12a3a6cd22c15acf2",
-    "runId": "014108",
-    "thumbUrl": "/part-previews/1421ccd7ac2f-thumb.webp",
-    "fullUrl": "/part-previews/1421ccd7ac2f-full.webp"
+    "sha256": "f9249bd3f87ccbe51d9c0b7541665c8c14ac5ac90e9130971da507e8e6c75b15",
+    "receiptSha256": "bb916958bf5f4643ee7a136790efb5ff3afd5d4ef69dab2bf772de9829590599",
+    "runId": "061315",
+    "commit": "283f3b6344",
+    "thumbUrl": "/part-previews/f9249bd3f87c-thumb.webp",
+    "fullUrl": "/part-previews/f9249bd3f87c-full.webp"
   },
   "HubTaskDetailPage": {
     "scenario": "populated",
@@ -248,7 +281,12 @@
     "runId": "015711",
     "commit": "e7e2d4ccb2",
     "thumbUrl": "/part-previews/0054d8db6d50-thumb.webp",
-    "fullUrl": "/part-previews/0054d8db6d50-full.webp"
+    "fullUrl": "/part-previews/0054d8db6d50-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/d05908cbd4c4-desktop.webp",
+      "tablet": "/part-previews/gallery/327caf08b0c7-tablet.webp",
+      "phone": "/part-previews/gallery/e00c1ca59bfb-phone.webp"
+    }
   },
   "PlanFactory": {
     "scenario": "plan-sheet",
@@ -268,7 +306,23 @@
     "runId": "034008",
     "commit": "fa034eecbd",
     "thumbUrl": "/part-previews/e2984289eca6-thumb.webp",
-    "fullUrl": "/part-previews/e2984289eca6-full.webp"
+    "fullUrl": "/part-previews/e2984289eca6-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/0cf5b792e2fb-desktop.webp",
+      "tablet": "/part-previews/gallery/5ba414c31eef-tablet.webp",
+      "phone": "/part-previews/gallery/f42aee34183d-phone.webp"
+    }
+  },
+  "ProjectComponentDetail": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "669cde1f9ab5e3a7290ed4b1af8ee79734fe645e5fb87b9f73665138189ff5ca",
+    "receiptSha256": "9cf8774eb776e627e0915f2c20d1874db06dcc017d6460e412fccf2773630994",
+    "runId": "064802",
+    "commit": "5ed4366fb2",
+    "thumbUrl": "/part-previews/669cde1f9ab5-thumb.webp",
+    "fullUrl": "/part-previews/669cde1f9ab5-full.webp"
   },
   "ProjectComponents": {
     "scenario": "populated",
@@ -291,6 +345,28 @@
     "commit": "8d0c1b3c89",
     "thumbUrl": "/part-previews/47347aabc6fe-thumb.webp",
     "fullUrl": "/part-previews/47347aabc6fe-full.webp"
+  },
+  "ProjectFactoryDetail": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "c9bca07836f962621ebc2fa86c6f15c893f1303a9794a389d2a641cb9b537afc",
+    "receiptSha256": "9d05e7b48a6381bf4e50a89706b0875dce1dd3311138944ba67a209168e1acf0",
+    "runId": "062132",
+    "commit": "13f47fecd9",
+    "thumbUrl": "/part-previews/c9bca07836f9-thumb.webp",
+    "fullUrl": "/part-previews/c9bca07836f9-full.webp"
+  },
+  "ProjectPageDetail": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "73bf30caa9458d10d2602ae0ec0cc50b6fa11ab39b2419583aa7b73f3aefaece",
+    "receiptSha256": "b472a5868826d64c7aa18b4885a13a8317c92c2f922379ac638504f2965813a6",
+    "runId": "063015",
+    "commit": "64ce5a1470",
+    "thumbUrl": "/part-previews/73bf30caa945-thumb.webp",
+    "fullUrl": "/part-previews/73bf30caa945-full.webp"
   },
   "ProjectPages": {
     "scenario": "populated",
@@ -345,11 +421,17 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "e2e45f8a38d19dead866b3f7d496bc0125f75c258ccd1b028e4ca5b6747b46c9",
-    "receiptSha256": "923837df031f48191db9865de1d4bef2e7c52529d1ca22d00429b2409e3fc8e1",
-    "runId": "013219",
-    "thumbUrl": "/part-previews/e2e45f8a38d1-thumb.webp",
-    "fullUrl": "/part-previews/e2e45f8a38d1-full.webp"
+    "sha256": "29a85aaee356de868141542fdd56c75faeeacd929fcd9879b74ecc5b016cdda2",
+    "receiptSha256": "055d71c6c9cb3d14e4c04b7efca46d7b29019470e9c53fd054b3a7be4266e74f",
+    "runId": "065206",
+    "commit": "67e7feb73d",
+    "thumbUrl": "/part-previews/29a85aaee356-thumb.webp",
+    "fullUrl": "/part-previews/29a85aaee356-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/cba613be8057-desktop.webp",
+      "tablet": "/part-previews/gallery/f6bdac2e90bd-tablet.webp",
+      "phone": "/part-previews/gallery/25cb418d9e6b-phone.webp"
+    }
   },
   "ScheduledCard": {
     "scenario": "populated",
@@ -360,7 +442,12 @@
     "runId": "024726",
     "commit": "6729483025",
     "thumbUrl": "/part-previews/a2491ea784fc-thumb.webp",
-    "fullUrl": "/part-previews/a2491ea784fc-full.webp"
+    "fullUrl": "/part-previews/a2491ea784fc-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/b4f85a72cff1-desktop.webp",
+      "tablet": "/part-previews/gallery/808ca0ec0150-tablet.webp",
+      "phone": "/part-previews/gallery/af38149bf528-phone.webp"
+    }
   },
   "StatusCard": {
     "scenario": "populated",
@@ -371,7 +458,12 @@
     "runId": "034149",
     "commit": "4d0b25626e",
     "thumbUrl": "/part-previews/a553a26ae9b2-thumb.webp",
-    "fullUrl": "/part-previews/a553a26ae9b2-full.webp"
+    "fullUrl": "/part-previews/a553a26ae9b2-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/dcc2cba91e36-desktop.webp",
+      "tablet": "/part-previews/gallery/11a13fb5edd5-tablet.webp",
+      "phone": "/part-previews/gallery/22aa7e65db08-phone.webp"
+    }
   },
   "TaskCard": {
     "scenario": "populated",
@@ -381,7 +473,12 @@
     "receiptSha256": "72f33bf22032678c7075577d4cbce9391f5982f314da7995ad6c86896b6dc973",
     "runId": "013933",
     "thumbUrl": "/part-previews/3afc69722d8d-thumb.webp",
-    "fullUrl": "/part-previews/3afc69722d8d-full.webp"
+    "fullUrl": "/part-previews/3afc69722d8d-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/16a108fe4e03-desktop.webp",
+      "tablet": "/part-previews/gallery/475bf2abf9b9-tablet.webp",
+      "phone": "/part-previews/gallery/6547a90f5697-phone.webp"
+    }
   },
   "TestFactory": {
     "scenario": "plan-sheet",
@@ -428,6 +525,11 @@
     "runId": "025618",
     "commit": "6d892fe4e3",
     "thumbUrl": "/part-previews/356242883f1b-thumb.webp",
-    "fullUrl": "/part-previews/356242883f1b-full.webp"
+    "fullUrl": "/part-previews/356242883f1b-full.webp",
+    "galleryClips": {
+      "desktop": "/part-previews/gallery/24314d1771ce-desktop.webp",
+      "tablet": "/part-previews/gallery/c0c2fcead1c3-tablet.webp",
+      "phone": "/part-previews/gallery/e41fb2061cd0-phone.webp"
+    }
   }
 }
