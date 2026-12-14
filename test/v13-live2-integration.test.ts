@@ -1,0 +1,206 @@
+import { readFileSync } from 'node:fs';
+import { compile } from 'svelte/compiler';
+import ts from 'typescript';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createLiveLists } from '../packages/hub/src/lib/preview/lists-live';
+import { createHomeLive } from '../packages/hub/src/lib/preview/home-live';
+import { createChatLive } from '../packages/hub/src/lib/preview/chat-live';
+import { createLinkedReadsSession } from '../packages/hub/src/lib/preview/v13LinkedSession';
+import { describeLinkedReadState } from '../packages/hub/src/lib/preview/v13LinkedReadsAdapter';
+import { readFirstRealPageLive } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
+
+const network = vi.fn(() => { throw Error('MOCK forbids network'); });
+beforeEach(() => {
+	network.mockClear();
+	vi.stubGlobal('fetch', network);
+});
+afterEach(() => {
+	vi.unstubAllGlobals();
+	expect(network).not.toHaveBeenCalled();
+});
+
+const source = readFileSync('output/ember/opus/build-v13-live2-preview.ts', 'utf8');
+const pages = ['Agents', 'Plans', 'Reminders', 'Home', 'ChiefOfStaffWidget', 'NeedsYouList', 'NeedsYouAnswer'];
+const stamp = '2030-01-01T00:00:00Z';
+const ready = (value: object) => ({
+	state: 'ready', linked: 1, answered: 1, value: { total: 1, unreadable: 0, readAt: stamp, ...value }
+});
+
+// Evaluate only the generator's template expressions. Never run its build, worktree or browser steps.
+function evaluate(code: string, scope: Record<string, unknown>) {
+	const js = ts.transpile(code, { target: ts.ScriptTarget.ES2022 });
+	return Function(...Object.keys(scope), js)(...Object.values(scope));
+}
+
+function render(name: string, scope: Record<string, unknown> = {}) {
+	const template = source.split('const ' + name + ' = `')[1].split(/`;\n\s*writeFileSync/)[0];
+	return evaluate('return `' + template + '`;', {
+		shellImport: './Shell.svelte', shellModules: { chiefWidgetImport: './Chief.svelte', inlineNoticeImport: './Notice.svelte' },
+		...scope
+	});
+}
+
+function setup(green = pages, installed = true) {
+	const client = {
+		agents: vi.fn(async () => ready({ agents: [{ id: 'a', name: 'MOCK', state: 'working', task: 'Example' }] })),
+		plans: vi.fn(async () => ready({ plans: [{ id: 'p', title: 'MOCK', steps: [] }] })),
+		reminders: vi.fn(async () => ready({ reminders: [{ itemId: 'r', at: '2031-01-01T00:00:00Z' }] })),
+		tasksBoard: vi.fn(async () => ready({ columns: [{ column: 'progress', total: 1 }, { column: 'blocked', total: 2 }] })),
+		openAsks: vi.fn(async () => ready({ asks: [{ itemId: 'q' }] })),
+		chiefMessages: vi.fn(async () => ready({ messages: [{ id: 'm', text: 'MOCK' }] })),
+		send: vi.fn(async ({ id }: { id: string }) => ({ id, status: 'sent' })), close: vi.fn()
+	};
+	const session = { actor: { id: 'mock' } };
+	const createLinkedReadsClient = vi.fn(() => client);
+	const layout = render('layoutSvelte', { LIVE2_GREEN: green, LIVE2_INSTALLED: installed });
+	const block = layout.slice(layout.indexOf('// Begin linked wrapper'), layout.indexOf('// End linked wrapper'));
+	const wrapper = evaluate(block + '\nreturn { readPage, closeLinked, toggleChief, get chat() { return liveChat; } };', {
+		createLiveLists, createHomeLive, createChatLive, createLinkedReadsSession, describeLinkedReadState,
+		readFirstRealPageLive, createLinkedReadsClient, session, api: {}, forcedDataMode: 'live', forceSignIn: false,
+		$state: (x: unknown) => x, shellNotice: null, showChiefWidget: false,
+		fetch: network
+	});
+	return { client, session, wrapper, createLinkedReadsClient, layout };
+}
+
+test('MOCK gates before opening a link, including unknown pages', async () => {
+	for (const scenario of [setup([], true), setup(pages, false)]) {
+		for (const page of pages) expect((await scenario.wrapper.readPage(page)).value).toBeNull();
+		await scenario.wrapper.toggleChief();
+		expect(scenario.createLinkedReadsClient).not.toHaveBeenCalled();
+	}
+	const { wrapper, createLinkedReadsClient } = setup(['Tasks', 'Settings', 'ChiefOfStaffWidget']);
+	for (const page of ['Tasks', 'Settings', 'Agents', 'ChiefOfStaffWidget', 'constructor'])
+		expect((await wrapper.readPage(page)).value).toBeNull();
+	expect(createLinkedReadsClient).not.toHaveBeenCalled();
+});
+
+test('MOCK shares one link and projects just the accepted page props', async () => {
+	const { wrapper, client, createLinkedReadsClient } = setup();
+	expect((await wrapper.readPage('Agents')).value).toMatchObject({ agents: [{ currentTask: 'Example' }] });
+	expect((await wrapper.readPage('Plans')).value).toMatchObject({ plans: [{ title: 'MOCK' }] });
+	expect((await wrapper.readPage('Reminders')).value).toMatchObject({ liveReminders: [{ id: 'r' }] });
+	client.openAsks.mockResolvedValueOnce({ ...ready({ asks: [] }), linked: 3, answered: 3 });
+	expect(await wrapper.readPage('Home')).toMatchObject({
+		linked: 3, answered: 3, value: { overview: { activeAgentsCount: 1, blockedTasksCount: 2 } }
+	});
+	expect(client.openAsks).toHaveBeenCalledOnce();
+	expect((await wrapper.readPage('NeedsYouAnswer', 'q')).value.ask.id).toBe('q');
+	expect(createLinkedReadsClient).toHaveBeenCalledTimes(1);
+	expect(client.send).not.toHaveBeenCalled();
+});
+
+test('MOCK drops late results after close, actor replacement and unlink', async () => {
+	const { wrapper, client, session } = setup();
+	await wrapper.toggleChief();
+	const old = wrapper.chat;
+	old.onDraftChange('Private MOCK');
+	const pending = wrapper.readPage('Agents');
+	wrapper.closeLinked();
+	expect((await pending).value).toBeNull();
+	expect(wrapper.chat).toBeNull();
+	expect(await old.sendChiefMessage()).toBe(false);
+	await wrapper.toggleChief();
+	expect(wrapper.chat.draft).toBe('');
+	const chat = wrapper.chat;
+	session.actor.id = 'replacement';
+	expect(await chat.sendChiefMessage()).toBe(false);
+	await wrapper.readPage('Plans');
+	expect(wrapper.chat).toBeNull();
+	expect(client.close).toHaveBeenCalledTimes(2);
+	await wrapper.toggleChief();
+	client.plans.mockResolvedValueOnce({ state: 'none-linked' } as never);
+	expect((await wrapper.readPage('Plans')).value).toBeNull();
+	expect(wrapper.chat).toBeNull();
+	expect((await wrapper.readPage('Plans')).value).toBeNull();
+	expect(client.close).toHaveBeenCalledTimes(3);
+	expect(client.send).not.toHaveBeenCalled();
+});
+
+test('MOCK rejects unavailable, partial and empty results without filling gaps', async () => {
+	const { wrapper, client } = setup();
+	await wrapper.readPage('Agents');
+	client.agents.mockRejectedValueOnce(Error('MOCK offline'));
+	expect((await wrapper.readPage('Agents')).value).toBeNull();
+	client.agents.mockResolvedValueOnce(ready({ agents: [], total: 0 }));
+	expect((await wrapper.readPage('Agents')).value).toBeNull();
+	client.plans.mockResolvedValueOnce(ready({ plans: [], unreadable: 1 }));
+	expect((await wrapper.readPage('Plans')).value).toBeNull();
+	await wrapper.toggleChief();
+	client.tasksBoard.mockRejectedValueOnce(Error('MOCK unavailable'));
+	expect((await wrapper.readPage('Home')).value).toBeNull();
+	expect(wrapper.chat).toBeNull();
+	expect(client.close).toHaveBeenCalledOnce();
+});
+
+test('MOCK only a current, explicit Chief send can write', async () => {
+	const { client, wrapper } = setup();
+	await wrapper.toggleChief();
+	const old = wrapper.chat;
+	old.onDraftChange('MOCK');
+	old.close();
+	expect(await old.sendChiefMessage()).toBe(false);
+	await wrapper.toggleChief();
+	expect(client.send).not.toHaveBeenCalled();
+	expect(wrapper.chat.draft).toBe('');
+	wrapper.chat.onDraftChange('MOCK');
+	expect(await wrapper.chat.sendChiefMessage()).toBe(true);
+	expect(client.send).toHaveBeenCalledWith(expect.objectContaining({ agentId: 'cos', itemId: 'cos', text: 'MOCK' }));
+	expect(wrapper.chat.draft).toBe('');
+	await wrapper.readPage('Home');
+	expect(client.send).toHaveBeenCalledOnce();
+	client.chiefMessages.mockResolvedValueOnce({ state: 'none-linked' } as never);
+	wrapper.chat.close();
+	await wrapper.toggleChief();
+	expect(wrapper.chat).toBeNull();
+	expect(client.close).toHaveBeenCalledOnce();
+});
+
+test('MOCK compiles generated Svelte without running the build or browser', () => {
+	const layout = setup().layout;
+	expect(source).toContain('const LIVE2_INSTALLED = false;');
+	expect(source).toContain('const LIVE2_GREEN: readonly string[] = [];');
+	expect(layout).toContain('chiefOfStaff={toggleChief}');
+	expect(layout).toContain('onDestroy(closeLinked)');
+	expect(layout).toContain('{#key session.actor.id');
+	expect(layout).not.toMatch(/fetch\(|homeSnapshot/);
+	compile(layout, { filename: 'Layout.svelte' });
+	for (const page of [...pages, 'Tasks']) {
+		const output = render('pageSvelte', {
+			p: { spec: { page, label: page }, entryImport: './Page.svelte', bindings: { populatedProps: {} }, dataMode: 'live' },
+			extraSampleCatalog: 'const SAMPLE_ITEMS_BY_ID = {};', disabledReasons: {}, disabledButtonLabels: {},
+			isProjectRoute: false, isTaskRoute: false, isTasksListRoute: false, hasPartIdParam: false,
+			hasItemIdParam: page === 'NeedsYouAnswer', signOutOps: [],
+			actionPlan: { routes: [], filters: [], localToggles: [], operations: [] }
+		});
+		expect(output).not.toMatch(/fetch\(|homeSnapshot/);
+		expect(output).toContain('return hubSync.readPage(PAGE_NAME, page.params.itemId)');
+		expect(output).toContain('if (!event.isTrusted || event.eventPhase === 0) return;');
+		expect(output).toContain("if (PAGE_NAME === 'NeedsYouAnswer' &&");
+		compile(output, { filename: page + '.svelte' });
+	}
+});
+
+test('MOCK hides partial chat and ignores late chat and list replies', async () => {
+	const { client, wrapper } = setup();
+	client.chiefMessages.mockResolvedValueOnce({ ...ready({ messages: [{ text: 'MOCK' }] }), linked: 2 });
+	await wrapper.toggleChief();
+	expect(wrapper.chat).toBeNull();
+	const opening = wrapper.toggleChief();
+	const list = wrapper.readPage('Agents');
+	await Promise.resolve();
+	expect(client.agents).toHaveBeenCalledOnce();
+	wrapper.closeLinked();
+	await opening;
+	expect(wrapper.chat).toBeNull();
+	expect((await list).value).toBeNull();
+	expect(client.send).not.toHaveBeenCalled();
+});
+
+test('MOCK rejects cached Needs you results after unlink', async () => {
+	const { client, wrapper } = setup();
+	expect((await wrapper.readPage('NeedsYouList')).value.asks).toHaveLength(1);
+	client.openAsks.mockResolvedValueOnce({ state: 'none-linked' } as never);
+	expect((await wrapper.readPage('NeedsYouList')).value).toBeNull();
+	expect(client.close).toHaveBeenCalledOnce();
+});
