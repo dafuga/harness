@@ -139,7 +139,11 @@ function checkRuleColorPairs(path: string, css: string, issues: string[]): void 
  * 2. Rejects --hx-color-primary backgrounds paired with non-contrast text (use --hx-color-primary-gold + -gold-ink).
  * 3. Rejects --hx-color-primary-gold backgrounds paired with white/contrast text.
  */
-export function uiColorTokenIssues(root: string, source: unknown): string[] {
+export function uiColorTokenIssues(
+	root: string,
+	source: unknown,
+	lockedPaths?: ReadonlySet<string>
+): string[] {
 	if (typeof source !== 'string') return [];
 	let files: Array<{ path: string; content: string }>;
 	try {
@@ -159,6 +163,7 @@ export function uiColorTokenIssues(root: string, source: unknown): string[] {
 	const issues: string[] = [];
 
 	for (const { path, content } of files) {
+		if (lockedPaths?.has(path)) continue;
 		const css = extractStyleBlocks(content).replace(/\/\*[\s\S]*?\*\//g, '');
 		if (!css) continue;
 		if (allTokens.size > 0) {
@@ -206,7 +211,8 @@ export type TokenNormalizationRecord = {
 /** Replace unknown --hx-* tokens in <style> blocks with closestValidToken before validation. */
 export function normalizeUnknownHubTokens(
 	root: string,
-	source: unknown
+	source: unknown,
+	lockedPaths?: ReadonlySet<string>
 ): { normalizedJson: string; normalizations: TokenNormalizationRecord[] } {
 	if (typeof source !== 'string') return { normalizedJson: String(source ?? ''), normalizations: [] };
 	let parsed: { files?: Array<{ path?: unknown; content?: unknown }> };
@@ -224,6 +230,7 @@ export function normalizeUnknownHubTokens(
 	const nextFiles = parsed.files.map((entry) => {
 		if (typeof entry?.path !== 'string' || typeof entry?.content !== 'string') return entry;
 		const filePath = entry.path;
+		if (lockedPaths?.has(filePath)) return entry;
 		const nextContent = entry.content.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (full, attrs, css: string) => {
 			const updated = css.replace(/var\(\s*(--hx-[a-z0-9-]+)\b/gi, (m, token: string) => {
 				if (allTokens.has(token)) return m;

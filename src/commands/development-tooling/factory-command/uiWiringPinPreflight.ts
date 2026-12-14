@@ -237,7 +237,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 			)
 		),
 		...moduleIssues,
-		...uiColorTokenIssues(params.root, bundleJson),
+		...uiColorTokenIssues(params.root, bundleJson, new Set(lockedSourceMap.keys())),
 		...uiLocalToggleAndFontIssues(plan as Parameters<typeof uiLocalToggleAndFontIssues>[0], bundleJson, params.root)
 	];
 	const planSha = params.planSha256 ?? '0'.repeat(64);

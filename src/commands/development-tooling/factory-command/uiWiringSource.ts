@@ -206,6 +206,9 @@ export function verifyUi(
 		if (seen.has(file.path)) issues.push('Duplicate component ' + file.path);
 		seen.add(file.path);
 		paths.delete(file.path);
+		if (lockedChildSources?.has(file.path) && lockedChildSources.get(file.path) === file.content) {
+			continue;
+		}
 		verifySingleSvelteFile(file, plan, approved, parentInfo, pinnedCatalogProps, companionCssByOwner.get(file.path)?.join('\n'), resolvedLockedSources, issues);
 	}
 	issues.push(...checkGlobalImportantChildOverride(files));
@@ -213,6 +216,9 @@ export function verifyUi(
 		issues.push(...checkHollowFormBundle(files, plan));
 		issues.push(...planFilterRuleIssues(plan));
 		for (const file of svelteFiles) {
+			if (lockedChildSources?.has(file.path) && lockedChildSources.get(file.path) === file.content) {
+				continue;
+			}
 			issues.push(...hollowFilterSourceIssues(file.content, file.path, plan));
 			issues.push(...checkChatSharedParts(file.path, file.content, plan).issues);
 			issues.push(...checkNoFixedAgentInChat(file.path, file.content));

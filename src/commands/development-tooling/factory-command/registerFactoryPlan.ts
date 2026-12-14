@@ -8,6 +8,7 @@ import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryPlanCliOptions } from './factoryPlan.types';
 import { approveFactoryPlan, runFactoryPlan } from './factoryPlanRunner';
+import { adoptAcceptedPartsInPlan } from './uiWiringPlanAdoptParts';
 
 import { domainFactoryGoal, operationPlans } from './domainFactoryInputs';
 
@@ -107,4 +108,25 @@ export function registerFactoryPlan(plan: Command): void {
 		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')
 		.option('--json', 'Print the complete plan receipt as JSON.')
 		.action(async (name: string, options: FactoryPlanCliOptions) => runCli(name, options));
+
+	plan
+		.command('adopt-parts <planPath>')
+		.description('Add accepted locked shared building blocks into an approved UI plan.json and print the approval diff.')
+		.requiredOption('--parts <list>', 'Comma-separated accepted part names (e.g. ActionButton,InlineNotice,StatusPill).')
+		.option('--out <file>', 'Write updated plan.json to this path (omitting prints a dry-run diff only).')
+		.option('--json', 'Print the structured adoption diff as JSON.')
+		.action((planPath: string, options: { parts: string; out?: string; json?: boolean }) => {
+			const result = adoptAcceptedPartsInPlan({
+				root: process.cwd(),
+				planPath,
+				parts: options.parts.split(',').map((s) => s.trim()).filter(Boolean),
+				outPath: options.out
+			});
+			if (options.json) {
+				const { updatedPlan: _omit, ...summary } = result;
+				console.log(JSON.stringify(summary, null, 2));
+				return;
+			}
+			console.log(result.diffText);
+		});
 }

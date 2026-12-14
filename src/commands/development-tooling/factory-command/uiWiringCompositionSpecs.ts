@@ -71,12 +71,27 @@ const specs: CompositionSpec[] = [
 			req(
 				'ScheduledCalendar',
 				BUILT_COMPONENTS_ROOT + 'ScheduledCalendar.svelte',
-				'calendar component (Mon-Sun week view default, month view, phone day agenda, source colour + label, click run to select)'
+				'calendar component (Mon-Sun week view default, month view, phone day agenda, source colour + label, click run to select; keeps calendar controls: Prev/Today/Next, Week/Month, All/Tracker/Claude, day cells, event blocks)'
 			),
 			req(
 				'ScheduledCard',
 				BUILT_COMPONENTS_ROOT + 'ScheduledCard.svelte',
 				'scheduled run detail card shown when a calendar run is clicked (one ScheduledRunSummary + recurrence text + openChat action)'
+			),
+			req(
+				'ActionButton',
+				BUILT_COMPONENTS_ROOT + 'ActionButton.svelte',
+				'real action buttons (Try again, Open chat, Close) while calendar toolbar/grid controls stay own'
+			),
+			req(
+				'InlineNotice',
+				BUILT_COMPONENTS_ROOT + 'InlineNotice.svelte',
+				'page status banners (Load error, Loading)'
+			),
+			req(
+				'StatusPill',
+				BUILT_COMPONENTS_ROOT + 'StatusPill.svelte',
+				'scheduled run status labels (Has not started, Running, No result recorded, Upcoming)'
 			)
 		]
 	},

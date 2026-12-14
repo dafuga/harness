@@ -354,7 +354,7 @@ export function buildStep(
 					lockedChildSources
 				),
 				...moduleIssues,
-				...(!draft ? uiColorTokenIssues(root, rawCode) : []),
+				...(!draft ? uiColorTokenIssues(root, rawCode, new Set(lockedSeeds.keys())) : []),
 				...(!draft ? uiLocalToggleAndFontIssues(promptPlan, rawCode, root) : []),
 				...(!draft ? auditUiBundleCodeSizeIssues(root, rawCode) : []),
 				...apiIssues,
@@ -392,7 +392,8 @@ export function buildStep(
 					code = JSON.stringify({ files: [...byPath.entries()].map(([path, content]) => ({ path, content })) });
 				}
 			}
-			const norm = !draft ? normalizeUnknownHubTokens(root, code) : { normalizedJson: code, normalizations: [] };
+			const lockedPaths = new Set(lockedSeeds.keys());
+			const norm = !draft ? normalizeUnknownHubTokens(root, code, lockedPaths) : { normalizedJson: code, normalizations: [] };
 			return { code: norm.normalizedJson, normalizations: norm.normalizations };
 		};
 		const resumeBase =
@@ -464,7 +465,7 @@ export function buildStep(
 					out['ui-part-code'] = merged.mergedJson;
 				}
 				if (!draft && typeof out['ui-part-code'] === 'string') {
-					const norm = normalizeUnknownHubTokens(root, out['ui-part-code']);
+					const norm = normalizeUnknownHubTokens(root, out['ui-part-code'], new Set(lockedSeeds.keys()));
 					if (norm.normalizations.length) {
 						out['ui-part-code'] = norm.normalizedJson;
 						recordNormalizations(norm.normalizations);
