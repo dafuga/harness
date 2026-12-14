@@ -116,7 +116,7 @@ describe('Prompt & allowlist import sweep (auto-derived from allowlist)', () => 
 					`${entry.repoPath} must export ${fn}`
 				).toBe(true);
 
-				for (const spec of [entry.alias, `../../helpers/strings/${entry.alias.split('/').pop()}`]) {
+				for (const spec of [entry.alias, entry.alias.replace('$reports/', '../../')]) {
 					const svelteSrc = `<script lang="ts">\nimport { ${fn} } from '${spec}';\nlet { title = '' }: { title?: string } = $props();\n</script>\n<main data-part="HubTasksPage"><span>{${fn}(title)}</span></main>\n`;
 					const decl = declared(svelteSrc, fromPath, 'HubTasksPage', true, false, true);
 					expect(decl.scriptIssues, `declared() failed for ${fn} from ${spec}`).toEqual([]);

@@ -97,9 +97,9 @@ export function deriveNeedsYouAnswerSlotMaps(target: string, bindings: readonly 
 			component: formComp,
 			containerSelector: '[data-part="AskAnswerForm"]',
 			slots: [
-				{ selector: 'p.ask-question', kind: 'body', label: 'Question', source: 'question' },
-				{ selector: 'ul.ask-options', kind: 'body', label: 'Options (option.label, option.effect, option.recommended badge)', source: 'options' },
-				{ selector: '#ny-confirm', kind: 'body', label: 'Confirm text per category (deploy/money/secret, confirming phase only)', source: 'confirm' }
+				{ selector: 'p.ask-question', kind: 'body', label: 'Question with clickable http/https links', source: 'question' },
+				{ selector: 'ul.ask-options', kind: 'body', label: '2-col grid >=640px (1-col phone), Recommended first, Other/reply last', source: 'options' },
+				{ selector: '#ny-confirm', kind: 'body', label: 'Confirm box + Confirm/Cancel inside form (confirming phase only)', source: 'confirm' }
 			]
 		});
 	}

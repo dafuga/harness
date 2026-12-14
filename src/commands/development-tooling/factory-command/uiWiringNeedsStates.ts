@@ -148,6 +148,34 @@ export function needsAnswerCanonicalReach(stateName: string): Record<string, unk
 			expectedPayloadKeys: ['itemId', 'option']
 		};
 	}
+	const otherTile = { selector: 'button[data-action="selectOther"]' };
+	const freeText = 'textarea#ny-free-text';
+	if (key === 'otheropen') return { clicks: [otherTile], expectDisabledBefore: ['button#pg-submit-answer'], expectedActionCalls: 0 };
+	if (key === 'othertyped') {
+		return {
+			clicks: [otherTile, { selector: freeText, fill: 'Proceed with the canary rollout first' }],
+			expectDisabledBefore: ['button#pg-submit-answer'],
+			expectedActionCalls: 0,
+			expectValuesAfter: [{ selector: freeText, value: 'Proceed with the canary rollout first' }]
+		};
+	}
+	if (key === 'otherconfirming') return { clicks: [otherTile, { selector: freeText, fill: 'Deploy to staging first' }, submitBtn], expectedActionCalls: 0 };
+	if (key === 'othersent') {
+		return {
+			clicks: [otherTile, { selector: freeText, fill: 'Schedule for 10:00 tomorrow' }, { ...submitBtn, doubleClick: true }],
+			action: { prop: 'submitAnswer', outcome: 'resolves', resolveValue: { id: 'ans-stub-other', status: 'sent' } },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'text']
+		};
+	}
+	if (key === 'requestchanges') {
+		return {
+			clicks: [{ selector: '[role="radio"]', nth: 1 }, { selector: freeText, fill: 'Fix the phone spacing on the header' }, { ...submitBtn, doubleClick: true }],
+			action: { prop: 'submitAnswer', outcome: 'resolves', resolveValue: { id: 'ans-stub-rc', status: 'sent' } },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'text']
+		};
+	}
 	return undefined;
 }
 
@@ -156,11 +184,11 @@ export function needsCommandPromptText(): string {
 	return [
 		'Needs-you and OptionChoice generation (released Tracker flag data is the only source of choices; never hard-code option labels, sample questions or fixture-specific action props):',
 		'- Fields load through verified ReadOpenAsks.read-open-asks (no debug or annotation outlines on the rendered cards, port asks, GET /api/needs-you, asks): title, question, options (flat OpenAskOption[] of 2-4 entries of {label, effect, recommended?}, never loose row.options variants) and confirm (category union: "deploy" | "money" | "secret" | null).',
-		'- HubNeedsYouAnswerPage owns ALL interaction state: selected: number | null (starts null) and phase: "idle" | "confirming" | "sending" | "sent" | "failed" (starts "idle"), resetting both whenever ask?.itemId changes. AskAnswerForm is completely stateless with named AskAnswerFormProps { question: string; options: readonly OpenAskOption[]; confirm: "deploy" | "money" | "secret" | null; selected: number | null; disabled: boolean; onSelect: (index: number) => void }.',
-		'- Inside AskAnswerForm (and OptionChoice): render {#each options as option, i} with a real <button type="button" role="radio" aria-checked={selected === i} data-action="selectOption" {disabled} onclick={() => onSelect(i)} onkeydown={...}> (arrow keys move selection). Show option.label, option.effect, and a small Recommended badge when option.recommended is true. NEVER bind submitAnswer to option buttons and NEVER pass a click event to submitAnswer.',
-		'- ask.confirm is a category ("deploy" | "money" | "secret" | null)—NEVER print the raw category word. Before Submit is clicked (phase === "idle"), show NOTHING for confirm. Only in phase === "confirming", map ask.confirm via a small UI helper (NOT in the data module): "deploy" -> "This starts a deploy. Send this answer?", "money" -> "This spends money. Send this answer?", "secret" -> "This touches a secret. Send this answer?", any unknown non-null category -> "Please confirm this answer.", alongside Confirm (button[data-action="confirmSubmit"]) and Cancel (button[data-action="cancelConfirm"]).',
-		'- Submit button (button#pg-submit-answer): disabled while selected === null || phase === "sending" || phase === "sent". When ask.confirm is set: first click enters phase="confirming" (0 calls to submitAnswer); Confirm calls submit. Without ask.confirm (null): first click submits directly. Guard against double clicks (at most 1 call). When sampleMode is true: do NOT call submitAnswer (0 calls) and show "Sample mode: nothing was sent." plus link back to /needs-you (never "Answer sent"). In live mode (sampleMode false/omitted): while sending, button text "Sending..." disabled; when submitAnswer returns status "queued", show "Answer queued" + link back to /needs-you; when status "sent" (or void), show "Answer sent" + link back to /needs-you; when status "refused" or "unconfirmed" or rejected, enter phase="failed", keep selection, show readable reason (already answered, question closed, question changed, or fallback error) and active "Try again" button.',
-		'- Submit through verified SubmitAnswer.submit-answer (port choice, inputs ask, choice, answerId) to POST /api/hub-home/chat following needsAnswerClient.ts (HomeChatInput kind "answer", id=answerId): choice is {option, confirmed?} (confirmed: true required when ask.confirm is set) or {text} (1-2000 trimmed chars for Other, no option or confirmed). Never bind legacy NeedsYouAnswerFactory, OptionChoiceFactory, GET /api/tracker-overview or per-sample steps.',
+		'- HubNeedsYouAnswerPage owns interaction state: selected: number | null (starts null), freeText: string (starts ""), focusFreeText: boolean (starts false), and phase: "idle" | "confirming" | "sending" | "sent" | "failed" (starts "idle"), resetting all whenever ask?.itemId changes. AskAnswerForm is reusable on both HubNeedsYouAnswerPage and TasksBoard drawer (no page heading inside, width: 100% from parent) with binding AskAnswerFormProps: { question: string; options: readonly OpenAskOption[]; confirm: "deploy" | "money" | "secret" | null; selected: number | null; disabled: boolean; onSelect: (index: number) => void; freeText?: string; onFreeTextChange?: (text: string) => void; focusFreeText?: boolean; phase?: "idle" | "confirming" | "sending" | "sent" | "failed"; onSubmit?: () => void; onConfirm?: () => void; onCancelConfirm?: () => void }.',
+		'- Inside AskAnswerForm: use ONLY app tokens (--hx-*, cream page bg, chosen option and Recommended badge in gold, no blue except links; back arrow "←", never "<-"). Lay out options as a 2-column grid from 640px form width (container-type: inline-size; @container (min-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }), 1 column on phone; tiles grow to fit content with equal height per row (no fixed height, no empty bottom space on "Other / reply"); order recommended option first with its Recommended badge; add "Other / reply" (button[data-action="selectOther"]) at the end. Render each option as <button type="button" role="radio" aria-checked={selected === i} data-action="selectOption" {disabled} onclick={() => onSelect(i)} onkeydown={...}>. Render clickable http/https links via import { linkSegments } from "$reports/utils/strings/linkSegments" (<a href={seg.href} target="_blank" rel="noopener noreferrer"> with overflow-wrap: anywhere); clicking a link inside an option opens the link and MUST NOT select the option (keep links outside <button>).',
+		'- AskAnswerForm contains the single Send button (button#pg-submit-answer) and the confirm step (div#ny-confirm + button[data-action="confirmSubmit"] + button[data-action="cancelConfirm"]) so the confirm box never stands without its buttons; on phone Submit, Confirm and Cancel are each at least 44px high. Clicking "Other / reply" opens textarea#ny-free-text with label "Your answer"; selecting "Request changes" opens textarea#ny-free-text with label "What should change?" (1-2000 trimmed chars, counter shown from 1800 chars). Choosing a normal option clears freeText; choosing "Other / reply" clears selected. Send is disabled while (selected === null && !freeText.trim()) or ("Request changes" is selected && !freeText.trim()) or phase === "sending" or phase === "sent".',
+		'- ask.confirm is a category ("deploy" | "money" | "secret" | null)—NEVER print the raw category word. Before Submit is clicked (phase === "idle"), show NOTHING for confirm. Only in phase === "confirming" (for both option and free-text answers), map ask.confirm via a small UI helper: "deploy" -> "This starts a deploy. Send this answer?", "money" -> "This spends money. Send this answer?", "secret" -> "This touches a secret. Send this answer?", any unknown non-null -> "Please confirm this answer.", with Confirm (gold primary) and Cancel (quiet white) and button#pg-submit-answer hidden.',
+		'- Submit through verified SubmitAnswer.submit-answer (POST /api/hub-home/chat, kind "answer"): send { itemId, option, ...(ask.confirm ? { confirmed: true } : {}) } for a normal option, or { itemId, text: trimmed, ...(ask.confirm ? { confirmed: true } : {}) } for Other/reply (no option), or { itemId, text: "Request changes\\n" + trimmed, ...(ask.confirm ? { confirmed: true } : {}) } for Request changes (no option). NEVER send confirmed: false. Guard against double clicks (at most 1 call). In sampleMode === true: 0 submitAnswer calls and show "Sample mode: nothing was sent." + "Back to Needs you" on a separate line (8px gap). In live mode: sending -> "Sending..." disabled; queued -> "Answer queued"; sent/void -> "Answer sent"; refused/unconfirmed/rejected -> phase="failed", keep choice/text, readable reason, active "Try again".',
 		'- List tiles (HubNeedsYouListPage) are compact summaries only: ask title and question plus the recommended option label and effect. No buttons, picks, inputs or forms inside list tiles; answering happens in the detail view.'
 	].join('\n');
 }

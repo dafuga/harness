@@ -31,19 +31,15 @@ const FORMAT_TIME_NAMES = new Set(['formatTime', 'timeLabel', 'displayTime']);
 const HUMANIZE_SPEC_RE =
 	/^['"](?:\$reports\/helpers\/strings\/humanize|(?:\.\.\/)+helpers\/strings\/humanize)(?:\.ts)?['"]$/;
 const HUMANIZE_NAMES = new Set(['statusLabel', 'humanize']);
+const LINK_SEGMENTS_SPEC_RE =
+	/^['"](?:\$reports\/utils\/strings\/linkSegments|(?:\.\.\/)+utils\/strings\/linkSegments)(?:\.ts)?['"]$/;
+const LINK_SEGMENTS_NAMES = new Set(['linkSegments', 'hasWebLink']);
 
 /** Single source of truth for reviewed helper imports allowed in generated Svelte scripts. */
 export const ALLOWED_REVIEWED_HELPER_IMPORTS = [
-	{
-		alias: '$reports/helpers/strings/formatTime',
-		repoPath: 'packages/reports/src/helpers/strings/formatTime.ts',
-		exports: [...FORMAT_TIME_NAMES]
-	},
-	{
-		alias: '$reports/helpers/strings/humanize',
-		repoPath: 'packages/reports/src/helpers/strings/humanize.ts',
-		exports: [...HUMANIZE_NAMES]
-	}
+	{ alias: '$reports/helpers/strings/formatTime', repoPath: 'packages/reports/src/helpers/strings/formatTime.ts', exports: [...FORMAT_TIME_NAMES] },
+	{ alias: '$reports/helpers/strings/humanize', repoPath: 'packages/reports/src/helpers/strings/humanize.ts', exports: [...HUMANIZE_NAMES] },
+	{ alias: '$reports/utils/strings/linkSegments', repoPath: 'packages/reports/src/utils/strings/linkSegments.ts', exports: [...LINK_SEGMENTS_NAMES] }
 ] as const;
 
 export function isShellPath(path: string) {
@@ -60,7 +56,9 @@ function matchReviewedHelperImport(s: ts.ImportDeclaration): string[] | undefine
 		? FORMAT_TIME_NAMES
 		: HUMANIZE_SPEC_RE.test(spec)
 			? HUMANIZE_NAMES
-			: undefined;
+			: LINK_SEGMENTS_SPEC_RE.test(spec)
+				? LINK_SEGMENTS_NAMES
+				: undefined;
 	if (!allowed) return undefined;
 	const named = s.importClause?.namedBindings;
 	if (!named || !ts.isNamedImports(named) || !named.elements.length) return undefined;
@@ -105,7 +103,7 @@ function handleImportStatement(
 			allowed.map((c) => `${c.name} ("${relativeImportSpecifier(path, c.component)}")`).join(', ') || 'none';
 		onErr(
 			s,
-			`unapproved or duplicate import; only type-only imports, approved catalog components [${allowedWithPaths}], { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime', and { statusLabel, humanize } from '$reports/helpers/strings/humanize' are allowed`
+			`unapproved or duplicate import; only type-only imports, approved catalog components [${allowedWithPaths}], { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime', { statusLabel, humanize } from '$reports/helpers/strings/humanize', and { linkSegments, hasWebLink } from '$reports/utils/strings/linkSegments' are allowed`
 		);
 		return;
 	}

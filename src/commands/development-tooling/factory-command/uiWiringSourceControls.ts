@@ -8,12 +8,25 @@ import type { ControlsContext } from './uiWiringSource.types';
 const control = new Set(['button', 'a', 'input', 'textarea', 'select', 'form', 'summary']);
 const roles = new Set(['button', 'link', 'tab', 'switch', 'checkbox', 'radio', 'menuitem', 'slider', 'option']);
 
+function isSafeLinkifiedExternalAnchor(
+	attrs: readonly AST.Attribute[],
+	hrefAttr: AST.Attribute,
+	ctx: ControlsContext
+): boolean {
+	if (!ctx.hasLinkSegments || literal(hrefAttr)) return false;
+	if (literal(attrs.find((a) => a.name === 'target')) !== '_blank') return false;
+	const relTokens = literal(attrs.find((a) => a.name === 'rel')).split(/\s+/).filter(Boolean);
+	return relTokens.includes('noopener') && relTokens.includes('noreferrer');
+}
+
 function checkAnchorControl(
+	attrs: readonly AST.Attribute[],
 	hrefAttr: AST.Attribute,
 	seen: Set<string>,
 	issues: string[],
 	ctx: ControlsContext
 ): void {
+	if (isSafeLinkifiedExternalAnchor(attrs, hrefAttr, ctx)) return;
 	if (ctx.shell && ctx.shellNavHrefs?.length) {
 		for (const h of ctx.shellNavHrefs) {
 			if (!isSafePlainRoute(h, ctx.plannedRouteHrefs)) issues.push('Unsafe plain route on a: ' + h);
@@ -180,7 +193,7 @@ export function controls(node: AST.RegularElement, seen: Set<string>, issues: st
 	const action = literal(attr('data-action'));
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
-		checkAnchorControl(hrefAttr, seen, issues, ctx);
+		checkAnchorControl(attrs, hrefAttr, seen, issues, ctx);
 	} else if ([action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)) {
 		checkActionControl(node, attrs, events, action, seen, issues, ctx);
 	}

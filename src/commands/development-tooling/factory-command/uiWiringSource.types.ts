@@ -48,6 +48,7 @@ export type ControlsContext = {
 	parentPassedHrefs?: ReadonlySet<string>;
 	allPlanRouteHrefs?: ReadonlySet<string>;
 	shellNavHrefs?: readonly string[];
+	hasLinkSegments?: boolean;
 	source?: string;
 	dynamicRouteHint?: string;
 };

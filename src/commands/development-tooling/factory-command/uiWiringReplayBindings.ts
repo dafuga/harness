@@ -192,19 +192,28 @@ export function normalizePlanBindings(
 	const appended = appendTargetSpecificBindings(mapped, plan, pageComp, isTaskDetail);
 	if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(plan.target)) {
 		const comp = pageComp ?? 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
-		if (!appended.bindings.some((b) => b.component === comp && b.prop === 'sampleMode')) {
-			return {
-				changed: true,
-				bindings: [
-					...appended.bindings,
-					{
-						kind: 'field', selector: 'main .ny-card, main', label: 'Sample mode flag', component: comp,
-						prop: 'sampleMode', factory: 'ui-local', step: 'sampleMode', port: 'sampleMode', apiRequest: 'local only',
-						module: 'output/built-factories/ui-local/steps/sampleMode/sampleMode.ts', moduleSha256: null, definitionSha256: null
-					}
-				]
-			};
+		let nextBindings = appended.bindings;
+		let nyaChanged = changed || appended.changed;
+		const optSel = 'ul.ask-options, ul.ny-answer-grid, [role="radio"], button[data-action="selectOther"], textarea#ny-free-text';
+		nextBindings = nextBindings.map((b) => {
+			if (b.component.endsWith('/AskAnswerForm.svelte') && b.prop === 'options' && b.selector !== optSel) {
+				nyaChanged = true;
+				return { ...b, selector: optSel };
+			}
+			return b;
+		});
+		if (!nextBindings.some((b) => b.component === comp && b.prop === 'sampleMode')) {
+			nyaChanged = true;
+			nextBindings = [
+				...nextBindings,
+				{
+					kind: 'field', selector: 'main .ny-card, main', label: 'Sample mode flag', component: comp,
+					prop: 'sampleMode', factory: 'ui-local', step: 'sampleMode', port: 'sampleMode', apiRequest: 'local only',
+					module: 'output/built-factories/ui-local/steps/sampleMode/sampleMode.ts', moduleSha256: null, definitionSha256: null
+				}
+			];
 		}
+		return { changed: nyaChanged, bindings: nextBindings };
 	}
 	return { bindings: appended.bindings, changed: changed || appended.changed };
 }

@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { BindingLike, StateLike } from './uiWiringReplayNormalize.types';
+import { buildNeedsAnswerExtraStates } from './uiWiringNeedsExtraStates';
 
 const STATE_FRAME_COMP = 'packages/reports/src/built/components/HubPageStateFrame.svelte';
 
@@ -210,9 +211,13 @@ export function appendExtraTargetStates(states: StateLike[], target: string, pag
 	if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(target)) {
 		const pop = states.find((s) => s.name === 'populated' && !s.notApplicable && s.fixtureProps);
 		const pKey = pageComp && pop?.fixtureProps?.[pageComp] ? pageComp : pop?.fixtureProps ? Object.keys(pop.fixtureProps).find((k) => k.endsWith('/HubNeedsYouAnswerPage.svelte')) : undefined;
-		if (pop?.fixtureProps && pKey && !states.some((s) => s.name === 'sampleSent')) {
-			changed = true;
-			states.push({ name: 'sampleSent', when: 'sampleMode is true, user selects an option, clicks Submit answer and confirms', shows: 'Visible notice "Sample mode: nothing was sent." plus link back to /needs-you, 0 submitAnswer calls, never "Answer sent"', fixtureProps: { ...pop.fixtureProps, [pKey]: { ...(pop.fixtureProps[pKey] ?? {}), sampleMode: true } }, reach: { clicks: [{ selector: '[role="radio"]', nth: 0 }, { selector: 'button#pg-submit-answer' }, { selector: 'button[data-action="confirmSubmit"]' }], action: { prop: 'submitAnswer', outcome: 'resolves' }, expectedActionCalls: 0 } } as StateLike);
+		if (pop?.fixtureProps && pKey) {
+			for (const extra of buildNeedsAnswerExtraStates(pop.fixtureProps, pKey)) {
+				if (!states.some((s) => s.name === extra.name)) {
+					changed = true;
+					states.push(extra as StateLike);
+				}
+			}
 		}
 	}
 	return changed;

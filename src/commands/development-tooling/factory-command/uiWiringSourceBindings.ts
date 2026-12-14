@@ -165,7 +165,7 @@ function walkSourceTemplate(
 				routes, plannedRouteHrefs, shell, taskLink: taskLinks.has(n), dynamicRoute: dynamicRoutes.get(n),
 				safeEvents: safe.events, safeBinds: safe.binds, handlerActionBindings, expectedFields, expectedActions: actionProps,
 				interactiveLocalActions: allowLocal, eachAliases: elementEachAliases.get(n), statePropOrigin: dec.interactiveInfo.statePropOrigin, derivedPropOrigins: dec.interactiveInfo.derivedPropOrigins,
-				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), source, dynamicRouteHint
+				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), hasLinkSegments: dec.formatHelpers.has('linkSegments'), source, dynamicRouteHint
 			});
 		}
 		const isSafe = (n.type === 'CallExpression' && safe.calls.has(n)) || (n.type === 'ArrowFunctionExpression' && safe.arrows.has(n)) || (n.type === 'AssignmentExpression' && safe.assignments.has(n)) || (n.type === 'NewExpression' && safe.news.has(n)) || (n.type === 'BindDirective' && safe.binds.has(n)) || (n.type === 'HtmlTag' && safe.htmlTags.has(n));
