@@ -144,10 +144,10 @@ for queue in ["import", "add"] {
                     isConfirmed: { true }, confirm: {},
                     enrol: { if failEnrolment { throw FaceIDCancelled() } },
                     withDecisionKey: {
-                        try await attempts.claim(queue, until: 100, sign: { $0 }, validate: {}) { sign in
+                        try await attempts.claim(queue) {
                             calls += 1
                             if calls > 1 { throw FaceIDCancelled() }
-                            _ = try sign(Data())
+                            _ = try attempts.signature(Data(), for: queue, until: 100, sign: { $0 }, validate: {})
                             guard attempts.contains(queue) else { throw BrokerError.invalidDevice }
                             throw BrokerError.http(401)
                         }
@@ -183,10 +183,10 @@ func timedClaim(retry: Bool) async throws -> Bool {
             isConfirmed: { true }, confirm: {},
             enrol: { now = start.advanced(by: .seconds(46)) },
             withDecisionKey: {
-                try await attempts.claim("add", until: 300, sign: { signatures += 1; return $0 }, validate: {
-                    guard window.current(at: now) else { throw VaultAddError.reviewExpired }
-                }) { sign in
-                    _ = try sign(Data())
+                try await attempts.claim("add") {
+                    _ = try attempts.signature(Data(), for: "add", until: 300, sign: { signatures += 1; return $0 }) {
+                        guard window.current(at: now) else { throw VaultAddError.reviewExpired }
+                    }
                     if retry { throw BrokerError.http(401) }
                     now = start.advanced(by: .seconds(46))
                     return "delivered"

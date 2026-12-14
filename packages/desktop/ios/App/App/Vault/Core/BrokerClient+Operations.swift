@@ -130,21 +130,20 @@ final class VaultClaimAttempts {
     func prune(at now: Int64) { attempted = attempted.filter { $0.value > now } }
     func contains(_ id: String) -> Bool { attempted[id] != nil }
 
-    func claim<T>(
-        _ id: String, until expiry: Int64, sign: BrokerClient.Sign,
-        validate: () throws -> Void, send: (BrokerClient.Sign) async throws -> T
-    ) async throws -> T {
+    func claim<T>(_ id: String, send: @MainActor () async throws -> T) async throws -> T {
         guard !contains(id) else { throw BrokerError.expired }
-        return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }) {
-            try await send { input in
-                try Task.checkCancellation()
-                try validate()
-                let signature = try sign(input)
-                try Task.checkCancellation()
-                try validate()
-                attempted[id] = expiry
-                return signature
-            }
-        }
+        return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }, send: send)
+    }
+
+    func signature(_ input: Data, for id: String, until expiry: Int64,
+                   sign: BrokerClient.Sign, validate: () throws -> Void) throws -> Data {
+        try Task.checkCancellation()
+        guard !contains(id) else { throw BrokerError.expired }
+        try validate()
+        let signature = try sign(input)
+        try Task.checkCancellation()
+        try validate()
+        attempted[id] = expiry
+        return signature
     }
 }

@@ -61,10 +61,13 @@ extension VaultModel {
         defer { if attempts.contains(request.id) { connection.remove(request) } }
         do {
             guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-                try await attempts.claim(request.id, until: request.expiresAt, sign: decisionSign, validate: {
-                    guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
-                }) { sign in
-                    try await api.decideImport(decision, challengeSign: signer(for: connection), sign: sign)
+                try await attempts.claim(request.id) {
+                    try await api.decideImport(decision,
+                        challengeSign: signer(for: connection)) { input in
+                        try attempts.signature(input, for: request.id, until: request.expiresAt, sign: decisionSign) {
+                            guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
+                        }
+                    }
                 }
             }) else { throw PasswordImportError.invalidBundle }
             return claimed

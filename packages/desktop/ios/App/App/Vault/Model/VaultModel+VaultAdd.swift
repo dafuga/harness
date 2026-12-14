@@ -108,13 +108,15 @@ extension VaultModel {
         let attempts = connection.attemptedAdds
         defer { if attempts.contains(request.id) { connection.remove(request) } }
         guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-            try await attempts.claim(request.id, until: request.expiresAt, sign: decisionSign, validate: {
-                guard review.isCurrent else { throw VaultAddError.reviewExpired }
-                guard isCurrent(connection), review.origin == connection.configuration.origin,
-                      connection.live(request) else { throw BrokerError.expired }
-            }) { sign in
+            try await attempts.claim(request.id) {
                 try await api.decideVaultAdd(.init(.approve, request: request),
-                    challengeSign: signer(for: connection), sign: sign)
+                    challengeSign: signer(for: connection)) { input in
+                    try attempts.signature(input, for: request.id, until: request.expiresAt, sign: decisionSign) {
+                        guard review.isCurrent else { throw VaultAddError.reviewExpired }
+                        guard isCurrent(connection), review.origin == connection.configuration.origin,
+                        connection.live(request) else { throw BrokerError.expired }
+                    }
+                }
             }
         }) else { throw VaultAddError.invalidEnvelope }
         return claimed
