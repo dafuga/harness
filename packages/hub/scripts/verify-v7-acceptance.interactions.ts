@@ -13,16 +13,28 @@ export async function checkNoNoopButtons(page: Page, baseUrl: string, route: str
 				const r = btn.getBoundingClientRect();
 				const visible = btn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
 				const disabled = btn.disabled || btn.getAttribute('aria-disabled') === 'true';
-				return { idx, visible, disabled, label: (btn.textContent ?? '').trim() };
+				const pressedFilter =
+					btn.getAttribute('aria-pressed') === 'true' &&
+					Boolean(btn.parentElement?.querySelector('button[aria-pressed="false"]'));
+				return { idx, visible, disabled, pressedFilter, label: (btn.textContent ?? '').trim() };
 			})
-			.filter((b) => b.visible && !b.disabled)
+			.filter((b) => b.visible && !b.disabled && !b.pressedFilter)
 	);
+	const countVisibleDialogs = () =>
+		page.locator('[role="dialog"]').evaluateAll((els) =>
+			els.filter((el) => {
+				const r = el.getBoundingClientRect();
+				return r.width > 10 && r.height > 10;
+			}).length
+		);
 	for (const target of targets) {
 		const btn = page.locator('[data-v7-page] button').nth(target.idx);
 		if (!(await btn.isVisible().catch(() => false))) continue;
 		const beforeUrl = page.url();
 		const beforeMain = await page.locator('main').first().innerText().catch(() => '');
 		const beforeHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		const beforeDialogs = await countVisibleDialogs();
+		const beforeToast = await page.locator('[data-v7-shell-toast="true"]').innerText().catch(() => '');
 		let reqCount = 0;
 		const onReq = () => {
 			reqCount += 1;
@@ -37,7 +49,16 @@ export async function checkNoNoopButtons(page: Page, baseUrl: string, route: str
 		const afterUrl = page.url();
 		const afterMain = await page.locator('main').first().innerText().catch(() => '');
 		const afterHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
-		if (afterUrl === beforeUrl && reqCount === 0 && afterMain === beforeMain && afterHtml === beforeHtml) {
+		const afterDialogs = await countVisibleDialogs();
+		const afterToast = await page.locator('[data-v7-shell-toast="true"]').innerText().catch(() => '');
+		if (
+			afterUrl === beforeUrl &&
+			reqCount === 0 &&
+			afterMain === beforeMain &&
+			afterHtml === beforeHtml &&
+			afterDialogs === beforeDialogs &&
+			afterToast === beforeToast
+		) {
 			failures.push({
 				check: 'no-noop-button',
 				route,
@@ -45,6 +66,10 @@ export async function checkNoNoopButtons(page: Page, baseUrl: string, route: str
 				owner: 'hub-neon-builder',
 				detail: `Enabled button "${target.label || `#${target.idx}`}" had no effect on click (no navigation, request, or visible change)`
 			});
+		}
+		if (afterDialogs > beforeDialogs) {
+			await page.locator('[role="dialog"] button[aria-label*="Close"], [role="dialog"] button.cos-close-btn').first().click().catch(() => {});
+			await page.waitForTimeout(150);
 		}
 		if (afterUrl !== beforeUrl) {
 			await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });

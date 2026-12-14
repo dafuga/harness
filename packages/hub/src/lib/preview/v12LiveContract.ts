@@ -2,44 +2,47 @@
 // receipt status/polling helpers shared by the preview wrapper and tests.
 
 const TIME_KEYS = new Set([
-	'createdAt',
-	'updatedAt',
-	'syncedAt',
-	'dueAt',
-	'startedAt',
-	'at',
-	'time',
-	'since',
-	'nextRunAt',
-	'lastRunAt',
-	'requestedAt',
-	'completedAt',
-	'armed',
-	'until'
+	'createdAt', 'updatedAt', 'syncedAt', 'dueAt', 'startedAt', 'at', 'time', 'since',
+	'nextRunAt', 'lastRunAt', 'requestedAt', 'completedAt', 'armed', 'until'
 ]);
 
 export function makeUuid(): string {
-	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-		return crypto.randomUUID();
-	}
-	const hex = (n: number) => Math.floor(Math.random() * n).toString(16);
-	return `00000000-0000-4000-8000-${String(Date.now()).padStart(12, '0').slice(-12)}${hex(1).slice(0, 0)}`;
+	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+	return `00000000-0000-4000-8000-${String(Date.now()).padStart(12, '0').slice(-12)}`;
 }
 
 /** Convert epoch milliseconds (or ISO string) to an ISO timestamp string; never returns raw epoch ms. */
 export function epochToIso(value: unknown): string {
-	if (typeof value === 'number' && Number.isFinite(value) && value > 1e11) {
-		return new Date(value).toISOString();
-	}
+	if (typeof value === 'number' && Number.isFinite(value) && value > 1e11) return new Date(value).toISOString();
 	if (typeof value === 'string') {
-		const trimmed = value.trim();
-		if (/^\d{12,15}$/.test(trimmed)) return new Date(Number(trimmed)).toISOString();
-		return trimmed;
+		const t = value.trim();
+		return /^\d{12,15}$/.test(t) ? new Date(Number(t)).toISOString() : t;
 	}
 	return '';
 }
 
-/** Recursively convert epoch-ms timestamp fields in API payloads to ISO strings. */
+const STATUS_KEYS = new Set(['status', 'state', 'dueState']);
+
+const STATUS_LABELS: Record<string, string> = {
+	in_progress: 'In progress', 'in-progress': 'In progress', blocked: 'Blocked', done: 'Done',
+	completed: 'Done', open: 'Open', todo: 'To do', working: 'Working', active: 'Active',
+	idle: 'Idle', offline: 'Offline', needs_you: 'Needs you', 'needs-you': 'Needs you',
+	upcoming: 'Upcoming', overdue: 'Past due', past_due: 'Past due', 'past-due': 'Past due',
+	pending: 'Pending', approved: 'Approved', draft: 'Draft', denied: 'Denied', none: 'None'
+};
+
+/** Format a raw backend status/state token into readable words (never leaving underscores). */
+export function formatLiveStatus(value: unknown): string {
+	if (typeof value !== 'string') return '';
+	const trimmed = value.trim();
+	if (!trimmed) return '';
+	const mapped = STATUS_LABELS[trimmed.toLowerCase()];
+	if (mapped) return mapped;
+	const words = trimmed.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+	return words ? words[0].toUpperCase() + words.slice(1) : '';
+}
+
+/** Recursively convert epoch-ms timestamp fields to ISO and raw status/state tokens to readable words. */
 export function normalizeLiveTimes<T>(value: T): T {
 	if (Array.isArray(value)) return value.map((item) => normalizeLiveTimes(item)) as unknown as T;
 	if (!value || typeof value !== 'object') return value;
@@ -47,6 +50,8 @@ export function normalizeLiveTimes<T>(value: T): T {
 	for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
 		if (TIME_KEYS.has(k) && (typeof v === 'number' || (typeof v === 'string' && /^\d{12,15}$/.test(v.trim())))) {
 			out[k] = epochToIso(v);
+		} else if (STATUS_KEYS.has(k) && typeof v === 'string') {
+			out[k] = formatLiveStatus(v);
 		} else {
 			out[k] = normalizeLiveTimes(v);
 		}
@@ -191,7 +196,7 @@ export function interpretChatReceipt(
 		(typeof body?.error === 'string' && body.error.trim()) ||
 		'';
 	if (httpStatus >= 400 || status === 'refused' || Boolean(body?.error)) {
-		const why = reason || `HTTP ${httpStatus}`;
+		const why = reason || 'service unavailable';
 		return { state: 'refused', label: 'Not delivered', detail: `Not delivered (${why}).` };
 	}
 	if (status === 'sent') {
@@ -201,4 +206,12 @@ export function interpretChatReceipt(
 		return { state: 'queued', label: 'Queued', detail: 'Queued — waiting for delivery…' };
 	}
 	return { state: 'unconfirmed', label: 'Not delivered', detail: `Not delivered (${reason || 'unconfirmed'}).` };
+}
+
+export function classifyLiveUnavailableError(status: number, bodyText: string, isProjectRoute: boolean): string | null {
+	const lower = bodyText.toLowerCase();
+	if (isProjectRoute && (lower.includes('collaboration-disabled') || (status === 503 && lower.includes('collaboration')))) return 'Projects are not connected here';
+	const cacheMissing = lower.includes('cache') && (status === 503 || /missing|not configured|unavailable|binding/.test(lower));
+	if (status === 403 || lower.includes('no such table') || lower.includes('owner-only') || lower.includes('owner_only') || cacheMissing) return 'Live data is not connected here yet';
+	return null;
 }

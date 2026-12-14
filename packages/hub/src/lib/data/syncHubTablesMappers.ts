@@ -86,7 +86,8 @@ export function mapReminderRows(reminders: HomeReminder[] | undefined) {
 			scope: r.group ?? 'personal',
 			armedAt: updatedAt,
 			dueAt,
-			receiptState: r.due ?? null,
+			// The snapshot's `due` is a second date, not a delivery receipt; none is published.
+			receiptState: null,
 			updatedAt
 		});
 	}

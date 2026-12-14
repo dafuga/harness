@@ -225,7 +225,7 @@ test('1500 tasks use json_each chunked statements (not 1500 INSERTs), duplicate 
 			],
 			reminders: [
 				{ itemId: 'r1', title: 'Old', at: '2026-12-14T09:00:00.000Z', repeats: null, updatedAt: '2026-12-13T09:00:00.000Z' },
-				{ itemId: 'r1', title: 'New', at: '2026-12-14T10:00:00.000Z', repeats: null, updatedAt: '2026-12-13T09:05:00.000Z' },
+				{ itemId: 'r1', title: 'New', at: '2026-12-14T10:00:00.000Z', due: '2026-12-15T10:00:00.000Z', repeats: null, updatedAt: '2026-12-13T09:05:00.000Z' },
 				{ itemId: 'r-bad', title: 'NoDue', at: '', repeats: null, updatedAt: '2026-12-13T09:05:00.000Z' }
 			]
 		} as never,
@@ -234,7 +234,7 @@ test('1500 tasks use json_each chunked statements (not 1500 INSERTs), duplicate 
 	expect(dupAndBad.skippedRows).toBe(2);
 	expect(dupAndBad.tables.hub_needs_you).toBe(1);
 	expect(raw.prepare('SELECT title FROM hub_needs_you WHERE owner_id = ?').all('owner-a')).toEqual([{ title: 'Second' }]);
-	expect(raw.prepare('SELECT title FROM hub_reminders WHERE owner_id = ?').all('owner-a')).toEqual([{ title: 'New' }]);
+	expect(raw.prepare('SELECT title, receipt_state FROM hub_reminders WHERE owner_id = ?').all('owner-a')).toEqual([{ title: 'New', receipt_state: null }]);
 
 	// Half a source: agents WITHOUT overview leaves hub_tasks untouched; scheduled WITHOUT providers.routines replaces Tracker runs and keeps stored Claude runs
 	await syncHubTables(
