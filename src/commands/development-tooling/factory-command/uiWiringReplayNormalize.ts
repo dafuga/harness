@@ -513,6 +513,72 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					};
 				}
 			}
+			if (plan.target === 'HubAgentsPage' && st.name === 'populated' && !st.notApplicable) {
+				const wanted = 'Centred grid on tablet/phone (1 column at 390px), status line with space both sides of dot ("Active · Primary Mac"), >=12px gap before task title, and Open chat button';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
+				}
+			}
+			if (plan.target === 'ChiefOfStaffWidget' && st.name === 'populated' && !st.notApplicable) {
+				const wanted = 'Status dot green ONLY when computer is online (red/grey when offline), day divider ("Today", "Dec 13") never time, and empty draft composer';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
+				}
+			}
+			if (plan.target === 'HubProjectsPage' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const list = next.fixtureProps[pageComp].projects as Array<Record<string, unknown>> | undefined;
+				if (Array.isArray(list) && list.length > 0) {
+					const nextList = list.map((proj, idx) => ({
+						...proj,
+						preview:
+							idx === 0
+								? { thumbUrl: '/part-previews/sample-page-thumb.webp', fullUrl: '/part-previews/sample-page-full.webp' }
+								: null
+					}));
+					const cardKey = 'packages/reports/src/built/components/ProjectCard.svelte';
+					changed = true;
+					next = {
+						...next,
+						shows: 'Left-aligned PageHeading and ProjectCards with optional preview.thumbUrl (quiet project initials placeholder when null, never "No screenshot yet"), Created date via timeLabel, and Open project inside card',
+						fixtureProps: {
+							...next.fixtureProps,
+							[pageComp]: { ...next.fixtureProps[pageComp], projects: nextList },
+							...(next.fixtureProps[cardKey] ? { [cardKey]: { project: nextList[0] } } : {})
+						}
+					};
+				}
+			}
+			if (plan.target === 'HubPlansPage' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				if (st.name === 'empty') {
+					const wanted = 'PageHeading title Plans and a visible sentence "No plans yet", with no plan cards';
+					if (st.shows !== wanted) {
+						changed = true;
+						next = { ...next, shows: wanted };
+					}
+				} else if (st.name === 'populated') {
+					const list = next.fixtureProps[pageComp].plans as Array<Record<string, unknown>> | undefined;
+					if (Array.isArray(list) && list.length > 0) {
+						const fixDates = (p: Record<string, unknown>) => ({
+							...p,
+							updatedAt: typeof p.updatedAt === 'string' && !/^\d{4}-\d{2}-\d{2}T/.test(p.updatedAt) ? '2026-12-13T09:00:00.000Z' : p.updatedAt,
+							syncedAt: typeof p.syncedAt === 'string' && !/^\d{4}-\d{2}-\d{2}T/.test(p.syncedAt) ? '2026-12-13T09:02:00.000Z' : p.syncedAt
+						});
+						const nextList = list.map(fixDates);
+						const cardKey = 'packages/reports/src/built/components/PlanCard.svelte';
+						changed = true;
+						next = {
+							...next,
+							fixtureProps: {
+								...next.fixtureProps,
+								[pageComp]: { ...next.fixtureProps[pageComp], plans: nextList },
+								...(next.fixtureProps[cardKey] ? { [cardKey]: { plan: nextList[0] } } : {})
+							}
+						};
+					}
+				}
+			}
 			if (plan.target === 'ProjectParts' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
 				const ov = next.fixtureProps[pageComp].overview as { changedParts?: Array<Record<string, unknown>> } | undefined;
 				if (ov && Array.isArray(ov.changedParts) && ov.changedParts.length > 0) {

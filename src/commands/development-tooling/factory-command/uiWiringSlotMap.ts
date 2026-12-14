@@ -112,7 +112,7 @@ function mapAgentSlot(raw: RawSlot): ComponentSlot {
 	if (/\bny-project\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'label', source: 'agent.name' };
 	if (/\bny-kind\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'meta', source: 'agent.state · agent.machine', formatter: 'capitalize' };
+		return { selector: raw.selector, kind: 'meta', label: 'Space both sides of dot (Active · Primary Mac); 1-col centred at <=768px', source: 'agent.state · agent.machine', formatter: 'capitalize' };
 	if (raw.tag === 'button' || /\bny-review\b/.test(raw.cls))
 		return { selector: 'button[data-action="openChat"]', kind: 'button', source: 'fixed:Open chat' };
 	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
@@ -152,7 +152,7 @@ function mapScheduledSlot(raw: RawSlot): ComponentSlot {
 
 function mapProjectSlot(raw: RawSlot): ComponentSlot {
 	if (/\bpreview-caption\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'preview', source: 'fixed:No screenshot yet', emptyText: 'No screenshot yet' };
+		return { selector: raw.selector, kind: 'preview', label: 'Optional preview thumbUrl; if null show quiet project initials', source: 'project.preview.thumbUrl', emptyText: 'Project initials', optional: true };
 	if (raw.tag === 'h2' || /\bcard-title\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'title', source: 'project.name' };
 	if (/\brole-pill\b/.test(raw.cls))
@@ -182,12 +182,27 @@ function mapTaskSlot(raw: RawSlot): ComponentSlot {
 	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
 }
 
+function mapPlanSlot(raw: RawSlot): ComponentSlot {
+	if (raw.tag === 'h2' || raw.tag === 'h3' || /\bny-q\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'plan.title' };
+	if (/\bny-project\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'label', source: 'plan.project', emptyText: 'Workspace' };
+	if (/\bny-kind\b|\bny-state\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'meta', source: 'plan.state', formatter: 'explicitStatusMap' };
+	if (raw.tag === 'span' && /\d+\/\d+/.test(raw.text))
+		return { selector: raw.selector, kind: 'meta', source: 'plan.stepsDone' };
+	if (raw.tag === 'button' || /\bny-review\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'button', source: 'fixed:Open steps' };
+	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
+}
+
 const CARD_MAPPERS: Record<string, { map: (raw: RawSlot) => ComponentSlot; variantField: string }> = {
 	AgentCard: { map: mapAgentSlot, variantField: 'agent.state' },
 	VaultRequestCard: { map: mapVaultSlot, variantField: 'request.status' },
 	ScheduledCard: { map: mapScheduledSlot, variantField: 'run.source' },
 	ProjectCard: { map: mapProjectSlot, variantField: 'project.role' },
-	TaskCard: { map: mapTaskSlot, variantField: 'task.status' }
+	TaskCard: { map: mapTaskSlot, variantField: 'task.status' },
+	PlanCard: { map: mapPlanSlot, variantField: 'plan.state' }
 };
 
 function inferSlotKind(selector: string, prop: string): ComponentSlot['kind'] {
@@ -515,9 +530,24 @@ export function deriveComponentSlotMaps(
 			slots: [
 				{ selector: 'header.cos-widget-header .cos-actor', kind: 'label', droppedReason: 'Do not show signed-in person in header as computer owner' },
 				{ selector: 'span.cos-widget-status', kind: 'meta', label: 'Computer · linked/offline; .cos-status-dot green ONLY when online', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
-				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', source: 'messages[0].time', formatter: 'timeLabel' },
+				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', label: 'Day divider ("Today", "Dec 13"), never time', source: 'messages[0].time', formatter: 'dayLabel' },
 				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff', optional: true },
 				{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
+			]
+		});
+	}
+	const projectDetailComp = bindings.find((b) => b.component.endsWith('/HubProjectDetailPage.svelte'))?.component;
+	if (projectDetailComp && !covered.has(projectDetailComp)) {
+		covered.add(projectDetailComp);
+		out.push({
+			component: projectDetailComp,
+			containerSelector: 'section.hx-detail-card',
+			slots: [
+				{ selector: 'dl .hx-detail-row:nth-of-type(1) dd', kind: 'meta', label: 'Repository', source: 'project.sourceRepository', emptyText: 'Not linked' },
+				{ selector: 'dl .hx-detail-row:nth-of-type(2) dd', kind: 'meta', label: 'Commit', source: 'project.collaborationCommit', emptyText: 'No commit yet' },
+				{ selector: 'dl .hx-detail-row:nth-of-type(3) dd', kind: 'meta', label: 'Owner', source: 'project.ownerId' },
+				{ selector: 'dl .hx-detail-row:nth-of-type(4) dd', kind: 'badge', label: 'Role', source: 'project.role', formatter: 'capitalize' },
+				{ selector: 'dl .hx-detail-row:nth-of-type(5) dd', kind: 'date', label: 'Created', source: 'project.createdAt', formatter: 'timeLabel' }
 			]
 		});
 	}

@@ -23,6 +23,7 @@ export interface Project {
 export interface ProjectSummary extends Project {
 	role: Role;
 	collaborationCommit?: string;
+	preview?: { thumbUrl?: string; fullUrl?: string } | null;
 }
 export interface Member {
 	projectId: string;
