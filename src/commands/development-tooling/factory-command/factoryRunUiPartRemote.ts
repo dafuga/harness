@@ -9,7 +9,7 @@
 import { existsSync, lstatSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { runUiPartTester } from './factoryRunUiPartTester';
-import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { isUiPartTesterHost, uiPartTesterHostRefusalReason } from './factoryRunUiPartHost';
 import { isUiPartTransportRecord, requireUiPartTransport } from './factoryRunUiPartTransport';
 import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import { loadUiPartRemoteStage, relativizeUiPartRemoteShots } from './factoryRunUiPartRemoteStage';
@@ -99,7 +99,7 @@ export async function runUiPartRemoteStage(options: {
 	requireRemote(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');
 	requireRemote(
 		(options.isTesterHost ?? isUiPartTesterHost)(),
-		'UI rendering requires the configured remote render host'
+		uiPartTesterHostRefusalReason() ?? 'UI rendering requires the configured remote render host'
 	);
 	const repoRoot = resolve(options.repoRoot);
 	const rootStats = lstatSync(repoRoot, { throwIfNoEntry: false });

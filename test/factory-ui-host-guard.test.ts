@@ -7,6 +7,7 @@ import {
 	localUiPartTesterHost,
 	resetTrackerMachinesCacheForTests,
 	resolveUiPartTransportHost,
+	uiPartTesterHostRefusalReason,
 	type TrackerMachineEntry
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartHost';
 import { withTempDir } from './support/temporary';
@@ -60,6 +61,18 @@ describe('UI part host guard', () => {
 		});
 	});
 
+	test('unconfigured spoke/runner without ui-render-host.json or uiRenderHost is refused with a clear reason', async () => {
+		await withProfile({ node: 'render-worker-2', role: 'spoke' })(() => {
+			expect(isUiPartTesterHost()).toBe(false);
+			expect(localUiPartTesterHost()).toBeUndefined();
+			expect(uiPartTesterHostRefusalReason()).toMatch(/not configured.*ui-render-host\.json/);
+		});
+		await withProfile({ node: 'render-worker-2', role: 'runner' })(() => {
+			expect(isUiPartTesterHost()).toBe(false);
+			expect(uiPartTesterHostRefusalReason()).toMatch(/not configured/);
+		});
+	});
+
 	test('conflicting profile (spoke node != ui-render-host.json) is refused as tester', async () => {
 		await withProfile(
 			{ node: 'render-worker-2', role: 'spoke' },
@@ -67,6 +80,7 @@ describe('UI part host guard', () => {
 		)(() => {
 			expect(isUiPartTesterHost()).toBe(false);
 			expect(localUiPartTesterHost()).toBeUndefined();
+			expect(uiPartTesterHostRefusalReason()).toMatch(/conflicts with local tracker node/);
 		});
 	});
 
@@ -121,9 +135,10 @@ describe('UI part host guard', () => {
 				resolveUiPartTransportHost({}, { listTrackerMachines: () => KNOWN_MACHINES })
 			).toBe('render-worker-2');
 		});
-		await withProfile({ node: 'render-worker-2', role: 'spoke', uiRenderHost: 'render-worker-2' })(() => {
+		await withProfile({ node: 'render-worker-2', role: 'spoke' }, { host: 'render-worker-2' })(() => {
 			expect(isUiPartTesterHost()).toBe(true);
 			expect(localUiPartTesterHost()).toBe('render-worker-2');
+			expect(uiPartTesterHostRefusalReason()).toBeUndefined();
 		});
 	});
 

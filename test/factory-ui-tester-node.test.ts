@@ -10,7 +10,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 const generic = 'Generic-Laptop.local';
 const worker = 'render-worker-2';
-const validSpoke = JSON.stringify({ node: worker, role: 'spoke' });
+const validSpoke = JSON.stringify({ node: worker, role: 'spoke', uiRenderHost: worker });
+const unconfiguredSpoke = JSON.stringify({ node: worker, role: 'spoke' });
 const validRunner = JSON.stringify({ node: worker, role: 'runner', uiRenderHost: worker });
 const primaryHub = JSON.stringify({ node: 'primary-dev-host', role: 'hub' });
 const missingRole = JSON.stringify({ node: worker });
@@ -28,6 +29,7 @@ function profile(host: string, check: (dir: string, trackerPath: string) => void
 test.each([
 	[generic, validSpoke, true],
 	[generic, validRunner, true],
+	[generic, unconfiguredSpoke, false],
 	[generic, primaryHub, false],
 	[generic, missingRole, false],
 	[generic, '{', false],

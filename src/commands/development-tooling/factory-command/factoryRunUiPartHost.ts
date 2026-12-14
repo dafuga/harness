@@ -13,21 +13,9 @@ function validHostToken(value: unknown): string | undefined {
 	return typeof value === 'string' && HOST_TOKEN_RE.test(value.trim()) ? value.trim() : undefined;
 }
 
-export type LocalTrackerProfile = {
-	node?: string;
-	role?: string;
-	uiRenderHost?: string;
-};
-
-export type TrackerMachineEntry = {
-	node: string;
-	role?: string;
-	status?: string;
-};
-
-export type UiPartHostDeps = {
-	listTrackerMachines?: () => TrackerMachineEntry[] | undefined;
-};
+export type LocalTrackerProfile = { node?: string; role?: string; uiRenderHost?: string };
+export type TrackerMachineEntry = { node: string; role?: string; status?: string };
+export type UiPartHostDeps = { listTrackerMachines?: () => TrackerMachineEntry[] | undefined };
 
 let cachedTrackerMachines: TrackerMachineEntry[] | null | undefined;
 
@@ -73,14 +61,16 @@ function readPlainJson(filePath: string): Record<string, unknown> | undefined {
 	}
 }
 
-export function readLocalTrackerProfile(): LocalTrackerProfile | undefined {
-	let filePath: string;
+function readConfigJson(name: string): Record<string, unknown> | undefined {
 	try {
-		filePath = join(homedir(), '.config', 'harness', 'tracker.json');
+		return readPlainJson(join(homedir(), '.config', 'harness', name));
 	} catch {
 		return undefined;
 	}
-	const raw = readPlainJson(filePath);
+}
+
+export function readLocalTrackerProfile(): LocalTrackerProfile | undefined {
+	const raw = readConfigJson('tracker.json');
 	if (!raw) return undefined;
 	return {
 		node: validHostToken(raw.node),
@@ -90,16 +80,7 @@ export function readLocalTrackerProfile(): LocalTrackerProfile | undefined {
 }
 
 function readConfiguredRenderHostFromDisk(profile?: LocalTrackerProfile): string | undefined {
-	let filePath: string | undefined;
-	try {
-		filePath = join(homedir(), '.config', 'harness', 'ui-render-host.json');
-	} catch {
-		filePath = undefined;
-	}
-	const dedicated = filePath ? readPlainJson(filePath) : undefined;
-	const fromDedicated = validHostToken(dedicated?.host);
-	if (fromDedicated) return fromDedicated;
-	return profile?.uiRenderHost;
+	return validHostToken(readConfigJson('ui-render-host.json')?.host) ?? profile?.uiRenderHost;
 }
 
 function failHost(message: string): never {
@@ -165,11 +146,12 @@ export function resolveUiPartTransportHostOrEmpty(
 }
 
 /**
- * Verified local node name when this machine is a valid UI part tester host.
+ * Verified local node name when this machine is the configured UI part tester host.
  * NEVER depends on any environment variable or os.hostname().
- * Requires a valid, non-conflicting local ~/.config/harness/tracker.json with
- * role === "spoke" | "runner" (never "hub"/"primary"), a real node name (never
- * a neutral default), and if a render host is configured on disk, node MUST match it.
+ * Requires a valid local ~/.config/harness/tracker.json with role === "spoke" | "runner"
+ * (never "hub"/"primary"), a real node name (never a neutral default), AND an explicit
+ * on-disk render host config (~/.config/harness/ui-render-host.json or tracker.json.uiRenderHost)
+ * that matches profile.node. Unconfigured or conflicting = refused.
  */
 export function localUiPartTesterHost(): string | undefined {
 	const profile = readLocalTrackerProfile();
@@ -177,11 +159,33 @@ export function localUiPartTesterHost(): string | undefined {
 	if (!TESTER_ROLES.has(profile.role.toLowerCase())) return undefined;
 	if (DISALLOWED_DEFAULT_NAMES.has(profile.node.toLowerCase())) return undefined;
 	const configured = readConfiguredRenderHostFromDisk(profile);
-	if (configured && configured !== profile.node) return undefined;
+	if (!configured || configured !== profile.node) return undefined;
 	return profile.node;
 }
 
-/** "Am I the test computer?" — strictly profile-based, never env-driven. */
+/** Human-readable reason when this machine is refused as a UI part tester host. */
+export function uiPartTesterHostRefusalReason(): string | undefined {
+	const profile = readLocalTrackerProfile();
+	if (!profile || !profile.node || !profile.role) {
+		return 'Missing or incomplete ~/.config/harness/tracker.json (node and role required)';
+	}
+	if (!TESTER_ROLES.has(profile.role.toLowerCase())) {
+		return `Tracker profile role "${profile.role}" is not a UI render host role`;
+	}
+	if (DISALLOWED_DEFAULT_NAMES.has(profile.node.toLowerCase())) {
+		return `Tracker profile node "${profile.node}" is a disallowed neutral default`;
+	}
+	const configured = readConfiguredRenderHostFromDisk(profile);
+	if (!configured) {
+		return 'UI render host is not configured on this machine; create ~/.config/harness/ui-render-host.json with {"host":"<node>"}';
+	}
+	if (configured !== profile.node) {
+		return `Configured UI render host "${configured}" conflicts with local tracker node "${profile.node}"`;
+	}
+	return undefined;
+}
+
+/** "Am I the test computer?" — strictly profile + on-disk config, never env-driven. */
 export function isUiPartTesterHost(): boolean {
 	return localUiPartTesterHost() !== undefined;
 }

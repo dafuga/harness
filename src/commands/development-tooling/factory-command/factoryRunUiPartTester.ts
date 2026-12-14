@@ -11,7 +11,11 @@ import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
-import { isUiPartTesterHost, localUiPartTesterHost } from './factoryRunUiPartHost';
+import {
+	isUiPartTesterHost,
+	localUiPartTesterHost,
+	uiPartTesterHostRefusalReason
+} from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { addReusedPlanModules } from './factoryRunUiReusedModules';
 import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
@@ -240,7 +244,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		const modules = components(root, input);
 		addReusedPlanModules(root, request.planCommit, modules);
 		stage = 'host';
-		requireProof(isUiPartTesterHost(), 'host');
+		requireProof(isUiPartTesterHost(), 'host', uiPartTesterHostRefusalReason());
 		stage = 'input';
 		requireProof(outDir, 'input');
 		mkdirSync(outDir, { recursive: true });
