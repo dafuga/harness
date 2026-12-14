@@ -193,7 +193,7 @@ export function stripOutermostPageWrapperLayout(
 		!nextCss.includes(touchMarker) &&
 		/(?:id=["']pg-(?:needs-you|tasks|projects|submit-answer)["']|class=["'][^"']*ny-back|class=["'][^"']*ex-(?:crumb|tabs))/i.test(html)
 	) {
-		nextCss = `${nextCss}\n${touchMarker}\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }`;
+		nextCss = `${nextCss}\n${touchMarker}\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }`;
 	}
 
 	let nextHtml = html;

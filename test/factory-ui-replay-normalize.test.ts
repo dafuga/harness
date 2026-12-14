@@ -303,7 +303,8 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			issues: []
 		};
 		const { plan: normBack } = normalizeProposalPlan(backPlan);
-		expect(normBack.design?.[0]?.css).toContain('min-width: 44px; min-height: 44px');
+		expect(normBack.design?.[0]?.css).toContain('min-height: 44px; display: inline-flex;');
+		expect(normBack.design?.[0]?.css).not.toContain('min-width: 44px');
 		expect(normBack.design?.[0]?.css).toContain('padding-left: 0;');
 	});
 
