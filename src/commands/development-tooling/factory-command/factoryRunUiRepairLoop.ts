@@ -30,6 +30,9 @@ const CODE_OR_VISUAL_RE =
 const NON_CODE_TESTER_FAULT_RE =
 	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
+const GATE_STARTUP_FAULT_RE =
+	/Missing sub-factory|Missing factory spec|No factory\.json|ENOENT:\s*no such file or directory|Cannot find module|ERR_MODULE_NOT_FOUND|Failed to load step|Missing step (?:file|module)|Expected runner-owned TestFactory receipts|Missing or failed TestFactory receipt|Invalid UI TestFactory modes or budget/i;
+
 const JS_REF_ERROR_RE = /Cannot access '[^']+' before initialization|ReferenceError:|\bis not defined\b/i;
 const TESTER_HARNESS_ORIGIN_RE =
 	/(?:factoryRunUi\w*|factoryRun\w*\.ts|src\/commands\/development-tooling\/factory-command\/|partTesterProof|\[stage=(?:host|input|proof|runtime-[a-z-]+)\])/i;
@@ -135,7 +138,7 @@ export function classifyVisualRepairFailure(error: string): {
 	if (isPageFixtureMismatch) {
 		return { kind: 'visual-repair', failingPart, findings };
 	}
-	if (NON_CODE_TESTER_FAULT_RE.test(error)) {
+	if (NON_CODE_TESTER_FAULT_RE.test(error) || (GATE_STARTUP_FAULT_RE.test(error) && !GENERATED_PAGE_ORIGIN_RE.test(error))) {
 		return { kind: 'transport-retry', failingPart, findings };
 	}
 	if (JS_REF_ERROR_RE.test(error) && TESTER_HARNESS_ORIGIN_RE.test(error) && !GENERATED_PAGE_ORIGIN_RE.test(error)) {

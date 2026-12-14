@@ -13,6 +13,10 @@ import {
 import type { DomainBindingRow } from '../src/commands/development-tooling/factory-command/domainRegistry.types';
 import { domainFactoryInputs } from '../src/commands/development-tooling/factory-command/domainFactoryInputs';
 import { correctCollectionBindings } from '../src/commands/development-tooling/factory-command/uiWiringCollections';
+import {
+	compositionIssues,
+	compositionSourceIssues
+} from '../src/commands/development-tooling/factory-command/uiWiringComposition';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { withTempRepo } from './support/temporary';
 
@@ -213,6 +217,21 @@ it('planUi preserves proved live endpoints when canonical API is absent and flag
 	expect(livePlan.issues).toEqual([
 		expect.stringContaining('must compose catalog component PageHeading')
 	]);
+	// Monolith guards still fire for ProjectCard whenever a plan or emitted bundle omits ProjectCard.
+	const pageOnlyProjects = projects.filter((b) => !b.component.endsWith('/ProjectCard.svelte'));
+	expect(compositionIssues('HubProjectsPage', pageOnlyProjects)).toEqual(
+		expect.arrayContaining([
+			expect.stringContaining('must compose catalog component PageHeading'),
+			expect.stringContaining('must compose catalog component ProjectCard')
+		])
+	);
+	expect(
+		compositionSourceIssues('HubProjectsPage', ['packages/reports/src/built/pages/HubProjectsPage.svelte'])
+	).toEqual(
+		expect.arrayContaining([
+			expect.stringContaining('missing catalog component file ProjectCard')
+		])
+	);
 	expect(livePlan.bindings.find((b) => b.prop === 'projects')).toMatchObject({
 		factory: 'ListProjects',
 		apiRequest: 'GET /api/projects'

@@ -94,7 +94,11 @@ function saveRenderedShots(req: UiStateRenderRequest) {
 	});
 }
 
-async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
+async function build(
+	root: string,
+	overrides: Partial<FactoryRunOptions> = {},
+	renderState: (req: UiStateRenderRequest) => void = saveRenderedShots
+) {
 	const { runUiModuleTests, runUiTestFactory } = await adapters();
 	const outDir = join(root, 'out');
 	const outputs: Record<string, unknown> = {};
@@ -105,6 +109,7 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 		outDir,
 		inputs,
 		env: {},
+		sleep: async () => {},
 		onStepOutput(id, result) {
 			trace.push(id);
 			Object.assign(outputs, result);
@@ -117,7 +122,7 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 				return runUiTestFactory(root, enriched, outDir, {
 					renderState(req) {
 						rendered.push(req);
-						saveRenderedShots(req);
+						renderState(req);
 					}
 				});
 			throw Error('unexpected host action ' + family);
@@ -164,12 +169,70 @@ test('the generated steps consume both real child gates once and retain each rec
 		expect(JSON.stringify(child.actions)).toContain(codeSha256);
 		expect(result.receipts).toMatchObject({ [mode]: { receiptPath: path, status: 'passed' } });
 	}
-	// CLI-owned TestFactory steps cannot be spoofed by a local file (331235aebab); fail the child gate cleanly via a workspace without TestFactory.
+	// 1. Missing TestFactory spec = tool/tester fault: repeat step as transport retry, then stop with 0 code-part calls.
 	const failed = await build(await workspace(false));
 	expect(failed.receipt.stoppedAt).toBe('run-test-factory');
-	// After run-test-factory fails before review, the visual repair loop attempts 3 code-part retries without running review.
-	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory', 'code-part', 'code-part', 'code-part']);
+	expect(failed.trace).not.toContain('code-part');
+	expect(failed.trace).not.toContain('review');
+	expect(failed.trace).toEqual([
+		'run-module-unit-tests',
+		'run-test-factory',
+		'run-test-factory',
+		'run-test-factory'
+	]);
 	expect(failed.outputs['test-factory-result']).toBeUndefined();
+
+	// 2. TestFactory RAN and reported a real page finding: MUST trigger code-part recode (unlike missing TestFactory above).
+	const recodeRoot = await workspace();
+	const recodeSpecPath = join(recodeRoot, 'designs/factories/UIBuildFactory/factory.json');
+	const recodeSpec = JSON.parse(readFileSync(recodeSpecPath, 'utf8'));
+	recodeSpec.steps = recodeSpec.steps.filter((s: { id: string }) =>
+		['code-part', 'run-module-unit-tests', 'run-test-factory'].includes(s.id)
+	);
+	writeFileSync(recodeSpecPath, JSON.stringify(recodeSpec));
+	const fixedCode =
+		' ' +
+		JSON.stringify({
+			files: [
+				{
+					path: header,
+					content: '<section data-part="Header"><h1 data-part="Title">Welcome</h1></section>'
+				},
+				{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' }
+			]
+		}) +
+		'\n';
+	let renderCalls = 0;
+	const recoded = await build(
+		recodeRoot,
+		{
+			museAdapter: async () => ({
+				model: 'claude-opus-4-6',
+				costUsd: 0,
+				data: { 'ui-part-code': fixedCode }
+			}),
+			modelCaller: async ({ prompt, model }) => {
+				if (prompt.includes('childChecks')) {
+					return { model, costUsd: 0, data: { 'test-factory-result': { ok: true, passed: true } } };
+				}
+				return { model, costUsd: 0, data: { 'ui-part-code': fixedCode } };
+			}
+		},
+		(req) => {
+			renderCalls += 1;
+			if (renderCalls === 1) {
+				throw Object.assign(
+					new Error(
+						'Eye review hard check failed (state="default", part="Header", viewport=1440x900): Missing <h1>'
+					),
+					{ code: 'PART_REVIEW_FAILED' }
+				);
+			}
+			saveRenderedShots(req);
+		}
+	);
+	expect(recoded.trace).toContain('code-part');
+	expect(recoded.receipt.visualRepairRounds?.some((r) => r.kind === 'visual-repair')).toBe(true);
 });
 
 test('a model reply or invented child summary cannot replace the current run', async () => {
