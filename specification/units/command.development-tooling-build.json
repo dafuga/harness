@@ -76,23 +76,61 @@
 			"src/commands/development-tooling/factory-command/factoryPlanSynthesis.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanTable.ts",
 			"src/commands/development-tooling/factory-command/factoryRunAdapters.ts",
+			"src/commands/development-tooling/factory-command/factoryRunClaude.ts",
+			"src/commands/development-tooling/factory-command/factoryRunCommit.ts",
 			"src/commands/development-tooling/factory-command/factoryRunDeps.ts",
+			"src/commands/development-tooling/factory-command/factoryRunGemini.ts",
 			"src/commands/development-tooling/factory-command/factoryRunLoad.ts",
 			"src/commands/development-tooling/factory-command/factoryRunLoad.types.ts",
 			"src/commands/development-tooling/factory-command/factoryRunModel.ts",
 			"src/commands/development-tooling/factory-command/factoryRunModel.types.ts",
+			"src/commands/development-tooling/factory-command/factoryRunMuse.ts",
 			"src/commands/development-tooling/factory-command/factoryRunRunner.ts",
 			"src/commands/development-tooling/factory-command/factoryRunRunner.types.ts",
 			"src/commands/development-tooling/factory-command/factoryRunStep.ts",
 			"src/commands/development-tooling/factory-command/factoryRunStep.types.ts",
+			"src/commands/development-tooling/factory-command/factoryRunUiBrowser.ts",
+			"src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts",
+			"src/commands/development-tooling/factory-command/factoryRunUiRender.ts",
+			"src/commands/development-tooling/factory-command/factoryRunUiTargets.ts",
+			"src/commands/development-tooling/factory-command/factoryRunUsage.ts",
 			"src/commands/development-tooling/factory-command/factorySharedCatalog.ts",
 			"src/commands/development-tooling/factory-command/factorySharedInputs.ts",
+			"src/commands/development-tooling/factory-command/factoryUiPageDependencies.ts",
+			"src/commands/development-tooling/factory-command/factoryUiReminderApi.ts",
+			"src/commands/development-tooling/factory-command/factoryUiReviewedProps.ts",
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryBuild.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryPlan.ts",
 			"src/commands/development-tooling/factory-command/registerFactoryRun.ts",
 			"src/commands/development-tooling/factory-command/uiBuildReceipt.ts",
-			"src/commands/development-tooling/factory-command/uiCommandFactory.ts"
+			"src/commands/development-tooling/factory-command/uiCommandFactory.ts",
+			"src/commands/development-tooling/factory-command/uiProjectMark.ts",
+			"src/commands/development-tooling/factory-command/uiWiringApi.ts",
+			"src/commands/development-tooling/factory-command/uiWiringArtboards.ts",
+			"src/commands/development-tooling/factory-command/uiWiringBinding.ts",
+			"src/commands/development-tooling/factory-command/uiWiringCalloutHtml.ts",
+			"src/commands/development-tooling/factory-command/uiWiringCapture.ts",
+			"src/commands/development-tooling/factory-command/uiWiringCaptureComponents.ts",
+			"src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
+			"src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
+			"src/commands/development-tooling/factory-command/uiWiringDraft.ts",
+			"src/commands/development-tooling/factory-command/uiWiringEndpoints.ts",
+			"src/commands/development-tooling/factory-command/uiWiringGuard.ts",
+			"src/commands/development-tooling/factory-command/uiWiringInventory.ts",
+			"src/commands/development-tooling/factory-command/uiWiringManifest.ts",
+			"src/commands/development-tooling/factory-command/uiWiringMatch.ts",
+			"src/commands/development-tooling/factory-command/uiWiringMeasure.ts",
+			"src/commands/development-tooling/factory-command/uiWiringPlacement.ts",
+			"src/commands/development-tooling/factory-command/uiWiringPlan.ts",
+			"src/commands/development-tooling/factory-command/uiWiringProof.ts",
+			"src/commands/development-tooling/factory-command/uiWiringPropose.ts",
+			"src/commands/development-tooling/factory-command/uiWiringRegistry.ts",
+			"src/commands/development-tooling/factory-command/uiWiringRun.ts",
+			"src/commands/development-tooling/factory-command/uiWiringSheet.ts",
+			"src/commands/development-tooling/factory-command/uiWiringSource.ts",
+			"src/commands/development-tooling/factory-command/uiWiringViews.ts",
+			"src/commands/development-tooling/factory-command/uiWiringViews.types.ts"
 		],
 		"symbols": [
 			"BuildCommand",
@@ -360,8 +398,15 @@
 			"unwiredOutsideActions",
 			"mockHostGuard",
 			"hostOutsideAdapter",
+			"HAIKU",
+			"claudeSubscription",
+			"runArtifacts",
 			"FACTORY_OUTSIDE_FAMILIES",
 			"factoryRunDeps",
+			"isGeminiModel",
+			"agyModelName",
+			"decodeGeminiReply",
+			"geminiSubscription",
 			"builtinFactoryRoot",
 			"readRunSpec",
 			"pickFlow",
@@ -375,6 +420,16 @@
 			"runLedger",
 			"paidStepModel",
 			"FactoryPaidModelContext",
+			"FactoryTokens",
+			"FactoryTokenCall",
+			"FactoryTokenReport",
+			"MUSE_ENV",
+			"isMuseModel",
+			"museReasoningEffort",
+			"museExecArgs",
+			"extractMuseReplyText",
+			"decodeMuseReply",
+			"museSubscription",
 			"factoryStepInput",
 			"mergeStepOutputs",
 			"runFactory",
@@ -383,10 +438,25 @@
 			"FactoryRunReceiptParts",
 			"runFactoryRunStep",
 			"FactoryStepRun",
+			"renderWorker",
+			"render",
+			"runUiPartTester",
+			"renderPart",
+			"prepareUiTargets",
+			"cliUsage",
+			"appendChildUsage",
+			"codexMessage",
+			"usageRecorder",
+			"tokenReport",
 			"FACTORY_SHARED_CATALOG",
 			"factorySharedInputs",
 			"withSharedInputs",
 			"sharedInputLines",
+			"verifiedPageDependency",
+			"reminderFacts",
+			"sameReminderApi",
+			"frame",
+			"reviewedProps",
 			"recordFactoryRun",
 			"registerFactoryBuild",
 			"registerFactoryPlan",
@@ -397,7 +467,109 @@
 			"factoryCommandModel",
 			"recordBuild",
 			"readBuildAction",
-			"runUiCommand"
+			"runUiCommand",
+			"resolveProjectMarks",
+			"RouteDestination",
+			"resolveRouteDestination",
+			"resolveStepApiRequest",
+			"resolveDesignArtboards",
+			"pickArtboardForViewport",
+			"bindUi",
+			"bindingModule",
+			"CALLOUT_CSS",
+			"annotatedViewsHtml",
+			"statesSectionHtml",
+			"captureAnnotatedViews",
+			"viewportForBoard",
+			"appendCroppedComponents",
+			"appendDedicatedComponents",
+			"ExtractedDataField",
+			"extractHtmlDataFields",
+			"extractShellDataFields",
+			"extractArtboardDataFields",
+			"withArtboardData",
+			"endpointToFactoryStep",
+			"DiscoveredEndpoint",
+			"DiscoveredStep",
+			"DiscoveredFactory",
+			"DiscoveryCatalog",
+			"discoverCatalog",
+			"draftBindings",
+			"DiscoveredEndpoint",
+			"safeRead",
+			"safeDirs",
+			"discoverEndpoints",
+			"endpointToFactoryStep",
+			"SVELTE_PATH_RE",
+			"HARNESS_META_FACTORIES",
+			"STATE_TEMPLATES",
+			"isMetaFactory",
+			"isDestructiveStepMatch",
+			"inferRoutePath",
+			"canonicalSelectorId",
+			"isShellChromeSelector",
+			"isEligibleFactoryPort",
+			"toSveltePath",
+			"collectComponents",
+			"planningInventory",
+			"inventoryItems",
+			"hydrateManifestObject",
+			"wrapManifestDeps",
+			"mergeInferredProposal",
+			"wiringTokens",
+			"matchFactory",
+			"matchEndpoint",
+			"openArtboard",
+			"captureStateThumbnails",
+			"measureBindings",
+			"buildCalloutLists",
+			"placeBadge",
+			"measureTextObstacles",
+			"cropObstacles",
+			"uiStates",
+			"proposal",
+			"wiring",
+			"coverage",
+			"planUi",
+			"componentMappings",
+			"missingFactories",
+			"readWiring",
+			"proposeUiWiring",
+			"digest",
+			"catalog",
+			"resolveOwner",
+			"buildInstructions",
+			"wireStep",
+			"wiringText",
+			"wiringSheet",
+			"renderWiringSheetPng",
+			"publishWiringArtifacts",
+			"walk",
+			"verifyUi",
+			"viewViewportSchema",
+			"VIEWPORT_SIZES",
+			"VIEWPORT_ORDER",
+			"calloutBoxSchema",
+			"annotatedCalloutSchema",
+			"unmatchedCalloutSchema",
+			"annotatedViewSchema",
+			"stateThumbnailSchema",
+			"resolvePlanModel",
+			"pngDimensions",
+			"toDataUri",
+			"unionClip",
+			"ViewViewport",
+			"CalloutBox",
+			"AnnotatedCallout",
+			"UnmatchedCallout",
+			"AnnotatedView",
+			"StateThumbnail",
+			"DesignArtboardSource",
+			"WiringBinding",
+			"PlanState",
+			"MeasureResult",
+			"CaptureOutput",
+			"CropContext"
 		]
 	},
 	"contract": {
@@ -850,7 +1022,8 @@
 			{
 				"name": "loadSharedShell.input",
 				"type": "Record<string, unknown>",
-				"required": true
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
 			},
 			{
 				"name": "designInstructions.shell",
@@ -1067,7 +1240,8 @@
 				"name": "runCommandLine.inputs",
 				"type": "Record<string, unknown>",
 				"required": true,
-				"description": "Named initial values for the command factory."
+				"description": "Named initial values for the command factory.",
+				"unknownReason": "Each command factory declares its own inputs, so the record has no common fields."
 			},
 			{
 				"name": "runCommandLine.steps",
@@ -1839,8 +2013,8 @@
 				"required": true
 			},
 			{
-				"name": "shootSheetPng.width",
-				"type": "number",
+				"name": "shootSheetPng.size",
+				"type": "number | ArtboardSize",
 				"required": true
 			},
 			{
@@ -1894,8 +2068,74 @@
 				"required": true
 			},
 			{
+				"name": "claudeSubscription.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "claudeSubscription.request",
+				"type": "FactoryRunModelRequest & { images?: readonly string[] }",
+				"required": true
+			},
+			{
+				"name": "claudeSubscription.prompt",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runArtifacts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runArtifacts.files",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "factoryRunDeps.ctx",
 				"type": "FactoryStepDepsContext",
+				"required": true
+			},
+			{
+				"name": "isGeminiModel.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "agyModelName.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "agyModelName.effort",
+				"type": "string",
+				"required": false,
+				"default": "medium"
+			},
+			{
+				"name": "decodeGeminiReply.request",
+				"type": "FactoryRunModelRequest",
+				"required": true
+			},
+			{
+				"name": "decodeGeminiReply.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "geminiSubscription.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "geminiSubscription.request",
+				"type": "FactoryRunModelRequest",
+				"required": true
+			},
+			{
+				"name": "geminiSubscription.prompt",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1952,7 +2192,14 @@
 			{
 				"name": "stepFields.sample",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "Each factory step saves its own sample; a value that is not a record counts as empty."
+			},
+			{
+				"name": "stepFields.facts",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"unknownReason": "Facts are named by each factory step; only the crop fields are read."
 			},
 			{
 				"name": "modelShape.name",
@@ -1972,16 +2219,17 @@
 			{
 				"name": "shapeHint.shapeExample",
 				"type": "unknown",
-				"required": true
+				"required": true,
+				"unknownReason": "Each factory step saves its own sample; the value is only turned into JSON text."
 			},
 			{
-				"name": "liveModelCaller.cwd",
+				"name": "liveModelCaller._cwd",
 				"type": "string",
 				"required": true
 			},
 			{
-				"name": "liveModelCaller.museAdapter",
-				"type": "MuseMetaAdapter",
+				"name": "liveModelCaller._museAdapter",
+				"type": "Run.FactoryRunOptions['museAdapter']",
 				"required": false
 			},
 			{
@@ -1991,7 +2239,7 @@
 			},
 			{
 				"name": "runLedger.spec",
-				"type": "FactoryRunSpec",
+				"type": "Run.FactoryRunSpec",
 				"required": true
 			},
 			{
@@ -2006,7 +2254,7 @@
 			},
 			{
 				"name": "paidStepModel.step",
-				"type": "FactoryRunStepSpec",
+				"type": "Run.FactoryRunStepSpec",
 				"required": true
 			},
 			{
@@ -2018,6 +2266,62 @@
 				"name": "paidStepModel.shapeExample",
 				"type": "FactoryJsonValue",
 				"required": false
+			},
+			{
+				"name": "isMuseModel.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museReasoningEffort.effort",
+				"type": "string",
+				"required": false,
+				"default": "medium"
+			},
+			{
+				"name": "museExecArgs.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museExecArgs.effort",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museExecArgs.promptFile",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractMuseReplyText.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "decodeMuseReply.request",
+				"type": "FactoryRunModelRequest",
+				"required": true
+			},
+			{
+				"name": "decodeMuseReply.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museSubscription.cwd",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museSubscription.request",
+				"type": "FactoryRunModelRequest",
+				"required": true
+			},
+			{
+				"name": "museSubscription.prompt",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "factoryStepInput.bag",
@@ -2060,6 +2364,125 @@
 				"required": true
 			},
 			{
+				"name": "renderWorker.[root, modules, part, mounted]",
+				"type": "Parameters<typeof renderPart>",
+				"required": false
+			},
+			{
+				"name": "render.args",
+				"type": "Parameters<typeof renderPart>",
+				"required": false
+			},
+			{
+				"name": "runUiPartTester.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "runUiPartTester.request",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "A build step request. The candidate schema checks it before the part is rendered."
+			},
+			{
+				"name": "runUiPartTester.outDir",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "renderPart.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderPart.modules",
+				"type": "Map<string, string>",
+				"required": true
+			},
+			{
+				"name": "renderPart.part",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderPart.fixture",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "renderPart.mount",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Present only when the part is checked against page content; its props are the fixture values of that part."
+			},
+			{
+				"name": "prepareUiTargets.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "prepareUiTargets.req",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "A build step request. The binding schema checks it before any file is read."
+			},
+			{
+				"name": "cliUsage.provider",
+				"type": "'codex' | 'claude' | 'gemini'",
+				"required": true
+			},
+			{
+				"name": "cliUsage.stdout",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendChildUsage.tally",
+				"type": "FactoryRunTally",
+				"required": true
+			},
+			{
+				"name": "appendChildUsage.usage",
+				"type": "FactoryTokenReport",
+				"required": false
+			},
+			{
+				"name": "codexMessage.request",
+				"type": "FactoryRunModelRequest",
+				"required": true
+			},
+			{
+				"name": "codexMessage.model",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "codexMessage.result",
+				"type": "{ stdout: Buffer }",
+				"required": false
+			},
+			{
+				"name": "usageRecorder.tally",
+				"type": "FactoryRunTally",
+				"required": true
+			},
+			{
+				"name": "usageRecorder.factory",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "usageRecorder.stepId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "tokenReport.calls",
+				"type": "FactoryTokenCall[]",
+				"required": false,
+				"default": []
+			},
+			{
 				"name": "withSharedInputs.row",
 				"type": "FactoryJudgeRow",
 				"required": true
@@ -2073,6 +2496,71 @@
 				"name": "sharedInputLines.inputs",
 				"type": "string[]",
 				"required": true
+			},
+			{
+				"name": "verifiedPageDependency.files",
+				"type": "Map<string, string>",
+				"required": true
+			},
+			{
+				"name": "verifiedPageDependency.sha",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifiedPageDependency.part",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "verifiedPageDependency.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reminderFacts.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reminderFacts.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reminderFacts.load",
+				"type": "(p: string) => ts.SourceFile | undefined",
+				"required": true
+			},
+			{
+				"name": "sameReminderApi.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "sameReminderApi.original",
+				"type": "() => ts.SourceFile | undefined",
+				"required": true
+			},
+			{
+				"name": "sameReminderApi.candidate",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reviewedProps.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reviewedProps.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reviewedProps.blob",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "recordFactoryRun.input",
@@ -2179,6 +2667,780 @@
 				"type": "BuildOptions",
 				"required": true,
 				"description": "Parsed command options, including mock mode and model selection."
+			},
+			{
+				"name": "resolveProjectMarks.code",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A model reply that should be a JSON file bundle. Anything else is returned unchanged."
+			},
+			{
+				"name": "resolveRouteDestination.route",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveRouteDestination.catalog",
+				"type": "DiscoveryCatalog",
+				"required": true
+			},
+			{
+				"name": "resolveStepApiRequest.binding",
+				"type": "{ kind: 'action' | 'field' | 'route'; route?: string; label: string; factory: string; step: string; }",
+				"required": true
+			},
+			{
+				"name": "resolveStepApiRequest.catalog",
+				"type": "DiscoveryCatalog",
+				"required": true
+			},
+			{
+				"name": "resolveDesignArtboards.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveDesignArtboards.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "resolveDesignArtboards.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pickArtboardForViewport.boards",
+				"type": "DesignArtboardSource[]",
+				"required": true
+			},
+			{
+				"name": "pickArtboardForViewport.viewport",
+				"type": "ViewViewport",
+				"required": true
+			},
+			{
+				"name": "bindUi.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "bindUi.component",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "bindUi.host",
+				"type": "{ dispatch: (binding: z.infer<typeof wiring>['bindings'][number], value: unknown) => unknown; read: (binding: z.infer<typeof wiring>['bindings'][number]) => unknown; }",
+				"required": true,
+				"unknownReason": "Each binding passes or reads its own value; the factory host that supplies dispatch and read knows the shape."
+			},
+			{
+				"name": "bindingModule.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "annotatedViewsHtml.views",
+				"type": "AnnotatedView[]",
+				"required": false
+			},
+			{
+				"name": "statesSectionHtml.states",
+				"type": "PlanState[]",
+				"required": true
+			},
+			{
+				"name": "statesSectionHtml.thumbnails",
+				"type": "StateThumbnail[]",
+				"required": false
+			},
+			{
+				"name": "captureAnnotatedViews.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "captureAnnotatedViews.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "captureAnnotatedViews.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "viewportForBoard.board",
+				"type": "DesignArtboardSource",
+				"required": true
+			},
+			{
+				"name": "viewportForBoard.viewport",
+				"type": "ViewViewport",
+				"required": true
+			},
+			{
+				"name": "appendCroppedComponents.ctx",
+				"type": "CropContext",
+				"required": true
+			},
+			{
+				"name": "appendCroppedComponents.comps",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "appendCroppedComponents.views",
+				"type": "AnnotatedView[]",
+				"required": true
+			},
+			{
+				"name": "appendDedicatedComponents.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "appendDedicatedComponents.bindings",
+				"type": "WiringBinding[]",
+				"required": true
+			},
+			{
+				"name": "appendDedicatedComponents.compBoards",
+				"type": "DesignArtboardSource[]",
+				"required": true
+			},
+			{
+				"name": "appendDedicatedComponents.views",
+				"type": "AnnotatedView[]",
+				"required": true
+			},
+			{
+				"name": "extractHtmlDataFields.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractShellDataFields.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractArtboardDataFields.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "extractArtboardDataFields.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "extractArtboardDataFields.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withArtboardData.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withArtboardData.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "discoverCatalog.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverCatalog.input",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "draftBindings.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "draftBindings.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "draftBindings.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "draftBindings.approved",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The approved plan is read from saved JSON. The shared-part schema checks it before any part is compared."
+			},
+			{
+				"name": "draftBindings.walk",
+				"type": "(value: unknown, visit: (node: Record<string, unknown>) => void) => void",
+				"required": true,
+				"unknownReason": "The walker visits Svelte syntax nodes of every type; the function checks the type of each node before using it."
+			},
+			{
+				"name": "draftBindings.literal",
+				"type": "(attr: AST.Attribute | undefined) => string",
+				"required": true
+			},
+			{
+				"name": "safeRead.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "safeDirs.dir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverEndpoints.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverEndpoints.input",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "endpointToFactoryStep.endpoint",
+				"type": "DiscoveredEndpoint",
+				"required": true
+			},
+			{
+				"name": "endpointToFactoryStep.kind",
+				"type": "'action' | 'field'",
+				"required": true
+			},
+			{
+				"name": "endpointToFactoryStep.portName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isMetaFactory.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isMetaFactory.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isDestructiveStepMatch.elementText",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isDestructiveStepMatch.stepText",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "inferRoutePath.row",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "An inventory row comes from scanned markup and has no fixed keys. Only text values of route, href and selector are used."
+			},
+			{
+				"name": "canonicalSelectorId.selector",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isShellChromeSelector.selector",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "isShellChromeSelector.attrs",
+				"type": "Record<string, unknown>",
+				"required": false,
+				"unknownReason": "Markup attributes have no fixed names or values. Only data-context-frame is compared."
+			},
+			{
+				"name": "isEligibleFactoryPort.portTokens",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "isEligibleFactoryPort.own",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "isEligibleFactoryPort.domainHits",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "isEligibleFactoryPort.blocked",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "toSveltePath.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "toSveltePath.kind",
+				"type": "'page' | 'component'",
+				"required": true
+			},
+			{
+				"name": "collectComponents.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "planningInventory.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "inventoryItems.value",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The inventory comes from a model or scan. Rows that are not records are dropped."
+			},
+			{
+				"name": "hydrateManifestObject.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hydrateManifestObject.manifest",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The design manifest is project JSON. Anything without an artboards list is returned unchanged."
+			},
+			{
+				"name": "hydrateManifestObject.baseDir",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "wrapManifestDeps.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "wrapManifestDeps.deps",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The host supplies its own set of adapters. Without a manifest reader function it is returned unchanged."
+			},
+			{
+				"name": "mergeInferredProposal.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "mergeInferredProposal.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "mergeInferredProposal.raw",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The proposal is a model reply. Anything that is not a record is replaced by the derived wiring."
+			},
+			{
+				"name": "wiringTokens.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "matchFactory.factories",
+				"type": "DiscoveredFactory[]",
+				"required": true
+			},
+			{
+				"name": "matchFactory.own",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "matchFactory.ctx",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "matchFactory.meta",
+				"type": "{ kind: 'action' | 'field'; elementText: string; target: string }",
+				"required": true
+			},
+			{
+				"name": "matchEndpoint.endpoints",
+				"type": "DiscoveredEndpoint[]",
+				"required": true
+			},
+			{
+				"name": "matchEndpoint.ownTokens",
+				"type": "Set<string>",
+				"required": true
+			},
+			{
+				"name": "matchEndpoint.meta",
+				"type": "{ kind: 'action' | 'field'; prop: string; elementText: string; target: string }",
+				"required": true
+			},
+			{
+				"name": "openArtboard.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "openArtboard.html",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "openArtboard.size",
+				"type": "{ width: number; height: number }",
+				"required": true
+			},
+			{
+				"name": "openArtboard.artboardWidth",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "captureStateThumbnails.browser",
+				"type": "Browser",
+				"required": true
+			},
+			{
+				"name": "captureStateThumbnails.stateBoards",
+				"type": "DesignArtboardSource[]",
+				"required": true
+			},
+			{
+				"name": "measureBindings.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "measureBindings.bindings",
+				"type": "WiringBinding[]",
+				"required": true
+			},
+			{
+				"name": "buildCalloutLists.bindings",
+				"type": "WiringBinding[]",
+				"required": true
+			},
+			{
+				"name": "buildCalloutLists.measured",
+				"type": "MeasureResult",
+				"required": true
+			},
+			{
+				"name": "buildCalloutLists.offset",
+				"type": "object",
+				"required": false,
+				"default": {
+					"x": 0,
+					"y": 0
+				}
+			},
+			{
+				"name": "placeBadge.box",
+				"type": "CalloutBox",
+				"required": true
+			},
+			{
+				"name": "placeBadge.obstacles",
+				"type": "CalloutBox[]",
+				"required": true
+			},
+			{
+				"name": "placeBadge.placed",
+				"type": "Array<{ cx: number; cy: number; r: number }>",
+				"required": true
+			},
+			{
+				"name": "placeBadge.bounds",
+				"type": "{ width: number; height: number }",
+				"required": true
+			},
+			{
+				"name": "measureTextObstacles.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "cropObstacles.obstacles",
+				"type": "CalloutBox[]",
+				"required": true
+			},
+			{
+				"name": "cropObstacles.clip",
+				"type": "CalloutBox",
+				"required": true
+			},
+			{
+				"name": "coverage.items",
+				"type": "ReturnType<typeof inventoryItems>",
+				"required": true
+			},
+			{
+				"name": "coverage.data",
+				"type": "z.infer<typeof proposal>",
+				"required": true
+			},
+			{
+				"name": "coverage.issues",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "planUi.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planUi.target",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planUi.inventory",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The inventory comes from a model or scan. Rows that are not records are dropped."
+			},
+			{
+				"name": "planUi.input",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "The proposal is a model reply. The proposal schema checks it and a refusal becomes a reported issue."
+			},
+			{
+				"name": "componentMappings.plan",
+				"type": "Pick<z.infer<typeof wiring>, 'bindings'>",
+				"required": true
+			},
+			{
+				"name": "missingFactories.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "readWiring.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readWiring.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "A build step request. The commit is checked as a full Git id and the plan is read from that commit."
+			},
+			{
+				"name": "proposeUiWiring.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "proposeUiWiring.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "digest.bytes",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "catalog.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveOwner.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "resolveOwner.row",
+				"type": "{ factory: string; step: string; port: string; kind: string }",
+				"required": true
+			},
+			{
+				"name": "buildInstructions.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "buildInstructions.draft",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "wireStep.cfg",
+				"type": "FactoryRunConfig",
+				"required": true
+			},
+			{
+				"name": "wireStep.ctx",
+				"type": "FactoryRunContext",
+				"required": true
+			},
+			{
+				"name": "wireStep.options",
+				"type": "FactoryRunOptions",
+				"required": true
+			},
+			{
+				"name": "wireStep.step",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "wiringText.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "wiringSheet.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "renderWiringSheetPng.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderWiringSheetPng.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "renderWiringSheetPng.outPath",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "renderWiringSheetPng.width",
+				"type": "number",
+				"required": false,
+				"default": 1440
+			},
+			{
+				"name": "publishWiringArtifacts.cfg",
+				"type": "FactoryRunConfig",
+				"required": true
+			},
+			{
+				"name": "publishWiringArtifacts.ctx",
+				"type": "FactoryRunContext",
+				"required": true
+			},
+			{
+				"name": "publishWiringArtifacts.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "publishWiringArtifacts.build",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "walk.value",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A Svelte syntax tree mixes nodes, lists and plain values; each is checked before it is entered."
+			},
+			{
+				"name": "walk.visit",
+				"type": "(node: Record<string, unknown>) => void",
+				"required": true,
+				"unknownReason": "Nodes of a Svelte syntax tree have different fields for each type; the visitor checks the type."
+			},
+			{
+				"name": "verifyUi.plan",
+				"type": "z.infer<typeof wiring>",
+				"required": true
+			},
+			{
+				"name": "verifyUi.code",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A model reply that should be a JSON file bundle; anything else is reported as an invalid bundle."
+			},
+			{
+				"name": "verifyUi.approved",
+				"type": "unknown",
+				"required": false,
+				"unknownReason": "The approved plan is read from saved JSON and is checked by schema before it is compared."
+			},
+			{
+				"name": "resolvePlanModel.cfg",
+				"type": "FactoryRunConfig",
+				"required": true
+			},
+			{
+				"name": "resolvePlanModel.ctx",
+				"type": "FactoryRunContext",
+				"required": true
+			},
+			{
+				"name": "resolvePlanModel.input",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+			},
+			{
+				"name": "resolvePlanModel.explicitModel",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "pngDimensions.buf",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "toDataUri.buf",
+				"type": "Buffer",
+				"required": true
+			},
+			{
+				"name": "unionClip.boxes",
+				"type": "CalloutBox[]",
+				"required": true
+			},
+			{
+				"name": "unionClip.bounds",
+				"type": "{ width: number; height: number }",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -3232,7 +4494,8 @@
 					{
 						"name": "loadSharedShell.input",
 						"type": "Record<string, unknown>",
-						"required": true
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
 					}
 				],
 				"outputs": [
@@ -3776,7 +5039,8 @@
 						"name": "runCommandLine.inputs",
 						"type": "Record<string, unknown>",
 						"required": true,
-						"description": "Named initial values for the command factory."
+						"description": "Named initial values for the command factory.",
+						"unknownReason": "Each command factory declares its own inputs, so the record has no common fields."
 					},
 					{
 						"name": "runCommandLine.steps",
@@ -5685,8 +6949,8 @@
 						"required": true
 					},
 					{
-						"name": "shootSheetPng.width",
-						"type": "number",
+						"name": "shootSheetPng.size",
+						"type": "number | ArtboardSize",
 						"required": true
 					},
 					{
@@ -5802,6 +7066,57 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "claudeSubscription",
+				"inputs": [
+					{
+						"name": "claudeSubscription.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "claudeSubscription.request",
+						"type": "FactoryRunModelRequest & { images?: readonly string[] }",
+						"required": true
+					},
+					{
+						"name": "claudeSubscription.prompt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "claudeSubscription",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runArtifacts",
+				"inputs": [
+					{
+						"name": "runArtifacts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runArtifacts.files",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "runArtifacts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "factoryRunDeps",
 				"inputs": [
 					{
@@ -5814,6 +7129,99 @@
 					{
 						"name": "factoryRunDeps",
 						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isGeminiModel",
+				"inputs": [
+					{
+						"name": "isGeminiModel.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isGeminiModel",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "agyModelName",
+				"inputs": [
+					{
+						"name": "agyModelName.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "agyModelName.effort",
+						"type": "string",
+						"required": false,
+						"default": "medium"
+					}
+				],
+				"outputs": [
+					{
+						"name": "agyModelName",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "decodeGeminiReply",
+				"inputs": [
+					{
+						"name": "decodeGeminiReply.request",
+						"type": "FactoryRunModelRequest",
+						"required": true
+					},
+					{
+						"name": "decodeGeminiReply.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "decodeGeminiReply",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "geminiSubscription",
+				"inputs": [
+					{
+						"name": "geminiSubscription.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "geminiSubscription.request",
+						"type": "FactoryRunModelRequest",
+						"required": true
+					},
+					{
+						"name": "geminiSubscription.prompt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "geminiSubscription",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -5944,7 +7352,14 @@
 					{
 						"name": "stepFields.sample",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "Each factory step saves its own sample; a value that is not a record counts as empty."
+					},
+					{
+						"name": "stepFields.facts",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"unknownReason": "Facts are named by each factory step; only the crop fields are read."
 					}
 				],
 				"outputs": [
@@ -5990,7 +7405,8 @@
 					{
 						"name": "shapeHint.shapeExample",
 						"type": "unknown",
-						"required": true
+						"required": true,
+						"unknownReason": "Each factory step saves its own sample; the value is only turned into JSON text."
 					}
 				],
 				"outputs": [
@@ -6006,20 +7422,20 @@
 				"name": "liveModelCaller",
 				"inputs": [
 					{
-						"name": "liveModelCaller.cwd",
+						"name": "liveModelCaller._cwd",
 						"type": "string",
 						"required": true
 					},
 					{
-						"name": "liveModelCaller.museAdapter",
-						"type": "MuseMetaAdapter",
+						"name": "liveModelCaller._museAdapter",
+						"type": "Run.FactoryRunOptions['museAdapter']",
 						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "liveModelCaller",
-						"type": "FactoryRunModelCaller"
+						"type": "Run.FactoryRunModelCaller"
 					}
 				],
 				"errors": [],
@@ -6048,7 +7464,7 @@
 				"inputs": [
 					{
 						"name": "runLedger.spec",
-						"type": "FactoryRunSpec",
+						"type": "Run.FactoryRunSpec",
 						"required": true
 					},
 					{
@@ -6076,7 +7492,7 @@
 					},
 					{
 						"name": "paidStepModel.step",
-						"type": "FactoryRunStepSpec",
+						"type": "Run.FactoryRunStepSpec",
 						"required": true
 					},
 					{
@@ -6093,6 +7509,140 @@
 				"outputs": [
 					{
 						"name": "paidStepModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isMuseModel",
+				"inputs": [
+					{
+						"name": "isMuseModel.model",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isMuseModel",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "museReasoningEffort",
+				"inputs": [
+					{
+						"name": "museReasoningEffort.effort",
+						"type": "string",
+						"required": false,
+						"default": "medium"
+					}
+				],
+				"outputs": [
+					{
+						"name": "museReasoningEffort",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "museExecArgs",
+				"inputs": [
+					{
+						"name": "museExecArgs.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "museExecArgs.effort",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "museExecArgs.promptFile",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "museExecArgs",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractMuseReplyText",
+				"inputs": [
+					{
+						"name": "extractMuseReplyText.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractMuseReplyText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "decodeMuseReply",
+				"inputs": [
+					{
+						"name": "decodeMuseReply.request",
+						"type": "FactoryRunModelRequest",
+						"required": true
+					},
+					{
+						"name": "decodeMuseReply.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "decodeMuseReply",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "museSubscription",
+				"inputs": [
+					{
+						"name": "museSubscription.cwd",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "museSubscription.request",
+						"type": "FactoryRunModelRequest",
+						"required": true
+					},
+					{
+						"name": "museSubscription.prompt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "museSubscription",
 						"type": "unknown"
 					}
 				],
@@ -6197,6 +7747,255 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "renderWorker",
+				"inputs": [
+					{
+						"name": "renderWorker.[root, modules, part, mounted]",
+						"type": "Parameters<typeof renderPart>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderWorker",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "render",
+				"inputs": [
+					{
+						"name": "render.args",
+						"type": "Parameters<typeof renderPart>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "render",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "runUiPartTester",
+				"inputs": [
+					{
+						"name": "runUiPartTester.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "runUiPartTester.request",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "A build step request. The candidate schema checks it before the part is rendered."
+					},
+					{
+						"name": "runUiPartTester.outDir",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "runUiPartTester",
+						"type": "Promise<Record<string, unknown>>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderPart",
+				"inputs": [
+					{
+						"name": "renderPart.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderPart.modules",
+						"type": "Map<string, string>",
+						"required": true
+					},
+					{
+						"name": "renderPart.part",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderPart.fixture",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "renderPart.mount",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Present only when the part is checked against page content; its props are the fixture values of that part."
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderPart",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prepareUiTargets",
+				"inputs": [
+					{
+						"name": "prepareUiTargets.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "prepareUiTargets.req",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "A build step request. The binding schema checks it before any file is read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "prepareUiTargets",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cliUsage",
+				"inputs": [
+					{
+						"name": "cliUsage.provider",
+						"type": "'codex' | 'claude' | 'gemini'",
+						"required": true
+					},
+					{
+						"name": "cliUsage.stdout",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cliUsage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendChildUsage",
+				"inputs": [
+					{
+						"name": "appendChildUsage.tally",
+						"type": "FactoryRunTally",
+						"required": true
+					},
+					{
+						"name": "appendChildUsage.usage",
+						"type": "FactoryTokenReport",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendChildUsage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "codexMessage",
+				"inputs": [
+					{
+						"name": "codexMessage.request",
+						"type": "FactoryRunModelRequest",
+						"required": true
+					},
+					{
+						"name": "codexMessage.model",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "codexMessage.result",
+						"type": "{ stdout: Buffer }",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "codexMessage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "usageRecorder",
+				"inputs": [
+					{
+						"name": "usageRecorder.tally",
+						"type": "FactoryRunTally",
+						"required": true
+					},
+					{
+						"name": "usageRecorder.factory",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "usageRecorder.stepId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "usageRecorder",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "tokenReport",
+				"inputs": [
+					{
+						"name": "tokenReport.calls",
+						"type": "FactoryTokenCall[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "tokenReport",
+						"type": "FactoryTokenReport"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "factorySharedInputs",
 				"inputs": [],
 				"outputs": [
@@ -6244,6 +8043,123 @@
 					{
 						"name": "sharedInputLines",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifiedPageDependency",
+				"inputs": [
+					{
+						"name": "verifiedPageDependency.files",
+						"type": "Map<string, string>",
+						"required": true
+					},
+					{
+						"name": "verifiedPageDependency.sha",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifiedPageDependency.part",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "verifiedPageDependency.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifiedPageDependency",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reminderFacts",
+				"inputs": [
+					{
+						"name": "reminderFacts.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reminderFacts.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reminderFacts.load",
+						"type": "(p: string) => ts.SourceFile | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reminderFacts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "sameReminderApi",
+				"inputs": [
+					{
+						"name": "sameReminderApi.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "sameReminderApi.original",
+						"type": "() => ts.SourceFile | undefined",
+						"required": true
+					},
+					{
+						"name": "sameReminderApi.candidate",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "sameReminderApi",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reviewedProps",
+				"inputs": [
+					{
+						"name": "reviewedProps.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reviewedProps.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reviewedProps.blob",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "reviewedProps",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -6527,6 +8443,1651 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "resolveProjectMarks",
+				"inputs": [
+					{
+						"name": "resolveProjectMarks.code",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A model reply that should be a JSON file bundle. Anything else is returned unchanged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveProjectMarks",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveRouteDestination",
+				"inputs": [
+					{
+						"name": "resolveRouteDestination.route",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveRouteDestination.catalog",
+						"type": "DiscoveryCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveRouteDestination",
+						"type": "RouteDestination"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveStepApiRequest",
+				"inputs": [
+					{
+						"name": "resolveStepApiRequest.binding",
+						"type": "{ kind: 'action' | 'field' | 'route'; route?: string; label: string; factory: string; step: string; }",
+						"required": true
+					},
+					{
+						"name": "resolveStepApiRequest.catalog",
+						"type": "DiscoveryCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveStepApiRequest",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveDesignArtboards",
+				"inputs": [
+					{
+						"name": "resolveDesignArtboards.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveDesignArtboards.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					},
+					{
+						"name": "resolveDesignArtboards.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveDesignArtboards",
+						"type": "DesignArtboardSource[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pickArtboardForViewport",
+				"inputs": [
+					{
+						"name": "pickArtboardForViewport.boards",
+						"type": "DesignArtboardSource[]",
+						"required": true
+					},
+					{
+						"name": "pickArtboardForViewport.viewport",
+						"type": "ViewViewport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pickArtboardForViewport",
+						"type": "DesignArtboardSource | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "bindUi",
+				"inputs": [
+					{
+						"name": "bindUi.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "bindUi.component",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "bindUi.host",
+						"type": "{ dispatch: (binding: z.infer<typeof wiring>['bindings'][number], value: unknown) => unknown; read: (binding: z.infer<typeof wiring>['bindings'][number]) => unknown; }",
+						"required": true,
+						"unknownReason": "Each binding passes or reads its own value; the factory host that supplies dispatch and read knows the shape."
+					}
+				],
+				"outputs": [
+					{
+						"name": "bindUi",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "bindingModule",
+				"inputs": [
+					{
+						"name": "bindingModule.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "bindingModule",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "annotatedViewsHtml",
+				"inputs": [
+					{
+						"name": "annotatedViewsHtml.views",
+						"type": "AnnotatedView[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "annotatedViewsHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "statesSectionHtml",
+				"inputs": [
+					{
+						"name": "statesSectionHtml.states",
+						"type": "PlanState[]",
+						"required": true
+					},
+					{
+						"name": "statesSectionHtml.thumbnails",
+						"type": "StateThumbnail[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "statesSectionHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "captureAnnotatedViews",
+				"inputs": [
+					{
+						"name": "captureAnnotatedViews.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "captureAnnotatedViews.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					},
+					{
+						"name": "captureAnnotatedViews.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureAnnotatedViews",
+						"type": "Promise<CaptureOutput>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "viewportForBoard",
+				"inputs": [
+					{
+						"name": "viewportForBoard.board",
+						"type": "DesignArtboardSource",
+						"required": true
+					},
+					{
+						"name": "viewportForBoard.viewport",
+						"type": "ViewViewport",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "viewportForBoard",
+						"type": "{ width: number; height: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "appendCroppedComponents",
+				"inputs": [
+					{
+						"name": "appendCroppedComponents.ctx",
+						"type": "CropContext",
+						"required": true
+					},
+					{
+						"name": "appendCroppedComponents.comps",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "appendCroppedComponents.views",
+						"type": "AnnotatedView[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendCroppedComponents",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendDedicatedComponents",
+				"inputs": [
+					{
+						"name": "appendDedicatedComponents.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "appendDedicatedComponents.bindings",
+						"type": "WiringBinding[]",
+						"required": true
+					},
+					{
+						"name": "appendDedicatedComponents.compBoards",
+						"type": "DesignArtboardSource[]",
+						"required": true
+					},
+					{
+						"name": "appendDedicatedComponents.views",
+						"type": "AnnotatedView[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendDedicatedComponents",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractHtmlDataFields",
+				"inputs": [
+					{
+						"name": "extractHtmlDataFields.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractHtmlDataFields",
+						"type": "ExtractedDataField[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractShellDataFields",
+				"inputs": [
+					{
+						"name": "extractShellDataFields.html",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractShellDataFields",
+						"type": "ExtractedDataField[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "extractArtboardDataFields",
+				"inputs": [
+					{
+						"name": "extractArtboardDataFields.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "extractArtboardDataFields.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					},
+					{
+						"name": "extractArtboardDataFields.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "extractArtboardDataFields",
+						"type": "ExtractedDataField[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withArtboardData",
+				"inputs": [
+					{
+						"name": "withArtboardData.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "withArtboardData.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withArtboardData",
+						"type": "Record<string, unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverCatalog",
+				"inputs": [
+					{
+						"name": "discoverCatalog.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverCatalog.input",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverCatalog",
+						"type": "DiscoveryCatalog"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "draftBindings",
+				"inputs": [
+					{
+						"name": "draftBindings.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "draftBindings.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "draftBindings.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "draftBindings.approved",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The approved plan is read from saved JSON. The shared-part schema checks it before any part is compared."
+					},
+					{
+						"name": "draftBindings.walk",
+						"type": "(value: unknown, visit: (node: Record<string, unknown>) => void) => void",
+						"required": true,
+						"unknownReason": "The walker visits Svelte syntax nodes of every type; the function checks the type of each node before using it."
+					},
+					{
+						"name": "draftBindings.literal",
+						"type": "(attr: AST.Attribute | undefined) => string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "draftBindings",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "safeRead",
+				"inputs": [
+					{
+						"name": "safeRead.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "safeRead",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "safeDirs",
+				"inputs": [
+					{
+						"name": "safeDirs.dir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "safeDirs",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverEndpoints",
+				"inputs": [
+					{
+						"name": "discoverEndpoints.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverEndpoints.input",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverEndpoints",
+						"type": "DiscoveredEndpoint[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "endpointToFactoryStep",
+				"inputs": [
+					{
+						"name": "endpointToFactoryStep.endpoint",
+						"type": "DiscoveredEndpoint",
+						"required": true
+					},
+					{
+						"name": "endpointToFactoryStep.kind",
+						"type": "'action' | 'field'",
+						"required": true
+					},
+					{
+						"name": "endpointToFactoryStep.portName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "endpointToFactoryStep",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isMetaFactory",
+				"inputs": [
+					{
+						"name": "isMetaFactory.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isMetaFactory.target",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isMetaFactory",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isDestructiveStepMatch",
+				"inputs": [
+					{
+						"name": "isDestructiveStepMatch.elementText",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isDestructiveStepMatch.stepText",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isDestructiveStepMatch",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inferRoutePath",
+				"inputs": [
+					{
+						"name": "inferRoutePath.row",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "An inventory row comes from scanned markup and has no fixed keys. Only text values of route, href and selector are used."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inferRoutePath",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "canonicalSelectorId",
+				"inputs": [
+					{
+						"name": "canonicalSelectorId.selector",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "canonicalSelectorId",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isShellChromeSelector",
+				"inputs": [
+					{
+						"name": "isShellChromeSelector.selector",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "isShellChromeSelector.attrs",
+						"type": "Record<string, unknown>",
+						"required": false,
+						"unknownReason": "Markup attributes have no fixed names or values. Only data-context-frame is compared."
+					}
+				],
+				"outputs": [
+					{
+						"name": "isShellChromeSelector",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isEligibleFactoryPort",
+				"inputs": [
+					{
+						"name": "isEligibleFactoryPort.portTokens",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "isEligibleFactoryPort.own",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "isEligibleFactoryPort.domainHits",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "isEligibleFactoryPort.blocked",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isEligibleFactoryPort",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "toSveltePath",
+				"inputs": [
+					{
+						"name": "toSveltePath.name",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "toSveltePath.kind",
+						"type": "'page' | 'component'",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toSveltePath",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectComponents",
+				"inputs": [
+					{
+						"name": "collectComponents.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectComponents",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planningInventory",
+				"inputs": [
+					{
+						"name": "planningInventory.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planningInventory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "inventoryItems",
+				"inputs": [
+					{
+						"name": "inventoryItems.value",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The inventory comes from a model or scan. Rows that are not records are dropped."
+					}
+				],
+				"outputs": [
+					{
+						"name": "inventoryItems",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hydrateManifestObject",
+				"inputs": [
+					{
+						"name": "hydrateManifestObject.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hydrateManifestObject.manifest",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The design manifest is project JSON. Anything without an artboards list is returned unchanged."
+					},
+					{
+						"name": "hydrateManifestObject.baseDir",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "hydrateManifestObject",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wrapManifestDeps",
+				"inputs": [
+					{
+						"name": "wrapManifestDeps.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "wrapManifestDeps.deps",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The host supplies its own set of adapters. Without a manifest reader function it is returned unchanged."
+					}
+				],
+				"outputs": [
+					{
+						"name": "wrapManifestDeps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mergeInferredProposal",
+				"inputs": [
+					{
+						"name": "mergeInferredProposal.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "mergeInferredProposal.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					},
+					{
+						"name": "mergeInferredProposal.raw",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The proposal is a model reply. Anything that is not a record is replaced by the derived wiring."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeInferredProposal",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wiringTokens",
+				"inputs": [
+					{
+						"name": "wiringTokens.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wiringTokens",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchFactory",
+				"inputs": [
+					{
+						"name": "matchFactory.factories",
+						"type": "DiscoveredFactory[]",
+						"required": true
+					},
+					{
+						"name": "matchFactory.own",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "matchFactory.ctx",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "matchFactory.meta",
+						"type": "{ kind: 'action' | 'field'; elementText: string; target: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchFactory",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchEndpoint",
+				"inputs": [
+					{
+						"name": "matchEndpoint.endpoints",
+						"type": "DiscoveredEndpoint[]",
+						"required": true
+					},
+					{
+						"name": "matchEndpoint.ownTokens",
+						"type": "Set<string>",
+						"required": true
+					},
+					{
+						"name": "matchEndpoint.meta",
+						"type": "{ kind: 'action' | 'field'; prop: string; elementText: string; target: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchEndpoint",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "openArtboard",
+				"inputs": [
+					{
+						"name": "openArtboard.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "openArtboard.html",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "openArtboard.size",
+						"type": "{ width: number; height: number }",
+						"required": true
+					},
+					{
+						"name": "openArtboard.artboardWidth",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "openArtboard",
+						"type": "Promise<{ page: Page; close: ()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "captureStateThumbnails",
+				"inputs": [
+					{
+						"name": "captureStateThumbnails.browser",
+						"type": "Browser",
+						"required": true
+					},
+					{
+						"name": "captureStateThumbnails.stateBoards",
+						"type": "DesignArtboardSource[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureStateThumbnails",
+						"type": "Promise<StateThumbnail[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "measureBindings",
+				"inputs": [
+					{
+						"name": "measureBindings.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "measureBindings.bindings",
+						"type": "WiringBinding[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "measureBindings",
+						"type": "Promise<MeasureResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildCalloutLists",
+				"inputs": [
+					{
+						"name": "buildCalloutLists.bindings",
+						"type": "WiringBinding[]",
+						"required": true
+					},
+					{
+						"name": "buildCalloutLists.measured",
+						"type": "MeasureResult",
+						"required": true
+					},
+					{
+						"name": "buildCalloutLists.offset",
+						"type": "object",
+						"required": false,
+						"default": {
+							"x": 0,
+							"y": 0
+						}
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildCalloutLists",
+						"type": "{ callouts: AnnotatedCallout[]; unmatched: UnmatchedCallout[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "placeBadge",
+				"inputs": [
+					{
+						"name": "placeBadge.box",
+						"type": "CalloutBox",
+						"required": true
+					},
+					{
+						"name": "placeBadge.obstacles",
+						"type": "CalloutBox[]",
+						"required": true
+					},
+					{
+						"name": "placeBadge.placed",
+						"type": "Array<{ cx: number; cy: number; r: number }>",
+						"required": true
+					},
+					{
+						"name": "placeBadge.bounds",
+						"type": "{ width: number; height: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "placeBadge",
+						"type": "{ cx: number; cy: number; r: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "measureTextObstacles",
+				"inputs": [
+					{
+						"name": "measureTextObstacles.page",
+						"type": "Page",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "measureTextObstacles",
+						"type": "Promise<CalloutBox[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "cropObstacles",
+				"inputs": [
+					{
+						"name": "cropObstacles.obstacles",
+						"type": "CalloutBox[]",
+						"required": true
+					},
+					{
+						"name": "cropObstacles.clip",
+						"type": "CalloutBox",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "cropObstacles",
+						"type": "CalloutBox[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "coverage",
+				"inputs": [
+					{
+						"name": "coverage.items",
+						"type": "ReturnType<typeof inventoryItems>",
+						"required": true
+					},
+					{
+						"name": "coverage.data",
+						"type": "z.infer<typeof proposal>",
+						"required": true
+					},
+					{
+						"name": "coverage.issues",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "coverage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planUi",
+				"inputs": [
+					{
+						"name": "planUi.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planUi.target",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planUi.inventory",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The inventory comes from a model or scan. Rows that are not records are dropped."
+					},
+					{
+						"name": "planUi.input",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "The proposal is a model reply. The proposal schema checks it and a refusal becomes a reported issue."
+					}
+				],
+				"outputs": [
+					{
+						"name": "planUi",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "componentMappings",
+				"inputs": [
+					{
+						"name": "componentMappings.plan",
+						"type": "Pick<z.infer<typeof wiring>, 'bindings'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "componentMappings",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "missingFactories",
+				"inputs": [
+					{
+						"name": "missingFactories.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "missingFactories",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readWiring",
+				"inputs": [
+					{
+						"name": "readWiring.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readWiring.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "A build step request. The commit is checked as a full Git id and the plan is read from that commit."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readWiring",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "proposeUiWiring",
+				"inputs": [
+					{
+						"name": "proposeUiWiring.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "proposeUiWiring.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					}
+				],
+				"outputs": [
+					{
+						"name": "proposeUiWiring",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "digest",
+				"inputs": [
+					{
+						"name": "digest.bytes",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "digest",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "catalog",
+				"inputs": [
+					{
+						"name": "catalog.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "catalog",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveOwner",
+				"inputs": [
+					{
+						"name": "resolveOwner.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "resolveOwner.row",
+						"type": "{ factory: string; step: string; port: string; kind: string }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveOwner",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildInstructions",
+				"inputs": [
+					{
+						"name": "buildInstructions.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "buildInstructions.draft",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildInstructions",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wireStep",
+				"inputs": [
+					{
+						"name": "wireStep.cfg",
+						"type": "FactoryRunConfig",
+						"required": true
+					},
+					{
+						"name": "wireStep.ctx",
+						"type": "FactoryRunContext",
+						"required": true
+					},
+					{
+						"name": "wireStep.options",
+						"type": "FactoryRunOptions",
+						"required": true
+					},
+					{
+						"name": "wireStep.step",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wireStep",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "wiringText",
+				"inputs": [
+					{
+						"name": "wiringText.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wiringText",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wiringSheet",
+				"inputs": [
+					{
+						"name": "wiringSheet.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "wiringSheet",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "renderWiringSheetPng",
+				"inputs": [
+					{
+						"name": "renderWiringSheetPng.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderWiringSheetPng.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "renderWiringSheetPng.outPath",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "renderWiringSheetPng.width",
+						"type": "number",
+						"required": false,
+						"default": 1440
+					}
+				],
+				"outputs": [
+					{
+						"name": "renderWiringSheetPng",
+						"type": "Promise<void>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publishWiringArtifacts",
+				"inputs": [
+					{
+						"name": "publishWiringArtifacts.cfg",
+						"type": "FactoryRunConfig",
+						"required": true
+					},
+					{
+						"name": "publishWiringArtifacts.ctx",
+						"type": "FactoryRunContext",
+						"required": true
+					},
+					{
+						"name": "publishWiringArtifacts.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "publishWiringArtifacts.build",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishWiringArtifacts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "walk",
+				"inputs": [
+					{
+						"name": "walk.value",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A Svelte syntax tree mixes nodes, lists and plain values; each is checked before it is entered."
+					},
+					{
+						"name": "walk.visit",
+						"type": "(node: Record<string, unknown>) => void",
+						"required": true,
+						"unknownReason": "Nodes of a Svelte syntax tree have different fields for each type; the visitor checks the type."
+					}
+				],
+				"outputs": [
+					{
+						"name": "walk",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyUi",
+				"inputs": [
+					{
+						"name": "verifyUi.plan",
+						"type": "z.infer<typeof wiring>",
+						"required": true
+					},
+					{
+						"name": "verifyUi.code",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A model reply that should be a JSON file bundle; anything else is reported as an invalid bundle."
+					},
+					{
+						"name": "verifyUi.approved",
+						"type": "unknown",
+						"required": false,
+						"unknownReason": "The approved plan is read from saved JSON and is checked by schema before it is compared."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyUi",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolvePlanModel",
+				"inputs": [
+					{
+						"name": "resolvePlanModel.cfg",
+						"type": "FactoryRunConfig",
+						"required": true
+					},
+					{
+						"name": "resolvePlanModel.ctx",
+						"type": "FactoryRunContext",
+						"required": true
+					},
+					{
+						"name": "resolvePlanModel.input",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "The plan factory hands over its whole input record, whose keys depend on the target. The function reads only the keys it knows and checks each value."
+					},
+					{
+						"name": "resolvePlanModel.explicitModel",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolvePlanModel",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pngDimensions",
+				"inputs": [
+					{
+						"name": "pngDimensions.buf",
+						"type": "Buffer",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pngDimensions",
+						"type": "{ width: number; height: number }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "toDataUri",
+				"inputs": [
+					{
+						"name": "toDataUri.buf",
+						"type": "Buffer",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "toDataUri",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "unionClip",
+				"inputs": [
+					{
+						"name": "unionClip.boxes",
+						"type": "CalloutBox[]",
+						"required": true
+					},
+					{
+						"name": "unionClip.bounds",
+						"type": "{ width: number; height: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "unionClip",
+						"type": "CalloutBox | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -6534,6 +10095,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.agents-providers-module-task-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-module-task-runner-adapter-task-usage",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -6573,6 +10139,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.development-tooling-factory-command-factory-plan-parts-sheet",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.development-tooling-factory-command-factory-run-adapter-registry",
 			"via": "import",
 			"origin": "derived"
@@ -6584,6 +10155,56 @@
 		},
 		{
 			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-fixture-mount",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-part-capture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-part-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-runtime",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-stage",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-target-apis",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-target-fields",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-hub-css",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-prop-defaults",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-props",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -6623,6 +10244,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.media-facts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.scan-component",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.unit-types",
 			"via": "import",
 			"origin": "derived"
@@ -6634,6 +10265,11 @@
 		},
 		{
 			"unit": "reports.function.brand-mark",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.planning-collaboration-artboard-size",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,0 +1,134 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-ui-target-fields",
+	"uid": "u_hbomlksj45",
+	"kind": "command",
+	"title": "factoryRunUiTargetFields",
+	"responsibility": "Owns the factoryRunUiTargetFields command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRunUiTargetFields.ts"],
+		"symbols": ["fieldCandidateReason", "assertUiTargetFields"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "fieldCandidateReason.error",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A caught exception may be any thrown value; only recorded errors give a reason."
+			},
+			{
+				"name": "assertUiTargetFields.apis",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Facts read back from the run; they are checked before fields are compared."
+			},
+			{
+				"name": "assertUiTargetFields.code",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A model reply; it is parsed and refused when it is not a valid file bundle."
+			}
+		],
+		"outputs": [
+			{
+				"name": "fieldCandidateReason",
+				"type": "unknown"
+			},
+			{
+				"name": "assertUiTargetFields",
+				"type": "void"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "fieldCandidateReason",
+				"inputs": [
+					{
+						"name": "fieldCandidateReason.error",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A caught exception may be any thrown value; only recorded errors give a reason."
+					}
+				],
+				"outputs": [
+					{
+						"name": "fieldCandidateReason",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertUiTargetFields",
+				"inputs": [
+					{
+						"name": "assertUiTargetFields.apis",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Facts read back from the run; they are checked before fields are compared."
+					},
+					{
+						"name": "assertUiTargetFields.code",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A model reply; it is parsed and refused when it is not a valid file bundle."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertUiTargetFields",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-field-access",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-field-scope",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-field-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-ui-field-refusal",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRunUiTargetFields.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRunUiTargetFields.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_h2ou5ka7ah
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { openSqlite } from '../../../adapters/development-tooling/openSqlite';

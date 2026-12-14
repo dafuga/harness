@@ -1,3 +1,4 @@
+// @harness-uid u_26ozf4b3q2
 import type {
 	ModuleExecutionInput,
 	PipelineModuleContract,

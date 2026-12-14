@@ -22,6 +22,7 @@
 			"src/utils/agents-providers/trackerEscalation.ts",
 			"src/utils/agents-providers/trackerEscalation.types.ts",
 			"src/utils/agents-providers/trackerExplicitModel.ts",
+			"src/utils/agents-providers/trackerMapEmberRoute.ts",
 			"src/utils/agents-providers/trackerModelRoute.ts"
 		],
 		"symbols": [
@@ -75,6 +76,10 @@
 			"TrackerGeminiAdapter",
 			"hasExplicitModel",
 			"trackerExplicitModel",
+			"trackerPullLandingWork",
+			"trackerMapWork",
+			"trackerMapEmberRoute",
+			"trackerMapRetry",
 			"subscriptionRouteReason",
 			"fixedModuleRouteReason",
 			"geminiTaskHold",
@@ -566,6 +571,66 @@
 				"type": "TrackerModelSelection['kind']",
 				"required": true,
 				"description": "Work kind recorded with the selection."
+			},
+			{
+				"name": "trackerPullLandingWork.title",
+				"type": "string",
+				"required": true,
+				"description": "Task title; a leading repository and issue number is ignored."
+			},
+			{
+				"name": "trackerMapWork.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker task whose title, notes and brief show whether it is Wayfinder or pull request landing work."
+			},
+			{
+				"name": "trackerMapEmberRoute.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker task to route. A task with an explicit model is left to the normal choice."
+			},
+			{
+				"name": "trackerMapEmberRoute.ladder",
+				"type": "TrackerModelRung[]",
+				"required": true,
+				"description": "Model ladder the chosen rung is taken from."
+			},
+			{
+				"name": "trackerMapEmberRoute.options",
+				"type": "TrackerModelSelectionOptions",
+				"required": true,
+				"description": "Escape words, Codex quota state and earlier failed runs that decide between the default and a fallback model."
+			},
+			{
+				"name": "trackerMapEmberRoute.deploying",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the task deploys; a deployment does not use the default model."
+			},
+			{
+				"name": "trackerMapRetry.item",
+				"type": "TrackerModelItem",
+				"required": true,
+				"description": "Tracker task whose run failed."
+			},
+			{
+				"name": "trackerMapRetry.run",
+				"type": "{ model: string; failure_reason?: string | null }",
+				"required": true,
+				"description": "The failed run: its model and the recorded reason."
+			},
+			{
+				"name": "trackerMapRetry.options",
+				"type": "TrackerModelSelectionOptions",
+				"required": true,
+				"description": "Model configuration, Codex quota state and earlier failed runs used to choose the fallback."
+			},
+			{
+				"name": "trackerMapRetry.deploying",
+				"type": "boolean",
+				"required": true,
+				"description": "Whether the task deploys; a deployment does not use the default model."
 			},
 			{
 				"name": "geminiTaskHold.item",
@@ -1478,6 +1543,118 @@
 				"outputs": [
 					{
 						"name": "trackerExplicitModel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPullLandingWork",
+				"inputs": [
+					{
+						"name": "trackerPullLandingWork.title",
+						"type": "string",
+						"required": true,
+						"description": "Task title; a leading repository and issue number is ignored."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPullLandingWork",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMapWork",
+				"inputs": [
+					{
+						"name": "trackerMapWork.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker task whose title, notes and brief show whether it is Wayfinder or pull request landing work."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMapWork",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMapEmberRoute",
+				"inputs": [
+					{
+						"name": "trackerMapEmberRoute.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker task to route. A task with an explicit model is left to the normal choice."
+					},
+					{
+						"name": "trackerMapEmberRoute.ladder",
+						"type": "TrackerModelRung[]",
+						"required": true,
+						"description": "Model ladder the chosen rung is taken from."
+					},
+					{
+						"name": "trackerMapEmberRoute.options",
+						"type": "TrackerModelSelectionOptions",
+						"required": true,
+						"description": "Escape words, Codex quota state and earlier failed runs that decide between the default and a fallback model."
+					},
+					{
+						"name": "trackerMapEmberRoute.deploying",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the task deploys; a deployment does not use the default model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMapEmberRoute",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerMapRetry",
+				"inputs": [
+					{
+						"name": "trackerMapRetry.item",
+						"type": "TrackerModelItem",
+						"required": true,
+						"description": "Tracker task whose run failed."
+					},
+					{
+						"name": "trackerMapRetry.run",
+						"type": "{ model: string; failure_reason?: string | null }",
+						"required": true,
+						"description": "The failed run: its model and the recorded reason."
+					},
+					{
+						"name": "trackerMapRetry.options",
+						"type": "TrackerModelSelectionOptions",
+						"required": true,
+						"description": "Model configuration, Codex quota state and earlier failed runs used to choose the fallback."
+					},
+					{
+						"name": "trackerMapRetry.deploying",
+						"type": "boolean",
+						"required": true,
+						"description": "Whether the task deploys; a deployment does not use the default model."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerMapRetry",
 						"type": "unknown"
 					}
 				],

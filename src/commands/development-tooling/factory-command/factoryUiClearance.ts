@@ -1,3 +1,4 @@
+// @harness-uid u_t4mk72yxla
 export function isVaultClearance(part: string, target: string) {
 	return (
 		part === 'vault-chief' &&

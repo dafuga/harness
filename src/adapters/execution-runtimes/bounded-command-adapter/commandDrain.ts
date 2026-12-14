@@ -1,3 +1,4 @@
+// @harness-uid u_xmdbosntlk
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { commandDeadlines } from './commandDeadlines';
 

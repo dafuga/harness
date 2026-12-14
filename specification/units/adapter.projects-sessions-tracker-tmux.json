@@ -94,6 +94,7 @@
 			"trackerManagedResume",
 			"resumedProviderCommand",
 			"TrackerManagedResume",
+			"managedSessionListing",
 			"trackerManagedVerification",
 			"workerScript",
 			"launchTmux",
@@ -524,6 +525,16 @@
 				"required": true
 			},
 			{
+				"name": "managedSessionListing.tmux",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "managedSessionListing.signal",
+				"type": "AbortSignal",
+				"required": true
+			},
+			{
 				"name": "trackerManagedVerification.directory",
 				"type": "string",
 				"required": true
@@ -718,6 +729,16 @@
 			{
 				"name": "killUnchangedPane.attempt",
 				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "killUnchangedPane.cli",
+				"type": "TrackerAddressedCli",
+				"required": true
+			},
+			{
+				"name": "killUnchangedPane.stillComplete",
+				"type": "() => boolean",
 				"required": true
 			},
 			{
@@ -1798,6 +1819,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "managedSessionListing",
+				"inputs": [
+					{
+						"name": "managedSessionListing.tmux",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "managedSessionListing.signal",
+						"type": "AbortSignal",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "managedSessionListing",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
 				"name": "trackerManagedVerification",
 				"inputs": [
 					{
@@ -2182,6 +2226,16 @@
 					{
 						"name": "killUnchangedPane.attempt",
 						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "killUnchangedPane.cli",
+						"type": "TrackerAddressedCli",
+						"required": true
+					},
+					{
+						"name": "killUnchangedPane.stillComplete",
+						"type": "() => boolean",
 						"required": true
 					},
 					{
@@ -2668,6 +2722,11 @@
 		},
 		{
 			"unit": "adapter.projects-sessions-tracker-tmux-adapter-tracker-tmux-windows",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.process-descendants",
 			"via": "import",
 			"origin": "derived"
 		},

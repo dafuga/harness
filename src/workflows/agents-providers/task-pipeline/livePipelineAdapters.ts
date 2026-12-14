@@ -1,3 +1,4 @@
+// @harness-uid u_xlobphj6mq
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';

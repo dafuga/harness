@@ -1,3 +1,4 @@
+// @harness-uid u_mhy7m47fzd
 import { createHash } from 'node:crypto';
 import { lstatSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';

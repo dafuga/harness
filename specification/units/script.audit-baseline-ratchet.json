@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"id": "script.audit-baseline-ratchet",
+	"uid": "u_i7c3wr6kpn",
+	"kind": "script",
+	"title": "audit-baseline-ratchet",
+	"responsibility": "Lists audit debt entries that are new or larger than on the base commit.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/audit-baseline-ratchet.ts"],
+		"symbols": ["auditBaselineGrowth", "auditBaselineGrowthSince"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "auditBaselineGrowth.before",
+				"type": "AuditBaselineEntry[]",
+				"required": true,
+				"description": "Entries on the base commit."
+			},
+			{
+				"name": "auditBaselineGrowth.after",
+				"type": "AuditBaselineEntry[]",
+				"required": true,
+				"description": "Entries in the working tree."
+			},
+			{
+				"name": "auditBaselineGrowthSince.ref",
+				"type": "string",
+				"required": true,
+				"description": "Base commit to compare with."
+			}
+		],
+		"outputs": [
+			{
+				"name": "auditBaselineGrowth",
+				"type": "string[]",
+				"description": "One line for each new or larger entry."
+			},
+			{
+				"name": "auditBaselineGrowthSince",
+				"type": "string[]",
+				"description": "One line for each new or larger entry; empty when the base has no list."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "auditBaselineGrowth",
+				"inputs": [
+					{
+						"name": "auditBaselineGrowth.before",
+						"type": "AuditBaselineEntry[]",
+						"required": true,
+						"description": "Entries on the base commit."
+					},
+					{
+						"name": "auditBaselineGrowth.after",
+						"type": "AuditBaselineEntry[]",
+						"required": true,
+						"description": "Entries in the working tree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "auditBaselineGrowth",
+						"type": "string[]",
+						"description": "One line for each new or larger entry."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "auditBaselineGrowthSince",
+				"inputs": [
+					{
+						"name": "auditBaselineGrowthSince.ref",
+						"type": "string",
+						"required": true,
+						"description": "Base commit to compare with."
+					}
+				],
+				"outputs": [
+					{
+						"name": "auditBaselineGrowthSince",
+						"type": "string[]",
+						"description": "One line for each new or larger entry; empty when the base has no list."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "audit.development-tooling-audit-baseline",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/audit-baseline-ratchet.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/audit-baseline-ratchet.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

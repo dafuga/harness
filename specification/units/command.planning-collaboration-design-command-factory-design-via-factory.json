@@ -5,18 +5,14 @@
 	"kind": "command",
 	"title": "factoryDesignViaFactory",
 	"responsibility": "Run DesignFactory with project-scoped file, Git and review adapters and return the validated design receipt.",
-	"responsibilityOrigin": "derived",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"
-		],
-		"symbols": [
-			"runDesignViaFactory"
-		]
+		"source": ["src/commands/planning-collaboration/design-command/factoryDesignViaFactory.ts"],
+		"symbols": ["runDesignViaFactory"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "runDesignViaFactory.name",
@@ -42,10 +38,11 @@
 		"errors": [
 			{
 				"name": "ExpectedCliError",
-				"type": "thrown"
+				"type": "thrown",
+				"description": "Rejects invalid inputs, unavailable dependencies or failed factory checks."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "runDesignViaFactory",

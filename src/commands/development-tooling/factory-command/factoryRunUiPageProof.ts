@@ -1,3 +1,4 @@
+// @harness-uid u_h6d7m6p4de
 import { basename } from 'node:path';
 import type { Page } from '@playwright/test';
 import { uiStage } from './factoryRunUiStage';

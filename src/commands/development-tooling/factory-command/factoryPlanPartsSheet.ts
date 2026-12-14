@@ -1,3 +1,4 @@
+// @harness-uid u_dnm3nrtzit
 import { PNG } from 'pngjs';
 import { z } from 'zod';
 

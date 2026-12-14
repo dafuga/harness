@@ -618,7 +618,13 @@
 			}
 		]
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-bounded-command-adapter-command-drain",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",

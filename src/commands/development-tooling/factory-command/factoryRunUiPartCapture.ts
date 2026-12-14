@@ -1,3 +1,4 @@
+// @harness-uid u_azpn7vgv3q
 import { isVaultClearance } from './factoryUiClearance';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

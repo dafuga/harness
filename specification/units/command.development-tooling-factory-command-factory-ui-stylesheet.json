@@ -1,0 +1,141 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-ui-stylesheet",
+	"uid": "u_w5kayhyz7r",
+	"kind": "command",
+	"title": "factoryUiStylesheet",
+	"responsibility": "Owns the factoryUiStylesheet command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryUiStylesheet.ts"],
+		"symbols": ["sharedHub", "styleFiles", "hubCascade"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "styleFiles.shared",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "styleFiles.slot",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "hubCascade.files",
+				"type": "Map<string, string>",
+				"required": true
+			},
+			{
+				"name": "hubCascade.shared",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "hubCascade.slot",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "sharedHub",
+				"type": "unknown"
+			},
+			{
+				"name": "styleFiles",
+				"type": "unknown"
+			},
+			{
+				"name": "hubCascade",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "styleFiles",
+				"inputs": [
+					{
+						"name": "styleFiles.shared",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "styleFiles.slot",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "styleFiles",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hubCascade",
+				"inputs": [
+					{
+						"name": "hubCascade.files",
+						"type": "Map<string, string>",
+						"required": true
+					},
+					{
+						"name": "hubCascade.shared",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "hubCascade.slot",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubCascade",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-page-slot",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryUiStylesheet.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryUiStylesheet.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1959,11 +1959,6 @@
 				"required": true
 			},
 			{
-				"name": "withTrackerRunUsage.now",
-				"type": "number",
-				"required": true
-			},
-			{
 				"name": "withTrackerRunUsage.signal",
 				"type": "AbortSignal",
 				"required": true
@@ -2457,7 +2452,7 @@
 			},
 			{
 				"name": "trackerRetryEvidence.failing",
-				"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+				"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'> & Partial<Pick<TrackerEvidenceRun, 'failure_reason' | 'outcome'>>",
 				"required": false
 			},
 			{
@@ -6748,11 +6743,6 @@
 						"required": true
 					},
 					{
-						"name": "withTrackerRunUsage.now",
-						"type": "number",
-						"required": true
-					},
-					{
 						"name": "withTrackerRunUsage.signal",
 						"type": "AbortSignal",
 						"required": true
@@ -7714,7 +7704,7 @@
 					},
 					{
 						"name": "trackerRetryEvidence.failing",
-						"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'>",
+						"type": "Pick<TrackerEvidenceRun, 'node' | 'id' | 'model' | 'effort'> & Partial<Pick<TrackerEvidenceRun, 'failure_reason' | 'outcome'>>",
 						"required": false
 					}
 				],

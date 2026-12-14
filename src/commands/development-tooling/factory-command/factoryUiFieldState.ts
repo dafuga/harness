@@ -1,3 +1,4 @@
+// @harness-uid u_f2bj7bwsen
 import ts from 'typescript';
 // A direct template event may select a literal in a local typed $state union.
 // Never authorize writes to a prop, a member, or inside a general helper.

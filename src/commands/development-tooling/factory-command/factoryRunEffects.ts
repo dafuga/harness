@@ -1,3 +1,4 @@
+// @harness-uid u_rdj4r2qn5i
 import { execFileSync } from 'node:child_process';
 
 const activeStates = new Set(['initial', 'continue', 'in-progress', 'running']);

@@ -35,7 +35,8 @@
 			{
 				"name": "VaultBrokerServerAdapter.listenPhone.port",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Loopback port for phone requests, 0 to 65535; 0 lets the system choose one."
 			}
 		],
 		"outputs": [
@@ -107,7 +108,7 @@
 				],
 				"errors": [
 					{
-						"name": "ExpectedCliError",
+						"name": "phone listener refused",
 						"type": "thrown",
 						"description": "Rejects if private-browser delivery is absent, the port is invalid or already in use, or a phone listener is already active."
 					}

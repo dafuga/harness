@@ -9,10 +9,10 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/commands/development-tooling/factory-command/factoryRunCallFactory.ts"],
-		"symbols": ["createSubFactoryCaller"]
+		"symbols": ["createSubFactoryCaller", "stepFactoryCalls", "finishFactoryCalls"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "createSubFactoryCaller.cfg",
@@ -31,7 +31,33 @@
 			},
 			{
 				"name": "createSubFactoryCaller.runChild",
-				"type": "RunFactoryFn",
+				"type": "typeof runFactory",
+				"required": true
+			},
+			{
+				"name": "stepFactoryCalls.args",
+				"type": "Parameters<typeof createSubFactoryCaller>",
+				"required": false
+			},
+			{
+				"name": "finishFactoryCalls.calls",
+				"type": "ReturnType<typeof stepFactoryCalls>",
+				"required": true
+			},
+			{
+				"name": "finishFactoryCalls.step",
+				"type": "FactoryRunStepSpec",
+				"required": true
+			},
+			{
+				"name": "finishFactoryCalls.inputs",
+				"type": "Record<string, unknown>",
+				"required": true,
+				"unknownReason": "Each called factory declares its own inputs; they are passed on unchanged."
+			},
+			{
+				"name": "finishFactoryCalls.result",
+				"type": "Awaited<ReturnType<typeof runFactoryRunStep>>",
 				"required": true
 			}
 		],
@@ -39,10 +65,18 @@
 			{
 				"name": "createSubFactoryCaller",
 				"type": "FactoryCallFactoryCaller"
+			},
+			{
+				"name": "stepFactoryCalls",
+				"type": "unknown"
+			},
+			{
+				"name": "finishFactoryCalls",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "createSubFactoryCaller",
@@ -64,7 +98,7 @@
 					},
 					{
 						"name": "createSubFactoryCaller.runChild",
-						"type": "RunFactoryFn",
+						"type": "typeof runFactory",
 						"required": true
 					}
 				],
@@ -76,6 +110,58 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "stepFactoryCalls",
+				"inputs": [
+					{
+						"name": "stepFactoryCalls.args",
+						"type": "Parameters<typeof createSubFactoryCaller>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "stepFactoryCalls",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "finishFactoryCalls",
+				"inputs": [
+					{
+						"name": "finishFactoryCalls.calls",
+						"type": "ReturnType<typeof stepFactoryCalls>",
+						"required": true
+					},
+					{
+						"name": "finishFactoryCalls.step",
+						"type": "FactoryRunStepSpec",
+						"required": true
+					},
+					{
+						"name": "finishFactoryCalls.inputs",
+						"type": "Record<string, unknown>",
+						"required": true,
+						"unknownReason": "Each called factory declares its own inputs; they are passed on unchanged."
+					},
+					{
+						"name": "finishFactoryCalls.result",
+						"type": "Awaited<ReturnType<typeof runFactoryRunStep>>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "finishFactoryCalls",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -88,6 +174,11 @@
 		},
 		{
 			"unit": "command.development-tooling-factory-command-factory-run-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-run-ui-module-tests",
 			"via": "import",
 			"origin": "derived"
 		},

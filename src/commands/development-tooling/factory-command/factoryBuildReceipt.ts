@@ -1,3 +1,4 @@
+// @harness-uid u_cyfcy4yv4b
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual as equal } from 'node:util';

@@ -1,3 +1,4 @@
+// @harness-uid u_ccp7eb3snd
 import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';

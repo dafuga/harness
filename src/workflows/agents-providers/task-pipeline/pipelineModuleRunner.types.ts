@@ -1,3 +1,4 @@
+// @harness-uid u_yft4dmdmqj
 import type { PipelineStore } from './pipelineStore';
 import type { PipelineAdapters, PipelinePlan } from './taskPipeline.types';
 
