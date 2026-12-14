@@ -1,0 +1,70 @@
+[
+	{
+		"id": "sync-d1-tables:call",
+		"lane": "call",
+		"description": "Verify sync-d1-tables returns declared outputs [syncResult] and atomically upserts owner-scoped D1 tables for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId",
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"syncResult"
+		],
+		"actionReplies": {
+			"d1:write": {
+				"syncResult": "syncResult-sample"
+			}
+		}
+	},
+	{
+		"id": "sync-d1-tables:failure",
+		"lane": "failure",
+		"description": "Verify sync-d1-tables honors failurePolicy (stop) on D1 write error or stale synced_at timestamp.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId",
+			"snapshot"
+		]
+	},
+	{
+		"id": "sync-d1-tables:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [synced, skipped, failed] while leaving hub_vault_requests untouched.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId",
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"syncResult"
+		],
+		"actionReplies": {
+			"d1:write": {
+				"syncResult": "syncResult-sample"
+			}
+		}
+	},
+	{
+		"id": "sync-d1-tables:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SyncHubTables.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId",
+			"snapshot"
+		],
+		"expectedOutputFields": [
+			"syncResult"
+		],
+		"actionReplies": {
+			"d1:write": {
+				"syncResult": "syncResult-sample"
+			}
+		}
+	}
+]

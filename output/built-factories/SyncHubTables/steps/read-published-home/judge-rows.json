@@ -1,0 +1,25 @@
+[
+	{
+		"id": "read-published-home:call",
+		"lane": "call",
+		"description": "Verify read-published-home returns declared output [snapshot] for valid ownerId input.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId"
+		],
+		"expectedOutputFields": [
+			"snapshot"
+		]
+	},
+	{
+		"id": "read-published-home:failure",
+		"lane": "failure",
+		"description": "Verify read-published-home stops on error without touching existing rows when home:read fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"ownerId"
+		]
+	}
+]
