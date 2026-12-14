@@ -241,7 +241,7 @@ export function designCoverageIssues(
 		}
 		const isScheduledStateOnly =
 			/^(?:Hub)?Scheduled(?:Page)?$/i.test(target.trim()) &&
-			/^(?:button#pg-(?:open-chat|close-detail|retry)|p\.cal-disabled-reason)$/.test(b.selector.trim());
+			/^(?:button#pg-(?:open-chat|close-detail|retry)|p\.cal-disabled-reason|div\.cal-(?:agenda|month-grid))$/.test(b.selector.trim());
 		if (!isScheduledStateOnly && !selectorMatchesHtml(b.selector, vp.html, b.kind === 'field')) {
 			pushUnique(
 				`Phantom binding ${b.kind} "${b.selector}" (${b.label}) matches no visible element in the design HTML; remove it`

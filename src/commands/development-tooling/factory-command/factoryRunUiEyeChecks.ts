@@ -16,6 +16,10 @@ import {
 	collectCroppedImagesMetrics
 } from './factoryRunUiEyeCroppedImg';
 import {
+	auditCalendarGeometryIssues,
+	collectCalendarGeometryMetrics
+} from './factoryRunUiEyeCalendar';
+import {
 	auditPlaceholderTextIssues,
 	auditRawStatusLabelIssues
 } from './factoryRunUiEyeRawStatus';
@@ -72,7 +76,8 @@ export function auditRenderedDomIssues(
 		...sectionIssues(snap, spec),
 		...headingAlignmentIssues(snap, spec),
 		...navigationAndButtonIssues(snap, spec),
-		...rowAndListAlignmentIssues(snap)
+		...rowAndListAlignmentIssues(snap),
+		...auditCalendarGeometryIssues(snap, spec, vp)
 	];
 }
 
@@ -82,7 +87,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, croppedImgs, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints, rowAlign] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, croppedImgs, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints, rowAlign, calGeom] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -99,7 +104,8 @@ export async function collectRenderedDomSnapshot(
 			collectPunctAndWrapSepMetrics(page, part),
 			collectFlexBlankAndDialogHintMetrics(page, part),
 			collectJudgeExtraHintMetrics(page, part),
-			collectRowAndListAlignmentMetrics(page, part)
+			collectRowAndListAlignmentMetrics(page, part),
+			collectCalendarGeometryMetrics(page, part)
 		]);
 	return {
 		isShell,
@@ -120,7 +126,8 @@ export async function collectRenderedDomSnapshot(
 		...punctWrap,
 		...flexDialog,
 		...extraHints,
-		...rowAlign
+		...rowAlign,
+		...calGeom
 	};
 }
 

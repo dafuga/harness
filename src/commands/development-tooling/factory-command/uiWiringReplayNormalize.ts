@@ -11,9 +11,9 @@ import {
 	isHubPagesShellTarget
 } from './uiWiringShellStates';
 import {
-	hubScheduledCalendarFilterRules,
 	hubScheduledCalendarStates,
-	isHubScheduledTarget
+	isHubScheduledTarget,
+	normalizeScheduledPlan
 } from './uiWiringScheduledStates';
 import {
 	isTasksBoardTarget,
@@ -114,54 +114,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const cleaned = ensureExplorerPlanClean({ ...designRes.plan, bindings: bindRes.bindings, states: stateRes.states });
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const finalPlan = withParams.plan as T;
-	let filterChanged = false;
-	if (isHubScheduledTarget(finalPlan.target)) {
-		for (const b of finalPlan.bindings) {
-			if (b.prop === 'selectRun' && b.selector === 'button#pg-select-run') b.selector = 'button.cal-event';
-		}
-		const pagePath = pageComp ?? 'packages/reports/src/built/pages/HubScheduledPage.svelte';
-		for (const extraField of [
-			{ prop: 'referenceDate', label: 'Reference clock', selector: 'span.cal-range', step: 'calendar-clock' },
-			{ prop: 'openChatUnavailableReason', label: 'Open chat reason', selector: 'p.cal-disabled-reason', step: 'calendar-detail' }
-		]) {
-			if (!finalPlan.bindings.some((b) => b.kind === 'field' && b.prop === extraField.prop)) {
-				finalPlan.bindings.push({
-					kind: 'field',
-					selector: extraField.selector,
-					label: extraField.label,
-					component: pagePath,
-					prop: extraField.prop,
-					factory: 'ui-local',
-					step: extraField.step,
-					port: extraField.prop,
-					apiRequest: 'local only',
-					module: `output/built-factories/ui-local/steps/${extraField.step}/${extraField.step}.ts`,
-					moduleSha256: null,
-					definitionSha256: null
-				});
-				filterChanged = true;
-			}
-		}
-		if (Array.isArray(finalPlan.inventory)) {
-			const filtered = finalPlan.inventory.filter((i) => !/^button#pg-select-run\b/.test(i.selector));
-			if (filtered.length !== finalPlan.inventory.length) {
-				if (!filtered.some((i) => i.selector === 'button.cal-event')) {
-					filtered.push({ kind: 'action', selector: 'button.cal-event', label: 'Select run' });
-				}
-				finalPlan.inventory = filtered;
-				filterChanged = true;
-			}
-		}
-		const rules = hubScheduledCalendarFilterRules();
-		if (JSON.stringify(finalPlan.filterRules) !== JSON.stringify(rules)) {
-			finalPlan.filterRules = rules;
-			filterChanged = true;
-		}
-		if (finalPlan.initialFilter !== 'all') {
-			finalPlan.initialFilter = 'all';
-			filterChanged = true;
-		}
-	}
+	let filterChanged = normalizeScheduledPlan(finalPlan, pageComp);
 	if (isTasksBoardTarget(finalPlan.target) && Array.isArray(finalPlan.inventory)) {
 		const allowed = new Set(finalPlan.bindings.map((b) => b.selector));
 		const filtered = finalPlan.inventory.filter((i) => allowed.has(i.selector));

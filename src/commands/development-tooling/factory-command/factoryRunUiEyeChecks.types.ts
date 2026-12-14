@@ -92,6 +92,20 @@ export type RenderedDomSnapshot = {
 	statusLabelLeaves?: Array<{ el: string; text: string }>;
 	placeholderTextLeaves?: Array<{ el: string; text: string }>;
 	visibleIconControls?: Array<{ el: string; label: string; width: number; height: number }>;
+	calendarWeek?: {
+		trackLeft: number;
+		trackWidth: number;
+		bodyTop: number;
+		bodyHeight: number;
+		blocks: Array<{
+			timeText: string;
+			left: number;
+			top: number;
+			width: number;
+			height: number;
+			expectedTopPct: number | null;
+		}>;
+	} | null;
 };
 
 export type SiblingRowInfo = {
