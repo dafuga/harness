@@ -4,6 +4,7 @@ import {
 	buildChiefChatPayload,
 	emptyLiveBase,
 	epochToIso,
+	formatUnreadableAsksMessage,
 	interpretChatReceipt,
 	mapLivePageResponse
 } from '../packages/hub/src/lib/preview/v12LiveContract';
@@ -111,5 +112,18 @@ describe('v12LiveContract', () => {
 		expect(unconf.label).toBe('Not delivered');
 
 		expect(interpretChatReceipt(500, { error: 'DB unavailable' }).state).toBe('refused');
+	});
+
+	test('unreadable count formatting for NeedsYouList and NeedsYouAnswer', () => {
+		expect(formatUnreadableAsksMessage(0, false)).toBeNull();
+		expect(formatUnreadableAsksMessage(1, false)).toBe('1 question cannot be shown here.');
+		expect(formatUnreadableAsksMessage(3, false)).toBe('3 questions cannot be shown here.');
+		expect(formatUnreadableAsksMessage(1, true)).toBe('This question cannot be shown here.');
+		const listRes = mapLivePageResponse('NeedsYouList', { asks: [], unreadable: 2 }, { asks: [{ id: 's' }] }, {}, 'asks');
+		expect(listRes.asks).toEqual([]);
+		expect(listRes.unreadable).toBe(2);
+		const ansRes = mapLivePageResponse('NeedsYouAnswer', { asks: [], unreadable: 1 }, { ask: { id: 's' } }, { itemId: 'x' }, 'asks');
+		expect(ansRes.ask).toBeNull();
+		expect(ansRes.unreadable).toBe(1);
 	});
 });

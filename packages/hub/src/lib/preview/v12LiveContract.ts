@@ -69,6 +69,13 @@ export function emptyLiveBase(sampleProps: Record<string, unknown>): Record<stri
 	return out;
 }
 
+export function formatUnreadableAsksMessage(unreadable: number, isAnswerPage = false): string | null {
+	const count = Number.isFinite(unreadable) ? Math.max(0, Math.floor(unreadable)) : 0;
+	if (count <= 0) return null;
+	if (isAnswerPage) return 'This question cannot be shown here.';
+	return count === 1 ? '1 question cannot be shown here.' : `${count} questions cannot be shown here.`;
+}
+
 /** Map a live API response into page props starting strictly from emptyLiveBase (zero sample bleed). */
 export function mapLivePageResponse(
 	pageName: string,
@@ -86,6 +93,15 @@ export function mapLivePageResponse(
 		const want = String(params.itemId ?? '').trim();
 		const match = list.find((a: any) => String(a?.itemId ?? a?.id ?? '') === want) ?? null;
 		merged.ask = match;
+		merged.unreadable = Math.max(0, Number(data.unreadable ?? 0) || 0);
+		return merged;
+	}
+	if (pageName === 'NeedsYouList') {
+		const list = Array.isArray(data.asks) ? data.asks : [];
+		for (const [k, v] of Object.entries(merged)) {
+			if (Array.isArray(v)) merged[k] = list;
+		}
+		merged.unreadable = Math.max(0, Number(data.unreadable ?? 0) || 0);
 		return merged;
 	}
 	if (pageName === 'Reminders') {
