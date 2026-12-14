@@ -124,7 +124,14 @@ export function normalizeScheduledPlan(finalPlan: NormalizablePlan, pageComp: st
 		changed = true;
 	};
 	for (const f of CAL_GEOM_FIELDS) {
-		addLocal(pagePath, 'field', f.prop, f.label, f.selector, f.step);
+		const pageSel = `main.ny ${f.selector}`;
+		for (const b of finalPlan.bindings) {
+			if (b.component === pagePath && b.kind === 'field' && b.prop === f.prop && b.selector === f.selector) {
+				b.selector = pageSel;
+				changed = true;
+			}
+		}
+		addLocal(pagePath, 'field', f.prop, f.label, pageSel, f.step);
 		addLocal(CAL_COMP, 'field', f.prop, f.label, f.selector, f.step);
 	}
 	addLocal(CAL_COMP, 'action', 'selectRun', 'Select run', 'button.cal-event', 'select-run');
