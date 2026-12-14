@@ -567,7 +567,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 36,
@@ -587,7 +587,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 36,
@@ -607,7 +607,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs Name Type Description title string Card heading. Outputs Name Type Description card element Rendered card. Errors Renders safely when optional content is missing. States",
             "box": {
               "x": 0,
@@ -1225,7 +1225,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs Name Type Description title string Card heading. Outputs Name Type Description card element Rendered card. Errors Renders safely when optional content is missing. States",
             "box": {
               "x": 0,
@@ -1663,7 +1663,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 24,
@@ -1703,7 +1703,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 24,
@@ -1928,7 +1928,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 12,
@@ -1948,7 +1948,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 12,
@@ -1968,7 +1968,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs Name Type Description title string Card heading. Outputs Name Type Description card element Rendered card. Errors Renders safely when optional content is missing. States",
             "box": {
               "x": 0,
@@ -2586,7 +2586,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs Name Type Description title string Card heading. Outputs Name Type Description card element Rendered card. Errors Renders safely when optional content is missing. States",
             "box": {
               "x": 0,
@@ -3024,7 +3024,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 12,
@@ -3064,7 +3064,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 12,
@@ -3289,7 +3289,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 12,
@@ -3309,7 +3309,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 12,
@@ -3329,7 +3329,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs title string Card heading. Outputs card element Rendered card. Errors Renders safely when optional content is missing. States Populated Empty Used in Tasks TasksBoard Us",
             "box": {
               "x": 0,
@@ -3923,7 +3923,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Components / Card Pages Components Factories Modules Card Screenshots Desktop · Tablet · Phone Inputs title string Card heading. Outputs card element Rendered card. Errors Renders safely when optional content is missing. States Populated Empty Used in Tasks TasksBoard Us",
             "box": {
               "x": 0,
@@ -4337,7 +4337,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Card",
             "box": {
               "x": 12,
@@ -4377,7 +4377,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/components/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Screenshots Desktop · Tablet · Phone",
             "box": {
               "x": 12,
