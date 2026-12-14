@@ -39,6 +39,7 @@ export type RenderedDomSnapshot = {
 	brokenImages?: Array<{ src: string; alt: string }>;
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
+	gluedTexts?: Array<{ el: string; text: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -435,6 +436,13 @@ export function auditRenderedDomIssues(
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 		issues.push(
 			`Asymmetric page margins on ${m.el} at ${vp} (left=${m.leftMargin}px, right=${m.rightMargin}px, diff=${Math.abs(m.leftMargin - m.rightMargin)}px > 4px); keep left and right content margins balanced`
+		);
+	}
+	if (snap.gluedTexts?.length) {
+		const g = snap.gluedTexts[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Glued words or number+word without separator on ${g.el} at ${vp} ("${g.text.slice(0, 40)}"); insert an explicit space or " · " separator`
 		);
 	}
 	issues.push(...countAndGapIssues(snap, spec));
@@ -987,6 +995,73 @@ export async function collectRenderedDomSnapshot(
 					}
 				}
 			}
+			const gluedTexts: Array<{ el: string; text: string }> = [];
+			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/;
+			const seenGlued = new Set<string>();
+			const pushGlued = (el: Element, sample: string) => {
+				if (gluedTexts.length >= 4 || seenGlued.has(sample)) return;
+				seenGlued.add(sample);
+				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+				gluedTexts.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: sample.slice(0, 48) });
+			};
+			const nodeEdgeRect = (node: Node): DOMRect | null => {
+				if (node.nodeType === Node.TEXT_NODE) {
+					const r = document.createRange();
+					r.selectNodeContents(node);
+					const rects = Array.from(r.getClientRects()).filter((x) => x.width > 0 && x.height > 0);
+					return rects.length ? rects[rects.length - 1] : null;
+				}
+				if (node.nodeType === Node.ELEMENT_NODE && vis(node as Element)) {
+					return (node as Element).getBoundingClientRect();
+				}
+				return null;
+			};
+			const nodeStartRect = (node: Node): DOMRect | null => {
+				if (node.nodeType === Node.TEXT_NODE) {
+					const r = document.createRange();
+					r.selectNodeContents(node);
+					const rects = Array.from(r.getClientRects()).filter((x) => x.width > 0 && x.height > 0);
+					return rects.length ? rects[0] : null;
+				}
+				if (node.nodeType === Node.ELEMENT_NODE && vis(node as Element)) {
+					return (node as Element).getBoundingClientRect();
+				}
+				return null;
+			};
+			for (const el of Array.from(root.querySelectorAll('p,span,div,li,a,button,h1,h2,h3,h4,dd,dt,small,strong')).filter(vis)) {
+				if (gluedTexts.length >= 4) break;
+				// Check single text nodes for number directly followed by word (e.g. "3linked")
+				for (const node of Array.from(el.childNodes)) {
+					if (node.nodeType === Node.TEXT_NODE) {
+						const raw = node.textContent ?? '';
+						const m = GLUED_NUM_WORD_RE.exec(raw);
+						if (m) pushGlued(el, m[0]);
+					}
+				}
+				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked")
+				const children = Array.from(el.childNodes).filter((n) => {
+					if (n.nodeType === Node.TEXT_NODE) return (n.textContent ?? '').length > 0;
+					if (n.nodeType === Node.ELEMENT_NODE) return vis(n as Element) && txt(n as Element).length > 0;
+					return false;
+				});
+				for (let i = 0; i + 1 < children.length && gluedTexts.length < 4; i += 1) {
+					const a = children[i];
+					const b = children[i + 1];
+					const aText = a.textContent ?? '';
+					const bText = b.textContent ?? '';
+					if (!aText || !bText) continue;
+					if (/\s$/.test(aText) || /^\s/.test(bText)) continue;
+					if (!/[A-Za-z0-9]$/.test(aText) || !/^[A-Za-z]/.test(bText)) continue;
+					const ar = nodeEdgeRect(a);
+					const br = nodeStartRect(b);
+					if (!ar || !br) continue;
+					const sameLine = Math.abs(ar.top - br.top) < Math.max(ar.height, br.height) * 0.7;
+					const visualGap = br.left - ar.right;
+					if (sameLine && visualGap < 2) {
+						pushGlued(el, `${aText.trim().slice(-16)}${bText.trim().slice(0, 16)}`);
+					}
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -1022,7 +1097,8 @@ export async function collectRenderedDomSnapshot(
 				unresolvedHxTokens,
 				brokenImages,
 				roundedBoxOverflows,
-				asymmetricMargins
+				asymmetricMargins,
+				gluedTexts
 			};
 		},
 		{ partName: part, shell: isShell }
