@@ -55,7 +55,7 @@ export function gitLocalRead(root: string, ...args: string[]): Buffer {
 
 export function isReplacedHubPageTarget(row: { path: string; content: string }): boolean {
 	return (
-		/^packages\/(?:reports|hub)\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/.test(row.path) &&
+		/^packages\/(?:reports|hub)\/src\/built\/(?:pages|components)\/Hub[A-Z]\w*\.svelte$/.test(row.path) &&
 		row.content.includes('\nStates: ') &&
 		row.content.includes(' -> ')
 	);

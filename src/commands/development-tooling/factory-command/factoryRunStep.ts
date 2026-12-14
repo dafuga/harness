@@ -65,21 +65,23 @@ function failedReceipt(info: {
 	attempt: number;
 	costUsd: number;
 	error: unknown;
+	status?: 'failed' | 'command fault';
 	rungHistory?: FactoryRunRungRecord[];
 	fallback?: FactoryRunFallbackRecord;
 }): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
 	const code = errorCode(info.error);
+	const isCommandFault = info.status === 'command fault';
 	return {
 		receipt: {
 			stepId: info.stepId,
-			status: 'failed',
-			attempts: code === 'PROVIDER_DOWN' || code === 'RATE_LIMITED' ? 0 : info.attempt,
+			status: info.status ?? 'failed',
+			attempts: isCommandFault || code === 'PROVIDER_DOWN' || code === 'RATE_LIMITED' ? 0 : info.attempt,
 			costUsd: info.costUsd,
 			outputs: [],
 			...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),
 			...(info.fallback ? { fallback: info.fallback } : {}),
 			error: errorText(info.error),
-			errorCode: code
+			errorCode: code ?? (isCommandFault ? 'COMMAND_FAULT' : undefined)
 		},
 		outputs: {}
 	};
@@ -93,10 +95,20 @@ async function handleStepFailure(params: {
 	run: FactoryStepRun;
 	attempt: number;
 	before: number;
+	beforeModelCalls: number;
 	error: unknown;
 	rungHistory: FactoryRunRungRecord[];
 }) {
 	const { step, tally } = params.run.deps;
+	if (step.kind === 'ai' && tally.modelCalls === params.beforeModelCalls) {
+		return failedReceipt({
+			stepId: step.id,
+			attempt: 0,
+			costUsd: tally.costUsd - params.before,
+			status: 'command fault',
+			error: params.error
+		});
+	}
 	if (step.kind === 'ai') {
 		return runGeminiFallbackStep({
 			run: params.run,
@@ -162,6 +174,7 @@ export async function runFactoryRunStep(
 	};
 	const limit = attemptLimit(step as unknown as FactoryStep);
 	const before = tally.costUsd;
+	const beforeModelCalls = tally.modelCalls;
 	let rungHistory: FactoryRunRungRecord[] = [];
 	let last: unknown;
 	for (let attempt = 1; attempt <= limit; attempt += 1) {
@@ -183,6 +196,7 @@ export async function runFactoryRunStep(
 				run: scopedRun,
 				attempt,
 				before,
+				beforeModelCalls,
 				error: res.error,
 				rungHistory
 			});

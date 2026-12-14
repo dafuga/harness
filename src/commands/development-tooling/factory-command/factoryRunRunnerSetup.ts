@@ -204,12 +204,13 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
 	const latestByStep = new Map<string, FactoryRunStepReceipt>();
 	for (const r of parts.receipts) latestByStep.set(r.stepId, r);
-	const failed = parts.stoppedAt ?? [...latestByStep.values()].find((r) => r.status === 'failed')?.stepId;
+	const commandFault = [...latestByStep.values()].find((r) => r.status === 'command fault')?.stepId;
+	const failed = parts.stoppedAt ?? commandFault ?? [...latestByStep.values()].find((r) => r.status === 'failed')?.stepId;
 	const receipt: FactoryRunReceipt = {
 		name: parts.name,
 		flow: parts.flow,
 		mode: cfg.mock ? 'mock' : 'live',
-		status: failed ? 'failed' : 'passed',
+		status: commandFault ? 'command fault' : failed ? 'failed' : 'passed',
 		stoppedAt: parts.stoppedAt,
 		...(cfg.model ? { model: cfg.model } : {}),
 		...(cfg.modelReason ? { modelReason: cfg.modelReason } : {}),
@@ -225,6 +226,7 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		...(parts.tally.resumed ? { resumed: parts.tally.resumed } : {}),
 		...(parts.tally.findingsFile ? { findingsFile: parts.tally.findingsFile } : {}),
 		...(parts.tally.findingsFile ? { findingsInPrompts: parts.tally.findingsInPrompts ?? [] } : {}),
+		...(parts.tally.callersToBeUpdated?.length ? { callersToBeUpdated: parts.tally.callersToBeUpdated } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

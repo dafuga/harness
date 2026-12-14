@@ -2,9 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { compile } from 'svelte/compiler';
+import ts from 'typescript';
 import { verifyUi } from './uiWiringSource';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { uiProps } from './factoryUiProps';
+import { siblingPath, typeResolver } from './factoryRunUiTargetApiGit';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { validateUiBuildRequestShape } from './factoryRunUiTargets';
@@ -135,6 +137,47 @@ async function verifyFileCompileAndMount(
 	}
 }
 
+function checkExistingTargetContracts(
+	plan: PlanShape,
+	params: PinPreflightParams,
+	reusedPaths: ReadonlySet<string>
+): string[] {
+	const issues: string[] = [];
+	const catalogRoot = params.workDir && existsSync(params.workDir) ? params.workDir : params.root;
+	const commit = params.planCommit && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(params.planCommit) ? params.planCommit : undefined;
+	const gitResolve = commit ? typeResolver(catalogRoot, commit) : undefined;
+	const resolve = (specifier: string, fromPath: string): ts.SourceFile | undefined => {
+		if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined;
+		if (gitResolve) {
+			try {
+				const fromGit = gitResolve(specifier, fromPath);
+				if (fromGit) return fromGit;
+			} catch {
+				/* commit may live in pins worktree; fall back to disk */
+			}
+		}
+		const rel = siblingPath(specifier, fromPath);
+		if (!rel || !existsSync(join(catalogRoot, rel))) return undefined;
+		return ts.createSourceFile(rel, readFileSync(join(catalogRoot, rel), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+	};
+	for (const cp of new Set(plan.bindings.map((b) => b.component))) {
+		if (reusedPaths.has(cp)) continue;
+		const isReplacedHub =
+			/^packages\/(?:reports|hub)\/src\/built\/(?:pages|components)\/Hub[A-Z]\w*\.svelte$/.test(cp) &&
+			plan.states.length > 0 &&
+			plan.bindings.length > 0;
+		if (isReplacedHub) continue;
+		const existingSrc = readExistingComponentSource(cp, catalogRoot, params);
+		if (!existingSrc) continue;
+		try {
+			uiProps(existingSrc, false, resolve, cp);
+		} catch (e) {
+			issues.push(`Existing target prop contract failed (${cp}): ${e instanceof Error ? e.message : String(e)}`);
+		}
+	}
+	return issues;
+}
+
 export async function runPinPreflight(params: PinPreflightParams): Promise<PinPreflightResult> {
 	const plan = loadPreflightPlan(params);
 	if (!plan) return { page: params.page, ok: false, issues: ['Missing uiWiring plan'], files: [] };
@@ -143,6 +186,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 	const bundleJson = JSON.stringify(bundle);
 	const issues: string[] = [
 		...validateApprovedPlanShape(plan, params),
+		...checkExistingTargetContracts(plan, params, reusedPaths),
 		...privacyIssuesInPlan(plan, { root: params.root }),
 		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),
 		...uiColorTokenIssues(params.root, bundleJson)

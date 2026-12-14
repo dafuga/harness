@@ -156,13 +156,13 @@ export interface FactoryRecordedAction {
 
 import type { FactoryModelScript } from './factoryBuild.types';
 
-export type FactoryRunStepStatus = 'passed' | 'failed' | 'skipped';
+export type FactoryRunStepStatus = 'passed' | 'failed' | 'skipped' | 'command fault';
 
 export interface FactoryRunRungRecord {
 	rungIndex: number;
 	model: string;
 	effort: string;
-	status: 'passed' | 'failed';
+	status: 'passed' | 'failed' | 'command fault';
 	costUsd: number;
 	error?: string;
 }
@@ -196,7 +196,7 @@ export interface FactoryRunReceipt {
 	name: string;
 	flow: string;
 	mode: 'mock' | 'live';
-	status: 'passed' | 'failed';
+	status: 'passed' | 'failed' | 'command fault';
 	stoppedAt?: string;
 	model?: string;
 	modelReason?: string;
@@ -248,6 +248,12 @@ export interface FactoryRunReceipt {
 		sha256: string;
 	};
 	findingsInPrompts?: Array<'code-part' | 'eye-review' | 'run-test-factory'>;
+	callersToBeUpdated?: Array<{
+		target: string;
+		addedProps: string[];
+		removedProps: string[];
+		callers: string[];
+	}>;
 	receiptPath: string;
 }
 
@@ -264,6 +270,7 @@ export interface FactoryRunTally extends Pick<
 	| 'resumed'
 	| 'findingsFile'
 	| 'findingsInPrompts'
+	| 'callersToBeUpdated'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

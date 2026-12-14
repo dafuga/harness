@@ -6,6 +6,7 @@ import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { repairUiCode } from './factoryRunUiPrompt';
 import { buildVisualRepairPrompt, type UiVisualRepairBrief } from './factoryRunUiRepairLoop';
 import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
+import { detectReplacedTargetCallers } from './factoryRunUiTargetConsumers';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
@@ -104,6 +105,10 @@ export function buildStep(
 		) as ReusedCatalogComponent[];
 		const reusedPaths = reusedList.length ? new Set(reusedList.map((r) => r.path)) : undefined;
 		const pinnedCatalogProps = resolvePinnedCatalogProps(root, cfg, input, reusedList);
+		if (!cfg.mock && !draft && typeof input.planCommit === 'string' && Array.isArray(input['prepared-targets'])) {
+			const callers = detectReplacedTargetCallers(root, input.planCommit, input['prepared-targets'], promptPlan.bindings);
+			if (callers.length) ctx.tally.callersToBeUpdated = callers;
+		}
 		const visualRepair =
 			input._uiVisualRepair && typeof input._uiVisualRepair === 'object'
 				? (input._uiVisualRepair as UiVisualRepairBrief)
