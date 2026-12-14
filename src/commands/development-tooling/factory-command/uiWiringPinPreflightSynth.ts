@@ -121,7 +121,12 @@ function buildBodyLines(params: {
 	if (isPage) bodyLines.push(renderPageHeadingLine(plan.target, childPaths, byComponent, firstObjProp, firstObjRec));
 	if (crumbRoutes.length) bodyLines.push(renderCrumbNav(crumbRoutes, collected.propTypes, projectIdExpr, itemIdSource));
 	if (firstArrayProp) {
-		const filterField = resolvePlanFilterRules(plan).find((r) => r.collectionProp === firstArrayProp)?.matchField;
+		const filterStates = plan.states.map((s) => ({
+			name: s.name,
+			fixtureProps: s.fixtureProps,
+			notApplicable: typeof s.notApplicable === 'string' ? s.notApplicable : s.notApplicable ? 'not applicable' : undefined
+		}));
+		const filterField = resolvePlanFilterRules({ bindings: plan.bindings, states: filterStates }).find((r) => r.collectionProp === firstArrayProp)?.matchField;
 		bodyLines.push(renderFirstArraySection(firstArrayProp, firstArrayRecord(fixtureValuesFor(compPath, firstArrayProp)), cardChildren, byComponent, collected.propTypes, projectIdExpr, nonCrumbRoutes, usesTimeLabel, filterField));
 	} else {
 		bodyLines.push(...cardChildren.map((cp) => renderChildTag(cp, firstObjProp, byComponent, collected.propTypes)));
