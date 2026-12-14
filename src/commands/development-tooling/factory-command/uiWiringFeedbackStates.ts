@@ -3,7 +3,7 @@
 // Only `sampleMode` comes from outside; `phase`, `note`, `screenshot`, and `crop` are inner widget state.
 
 const FEEDBACK_COMPONENT = 'packages/reports/src/built/components/FeedbackWidget.svelte';
-const SAMPLE_PREVIEW = '/part-previews/95626fc157e7-thumb.webp';
+const SAMPLE_PREVIEW = '/part-previews/sample-page-thumb.webp';
 
 export function isFeedbackWidgetTarget(target: string): boolean {
 	return /(?:^|\/)FeedbackWidget(?:\.svelte)?$/.test(target.trim());

@@ -1,4 +1,6 @@
 // @harness-uid u_slotmap1
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { z } from 'zod';
 
 export const slotKindSchema = z.enum([
@@ -287,7 +289,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 					selector: '.status-line .status-quota',
 					kind: 'meta',
 					label: 'Provider + % left (e.g. Claude: 71% left; never raw id)',
-					source: 'quota[0].provider + quota[0].limits[0].left',
+					source: 'quota[0].provider + quota[0].limits[0].remainingPercent',
 					formatter: 'capitalizeProviderPercentLeft',
 					emptyText: 'No quota data'
 				}
@@ -321,7 +323,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 					selector: '.row-usage .row-value',
 					kind: 'meta',
 					label: 'Usage: Provider + % left (never subscription-1; 1 empty line)',
-					source: 'quota[0].provider + quota[0].limits[0].left',
+					source: 'quota[0].provider + quota[0].limits[0].remainingPercent',
 					formatter: 'capitalizeProviderPercentLeft',
 					emptyText: 'No usage data yet.'
 				},
@@ -534,15 +536,38 @@ function resolveSlotTokenInFixtures(
 	return { found: false, value: undefined };
 }
 
+const PREVIEW_URL_RE = /\/part-previews\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
+
+export function missingPreviewAssetIssues(
+	states: readonly StateFixtureLike[] | undefined,
+	root = process.cwd()
+): string[] {
+	if (!states?.length) return [];
+	const staticDir = join(root, 'packages', 'hub', 'static', 'part-previews');
+	if (!existsSync(staticDir)) return [];
+	const missing = new Set<string>();
+	const text = JSON.stringify(states);
+	for (const m of text.matchAll(PREVIEW_URL_RE)) {
+		const file = m[1];
+		if (!existsSync(join(staticDir, file))) {
+			missing.add(`/part-previews/${file}`);
+		}
+	}
+	return [...missing].sort().map(
+		(url) => `Fixture references missing preview asset "${url}" not found in packages/hub/static/part-previews (use fixed sample-*.webp fixtures)`
+	);
+}
+
 export function slotMapIssues(
 	slotMaps: readonly ComponentSlotMap[],
 	design: readonly DesignView[],
-	states?: readonly StateFixtureLike[]
+	states?: readonly StateFixtureLike[],
+	root = process.cwd()
 ): string[] {
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html ?? '';
 	const hasVariants = VARIANT_CLASS_RE.test(html);
 	const populatedProps = states?.find((s) => s.name === 'populated' && !s.notApplicable)?.fixtureProps;
-	const issues: string[] = [];
+	const issues: string[] = [...missingPreviewAssetIssues(states, root)];
 	for (const map of slotMaps) {
 		const usedFields = new Set<string>();
 		for (const slot of map.slots) {

@@ -5,6 +5,7 @@ import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
+import { missingPreviewAssetIssues } from './uiWiringSlotMap';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 
 type BindingLike = {
@@ -208,6 +209,25 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	return { plan: finalPlan, changed: mergedChanged };
 }
 
+const MISSING_PREVIEW_RE = /\/part-previews\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
+
+function repairMissingPreviewUrls<T>(value: T, target: string, root: string): { value: T; changed: boolean } {
+	const staticDir = join(root, 'packages', 'hub', 'static', 'part-previews');
+	if (!existsSync(staticDir)) return { value, changed: false };
+	const raw = JSON.stringify(value);
+	let changed = false;
+	const isCard = /Component/i.test(target);
+	const isFactory = /Factor/i.test(target);
+	const prefix = isFactory ? 'sample-factory' : isCard ? 'sample-card' : 'sample-page';
+	const repaired = raw.replace(MISSING_PREVIEW_RE, (full, file: string) => {
+		if (existsSync(join(staticDir, file))) return full;
+		changed = true;
+		const suffix = file.includes('-full.') ? '-full.webp' : '-thumb.webp';
+		return `/part-previews/${prefix}${suffix}`;
+	});
+	return changed ? { value: JSON.parse(repaired) as T, changed: true } : { value, changed: false };
+}
+
 /** Replay normalization and all plan checks on a stored run folder with an honest receipt entry. */
 export function replayNormalizePlanRun(runDir: string, root: string): { ok: boolean; issues: string[] } {
 	const wiringPath = join(runDir, 'ui-wiring.json');
@@ -215,12 +235,15 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 	const receiptPath = join(runDir, 'run-receipt.json');
 	const stored = JSON.parse(readFileSync(wiringPath, 'utf8')) as NormalizablePlan;
 	const { plan } = normalizeProposalPlan(stored);
+	const repairedStates = repairMissingPreviewUrls(plan.states, plan.target, root);
+	if (repairedStates.changed) plan.states = repairedStates.value;
 
 	const issues = [
 		...explorerPlanIssues(plan),
 		...designCoverageIssues(plan.target, plan.kind ?? 'page', plan.design ?? [], plan.bindings),
 		...missingRouteParamIssues(plan),
-		...stateFixtureIssues(plan as Parameters<typeof stateFixtureIssues>[0], root)
+		...stateFixtureIssues(plan as Parameters<typeof stateFixtureIssues>[0], root),
+		...missingPreviewAssetIssues(plan.states, root)
 	];
 	plan.issues = [...new Set(issues)];
 	writeFileSync(wiringPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');

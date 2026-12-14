@@ -249,5 +249,29 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			}
 		];
 		expect(slotMapIssues(optMaps, design, states)).toEqual([]);
+
+		const missingPreviewStates = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectFactoryDetail.svelte': {
+						part: { name: 'ReadTasks', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/000000000000-thumb.webp' } }
+					}
+				}
+			}
+		];
+		expect(slotMapIssues(factoryMaps, design, missingPreviewStates).join('\n')).toContain('000000000000-thumb.webp');
+
+		const validPreviewStates = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectFactoryDetail.svelte': {
+						part: { name: 'ReadTasks', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/sample-page-thumb.webp' } }
+					}
+				}
+			}
+		];
+		expect(slotMapIssues(factoryMaps, design, validPreviewStates)).toEqual([]);
 	});
 });
