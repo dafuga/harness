@@ -160,6 +160,24 @@ function mergeStates(root: string, target: string, raw: unknown, fallback: Retur
 		const fb = !seen.has(stateKey(name)) ? fallback.find((s) => s.name === name) : undefined;
 		if (fb) states.push(fb);
 	}
+	if (/^ChiefOfStaffWidget$/i.test(target)) {
+		const pop = states.find((s) => stateKey(s.name) === 'populated' && 'fixtureProps' in s && s.fixtureProps);
+		const fp = pop && 'fixtureProps' in pop ? pop.fixtureProps : undefined;
+		if (fp) {
+			const extra = [
+				{ name: 'typing', when: 'user types a draft message in the empty composer', shows: 'draft text visible in composer and Send button enabled, 0 send calls', fixtureProps: fp, reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const }, expectedActionCalls: 0, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Check the release status' }] } },
+				{ name: 'sending', when: 'user types a draft and clicks Send while request is pending', shows: 'Send button disabled while sending, at most 1 send call even on double click', fixtureProps: fp, reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn', doubleClick: true }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'pending' as const }, expectedActionCalls: 1 } },
+				{ name: 'sent', when: 'user types a draft, clicks Send, and SendChiefMessage resolves', shows: 'message sent, composer cleared, 1 send call', fixtureProps: fp, reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-1', status: 'queued' } }, expectedActionCalls: 1 } },
+				{ name: 'failed', when: 'user types a draft, clicks Send, and SendChiefMessage rejects', shows: 'error text visible, draft text kept for retry, 1 send call', fixtureProps: fp, reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on failure' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'rejects' as const, rejectMessage: 'Network unavailable' }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on failure' }] } }
+			];
+			for (const st of extra) {
+				if (!seen.has(stateKey(st.name))) {
+					seen.add(stateKey(st.name));
+					states.push(st);
+				}
+			}
+		}
+	}
 	return rebindHubComponentStates(root, target, states);
 }
 function elementKey(b: { kind: string; selector: string }, preserveIndexedFields = false): string {
