@@ -99,7 +99,7 @@ function normalizeChiefAndVaultState(st: StateLike, plan: NormalizablePlan): Sta
 				when: 'Pending tab active with approval requests waiting for user decision',
 				shows: 'Pending filter selected (aria-pressed="true"), showing pending VaultRequestCards with amber pending badge and requested time via timeLabel',
 				fixtureProps: pop.fixtureProps,
-				reach: { clicks: [{ selector: 'button#pg-pending' }] }
+				reach: { clicks: [{ selector: 'button#pg-history' }, { selector: 'button#pg-pending' }] }
 			} as StateLike
 		};
 	}
