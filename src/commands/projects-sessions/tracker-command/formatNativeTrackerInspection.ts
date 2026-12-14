@@ -36,6 +36,12 @@ export function formatNativeTrackerInspection(
 	first?: string
 ) {
 	switch (command) {
+		case 'watch':
+			return JSON.stringify(
+				data,
+				['id', 'itemId', 'channel', 'state', 'matched', 'duplicate', 'unblocked', 'watch'],
+				2
+			);
 		case 'draft':
 			return formatNativeTrackerDraft(first, data as unknown as NativeTrackerDraftResponse);
 		case 'machines':
