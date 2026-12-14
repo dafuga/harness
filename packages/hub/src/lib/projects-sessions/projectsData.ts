@@ -62,6 +62,54 @@ export async function createProjectData(
 	});
 }
 
+const HUB_TO_CONTRACT_ERROR: Record<string, string> = {
+	'collaboration-disabled': 'COLLABORATION_DISABLED',
+	forbidden: 'UNAUTHORIZED',
+	'not-found': 'NOT_FOUND',
+	'invalid-input': 'MALFORMED_REQUEST'
+};
+
+function rethrowContractError(error: unknown): never {
+	const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
+	const mapped = Object.hasOwn(HUB_TO_CONTRACT_ERROR, code)
+		? HUB_TO_CONTRACT_ERROR[code]
+		: undefined;
+	if (mapped) {
+		const message = error instanceof Error ? error.message : mapped;
+		throw Object.assign(new Error(message), { code: mapped });
+	}
+	throw error;
+}
+
+/** Factory deps.projects adapter bound to a verified runtime and actor. */
+export function projectsActionAdapter(
+	runtime: HubApiRuntime,
+	actor: Actor
+): (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> {
+	const data = projectsData(runtime, actor);
+	return async (action, request) => {
+		try {
+			if (action === 'read' && request.operation === 'list')
+				return { projects: await data.list() };
+			if (action === 'read' && request.operation === 'read')
+				return { project: await data.read(String(request.projectId ?? '')) };
+			if (action === 'write' && request.operation === 'create') {
+				return {
+					project: await data.create({
+						name: String(request.name ?? ''),
+						repositoryId: Number(request.repositoryId)
+					})
+				};
+			}
+		} catch (error) {
+			rethrowContractError(error);
+		}
+		throw Object.assign(new Error(`Unsupported projects action: ${action}`), {
+			code: 'MALFORMED_REQUEST'
+		});
+	};
+}
+
 /** Binds reusable project data operations to a verified runtime and actor. */
 export function projectsData(runtime: HubApiRuntime, actor: Actor): ProjectsDataModule {
 	return {
