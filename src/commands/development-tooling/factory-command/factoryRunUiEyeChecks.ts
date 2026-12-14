@@ -40,10 +40,14 @@ export type RenderedDomSnapshot = {
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;
+	leakedLiterals?: Array<{ el: string; token: string; text: string }>;
 	commaGluedTexts?: Array<{ el: string; text: string }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
+	emptyTableColumns?: Array<{ header: string; rows: number }>;
+	emptyTableCells?: Array<{ header: string; row: number }>;
+	duplicateStatusWords?: Array<{ el: string; text: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -446,6 +450,13 @@ export function auditRenderedDomIssues(
 			`Asymmetric page margins on ${m.el} at ${vp} (left=${m.leftMargin}px, right=${m.rightMargin}px, diff=${Math.abs(m.leftMargin - m.rightMargin)}px > 4px); keep left and right content margins balanced`
 		);
 	}
+	if (snap.leakedLiterals?.length) {
+		const l = snap.leakedLiterals[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Leaked literal "${l.token}" rendered in ${l.el} at ${vp} ("${l.text.slice(0, 48)}"); never render raw booleans, undefined, null, or [object Object] as visible text`
+		);
+	}
 	if (snap.gluedTexts?.length) {
 		const g = snap.gluedTexts[0];
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
@@ -475,6 +486,26 @@ export function auditRenderedDomIssues(
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 		issues.push(
 			`Form/card sibling blocks touch or are too close (${t.prev} -> ${t.next}, gap=${t.gap}px < 12px) at ${vp}; add at least 12px vertical spacing between controls, strips, notices, and status text`
+		);
+	}
+	if (snap.emptyTableColumns?.length) {
+		const c = snap.emptyTableColumns[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Empty table column "${c.header}" (${c.rows} empty rows) at ${vp}; populate real values or omit empty columns`
+		);
+	} else if (snap.emptyTableCells?.length) {
+		const c = snap.emptyTableCells[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Empty table cell in column "${c.header}" (row ${c.row}) at ${vp}; render a real value or explicit "—"`
+		);
+	}
+	if (snap.duplicateStatusWords?.length) {
+		const d = snap.duplicateStatusWords[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Duplicate status word on ${d.el} at ${vp} ("${d.text.slice(0, 40)}"); render the status label once`
 		);
 	}
 	issues.push(...countAndGapIssues(snap, spec));
@@ -1115,6 +1146,23 @@ export async function collectRenderedDomSnapshot(
 			}
 			const gluedTexts: Array<{ el: string; text: string }> = [];
 			const commaGluedTexts: Array<{ el: string; text: string }> = [];
+			const leakedLiterals: Array<{ el: string; token: string; text: string }> = [];
+			const LEAKED_LIT_RE = /(?:\[object Object\]|\b(?:true|false|undefined|null)\b)/;
+			for (const el of Array.from(root.querySelectorAll('*'))) {
+				if (leakedLiterals.length >= 4) break;
+				if (!vis(el) || el.closest('code, pre, script, style')) continue;
+				for (const child of Array.from(el.childNodes)) {
+					if (child.nodeType !== Node.TEXT_NODE) continue;
+					const txt = (child.textContent || '').trim();
+					if (!txt) continue;
+					const m = LEAKED_LIT_RE.exec(txt);
+					if (m) {
+						const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+						leakedLiterals.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, token: m[0], text: txt.slice(0, 48) });
+						break;
+					}
+				}
+			}
 			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/g;
 			const GLUED_DOT_RE = /[A-Za-z0-9]+[·•]|[·•][A-Za-z0-9]+/g;
 			const GLUED_COMMA_RE = /[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g;
@@ -1278,6 +1326,46 @@ export async function collectRenderedDomSnapshot(
 					}
 				}
 			}
+			const emptyTableColumns: Array<{ header: string; rows: number }> = [];
+			const emptyTableCells: Array<{ header: string; row: number }> = [];
+			for (const table of Array.from(root.querySelectorAll('table')).filter(vis)) {
+				const headers = Array.from(table.querySelectorAll('thead th, tr:first-child th')).map((th, idx) => txt(th) || `col-${idx + 1}`);
+				const bodyRows = Array.from(table.querySelectorAll('tbody tr')).filter(vis);
+				if (!bodyRows.length) continue;
+				const colEmptyCounts = new Map<number, number>();
+				const colTotalCounts = new Map<number, number>();
+				bodyRows.forEach((tr, rowIdx) => {
+					const cells = Array.from(tr.querySelectorAll('td')).filter((td) => getComputedStyle(td).display !== 'none');
+					cells.forEach((td, colIdx) => {
+						colTotalCounts.set(colIdx, (colTotalCounts.get(colIdx) ?? 0) + 1);
+						const cellText = txt(td);
+						const hasMediaOrControl = Boolean(td.querySelector('img, svg, button, input, a'));
+						if (!cellText && !hasMediaOrControl) {
+							colEmptyCounts.set(colIdx, (colEmptyCounts.get(colIdx) ?? 0) + 1);
+							if (emptyTableCells.length < 6) {
+								emptyTableCells.push({ header: headers[colIdx] ?? `col-${colIdx + 1}`, row: rowIdx + 1 });
+							}
+						}
+					});
+				});
+				for (const [colIdx, total] of colTotalCounts) {
+					if (total > 0 && (colEmptyCounts.get(colIdx) ?? 0) === total && emptyTableColumns.length < 4) {
+						emptyTableColumns.push({ header: headers[colIdx] ?? `col-${colIdx + 1}`, rows: total });
+					}
+				}
+			}
+			const DUP_STATUS_RE = /\b(active|idle|blocked|open|closed|pending|passed|failed|queued|sent|running|done|ready|sample|offline|online)\s+\1\b/i;
+			const duplicateStatusWords: Array<{ el: string; text: string }> = [];
+			for (const el of Array.from(root.querySelectorAll('span,p,td,dd,div,h1,h2,h3,li,button,a')).filter(vis)) {
+				if (duplicateStatusWords.length >= 4) break;
+				if (el.children.length > 2) continue;
+				const t = txt(el);
+				const m = DUP_STATUS_RE.exec(t);
+				if (m) {
+					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+					duplicateStatusWords.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: m[0] });
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -1315,10 +1403,14 @@ export async function collectRenderedDomSnapshot(
 				roundedBoxOverflows,
 				asymmetricMargins,
 				gluedTexts,
+				leakedLiterals,
 				commaGluedTexts,
 				busyIndicators,
 				hasSuccessNotice,
-				tightFormSiblingGaps
+				tightFormSiblingGaps,
+				emptyTableColumns,
+				emptyTableCells,
+				duplicateStatusWords
 			};
 		},
 		{ partName: part, shell: isShell }
