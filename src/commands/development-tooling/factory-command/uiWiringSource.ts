@@ -1427,9 +1427,16 @@ function sourceBindings(
 			else {
 				forwardedProps(n, forwarded);
 				const compAttrs = ((n.attributes as AST.Attribute[] | undefined) ?? []).filter((a) => a.type === 'Attribute');
-				const compHref = literal(compAttrs.find((a) => a.name === 'href'));
-				if (compHref && isSafePlainRoute(compHref, plannedRouteHrefs) && routes.get(compHref)?.length) {
-					mark(seen, routes.get(compHref)!.shift()!, issues);
+				const compHrefAttr = compAttrs.find((a) => a.name === 'href');
+				if (compHrefAttr) {
+					const compHref = literal(compHrefAttr);
+					if (!compHref) {
+						issues.push(
+							`Unsafe dynamic href prop passed to ${name}; pass a literal planned route string (e.g. href="/tasks") or a recognized row link`
+						);
+					} else if (isSafePlainRoute(compHref, plannedRouteHrefs) && routes.get(compHref)?.length) {
+						mark(seen, routes.get(compHref)!.shift()!, issues);
+					}
 				}
 			}
 		}
@@ -1583,6 +1590,7 @@ export function verifyUi(
 	issues.push(...gallerySourceIssues(plan.target, allPaths));
 	const parentPassedByChild = new Map<string, Set<string>>();
 	const parentPassedHrefsByChild = new Map<string, Set<string>>();
+	const parentHasDynamicHrefByChild = new Set<string>();
 	for (const { path, content } of files) {
 		if (!path.includes('/pages/') && !/Page\.svelte$/i.test(path)) continue;
 		try {
@@ -1606,6 +1614,7 @@ export function verifyUi(
 						if (attr.name === 'href') {
 							const lit = literal(attr as unknown as AST.Attribute);
 							if (lit) hrefSet.add(lit);
+							else parentHasDynamicHrefByChild.add(childPath);
 						}
 					}
 				}
@@ -1649,7 +1658,7 @@ export function verifyUi(
 						pinnedProps: pinnedCatalogProps?.get(path),
 						catalogPinnedProps: pinnedCatalogProps,
 						parentPassedProps: parentPassedByChild.get(path),
-						parentPassedHrefs: parentPassedHrefsByChild.get(path)
+						parentPassedHrefs: parentHasDynamicHrefByChild.has(path) ? undefined : parentPassedHrefsByChild.get(path)
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 			issues.push(...checkDlBaseStyleOverride(path, content));

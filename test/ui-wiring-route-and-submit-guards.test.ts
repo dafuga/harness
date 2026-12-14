@@ -369,4 +369,41 @@ let activeFilter = $state(initialStatus || 'all');
 		const literalIssues = verifyUi(basePlan, JSON.stringify({ files: [{ path: cardPath, content: cardLiteral }, { path: pagePath, content: pageSvelte }] }));
 		expect(literalIssues.some((i) => i.includes('Task link requires the current row id'))).toBe(true);
 	});
+
+	it('refuses a non-literal href passed to a child component even when another sibling passes a literal planned route', () => {
+		const cardPath = 'packages/reports/src/built/components/StatusCard.svelte';
+		const pagePath = 'packages/reports/src/built/pages/HubHomePage.svelte';
+		const plan = {
+			version: 1 as const,
+			target: 'HubHomePage',
+			kind: 'page' as const,
+			inventory: [],
+			bindings: [
+				{ kind: 'field' as const, selector: 'main', label: 'Title', component: cardPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', module: 'm', moduleSha256: null, definitionSha256: null },
+				{ kind: 'route' as const, selector: 'a#pg-view-tasks', label: 'View tasks', component: pagePath, prop: 'viewTasks', factory: 'route', step: '/tasks', port: 'navigate', route: '/tasks', module: 'r', moduleSha256: null, definitionSha256: null },
+				{ kind: 'route' as const, selector: 'a#pg-view-blocked', label: 'View blocked', component: pagePath, prop: 'viewBlocked', factory: 'route', step: '/tasks?status=blocked', port: 'navigate', route: '/tasks?status=blocked', module: 'r', moduleSha256: null, definitionSha256: null }
+			],
+			components: [
+				{ component: cardPath, actions: [], fields: ['title -> ui-local.title'], missingFactories: [] },
+				{ component: pagePath, actions: [], fields: [], missingFactories: [] }
+			],
+			states: [{ name: 'populated', when: 'loaded', shows: 'cards' }],
+			issues: []
+		};
+		const cardSvelte = `<script lang="ts">let { title = '', href = '' }: { title?: string; href?: string } = $props();</script>
+<li data-part="StatusCard"><span data-field="title">{title}</span><a href={href}>Open</a></li>
+<style>li{width:100%;box-sizing:border-box;}</style>`;
+		const goodPage = `<script lang="ts">import StatusCard from '../components/StatusCard.svelte';</script>
+<main data-part="HubHomePage"><ul><StatusCard title="Tasks" href="/tasks" /><StatusCard title="Blocked" href="/tasks?status=blocked" /></ul></main>
+<style>main{padding:0;margin:0;}</style>`;
+		const badPage = `<script lang="ts">import StatusCard from '../components/StatusCard.svelte';let { anything = '/evil' }: { anything?: string } = $props();</script>
+<main data-part="HubHomePage"><ul><StatusCard title="Tasks" href="/tasks" /><StatusCard title="Bad" href={anything} /></ul></main>
+<style>main{padding:0;margin:0;}</style>`;
+
+		const goodIssues = verifyUi(plan, JSON.stringify({ files: [{ path: cardPath, content: cardSvelte }, { path: pagePath, content: goodPage }] }));
+		expect(goodIssues.filter((i) => /Unsafe|Missing route/.test(i))).toEqual([]);
+
+		const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: cardPath, content: cardSvelte }, { path: pagePath, content: badPage }] }));
+		expect(badIssues.some((i) => i.includes('Unsafe dynamic href prop passed to StatusCard'))).toBe(true);
+	});
 });
