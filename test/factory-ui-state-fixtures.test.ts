@@ -394,9 +394,9 @@ describe('planned component enforcement and exact provider errors', () => {
 					bindings: [],
 					states: [
 						{
-							name: 'loading',
-							when: 'Loading',
-							shows: 'Skeleton',
+							name: 'empty',
+							when: 'No tasks',
+							shows: 'Empty state',
 							fixtureProps: { [CARD_COMP]: { tasks: [] } }
 						}
 					]

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { SVELTE_PATH_RE } from './uiWiringGuard';
 import { canonicalJson, isPlainObject, validateFixtureValue } from './uiWiringStateFixturesValue';
+import { stateHonestyIssues } from './uiWiringStateHonesty';
 
 const PROP_NAME_RE = /^[A-Za-z_$][\w$]{0,79}$/;
 const FORBIDDEN_PROPS = new Set(['constructor', 'prototype', '__proto__']);
@@ -208,7 +209,8 @@ export function stateFixturePrompt(): string {
 		'For every applicable state ({name,when,shows}, not notApplicable), return state.fixtureProps keyed first by the exact planned full Svelte target path from uiWiring.bindings (e.g. src/Component.svelte or packages/<pkg>/src/.../Component.svelte), then by exact Svelte prop name (valid identifier only, never a display label with ->).',
 		'Include every actual planned component path from uiWiring.bindings in every applicable state (use {} if a planned component has no field props); never omit fixtureProps on an applicable state and never invent or include unregistered component paths (including a page file that has no bindings).',
 		'Provide valid JSON fixture values typed for Svelte (strings, finite numbers, booleans, arrays, plain objects, or null) matching each field prop type.',
-		'In an "empty" state, required text props (such as a heading or page title) MUST keep a non-empty value while optional fields (such as subtitle, countLabel, or item lists) are empty ("" or []).',
+		'In an "empty" state, required text props (such as a heading or page title) MUST keep the exact same value as populated (never invent "Reminders (Loading)" or "(Empty)" suffixes); only optional fields (subtitle, countLabel, item lists) are empty ("" or []).',
+		'When a page has no status/loading/error/offline input prop, mark "loading", "error", and "offline" as notApplicable with reason "owned by the preview route, which shows loading, or error with Retry", keeping only populated and empty as applicable states (empty = empty list/null and no sample card).',
 		'Never include functions, callback expressions, action/route handlers, secrets, API keys, tokens, or synthetic screenshot data URIs in fixtureProps or state objects, and never add extra fields to state objects.',
 		'Give every applicable state and registered component path its own distinct fixtureProps; never reuse identical fixtureProps across states.'
 	].join('\n');
@@ -226,5 +228,6 @@ export function stateFixtureIssues(plan: unknown): string[] {
 	const registry = collectComponentRegistry(plan, issues);
 	const seenByState = new Map<string, string>();
 	for (const state of plan.states) validateStateEntry(state, registry, seenByState, issues);
+	stateHonestyIssues(plan, registry.fieldsByComponent, issues);
 	return issues;
 }
