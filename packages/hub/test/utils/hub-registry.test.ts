@@ -42,3 +42,31 @@ test('a manifest that cannot be read is explicitly refused, and a commit without
 		units: []
 	});
 });
+
+test('recovers the catalog on a repaired descendant after an unreadable revision and returns to the original pinned revision', async () => {
+	const f = evidenceFixture();
+	const base = await sourceAt(f, f.commits.tip);
+	const brokenFiles = sourceFiles('broken');
+	brokenFiles.set('specification/units/page.broken.json', new TextEncoder().encode('{'));
+	const malformed = f.git.commit('malformed', brokenFiles, [f.commits.tip]);
+	const repaired = f.git.commit('repaired', sourceFiles('repaired'), [malformed]);
+	const version = (of: Awaited<ReturnType<typeof hubEvidenceRegistry>>, id: string) =>
+		of.units.find((unit) => unit.id === id)?.version;
+
+	const original = await hubEvidenceRegistry(await hubPinnedSource(base, f.commits.tip));
+	expect(original.available).toBe(true);
+	expect(original.units.map((unit) => unit.id)).toEqual([clock, page]);
+
+	expect(await refusal(hubEvidenceRegistry(await hubPinnedSource(base, malformed)))).toBe(
+		'artifact-corrupt'
+	);
+
+	const restored = await hubEvidenceRegistry(await hubPinnedSource(base, repaired));
+	expect(restored.available).toBe(true);
+	expect(restored.units.map((unit) => unit.id)).toEqual([clock, page]);
+	expect(version(restored, page)).not.toBe(version(original, page));
+	expect(version(restored, clock)).toBe(version(original, clock));
+
+	const returned = await hubEvidenceRegistry(await hubPinnedSource(base, f.commits.tip));
+	expect(returned).toEqual(original);
+});
