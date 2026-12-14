@@ -688,7 +688,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					changed = true;
 					next = {
 						...next,
-						shows: 'Left-aligned PageHeading and ProjectCards with optional preview.thumbUrl (quiet project initials placeholder when null, never "No screenshot yet"), Created date via timeLabel, and Open project inside card',
+						shows: 'Left-aligned PageHeading and ProjectCards with preview.thumbUrl from ListProjects (first accepted page in partPreviewManifest; null -> quiet 2-letter project initials, never "No screenshot yet"), Created date via timeLabel, Open project inside card',
 						fixtureProps: {
 							...next.fixtureProps,
 							[pageComp]: { ...next.fixtureProps[pageComp], projects: nextList },
@@ -724,6 +724,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 							}
 						};
 					}
+				}
+			}
+			if (plan.target === 'ProjectPages' && st.name === 'empty' && !st.notApplicable) {
+				const wanted = 'Left-aligned PageHeading, breadcrumb, tabs, and empty-state notice ("No pages yet") aligned to the same content container left/right edges (never off-centre)';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
 				}
 			}
 			if (plan.target === 'ProjectParts' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {

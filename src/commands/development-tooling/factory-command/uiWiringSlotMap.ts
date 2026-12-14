@@ -152,7 +152,7 @@ function mapScheduledSlot(raw: RawSlot): ComponentSlot {
 
 function mapProjectSlot(raw: RawSlot): ComponentSlot {
 	if (/\bpreview-caption\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'preview', label: 'Optional preview thumbUrl; if null show quiet project initials', source: 'project.preview.thumbUrl', emptyText: 'Project initials', optional: true };
+		return { selector: raw.selector, kind: 'preview', label: 'First accepted page thumb from ListProjects; null -> quiet project initials', source: 'project.preview.thumbUrl', emptyText: 'Project initials', optional: true };
 	if (raw.tag === 'h2' || /\bcard-title\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'title', source: 'project.name' };
 	if (/\brole-pill\b/.test(raw.cls))
