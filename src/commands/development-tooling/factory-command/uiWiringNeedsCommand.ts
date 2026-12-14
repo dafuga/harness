@@ -109,7 +109,7 @@ export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): Nee
 		{
 			kind: 'route',
 			selector: 'main ul.asks-list a.ask-card-link',
-			label: 'Answer ask',
+			label: 'Answer',
 			component,
 			prop: 'openAsk',
 			factory: 'route',
