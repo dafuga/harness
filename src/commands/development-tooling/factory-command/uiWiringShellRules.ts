@@ -61,9 +61,19 @@ function exprReadsProp(value: unknown, prop: string): boolean {
 	return found;
 }
 
-function matchesTargetSelector(el: AST.RegularElement, selector: string): boolean {
+function matchesTargetSelector(
+	el: AST.RegularElement,
+	selector: string,
+	pos: { nthOfType: number; nthChild: number }
+): boolean {
 	const tail = selector.trim().split(/\s+/).pop() ?? '';
 	if (!tail) return false;
+	const tagMatch = /^([a-z][a-z0-9-]*)/i.exec(tail);
+	if (tagMatch && el.name.toLowerCase() !== tagMatch[1].toLowerCase()) return false;
+	const nthOfType = /:nth-of-type\((\d+)\)/i.exec(tail);
+	if (nthOfType && pos.nthOfType !== Number(nthOfType[1])) return false;
+	const nthChild = /:nth-child\((\d+)\)/i.exec(tail);
+	if (nthChild && pos.nthChild !== Number(nthChild[1])) return false;
 	const idMatch = /#([A-Za-z0-9_-]+)/.exec(tail);
 	const classMatches = [...tail.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
 	if (!idMatch && !classMatches.length) return false;
@@ -73,6 +83,33 @@ function matchesTargetSelector(el: AST.RegularElement, selector: string): boolea
 		if (classMatches.some((cls) => !classes.has(cls))) return false;
 	}
 	return true;
+}
+
+function walkElementsWithPosition(
+	fragment: AST.Fragment | undefined,
+	visit: (el: AST.RegularElement, pos: { nthOfType: number; nthChild: number }) => void
+): void {
+	if (!fragment || !Array.isArray(fragment.nodes)) return;
+	let childIdx = 0;
+	const typeCounts = new Map<string, number>();
+	for (const node of fragment.nodes as Array<Record<string, unknown>>) {
+		if (node.type === 'RegularElement') {
+			const el = node as unknown as AST.RegularElement;
+			childIdx += 1;
+			const tag = el.name.toLowerCase();
+			const typeIdx = (typeCounts.get(tag) ?? 0) + 1;
+			typeCounts.set(tag, typeIdx);
+			visit(el, { nthOfType: typeIdx, nthChild: childIdx });
+			walkElementsWithPosition(el.fragment, visit);
+		} else {
+			for (const key of ['body', 'consequent', 'alternate', 'fallback', 'fragment']) {
+				const sub = node[key] as AST.Fragment | undefined;
+				if (sub && typeof sub === 'object' && Array.isArray((sub as { nodes?: unknown }).nodes)) {
+					walkElementsWithPosition(sub, visit);
+				}
+			}
+		}
+	}
 }
 
 function collectRenderedStaticText(fragment: AST.Fragment | undefined, out: string[]): void {
@@ -98,11 +135,9 @@ export function checkBoundFieldLiterals(
 ): void {
 	const fieldBindings = bindings.filter((b) => b.component === path && b.kind === 'field' && b.selector.trim());
 	if (!fieldBindings.length) return;
-	walkAst(fragment, (node) => {
-		if (node.type !== 'RegularElement') return;
-		const el = node as unknown as AST.RegularElement;
+	walkElementsWithPosition(fragment, (el, pos) => {
 		for (const b of fieldBindings) {
-			if (!matchesTargetSelector(el, b.selector)) continue;
+			if (!matchesTargetSelector(el, b.selector, pos)) continue;
 			const staticTexts: string[] = [];
 			collectRenderedStaticText(el.fragment, staticTexts);
 			if (!staticTexts.length) continue;
