@@ -161,6 +161,14 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			filterChanged = true;
 		}
 	}
+	if (isTasksBoardTarget(finalPlan.target) && Array.isArray(finalPlan.inventory)) {
+		const allowed = new Set(finalPlan.bindings.map((b) => b.selector));
+		const filtered = finalPlan.inventory.filter((i) => allowed.has(i.selector));
+		if (filtered.length !== finalPlan.inventory.length) {
+			finalPlan.inventory = filtered;
+			filterChanged = true;
+		}
+	}
 
 	if (Array.isArray(finalPlan.components)) {
 		finalPlan.components = finalPlan.components.map((comp) => {
