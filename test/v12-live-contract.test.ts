@@ -4,6 +4,7 @@ import {
 	buildChiefChatPayload,
 	emptyLiveBase,
 	epochToIso,
+	formatLiveStatus,
 	formatUnreadableAsksMessage,
 	interpretChatReceipt,
 	mapLivePageResponse
@@ -125,5 +126,14 @@ describe('v12LiveContract', () => {
 		const ansRes = mapLivePageResponse('NeedsYouAnswer', { asks: [], unreadable: 1 }, { ask: { id: 's' } }, { itemId: 'x' }, 'asks');
 		expect(ansRes.ask).toBeNull();
 		expect(ansRes.unreadable).toBe(1);
+	});
+
+	test('formatLiveStatus maps known and unknown status tokens without underscores', () => {
+		expect(formatLiveStatus('in_progress')).toBe('In progress');
+		expect(formatLiveStatus('needs-you')).toBe('Needs you');
+		expect(formatLiveStatus('past_due')).toBe('Past due');
+		expect(formatLiveStatus('custom_wait_state')).toBe('Custom wait state');
+		const mapped = mapLivePageResponse('Tasks', { tasks: [{ id: 't1', title: 'T', status: 'in_progress' }] }, { tasks: [] }, {}, 'tasks');
+		expect((mapped.tasks as any[])[0].status).toBe('In progress');
 	});
 });
