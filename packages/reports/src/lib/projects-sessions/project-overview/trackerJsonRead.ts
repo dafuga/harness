@@ -1,4 +1,5 @@
 // @harness-uid u_3spz5aua5q
+import type { TrackerRunDetailValue } from './projectOverviewTracker.types';
 import { TrackerReadError } from './TrackerReadError';
 import { TRACKER_GET_URLS, TRACKER_TIMEOUT_MS } from './trackerReadTargets';
 
@@ -7,7 +8,7 @@ export async function getTrackerJson(
 	fetcher: typeof fetch,
 	url: string,
 	timeoutMs: number = TRACKER_TIMEOUT_MS
-): Promise<unknown> {
+): Promise<TrackerRunDetailValue> {
 	const controller = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const expired = new Promise<never>((_resolve, reject) => {
@@ -41,19 +42,22 @@ export async function getTrackerJson(
 	}
 }
 
-function statusMachines(status: unknown): unknown {
+function statusMachines(status: TrackerRunDetailValue): TrackerRunDetailValue {
 	if (typeof status !== 'object' || status === null || Array.isArray(status)) {
 		throw new TrackerReadError('malformed tracker status');
 	}
-	return (status as Record<string, unknown>).machines;
+	return (status as Record<string, TrackerRunDetailValue>).machines;
 }
 
-async function readTrackerResponse(response: Response, expired: Promise<never>): Promise<unknown> {
+async function readTrackerResponse(
+	response: Response,
+	expired: Promise<never>
+): Promise<TrackerRunDetailValue> {
 	if (!response.ok) {
 		await closeBody(response);
 		throw new TrackerReadError('tracker read failed');
 	}
-	return Promise.race([response.json(), expired]);
+	return Promise.race([response.json() as Promise<TrackerRunDetailValue>, expired]);
 }
 
 async function closeBody(response: Response): Promise<void> {

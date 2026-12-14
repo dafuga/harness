@@ -289,6 +289,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.service.networking-security-pair-browser-computer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "remote.entry.index",
 			"via": "import",
 			"origin": "derived"

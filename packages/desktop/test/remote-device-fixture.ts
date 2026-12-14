@@ -1,3 +1,4 @@
+import type { HomeHandlers } from './remote-device-fixture.types';
 import type { Side } from './services/remote-device-sessions.test.types';
 import { expect } from 'vitest';
 import {
@@ -72,8 +73,7 @@ export async function setup(
 	trackerEnabled = false,
 	writeEnabled = false,
 	home?: () => Promise<unknown>,
-	homeChat?: (input: unknown) => Promise<unknown>,
-	homeReads?: Record<string, (input: unknown) => Promise<unknown>>
+	more: HomeHandlers = {}
 ) {
 	const f = await remoteFixture(),
 		hostKeys = await remoteKeys(),
@@ -108,8 +108,7 @@ export async function setup(
 			...(trackerEnabled ? { trackerPhone: deviceId, trackerFetcher } : {}),
 			...(writeEnabled ? { trackerWrite: { device: deviceId, token: writeToken } } : {}),
 			...(home ? { home } : {}),
-			...(homeChat ? { homeChat } : {}),
-			...(homeReads ? { homeReads } : {})
+			...more
 		},
 		host: () => ({ id: hostId, name: 'Fixture Mac', keys: hostKeys }),
 		device: (id) => records.get(id) ?? null,
