@@ -260,16 +260,20 @@ async function observe(
 				const shellSpec = part.endsWith('Shell')
 					? designSpecs?.[viewportNameForWidth(width)] ?? { expectedSections: [], componentKind: 'shell' as const, requireActiveNav: true }
 					: undefined;
+				const fixtureProps = mount?.props;
 				const eyeIssues = auditRenderedDomIssues(
 					snap,
 					isHeading
-						? { expectedSections: [], componentKind: 'heading', expectedTitle, state }
-						: shellSpec ??
-							(isPage
-								? { expectedSections: [], requireFlushRoot: true, componentKind: 'page', state }
+						? { expectedSections: [], componentKind: 'heading', expectedTitle, state, fixtureProps }
+						: shellSpec
+							? { ...shellSpec, fixtureProps }
+							: isPage
+								? { expectedSections: [], requireFlushRoot: true, componentKind: 'page', state, fixtureProps }
 								: isChildComponent
-									? { expectedSections: [], componentKind: 'card', state }
-									: undefined)
+									? { expectedSections: [], componentKind: 'card', state, fixtureProps }
+									: fixtureProps
+										? { expectedSections: [], state, fixtureProps }
+										: undefined
 				);
 				const isSharedComp =
 					!part.endsWith('Shell') &&

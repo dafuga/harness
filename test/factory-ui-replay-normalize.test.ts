@@ -316,18 +316,39 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const { deriveComponentSlotMaps } = await import('../src/commands/development-tooling/factory-command/uiWiringSlotMap');
 		const { feedbackWidgetStates } = await import('../src/commands/development-tooling/factory-command/uiWiringFeedbackStates');
 
-		// 1. General leaked literal check refuses raw boolean/nullish text
-		const leakIssues = auditRenderedDomIssues({
+		// 1. General leaked literal check: refuses leaked "true" before "Feedback", exempts "string | null" from fixture data, always refuses "[object Object]"
+		const baseSnap: Parameters<typeof auditRenderedDomIssues>[0] = {
+			isShell: false,
 			viewport: { width: 1440, height: 900 },
-			scrollWidth: 1440,
-			overflowX: 0,
-			bodyText: 'true Feedback',
-			h1Count: 1,
-			h1Text: 'Home',
-			headingTexts: ['Home'],
-			leakedLiterals: [{ el: '<button.trigger>', token: 'true', text: 'true Feedback' }]
-		} as unknown as Parameters<typeof auditRenderedDomIssues>[0]);
+			rootText: 'Feedback',
+			rootRect: { top: 0, left: 0, right: 1440, bottom: 900, width: 1440, height: 900 },
+			firstContentTop: 24,
+			h1s: [{ text: 'Home', visible: true }],
+			headings: [{ tag: 'H1', text: 'Home', visible: true }],
+			cards: [],
+			looseIconsOrButtons: 0,
+			clippedTexts: [],
+			countLabels: [],
+			visibleItemCount: 1,
+			sectionTexts: []
+		};
+		const leakIssues = auditRenderedDomIssues(
+			{ ...baseSnap, rootText: 'true Feedback', leakedLiterals: [{ el: '<button.trigger>', token: 'true', text: 'true Feedback' }] },
+			{ expectedSections: [], fixtureProps: { sampleMode: true } }
+		);
 		expect(leakIssues.some((i) => /Leaked literal "true"/.test(i))).toBe(true);
+
+		const contractCellOk = auditRenderedDomIssues(
+			{ ...baseSnap, rootText: 'string | null', leakedLiterals: [{ el: '<td>', token: 'null', text: 'string | null' }] },
+			{ expectedSections: [], fixtureProps: { part: { inputs: [{ name: 'title', type: 'string | null' }] } } }
+		);
+		expect(contractCellOk.some((i) => /Leaked literal/.test(i))).toBe(false);
+
+		const objAlwaysBad = auditRenderedDomIssues(
+			{ ...baseSnap, rootText: '[object Object]', leakedLiterals: [{ el: '<p>', token: '[object Object]', text: '[object Object]' }] },
+			{ expectedSections: [], fixtureProps: { label: '[object Object]' } }
+		);
+		expect(objAlwaysBad.some((i) => /Leaked literal "\[object Object\]"/.test(i))).toBe(true);
 
 		// 2. Detail slotMaps cover Not described / Passed once / Built / object-position:top & all labels <= 80 chars
 		for (const [target, comp] of [
@@ -336,6 +357,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			['ProjectPageDetail', 'src/pages/ProjectPageDetail.svelte']
 		] as const) {
 			const maps = deriveComponentSlotMaps(target, [], [
+				{ kind: 'route', component: comp, prop: 'project', selector: 'nav.ex-crumb a:nth-of-type(2)', label: 'Project' },
 				{ kind: 'field', component: comp, prop: 'part', selector: 'main', label: 'Part' }
 			]);
 			for (const s of maps[0].slots) {
