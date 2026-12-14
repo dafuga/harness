@@ -7,6 +7,7 @@ export interface TestHostEntry {
 	sshConfig?: string;
 	runAsUser?: string;
 	remoteRepoDir?: string;
+	remotePlanBareRepoDir?: string;
 	useTrackerLease?: boolean;
 }
 

@@ -29,6 +29,7 @@ export type UiPartRemoteOutcome = {
 	passed: true;
 	part: string;
 	target: string;
+	planCommit: string;
 	planSha256: string;
 	codeSha256: string;
 	rowSha256: string;
@@ -123,6 +124,7 @@ export async function runUiPartRemoteStage(options: {
 		passed: true,
 		part: manifest.part,
 		target: manifest.target,
+		planCommit: manifest.planCommit,
 		planSha256: manifest.planSha256,
 		codeSha256: manifest.codeSha256,
 		rowSha256: manifest.rowSha256,

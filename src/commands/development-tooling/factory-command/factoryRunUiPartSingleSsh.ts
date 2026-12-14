@@ -71,6 +71,7 @@ export async function executeUiPartSingleSshTransport(
 		commandCommit: string;
 		sshConfig?: string;
 		runAsUser?: string;
+		planBareRepoDir?: string;
 		env?: Record<string, string | undefined>;
 	}
 ): Promise<{ ok: true; proof: Record<string, unknown>; pushedPlan: boolean }> {
@@ -79,7 +80,8 @@ export async function executeUiPartSingleSshTransport(
 	const spec = buildSingleSshSpec(plan, {
 		commandCommit: options.commandCommit,
 		sshConfig: options.sshConfig,
-		runAsUser: options.runAsUser
+		runAsUser: options.runAsUser,
+		planBareRepoDir: options.planBareRepoDir
 	});
 	const inTar = readFileSync(spec.inTarPath);
 	let res = await runner([...spec.argv], inTar);

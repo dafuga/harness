@@ -4,6 +4,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { PNG } from 'pngjs';
+import {
+	assertNonRootSshUser,
+	compareHostCaptureDirs,
+	DEFAULT_COMPARE_PARTS
+} from '../scripts/compare-ui-render-hosts';
 import {
 	acquireTestHostSlot,
 	isTestHostUnreachableError,
@@ -25,8 +31,14 @@ import {
 	assertSafeRemoteStagePath,
 	buildSafeRemoteCleanupCommand,
 	disposeUiPartStage,
-	stageUiPartBundle
+	stageUiPartBundle,
+	UI_PART_DEFAULT_PLAN_BARE_REPO_DIR
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
+import {
+	checkShotBoundMeta,
+	verifyUiPartReturnedProof
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportProof';
+import { extractPriorEyeReviewCoverage } from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudgePlan';
 import { transportFixture } from './support/uiPartTransportFixture';
 import { withTempDir } from './support/temporary';
 
@@ -324,10 +336,16 @@ describe('test host pool distribution', () => {
 				expect(step.argv).not.toContain('rsync');
 			}
 			const push = staged.plan.steps.find((s) => s.id === 'push-plan-commit')!.argv;
-			expect(push).toContain(
-				'--receive-pack=/usr/sbin/runuser -u harness -- git -c core.hooksPath=/dev/null receive-pack'
-			);
-			expect(push).toContain('dcnuc3:/home/harness/projects/harness');
+			expect(push.some((a) => a.startsWith('--receive-pack=/usr/sbin/runuser -u harness -- ') && a.includes('git init --bare'))).toBe(true);
+			expect(push).toContain(`dcnuc3:/home/harness/${UI_PART_DEFAULT_PLAN_BARE_REPO_DIR}`);
+			expect(push).not.toContain('dcnuc3:/home/harness/projects/harness');
+			const spec = buildSingleSshSpec(staged.plan, {
+				commandCommit: 'c'.repeat(40),
+				sshConfig: '/tmp/nuc.conf',
+				runAsUser: 'harness'
+			});
+			expect(spec.remoteScript).toContain(`PLAN_REPO="$HOME/${UI_PART_DEFAULT_PLAN_BARE_REPO_DIR}"`);
+			expect(spec.remoteScript).toContain('export GIT_ALTERNATE_OBJECT_DIRECTORIES="$PLAN_REPO/objects"');
 		} finally {
 			disposeUiPartStage(staged.stageDir);
 		}
@@ -403,6 +421,105 @@ describe('test host pool distribution', () => {
 			expect(readFileSync(join(stageParent, 'sibling.txt'), 'utf8')).toBe('keep-cache-sibling\n');
 			expect(readFileSync(join(siblingRun, 'keep.txt'), 'utf8')).toBe('keep-other-run\n');
 			expect(() => readFileSync(join(runAbs, 'out', 'result.json'))).toThrow();
+		});
+	});
+
+	test('rejects stale parent codeSha256/planCommit in transport screenshots and prior eye-review receipts', () => {
+		const input = transportFixture();
+		const staged = stageUiPartBundle(input, { host: 'harbor-mbp-2' });
+		try {
+			const oldHash = '0'.repeat(64);
+			expect(() =>
+				checkShotBoundMeta({ codeSha256: oldHash }, staged.manifest)
+			).toThrow(/codeSha256 mismatch/);
+			expect(() =>
+				checkShotBoundMeta({ planSha256: oldHash }, staged.manifest)
+			).toThrow(/planSha256 mismatch/);
+			expect(() =>
+				verifyUiPartReturnedProof(staged.manifest, {
+					ok: true,
+					passed: true,
+					part: staged.manifest.part,
+					target: staged.manifest.target,
+					planSha256: staged.manifest.planSha256,
+					codeSha256: staged.manifest.codeSha256,
+					rowSha256: staged.manifest.rowSha256,
+					planCommit: '0'.repeat(40)
+				})
+			).toThrow(/planCommit/);
+		} finally {
+			disposeUiPartStage(staged.stageDir);
+		}
+
+		const prior = [
+			{
+				stepId: 'test-part-and-eye-review',
+				status: 'passed' as const,
+				attempts: 1,
+				costUsd: 0,
+				outputs: ['part-review-result'],
+				codeSha256: '1'.repeat(64),
+				judgeImageProof: {
+					images: [
+						{
+							part: 'Vault',
+							state: 'populated',
+							viewport: 'desktop',
+							path: 'desktop.png',
+							sha256: '2'.repeat(64)
+						}
+					]
+				}
+			}
+		];
+		const stale = extractPriorEyeReviewCoverage(prior, '9'.repeat(64));
+		expect(stale.alreadyReviewed.size).toBe(0);
+		const matching = extractPriorEyeReviewCoverage(prior, '1'.repeat(64));
+		expect(matching.alreadyReviewed.has('Vault::populated')).toBe(true);
+	});
+
+	test('compare-ui-render-hosts checks 3 accepted parts, refuses root user and code hash mismatch', async () => {
+		expect(DEFAULT_COMPARE_PARTS).toEqual(['Vault', 'ProjectParts', 'NeedsYouAnswer']);
+		expect(() => assertNonRootSshUser('root')).toThrow(/forbidden/);
+		expect(assertNonRootSshUser('harness')).toBe('harness');
+
+		const makePng = (r: number) => {
+			const png = new PNG({ width: 10, height: 10 });
+			for (let i = 0; i < png.data.length; i += 4) {
+				png.data[i] = r;
+				png.data[i + 1] = 100;
+				png.data[i + 2] = 150;
+				png.data[i + 3] = 255;
+			}
+			return PNG.sync.write(png);
+		};
+
+		await withTempDir('compare-hosts-', async (dir) => {
+			const dirA = join(dir, 'mb2');
+			const dirB = join(dir, 'nuc');
+			mkdirSync(dirA, { recursive: true });
+			mkdirSync(dirB, { recursive: true });
+			writeFileSync(join(dirA, 'meta.json'), JSON.stringify({ codeSha256: 'a'.repeat(64), planCommit: 'b'.repeat(40) }));
+			writeFileSync(join(dirB, 'meta.json'), JSON.stringify({ codeSha256: 'a'.repeat(64), planCommit: 'b'.repeat(40) }));
+			for (const part of DEFAULT_COMPARE_PARTS) {
+				mkdirSync(join(dirA, part), { recursive: true });
+				mkdirSync(join(dirB, part), { recursive: true });
+				writeFileSync(join(dirA, part, 'desktop.png'), makePng(50));
+				writeFileSync(join(dirB, part, 'desktop.png'), makePng(52)); // delta 2 <= tolerance 4
+			}
+			const passReport = compareHostCaptureDirs(dirA, dirB);
+			expect(passReport.withinThreshold).toBe(true);
+			expect(passReport.recommendation).toBe('allow-nuc-render');
+
+			// Large pixel difference keeps pictures on MB2
+			writeFileSync(join(dirB, 'Vault', 'desktop.png'), makePng(200));
+			const failReport = compareHostCaptureDirs(dirA, dirB);
+			expect(failReport.withinThreshold).toBe(false);
+			expect(failReport.recommendation).toBe('mb2-render-only-nuc-headless');
+
+			// Mismatched codeSha256 is refused
+			writeFileSync(join(dirB, 'meta.json'), JSON.stringify({ codeSha256: 'f'.repeat(64), planCommit: 'b'.repeat(40) }));
+			expect(() => compareHostCaptureDirs(dirA, dirB)).toThrow(/codeSha256 mismatch/);
 		});
 	});
 });

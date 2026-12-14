@@ -72,12 +72,16 @@ export async function runPostTestFactoryStateJudge(opts: {
 	indexPath?: string;
 	approvedPlan?: PlanLike;
 	priorReceipts?: readonly FactoryRunStepReceipt[];
+	expectedCodeSha256?: string;
 	callModel: StateJudgeModelCaller;
 	modelName?: string;
 	maxBudgetUsd?: number;
 	coordinatorFindings?: string;
 }): Promise<PostTestFactoryStateJudgeResult> {
-	const { alreadyReviewed, priorShas } = extractPriorEyeReviewCoverage(opts.priorReceipts ?? []);
+	const { alreadyReviewed, priorShas } = extractPriorEyeReviewCoverage(
+		opts.priorReceipts ?? [],
+		opts.expectedCodeSha256
+	);
 	const { allCapturedStates, batches } = planStateJudgeBatches({
 		outDir: opts.outDir,
 		indexPath: opts.indexPath,

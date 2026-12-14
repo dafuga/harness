@@ -74,6 +74,13 @@ export function normalizeTestHostEntry(raw: unknown, localHubNode?: string): Tes
 		!rec.remoteRepoDir.trim().split('/').includes('..')
 			? rec.remoteRepoDir.trim()
 			: undefined;
+	const remotePlanBareRepoDir =
+		typeof rec.remotePlanBareRepoDir === 'string' &&
+		REPO_DIR_RE.test(rec.remotePlanBareRepoDir.trim()) &&
+		!rec.remotePlanBareRepoDir.trim().split('/').includes('..') &&
+		rec.remotePlanBareRepoDir.trim().startsWith('.cache/harness-ui-part-transport/')
+			? rec.remotePlanBareRepoDir.trim()
+			: undefined;
 	const sshConfig = normalizeSshConfig(rec.sshConfig);
 	return {
 		host,
@@ -82,6 +89,7 @@ export function normalizeTestHostEntry(raw: unknown, localHubNode?: string): Tes
 		...(sshConfig ? { sshConfig } : {}),
 		...(runAsUser ? { runAsUser } : {}),
 		...(remoteRepoDir ? { remoteRepoDir } : {}),
+		...(remotePlanBareRepoDir ? { remotePlanBareRepoDir } : {}),
 		useTrackerLease: rec.useTrackerLease !== false
 	};
 }

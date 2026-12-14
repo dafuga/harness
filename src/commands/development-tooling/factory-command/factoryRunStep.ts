@@ -130,18 +130,25 @@ async function handleStepFailure(params: {
 	});
 }
 
-function extractStepTestHost(outputs: Record<string, unknown>): string | undefined {
-	const direct = outputs['testHost'] ?? outputs['host'];
-	if (typeof direct === 'string' && direct.trim()) return direct.trim();
+function pickStepString(outputs: Record<string, unknown>, keys: readonly string[]): string | undefined {
+	for (const key of keys) {
+		const direct = outputs[key];
+		if (typeof direct === 'string' && direct.trim()) return direct.trim();
+	}
 	for (const value of Object.values(outputs)) {
 		if (!value || typeof value !== 'object') continue;
 		const rec = value as Record<string, unknown>;
-		const nested = rec['testHost'] ?? rec['host'];
-		if (typeof nested === 'string' && nested.trim()) return nested.trim();
+		for (const key of keys) {
+			const nested = rec[key];
+			if (typeof nested === 'string' && nested.trim()) return nested.trim();
+		}
 		const shots = rec['screenshots'];
 		if (Array.isArray(shots) && shots.length > 0 && shots[0] && typeof shots[0] === 'object') {
-			const capturedHost = (shots[0] as Record<string, unknown>)['capturedHost'];
-			if (typeof capturedHost === 'string' && capturedHost.trim()) return capturedHost.trim();
+			const shot = shots[0] as Record<string, unknown>;
+			for (const key of keys) {
+				const fromShot = shot[key];
+				if (typeof fromShot === 'string' && fromShot.trim()) return fromShot.trim();
+			}
 		}
 	}
 	return undefined;
@@ -151,13 +158,22 @@ function attachEyeReviewProof(
 	stepId: string,
 	res: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }
 ): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
-	const testHost = extractStepTestHost(res.outputs);
-	let receipt = testHost ? { ...res.receipt, testHost } : res.receipt;
+	const testHost = pickStepString(res.outputs, ['testHost', 'host', 'capturedHost']);
+	const codeSha256 = pickStepString(res.outputs, ['codeSha256']);
+	const planSha256 = pickStepString(res.outputs, ['planSha256']);
+	const planCommit = pickStepString(res.outputs, ['planCommit']);
+	let receipt: FactoryRunStepReceipt = {
+		...res.receipt,
+		...(testHost ? { testHost } : {}),
+		...(codeSha256 ? { codeSha256 } : {}),
+		...(planSha256 ? { planSha256 } : {}),
+		...(planCommit ? { planCommit } : {})
+	};
 	if (stepId === 'test-part-and-eye-review' && receipt.status === 'passed') {
 		const judgeImageProof = extractJudgeImageProof(res.outputs);
 		if (judgeImageProof) receipt = { ...receipt, judgeImageProof };
 	}
-	return receipt === res.receipt ? res : { ...res, receipt };
+	return { ...res, receipt };
 }
 
 /**

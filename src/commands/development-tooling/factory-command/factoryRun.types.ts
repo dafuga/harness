@@ -182,6 +182,9 @@ export interface FactoryRunStepReceipt {
 	judgeImageProofs?: JudgeImageProof[];
 	judgePlanWarnings?: string[];
 	testHost?: string;
+	codeSha256?: string;
+	planSha256?: string;
+	planCommit?: string;
 	error?: string;
 	errorCode?: string;
 }

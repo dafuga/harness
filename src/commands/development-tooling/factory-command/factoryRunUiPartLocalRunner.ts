@@ -76,6 +76,7 @@ async function runUiPartOnHost(
 	const sshConfig = target?.sshConfig;
 	const runAsUser = target?.runAsUser;
 	const remoteRepoDir = options.remoteRepoDir ?? target?.remoteRepoDir;
+	const planBareRepoDir = target?.remotePlanBareRepoDir;
 	const legacyRunner = options.runner ?? createTrackerUiPartRunner({ host, env });
 	const useSingleSshDefault =
 		Boolean(options.commandCommit) && (Boolean(options.singleSshRunner) || !options.runner);
@@ -88,6 +89,7 @@ async function runUiPartOnHost(
 			runAsUser,
 			localRepoRoot: options.localRepoRoot,
 			remoteRepoDir,
+			planBareRepoDir,
 			commandCommit: options.commandCommit
 		});
 		let shouldFallback = false;
@@ -96,6 +98,7 @@ async function runUiPartOnHost(
 				commandCommit: options.commandCommit,
 				sshConfig,
 				runAsUser,
+				planBareRepoDir,
 				env
 			});
 			return {
@@ -158,6 +161,7 @@ async function runLegacyMultiSshLoop(
 			runAsUser: target?.runAsUser,
 			localRepoRoot: options.localRepoRoot,
 			remoteRepoDir: options.remoteRepoDir,
+			planBareRepoDir: target?.remotePlanBareRepoDir,
 			commandCommit: options.commandCommit
 		});
 		try {

@@ -34,8 +34,21 @@ const quoted = uiPartTransportQuoted;
 const sha256 = uiPartTransportSha256;
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
+export const UI_PART_DEFAULT_PLAN_BARE_REPO_DIR = `${UI_PART_REMOTE_STAGE_ROOT}/plans.git`;
+
 const REMOTE_STAGE_RUN_RE =
 	/^\.cache\/harness-ui-part-transport\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/;
+
+const PLAN_BARE_REPO_RE = /^\.cache\/harness-ui-part-transport\/[A-Za-z0-9][\w.-]*\.git$/;
+
+/** Validate a dedicated bare repo path under our own transport cache folder. */
+export function checkUiPartPlanBareRepoDir(value: string): string {
+	requireTransport(
+		typeof value === 'string' && !value.includes('..') && PLAN_BARE_REPO_RE.test(value),
+		'Plan bare repo dir refused'
+	);
+	return value;
+}
 
 /** Strictly validate a single per-run remote stage path; refuses empty, parent, traversal, or odd names. */
 export function assertSafeRemoteStagePath(stage: string): string {
@@ -58,7 +71,9 @@ export function buildSafeRemoteCleanupCommand(
 	planRef: string
 ): string {
 	const safeStage = assertSafeRemoteStagePath(stage);
-	const safeRepo = checkUiPartTransportRepoDir(remoteRepoDir);
+	const safeRepo = PLAN_BARE_REPO_RE.test(remoteRepoDir)
+		? checkUiPartPlanBareRepoDir(remoteRepoDir)
+		: checkUiPartTransportRepoDir(remoteRepoDir);
 	requireTransport(
 		/^refs\/harness\/ui-plans\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/.test(planRef),
 		'Remote plan ref refused'
@@ -114,6 +129,7 @@ export function buildUiPartTransportPlan(
 		runAsUser?: string;
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
+		planBareRepoDir?: string;
 		commandCommit?: string;
 		attemptId?: string;
 	}
@@ -127,6 +143,12 @@ export function buildUiPartTransportPlan(
 	const remoteRepoDir = checkUiPartTransportRepoDir(
 		options.remoteRepoDir ?? UI_PART_DEFAULT_REMOTE_REPO_DIR
 	);
+	const planBareRepoDir = options.planBareRepoDir
+		? checkUiPartPlanBareRepoDir(options.planBareRepoDir)
+		: options.runAsUser
+			? UI_PART_DEFAULT_PLAN_BARE_REPO_DIR
+			: undefined;
+	const planRepoDir = planBareRepoDir ?? remoteRepoDir;
 	const commandCommit =
 		options.commandCommit !== undefined
 			? checkUiPartCommandCommit(options.commandCommit)
@@ -138,16 +160,21 @@ export function buildUiPartTransportPlan(
 	);
 	const homeStage = `"$HOME/${stage}"`;
 	const planRef = `refs/harness/ui-plans/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
-	const planCheck = `(git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref ${quoted(planRef)} ${quoted(manifest.planCommit)} && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`;
+	const planCheck = planBareRepoDir
+		? `(if [ ! -d "$HOME/${planRepoDir}" ]; then mkdir -p "$(dirname "$HOME/${planRepoDir}")" && git init --bare --quiet "$HOME/${planRepoDir}"; fi && GIT_ALTERNATE_OBJECT_DIRECTORIES="$HOME/${planRepoDir}/objects" git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && git -C "$HOME/${planRepoDir}" -c core.hooksPath=/dev/null update-ref ${quoted(planRef)} ${quoted(manifest.planCommit)} 2>/dev/null || true; GIT_ALTERNATE_OBJECT_DIRECTORIES="$HOME/${planRepoDir}/objects" git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`
+		: `(git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref ${quoted(planRef)} ${quoted(manifest.planCommit)} && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`;
 	const mkdirCmd = commandCommit
 		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage} && ${planCheck}`
 		: `mkdir -p ${homeStage} && ${planCheck}`;
-	const receivePack = options.runAsUser
-		? `/usr/sbin/runuser -u ${options.runAsUser} -- git -c core.hooksPath=/dev/null receive-pack`
+	const bareInitPrefix = planBareRepoDir
+		? `sh -c 'repo="$1"; if [ ! -d "$repo" ]; then mkdir -p "$(dirname "$repo")" && git init --bare --quiet "$repo"; fi; exec git -c core.hooksPath=/dev/null receive-pack "$repo"' --`
 		: 'git -c core.hooksPath=/dev/null receive-pack';
+	const receivePack = options.runAsUser
+		? `/usr/sbin/runuser -u ${options.runAsUser} -- ${bareInitPrefix}`
+		: bareInitPrefix;
 	const pushTarget = options.runAsUser
-		? `${host}:/home/${options.runAsUser}/${remoteRepoDir}`
-		: `${host}:${remoteRepoDir}`;
+		? `${host}:/home/${options.runAsUser}/${planRepoDir}`
+		: `${host}:${planRepoDir}`;
 	const pushPlan = [
 		'git',
 		'-C',
@@ -166,12 +193,15 @@ export function buildUiPartTransportPlan(
 	const remotePath = options.runAsUser
 		? '$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH'
 		: '$HOME/.bun/bin:/opt/homebrew/bin:$PATH';
+	const altObjEnv = planBareRepoDir
+		? `GIT_ALTERNATE_OBJECT_DIRECTORIES="$HOME/${planRepoDir}/objects" `
+		: '';
 	const remoteRun =
-		`cd "$HOME/${remoteRepoDir}" && export PATH="${remotePath}" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
+		`cd "$HOME/${remoteRepoDir}" && export PATH="${remotePath}" && ${altObjEnv}bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
-	const cleanup = buildSafeRemoteCleanupCommand(stage, remoteRepoDir, planRef);
+	const cleanup = buildSafeRemoteCleanupCommand(stage, planRepoDir, planRef);
 	const pushBundleStep: UiPartTransportStep = options.runAsUser
 		? {
 				id: 'push-bundle',
@@ -237,6 +267,7 @@ export function stageUiPartBundle(
 		runAsUser?: string;
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
+		planBareRepoDir?: string;
 		commandCommit?: string;
 		attemptId?: string;
 	} = {}
@@ -295,6 +326,7 @@ export function stageUiPartBundle(
 		runAsUser: options.runAsUser,
 		localRepoRoot: options.localRepoRoot,
 		remoteRepoDir: options.remoteRepoDir,
+		planBareRepoDir: options.planBareRepoDir,
 		commandCommit: options.commandCommit,
 		attemptId: options.attemptId ?? randomBytes(6).toString('hex')
 	});

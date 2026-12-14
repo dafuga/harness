@@ -13,9 +13,11 @@ import {
 import type { UiPartTransportPlan } from './factoryRunUiPartTransport.types';
 import {
 	checkUiPartCommandCommit,
+	checkUiPartPlanBareRepoDir,
 	checkUiPartTransportLocalRepoRoot,
 	checkUiPartTransportRepoDir,
-	checkUiPartTransportStageDir
+	checkUiPartTransportStageDir,
+	UI_PART_DEFAULT_PLAN_BARE_REPO_DIR
 } from './factoryRunUiPartTransportPlan';
 
 const quoted = uiPartTransportQuoted;
@@ -32,11 +34,16 @@ function extractAttemptId(plan: UiPartTransportPlan): string | undefined {
 /** Build the single-SSH argv (/bin/bash) and tar input payload. Requires commandCommit. */
 export function buildSingleSshSpec(
 	plan: UiPartTransportPlan,
-	options: { commandCommit: string; sshConfig?: string; runAsUser?: string }
+	options: { commandCommit: string; sshConfig?: string; runAsUser?: string; planBareRepoDir?: string }
 ): SingleSshSpec {
 	const stageDir = checkUiPartTransportStageDir(plan.stageDir);
 	checkUiPartTransportLocalRepoRoot(plan.localRepoRoot);
 	const remoteRepoDir = checkUiPartTransportRepoDir(plan.remoteRepoDir);
+	const planBareRepoDir = options.planBareRepoDir
+		? checkUiPartPlanBareRepoDir(options.planBareRepoDir)
+		: options.runAsUser
+			? UI_PART_DEFAULT_PLAN_BARE_REPO_DIR
+			: undefined;
 	const commandCommit = checkUiPartCommandCommit(options?.commandCommit);
 	const attemptId = extractAttemptId(plan);
 	const suffix = attemptId ? `${plan.manifest.runId}-${attemptId}` : plan.manifest.runId;
@@ -61,6 +68,7 @@ export function buildSingleSshSpec(
 
 	const homeStage = `"$HOME/${stage}"`;
 	const homeRepo = `"$HOME/${remoteRepoDir}"`;
+	const homePlanRepo = planBareRepoDir ? `"$HOME/${planBareRepoDir}"` : homeRepo;
 	const runArgs =
 		`--stage ${homeStage} --plan-commit ${quoted(plan.manifest.planCommit)}` +
 		` --part ${quoted(plan.manifest.part)} --target ${quoted(plan.manifest.target)}` +
@@ -71,6 +79,7 @@ export function buildSingleSshSpec(
 		`STAGE_PARENT="$HOME/${UI_PART_REMOTE_STAGE_ROOT}"`,
 		`STAGE_DIR=${homeStage}`,
 		`REPO_DIR=${homeRepo}`,
+		`PLAN_REPO=${homePlanRepo}`,
 		`PLAN_REF=${quoted(planRef)}`,
 		`OWN_STAGE=0`,
 		`OWN_REF=0`,
@@ -88,12 +97,18 @@ export function buildSingleSshSpec(
 		`    wait "$CHILD_PID" 2>/dev/null || true`,
 		`  fi`,
 		`  if [ "$OWN_REF" = "1" ]; then`,
-		`    (git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF" && git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref -d "$PLAN_REF" || true) >/dev/null 2>&1`,
+		`    (git -C "$PLAN_REPO" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF" && git -C "$PLAN_REPO" -c core.hooksPath=/dev/null update-ref -d "$PLAN_REF" || true) >/dev/null 2>&1`,
 		`  fi`,
 		`  if [ "$OWN_STAGE" = "1" ]; then`,
 		`    case "$STAGE_DIR" in "$HOME/.cache/harness-ui-part-transport/part-"*) [ ! -L "$STAGE_DIR" ] && rm -rf -- "$STAGE_DIR" ;; esac`,
 		`  fi`,
 		`}`,
+		...(planBareRepoDir
+			? [
+					`if [ ! -d "$PLAN_REPO" ]; then mkdir -p "$(dirname "$PLAN_REPO")" && git init --bare --quiet "$PLAN_REPO"; fi`,
+					`export GIT_ALTERNATE_OBJECT_DIRECTORIES="$PLAN_REPO/objects"`
+				]
+			: []),
 		`remote_head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true)`,
 		`[ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }`,
 		`if ! git -C "$REPO_DIR" cat-file -e ${quoted(plan.manifest.planCommit)}^{commit} 2>/dev/null; then`,
@@ -108,8 +123,8 @@ export function buildSingleSshSpec(
 		`trap 'cleanup; exit 130' INT`,
 		`trap 'cleanup; exit 143' TERM`,
 		`trap cleanup EXIT`,
-		`if ! git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF"; then`,
-		`  git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref "$PLAN_REF" ${quoted(plan.manifest.planCommit)}`,
+		`if ! git -C "$PLAN_REPO" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF"; then`,
+		`  git -C "$PLAN_REPO" -c core.hooksPath=/dev/null update-ref "$PLAN_REF" ${quoted(plan.manifest.planCommit)} 2>/dev/null || true`,
 		`  OWN_REF=1`,
 		`fi`,
 		`cat > "$STAGE_DIR/in.tar"`,

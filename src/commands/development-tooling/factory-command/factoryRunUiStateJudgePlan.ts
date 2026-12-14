@@ -36,8 +36,15 @@ export function stateKey(part: string, state: string): string {
 	return `${part}::${state}`;
 }
 
-/** Extract (part, state) pairs and image sha256s already reviewed in test-part-and-eye-review. */
-export function extractPriorEyeReviewCoverage(receipts: readonly FactoryRunStepReceipt[]): {
+/**
+ * Extract (part, state) pairs and image sha256s already reviewed in test-part-and-eye-review.
+ * When expectedCodeSha256 is supplied, prior receipts for an older/mismatched codeSha256 are ignored
+ * so a stale parent version can never shadow a newer accepted build.
+ */
+export function extractPriorEyeReviewCoverage(
+	receipts: readonly FactoryRunStepReceipt[],
+	expectedCodeSha256?: string
+): {
 	alreadyReviewed: Set<string>;
 	priorShas: Map<string, string>;
 } {
@@ -46,6 +53,7 @@ export function extractPriorEyeReviewCoverage(receipts: readonly FactoryRunStepR
 	for (let i = receipts.length - 1; i >= 0; i--) {
 		const r = receipts[i];
 		if (r.stepId !== 'test-part-and-eye-review' || r.status !== 'passed' || !r.judgeImageProof) continue;
+		if (expectedCodeSha256 && r.codeSha256 !== expectedCodeSha256) continue;
 		for (const img of r.judgeImageProof.images) {
 			alreadyReviewed.add(stateKey(img.part, img.state));
 			if (img.sha256 && !priorShas.has(img.sha256)) {

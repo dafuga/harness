@@ -105,6 +105,12 @@ export function verifyUiPartReturnedProof(
 	requireTransport(proof['ok'] === true && proof['passed'] === true, 'Returned proof did not pass');
 	for (const key of ['part', 'target', 'planSha256', 'codeSha256', 'rowSha256'] as const)
 		requireTransport(proof[key] === manifest[key], 'Returned proof mismatch: ' + key);
+	if (proof['planCommit'] !== undefined) {
+		requireTransport(
+			proof['planCommit'] === manifest.planCommit,
+			'Returned proof mismatch: planCommit'
+		);
+	}
 	for (const key of RETURNED_BOUND_DIGESTS)
 		requireTransport(proof[key] === manifest[key], 'Returned proof mismatch: ' + key);
 }
@@ -113,6 +119,18 @@ export function checkShotBoundMeta(
 	shot: Record<string, unknown>,
 	manifest: UiPartTransportPlan['manifest']
 ) {
+	if ('codeSha256' in shot && shot['codeSha256'] !== undefined) {
+		requireTransport(
+			shot['codeSha256'] === manifest.codeSha256,
+			'Returned screenshot codeSha256 mismatch'
+		);
+	}
+	if ('planSha256' in shot && shot['planSha256'] !== undefined) {
+		requireTransport(
+			shot['planSha256'] === manifest.planSha256,
+			'Returned screenshot planSha256 mismatch'
+		);
+	}
 	if (manifest.stateSha256 && 'state' in shot)
 		requireTransport(
 			typeof shot['state'] === 'string' && sha256(shot['state']) === manifest.stateSha256,
