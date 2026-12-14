@@ -125,7 +125,8 @@ describe('written answers', () => {
 		});
 		try {
 			const mac = new MacTrackerInboxService();
-			const malformed = { ...write, confirmed: 'false' as unknown as boolean };
+			// Model an untyped IPC payload arriving despite the renderer's literal type.
+			const malformed = { ...write, confirmed: 'false' } as unknown as typeof write;
 			for (const sent of [write, writtenAnswer(detail(), reviewed, 'Friday')!, malformed])
 				expect((await mac.write(sent)).value).toEqual({ status: 'accepted' });
 		} finally {
