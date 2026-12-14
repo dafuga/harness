@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-part-detail",
-      "summary": "Validate projectId (UUID), kind ('pages' | 'components' | 'factories'), partId (nonempty string), and optional commit (40-hex when present), invoke deps.parts.detail(projectId, kind, partId, commit), and return { commit, kind, detail }.",
+      "summary": "Validate projectId (UUID), kind ('pages' | 'components' | 'factories'), partId (nonempty string), and optional commit (40-hex when present), invoke deps.projects('read', { operation: 'ReadPartDetail', projectId, kind, partId, commit }), and return { commit, kind, detail }.",
       "kind": "code",
       "inputs": [
         "projectId",

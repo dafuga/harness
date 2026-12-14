@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "create-project",
-      "summary": "Validate { name, repositoryId }, invoke deps.projects.create({ name, repositoryId }), and return { project }.",
+      "summary": "Validate { name, repositoryId }, invoke deps.projects('write', { operation: 'CreateProject', name, repositoryId }), and return { project }.",
       "kind": "code",
       "inputs": [
         "name",

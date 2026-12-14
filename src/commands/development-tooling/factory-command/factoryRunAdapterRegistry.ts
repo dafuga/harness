@@ -251,11 +251,12 @@ export const EXTENDED_HANDLERS: Record<
 	'spend:reserve': (_root, req) => ({ ok: true, reservedUsd: Number(req.amountUsd ?? 0) })
 };
 
+const HUB_DATA_FAMILIES = new Set(['d1', 'projects', 'remote', 'personal', 'auth']);
 const CORE_GIT_ACTIONS = new Set(['read', 'commit', 'push']);
 const CORE_TRACKER_ACTIONS = new Set(['read-item', 'read', 'comment', 'write', 'note']);
 
 function isCoreFamilyWired(family: string, act: string): boolean {
-	if (family === 'd1') return act === 'read' || act === 'write';
+	if (HUB_DATA_FAMILIES.has(family)) return act === 'read' || act === 'write';
 	if (family === 'fs' || family === 'render') return true;
 	if (family === 'git') return !act || CORE_GIT_ACTIONS.has(act);
 	if (family === 'tracker') return !act || CORE_TRACKER_ACTIONS.has(act);

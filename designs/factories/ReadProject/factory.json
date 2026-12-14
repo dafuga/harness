@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-project",
-      "summary": "Validate projectId (nonempty UUID /^[a-f0-9-]{36}$/, reject invalid or extra keys as MALFORMED_REQUEST), invoke deps.projects.read(projectId), and return { project }.",
+      "summary": "Validate projectId (nonempty UUID /^[a-f0-9-]{36}$/, reject invalid or extra keys as MALFORMED_REQUEST), invoke deps.projects('read', { operation: 'ReadProject', projectId }), and return { project }.",
       "kind": "code",
       "inputs": [
         "projectId"

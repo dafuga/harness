@@ -36,6 +36,29 @@ export const FIXED_ACTION_SHAPES: Record<string, FactoryActionShape> = {
 		]
 	),
 	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt', 'syncResult']),
+	'projects:read': shape(
+		['operation', 'projectId?', 'kind?', 'partId?', 'commit?'],
+		['projects', 'project', 'commit', 'overview', 'kind', 'items', 'detail']
+	),
+	'projects:write': shape(['operation', 'name?', 'repositoryId?', 'projectId?'], ['project', 'ok']),
+	'remote:read': shape(
+		['operation', 'linked?', 'hostId?'],
+		['computers', 'hostId', 'hostKey', 'origin']
+	),
+	'remote:write': shape(['operation', 'hostId?'], ['ok']),
+	'personal:read': shape(
+		['operation'],
+		['mock', 'scope', 'agents', 'drafts', 'replyTasks', 'reminders', 'calendarItems', 'chess']
+	),
+	'personal:write': shape(['operation', 'scope?'], ['scope', 'ok']),
+	'auth:read': shape(
+		['operation'],
+		['actor', 'configured', 'clientId', 'emailProof', 'devices', 'currentDeviceId']
+	),
+	'auth:write': shape(
+		['operation', 'credential?', 'csrf?', 'code?', 'deviceId?', 'handoffId?'],
+		['actor', 'emailProof', 'challenge', 'ok']
+	),
 	'repo:read-design-inputs': FS_READ,
 	'repo:write-designs': FS_WRITE,
 	'repo:write-approved-json': FS_WRITE,

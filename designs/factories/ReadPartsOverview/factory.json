@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-parts-overview",
-      "summary": "Validate projectId (UUID) and optional commit (40-hex when present), invoke deps.parts.overview(projectId, commit), and return { commit, overview }.",
+      "summary": "Validate projectId (UUID) and optional commit (40-hex when present), invoke deps.projects('read', { operation: 'ReadPartsOverview', projectId, commit }), and return { commit, overview }.",
       "kind": "code",
       "inputs": [
         "projectId",

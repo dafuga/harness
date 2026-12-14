@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "list-projects",
-      "summary": "Validate empty input (reject unexpected keys as MALFORMED_REQUEST), invoke deps.projects.list() (backed by packages/hub/src/lib/projects-sessions/projectsData.ts), and return { projects }.",
+      "summary": "Validate empty input (reject unexpected keys as MALFORMED_REQUEST), invoke deps.projects('read', { operation: 'ListProjects' }) (backed by packages/hub/src/lib/projects-sessions/projectsData.ts), and return { projects }.",
       "kind": "code",
       "inputs": [],
       "outputs": [

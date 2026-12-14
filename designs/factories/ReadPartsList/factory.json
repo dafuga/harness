@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-parts-list",
-      "summary": "Validate projectId (UUID), kind ('pages' | 'components' | 'factories'), and optional commit (40-hex when present), invoke deps.parts.list(projectId, kind, commit), and return { commit, kind, items } without fabricating rows.",
+      "summary": "Validate projectId (UUID), kind ('pages' | 'components' | 'factories'), and optional commit (40-hex when present), invoke deps.projects('read', { operation: 'ReadPartsList', projectId, kind, commit }), and return { commit, kind, items } without fabricating rows.",
       "kind": "code",
       "inputs": [
         "projectId",
