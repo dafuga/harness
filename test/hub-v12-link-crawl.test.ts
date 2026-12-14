@@ -72,6 +72,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+	server.closeAllConnections?.();
 	await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
@@ -107,6 +108,7 @@ test('verify-v12-link-crawl fails as a hard fault when any rendered href returns
 		expect(report.ok).toBe(false);
 		expect(report.faults.some((f) => f.area === 'direct-get' && f.url.endsWith('/needs-you') && f.detail.includes('HTTP 404'))).toBe(true);
 	} finally {
+		badServer.closeAllConnections?.();
 		await new Promise<void>((resolve) => badServer.close(() => resolve()));
 	}
 }, 30_000);

@@ -56,7 +56,7 @@ async function checkPageHealth(
 	backHref: string | null;
 }> {
 	await page
-		.waitForFunction(() => (document.body?.innerText ?? '').trim().length >= 12, { timeout: 2_000 })
+		.waitForFunction(() => (document.body?.innerText ?? '').trim().length >= 12, undefined, { timeout: 2_000 })
 		.catch(() => {});
 	const info = await page.evaluate(() => {
 		const text = (document.body?.innerText ?? '').trim();
@@ -379,6 +379,7 @@ export async function runV12LinkCrawl(
 								const cs = getComputedStyle(h);
 								return cs.display !== 'none' && cs.visibility !== 'hidden' && (h.textContent ?? '').trim().length > 0;
 							},
+							undefined,
 							{ timeout: 5_000 }
 						)
 						.then(() => true)
