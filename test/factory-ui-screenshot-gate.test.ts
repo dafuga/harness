@@ -13,12 +13,23 @@ function captureDuringRender(
 ) {
 	vi.spyOn(tester, 'runBoundUiPartTester').mockImplementation(async (_, request) => {
 		const proof = Reflect.get(request, Object.getOwnPropertySymbols(request)[0]) as {
-			inputs: { state: string; visualFixture: { props: unknown } };
+			inputs: {
+				state?: string;
+				visualFixture?: { props: unknown };
+				stateBatch?: Array<{ state: string; visualFixture: { props: unknown } }>;
+			};
 		};
-		const state = proof.inputs.state;
-		expect(proof.inputs.visualFixture.props).toEqual({ state });
-		if (state !== missing)
-			captureStateShots(outDir, { target: page, part: 'Detail', ...meta, state });
+		const items = proof.inputs.stateBatch?.length
+			? proof.inputs.stateBatch
+			: proof.inputs.state && proof.inputs.visualFixture
+				? [{ state: proof.inputs.state, visualFixture: proof.inputs.visualFixture }]
+				: [];
+		expect(items.length).toBeGreaterThan(0);
+		for (const item of items) {
+			expect(item.visualFixture.props).toEqual({ state: item.state });
+			if (item.state !== missing)
+				captureStateShots(outDir, { target: page, part: 'Detail', ...meta, state: item.state });
+		}
 		return { ok: true, passed: true };
 	});
 }
@@ -87,7 +98,14 @@ function captureStateShots(
 ) {
 	const shots = viewports.map((vp) => {
 		const bytes = syntheticPng(vp.width, vp.height);
-		return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+		const sha256 = digest(bytes);
+		return {
+			width: vp.width,
+			height: vp.height,
+			bytes,
+			sha256,
+			fullPage: { width: vp.width, height: vp.height, bytes, sha256 }
+		};
 	});
 	return saveUiPart(outDir, shots, {
 		...meta,
