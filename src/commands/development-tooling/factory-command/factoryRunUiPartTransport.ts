@@ -9,7 +9,7 @@ import { basename } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
 	resolveUiPartTransportHost,
-	resolveUiPartTransportHostOrEmpty
+	staticUiPartHostDefault
 } from './factoryRunUiPartHost';
 import type {
 	UiPartTransportFile,
@@ -18,7 +18,7 @@ import type {
 	UiPartTransportPreparedRow
 } from './factoryRunUiPartTransport.types';
 
-export const UI_PART_TRANSPORT_HOST = resolveUiPartTransportHostOrEmpty();
+export const UI_PART_TRANSPORT_HOST = staticUiPartHostDefault();
 export const UI_PART_REMOTE_RUNNER =
 	'src/commands/development-tooling/factory-command/factoryRunUiPartRemote.ts';
 export const UI_PART_REMOTE_STAGE_ROOT = '.cache/harness-ui-part-transport';
@@ -235,7 +235,10 @@ function checkBoundContext(input: UiPartTransportInput) {
 }
 
 /** Recompute every proof hash the tester binds, without launching anything. */
-export function verifyUiPartProof(input: UiPartTransportInput): UiPartTransportManifest {
+export function verifyUiPartProof(
+	input: UiPartTransportInput,
+	options?: { host?: string }
+): UiPartTransportManifest {
 	requireTransport(isRecord(input), 'Transport input is not an object');
 	const { part, target, planCommit, planSha256 } = checkIdentity(input);
 	const { prepared, parts, selected } = checkPrepared(input, {
@@ -258,7 +261,7 @@ export function verifyUiPartProof(input: UiPartTransportInput): UiPartTransportM
 	const index = prepared.indexOf(selected);
 	return {
 		version: 1,
-		host: resolveUiPartTransportHost(),
+		host: options?.host ?? resolveUiPartTransportHost(),
 		runId: 'part-' + codeSha256.slice(0, 12),
 		part,
 		target,

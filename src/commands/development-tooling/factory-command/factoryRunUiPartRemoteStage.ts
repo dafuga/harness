@@ -5,15 +5,18 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { localUiPartTesterHost } from './factoryRunUiPartHost';
+import {
+	localUiPartTesterHost,
+	NEUTRAL_TEST_UI_PART_HOST,
+	uiPartTesterHostRefusalReason
+} from './factoryRunUiPartHost';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
 	uiPartTransportFail,
 	uiPartTransportSha256,
 	verifyUiPartProof,
-	UI_PART_REMOTE_STAGE_ROOT,
-	UI_PART_TRANSPORT_HOST
+	UI_PART_REMOTE_STAGE_ROOT
 } from './factoryRunUiPartTransport';
 import type {
 	UiPartTransportInput,
@@ -98,9 +101,12 @@ function checkStageDir(stageDir: string, runId: string, attemptId?: string): str
 	return resolved;
 }
 
-function checkManifest(raw: Record<string, unknown>, runId: string): UiPartTransportManifest {
+function checkManifest(
+	raw: Record<string, unknown>,
+	runId: string,
+	expectedHost: string
+): UiPartTransportManifest {
 	requireRemote(raw['version'] === 1, 'Manifest version refused');
-	const expectedHost = localUiPartTesterHost() ?? UI_PART_TRANSPORT_HOST;
 	requireRemote(Boolean(expectedHost) && raw['host'] === expectedHost, 'Manifest host refused');
 	requireRemote(raw['runId'] === runId, 'Manifest run id mismatch');
 	requireRemote(Array.isArray(raw['files']) && raw['files'].length > 0, 'Manifest files refused');
@@ -164,20 +170,38 @@ function verifyTransferChecksums(resolved: string): void {
 /** Load and hash-verify bundle+manifest+request from the isolated stage. */
 export function loadUiPartRemoteStage(
 	stageDir: string,
-	pins: { planCommit: string; part: string; target: string; attemptId?: string }
+	pins: {
+		planCommit: string;
+		part: string;
+		target: string;
+		attemptId?: string;
+		allowVitestTesterFallback?: boolean;
+	}
 ) {
+	const expectedHost =
+		localUiPartTesterHost() ??
+		(pins.allowVitestTesterFallback && process.env.VITEST === 'true'
+			? NEUTRAL_TEST_UI_PART_HOST
+			: undefined);
+	requireRemote(
+		Boolean(expectedHost),
+		uiPartTesterHostRefusalReason() ?? 'UI rendering requires the configured remote render host'
+	);
 	const resolved = resolve(stageDir);
 	verifyTransferChecksums(resolved);
 	const manifestRaw = readJson(join(resolved, 'manifest.json'), 'Manifest');
 	const runId = String(manifestRaw['runId'] ?? '');
 	requireRemote(/^part-[a-f0-9]{12}$/.test(runId), 'Manifest run id refused');
-	const manifest = checkManifest(manifestRaw, runId);
+	const manifest = checkManifest(manifestRaw, runId, expectedHost!);
 	const stage = checkStageDir(resolved, runId, pins.attemptId);
 	for (const name of ['bundle.json', 'manifest.json', 'request.json'])
 		checkPlainFile(join(stage, name), name);
 	const request = readJson(join(stage, 'request.json'), 'Request');
 	const input = transportInput(request);
-	requireRemote(isDeepStrictEqual(verifyUiPartProof(input), manifest), 'Manifest proof mismatch');
+	requireRemote(
+		isDeepStrictEqual(verifyUiPartProof(input, { host: expectedHost! }), manifest),
+		'Manifest proof mismatch'
+	);
 	requireRemote(
 		readFileSync(join(stage, 'bundle.json'), 'utf8') === input['ui-part-code'],
 		'Bundle digest mismatch'

@@ -104,7 +104,10 @@ export async function runUiPartRemoteStage(options: {
 	const repoRoot = resolve(options.repoRoot);
 	const rootStats = lstatSync(repoRoot, { throwIfNoEntry: false });
 	requireRemote(Boolean(rootStats) && rootStats!.isDirectory(), 'Repo root is unsafe');
-	const { stage, manifest, request } = loadUiPartRemoteStage(options.stageDir, options);
+	const { stage, manifest, request } = loadUiPartRemoteStage(options.stageDir, {
+		...options,
+		allowVitestTesterFallback: Boolean(options.isTesterHost)
+	});
 	const outDir = join(stage, 'out');
 	requireRemote(!existsSync(outDir), 'Remote out dir already exists');
 	mkdirSync(outDir);

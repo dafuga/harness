@@ -10,6 +10,10 @@ import {
 	uiPartTesterHostRefusalReason,
 	type TrackerMachineEntry
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartHost';
+import { runUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
+import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
+import { transportFixture } from './support/uiPartTransportFixture';
+import { fakeWireTester, wireRemoteStageDir } from './support/uiPartWireFixture';
 import { withTempDir } from './support/temporary';
 
 const os = vi.hoisted(() => ({ homedir: vi.fn(), hostname: vi.fn() }));
@@ -161,6 +165,78 @@ describe('UI part host guard', () => {
 			expect(
 				isAllowedUiScreenshotHost('unknown-host', {}, { listTrackerMachines: () => KNOWN_MACHINES })
 			).toBe(false);
+		});
+	});
+
+	test('remote entry with PATH without tracker works on tester profile, refuses primary profile, and sender without tracker refuses', async () => {
+		const input = transportFixture();
+		const manifest = verifyUiPartProof(input, { host: 'render-worker-2' });
+
+		// 1. Remote test computer with PATH="" (no tracker binary) and valid tester profile => WORKS
+		await withTempDir('ui-remote-no-tracker-', async (root) => {
+			os.homedir.mockReturnValue(root);
+			const cfgDir = join(root, '.config', 'harness');
+			mkdirSync(cfgDir, { recursive: true });
+			writeFileSync(join(cfgDir, 'tracker.json'), JSON.stringify({ node: 'render-worker-2', role: 'spoke' }));
+			writeFileSync(join(cfgDir, 'ui-render-host.json'), JSON.stringify({ host: 'render-worker-2' }));
+
+			const stageDir = wireRemoteStageDir(root, manifest.runId);
+			mkdirSync(stageDir, { recursive: true });
+			writeFileSync(join(stageDir, 'manifest.json'), JSON.stringify(manifest));
+			writeFileSync(join(stageDir, 'bundle.json'), input['ui-part-code']);
+			writeFileSync(join(stageDir, 'request.json'), JSON.stringify(input));
+
+			vi.stubEnv('VITEST', '');
+			vi.stubEnv('PATH', '');
+			resetTrackerMachinesCacheForTests();
+
+			const outcome = await runUiPartRemoteStage({
+				stageDir,
+				repoRoot: root,
+				planCommit: input.planCommit,
+				part: input.part,
+				target: input.target,
+				tester: fakeWireTester,
+				env: { PATH: '' }
+			});
+			expect(outcome.ok).toBe(true);
+			expect(isAllowedUiScreenshotHost('render-worker-2', { PATH: '' })).toBe(true);
+		});
+
+		// 2. Remote entry with PATH="" and primary profile => REFUSED
+		await withTempDir('ui-remote-primary-refused-', async (root) => {
+			os.homedir.mockReturnValue(root);
+			const cfgDir = join(root, '.config', 'harness');
+			mkdirSync(cfgDir, { recursive: true });
+			writeFileSync(join(cfgDir, 'tracker.json'), JSON.stringify({ node: 'primary-dev-host', role: 'hub' }));
+			writeFileSync(join(cfgDir, 'ui-render-host.json'), JSON.stringify({ host: 'render-worker-2' }));
+
+			const stageDir = wireRemoteStageDir(root, manifest.runId);
+			mkdirSync(stageDir, { recursive: true });
+			writeFileSync(join(stageDir, 'manifest.json'), JSON.stringify(manifest));
+			writeFileSync(join(stageDir, 'bundle.json'), input['ui-part-code']);
+			writeFileSync(join(stageDir, 'request.json'), JSON.stringify(input));
+
+			vi.stubEnv('VITEST', '');
+			vi.stubEnv('PATH', '');
+			resetTrackerMachinesCacheForTests();
+
+			await expect(
+				runUiPartRemoteStage({
+					stageDir,
+					repoRoot: root,
+					planCommit: input.planCommit,
+					part: input.part,
+					target: input.target,
+					tester: fakeWireTester,
+					env: { PATH: '' }
+				})
+			).rejects.toThrow(/not a UI render host role/i);
+
+			// 3. Sender computer without tracker on PATH => REFUSED (tracker check stays mandatory)
+			expect(() => resolveUiPartTransportHost({ PATH: '' })).toThrow(
+				/Cannot verify transport target "render-worker-2" against tracker machines/
+			);
 		});
 	});
 });

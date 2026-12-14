@@ -109,7 +109,9 @@ export function resolveUiPartTransportHost(
 	const fromEnv = validHostToken(env['HARNESS_UI_REMOTE_HOST']);
 	const fromDisk = readConfiguredRenderHostFromDisk(profile);
 	const inVitest = env['VITEST'] === 'true';
-	const candidate = fromEnv ?? fromDisk ?? (inVitest && !deps?.listTrackerMachines ? NEUTRAL_TEST_UI_PART_HOST : undefined);
+	const candidate =
+		fromEnv ??
+		(inVitest && !deps?.listTrackerMachines ? NEUTRAL_TEST_UI_PART_HOST : fromDisk);
 	if (!candidate) {
 		failHost(
 			'UI render host is not configured; set uiRenderHost in ~/.config/harness/tracker.json (or host in ~/.config/harness/ui-render-host.json) or pass HARNESS_UI_REMOTE_HOST'
@@ -191,9 +193,26 @@ export function isUiPartTesterHost(): boolean {
 }
 
 /**
+ * Module-load default host string that NEVER spawns external commands (safe on
+ * both sender and remote test computer). Live sending still calls
+ * resolveUiPartTransportHost(), which enforces tracker target verification.
+ */
+export function staticUiPartHostDefault(
+	env: Record<string, string | undefined> = process.env
+): string {
+	const local = localUiPartTesterHost();
+	if (local) return local;
+	if (env['VITEST'] === 'true') {
+		return validHostToken(env['HARNESS_UI_REMOTE_HOST']) ?? NEUTRAL_TEST_UI_PART_HOST;
+	}
+	return '';
+}
+
+/**
  * Verify that a screenshot proof's capturedHost is a legitimate remote render host.
- * Preserves acceptance of existing receipts captured on any known non-primary tracker
- * runner while failing closed on primary/hub hosts, neutral defaults, or unknown hosts.
+ * On the test computer itself, matches localUiPartTesterHost() without calling tracker.
+ * On the sending computer, accepts the configured target or any known non-primary
+ * tracker runner (preserving v11/v12 receipts) while failing closed on primary/unknown hosts.
  */
 export function isAllowedUiScreenshotHost(
 	capturedHost: string,
@@ -202,6 +221,8 @@ export function isAllowedUiScreenshotHost(
 ): boolean {
 	const token = validHostToken(capturedHost);
 	if (!token || DISALLOWED_DEFAULT_NAMES.has(token.toLowerCase())) return false;
+	const localTester = localUiPartTesterHost();
+	if (localTester && token === localTester) return true;
 	const profile = readLocalTrackerProfile();
 	if (profile?.role && PRIMARY_ROLES.has(profile.role.toLowerCase()) && profile.node && token === profile.node) {
 		return false;

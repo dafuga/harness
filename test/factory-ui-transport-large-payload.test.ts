@@ -79,7 +79,8 @@ describe('UI part transport large payload (5 MB) + unique remote dir per try', (
 				planCommit: input.planCommit,
 				part: input.part,
 				target: input.target,
-				attemptId
+				attemptId,
+				allowVitestTesterFallback: true
 			});
 			expect(loaded.manifest.part).toBe(input.part);
 
@@ -91,7 +92,8 @@ describe('UI part transport large payload (5 MB) + unique remote dir per try', (
 					planCommit: input.planCommit,
 					part: input.part,
 					target: input.target,
-					attemptId
+					attemptId,
+					allowVitestTesterFallback: true
 				})
 			).toThrow(/request\.json transfer truncated: expected \d+ bytes, got \d+/);
 		} finally {
