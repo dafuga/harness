@@ -12,7 +12,10 @@
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote.ts",
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote.types.ts"
 		],
-		"symbols": ["desktopRemote", "DesktopRemoteOptions"]
+		"symbols": [
+			"desktopRemote",
+			"DesktopRemoteOptions"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -76,6 +79,11 @@
 		},
 		{
 			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-create-home-chat-writer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-create-home-reads",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -1,3 +1,4 @@
+// @harness-uid u_ih25ghqa4z
 import type { HomeOpenAsk } from './hubHome.types';
 
 /** What a linked computer answers when asked for its open questions only. */
@@ -28,3 +29,6 @@ export type LinkedRead<T> =
 				| 'update-page'
 				| 'tracker-unreadable';
 	  };
+
+/** One operation's outcome on the computer that ran it. */
+export type HomeReadResult<T> = ({ status: 'ready' } & T) | { status: 'unavailable' };

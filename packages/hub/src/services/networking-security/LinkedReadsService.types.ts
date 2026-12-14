@@ -1,3 +1,4 @@
+// @harness-uid u_rewihhv273
 import type { LinkedRead } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
 import type { HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { BrowserComputerService } from './BrowserComputerService';

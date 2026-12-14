@@ -1,0 +1,101 @@
+{
+	"schemaVersion": 1,
+	"id": "desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-create-home-reads",
+	"uid": "u_zzarmdgcjo",
+	"kind": "module",
+	"title": "createHomeReads",
+	"responsibility": "Answers single Home operations on this Mac for linked devices: checks the request version, runs one operation and returns only its data.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
+		],
+		"symbols": [
+			"createHomeReads"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "createHomeReads.fetcher",
+				"type": "typeof fetch",
+				"required": false,
+				"description": "Reads the local Tracker. Defaults to the global fetch."
+			}
+		],
+		"outputs": [
+			{
+				"name": "createHomeReads",
+				"type": "unknown",
+				"description": "One handler per wire method, each taking the request version and returning that operation’s data."
+			}
+		],
+		"errors": [
+			{
+				"name": "RemoteFailure",
+				"type": "thrown",
+				"description": "A handler rejects with invalid-message for anything but a version, and with unknown-method for a version it does not support."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "createHomeReads",
+				"inputs": [
+					{
+						"name": "createHomeReads.fetcher",
+						"type": "typeof fetch",
+						"required": false,
+						"description": "Reads the local Tracker. Defaults to the global fetch."
+					}
+				],
+				"outputs": [
+					{
+						"name": "createHomeReads",
+						"type": "unknown",
+						"description": "One handler per wire method, each taking the request version and returning that operation’s data."
+					}
+				],
+				"errors": [
+					{
+						"name": "RemoteFailure",
+						"type": "thrown",
+						"description": "A handler rejects with invalid-message for anything but a version, and with unknown-method for a version it does not support."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

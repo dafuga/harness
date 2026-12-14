@@ -19,6 +19,7 @@
 			"homeAskFields",
 			"browserViewerUrl",
 			"buildHomeOpenAsks",
+			"homeOpenAsksRead",
 			"askChatAgents",
 			"agentOpenAsks",
 			"withListedAsk",
@@ -57,6 +58,18 @@
 				"name": "buildHomeOpenAsks.items",
 				"type": "TrackerItemRecord[]",
 				"required": true
+			},
+			{
+				"name": "homeOpenAsksRead.items",
+				"type": "TrackerItemRecord[]",
+				"required": true,
+				"description": "Items that may be displayed."
+			},
+			{
+				"name": "homeOpenAsksRead.now",
+				"type": "number",
+				"required": true,
+				"description": "The reading time in milliseconds."
 			},
 			{
 				"name": "askChatAgents.agents",
@@ -114,6 +127,11 @@
 			{
 				"name": "buildHomeOpenAsks",
 				"type": "HomeOpenAsk[]"
+			},
+			{
+				"name": "homeOpenAsksRead",
+				"type": "HomeOpenAsksRead",
+				"description": "At most 100 questions, the count of all of them and the reading time."
 			},
 			{
 				"name": "askChatAgents",
@@ -231,6 +249,32 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "homeOpenAsksRead",
+				"inputs": [
+					{
+						"name": "homeOpenAsksRead.items",
+						"type": "TrackerItemRecord[]",
+						"required": true,
+						"description": "Items that may be displayed."
+					},
+					{
+						"name": "homeOpenAsksRead.now",
+						"type": "number",
+						"required": true,
+						"description": "The reading time in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeOpenAsksRead",
+						"type": "HomeOpenAsksRead",
+						"description": "At most 100 questions, the count of all of them and the reading time."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "askChatAgents",
 				"inputs": [
 					{
@@ -323,6 +367,11 @@
 	"dependencies": [
 		{
 			"unit": "function.projects-sessions-tracker-structured-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
 			"via": "import",
 			"origin": "derived"
 		},
