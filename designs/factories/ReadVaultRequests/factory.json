@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadVaultRequests",
+  "summary": "Read-only operation over the encrypted device connection that reads the credential broker's own request records on the Mac, returning strictly allowlisted metadata only (id, who, whatFor, when, state) plus readAt. Never reads cloud D1 tables, never exposes any field that could hold a secret value, and provides no approve/deny operation (approval happens only on the phone).",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readVaultRequests(cursor, limit)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "vault:read",
+      "scope": "readVaultRequests",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-vault-requests",
+      "summary": "Validate optional cursor and limit (integer 1..100, reject invalid or unexpected keys as INVALID_INPUT), invoke deps.vault('read', { operation: 'ReadVaultRequests', cursor, limit }) against the credential broker on the linked Mac, strip every field outside the strict metadata allowlist { id, who, whatFor, when, state }, and return { requests, nextCursor, readAt }. Never include any field that could hold a secret value, never fabricate rows, and never expose any approve or mutation action.",
+      "kind": "code",
+      "inputs": [
+        "cursor",
+        "limit"
+      ],
+      "outputs": [
+        "requests",
+        "nextCursor",
+        "readAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "vault:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "cursor",
+        "type": "string | undefined",
+        "description": "Optional opaque pagination cursor for older broker request metadata."
+      },
+      {
+        "name": "limit",
+        "type": "number | undefined",
+        "description": "Optional integer page size from 1 to 100."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "requests",
+        "type": "VaultRequestMetadata[]",
+        "description": "Strictly allowlisted broker request records with { id, who, whatFor, when, state } only; no secret, payload, token, credential, cookie, header, or body field may ever appear."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string | null",
+        "description": "Opaque cursor for the next page, or null when no more records exist."
+      },
+      {
+        "name": "readAt",
+        "type": "string",
+        "description": "ISO-8601 timestamp when the Mac read the credential broker records."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "cursor is malformed, limit is not an integer 1..100, or unexpected keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered or the credential broker read is not connected on this Mac (Hub shows 'Not connected here yet' in live mode)."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a read-only ReadVaultRequests call over the encrypted device connection."
+      },
+      {
+        "id": "reading",
+        "description": "Reading allowlisted request metadata from the credential broker on the linked Mac."
+      },
+      {
+        "id": "completed",
+        "description": "Returned { requests, nextCursor, readAt } containing metadata fields { id, who, whatFor, when, state } only."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated call, or unreachable Mac/broker without fabricating rows."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-vault-requests"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "requests-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-vault-requests",
+      "steps": [
+        "read-vault-requests"
+      ],
+      "description": "Read-only device handler invokes executeReadVaultRequests({ cursor, limit }, { vault }) on the Mac; Hub uses a generated transport over LinkedReadsService.vaultRequests(cursor, limit). Approval remains phone-only."
+    }
+  ],
+  "failures": [
+    {
+      "action": "vault:read",
+      "failure": "Malformed cursor/limit, unauthenticated call, unreachable Mac, or broker read not connected.",
+      "handling": "Return declared error without fabricating sample rows, without exposing any secret-bearing field, and without offering any approve operation."
+    }
+  ],
+  "data": [
+    {
+      "name": "readVaultRequests",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readVaultRequests.ts",
+      "fields": [
+        "id",
+        "who",
+        "whatFor",
+        "when",
+        "state"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

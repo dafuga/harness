@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "SendAgentMessage",
-  "summary": "Sends one idempotent text message to a visible agent over the encrypted device connection on the Mac, returning { messageId, state: 'waiting' | 'delivered' | 'not-delivered', reason? }. Never reads or writes cloud D1 tables, never names a specific agent, never confirms delivery the Mac did not confirm, and treats private/ignored agents identically to UNKNOWN_AGENT.",
+  "summary": "Sends one idempotent text message to a visible agent's lasting chat item (excluded from work lists, counts, status, and watchdog) over the encrypted device connection on the Mac. When the agent has no running session, the message queues with state 'waiting' and statusText 'Waiting for the agent to start' for delivery at next launch; sending NEVER launches a session and NEVER reports 'sent' or 'read' without confirmation from the Mac. Never uses cloud D1, never names a specific agent, and treats private/ignored agents identically to UNKNOWN_AGENT.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "send-agent-message",
-      "summary": "Validate required nonempty agentId, trimmed text (1..2000 chars), and UUID messageId (reject invalid or unexpected keys as INVALID_INPUT), invoke deps.tracker('write', { operation: 'SendAgentMessage', agentId, text, messageId }), and return { messageId, state, reason? }. Same messageId twice is idempotent and creates one message. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents. Never return 'waiting' or 'delivered' unless confirmed by the Mac.",
+      "summary": "Validate required nonempty agentId, trimmed text (1..2000 chars), and UUID messageId (reject invalid or unexpected keys as INVALID_INPUT), invoke deps.tracker('write', { operation: 'SendAgentMessage', agentId, text, messageId }), and return { messageId, state, statusText?, reason? }. Same messageId twice is idempotent and creates one message on the agent's lasting chat item (never in work lists/counts/status/watchdog). If no session is running, queue without launching any session and return state 'waiting' with statusText 'Waiting for the agent to start'. Never report 'sent' or 'read' without Mac confirmation. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents.",
       "kind": "code",
       "inputs": [
         "agentId",
@@ -36,6 +36,7 @@
       "outputs": [
         "messageId",
         "state",
+        "statusText",
         "reason"
       ],
       "placement": "server",
@@ -74,7 +75,12 @@
       {
         "name": "state",
         "type": "'waiting' | 'delivered' | 'not-delivered'",
-        "description": "Mac-confirmed delivery state; never 'waiting' or 'delivered' without Mac confirmation."
+        "description": "Mac-confirmed delivery state ('waiting' when queued for an unstarted agent; never 'sent' or 'read' without Mac confirmation; sending never launches a session)."
+      },
+      {
+        "name": "statusText",
+        "type": "string | undefined",
+        "description": "'Waiting for the agent to start' when state is 'waiting' because no session is running."
       },
       {
         "name": "reason",
@@ -97,7 +103,7 @@
       },
       {
         "code": "MAC_UNREACHABLE",
-        "when": "No linked Mac answered over the encrypted device connection; caller keeps message text for manual retry without claiming queued."
+        "when": "No linked Mac answered over the encrypted device connection; caller keeps message text for manual retry without claiming queued, sent, or read."
       }
     ]
   },
@@ -114,11 +120,11 @@
       },
       {
         "id": "sending",
-        "description": "Delivering the idempotent message to the visible agent on the linked Mac."
+        "description": "Writing the idempotent message to the agent's lasting chat item on the linked Mac without launching any session."
       },
       {
         "id": "confirmed",
-        "description": "Mac confirmed { messageId, state, reason? }."
+        "description": "Mac confirmed { messageId, state, statusText?, reason? } (never 'sent' or 'read' without confirmation)."
       },
       {
         "id": "failed",
@@ -154,14 +160,14 @@
       "steps": [
         "send-agent-message"
       ],
-      "description": "Device handler invokes executeSendAgentMessage({ agentId, text, messageId }, { tracker }) on the Mac; Hub uses a generated transport over LinkedReadsService.sendAgentMessage(agentId, text, messageId)."
+      "description": "Device handler invokes executeSendAgentMessage({ agentId, text, messageId }, { tracker }) on the Mac without launching a session; Hub uses a generated transport over LinkedReadsService.sendAgentMessage(agentId, text, messageId)."
     }
   ],
   "failures": [
     {
       "action": "tracker:write",
-      "failure": "Invalid input, unauthenticated caller, unknown/private/ignored agent, ended session, or unreachable Mac.",
-      "handling": "Return declared error or Mac-confirmed 'not-delivered' state with reason; never fabricate queued/delivered status or leak hidden agent existence."
+      "failure": "Invalid input, unauthenticated caller, unknown/private/ignored agent, tracker cannot exclude chat items from work lists, or unreachable Mac.",
+      "handling": "Return declared error or Mac-confirmed 'not-delivered' state with reason; never launch a session, never report 'sent' or 'read' without confirmation, and never leak hidden agent existence."
     }
   ],
   "data": [
@@ -171,6 +177,7 @@
       "fields": [
         "messageId",
         "state",
+        "statusText",
         "reason"
       ],
       "persistence": "external"

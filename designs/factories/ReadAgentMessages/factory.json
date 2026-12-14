@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadAgentMessages",
-  "summary": "Reads messages for one visible agent over the encrypted device connection on the Mac, returning { messages, readAt, conversation: 'ready' | 'none' }. Never reads cloud D1 tables, never names a specific agent, never leaks private/ignored agents (returns UNKNOWN_AGENT), and never delivers thinking, tool names, commands, or file paths.",
+  "summary": "Reads messages for one visible agent's lasting chat item (excluded from work lists, counts, status, and watchdog) over the encrypted device connection on the Mac, returning { messages, readAt, conversation: 'ready' | 'none' }. Queued messages for an unstarted agent keep state 'waiting' ('Waiting for the agent to start') and are never marked 'sent' or 'read' without Mac confirmation. Never reads cloud D1, never names a specific agent, returns UNKNOWN_AGENT for nonexistent/private/ignored agents, and never delivers thinking, tool names, commands, or file paths.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-agent-messages",
-      "summary": "Validate required nonempty agentId and optional after cursor (reject missing/invalid/unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadAgentMessages', agentId, after }), and return { messages, readAt, conversation } where conversation is 'ready' when a chat thread exists or 'none' when the agent has no conversation yet. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents. Never include thinking, tool names, commands, or file paths.",
+      "summary": "Validate required nonempty agentId and optional after cursor (reject missing/invalid/unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadAgentMessages', agentId, after }), and return { messages, readAt, conversation } from the agent's one lasting chat item (excluded from work lists/counts/status/watchdog). Queued messages for an unstarted agent carry state 'waiting' with statusText 'Waiting for the agent to start' and are never shown as 'sent' or 'read' without Mac confirmation. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents. Never include thinking, tool names, commands, or file paths.",
       "kind": "code",
       "inputs": [
         "agentId",
@@ -63,7 +63,7 @@
       {
         "name": "messages",
         "type": "AgentMessage[]",
-        "description": "Ordered user-visible text or typed card messages; thinking, tool names, commands, and file paths are never included."
+        "description": "Ordered user-visible text or typed card messages with Mac-confirmed delivery state (unstarted agents show 'waiting' / 'Waiting for the agent to start', never 'sent' or 'read'); thinking, tool names, commands, and file paths are never included."
       },
       {
         "name": "readAt",
@@ -73,7 +73,7 @@
       {
         "name": "conversation",
         "type": "'ready' | 'none'",
-        "description": "'ready' when the agent has a conversation item on the Mac; 'none' when no conversation exists yet."
+        "description": "'ready' when the agent has a lasting chat item on the Mac; 'none' when no conversation exists yet."
       }
     ],
     "errors": [
@@ -108,11 +108,11 @@
       },
       {
         "id": "reading",
-        "description": "Reading the visible agent conversation from Tracker on the linked Mac."
+        "description": "Reading the visible agent's lasting chat item from Tracker on the linked Mac."
       },
       {
         "id": "completed",
-        "description": "Returned { messages, readAt, conversation } with redacted user-visible messages only."
+        "description": "Returned { messages, readAt, conversation } with redacted user-visible messages and Mac-confirmed states only."
       },
       {
         "id": "failed",
@@ -155,7 +155,7 @@
     {
       "action": "tracker:read",
       "failure": "Invalid input, unauthenticated caller, unknown/private/ignored agent, or unreachable Mac/Tracker.",
-      "handling": "Return the exact declared error code without fabricating messages, leaking hidden agent existence, or exposing internal work details."
+      "handling": "Return the exact declared error code without fabricating messages, marking unconfirmed messages as sent/read, leaking hidden agent existence, or exposing internal work details."
     }
   ],
   "data": [
