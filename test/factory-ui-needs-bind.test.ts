@@ -300,11 +300,11 @@ test('planUi corrects the list plan: asks field only, pick action removed with a
 			states: needsListStates()
 		});
 		expect(plan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
-		expect(plan.bindings).toHaveLength(2);
-		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you' });
+		expect(plan.bindings).toHaveLength(3);
+		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you/:itemId' });
 		expect(plan.bindings[1]).toMatchObject({
 			kind: 'field',
-			prop: 'asks',
+			prop: 'ask',
 			factory: NEEDS_READ_FACTORY,
 			step: NEEDS_READ_STEP,
 			port: NEEDS_READ_PORT,

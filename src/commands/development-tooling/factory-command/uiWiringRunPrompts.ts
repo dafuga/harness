@@ -52,7 +52,7 @@ function taskDetailRules(target: string) {
 	if (/^(Hub)?Agents(Page)?$/.test(target))
 		return 'On AgentCard, render agent.name as the card title heading (<h2>{agent.name}</h2>) and render agent.currentTask only when present ({#if agent.currentTask}), never as the sole card title since currentTask can be null in disabled/idle states.';
 	if (/^(Hub)?NeedsYouAnswer(Page)?$/.test(target))
-		return 'When composing HubHomeChoices, always pass a defined agent object with options from the sample data (defaulting to options: [] only when absent) so HubHomeChoices never reads .options on undefined. In populated state, render ALL answer options from the sample data AND a visible Submit button.';
+		return 'Compose PageHeading (title = the ask title from ReadOpenAsks) with a back link to /needs-you and project label above it, and AskAnswerForm taking typed ReadOpenAsks fields (question, options: { label, effect, recommended? }[], confirm?: "deploy"|"money"|"secret") plus SubmitAnswer (POST /api/hub-home/chat). Option selection is ui-local; when confirm is set, require a second confirmation step before submitting. Cover states: populated, selected, confirming, sending, sent, and failed with Retry. Never reuse HubHomeChoices.';
 	if (/^(Hub)?Reminders(Page)?$/.test(target))
 		return 'On HubRemindersPage, format every ISO timestamp for humans (e.g. new Date(row.dueAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })), never rendering raw ISO text, and set box-sizing: border-box and max-width: 100% on <main> and its children so tablet (768px) and phone (390px) never overflow horizontally.';
 	return '';

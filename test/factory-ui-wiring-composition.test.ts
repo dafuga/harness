@@ -44,8 +44,9 @@ test('composition spec covers every Hub page with PageHeading and typed cards', 
 		HubTaskDetailPage: ['PageHeading'],
 		HubSettingsPage: ['PageHeading'],
 		HubRemindersPage: ['PageHeading', 'ReminderCard'],
-		HubNeedsYouAnswerPage: ['PageHeading', 'HubHomeChoices'],
-		HubNeedsYouListPage: ['PageHeading']
+		HubNeedsYouAnswerPage: ['PageHeading', 'AskAnswerForm'],
+		HubNeedsYouListPage: ['PageHeading', 'AskCard'],
+		HubHomePage: ['PageHeading', 'StatusCard']
 	};
 	for (const [target, names] of Object.entries(expected)) {
 		expect(isCompositionTarget(target), target).toBe(true);
@@ -56,7 +57,6 @@ test('composition spec covers every Hub page with PageHeading and typed cards', 
 	}
 	expect(isCompositionTarget('Cart')).toBe(false);
 	expect(compositionSpecFor('Cart')).toBeUndefined();
-	expect(compositionSpecFor('HubHomePage')).toBeUndefined();
 	// Bare sample names without Hub/Page markers are generic fixtures.
 	expect(compositionSpecFor('TaskDetail')).toBeUndefined();
 	expect(compositionSpecFor('HubTaskDetailPage')?.page).toBe('HubTaskDetailPage');

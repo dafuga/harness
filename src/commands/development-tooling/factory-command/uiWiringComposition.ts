@@ -117,10 +117,24 @@ const specs: CompositionSpec[] = [
 		page: 'HubNeedsYouAnswerPage',
 		required: [
 			pageHeading,
-			req('HubHomeChoices', hubHome + 'HubHomeChoices.svelte', 'the answer options (OptionChoice)')
+			req(
+				'AskAnswerForm',
+				builtRoot + 'AskAnswerForm.svelte',
+				'the typed ask answer form (question, full-width options, optional confirm step, local selection, SubmitAnswer)'
+			)
 		]
 	},
-	{ page: 'HubNeedsYouListPage', required: [pageHeading] },
+	{
+		page: 'HubNeedsYouListPage',
+		required: [
+			pageHeading,
+			req(
+				'AskCard',
+				builtRoot + 'AskCard.svelte',
+				'each open ask card (one OpenAskSummary + link to answer page, never a form)'
+			)
+		]
+	},
 	{ page: 'ProjectParts', required: [pageHeading] },
 	{ page: 'ProjectPages', required: [pageHeading] },
 	{ page: 'ProjectPageDetail', required: [pageHeading] },

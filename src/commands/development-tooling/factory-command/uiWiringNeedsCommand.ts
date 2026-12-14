@@ -20,8 +20,10 @@ export const NEEDS_OPTION_CHOICE_COMPONENT = 'src/components/OptionChoice.svelte
 export const NEEDS_ROUTE = '/needs-you';
 const PAGE_HEADING_COMPONENT =
 	'packages/reports/src/built/components/PageHeading.svelte';
-const HUB_HOME_CHOICES_COMPONENT =
-	'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+const ASK_ANSWER_FORM_COMPONENT =
+	'packages/reports/src/built/components/AskAnswerForm.svelte';
+const ASK_CARD_COMPONENT =
+	'packages/reports/src/built/components/AskCard.svelte';
 
 export interface NeedsBindingRow {
 	kind: 'action' | 'field' | 'route';
@@ -59,7 +61,7 @@ function readField(component: string, selector: string, label: string, prop: str
 }
 
 function submitAction(component: string): NeedsBindingRow {
-	return { kind: 'action', selector: 'button.ny-choice', label: 'Submit answer', component, prop: NEEDS_SUBMIT_PROP, factory: NEEDS_SUBMIT_FACTORY, step: NEEDS_SUBMIT_STEP, port: NEEDS_SUBMIT_PORT, apiRequest: answerPost };
+	return { kind: 'action', selector: 'button#pg-submit-answer, button.ny-choice', label: 'Submit answer', component, prop: NEEDS_SUBMIT_PROP, factory: NEEDS_SUBMIT_FACTORY, step: NEEDS_SUBMIT_STEP, port: NEEDS_SUBMIT_PORT, apiRequest: answerPost };
 }
 
 const routeRow = (component: string): NeedsBindingRow => ({
@@ -75,21 +77,46 @@ const routeRow = (component: string): NeedsBindingRow => ({
 	apiRequest: 'local only'
 });
 
-/** Answer page: composed across PageHeading, HubHomeChoices and the page route/question. */
+/** Answer page: composed across PageHeading, AskAnswerForm and the back link to /needs-you. */
 export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT): NeedsBindingRow[] {
 	return [
 		routeRow(component),
-		readField(PAGE_HEADING_COMPONENT, 'h1#ny-title', 'Question title', 'title'),
-		readField(component, 'p.ny-summary', 'Question', 'question'),
-		readField(HUB_HOME_CHOICES_COMPONENT, 'ul.ny-answer-grid', 'Answer options', 'options'),
-		readField(HUB_HOME_CHOICES_COMPONENT, 'div#ny-confirm', 'Confirm warning', 'confirm'),
-		submitAction(HUB_HOME_CHOICES_COMPONENT)
+		readField(PAGE_HEADING_COMPONENT, 'main h1, h1#ny-title, h1', 'Question title', 'title'),
+		readField(ASK_ANSWER_FORM_COMPONENT, 'p.ask-question, p.ny-summary', 'Question', 'question'),
+		readField(ASK_ANSWER_FORM_COMPONENT, 'ul.ask-options, ul.ny-answer-grid', 'Answer options', 'options'),
+		readField(ASK_ANSWER_FORM_COMPONENT, 'div#ny-confirm, .ask-confirm', 'Confirm warning', 'confirm'),
+		submitAction(ASK_ANSWER_FORM_COMPONENT)
 	];
 }
 
-/** List page: composed across PageHeading and the page's own ask list; recommended choice only, no picks or forms. */
+/** List page: composed across PageHeading and AskCard (one OpenAskSummary per card, linking to answer page; never a form). */
 export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
-	return [routeRow(PAGE_HEADING_COMPONENT), readField(component, 'section#ny-list', 'Open asks', 'asks')];
+	return [
+		{
+			kind: 'field',
+			selector: 'main h1, h1#ny-title, h1',
+			label: 'Title',
+			component: PAGE_HEADING_COMPONENT,
+			prop: 'title',
+			factory: 'ui-local',
+			step: 'title',
+			port: 'title',
+			apiRequest: 'local only'
+		},
+		readField(ASK_CARD_COMPONENT, 'main ul.asks-list, section#ny-list', 'Open asks', 'ask'),
+		{
+			kind: 'route',
+			selector: 'main ul.asks-list a.ask-card-link',
+			label: 'Answer ask',
+			component,
+			prop: 'openAsk',
+			factory: 'route',
+			step: '/needs-you/:itemId',
+			port: 'navigate',
+			route: '/needs-you/:itemId',
+			apiRequest: 'local only'
+		}
+	];
 }
 
 /** Standalone OptionChoice component: options, optional confirm warning and one SubmitAnswer action. */
@@ -184,7 +211,7 @@ function listIssues(rows: readonly NeedsBindingRow[]): string[] {
 	const issues: string[] = [];
 	for (const action of rows.filter((r) => r.kind === 'action'))
 		issues.push(`Needs-you list tiles show the recommended choice only and must not bind actions; found action ${action.prop}`);
-	const asks = rows.find((r) => r.kind === 'field' && r.prop === 'asks');
+	const asks = rows.find((r) => r.kind === 'field' && (r.prop === 'asks' || r.prop === 'ask'));
 	if (!asks) issues.push('Needs-you list must bind the asks collection field from released flag data');
 	else if (asks.factory !== NEEDS_READ_FACTORY || asks.step !== NEEDS_READ_STEP || asks.port !== NEEDS_READ_PORT)
 		issues.push(`Needs-you list field must bind ${NEEDS_READ_FACTORY}.${NEEDS_READ_STEP} port ${NEEDS_READ_PORT}; found ${asks.factory}.${asks.step} port ${asks.port}`);
