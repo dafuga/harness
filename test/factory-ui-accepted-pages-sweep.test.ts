@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
 import { compile } from 'svelte/compiler';
@@ -12,6 +11,7 @@ import {
 	collectRenderedDomSnapshot
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { addReusedPlanModules } from '../src/commands/development-tooling/factory-command/factoryRunUiReusedModules';
+import { resolveAcceptedReceiptCode } from '../src/commands/development-tooling/factory-command/acceptedReceiptChain';
 import { loadAcceptedBuilds } from '../packages/hub/scripts/collect-part-previews';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -39,61 +39,6 @@ const VIEWPORTS = [
 const STATES = ['populated', 'empty'] as const;
 const STANDALONE_PARTS = new Set(['PageHeading', 'HubPagesShell']);
 const ORIGIN = 'https://candidate.invalid';
-
-function collectReceipts(dir: string, out: string[] = []): string[] {
-	if (!existsSync(dir)) return out;
-	const direct = join(dir, 'run-receipt.json');
-	if (existsSync(direct)) out.push(direct);
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		if (entry.isDirectory() && entry.name.startsWith('resume-')) {
-			collectReceipts(join(dir, entry.name), out);
-		}
-	}
-	return out;
-}
-
-function extractReceiptPart(receiptPath: string): {
-	receipt: Record<string, unknown>;
-	partRaw: string;
-	partSha: string;
-	files: Array<{ path: string; content: string }>;
-} | null {
-	const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as Record<string, unknown>;
-	const actions = Array.isArray(receipt.actions)
-		? (receipt.actions as Array<{ stepId?: string; request?: { part?: unknown } }>)
-		: [];
-	const modAct = [...actions]
-		.reverse()
-		.find((a) => a.stepId === 'run-module-unit-tests' && a.request?.part);
-	if (!modAct?.request?.part) return null;
-	const partRaw =
-		typeof modAct.request.part === 'string'
-			? modAct.request.part
-			: JSON.stringify(modAct.request.part);
-	const partSha = createHash('sha256').update(partRaw).digest('hex');
-	const parsedPart = JSON.parse(partRaw) as { files?: Array<{ path: string; content: string }> };
-	return { receipt, partRaw, partSha, files: parsedPart.files ?? [] };
-}
-
-function resolveAcceptedReceipt(pageDir: string, expectedHash?: string) {
-	let rootRunDir = pageDir;
-	while (basename(rootRunDir).startsWith('resume-')) rootRunDir = dirname(rootRunDir);
-	const candidates = [...new Set([...collectReceipts(pageDir), ...collectReceipts(rootRunDir)])];
-	if (expectedHash) {
-		for (const receiptPath of candidates) {
-			const extracted = extractReceiptPart(receiptPath);
-			if (extracted && extracted.partSha.startsWith(expectedHash)) {
-				return { receiptPath, ...extracted };
-			}
-		}
-		return null;
-	}
-	for (const receiptPath of [...candidates].reverse()) {
-		const extracted = extractReceiptPart(receiptPath);
-		if (extracted) return { receiptPath, ...extracted };
-	}
-	return null;
-}
 
 // Documented real defects in older accepted builds (keyed by exact build id); new checks must produce ZERO unexpected hits.
 const KNOWN_LEGACY_PATTERNS: Record<string, RegExp[]> = {
@@ -236,14 +181,12 @@ describe.skipIf(SKIP_SWEEP)(
 			let checkedPages = 0;
 		for (const build of pageBuilds) {
 			const label = `${build.pageKey}(${build.runId})`;
-			const resolved = resolveAcceptedReceipt(build.pageDir, build.commit);
-			if (!resolved) {
-				unexpected.push(
-					`${label} Missing accepted bundle${build.commit ? ` for hash ${build.commit}` : ''} under ${build.pageDir}`
-				);
+			const resolved = resolveAcceptedReceiptCode(build.pageDir, build.commit);
+			if (!resolved.ok) {
+				unexpected.push(`${label} ${resolved.code}: ${resolved.reason}`);
 				continue;
 			}
-			const { receipt, receiptPath, files } = resolved;
+			const { receipt, codeReceiptPath: receiptPath, files, codeSha256 } = resolved;
 			const wiringPath = existsSync(join(dirname(receiptPath), 'ui-wiring.json'))
 				? join(dirname(receiptPath), 'ui-wiring.json')
 				: join(build.pageDir, 'ui-wiring.json');
@@ -348,7 +291,7 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 				}
 			}
 			checkedPages += 1;
-			console.log(`SWEEP ${label}: ${pageHits.length} hit(s)`);
+			console.log(`SWEEP ${label} (codeReceipt=${receiptPath}, sha=${codeSha256.slice(0, 10)}): ${pageHits.length} hit(s)`);
 		}
 		expect(checkedPages).toBeGreaterThanOrEqual(8);
 		expect(unexpected).toEqual([]);
