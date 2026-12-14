@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
 import { compile } from 'svelte/compiler';
@@ -13,12 +14,17 @@ import {
 import { loadAcceptedBuilds } from '../packages/hub/scripts/collect-part-previews';
 
 const ROOT = join(import.meta.dirname, '..');
-const BUILDS_DIR = join(ROOT, 'output/ember/opus/builds');
-const DEPLOY_MD = 'output/v9-trial/DEPLOY.md';
-const ACCEPTED_LISTS = [
-	join(ROOT, 'output/ember/opus/accepted/v11.txt'),
-	join(ROOT, 'output/ember/opus/accepted/v12.txt')
-];
+const BUILDS_DIR = process.env.HARNESS_ACCEPTED_BUILDS_DIR
+	? resolve(process.env.HARNESS_ACCEPTED_BUILDS_DIR)
+	: join(ROOT, 'output/ember/opus/builds');
+const ACCEPTED_DIR = process.env.HARNESS_ACCEPTED_LISTS_DIR
+	? resolve(process.env.HARNESS_ACCEPTED_LISTS_DIR)
+	: join(ROOT, 'output/ember/opus/accepted');
+const DEPLOY_MD = process.env.HARNESS_ACCEPTED_DEPLOY_MD
+	? resolve(process.env.HARNESS_ACCEPTED_DEPLOY_MD)
+	: join(ROOT, 'output/v9-trial/DEPLOY.md');
+const ACCEPTED_LISTS = [join(ACCEPTED_DIR, 'v11.txt'), join(ACCEPTED_DIR, 'v12.txt')];
+const REQUIRE_SWEEP = process.env.HARNESS_REQUIRE_ACCEPTED_SWEEP === '1';
 const VIEWPORTS = [
 	{ name: 'desktop', width: 1440, height: 900 },
 	{ name: 'tablet', width: 768, height: 1024 },
@@ -27,6 +33,59 @@ const VIEWPORTS = [
 const STATES = ['populated', 'empty'] as const;
 const STANDALONE_PARTS = new Set(['PageHeading', 'HubPagesShell']);
 const ORIGIN = 'https://candidate.invalid';
+
+function collectReceipts(dir: string, out: string[] = []): string[] {
+	if (!existsSync(dir)) return out;
+	const direct = join(dir, 'run-receipt.json');
+	if (existsSync(direct)) out.push(direct);
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		if (entry.isDirectory() && entry.name.startsWith('resume-')) {
+			collectReceipts(join(dir, entry.name), out);
+		}
+	}
+	return out;
+}
+
+function extractReceiptPart(receiptPath: string): {
+	receipt: Record<string, unknown>;
+	partRaw: string;
+	partSha: string;
+	files: Array<{ path: string; content: string }>;
+} | null {
+	const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as Record<string, unknown>;
+	const actions = Array.isArray(receipt.actions)
+		? (receipt.actions as Array<{ stepId?: string; request?: { part?: unknown } }>)
+		: [];
+	const modAct = [...actions]
+		.reverse()
+		.find((a) => a.stepId === 'run-module-unit-tests' && a.request?.part);
+	if (!modAct?.request?.part) return null;
+	const partRaw =
+		typeof modAct.request.part === 'string'
+			? modAct.request.part
+			: JSON.stringify(modAct.request.part);
+	const partSha = createHash('sha256').update(partRaw).digest('hex');
+	const parsedPart = JSON.parse(partRaw) as { files?: Array<{ path: string; content: string }> };
+	return { receipt, partRaw, partSha, files: parsedPart.files ?? [] };
+}
+
+function resolveAcceptedReceipt(pageDir: string, expectedHash?: string) {
+	const candidates = collectReceipts(pageDir);
+	if (expectedHash) {
+		for (const receiptPath of candidates) {
+			const extracted = extractReceiptPart(receiptPath);
+			if (extracted && extracted.partSha.startsWith(expectedHash)) {
+				return { receiptPath, ...extracted };
+			}
+		}
+		return null;
+	}
+	for (const receiptPath of [...candidates].reverse()) {
+		const extracted = extractReceiptPart(receiptPath);
+		if (extracted) return { receiptPath, ...extracted };
+	}
+	return null;
+}
 
 // Documented real defects in older accepted builds (keyed by exact build id); new checks must produce ZERO unexpected hits.
 const KNOWN_LEGACY_PATTERNS: Record<string, RegExp[]> = {
@@ -39,6 +98,7 @@ const KNOWN_LEGACY_PATTERNS: Record<string, RegExp[]> = {
 function loadHubThemeCss(): string {
 	const sheets = [
 		'packages/reports/src/lib/styles/app-tokens.css',
+		'packages/desktop/src/lib/styles/workspace-0.css',
 		'packages/reports/src/lib/styles/app-theme-light.css',
 		'packages/desktop/src/lib/styles/design-0.css',
 		'packages/desktop/src/lib/styles/design-1.css',
@@ -100,7 +160,14 @@ function loadReusedModules(commit: string, modules: Map<string, string>) {
 	} catch {}
 }
 
-describe.skipIf(!existsSync(BUILDS_DIR))(
+const SKIP_SWEEP = !REQUIRE_SWEEP && !existsSync(BUILDS_DIR);
+if (SKIP_SWEEP) {
+	console.warn(
+		`[accepted-pages-sweep] SKIPPED: builds dir not found (${BUILDS_DIR}); set HARNESS_ACCEPTED_BUILDS_DIR (and HARNESS_REQUIRE_ACCEPTED_SWEEP=1 in final gate).`
+	);
+}
+
+describe.skipIf(SKIP_SWEEP)(
 	'standing sweep: accepted pages through auditRenderedDomIssues (3 sizes x populated + empty)',
 	() => {
 		let browser: Browser;
@@ -109,6 +176,11 @@ describe.skipIf(!existsSync(BUILDS_DIR))(
 		const localHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 
 		beforeAll(async () => {
+			if (!existsSync(BUILDS_DIR)) {
+				throw new Error(
+					`HARNESS_REQUIRE_ACCEPTED_SWEEP=1 set but builds dir does not exist: ${BUILDS_DIR}`
+				);
+			}
 			runtime = await buildSvelteRuntime();
 			const chromium = await loadChromium(ROOT);
 			browser = await chromium.launch({ chromiumSandbox: true });
@@ -129,16 +201,22 @@ describe.skipIf(!existsSync(BUILDS_DIR))(
 			const unexpected: string[] = [];
 			let checkedPages = 0;
 		for (const build of pageBuilds) {
-			const receiptPath = join(build.pageDir, 'run-receipt.json');
-			const wiringPath = join(build.pageDir, 'ui-wiring.json');
-			if (!existsSync(receiptPath) || !existsSync(wiringPath)) continue;
-			const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
-			const modAct = [...(receipt.actions ?? [])]
-				.reverse()
-				.find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
-			if (!modAct) continue;
-			const parsedPart = typeof modAct.request.part === 'string' ? JSON.parse(modAct.request.part) : modAct.request.part;
-			const files: Array<{ path: string; content: string }> = parsedPart.files ?? [];
+			const label = `${build.pageKey}(${build.runId})`;
+			const resolved = resolveAcceptedReceipt(build.pageDir, build.commit);
+			if (!resolved) {
+				unexpected.push(
+					`${label} Missing accepted bundle${build.commit ? ` for hash ${build.commit}` : ''} under ${build.pageDir}`
+				);
+				continue;
+			}
+			const { receipt, receiptPath, files } = resolved;
+			const wiringPath = existsSync(join(dirname(receiptPath), 'ui-wiring.json'))
+				? join(dirname(receiptPath), 'ui-wiring.json')
+				: join(build.pageDir, 'ui-wiring.json');
+			if (!existsSync(wiringPath)) {
+				unexpected.push(`${label} Missing ui-wiring.json for ${receiptPath}`);
+				continue;
+			}
 			const pageFile =
 				files.find((f) => f.path.includes('/pages/') && f.path.endsWith('.svelte')) ??
 				files.find((f) => /Page\.svelte$/.test(f.path));
@@ -152,7 +230,10 @@ describe.skipIf(!existsSync(BUILDS_DIR))(
 					modules.set('/' + f.path, compile(f.content, { filename: f.path, modernAst: true, css: 'injected' }).js.code);
 				} catch {}
 			}
-			const planCommit = receipt.reusedComponents?.[0]?.commit;
+			const reused = Array.isArray(receipt.reusedComponents)
+				? (receipt.reusedComponents as Array<{ commit?: string }>)
+				: [];
+			const planCommit = reused[0]?.commit;
 			if (planCommit) loadReusedModules(planCommit, modules);
 			loadReusedModules(localHead, modules);
 			const phRel = 'packages/reports/src/built/components/PageHeading.svelte';
@@ -168,7 +249,6 @@ describe.skipIf(!existsSync(BUILDS_DIR))(
 			}
 
 			const wiring = JSON.parse(readFileSync(wiringPath, 'utf8'));
-			const label = `${build.pageKey}(${build.runId})`;
 			const allowed = KNOWN_LEGACY_PATTERNS[label] ?? [];
 			const pageHits: string[] = [];
 
@@ -194,6 +274,16 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 					await ctx.route('**/*', (route) => {
 						const u = new URL(route.request().url());
 						if (u.origin !== ORIGIN) return route.abort();
+						const previewMatch =
+							/^\/part-previews\/((?:[a-f0-9]{12}-(?:thumb|full)|sample-[a-z0-9-]+)\.webp)$/.exec(
+								u.pathname
+							);
+						if (previewMatch) {
+							const assetPath = join(ROOT, 'packages/hub/static/part-previews', previewMatch[1]);
+							if (existsSync(assetPath)) {
+								return route.fulfill({ contentType: 'image/webp', body: readFileSync(assetPath) });
+							}
+						}
 						const body = reqModules.get(u.pathname);
 						return body !== undefined
 							? route.fulfill({ contentType: u.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', body })
