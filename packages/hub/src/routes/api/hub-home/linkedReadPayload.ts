@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type * as Reads from '$reports/lib/projects-sessions/hub-home/homeReads.types';
+import { homeRunPayload } from '$reports/lib/projects-sessions/hub-home/homeProviderPayload';
 import { boardCardPayload } from './homeLivePayload';
 import {
 	agentPayload,
@@ -40,6 +41,13 @@ const boardRead = z.object({
 const agentsRead = z.object({ ...stamp, total, agents: list(100) });
 const plansRead = z.object({ ...stamp, total, plans: list(100) });
 const remindersRead = z.object({ ...stamp, total, reminders: list(100) });
+const scheduleRead = z.object({
+	...stamp,
+	total,
+	offset: total,
+	runs: list(100),
+	claudeConnected: z.boolean()
+});
 const chiefRead = z.object({ ...stamp, messages: list(21) });
 const note = z.object({ at: time, text: messagePayload.shape.text });
 const detailRead = z.object({
@@ -104,6 +112,13 @@ export function parseReminders(value: unknown): Reads.Checked<Reads.HomeReminder
 	if (!read) return null;
 	const { good: reminders, unreadable } = readable(reminderPayload, read.reminders);
 	return { ...read, reminders, unreadable };
+}
+
+export function parseSchedule(value: unknown): Reads.Checked<Reads.HomeScheduleRead> | null {
+	const read = answer(scheduleRead, value);
+	if (!read) return null;
+	const { good: runs, unreadable } = readable(homeRunPayload, read.runs);
+	return { ...read, runs, unreadable };
 }
 
 export function parseAgents(value: unknown): Reads.Checked<Reads.HomeAgentsRead> | null {

@@ -1,7 +1,14 @@
 // @harness-uid u_ih25ghqa4z
 import type { HomeBoardNote } from './homeBoard.types';
 import type { HomeTaskCard, HomeTaskColumn } from './homeTaskCards.types';
-import type { HomeAgent, HomeMessage, HomeOpenAsk, HomePlan, HomeReminder } from './hubHome.types';
+import type {
+	HomeAgent,
+	HomeMessage,
+	HomeOpenAsk,
+	HomePlan,
+	HomeReminder,
+	HomeRun
+} from './hubHome.types';
 
 /** What a linked computer answers when asked for its open questions only. */
 export interface HomeOpenAsksRead {
@@ -95,6 +102,27 @@ export interface HomeAgentsRead extends HomeReadStamp {
 export interface HomePlansRead extends HomeReadStamp {
 	plans: HomePlan[];
 	total: number;
+}
+
+/** Dated from `from` up to but not including `to`, in epoch ms; either may be left out. */
+export interface HomeScheduleRange {
+	from?: number;
+	to?: number;
+	offset: number;
+	/** At most 100. */
+	limit: number;
+}
+
+/**
+ * Part of the Tracker's dated work in a range, earliest first; `total` counts all of it. Each item
+ * has its next date only. Reminders have their own read, and finished runs are not listed.
+ */
+export interface HomeScheduleRead extends HomeReadStamp {
+	runs: HomeRun[];
+	offset: number;
+	total: number;
+	/** Whether this computer can read Claude's own schedule. False says nothing about its runs. */
+	claudeConnected: boolean;
 }
 
 /** A list the Hub has checked: rows it could not read were left out and counted. */

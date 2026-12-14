@@ -95,10 +95,9 @@ function itemRun(item: TrackerItemRecord, live: boolean, queued: boolean): HomeR
 const byTime = (left: HomeRun, right: HomeRun) => left.at.localeCompare(right.at);
 const isUpcoming = (run: HomeRun, now: number) => Date.parse(run.at) > now;
 
-/** Future runs and past-due work are listed and bounded apart, so neither hides the other. */
-export function listHomeSchedule(
+/** @pure Every dated item the Hub may show, uncut: what is still to come, and what has passed. */
+export function datedRuns(
 	{ items, runs }: { items: TrackerItemRecord[]; runs: TrackerRunRecord[] },
-	routines: HomeRun[],
 	now: number
 ) {
 	const live = new Set(
@@ -118,6 +117,16 @@ export function listHomeSchedule(
 	const passed = shown
 		.flatMap((item) => itemRun(item, live.has(item.id), queued.has(item.id)))
 		.filter((run) => !isUpcoming(run, now));
+	return { upcoming, passed };
+}
+
+/** Future runs and past-due work are listed and bounded apart, so neither hides the other. */
+export function listHomeSchedule(
+	tracker: { items: TrackerItemRecord[]; runs: TrackerRunRecord[] },
+	routines: HomeRun[],
+	now: number
+) {
+	const { upcoming, passed } = datedRuns(tracker, now);
 	return {
 		scheduled: [...upcoming, ...routines.filter((run) => isUpcoming(run, now))]
 			.sort(byTime)

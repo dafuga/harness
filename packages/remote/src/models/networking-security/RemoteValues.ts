@@ -47,6 +47,7 @@ export const homeReadMethods = [
 	'homeTaskDetail',
 	'homeChiefMessages',
 	'homeReminders',
+	'homeSchedule',
 	'homeAgents',
 	'homePlans'
 ] as const;

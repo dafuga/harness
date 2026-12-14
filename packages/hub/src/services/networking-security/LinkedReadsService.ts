@@ -1,6 +1,7 @@
 // @harness-uid u_rewihhv273
 import type {
 	HomeReadStamp,
+	HomeScheduleRange,
 	HomeTasksPage,
 	LinkedOpenAsks,
 	LinkedRead
@@ -84,6 +85,12 @@ export class LinkedReadsService {
 
 	plans() {
 		return this.freshest({ method: 'homePlans', parse: payload.parsePlans });
+	}
+
+	/** The Tracker's dated work in one range, earliest first, with the count of all of it. */
+	schedule(range: HomeScheduleRange) {
+		const fields = { ...range };
+		return this.freshest({ method: 'homeSchedule', parse: payload.parseSchedule, fields });
 	}
 
 	reminders() {
