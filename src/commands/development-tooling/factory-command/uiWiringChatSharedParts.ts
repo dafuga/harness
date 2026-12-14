@@ -195,7 +195,8 @@ export function checkChatSharedParts(
 		if (!allowPills) {
 			const df = attrLiteral(el, 'data-field');
 			const cls = attrLiteral(el, 'class');
-			if (df && (STATUS_FIELD_RE.test(df) || statusFieldProps.has(df))) {
+			const expectsStatusPill = rule.blocks.includes('StatusPill');
+			if (expectsStatusPill && df && (STATUS_FIELD_RE.test(df) || statusFieldProps.has(df))) {
 				findings.push(`${filePath} — Shared parts violation: status field "${df}" on <${tag}> must use <StatusPill> in ${componentName}`);
 			} else if (/\b(?:sp-pill|status-pill|pill)\b/i.test(cls)) {
 				findings.push(`${filePath} — Shared parts violation: custom pill element <${tag} class="${cls}"> is forbidden in ${componentName}; use <StatusPill>`);

@@ -223,6 +223,14 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		<div class="ub-bar"><span>{message}</span><button type="button" onclick={onUndo}>Undo</button></div>`;
 		const badUndoRes = checkChatSharedParts('packages/reports/src/built/components/UndoBar.svelte', badUndoBar);
 		expect(badUndoRes.issues.some((i) => /ActionButton/.test(i))).toBe(true);
+
+		const goodUndoBar = `<script lang="ts">import ActionButton from './ActionButton.svelte'; let { message = 'Discarding.', state = 'running', onUndo = () => {} } = $props();</script>
+		<div class="ub-bar" data-field="state" data-state={state}><span data-field="message">{message}</span><ActionButton label="Undo" onClick={onUndo} /></div>`;
+		expect(checkChatSharedParts('packages/reports/src/built/components/UndoBar.svelte', goodUndoBar).issues).toEqual([]);
+
+		const pillUndoBar = `<script lang="ts">import ActionButton from './ActionButton.svelte'; let { message = 'Discarding.', onUndo = () => {} } = $props();</script>
+		<div class="ub-bar"><span>{message}</span><span class="pill">Running</span><ActionButton label="Undo" onClick={onUndo} /></div>`;
+		expect(checkChatSharedParts('packages/reports/src/built/components/UndoBar.svelte', pillUndoBar).issues.some((i) => /StatusPill/.test(i))).toBe(true);
 	});
 
 	it('requires ariaLabel on ActionButton when label has no letters (source check and pin preflight)', () => {
