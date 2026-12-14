@@ -84,6 +84,16 @@ extension VaultModel {
         }
     }
 
+    /// Refusing releases nothing, so it needs no Face ID. If it cannot be sent, the request stays.
+    func refuse(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
+        await perform(at: connection) {
+            guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
+            let refused = try await client(for: connection).refusePrivateBrowser(offer, sign: signer(for: connection))
+            connection.removePrivateOffer()
+            guard refused else { throw BrokerError.privateEntryUnavailable }
+        }
+    }
+
     func approveBrowserViewer(code: String, at connection: BrokerConnection) async -> Bool {
         await perform(at: connection) {
             let configuration = connection.configuration

@@ -139,7 +139,7 @@
 				"outputs": [
 					{
 						"name": "sessionReply",
-						"type": "Promise<Reply | undefined>",
+						"type": "Promise<[status: number, body: object] | undefined>",
 						"description": "The reply for the open and close routes and for work refused while locked, otherwise undefined."
 					}
 				],

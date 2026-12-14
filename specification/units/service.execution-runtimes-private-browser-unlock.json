@@ -37,6 +37,8 @@
 			"UnlockRequests.begin",
 			"UnlockRequests.issued",
 			"UnlockRequests.claim",
+			"UnlockRequests.offered",
+			"UnlockRequests.refuses",
 			"exchange",
 			"profileOffer"
 		]
@@ -109,6 +111,16 @@
 				"type": "VaultProof",
 				"required": true,
 				"description": "The signed request answering an issued nonce."
+			},
+			{
+				"name": "UnlockRequests.offered.requestId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "UnlockRequests.refuses.proof",
+				"type": "VaultProof",
+				"required": true
 			},
 			{
 				"name": "exchange.container",
@@ -341,7 +353,7 @@
 				"outputs": [
 					{
 						"name": "PrivateBrowserUnlockService.submit",
-						"type": "Promise<boolean | undefined>",
+						"type": "Promise<PrivateBrowserDelivery | undefined>",
 						"description": "Whether the profile opened, or undefined when the request is not about the unlock."
 					}
 				],
@@ -415,6 +427,42 @@
 						"name": "UnlockRequests.claim",
 						"type": "boolean",
 						"description": "True once per issued nonce."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "UnlockRequests.offered",
+				"inputs": [
+					{
+						"name": "UnlockRequests.offered.requestId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.offered",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "UnlockRequests.refuses",
+				"inputs": [
+					{
+						"name": "UnlockRequests.refuses.proof",
+						"type": "VaultProof",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "UnlockRequests.refuses",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

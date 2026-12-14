@@ -56,6 +56,13 @@ final class FixtureBroker: DeviceBroker {
         return true
     }
 
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: BrokerClient.Sign) async throws -> Bool {
+        guard privateOffer == offer else { return false }
+        _ = try sign(offer.refusal())
+        privateOffer = nil
+        return true
+    }
+
     func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
     ) async throws -> Bool {

@@ -75,7 +75,7 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 					'reauth-required\nready'
 				);
 				expect(await lock()).toMatchObject({ saved: true });
-				expect(await open('deny')).toEqual({ status: 'unavailable' });
+				expect(await open('deny')).toEqual({ status: 'refused' });
 				expect(await docker(['ps', '-aq', '--filter', `name=^/${name}$`])).toBe('');
 				expect(await open()).toEqual(opened);
 				expect(await waitForChrome(inside)).toBe('RFB 003.008');

@@ -94,6 +94,14 @@ extension BrokerClient {
         return reply.status == .completed
     }
 
+    /// True once the broker has ended this request. Nothing sealed is sent.
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: Sign) async throws -> Bool {
+        let reply: PrivateSubmitReply = try await authenticated(
+            .privateBrowserSubmit, payload: offer.refusal(), sign: sign
+        )
+        return reply.status == .refused
+    }
+
     public func completeImport(_ completion: PasswordImportCompletion, sign: Sign) async throws {
         try await acknowledge(.importComplete, payload: JSONEncoder().encode(completion), sign: sign)
     }

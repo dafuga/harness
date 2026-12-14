@@ -95,14 +95,14 @@ test('accepts one enrolled phone submission, never returns the field and clears 
 			const { offer, proof, service, gate, submitField, verifyResult } = await fixture();
 			const offered = offer();
 			const signed = proof(offered);
-			expect(await service.submit(signed)).toBe(true);
+			expect(await service.submit(signed)).toBe('completed');
 			expect(submitField).toHaveBeenCalledTimes(1);
 			const [scope, observed] = submitField.mock.calls[0];
 			expect(scope).toEqual(reviewed);
 			expect(observed.every((byte) => byte === 0)).toBe(true);
 			expect(verifyResult).toHaveBeenCalledTimes(1);
 			expect(gate.status()).toBe('ready');
-			expect(await service.submit(signed)).toBe(false);
+			expect(await service.submit(signed)).toBe('unavailable');
 		}
 	);
 });
@@ -128,15 +128,35 @@ test('rejects signed scope changes, another enrolled phone, the wrong route and 
 		{ expiresAt: offered.expiresAt + 1 },
 		{ runnerFingerprint: 'a'.repeat(64) }
 	]) {
-		expect(await service.submit(proof(offered, changes))).toBe(false);
+		expect(await service.submit(proof(offered, changes))).toBe('unavailable');
 	}
-	expect(await service.submit(proof(offered, {}, wrongPhone))).toBe(false);
-	expect(await service.submit(proof(offered, {}, undefined, '/different'))).toBe(false);
+	expect(await service.submit(proof(offered, {}, wrongPhone))).toBe('unavailable');
+	expect(await service.submit(proof(offered, {}, undefined, '/different'))).toBe('unavailable');
 	clock.now = offered.expiresAt;
 	expect(service.activeOffer(poll(phone))).toBeUndefined();
-	expect(await service.submit(proof(offered))).toBe(false);
+	expect(await service.submit(proof(offered))).toBe('unavailable');
 	expect(submitField).not.toHaveBeenCalled();
 	expect(await gate.cancel(request.requestId)).toBe(true);
+});
+
+test('a refusal ends only the request it names, at once, and releases nothing', async () => {
+	const { offer, phone, devices, service, gate, request, submitField, disposeForm } =
+		await fixture();
+	const offered = offer();
+	const refuse = (requestId: string) => {
+		const { nonce } = devices.issue(phone.deviceId);
+		return phone.prove(brokerOrigin, submitPath, nonce, { requestId, decision: 'deny' });
+	};
+	expect(await service.submit(refuse('00000000-0000-4000-8000-000000000000'))).toBe('unavailable');
+	const unsigned = { ...refuse(offered.requestId), signature: 'A'.repeat(86) };
+	expect(await service.submit(unsigned)).toBe('unavailable');
+	expect(gate.status()).toBe('private');
+	expect(await service.submit(refuse(offered.requestId))).toBe('refused');
+	expect(gate.status()).toBe('ready');
+	expect(gate.receipt()).toEqual({ requestId: request.requestId, outcome: 'aborted' });
+	expect(submitField).not.toHaveBeenCalled();
+	expect(disposeForm).toHaveBeenCalledTimes(2);
+	expect(await service.submit(refuse(offered.requestId))).toBe('unavailable');
 });
 
 test('cancelling during delivery aborts and drains the script before disposing the form', async () => {
@@ -157,7 +177,7 @@ test('cancelling during delivery aborts and drains the script before disposing t
 	expect(await gate.read(async () => 'unsafe')).toBeUndefined();
 	ongoing.resolve();
 	expect(await cancelled).toBe(true);
-	expect(await delivery).toBe(false);
+	expect(await delivery).toBe('unavailable');
 	expect(disposeForm).toHaveBeenCalledTimes(2);
 	expect(gate.status()).toBe('ready');
 });
@@ -174,15 +194,15 @@ test('a reviewed payment offer accepts all fields once, in the order the device 
 		await service.submit(
 			proof(offered, { fields: [...fields].reverse() }, phone, submitPath, values)
 		)
-	).toBe(false);
+	).toBe('unavailable');
 	expect(
 		await service.submit(proof(offered, { fields: undefined }, phone, submitPath, values))
-	).toBe(false);
+	).toBe('unavailable');
 	submitField.mockImplementationOnce(async (received, bytes) => {
 		expect(received).toEqual(scope);
 		expect(bytes.equals(Buffer.from(values))).toBe(true);
 	});
-	expect(await service.submit(proof(offered, {}, phone, submitPath, values))).toBe(true);
+	expect(await service.submit(proof(offered, {}, phone, submitPath, values))).toBe('completed');
 	expect(submitField).toHaveBeenCalledTimes(1);
 });
 
@@ -193,7 +213,7 @@ test('a sealed entry missing a reviewed field aborts before invoking the browser
 	expect(offered).toBeDefined();
 	if (!offered) throw new Error('No offer for the reviewed private form');
 	const incomplete = proof(offered, {}, phone, submitPath, JSON.stringify(['fixture-value-a']));
-	expect(await service.submit(incomplete)).toBe(false);
+	expect(await service.submit(incomplete)).toBe('unavailable');
 	expect(submitField).not.toHaveBeenCalled();
 	expect(gate.receipt()).toEqual({ requestId: request.requestId, outcome: 'aborted' });
 });

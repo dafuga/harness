@@ -3,6 +3,7 @@ import type { VaultDeviceRepository } from '../../../repositories/accounts-acces
 import { VaultBrokerError } from '../../../validators/accounts-access/VaultBrokerError';
 import type { VaultProof } from '../../../validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserPhonePaths as paths } from '../PrivateBrowserPhoneService';
+import { refusesOffer } from '../private-browser-phone-service/offerAnswer';
 
 /**
  * Screens one attempt's phone requests. The container ends the attempt on the first bad one, so
@@ -11,6 +12,7 @@ import { privateBrowserPhonePaths as paths } from '../PrivateBrowserPhoneService
 export class UnlockRequests {
 	private readonly starts = new Set<string>();
 	private readonly nonces = new Map<string, string>();
+	private requestId?: string;
 
 	constructor(
 		private readonly devices: Pick<VaultDeviceRepository, 'isSigned'>,
@@ -37,6 +39,15 @@ export class UnlockRequests {
 		if (proof.deviceId !== this.deviceId || this.nonces.get(proof.nonce) !== path) return false;
 		this.authenticate(path, proof);
 		return this.nonces.delete(proof.nonce);
+	}
+
+	offered(requestId: string): void {
+		this.requestId = requestId;
+	}
+
+	/** True when a claimed answer refuses this attempt's offer. */
+	refuses(proof: VaultProof): boolean {
+		return this.requestId !== undefined && refusesOffer(proof, this.requestId);
 	}
 
 	private authenticate(path: string, proof: VaultProof): void {

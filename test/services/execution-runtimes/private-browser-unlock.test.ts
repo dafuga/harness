@@ -69,9 +69,12 @@ test('a phone approval through the broker opens the encrypted profile and closin
 	}
 }, 30_000);
 
-test.each(['deny', 'wrong-key'])(
+test.each([
+	['deny', 'refused', 'refused'],
+	['wrong-key', 'unavailable', 'failed']
+])(
 	'a %s answer leaves the saved profile locked',
-	async (mode) => {
+	async (mode, reply, reason) => {
 		const { phone, browser, broker, status, reach, close } = await executor();
 		try {
 			await broker.agent('/open');
@@ -82,12 +85,8 @@ test.each(['deny', 'wrong-key'])(
 			const saved = readFileSync(browser.archive);
 			await broker.agent('/open');
 			const answer = await phone.decision(reach, mode);
-			expect(await answer()).toEqual({ status: 'unavailable' });
-			expect((await status()).profile).toEqual({
-				profile: name,
-				phase: 'locked',
-				reason: 'refused'
-			});
+			expect(await answer()).toEqual({ status: reply });
+			expect((await status()).profile).toEqual({ profile: name, phase: 'locked', reason });
 			// A wrong key leaves at most the empty folder the profile would have been restored into.
 			expect(existsSync(browser.home()) ? readdirSync(browser.home()) : []).toEqual([]);
 			expect(readFileSync(browser.archive).equals(saved)).toBe(true);

@@ -33,7 +33,9 @@ private struct Command: Decodable {
             let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)
             guard let privateOffer = pinned else { throw BrokerError.invalidRequest }
             let now = Int64(Date().timeIntervalSince1970 * 1_000)
-            let payload = if privateOffer.profileRequest {
+            let payload = if decision == "deny" {
+                try privateOffer.refusal()
+            } else if privateOffer.profileRequest {
                 try privateOffer.sealProfile(now: now) { syntheticProfileKey }
             } else if privateOffer.action == "fill-card" || privateOffer.field == "payment-details" {
                 try syntheticCardPayload(privateOffer, broker: origin, now: now)
