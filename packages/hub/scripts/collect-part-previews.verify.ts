@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import sharp, { type OverlayOptions } from 'sharp';
+import sharp, { type Metadata, type OverlayOptions } from 'sharp';
 import { measureNonBackgroundRatio } from './collect-part-previews.images';
 import {
 	MAX_THUMB_BYTES,
@@ -66,7 +66,7 @@ async function verifyDecodedAsset(
 	buf: Buffer,
 	errors: string[]
 ): Promise<void> {
-	let meta: sharp.Metadata;
+	let meta: Metadata;
 	try {
 		meta = await sharp(buf).metadata();
 	} catch {
