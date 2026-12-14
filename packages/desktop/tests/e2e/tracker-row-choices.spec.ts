@@ -20,14 +20,14 @@ async function shot(page: Page, name: string) {
 	});
 }
 
-async function rowChoices(page: Page, name: string) {
+async function rowChoices(page: Page, name: keyof typeof sizes, label: string = name) {
 	const list = page.getByRole('list', { name: 'Needs you' });
 	const choices = list.getByRole('region', { name: 'Choose an answer' }).getByRole('button');
 	await expect(choices).toHaveText([/Approve.*Recommended/s, /Ask for changes/, /Other/]);
 	await expect(page.getByRole('textbox', { name: 'Your answer' })).toHaveCount(0);
 	const overflow = () => document.documentElement.scrollWidth - window.innerWidth;
 	expect(await page.evaluate(overflow)).toBeLessThanOrEqual(0);
-	await shot(page, `${name}-rows`);
+	await shot(page, `${label}-rows`);
 	const [first, second] = await choices.evaluateAll((buttons) =>
 		buttons.map((button) => {
 			const { x, y, width } = button.getBoundingClientRect();
@@ -90,7 +90,7 @@ test('Mac: a written answer to a money question waits for its confirm step', asy
 	const restore = await macSpecPage(page, tracker);
 	try {
 		await page.goto('/tracker');
-		const choices = await rowChoices(page, 'mac-money');
+		const choices = await rowChoices(page, 'mac', 'mac-money');
 		await choices.filter({ hasText: 'Other' }).click();
 		const modal = page.getByRole('dialog', { name: 'Other answer' });
 		await modal.getByRole('textbox', { name: 'Your answer' }).fill('Half of it.');
