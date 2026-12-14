@@ -2,7 +2,8 @@
 const ID_PROP_RE = /^(?:id|slug|key|name|[a-z]+(?:Id|Slug|Key))$/;
 const ID_FIELD_PRIORITY = ['id', 'unitId', 'itemId', 'slug', 'key'] as const;
 
-function pickIdField(record: Record<string, unknown>): string | undefined {
+function pickIdField(record: Record<string, unknown>, paramName?: string): string | undefined {
+	if (paramName && typeof record[paramName] === 'string' && record[paramName]) return paramName;
 	for (const key of ID_FIELD_PRIORITY) {
 		if (typeof record[key] === 'string' && record[key]) return key;
 	}
@@ -12,10 +13,11 @@ function pickIdField(record: Record<string, unknown>): string | undefined {
 	return undefined;
 }
 
-function singularName(name: string): string {
-	if (name.endsWith('ies') && name.length > 3) return name.slice(0, -3) + 'y';
-	if (name.endsWith('s') && name.length > 1) return name.slice(0, -1);
-	return name;
+function rowVarName(collectionKey: string): string {
+	if (/\d$/.test(collectionKey) || /^(?:changedParts|usage|items|rows)$/i.test(collectionKey)) return 'row';
+	if (collectionKey.endsWith('ies') && collectionKey.length > 3) return collectionKey.slice(0, -3) + 'y';
+	if (collectionKey.endsWith('s') && collectionKey.length > 1) return collectionKey.slice(0, -1);
+	return collectionKey;
 }
 
 function resolveProjectParamExpr(props: Record<string, unknown> | undefined): string {
@@ -29,35 +31,22 @@ function resolveProjectParamExpr(props: Record<string, unknown> | undefined): st
 	return 'projectId';
 }
 
-function matchEntryIdExpr(
-	entries: Array<[string, unknown]>,
-	stem: string,
-	paramName: string,
-	matchStem: boolean
-): string | undefined {
-	for (const [key, val] of entries) {
-		const lower = key.toLowerCase();
-		if (matchStem && stem && lower !== stem && lower !== `${stem}s` && singularName(lower) !== stem) continue;
+function collectArrays(props: Record<string, unknown>): Array<[string, Record<string, unknown>]> {
+	const out: Array<[string, Record<string, unknown>]> = [];
+	for (const [key, val] of Object.entries(props)) {
 		if (Array.isArray(val) && val[0] && typeof val[0] === 'object') {
-			const field = pickIdField(val[0] as Record<string, unknown>);
-			if (field) return `${singularName(key)}.${field}`;
-		} else if (val && typeof val === 'object' && !Array.isArray(val)) {
-			const field = pickIdField(val as Record<string, unknown>);
-			if (field && (matchStem || key !== 'part' || paramName === 'partid')) return `${key}.${field}`;
+			out.push([key, val[0] as Record<string, unknown>]);
 		}
 	}
-	return undefined;
-}
-
-function collectNestedArrays(topEntries: Array<[string, unknown]>): Array<[string, unknown]> {
-	const nested: Array<[string, unknown]> = [];
-	for (const [, val] of topEntries) {
+	for (const [, val] of Object.entries(props)) {
 		if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
 		for (const [subK, subV] of Object.entries(val as Record<string, unknown>)) {
-			if (Array.isArray(subV)) nested.push([subK, subV]);
+			if (Array.isArray(subV) && subV[0] && typeof subV[0] === 'object') {
+				out.push([subK, subV[0] as Record<string, unknown>]);
+			}
 		}
 	}
-	return nested;
+	return out;
 }
 
 function resolveRowParamExpr(
@@ -68,25 +57,46 @@ function resolveRowParamExpr(
 	if (!props) return 'row.id';
 	if (paramName in props && typeof props[paramName] === 'string') return paramName;
 	const stem = (bindingProp ?? '').replace(/^open/i, '').toLowerCase();
-	const topEntries = Object.entries(props);
-	const nestedEntries = collectNestedArrays(topEntries);
-	if (stem) {
-		const hit =
-			matchEntryIdExpr(topEntries, stem, paramName, true) ??
-			matchEntryIdExpr(nestedEntries, stem, paramName, true);
-		if (hit) return hit;
+	const arrays = collectArrays(props);
+	const objects = Object.entries(props).filter(
+		([, val]) => Boolean(val && typeof val === 'object' && !Array.isArray(val))
+	) as Array<[string, Record<string, unknown>]>;
+
+	// 1. Exact paramName match on an array item (e.g. asks[].itemId for /needs-you/:itemId)
+	for (const [key, sample] of arrays) {
+		if (typeof sample[paramName] === 'string') return `${rowVarName(key)}.${paramName}`;
 	}
-	for (const [key, val] of [...topEntries, ...nestedEntries]) {
-		const sample = Array.isArray(val) ? val[0] : val;
-		if (sample && typeof sample === 'object' && paramName in (sample as Record<string, unknown>)) {
-			return `${Array.isArray(val) ? singularName(key) : key}.${paramName}`;
+	// 2. Stem match on array or direct card object (e.g. openConsumer -> consumers/usage, openTask -> task)
+	if (stem) {
+		for (const [key, sample] of arrays) {
+			const lower = key.toLowerCase();
+			const stemMatches =
+				lower === stem ||
+				lower === `${stem}s` ||
+				rowVarName(lower) === stem ||
+				(stem === 'consumer' && lower === 'usage');
+			if (!stemMatches) continue;
+			const field = pickIdField(sample, paramName);
+			if (field) return `${rowVarName(key)}.${field}`;
+		}
+		for (const [key, sample] of objects) {
+			if (key.toLowerCase() !== stem) continue;
+			const field = pickIdField(sample, paramName);
+			if (field) return `${key}.${field}`;
 		}
 	}
-	return (
-		matchEntryIdExpr(topEntries, stem, paramName, false) ??
-		matchEntryIdExpr(nestedEntries, stem, paramName, false) ??
-		'row.id'
-	);
+	// 3. First array with an id field (e.g. changedParts, parts2, factories)
+	for (const [key, sample] of arrays) {
+		const field = pickIdField(sample, paramName);
+		if (field) return `${rowVarName(key)}.${field}`;
+	}
+	// 4. Direct card object with an id field (excluding wrapper objects like overview)
+	for (const [key, sample] of objects) {
+		if (key === 'overview') continue;
+		const field = pickIdField(sample, paramName);
+		if (field) return `${key}.${field}`;
+	}
+	return 'row.id';
 }
 
 /** Build the exact accepted Svelte `href={...}` example for a planned parameterized route. */
