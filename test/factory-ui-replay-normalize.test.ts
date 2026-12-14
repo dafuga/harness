@@ -319,9 +319,12 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		// 1. General leaked literal check refuses raw boolean/nullish text
 		const leakIssues = auditRenderedDomIssues({
 			viewport: { width: 1440, height: 900 },
+			scrollWidth: 1440,
 			overflowX: 0,
+			bodyText: 'true Feedback',
 			h1Count: 1,
 			h1Text: 'Home',
+			headingTexts: ['Home'],
 			leakedLiterals: [{ el: '<button.trigger>', token: 'true', text: 'true Feedback' }]
 		} as unknown as Parameters<typeof auditRenderedDomIssues>[0]);
 		expect(leakIssues.some((i) => /Leaked literal "true"/.test(i))).toBe(true);
