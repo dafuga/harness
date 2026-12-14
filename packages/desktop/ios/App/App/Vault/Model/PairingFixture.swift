@@ -20,11 +20,13 @@ enum PairingFixture {
 
     static func submit(_ exchange: PairingExchange) throws {
         let signing = P256.Signing.PrivateKey()
+        let decision = P256.Signing.PrivateKey()
         let recovery = P256.KeyAgreement.PrivateKey()
         let imports = P256.KeyAgreement.PrivateKey()
         let enrollment = PairingEnrollment(
             deviceId: "simulator-phone",
             signingKey: BrokerProtocol.base64url(signing.publicKey.x963Representation),
+            decisionKey: BrokerProtocol.base64url(decision.publicKey.x963Representation),
             importKey: BrokerProtocol.base64url(imports.publicKey.x963Representation),
             recoveryKey: BrokerProtocol.base64url(recovery.publicKey.x963Representation)
         )

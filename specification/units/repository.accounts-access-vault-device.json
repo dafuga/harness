@@ -20,6 +20,7 @@
 			"VaultDeviceRepository.issue",
 			"VaultDeviceRepository.issueSigned",
 			"VaultDeviceRepository.authenticate",
+			"VaultDeviceRepository.authenticateDecisionRoute",
 			"VaultDeviceRepository.authenticateDecision",
 			"VaultDeviceRepository.approverDevice",
 			"VaultDeviceRepository.isSigned",
@@ -38,7 +39,7 @@
 				"name": "VaultDeviceRepository.constructor.devices",
 				"type": "readonly VaultDevice[]",
 				"required": true,
-				"description": "Enrolled phones with role and P-256 signing key."
+				"description": "Enrolled phones with roles, polling keys and optional distinct P-256 decision keys."
 			},
 			{
 				"name": "VaultDeviceRepository.constructor.origin",
@@ -50,18 +51,21 @@
 				"name": "VaultDeviceRepository.constructor.seal",
 				"type": "VaultSealAdapter",
 				"required": false,
+				"default": "new VaultSealAdapter()",
 				"description": "Signature adapter; defaults to a new VaultSealAdapter."
 			},
 			{
 				"name": "VaultDeviceRepository.constructor.now",
 				"type": "() => number",
 				"required": false,
+				"default": "Date.now",
 				"description": "Clock in Unix milliseconds; defaults to Date.now."
 			},
 			{
 				"name": "VaultDeviceRepository.enroll.device",
 				"type": "VaultDevice",
-				"required": true
+				"required": true,
+				"description": "Phone role, polling key and optional decision key. An existing ID must match its earlier record."
 			},
 			{
 				"name": "VaultDeviceRepository.issue.deviceId",
@@ -97,13 +101,33 @@
 				"name": "VaultDeviceRepository.authenticate.scope",
 				"type": "'required'",
 				"required": false,
+				"default": "undefined (generic nonce allowed, issued paths still enforced)",
+				"description": "When required, the nonce must come from a signed challenge for this exact route."
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
+				"type": "string",
+				"required": true,
+				"description": "Decision route the V1 proof was signed for, such as private field submission or viewer grant."
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "Device id, challenge nonce, payload and Face-ID decision-key signature."
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
+				"type": "'required'",
+				"required": false,
+				"default": "undefined (generic nonce allowed, issued paths still enforced)",
 				"description": "When required, the nonce must come from a signed challenge for this exact route."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
 				"type": "VaultProof",
 				"required": true,
-				"description": "Decision proof signed with CB-DEVICE-V2."
+				"description": "Decision proof signed with CB-DEVICE-V2 using the Face-ID decision key, or the existing key while none is pinned."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.binding",
@@ -147,9 +171,14 @@
 				"description": "Returns nothing when the V1 proof verifies; the nonce is consumed either way."
 			},
 			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute",
+				"type": "void",
+				"description": "Returns nothing when the V1 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
+			},
+			{
 				"name": "VaultDeviceRepository.authenticateDecision",
 				"type": "void",
-				"description": "Returns nothing when the V2 proof verifies; the nonce is consumed either way."
+				"description": "Returns nothing when the V2 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
 			},
 			{
 				"name": "VaultDeviceRepository.issueSigned",
@@ -181,7 +210,7 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "'Invalid device key.' when an enrolled signing key is not a 65-byte uncompressed P-256 point."
+				"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
 			}
 		],
 		"errorStatus": "declared",
@@ -192,17 +221,25 @@
 					{
 						"name": "VaultDeviceRepository.enroll.device",
 						"type": "VaultDevice",
-						"required": true
+						"required": true,
+						"description": "Phone role, polling key and optional decision key. An existing ID must match its earlier record."
 					}
 				],
 				"outputs": [
 					{
 						"name": "VaultDeviceRepository.enroll",
-						"type": "void"
+						"type": "void",
+						"description": "Pins the validated phone or accepts the same record again."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "VaultDeviceRepository.issue",
@@ -291,6 +328,7 @@
 						"name": "VaultDeviceRepository.authenticate.scope",
 						"type": "'required'",
 						"required": false,
+						"default": "undefined (generic nonce allowed, issued paths still enforced)",
 						"description": "When required, the nonce must come from a signed challenge for this exact route."
 					}
 				],
@@ -299,6 +337,55 @@
 						"name": "VaultDeviceRepository.authenticate",
 						"type": "void",
 						"description": "Returns nothing when the V1 proof verifies; the nonce is consumed either way."
+					}
+				],
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device proof is invalid or expired.' when the nonce was not issued to this device, was already used, is past its 30 s window, or the signature does not verify."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "VaultDeviceRepository.authenticateDecisionRoute",
+				"inputs": [
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
+						"type": "string",
+						"required": true,
+						"description": "Decision route the V1 proof was signed for, such as private field submission or viewer grant."
+					},
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "Device id, challenge nonce, payload and Face-ID decision-key signature."
+					},
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
+						"type": "'required'",
+						"required": false,
+						"default": "undefined (generic nonce allowed, issued paths still enforced)",
+						"description": "When required, the nonce must come from a signed challenge for this exact route."
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultDeviceRepository.authenticateDecisionRoute",
+						"type": "void",
+						"description": "Returns nothing when the V1 proof verifies against the pinned decision key, or the existing key while none is pinned; the nonce is consumed either way."
 					}
 				],
 				"errors": [
@@ -379,8 +466,19 @@
 						"description": "A copy of that phone’s public record."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "VaultDeviceRepository.isSigned",
@@ -402,11 +500,22 @@
 					{
 						"name": "VaultDeviceRepository.isSigned",
 						"type": "boolean",
-						"description": "Whether the enrolled key signed this proof. It does not consume a nonce."
+						"description": "Whether the decision key signed a profile submission or the polling key signed a challenge or offer. Does not consume a nonce."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -417,7 +526,7 @@
 						"name": "VaultDeviceRepository.constructor.devices",
 						"type": "readonly VaultDevice[]",
 						"required": true,
-						"description": "Enrolled phones with role and P-256 signing key."
+						"description": "Enrolled phones with roles, polling keys and optional distinct P-256 decision keys."
 					},
 					{
 						"name": "VaultDeviceRepository.constructor.origin",
@@ -429,12 +538,14 @@
 						"name": "VaultDeviceRepository.constructor.seal",
 						"type": "VaultSealAdapter",
 						"required": false,
+						"default": "new VaultSealAdapter()",
 						"description": "Signature adapter; defaults to a new VaultSealAdapter."
 					},
 					{
 						"name": "VaultDeviceRepository.constructor.now",
 						"type": "() => number",
 						"required": false,
+						"default": "Date.now",
 						"description": "Clock in Unix milliseconds; defaults to Date.now."
 					}
 				],
@@ -449,7 +560,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "'Invalid device key.' when an enrolled signing key is not a 65-byte uncompressed P-256 point."
+						"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
 					}
 				],
 				"errorStatus": "declared"
@@ -459,6 +570,11 @@
 	"dependencies": [
 		{
 			"unit": "adapter.accounts-access-vault-seal",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
 			"via": "import",
 			"origin": "derived"
 		},

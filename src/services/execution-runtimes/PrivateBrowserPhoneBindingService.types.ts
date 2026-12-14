@@ -19,6 +19,8 @@ export interface PrivateBrowserPhoneBindingConfig {
 export interface PrivateBrowserPhoneBindingRequest {
 	deviceId: string;
 	signingKey: string;
+	decisionKey: string;
+	decisionSignature: string;
 	idToken: string;
 	signature: string;
 }

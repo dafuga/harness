@@ -31,19 +31,21 @@ extension BrokerClient {
         try await acknowledge(.requests, payload: payload, sign: sign)
     }
 
-    public func decide(_ decision: Decision, sign: Sign) async throws {
+    public func decide(_ decision: Decision, challengeSign: Sign? = nil, sign: Sign) async throws {
         let response: Acknowledgment = try await authenticated(
-            .decision, payload: JSONEncoder().encode(decision), sign: sign
+            .decision, payload: JSONEncoder().encode(decision), challengeSign: challengeSign, sign: sign
         )
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 
-    public func decideVaultAdd(_ decision: VaultAddDecision, sign: Sign) async throws -> VaultAddDelivery? {
+    public func decideVaultAdd(
+        _ decision: VaultAddDecision, challengeSign: Sign? = nil, sign: Sign
+    ) async throws -> VaultAddDelivery? {
         let payload = try JSONEncoder().encode(decision)
         if decision.decision == .approve {
-            return try await authenticated(.decision, payload: payload, sign: sign)
+            return try await authenticated(.decision, payload: payload, challengeSign: challengeSign, sign: sign)
         }
-        try await acknowledge(.decision, payload: payload, sign: sign)
+        try await acknowledge(.decision, payload: payload, challengeSign: challengeSign, sign: sign)
         return nil
     }
 
@@ -52,13 +54,13 @@ extension BrokerClient {
     }
 
     public func decideImport(
-        _ decision: PasswordImportDecision, sign: Sign
+        _ decision: PasswordImportDecision, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> PasswordImportDelivery? {
         let payload = try JSONEncoder().encode(decision)
         if decision.decision == .approve {
-            return try await authenticated(.importDecision, payload: payload, sign: sign)
+            return try await authenticated(.importDecision, payload: payload, challengeSign: challengeSign, sign: sign)
         }
-        try await acknowledge(.importDecision, payload: payload, sign: sign)
+        try await acknowledge(.importDecision, payload: payload, challengeSign: challengeSign, sign: sign)
         return nil
     }
 
@@ -74,35 +76,74 @@ extension BrokerClient {
         return offer
     }
 
-    public func approveBrowserViewer(code: String, sign: Sign) async throws -> Bool {
+    public func approveBrowserViewer(code: String, challengeSign: Sign? = nil, sign: Sign) async throws -> Bool {
         guard BrokerProtocol.validViewerCode(code) else { throw BrokerError.invalidRequest }
         let payload = try JSONEncoder().encode(["code": code])
-        let reply: ViewerGrantReply = try await authenticated(.privateBrowserViewerGrant, payload: payload, sign: sign)
+        let reply: ViewerGrantReply = try await authenticated(
+            .privateBrowserViewerGrant, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         return reply.status == .approved
     }
 
     /// The native caller confirms locally before providing the field. Only its sealed bytes are sent.
     public func submitPrivateBrowserFields(
-        _ values: [String], for offer: PrivateBrowserOffer, sign: Sign
+        _ values: [String], for offer: PrivateBrowserOffer, challengeSign: Sign? = nil, sign: Sign
     ) async throws -> Bool {
         let payload = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))
-        return try await submitSealedFields(payload, sign: sign)
+        return try await submitSealedFields(payload, challengeSign: challengeSign, sign: sign)
     }
 
-    func submitSealedFields(_ payload: Data, sign: Sign) async throws -> Bool {
-        let reply: PrivateSubmitReply = try await authenticated(.privateBrowserSubmit, payload: payload, sign: sign)
+    func submitSealedFields(_ payload: Data, challengeSign: Sign?, sign: Sign) async throws -> Bool {
+        let reply: PrivateSubmitReply = try await authenticated(.privateBrowserSubmit, payload: payload, challengeSign: challengeSign, sign: sign)
         return reply.status == .completed
     }
 
     /// True once the broker has ended this request. Nothing sealed is sent.
-    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: Sign) async throws -> Bool {
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, challengeSign: Sign?, sign: Sign) async throws -> Bool {
         let reply: PrivateSubmitReply = try await authenticated(
-            .privateBrowserSubmit, payload: offer.refusal(), sign: sign
+            .privateBrowserSubmit, payload: offer.refusal(), challengeSign: challengeSign, sign: sign
         )
         return reply.status == .refused
     }
 
     public func completeImport(_ completion: PasswordImportCompletion, sign: Sign) async throws {
         try await acknowledge(.importComplete, payload: JSONEncoder().encode(completion), sign: sign)
+    }
+}
+
+/// The review limits authorization, not the arrival of a response already authorized.
+@available(iOS 17.0, *)
+struct VaultReviewWindow {
+    let opened: ContinuousClock.Instant
+    init(opened: ContinuousClock.Instant = .now) { self.opened = opened }
+
+    func current(at now: ContinuousClock.Instant = .now) -> Bool {
+        now < opened.advanced(by: .seconds(45))
+    }
+}
+
+/// Each broker has separate one-shot queues for adds and imports.
+@MainActor
+final class VaultClaimAttempts {
+    private var attempted: [String: Int64] = [:]
+
+    func prune(at now: Int64) { attempted = attempted.filter { $0.value > now } }
+    func contains(_ id: String) -> Bool { attempted[id] != nil }
+
+    func claim<T>(_ id: String, send: @MainActor () async throws -> T) async throws -> T {
+        guard !contains(id) else { throw BrokerError.expired }
+        return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }, send: send)
+    }
+
+    func signature(_ input: Data, for id: String, until expiry: Int64,
+                   sign: BrokerClient.Sign, validate: () throws -> Void) throws -> Data {
+        try Task.checkCancellation()
+        guard !contains(id) else { throw BrokerError.expired }
+        try validate()
+        let signature = try sign(input)
+        try Task.checkCancellation()
+        try validate()
+        attempted[id] = expiry
+        return signature
     }
 }

@@ -15,10 +15,10 @@ final class BrokerConnection: Identifiable {
     var privateOffer: PrivateBrowserOffer?
     var privateProbeAfter = ContinuousClock.now
     var adds: [VaultAddSummary] = []
-    var attemptedAdds: [String: Int64] = [:]
+    let attemptedAdds = VaultClaimAttempts()
     var publishImportKeyAfter = ContinuousClock.now
     var imports: [ReviewedPasswordImport] = []
-    var attemptedImports: [String: Int64] = [:]
+    let attemptedImports = VaultClaimAttempts()
     var importPollIssue: PollFailure?
     var importProbeAfter = ContinuousClock.now
     var releaseClock = BrokerClock()
@@ -147,12 +147,12 @@ extension VaultModel {
             let pending = try await api.pendingImports(sign: signer(for: connection))
             guard canApply(scope) else { return false }
             connection.importClock = try BrokerClock(serverTime: pending.serverTime)
-            connection.attemptedImports = connection.attemptedImports.filter { $0.value > connection.importClock.now }
+            connection.attemptedImports.prune(at: connection.importClock.now)
             var seen: Set<String> = []
             let saved = Set(scopedImportReceipts(for: connection).filter { !$0.isVaultAdd }.map(\.completion.importId))
             let eligible = pending.imports.filter {
                 connection.importClock.remaining($0.expiresAt) > 0 && !saved.contains($0.importId)
-                    && connection.attemptedImports[$0.importId] == nil
+                    && !connection.attemptedImports.contains($0.importId)
             }
             let reviewed = eligible.compactMap { try? $0.review(for: connection.configuration.deviceID) }
             connection.imports = reviewed.filter { seen.insert($0.id).inserted }
@@ -174,6 +174,25 @@ extension VaultModel {
             connection.importProbeAfter = ContinuousClock.now.advanced(by: .seconds(6))
         }
         return false
+    }
+
+    func pollPrivateOffer(_ connection: BrokerConnection) async -> Bool {
+        guard isCurrent(connection), connection.configuration.role == .approver, !workInProgress,
+              ContinuousClock.now >= connection.privateProbeAfter else { return false }
+        let scope = PollScope(connection)
+        do {
+            let offer = try await client(for: connection).privateBrowserOffer(sign: signer(for: connection))
+            guard canApply(scope) else { return false }
+            connection.privateOffer = offer
+            guard let offer else { return false }
+            return connection.remember("private-browser:\(offer.requestId)", until: offer.expiresAt,
+                                       now: Int64(Date().timeIntervalSince1970 * 1_000))
+        } catch {
+            guard canApply(scope) else { return false }
+            connection.privateOffer = nil
+            connection.privateProbeAfter = .now.advanced(by: .seconds(30))
+            return false
+        }
     }
 
     private func canApply(_ scope: PollScope) -> Bool {

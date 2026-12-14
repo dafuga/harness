@@ -75,11 +75,8 @@ export class PrivateBrowserPhoneService {
 	}
 
 	challenge(proof: VaultProof): VaultChallenge {
-		const { path, expiresAt } = this.wire.json(
-			challengeRequest,
-			payloadOf(proof),
-			'challenge request'
-		);
+		const payload = payloadOf(proof);
+		const { path, expiresAt } = this.wire.json(challengeRequest, payload, 'challenge request');
 		if (path === privateBrowserPhonePaths.viewerGrant) viewerGranter(this.config, proof.deviceId);
 		return this.config.devices.issueSigned(proof, {
 			requestPath: privateBrowserPhonePaths.challenge,
@@ -88,10 +85,11 @@ export class PrivateBrowserPhoneService {
 		});
 	}
 
-	/** Grants the pending viewer only after a fresh signature from the assigned approver. */
+	/** Grants the pending viewer only after a fresh decision-key signature from the assigned approver. */
 	grantViewer(proof: VaultProof): boolean {
 		const { approve } = viewerGranter(this.config, proof.deviceId);
-		this.config.devices.authenticate(privateBrowserPhonePaths.viewerGrant, proof, 'required');
+		const route = privateBrowserPhonePaths.viewerGrant;
+		this.config.devices.authenticateDecisionRoute(route, proof, 'required');
 		const { code } = this.wire.json(viewerGrantRequest, payloadOf(proof), 'viewer grant');
 		return approve(code);
 	}
@@ -125,8 +123,8 @@ export class PrivateBrowserPhoneService {
 		if (pending?.deviceId !== deviceId || this.now() >= pending.offer.expiresAt)
 			return 'unavailable';
 		const { requestId } = pending.offer;
+		this.config.devices.authenticateDecisionRoute(privateBrowserPhonePaths.submit, proof);
 		try {
-			this.config.devices.authenticate(privateBrowserPhonePaths.submit, proof);
 			const refused = refusesOffer(proof, requestId);
 			const sealed = refused ? undefined : approvedSeal(this.wire, pending.offer, proof);
 			if (!refused && !sealed) return 'unavailable';

@@ -21,13 +21,17 @@ private struct Command: Decodable {
         VaultDeviceChallenge(origin: origin, deviceId: deviceId, nonce: nonce, expiresAt: expiresAt)
     }
 
-    func proof(sign: VaultApprovalCrypto.Sign) throws -> VaultDeviceProof {
+    func proof(sign: VaultApprovalCrypto.Sign, decisionSign: VaultApprovalCrypto.Sign) throws -> VaultDeviceProof {
         if let privateRequest {
             guard let path = BrokerPath(rawValue: privateRequest.path),
-                  path == .privateBrowserChallenge || path == .privateBrowserOffer else {
+                  path == .privateBrowserChallenge || path == .privateBrowserOffer || path == .privateBrowserSubmit else {
                 throw BrokerError.invalidRequest
             }
-            return try privateProof(path, payload: BrokerProtocol.decode(privateRequest.payload), sign: sign)
+            let payload = try BrokerProtocol.decode(privateRequest.payload)
+            if path == .privateBrowserSubmit && decision == "deny" {
+                return try privateProof(path, payload: payload, sign: decisionSign)
+            }
+            return try privateProof(path, payload: payload, sign: sign)
         }
         if let offerReply {
             let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)
@@ -44,7 +48,7 @@ private struct Command: Decodable {
             } else {
                 try privateOffer.seal(privateOffer.fieldNames.indices.map { String($0 + 7) }, now: now)
             }
-            return try privateProof(.privateBrowserSubmit, payload: payload, sign: sign)
+            return try privateProof(.privateBrowserSubmit, payload: payload, sign: decisionSign)
         }
         guard let request = request else {
             return try VaultApprovalCrypto.queue(challenge, now: Int64(Date().timeIntervalSince1970 * 1000), sign: sign)
@@ -57,7 +61,7 @@ private struct Command: Decodable {
         case "deny": intent = .deny
         default: throw VaultApprovalFailure.payload
         }
-        return try VaultApprovalCrypto.decision(request, intent: intent, at: challenge, sign: sign)
+        return try VaultApprovalCrypto.decision(request, intent: intent, at: challenge, sign: decisionSign)
     }
 
     private func privateProof(
@@ -89,8 +93,12 @@ enum TestPhone {
             exit((try? verifyLegacyAdd(CommandLine.arguments[1])) == true ? 0 : 2)
         }
         let key = P256.Signing.PrivateKey()
-        send(["signingKey": RemoteCoding.base64url(key.publicKey.x963Representation)])
-        var signIn = TestSignIn(key: key)
+        let decisionKey = P256.Signing.PrivateKey()
+        send([
+            "signingKey": RemoteCoding.base64url(key.publicKey.x963Representation),
+            "decisionKey": RemoteCoding.base64url(decisionKey.publicKey.x963Representation)
+        ])
+        var signIn = TestSignIn(key: key, decision: decisionKey)
         while let line = readLine() {
             do {
                 if let step = try TestSignIn.step(line) {
@@ -99,7 +107,10 @@ enum TestPhone {
                     continue
                 }
                 let command = try JSONDecoder().decode(Command.self, from: Data(line.utf8))
-                let proof = try command.proof { try key.signature(for: $0).rawRepresentation }
+                let proof = try command.proof(
+                    sign: { try key.signature(for: $0).rawRepresentation },
+                    decisionSign: { try decisionKey.signature(for: $0).rawRepresentation }
+                )
                 send(proof)
             } catch {
                 send(["error": "Native Vault refused the request."])

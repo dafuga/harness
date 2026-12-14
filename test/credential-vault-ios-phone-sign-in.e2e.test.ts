@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +7,7 @@ import { afterAll, expect, test } from 'vitest';
 import { VaultExecutorKeyRepository } from '../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import { harnessIphoneClientId } from '../src/workflows/accounts-access/serve-credential-broker/createPhoneSignIn';
+import { agentRequest } from './support/credential-vault/broker';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { postPhone, signInExecutor } from './support/credential-vault/signInExecutor';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
@@ -37,18 +38,33 @@ test.skipIf(process.platform !== 'darwin')(
 		mkdirSync(state, { mode: 0o700 });
 		const google = await generateKeyPair('RS256');
 		new VaultExecutorKeyRepository(state).create();
-		const executor = await signInExecutor({
+		const setup = {
 			state,
 			origin,
 			subject,
 			deviceId,
-			google: google.publicKey
-		});
+			google: google.publicKey,
+			reviewedField: {
+				executor: 'mb2-fixture',
+				origin: 'https://shop.example.test',
+				tabId: 'checkout-tab',
+				field: 'card-form',
+				fields: ['card-number', 'card-expiry'],
+				recipeDigest: 'd'.repeat(64),
+				action: 'pay'
+			}
+		};
+		let executor = await signInExecutor(setup);
 		const phone = nativePhone(compileNativePhone(join(root, 'phone')));
 		try {
 			await phone.read<{ signingKey: string }>();
 			await signInAndBind(phone, executor.phonePort!, google.privateKey);
 			await expectEnrolled(phone, executor.phonePort!);
+			await executor.close();
+			executor = await signInExecutor(setup);
+			await expectEnrolled(phone, executor.phonePort!);
+			await agentRequest(join(state, 'agent.sock'), '/private-entry');
+			await expectDecisionPin(phone, executor.phonePort!);
 		} finally {
 			await phone.close();
 			await executor.close();
@@ -80,7 +96,14 @@ async function signInAndBind(phone: Phone, port: number, signer: CryptoKey) {
 	const idToken = await googleToken(signer, asked.nonce);
 	const reply = JSON.stringify({ id_token: idToken, access_token: 'synthetic-unused' });
 	const binding = await phone.write<Record<string, string>>({ signInToken: { reply } });
-	expect(Object.keys(binding).sort()).toEqual(['deviceId', 'idToken', 'signature', 'signingKey']);
+	expect(Object.keys(binding).sort()).toEqual([
+		'decisionKey',
+		'decisionSignature',
+		'deviceId',
+		'idToken',
+		'signature',
+		'signingKey'
+	]);
 	expect(await postPhone(port, '/v1/device/bind', binding)).toEqual([
 		200,
 		{ deviceId, status: 'bound' }
@@ -134,7 +157,7 @@ async function expectEnrolled(phone: Phone, port: number) {
 	const proof = await phone.write<VaultProof>({
 		origin,
 		deviceId,
-		nonce: Buffer.alloc(32, 7).toString('base64url'),
+		nonce: randomBytes(32).toString('base64url'),
 		expiresAt: payload.expiresAt,
 		privateRequest: {
 			path: challenge,
@@ -143,4 +166,34 @@ async function expectEnrolled(phone: Phone, port: number) {
 	});
 	const [status] = await postPhone(port, challenge, proof);
 	expect(status).toBe(200);
+}
+
+async function expectDecisionPin(phone: Phone, port: number) {
+	const { challenge, offer, submit } = privateBrowserPhonePaths;
+	async function proof(path: string, nonce: string, body: object, decision?: string) {
+		return phone.write<VaultProof>({
+			origin,
+			deviceId,
+			nonce,
+			expiresAt: Date.now() + 20000,
+			decision,
+			privateRequest: { path, payload: Buffer.from(JSON.stringify(body)).toString('base64url') }
+		});
+	}
+	async function issue(path: string) {
+		const ask = await proof(challenge, randomBytes(32).toString('base64url'), {
+			path,
+			expiresAt: Date.now() + 20000
+		});
+		const [status, issued] = await postPhone<{ nonce: string }>(port, challenge, ask);
+		expect(status).toBe(200);
+		return issued.nonce;
+	}
+	const query = await proof(offer, await issue(offer), {});
+	const [, reply] = await postPhone<{ offer: { requestId: string } }>(port, offer, query);
+	const refusal = { requestId: reply.offer.requestId, decision: 'deny' };
+	const wrong = await proof(submit, await issue(submit), refusal);
+	expect((await postPhone(port, submit, wrong))[0]).toBe(401);
+	const signed = await proof(submit, await issue(submit), refusal, 'deny');
+	expect(await postPhone(port, submit, signed)).toEqual([200, { status: 'refused' }]);
 }

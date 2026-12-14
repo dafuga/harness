@@ -22,9 +22,10 @@ function enrolledPhones(now: () => number) {
 	const phone = new FakePhone();
 	const wrongPhone = new FakePhone('other-phone');
 	const devices = new VaultDeviceRepository(
-		[phone, wrongPhone].map(({ deviceId, signingKey }) => ({
+		[phone, wrongPhone].map(({ deviceId, signingKey, decisionKey }) => ({
 			id: deviceId,
 			signingKey,
+			decisionKey,
 			role: 'approver'
 		})),
 		brokerOrigin,
@@ -68,7 +69,7 @@ async function fixture() {
 		const { runnerPublicKey, ...scope } = offered;
 		const sealed = phone.seal.seal(runnerPublicKey, offered.requestId, Buffer.from(value));
 		const { nonce } = devices.issue(device.deviceId);
-		return device.prove(brokerOrigin, path, nonce, { ...scope, sealed, ...updates });
+		return device.proveDecision(brokerOrigin, path, nonce, { ...scope, sealed, ...updates });
 	};
 	return {
 		offer,
@@ -131,7 +132,15 @@ test('rejects signed scope changes, another enrolled phone, the wrong route and 
 		expect(await service.submit(proof(offered, changes))).toBe('unavailable');
 	}
 	expect(await service.submit(proof(offered, {}, wrongPhone))).toBe('unavailable');
-	expect(await service.submit(proof(offered, {}, undefined, '/different'))).toBe('unavailable');
+	await expect(service.submit(proof(offered, {}, undefined, '/different'))).rejects.toMatchObject({
+		status: 401
+	});
+	const { runnerPublicKey, ...scope } = offered;
+	const sealed = phone.seal.seal(runnerPublicKey, offered.requestId, Buffer.from(fieldValue));
+	const pollingNonce = devices.issue(phone.deviceId).nonce;
+	await expect(
+		service.submit(phone.prove(brokerOrigin, submitPath, pollingNonce, { ...scope, sealed }))
+	).rejects.toMatchObject({ status: 401 });
 	clock.now = offered.expiresAt;
 	expect(service.activeOffer(poll(phone))).toBeUndefined();
 	expect(await service.submit(proof(offered))).toBe('unavailable');
@@ -145,11 +154,11 @@ test('a refusal ends only the request it names, at once, and releases nothing', 
 	const offered = offer();
 	const refuse = (requestId: string) => {
 		const { nonce } = devices.issue(phone.deviceId);
-		return phone.prove(brokerOrigin, submitPath, nonce, { requestId, decision: 'deny' });
+		return phone.proveDecision(brokerOrigin, submitPath, nonce, { requestId, decision: 'deny' });
 	};
 	expect(await service.submit(refuse('00000000-0000-4000-8000-000000000000'))).toBe('unavailable');
 	const unsigned = { ...refuse(offered.requestId), signature: 'A'.repeat(86) };
-	expect(await service.submit(unsigned)).toBe('unavailable');
+	await expect(service.submit(unsigned)).rejects.toMatchObject({ status: 401 });
 	expect(gate.status()).toBe('private');
 	expect(await service.submit(refuse(offered.requestId))).toBe('refused');
 	expect(gate.status()).toBe('ready');

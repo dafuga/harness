@@ -21,11 +21,10 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	const devices = new ViewerDeviceRepository(join(root, 'pairing'), now);
 	const phone = new FakePhone();
 	const trust = join(root, 'trust');
+	const { deviceId: id, signingKey, decisionKey } = phone;
 	await writeFile(
 		trust,
-		JSON.stringify({
-			devices: [{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }]
-		})
+		JSON.stringify({ devices: [{ id, role: 'approver', signingKey, decisionKey }] })
 	);
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
@@ -96,13 +95,16 @@ export async function verifyFixtureViewerGrant(
 	});
 	const unscoped = phone.prove(scopeOrigin, path, generic, { code });
 	await expect(client.call(path, unscoped)).rejects.toMatchObject({ status: 401 });
-	const signGrant = async () => {
+	const signGrant = async (usePollingKey = false) => {
 		const { nonce } = await client.call<{ nonce: string }>(
 			challenge,
 			phone.prove(scopeOrigin, challenge, randomNonce(), scope)
 		);
-		return phone.prove(scopeOrigin, path, nonce, { code });
+		return usePollingKey
+			? phone.prove(scopeOrigin, path, nonce, { code })
+			: phone.proveDecision(scopeOrigin, path, nonce, { code });
 	};
+	await expect(client.call(path, await signGrant(true))).rejects.toMatchObject({ status: 401 });
 	if (otherCode) {
 		const payload = Buffer.from(JSON.stringify({ code: otherCode })).toString('base64url');
 		await expect(client.call(path, { ...(await signGrant()), payload })).rejects.toMatchObject({

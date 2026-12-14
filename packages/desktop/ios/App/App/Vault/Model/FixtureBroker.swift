@@ -41,22 +41,24 @@ final class FixtureBroker: DeviceBroker {
         request = Self.releaseRequest(publicKey: publicKey, now: now, arguments: args)
     }
 
+    func enrollDecisionKey(publicKey: Data, sign: BrokerClient.Sign, decisionSign: BrokerClient.Sign) async throws {}
+
     func privateBrowserOffer(sign: BrokerClient.Sign) async throws -> PrivateBrowserOffer? {
         privateOffer
     }
 
-    func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool {
+    func approveBrowserViewer(code: String, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         code == "123456"
     }
 
-    func submitSealedFields(_ payload: Data, sign: BrokerClient.Sign) async throws -> Bool {
+    func submitSealedFields(_ payload: Data, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         guard let offer = privateOffer, (offer.action == "fill-card" || offer.profileRequest), !payload.isEmpty else { return false }
         _ = try sign(payload)
         privateOffer = nil
         return true
     }
 
-    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: BrokerClient.Sign) async throws -> Bool {
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         guard privateOffer == offer else { return false }
         _ = try sign(offer.refusal())
         privateOffer = nil
@@ -64,7 +66,7 @@ final class FixtureBroker: DeviceBroker {
     }
 
     func submitPrivateBrowserFields(
-        _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
+        _ values: [String], for offer: PrivateBrowserOffer, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
     ) async throws -> Bool {
         guard privateOffer == offer else { return false }
         _ = try offer.seal(values, now: Int64(Date().timeIntervalSince1970 * 1_000))

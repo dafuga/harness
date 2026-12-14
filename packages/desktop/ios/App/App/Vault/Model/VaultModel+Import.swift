@@ -26,7 +26,9 @@ extension VaultModel {
             let decision = PasswordImportDecision(choice, request: request)
             switch choice {
             case .deny:
-                _ = try await api.decideImport(decision, sign: signer(for: connection))
+                _ = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.decideImport(decision, challengeSign: signer(for: connection), sign: decisionSign)
+                }
                 connection.remove(request)
             case .approve:
                 try await claimImport(request, at: connection, decision: decision, in: .init(api: api, context: context))
@@ -41,30 +43,42 @@ extension VaultModel {
         let (api, context) = (session.api, session.context)
         let recipient = try importRecipient(context, at: connection)
         try request.verifyRecipient(recipient.publicKey)
-        connection.attemptedImports[request.id] = request.expiresAt
-        connection.remove(request)
-        let delivery: PasswordImportDelivery
-        do {
-            guard let claimed = try await api.decideImport(decision, sign: signer(for: connection)) else {
-                throw PasswordImportError.invalidBundle
-            }
-            delivery = claimed
-        } catch BrokerError.http(409) {
-            throw BrokerError.expired
-        } catch BrokerError.routeProtected {
-            // The transport gate answered before the broker could consume the request.
-            connection.attemptedImports.removeValue(forKey: request.id)
-            throw BrokerError.routeProtected
-        } catch {
-            if PollFailure(error).isOffline { throw error }
-            throw PasswordImportError.deliveryInterrupted
-        }
+        let delivery = try await requestDelivery(request, at: connection, decision: decision, in: session)
         let receipt = StoredImportReceipt(
             origin: connection.configuration.origin, request: request, expiresAt: Date().addingTimeInterval(600)
         )
         try saveOpenedImport(delivery, for: .init(request: request, receipt: receipt), to: recipient, context: context)
         try loadEntries()
         await sendImportReceipt(receipt, using: api, at: connection)
+    }
+
+    private func requestDelivery(
+        _ request: ReviewedPasswordImport, at connection: BrokerConnection, decision: PasswordImportDecision,
+        in session: ImportSession
+    ) async throws -> PasswordImportDelivery {
+        let (api, context) = (session.api, session.context)
+        let attempts = connection.attemptedImports
+        defer { if attempts.contains(request.id) { connection.remove(request) } }
+        do {
+            guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
+                try await attempts.claim(request.id) {
+                    try await api.decideImport(decision,
+                        challengeSign: signer(for: connection)) { input in
+                        try attempts.signature(input, for: request.id, until: request.expiresAt, sign: decisionSign) {
+                            guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
+                        }
+                    }
+                }
+            }) else { throw PasswordImportError.invalidBundle }
+            return claimed
+        } catch BrokerError.http(409) {
+            throw BrokerError.expired
+        } catch BrokerError.routeProtected {
+            throw BrokerError.routeProtected
+        } catch {
+            if PollFailure(error).isOffline { throw error }
+            throw PasswordImportError.deliveryInterrupted
+        }
     }
 
     private func saveOpenedImport(

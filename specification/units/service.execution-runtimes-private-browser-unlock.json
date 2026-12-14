@@ -89,6 +89,12 @@
 				"description": "A signed challenge request."
 			},
 			{
+				"name": "UnlockRequests.begin.now",
+				"type": "number",
+				"required": true,
+				"description": "Current Unix time in milliseconds for checking the signed expiry before forwarding."
+			},
+			{
 				"name": "UnlockRequests.issued.nonce",
 				"type": "string",
 				"required": true,
@@ -230,10 +236,20 @@
 			{
 				"name": "VaultBrokerError",
 				"type": "thrown",
-				"description": "The request is forged or repeated (401), or the attempt has ended (409)."
+				"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+			},
+			{
+				"name": "VaultBrokerError",
+				"type": "thrown",
+				"description": "409 when the waiting container cannot provide a valid challenge or offer."
+			},
+			{
+				"name": "NodeJS.ErrnoException",
+				"type": "thrown",
+				"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "PrivateBrowserUnlockService.unlocked",
@@ -259,7 +275,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.recover",
@@ -272,7 +288,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.open",
@@ -285,7 +301,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.close",
@@ -298,7 +314,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.challenge",
@@ -317,8 +333,24 @@
 						"description": "The container’s challenge, or undefined when the request is not about the unlock."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "409 when the waiting container cannot provide a valid challenge or offer."
+					},
+					{
+						"name": "NodeJS.ErrnoException",
+						"type": "thrown",
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.offer",
@@ -337,8 +369,24 @@
 						"description": "The unlock offer with the executor’s signature, or undefined when the request is not about the unlock."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "409 when the waiting container cannot provide a valid challenge or offer."
+					},
+					{
+						"name": "NodeJS.ErrnoException",
+						"type": "thrown",
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "PrivateBrowserUnlockService.submit",
@@ -357,8 +405,19 @@
 						"description": "Whether the profile opened, or undefined when the request is not about the unlock."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+					},
+					{
+						"name": "NodeJS.ErrnoException",
+						"type": "thrown",
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "UnlockRequests.begin",
@@ -368,6 +427,12 @@
 						"type": "VaultProof",
 						"required": true,
 						"description": "A signed challenge request."
+					},
+					{
+						"name": "UnlockRequests.begin.now",
+						"type": "number",
+						"required": true,
+						"description": "Current Unix time in milliseconds for checking the signed expiry before forwarding."
 					}
 				],
 				"outputs": [
@@ -377,8 +442,14 @@
 						"description": "The requested path, or undefined when it is not about the unlock."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "UnlockRequests.issued",
@@ -404,7 +475,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "UnlockRequests.claim",
@@ -429,8 +500,14 @@
 						"description": "True once per issued nonce."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "UnlockRequests.offered",
@@ -466,7 +543,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "exchange",
@@ -497,8 +574,14 @@
 						"description": "The parsed reply, or undefined on any failure."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "NodeJS.ErrnoException",
+						"type": "thrown",
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "profileOffer",
@@ -530,7 +613,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [

@@ -30,35 +30,9 @@ extension VaultModel {
                     expiresAt: min(now + 60_000, request.expiresAt), origin: connection.machine.origin
                 )
             }
-            try await send(decision, for: request, at: connection)
+            try await send(decision, for: request, at: connection, context: context)
         }
     }
-
-    func pollPrivateOffer(_ connection: BrokerConnection) async -> Bool {
-        guard isCurrent(connection), connection.configuration.role == .approver, !workInProgress,
-              ContinuousClock.now >= connection.privateProbeAfter else { return false }
-        let generation = connection.pollGeneration
-        let revision = connection.queueRevision
-        do {
-            let offer = try await client(for: connection).privateBrowserOffer(sign: signer(for: connection))
-            guard acceptsPrivatePoll(connection, generation: generation, revision: revision) else { return false }
-            connection.privateOffer = offer
-            guard let offer else { return false }
-            return connection.remember("private-browser:\(offer.requestId)", until: offer.expiresAt,
-                                       now: Int64(Date().timeIntervalSince1970 * 1_000))
-        } catch {
-            guard acceptsPrivatePoll(connection, generation: generation, revision: revision) else { return false }
-            connection.privateOffer = nil
-            connection.privateProbeAfter = .now.advanced(by: .seconds(30))
-            return false
-        }
-    }
-
-    private func acceptsPrivatePoll(_ connection: BrokerConnection, generation: Int, revision: Int) -> Bool {
-        !Task.isCancelled && !workInProgress && isCurrent(connection)
-            && connection.pollGeneration == generation && connection.queueRevision == revision
-    }
-
 }
 
 @available(iOS 17.0, *)
@@ -75,7 +49,11 @@ extension VaultModel {
             guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
             do {
                 let api = try client(for: connection)
-                let completed = try await api.submitPrivateBrowserFields(values, for: offer, sign: signer(for: connection))
+                let completed = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.submitPrivateBrowserFields(
+                        values, for: offer, challengeSign: signer(for: connection), sign: decisionSign
+                    )
+                }
                 connection.removePrivateOffer()
                 guard completed else { throw BrokerError.privateEntryUnavailable }
             } catch where Task.isCancelled {
@@ -84,11 +62,18 @@ extension VaultModel {
         }
     }
 
-    /// Refusing releases nothing, so it needs no Face ID. If it cannot be sent, the request stays.
+    /// Sign refusals with the same key as approvals. Keep the offer if authentication fails.
     func refuse(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
         await perform(at: connection) {
             guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
-            let refused = try await client(for: connection).refusePrivateBrowser(offer, sign: signer(for: connection))
+            let context = try await authenticate("Refuse this private browser request")
+            defer { context.invalidate() }
+            guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
+            let refused = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await client(for: connection).refusePrivateBrowser(
+                    offer, challengeSign: signer(for: connection), sign: decisionSign
+                )
+            }
             connection.removePrivateOffer()
             guard refused else { throw BrokerError.privateEntryUnavailable }
         }
@@ -104,9 +89,13 @@ extension VaultModel {
             guard !Task.isCancelled else { throw LAError(.appCancel) }
             guard isCurrent(connection), connection.configuration == configuration else { throw BrokerError.expired }
             do {
-                guard try await client(for: connection).approveBrowserViewer(code: code, sign: signer(for: connection)) else {
-                    throw BrokerError.viewerPairingUnavailable
+                let api = try client(for: connection)
+                let approved = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                    try await api.approveBrowserViewer(
+                        code: code, challengeSign: signer(for: connection), sign: decisionSign
+                    )
                 }
+                guard approved else { throw BrokerError.viewerPairingUnavailable }
             } catch BrokerError.http(404) {
                 throw BrokerError.viewerPairingUnavailable
             } catch where Task.isCancelled {
@@ -116,6 +105,10 @@ extension VaultModel {
     }
 
     /// Everything that can be checked before the biometric prompt.
+}
+
+@available(iOS 17.0, *)
+extension VaultModel {
     private func checkedLogin(for release: VaultRelease, answer: RequestAnswer) throws -> EntryLabel? {
         guard answer.approved else { return nil }
         let request = release.request
@@ -134,10 +127,14 @@ extension VaultModel {
     }
 
     private func send(
-        _ decision: BrokerClient.Decision, for request: BrokerRequest, at connection: BrokerConnection
+        _ decision: BrokerClient.Decision, for request: BrokerRequest,
+        at connection: BrokerConnection, context: LAContext
     ) async throws {
         do {
-            try await client(for: connection).decide(decision, sign: signer(for: connection))
+            let api = try client(for: connection)
+            try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await api.decide(decision, challengeSign: signer(for: connection), sign: decisionSign)
+            }
             connection.remove(request)
         } catch BrokerError.http(409) {
             connection.remove(request)
@@ -188,8 +185,10 @@ extension VaultModel {
             try Task.checkCancellation()
             guard connection.live(offer) else { throw BrokerError.expired }
             connection.removePrivateOffer()
-            guard try await client(for: connection).submitSealedFields(payload, sign: signer(for: connection))
-            else { throw BrokerError.privateEntryUnavailable }
+            let submitted = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await client(for: connection).submitSealedFields(payload, challengeSign: signer(for: connection), sign: decisionSign)
+            }
+            guard submitted else { throw BrokerError.privateEntryUnavailable }
         }
     }
 
@@ -211,8 +210,10 @@ extension VaultModel {
             try Task.checkCancellation()
             guard binding == connection.configuration, connection.live(offer) else { throw BrokerError.expired }
             connection.removePrivateOffer()
-            guard try await api.submitSealedFields(payload, sign: signer(for: connection))
-            else { throw BrokerError.privateEntryUnavailable }
+            let submitted = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await api.submitSealedFields(payload, challengeSign: signer(for: connection), sign: decisionSign)
+            }
+            guard submitted else { throw BrokerError.privateEntryUnavailable }
         }
     }
 }

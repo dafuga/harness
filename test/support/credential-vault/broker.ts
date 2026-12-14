@@ -62,7 +62,14 @@ export function vaultBroker(runDirectory?: string) {
 	const state = join(root, String(++brokers));
 	mkdirSync(state);
 	const devices = new VaultDeviceRepository(
-		[{ id: phone.deviceId, role: 'approver', signingKey: phone.signingKey }],
+		[
+			{
+				id: phone.deviceId,
+				role: 'approver',
+				signingKey: phone.signingKey,
+				decisionKey: phone.decisionKey
+			}
+		],
 		origin,
 		seal,
 		now
@@ -140,7 +147,7 @@ interface ExecutorIngress extends Pick<PrivateBrowserExecutorOptions, 'phonePort
 
 export async function privateBrowserExecutorFixture(
 	state: string,
-	device: { id: string; signingKey: string },
+	device: { id: string; signingKey: string; decisionKey?: string },
 	fields?: string[],
 	ingress: ExecutorIngress = { origin }
 ) {

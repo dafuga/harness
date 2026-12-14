@@ -12,19 +12,21 @@ import type {
 	PrivateBrowserPhoneBindingRequest
 } from './PrivateBrowserPhoneBindingService.types';
 
-const label = 'CB-PHONE-BIND-V1';
+const label = 'CB-PHONE-BIND-V2';
 const issuers = ['https://accounts.google.com', 'accounts.google.com'];
 const bindingRequest = z.strictObject({
 	deviceId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u),
 	signingKey: binary(65, 65),
+	decisionKey: binary(65, 65),
+	decisionSignature: binary(64, 64),
 	idToken: z.string().min(1).max(8192),
 	signature: binary(64, 64)
 });
 
 /**
  * Trusts a phone through Daniel's Google sign-in, with no pairing code. The phone puts its
- * signing key into the sign-in nonce, so a token cannot be moved to another key, and signs the
- * token to prove it holds that key. The first phone to bind keeps the binding.
+ * two public keys into the sign-in nonce, so a token cannot be moved to another key, and signs the
+ * token to prove it holds both keys. The first phone to bind keeps the binding.
  */
 export class PrivateBrowserPhoneBindingService {
 	private readonly seal = new VaultSealAdapter();
@@ -32,12 +34,14 @@ export class PrivateBrowserPhoneBindingService {
 	constructor(private readonly config: PrivateBrowserPhoneBindingConfig) {}
 
 	bound(): VaultDevice | undefined {
-		return this.config.repository.find();
+		// Keep legacy records for proof of ownership, never for authorizing decisions.
+		const device = this.config.repository.find();
+		return device?.decisionKey ? device : undefined;
 	}
 
 	/** The nonce the phone must send to Google for this browser, device and signing key. */
-	nonce(deviceId: string, signingKey: string): string {
-		return this.digest([label, this.config.origin, deviceId, signingKey].join('\n'));
+	nonce(deviceId: string, signingKey: string, decisionKey: string): string {
+		return this.digest([label, this.config.origin, deviceId, signingKey, decisionKey].join('\n'));
 	}
 
 	async bind(input: PrivateBrowserPhoneBindingInput): Promise<VaultDevice> {
@@ -48,9 +52,9 @@ export class PrivateBrowserPhoneBindingService {
 		if (!expected || !this.holdsKey(request) || !(await this.signedIn(request))) {
 			throw new VaultBrokerError(401, 'The phone sign-in could not be verified.');
 		}
-		const { deviceId: id, signingKey } = request;
-		const held = this.config.repository.save({ id, role: 'approver', signingKey });
-		if (held.id !== id || held.signingKey !== signingKey) {
+		const { deviceId: id, signingKey, decisionKey } = request;
+		const held = this.config.repository.save({ id, role: 'approver', signingKey, decisionKey });
+		if (held.id !== id || held.signingKey !== signingKey || held.decisionKey !== decisionKey) {
 			throw new VaultBrokerError(409, 'Another phone is already bound to this browser.');
 		}
 		return held;
@@ -58,10 +62,23 @@ export class PrivateBrowserPhoneBindingService {
 
 	private holdsKey(request: PrivateBrowserPhoneBindingRequest): boolean {
 		const { deviceId, signingKey, idToken, signature } = request;
-		const fields = [label, this.config.origin, deviceId, signingKey, this.digest(idToken)];
+		const fields = [
+			label,
+			this.config.origin,
+			deviceId,
+			signingKey,
+			request.decisionKey,
+			this.digest(idToken)
+		];
 		try {
 			const key = this.seal.signingKey(signingKey);
-			return this.seal.isAuthentic(key, Buffer.from(fields.join('\n')), signature);
+			const decision = this.seal.signingKey(request.decisionKey);
+			const message = Buffer.from(fields.join('\n'));
+			return (
+				!key.equals(decision) &&
+				this.seal.isAuthentic(key, message, signature) &&
+				this.seal.isAuthentic(decision, message, request.decisionSignature)
+			);
 		} catch {
 			return false;
 		}
@@ -77,7 +94,9 @@ export class PrivateBrowserPhoneBindingService {
 				requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
 				maxTokenAge: '10m'
 			});
-			return payload.nonce === this.nonce(request.deviceId, request.signingKey);
+			return (
+				payload.nonce === this.nonce(request.deviceId, request.signingKey, request.decisionKey)
+			);
 		} catch {
 			return false;
 		}

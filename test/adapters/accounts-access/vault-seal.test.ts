@@ -50,7 +50,11 @@ test('a V2 approval signature covers the recipe digest, runner, method and lease
 		},
 		binding
 	);
-	const key = seal.signingKey(phone.signingKey);
+	const key = seal.signingKey(phone.decisionKey);
+	const polling = seal.signingKey(phone.signingKey);
+	expect(
+		seal.isAuthentic(polling, seal.approvalSigningInput(origin, proof, binding), proof.signature)
+	).toBe(false);
 	expect(
 		seal.isAuthentic(key, seal.approvalSigningInput(origin, proof, binding), proof.signature)
 	).toBe(true);

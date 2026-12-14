@@ -8,18 +8,33 @@ import type { VaultDevice } from './VaultDeviceRepository.types';
 const record = z.strictObject({
 	id: z.string().min(1),
 	role: z.literal('approver'),
-	signingKey: z.string().min(1)
+	signingKey: z.string().min(1),
+	decisionKey: z.string().min(1).optional()
 });
 
 /**
  * The one phone bound to a protected browser, in an executor-owned file. The first save wins:
- * replacing the phone means removing the file in the administrator step.
+ * replacing the phone means removing the primary record and its optional .upgrade file in the administrator step.
  */
 export class VaultPhoneBindingRepository {
 	constructor(private readonly file: string) {}
 
 	find(): VaultDevice | undefined {
-		const text = this.read();
+		const primary = this.load(this.file);
+		if (!primary || primary.decisionKey) return primary;
+		const upgrade = this.load(this.file + '.upgrade');
+		if (!upgrade) return primary;
+		if (
+			!upgrade.decisionKey ||
+			upgrade.id !== primary.id ||
+			upgrade.signingKey !== primary.signingKey
+		)
+			throw new ExpectedCliError('The bound phone record is unreadable.');
+		return upgrade;
+	}
+
+	private load(file: string): VaultDevice | undefined {
+		const text = this.read(file);
 		if (text === undefined) return undefined;
 		try {
 			return record.parse(JSON.parse(text));
@@ -37,15 +52,29 @@ export class VaultPhoneBindingRepository {
 			linkSync(draft, this.file);
 		} catch (error) {
 			if ((error as { code?: string }).code !== 'EEXIST') throw error;
+			if (device.decisionKey) this.upgrade(draft, device);
 		} finally {
 			rmSync(draft, { force: true });
 		}
 		return this.find()!;
 	}
 
-	private read(): string | undefined {
+	// Publish a verified second key once, and only for the original polling key.
+	private upgrade(draft: string, device: VaultDevice): void {
+		const held = this.find();
+		if (!held || held.decisionKey || held.id !== device.id || held.signingKey !== device.signingKey)
+			return;
+		// The link itself commits the first pin. No lock or rename remains to finish on restart.
 		try {
-			return readFileSync(this.file, 'utf8');
+			linkSync(draft, this.file + '.upgrade');
+		} catch (error) {
+			if ((error as { code?: string }).code !== 'EEXIST') throw error;
+		}
+	}
+
+	private read(file: string): string | undefined {
+		try {
+			return readFileSync(file, 'utf8');
 		} catch (error) {
 			if ((error as { code?: string }).code === 'ENOENT') return undefined;
 			throw error;

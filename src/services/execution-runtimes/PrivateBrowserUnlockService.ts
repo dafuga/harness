@@ -86,7 +86,7 @@ export class PrivateBrowserUnlockService {
 
 	/** Undefined means the request is not about this profile and belongs to private entry. */
 	async challenge(proof: VaultProof): Promise<object | undefined> {
-		const path = this.waiting()?.begin(proof);
+		const path = this.waiting()?.begin(proof, this.now());
 		if (!path) return undefined;
 		const reply = challengeReply.safeParse(await this.ask(paths.challenge, proof));
 		if (!reply.success) return this.fail();

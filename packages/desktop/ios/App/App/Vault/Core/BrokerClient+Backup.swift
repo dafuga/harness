@@ -37,13 +37,15 @@ extension BrokerClient {
     private struct RecoveryUploadResponse: Decodable { let ok: Bool; let version: BackupVersionInfo? }
     private struct RecoveryQuery: Encodable { let kind = "recovery"; let versionId: String? }
 
-    public func upload(_ blob: Data, recipientID: String, sign: Sign) async throws {
+    public func upload(_ blob: Data, recipientID: String, challengeSign: Sign? = nil, sign: Sign) async throws {
         guard blob.count <= VaultBackup.maxBlobSize else { throw BackupError.tooLarge }
         guard BrokerProtocol.validDeviceID(recipientID) else { throw BrokerError.invalidDevice }
         let payload = try JSONEncoder().encode(Upload(
             recipientDeviceId: recipientID, blob: BrokerProtocol.base64url(blob)
         ))
-        let response: Acknowledgment = try await authenticated(.backupPut, payload: payload, sign: sign)
+        let response: Acknowledgment = try await authenticated(
+            .backupPut, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         guard response.ok else { throw BrokerError.malformedResponse }
     }
 
@@ -54,10 +56,14 @@ extension BrokerClient {
         return blob
     }
 
-    public func uploadRecoveryBackup(_ blob: Data, sign: Sign) async throws -> BackupVersionInfo? {
+    public func uploadRecoveryBackup(
+        _ blob: Data, challengeSign: Sign? = nil, sign: Sign
+    ) async throws -> BackupVersionInfo? {
         guard blob.count <= VaultBackup.maxBlobSize else { throw BackupError.tooLarge }
         let payload = try JSONEncoder().encode(RecoveryUpload(blob: BrokerProtocol.base64url(blob)))
-        let response: RecoveryUploadResponse = try await authenticated(.backupPut, payload: payload, sign: sign)
+        let response: RecoveryUploadResponse = try await authenticated(
+            .backupPut, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         guard response.ok else { throw BrokerError.malformedResponse }
         return response.version
     }

@@ -77,7 +77,8 @@ function keeperProcess(
 			PATH: process.env.PATH,
 			PROFILE_DEVICE: approver.id,
 			PROFILE_BROKER: broker,
-			PROFILE_APPROVER: approver.signingKey
+			PROFILE_APPROVER: approver.signingKey,
+			PROFILE_DECISION_KEY: approver.decisionKey ?? approver.signingKey
 		}
 	});
 }
