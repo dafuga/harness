@@ -501,7 +501,10 @@ describe('test host pool distribution', () => {
 							state: 'populated',
 							viewport: 'desktop',
 							path: 'desktop.png',
-							sha256: '2'.repeat(64)
+							sha256: '2'.repeat(64),
+							width: 1440,
+							height: 900,
+							kind: 'viewport' as const
 						}
 					]
 				}
