@@ -7,17 +7,46 @@ import type { FactoryLimitResumeState, FactoryResumeHashes } from './factoryRunR
 
 export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
+function encodeBagValue(_key: string, value: unknown): unknown {
+	if (value instanceof Map) return { __jsonType: 'Map', entries: [...value.entries()] };
+	if (value instanceof Set) return { __jsonType: 'Set', values: [...value.values()] };
+	return value;
+}
+
+function reviveBagValue(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(reviveBagValue);
+	if (!value || typeof value !== 'object') return value;
+	const rec = value as Record<string, unknown>;
+	if (rec.__jsonType === 'Map' && Array.isArray(rec.entries)) {
+		return new Map(
+			rec.entries
+				.filter((e): e is [unknown, unknown] => Array.isArray(e) && e.length === 2)
+				.map(([k, v]) => [reviveBagValue(k), reviveBagValue(v)])
+		);
+	}
+	if (rec.__jsonType === 'Set' && Array.isArray(rec.values)) {
+		return new Set(rec.values.map(reviveBagValue));
+	}
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(rec)) out[k] = reviveBagValue(v);
+	return out;
+}
+
 export function jsonSafeBag(bag: FactoryJsonRecord): FactoryJsonRecord {
 	const out: FactoryJsonRecord = {};
 	for (const [key, value] of Object.entries(bag)) {
 		try {
-			const encoded = JSON.stringify(value);
+			const encoded = JSON.stringify(value, encodeBagValue);
 			if (encoded !== undefined) out[key] = JSON.parse(encoded);
 		} catch {
 			// Skip non-JSON runtime handles (functions/symbols).
 		}
 	}
 	return out;
+}
+
+export function reviveJsonSafeBag(bag: FactoryJsonRecord): FactoryJsonRecord {
+	return reviveBagValue(bag) as FactoryJsonRecord;
 }
 
 export function extractHashes(bag: FactoryJsonRecord): FactoryResumeHashes {

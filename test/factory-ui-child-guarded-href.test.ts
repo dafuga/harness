@@ -64,9 +64,9 @@ function makePlan(kind: 'component' | 'page'): UiWiringPlan {
 	} as unknown as UiWiringPlan;
 }
 
-function noticeSource(hrefAttr: string): string {
+function noticeSource(hrefAttr: string, childImport = './ActionButton.svelte'): string {
 	return `<script lang="ts">
-	import ActionButton from './ActionButton.svelte';
+	import ActionButton from '${childImport}';
 	let { message, href }: { message: string; href?: string } = $props();
 </script>
 <div class="inline-notice">
@@ -136,7 +136,7 @@ describe('childSourceSafelyGuardsHrefProp and locked-child dynamic href forwardi
 	it('refuses a PAGE passing dynamic href={href} even to a guarded locked child', () => {
 		const plan = makePlan('page');
 		const bundle = JSON.stringify({
-			files: [{ path: PAGE_PATH, content: noticeSource('href={href}') }]
+			files: [{ path: PAGE_PATH, content: noticeSource('href={href}', '../components/ActionButton.svelte') }]
 		});
 		const issues = verifyUi(
 			plan,
@@ -147,6 +147,7 @@ describe('childSourceSafelyGuardsHrefProp and locked-child dynamic href forwardi
 			new Map([[CHILD_PATH, GUARDED_ACTION_BUTTON]])
 		);
 		expect(issues.some((i) => i.includes('Unsafe dynamic href prop passed to ActionButton'))).toBe(true);
+		expect(issues.some((i) => i.includes('Undeclared component ActionButton'))).toBe(false);
 	});
 
 	it('names the locked-child forwarding form in plainRouteInstruction for component plans', () => {

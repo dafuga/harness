@@ -102,7 +102,7 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 				const labelText = txt(el);
 				const aria = el.getAttribute('aria-label')?.trim() ?? '';
 				const isIcon = labelText.length <= 2;
-				if ((r.height < 43.5 || (isIcon && r.width < 43.5)) && undersizedPhoneButtons.length < 8) {
+				if (isIcon && (r.height < 43.5 || r.width < 43.5) && undersizedPhoneButtons.length < 8) {
 					undersizedPhoneButtons.push({
 						el: tagOf(el),
 						label: (labelText || aria || '(button)').slice(0, 32),

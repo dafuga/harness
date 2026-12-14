@@ -56,9 +56,45 @@ type PersistentCodeRepairState = {
 	nextRejectedSeq: number;
 };
 
-function getPersistentRepairState(bag: Record<string, unknown>, target: string): PersistentCodeRepairState {
-	const existing = bag._uiCodeRepairState as PersistentCodeRepairState | undefined;
-	if (existing && existing.target === target) return existing;
+function toStringMap(raw: unknown): Map<string, string> {
+	if (raw instanceof Map) {
+		const out = new Map<string, string>();
+		for (const [k, v] of raw.entries()) if (typeof k === 'string' && typeof v === 'string') out.set(k, v);
+		return out;
+	}
+	if (Array.isArray(raw)) {
+		const out = new Map<string, string>();
+		for (const entry of raw) {
+			if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
+				out.set(entry[0], entry[1]);
+			}
+		}
+		return out;
+	}
+	if (raw && typeof raw === 'object') {
+		const out = new Map<string, string>();
+		for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+			if (typeof v === 'string') out.set(k, v);
+		}
+		return out;
+	}
+	return new Map();
+}
+
+export function getPersistentRepairState(bag: Record<string, unknown>, target: string): PersistentCodeRepairState {
+	const raw = bag._uiCodeRepairState as Partial<PersistentCodeRepairState> | undefined;
+	if (raw && raw.target === target) {
+		const bestFiles = raw.bestFiles !== undefined ? toStringMap(raw.bestFiles) : undefined;
+		const hydrated: PersistentCodeRepairState = {
+			target,
+			latestKnownFiles: toStringMap(raw.latestKnownFiles),
+			...(bestFiles && bestFiles.size > 0 ? { bestFiles } : {}),
+			...(Array.isArray(raw.bestIssues) ? { bestIssues: raw.bestIssues.filter((i): i is string => typeof i === 'string') } : {}),
+			nextRejectedSeq: typeof raw.nextRejectedSeq === 'number' && Number.isFinite(raw.nextRejectedSeq) ? raw.nextRejectedSeq : 0
+		};
+		bag._uiCodeRepairState = hydrated;
+		return hydrated;
+	}
 	const created: PersistentCodeRepairState = { target, latestKnownFiles: new Map(), nextRejectedSeq: 0 };
 	bag._uiCodeRepairState = created;
 	return created;

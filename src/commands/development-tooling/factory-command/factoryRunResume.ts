@@ -6,7 +6,7 @@ import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunStepReceipt } from './factoryRun.types';
 import type { FactoryLimitResumeState, FactoryResumeHashes } from './factoryRunResume.types';
 import { POST_LAND_RESUME_STEPS, reconstructPostLandFromReceipt } from './factoryRunResumeReceipt';
-import { extractHashes, hydratePostLandBag, jsonSafeBag, sha256 } from './factoryRunResumeTargets';
+import { extractHashes, hydratePostLandBag, jsonSafeBag, reviveJsonSafeBag, sha256 } from './factoryRunResumeTargets';
 
 export type { FactoryLimitResumeState, FactoryResumeHashes };
 
@@ -208,7 +208,10 @@ export function loadLimitResumeState(
 	) {
 		throw new ExpectedCliError(`Cannot resume ${name}: checkpoint does not match flow ${flow} or is not a resumable step.`);
 	}
-	const saved = parsed as FactoryLimitResumeState;
+	const saved: FactoryLimitResumeState = {
+		...(parsed as FactoryLimitResumeState),
+		bag: reviveJsonSafeBag(parsed.bag as FactoryJsonRecord)
+	};
 	verifyResumeHashes(name, saved, expectedInputs);
 	if (isPostLand) hydratePostLandBag(saved, expectedInputs);
 	return applyResumeFromOverride(name, saved, flowSteps, opts?.resumeFrom, opts?.coordinatorFindings);
