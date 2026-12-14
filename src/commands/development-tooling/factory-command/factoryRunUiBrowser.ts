@@ -22,7 +22,7 @@ const shot = z.strictObject({
 	fullPage: rawShot.optional()
 });
 const errorResponse = z.strictObject({
-	error: z.string().max(512),
+	error: z.string().max(2048),
 	stage: z.string().optional(),
 	failedState: z.string().optional(),
 	failedShots: z.array(shot).optional()
@@ -90,7 +90,8 @@ async function attemptBatch(input: string) {
 function throwWorkerError(result: z.infer<typeof errorResponse>): never {
 	const failedShots = result.failedShots?.map((s) => ({
 		...s,
-		bytes: Buffer.from(s.bytes, 'base64')
+		bytes: Buffer.from(s.bytes, 'base64'),
+		...(s.fullPage ? { fullPage: { ...s.fullPage, bytes: Buffer.from(s.fullPage.bytes, 'base64') } } : {})
 	}));
 	throw Object.assign(Error(result.error), {
 		stage: result.stage,

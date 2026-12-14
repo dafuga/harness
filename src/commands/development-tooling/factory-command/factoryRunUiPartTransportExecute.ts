@@ -1,6 +1,7 @@
 // Plan execution through an injected runner plus strict returned-proof
 // verification. Without a runner this refuses instead of going live.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmdirSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import {
 	isUiPartTransportRecord,
@@ -127,21 +128,84 @@ export function redactUiPartTransportText(raw: string): string {
 		.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]')
 		.replace(/\s+/g, ' ')
 		.trim();
-	return clean.length > 320 ? clean.slice(0, 317) + '...' : clean;
+	return clean.length > 600 ? clean.slice(0, 597) + '...' : clean;
+}
+
+const PUSH_LOCK_STALE_MS = 60_000;
+const PUSH_LOCK_TIMEOUT_MS = 30_000;
+const PUSH_LOCK_POLL_MS = 100;
+const PUSH_MAX_ATTEMPTS = 3;
+const PUSH_RETRY_DELAY_MS = 1_500;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function withHostPushLock<T>(host: string, lockRoot: string, fn: () => Promise<T>): Promise<T> {
+	const safeHost = host.replace(/[^A-Za-z0-9._-]/g, '_');
+	const lockDir = join(lockRoot, `harness-ui-push-lock-${safeHost}`);
+	const deadline = Date.now() + PUSH_LOCK_TIMEOUT_MS;
+	let acquired = false;
+	while (!acquired) {
+		try {
+			mkdirSync(lockDir);
+			acquired = true;
+		} catch (err) {
+			const code = (err as NodeJS.ErrnoException).code;
+			if (code !== 'EEXIST') throw err;
+			try {
+				const st = statSync(lockDir);
+				if (Date.now() - st.mtimeMs > PUSH_LOCK_STALE_MS) {
+					try {
+						rmdirSync(lockDir);
+					} catch {}
+					continue;
+				}
+			} catch {}
+			if (Date.now() >= deadline) {
+				fail(`Timed out waiting for push lock on ${host}`);
+			}
+			await sleep(PUSH_LOCK_POLL_MS);
+		}
+	}
+	try {
+		return await fn();
+	} finally {
+		try {
+			rmdirSync(lockDir);
+		} catch {}
+	}
 }
 
 export async function executeUiPartTransport(
 	plan: UiPartTransportPlan,
 	run?: UiPartTransportRunner,
-	options: { env?: Record<string, string | undefined> } = {}
+	options: {
+		env?: Record<string, string | undefined>;
+		pushLockRoot?: string;
+		pushRetryDelayMs?: number;
+		pushMaxAttempts?: number;
+	} = {}
 ): Promise<UiPartTransportOutcome> {
 	checkPlan(plan);
 	requireTransport(typeof run === 'function', 'Live runner not provided; plan is dry-run only');
 	const env = options.env ?? process.env;
 	requireTransport(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');
 	const steps: UiPartTransportStepResult[] = [];
+	const lockRoot = options.pushLockRoot ?? tmpdir();
+	const retryDelayMs = options.pushRetryDelayMs ?? PUSH_RETRY_DELAY_MS;
+	const maxPushAttempts = Math.max(1, options.pushMaxAttempts ?? PUSH_MAX_ATTEMPTS);
 	for (const step of plan.steps) {
-		const result = await run([...step.argv]);
+		const execStep = async () => {
+			if (step.id !== 'push-plan-commit') return run([...step.argv]);
+			return withHostPushLock(plan.manifest.host, lockRoot, async () => {
+				let last = await run([...step.argv]);
+				for (let attempt = 1; last.exitCode !== 0 && attempt < maxPushAttempts; attempt += 1) {
+					if (retryDelayMs > 0) await sleep(retryDelayMs);
+					last = await run([...step.argv]);
+				}
+				return last;
+			});
+		};
+		const result = await execStep();
 		steps.push({ id: step.id, ...result });
 		if (result.exitCode !== 0) {
 			const stderr = redactUiPartTransportText(result.stderr || result.stdout);

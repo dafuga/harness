@@ -279,7 +279,7 @@ export async function uiPartMount(
  for(const name of JSON.parse(${literal(actionSpies)})){
  props[name]=(...args)=>{
  window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;
- window.__harnessActionLog.push({prop:name,args});
+ window.__harnessActionLog.push({prop:name,args,argTypes:args.map(a=>a===null?'null':typeof a==='object'&&a?.constructor?.name?a.constructor.name:typeof a)});
  if(reachAction && reachAction.prop===name){
  if(reachAction.outcome==="pending") return new Promise(()=>{});
  if(reachAction.outcome==="rejects") return Promise.reject(new Error(reachAction.rejectMessage||"Action rejected"));

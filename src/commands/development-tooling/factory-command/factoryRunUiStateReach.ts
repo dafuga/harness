@@ -240,24 +240,25 @@ export async function executeStateReach(
 		const notDisabled = await page.evaluate(
 			({ rSel, selectors }) => {
 				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
-				const bad: string[] = [];
+				const bad: Array<{ selector: string; found: string }> = [];
 				for (const sel of selectors) {
 					const el = root.querySelector(sel) as HTMLButtonElement | null;
 					if (!el) {
-						bad.push(`${sel} (not found)`);
+						bad.push({ selector: sel, found: 'not found' });
 						continue;
 					}
 					const disabled = Boolean(el.disabled) || el.getAttribute('aria-disabled') === 'true';
-					if (!disabled) bad.push(`${sel} (enabled)`);
+					if (!disabled) bad.push({ selector: sel, found: 'enabled' });
 				}
 				return bad;
 			},
 			{ rSel: rootSel, selectors: reach.expectDisabledBefore }
 		);
 		if (notDisabled.length) {
-			failReach(
-				`State "${state}" pre-click disabled check failed: expected disabled before interaction: ${notDisabled.join(', ')}`
-			);
+			const details = notDisabled
+				.map((b) => `${state}: step=pre-check ${b.selector} must be disabled before a selection, is ${b.found}`)
+				.join('; ');
+			failReach(details);
 		}
 	}
 
@@ -271,7 +272,10 @@ export async function executeStateReach(
 						const matches = Array.from(root.querySelectorAll(selector));
 						const target = matches[nth ?? 0] as HTMLInputElement | HTMLTextAreaElement | undefined;
 						if (!target) {
-							resolve({ ok: false, reason: `selector "${selector}" matched 0 elements` });
+							resolve({
+								ok: false,
+								reason: `selector="${selector}" nth=${nth ?? 0} expected matching input, found 0 elements`
+							});
 							return;
 						}
 						target.value = fillValue;
@@ -282,7 +286,7 @@ export async function executeStateReach(
 				{ rSel: rootSel, selector: click.selector, nth: click.nth, fillValue: click.fill }
 			);
 			if (!fillRes.ok) {
-				failReach(`State "${state}" reach fill #${stepIdx + 1} failed: ${fillRes.reason}`);
+				failReach(`${state}: step=fill[${stepIdx}] ${fillRes.reason}`);
 			}
 			continue;
 		}
@@ -292,7 +296,10 @@ export async function executeStateReach(
 					const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
 					const matches = Array.from(root.querySelectorAll(selector));
 					if (!matches.length) {
-						resolve({ ok: false, reason: `selector "${selector}" matched 0 elements` });
+						resolve({
+							ok: false,
+							reason: `click on ${selector} ${nth ?? 0} expected clickable element, found 0 elements`
+						});
 						return;
 					}
 					let target: HTMLElement | undefined;
@@ -320,7 +327,7 @@ export async function executeStateReach(
 					if (!target) {
 						resolve({
 							ok: false,
-							reason: `selector "${selector}" (nth=${nth ?? 0}) had no clickable target`
+							reason: `click on ${selector} ${nth ?? 0} expected clickable target, found none`
 						});
 						return;
 					}
@@ -328,15 +335,48 @@ export async function executeStateReach(
 					if (btn.disabled || target.getAttribute('aria-disabled') === 'true') {
 						resolve({
 							ok: false,
-							reason: `selector "${selector}" (nth=${nth ?? 0}) is disabled and cannot be clicked`
+							reason: `click on ${selector} ${nth ?? 0} expected enabled target, found disabled`
 						});
 						return;
 					}
+					const snap = () => {
+						const win = window as unknown as { __harnessActionCalls?: number };
+						const aria = Array.from(
+							root.querySelectorAll('[aria-checked],[aria-pressed],[aria-selected],[aria-expanded],[aria-disabled],input,button')
+						)
+							.map((el) => {
+								const h = el as HTMLInputElement;
+								return [
+									h.tagName,
+									h.id,
+									h.getAttribute('aria-checked') ?? '',
+									h.getAttribute('aria-pressed') ?? '',
+									h.getAttribute('aria-selected') ?? '',
+									h.getAttribute('aria-expanded') ?? '',
+									h.getAttribute('aria-disabled') ?? '',
+									h.disabled ? '1' : '0',
+									h.checked ? '1' : '0'
+								].join(':');
+							})
+							.join('|');
+						return `${win.__harnessActionCalls ?? 0}#${root.innerHTML.length}#${root.innerText}#${aria}`;
+					};
+					const before = snap();
 					target.click();
 					if (doubleClick && !btn.disabled && target.getAttribute('aria-disabled') !== 'true') {
 						target.click();
 					}
-					setTimeout(() => resolve({ ok: true }), 50);
+					setTimeout(() => {
+						const after = snap();
+						if (after === before) {
+							resolve({
+								ok: false,
+								reason: `click on ${selector} ${nth ?? 0} changed nothing (expected visible, ARIA, or action state change)`
+							});
+							return;
+						}
+						resolve({ ok: true });
+					}, 50);
 				}),
 			{
 				rSel: rootSel,
@@ -346,13 +386,13 @@ export async function executeStateReach(
 			}
 		);
 		if (!res.ok) {
-			failReach(`State "${state}" reach click #${stepIdx + 1} failed: ${res.reason}`);
+			failReach(`${state}: step=click[${stepIdx}] ${res.reason}`);
 		}
 	}
 
 	const log = await page.evaluate(() => {
 		const win = window as unknown as {
-			__harnessActionLog?: Array<{ prop: string; args: unknown[] }>;
+			__harnessActionLog?: Array<{ prop: string; args: unknown[]; argTypes?: string[] }>;
 		};
 		return Array.isArray(win.__harnessActionLog) ? win.__harnessActionLog : [];
 	});
@@ -363,16 +403,25 @@ export async function executeStateReach(
 		reach.expectedActionCalls !== undefined &&
 		relevantCalls.length !== reach.expectedActionCalls
 	) {
+		const propLabel = reach.action ? `prop="${reach.action.prop}" ` : '';
 		failReach(
-			`State "${state}" action call count mismatch: expected ${reach.expectedActionCalls} call(s)${reach.action ? ` to "${reach.action.prop}"` : ''}, got ${relevantCalls.length}`
+			`${state}: step=action-count ${propLabel}expected ${reach.expectedActionCalls} call(s), found ${relevantCalls.length}`
 		);
 	}
 	if (reach.expectedPayloadKeys?.length && relevantCalls.length > 0) {
-		const firstArgs = relevantCalls[0].args;
+		const firstCall = relevantCalls[0];
+		const firstArgs = firstCall.args;
 		const missing = reach.expectedPayloadKeys.filter((key) => !hasPayloadKey(firstArgs, key));
 		if (missing.length) {
+			const firstType = firstCall.argTypes?.[0];
+			const receivedDesc =
+				firstType && /Event$/.test(firstType)
+					? firstType
+					: firstArgs.length === 0
+						? 'no arguments'
+						: JSON.stringify(firstArgs).slice(0, 160);
 			failReach(
-				`State "${state}" action payload missing required key(s): ${missing.join(', ')} (received=${JSON.stringify(firstArgs).slice(0, 160)})`
+				`${state}: step=payload payload is ${receivedDesc}, expected {${reach.expectedPayloadKeys.join(', ')}} (missing: ${missing.join(', ')})`
 			);
 		}
 	}
@@ -384,11 +433,11 @@ export async function executeStateReach(
 				for (const item of checks) {
 					const el = root.querySelector(item.selector) as HTMLInputElement | HTMLTextAreaElement | null;
 					if (!el) {
-						bad.push(`${item.selector} (not found)`);
+						bad.push(`${item.selector} expected ${JSON.stringify(item.value)}, found not found`);
 						continue;
 					}
 					if (el.value !== item.value) {
-						bad.push(`${item.selector} (expected ${JSON.stringify(item.value)}, got ${JSON.stringify(el.value)})`);
+						bad.push(`${item.selector} expected ${JSON.stringify(item.value)}, found ${JSON.stringify(el.value)}`);
 					}
 				}
 				return bad;
@@ -396,7 +445,7 @@ export async function executeStateReach(
 			{ rSel: rootSel, checks: reach.expectValuesAfter }
 		);
 		if (badValues.length) {
-			failReach(`State "${state}" post-interaction value check failed: ${badValues.join(', ')}`);
+			failReach(`${state}: step=post-value ${badValues.join('; ')}`);
 		}
 	}
 }

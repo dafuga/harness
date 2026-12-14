@@ -155,50 +155,55 @@ export async function renderPart(
 
 // This entry runs in a disposable Bun process. Never let a stalled driver keep
 // the receipt writer alive, and never serialize raw Playwright or candidate errors.
+type RawWorkerShot = {
+	width: number;
+	height: number;
+	bytes: Buffer;
+	sha256: string;
+	fullPage?: { width: number; height: number; bytes: Buffer; sha256: string };
+};
+
+export function serializeWorkerShot(s: RawWorkerShot) {
+	return {
+		width: s.width,
+		height: s.height,
+		sha256: s.sha256,
+		bytes: s.bytes.toString('base64'),
+		...(s.fullPage
+			? { fullPage: { ...s.fullPage, bytes: s.fullPage.bytes.toString('base64') } }
+			: {})
+	};
+}
+
 async function main() {
 	try {
 		if (!isUiPartTesterHost()) throw Error();
 		const payload = await Bun.stdin.json();
 		const { root, modules, part, mounted, state, stateMounts, designSpecs } = payload;
-		const serializeShot = (s: {
-			width: number;
-			height: number;
-			bytes: Buffer;
-			sha256: string;
-			fullPage?: { width: number; height: number; bytes: Buffer; sha256: string };
-		}) => ({
-			width: s.width,
-			height: s.height,
-			sha256: s.sha256,
-			bytes: s.bytes.toString('base64'),
-			...(s.fullPage
-				? { fullPage: { ...s.fullPage, bytes: s.fullPage.bytes.toString('base64') } }
-				: {})
-		});
 		if (Array.isArray(stateMounts)) {
 			const results = await renderPartStates(root, new Map(modules), part, stateMounts, designSpecs);
 			return {
 				stateShots: results.map((entry) => ({
 					state: entry.state,
-					shots: entry.shots.map(serializeShot)
+					shots: entry.shots.map(serializeWorkerShot)
 				}))
 			};
 		}
 		const shots = await renderPart(root, new Map(modules), part, mounted, state, designSpecs);
-		return { shots: shots.map(serializeShot) };
+		return { shots: shots.map(serializeWorkerShot) };
 	} catch (error) {
 		const failure = error as Error & {
 			code?: string;
 			stage?: string;
 			failedState?: string;
-			failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }>;
+			failedShots?: RawWorkerShot[];
 		};
 		const failedShots = Array.isArray(failure.failedShots)
-			? failure.failedShots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') }))
+			? failure.failedShots.map(serializeWorkerShot)
 			: undefined;
 		if (failure.code === 'PART_REVIEW_FAILED')
 			return {
-				error: failure.message.slice(0, 500),
+				error: failure.message.slice(0, 1800),
 				stage: failure.stage,
 				...(failure.failedState ? { failedState: failure.failedState } : {}),
 				...(failedShots ? { failedShots } : {})

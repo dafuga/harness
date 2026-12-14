@@ -33,6 +33,9 @@ export async function uiStage<T>(
 	} catch (error) {
 		if (expired && disposeLate) void pending.then(disposeLate).catch(() => {});
 		const timeout = expired || (error instanceof Error && error.name === 'TimeoutError');
+		if (!timeout && error instanceof Error && (error as { code?: string }).code === 'PART_REVIEW_FAILED') {
+			throw error;
+		}
 		throw failure(stage, timeout ? 'timed out' : 'failed');
 	} finally {
 		clearTimeout(timer);

@@ -77,17 +77,26 @@ function normalizeDirectError(error: unknown, fallback: UiPartFailureStage, stat
 		}
 		return error;
 	}
-	if (error instanceof z.ZodError) return stageError('schema');
-	if (error instanceof SyntaxError) return stageError('bundle');
+	if (error instanceof z.ZodError) {
+		const issue = error.issues[0];
+		const detail = issue ? `${issue.path.join('.') || 'root'}: ${issue.message}` : '';
+		return stageError('schema', false, detail ? { text: redactUiPartTransportText(detail) } : undefined);
+	}
+	if (error instanceof SyntaxError) {
+		const detail = redactUiPartTransportText(error.message);
+		return stageError('bundle', false, detail ? { text: `invalid JSON: ${detail}` } : undefined);
+	}
+	const reason = error instanceof Error ? redactUiPartTransportText(error.message) : '';
 	if (fallback === 'render') {
-		const reason = error instanceof Error ? redactUiPartTransportText(error.message) : '';
 		const detail = [state ? `state="${state}"` : '', reason].filter(Boolean).join(', ');
 		return stageError(fallback, false, detail ? { text: detail } : undefined);
 	}
-	return stageError(fallback);
+	return stageError(fallback, false, reason ? { text: reason } : undefined);
 }
-function requireProof(condition: unknown, stage: UiPartFailureStage): asserts condition {
-	if (!condition) throw stageError(stage);
+function requireProof(condition: unknown, stage: UiPartFailureStage, reason?: string): asserts condition {
+	if (!condition) {
+		throw stageError(stage, false, reason ? { text: redactUiPartTransportText(reason) } : undefined);
+	}
 }
 
 function candidate(req: Record<string, unknown>) {
@@ -119,13 +128,18 @@ function candidate(req: Record<string, unknown>) {
 
 function checkPath(root: string, path: string) {
 	const source = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
-	requireProof(source.test(path), 'bundle');
+	requireProof(source.test(path), 'bundle', `file="${path}": invalid Svelte source path`);
 	let current = root;
 	for (const segment of path.split('/')) {
 		current = join(current, segment);
 		const stats = lstatSync(current, { throwIfNoEntry: false });
 		if (!stats) continue;
-		requireProof(current === join(root, path) ? stats.isFile() : stats.isDirectory(), 'bundle');
+		const isLeaf = current === join(root, path);
+		requireProof(
+			isLeaf ? stats.isFile() : stats.isDirectory(),
+			'bundle',
+			`file="${path}": repo path segment "${segment}" is not a ${isLeaf ? 'regular file' : 'directory'}`
+		);
 	}
 }
 
@@ -141,8 +155,9 @@ function markers(node: unknown): string[] {
 function compilePart(path: string, content: string) {
 	try {
 		return compile(content, { filename: path, modernAst: true, css: 'injected' });
-	} catch {
-		throw stageError('compile');
+	} catch (error) {
+		const reason = error instanceof Error ? redactUiPartTransportText(error.message) : 'compile error';
+		throw stageError('compile', false, { text: `file="${path}": ${reason}` });
 	}
 }
 
@@ -150,15 +165,27 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	const paths = new Set(input.prepared.map((r) => r.path));
 	const modules = new Map<string, string>();
 	for (const { path, content } of input.files) {
-		requireProof(paths.delete(path), 'bundle');
+		requireProof(
+			paths.delete(path),
+			'bundle',
+			`file="${path}": unexpected or duplicate file not in prepared-targets`
+		);
 		checkPath(root, path);
 		const result = compilePart(path, content);
 		const found = markers(result.ast.fragment);
 		const wanted = input.prepared.filter((r) => r.path === path).map((r) => r.part);
-		requireProof(isDeepStrictEqual(found.sort(), wanted.sort()), 'bundle');
+		requireProof(
+			isDeepStrictEqual(found.sort(), wanted.sort()),
+			'bundle',
+			`file="${path}": data-part markers mismatch (expected [${wanted.join(', ')}], found [${found.join(', ')}])`
+		);
 		modules.set('/' + path, result.js.code);
 	}
-	requireProof(!paths.size, 'bundle');
+	requireProof(
+		!paths.size,
+		'bundle',
+		`missing target file(s) from bundle: ${[...paths].join(', ')}`
+	);
 	return modules;
 }
 
@@ -218,7 +245,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'input');
 		const selected = input.files.find((f) => f.path === input.proof.target);
-		requireProof(selected, 'bundle');
+		requireProof(selected, 'bundle', `file="${input.proof.target}": target missing from bundle files`);
 		stage = 'render';
 		const styles = hubStyles(root, request, input.proof);
 		const resolvedFields = facts.find((f) => f.path === input.proof.target)?.props;

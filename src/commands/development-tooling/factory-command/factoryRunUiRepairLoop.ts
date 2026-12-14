@@ -23,13 +23,13 @@ export interface UiVisualRepairBrief {
 }
 
 const CODE_OR_VISUAL_RE =
-	/Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible|Low text contrast|Text wrapped in too-narrow box|Overlapping text inside card|Heading alignment mismatch|Excessive top spacing|Large empty gap/i;
+	/Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible|Low text contrast|Text wrapped in too-narrow box|Overlapping text inside card|Heading alignment mismatch|Excessive top spacing|Large empty gap|data-part markers mismatch|must be disabled before a selection|changed nothing|step=(?:pre-check|click|fill|action-count|payload|post-value)|payload is .* expected \{/i;
 
 const NON_CODE_TESTER_FAULT_RE =
-	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
+	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|bundle transfer failed|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
 const MAX_VISUAL_REPAIR_ROUNDS = 3;
-const MAX_TRANSPORT_RETRIES = 1;
+const MAX_TRANSPORT_RETRIES = 2;
 
 export function extractVisualFindings(error: string): string {
 	const stderrIdx = error.indexOf('stderr=');
@@ -167,26 +167,44 @@ export async function runUiVisualRepairLoop(input: {
 }): Promise<{ recovered: boolean; rounds: UiVisualRepairRound[]; lastError?: string }> {
 	const rounds: UiVisualRepairRound[] = [];
 	let currentError = input.initialError;
-	const firstClass = classifyVisualRepairFailure(currentError);
-
-	if (firstClass.kind === 'transport-retry') {
-		const retry = await input.runStep(input.triggerStep);
-		rounds.push({
-			round: 1,
-			triggerStep: input.triggerStep,
-			kind: 'transport-retry',
-			failingPart: firstClass.failingPart,
-			reason: firstClass.findings.slice(0, 300),
-			outcome: retry.failed ? 'failed' : 'passed'
-		});
-		if (!retry.failed) return { recovered: true, rounds };
-		currentError = retry.error ?? currentError;
-		const afterRetry = classifyVisualRepairFailure(currentError);
-		if (afterRetry.kind === 'transport-retry') {
-			return { recovered: false, rounds, lastError: currentError };
+	const retryTransportIfNeeded = async (
+		err: string,
+		roundNum: number
+	): Promise<{ resolved: boolean; recovered?: boolean; error: string }> => {
+		let latest = err;
+		for (let attempt = 1; attempt <= MAX_TRANSPORT_RETRIES; attempt += 1) {
+			const c = classifyVisualRepairFailure(latest);
+			if (c.kind !== 'transport-retry') return { resolved: false, error: latest };
+			const retry = await input.runStep(input.triggerStep);
+			rounds.push({
+				round: roundNum,
+				triggerStep: input.triggerStep,
+				kind: 'transport-retry',
+				failingPart: c.failingPart,
+				reason: c.findings.slice(0, 300),
+				outcome: retry.failed ? 'failed' : 'passed'
+			});
+			if (!retry.failed) {
+				delete input.bag._uiVisualRepair;
+				return { resolved: true, recovered: true, error: latest };
+			}
+			latest = retry.error ?? latest;
 		}
-		// Repeat found a real page fault: proceed into the full 3-round visual repair loop!
+		const finalClass = classifyVisualRepairFailure(latest);
+		if (finalClass.kind === 'transport-retry') {
+			delete input.bag._uiVisualRepair;
+			return { resolved: true, recovered: false, error: latest };
+		}
+		return { resolved: false, error: latest };
+	};
+
+	const initialTransport = await retryTransportIfNeeded(currentError, 0);
+	if (initialTransport.resolved) {
+		return initialTransport.recovered
+			? { recovered: true, rounds }
+			: { recovered: false, rounds, lastError: initialTransport.error };
 	}
+	currentError = initialTransport.error;
 
 	const replaySteps =
 		input.triggerStep === 'run-test-factory'
@@ -196,28 +214,7 @@ export async function runUiVisualRepairLoop(input: {
 	const seenFindings: Array<{ round: number; findings: string; fingerprint: string }> = [];
 
 	for (let round = 1; round <= MAX_VISUAL_REPAIR_ROUNDS; round++) {
-		let classified = classifyVisualRepairFailure(currentError);
-		if (classified.kind === 'transport-retry') {
-			const retry = await input.runStep(input.triggerStep);
-			rounds.push({
-				round,
-				triggerStep: input.triggerStep,
-				kind: 'transport-retry',
-				failingPart: classified.failingPart,
-				reason: classified.findings.slice(0, 300),
-				outcome: retry.failed ? 'failed' : 'passed'
-			});
-			if (!retry.failed) {
-				delete input.bag._uiVisualRepair;
-				return { recovered: true, rounds };
-			}
-			currentError = retry.error ?? currentError;
-			classified = classifyVisualRepairFailure(currentError);
-			if (classified.kind === 'transport-retry') {
-				delete input.bag._uiVisualRepair;
-				return { recovered: false, rounds, lastError: currentError };
-			}
-		}
+		const classified = classifyVisualRepairFailure(currentError);
 
 		const currentFp = findingFingerprint(classified.findings);
 		const priorFindings = seenFindings.map(({ round: r, findings }) => ({ round: r, findings }));
@@ -267,6 +264,13 @@ export async function runUiVisualRepairLoop(input: {
 			return { recovered: true, rounds };
 		}
 		currentError = roundError ?? currentError;
+		const midTransport = await retryTransportIfNeeded(currentError, round);
+		if (midTransport.resolved) {
+			return midTransport.recovered
+				? { recovered: true, rounds }
+				: { recovered: false, rounds, lastError: midTransport.error };
+		}
+		currentError = midTransport.error;
 
 		const nextClassified = classifyVisualRepairFailure(currentError);
 		if (nextClassified.kind === 'visual-repair') {
