@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { homeReadVersion } from '../../../remote/src/models/networking-security/RemoteValues';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
 // Acceptance browser test for the first real-data preview pages (NeedsYouList + NeedsYouAnswer)
@@ -23,7 +24,7 @@ const LEFT_OUT_RE = /\bleft[- ]?out\b|\bomitted\b|\bpersonal item/i;
 const INVENTED_ASKS = [
 	{
 		itemId: 'syn-ask-1',
-		agentId: 'syn-agent-1',
+		agentId: 'Sample Builder',
 		agentName: 'Sample Builder',
 		title: 'Approve synthetic cache window',
 		question: 'Which synthetic cache window should the test runner use?',
@@ -35,7 +36,7 @@ const INVENTED_ASKS = [
 	},
 	{
 		itemId: 'syn-ask-2',
-		agentId: 'syn-agent-2',
+		agentId: 'Sample Planner',
 		agentName: 'Sample Planner',
 		title: 'Confirm synthetic retry limit',
 		question: 'How many synthetic retries should run before pausing?',
@@ -108,9 +109,10 @@ for (const vp of VIEWPORTS) {
 					homeOpenAsks: () => {
 						if (connectionDropped) throw new Error('connection-lost');
 						return {
+							version: homeReadVersion,
+							status: 'ready',
 							asks: currentAsks,
 							total: currentAsks.length,
-							unreadable: 0,
 							readAt: '2026-12-14T10:10:00.000Z'
 						};
 					}
@@ -209,7 +211,7 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 
 	const confirmAsk = {
 		itemId: 'syn-ask-confirm',
-		agentId: 'syn-agent-1',
+		agentId: 'Sample Builder',
 		agentName: 'Sample Builder',
 		title: 'Approve synthetic production deploy',
 		question: 'Deploy synthetic build to production?',
@@ -229,9 +231,10 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 		{
 			reads: {
 				homeOpenAsks: () => ({
+					version: homeReadVersion,
+					status: 'ready',
 					asks: [confirmAsk],
 					total: 1,
-					unreadable: 0,
 					readAt: '2026-12-14T10:12:00.000Z'
 				})
 			}
