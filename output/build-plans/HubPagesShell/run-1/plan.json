@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/HubPagesShell.svelte",
       "componentName": "HubPagesShell",
-      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nsampleMode -> ui-local.sampleMode\nsampleNotice -> ui-local.sampleNotice\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nonDismissNotice -> ui-local.onDismissNotice\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, noticeShown, noticeReplaced, noticeDismissed, live, loading, empty, error, disabled, offline, pending approval",
+      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nsampleMode -> ui-local.sampleMode\nsampleNotice -> ui-local.sampleNotice\nstaleNotice -> ui-local.staleNotice\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nonDismissNotice -> ui-local.onDismissNotice\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, noticeShown, noticeReplaced, noticeDismissed, live, staleNoticeShown, loading, empty, error, disabled, offline, pending approval",
       "id": "HubPagesShell",
       "sharedDependencies": []
     }
@@ -398,6 +398,20 @@
         "module": "output/built-factories/ui-local/steps/onDismissNotice/onDismissNotice.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "[data-stale-notice=\"true\"]",
+        "label": "Quiet stale-data notice on failed refresh",
+        "component": "packages/reports/src/built/components/HubPagesShell.svelte",
+        "prop": "staleNotice",
+        "factory": "ui-local",
+        "step": "staleNotice",
+        "port": "staleNotice",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/staleNotice/staleNotice.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -415,7 +429,8 @@
           "accountIdentityNameAvatar -> ReadSession.read-session",
           "activeScopeWorkPersonal -> ui-local.activeScopeWorkPersonal",
           "sampleMode -> ui-local.sampleMode",
-          "sampleNotice -> ui-local.sampleNotice"
+          "sampleNotice -> ui-local.sampleNotice",
+          "staleNotice -> ui-local.staleNotice"
         ],
         "missingFactories": []
       }
@@ -1646,7 +1661,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": null
+            "sampleNotice": null,
+            "staleNotice": null
           }
         }
       },
@@ -1660,7 +1676,8 @@
             "activeScopeWorkPersonal": "personal",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": null
+            "sampleNotice": null,
+            "staleNotice": null
           }
         }
       },
@@ -1674,7 +1691,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/projects",
             "sampleMode": true,
-            "sampleNotice": null
+            "sampleNotice": null,
+            "staleNotice": null
           }
         }
       },
@@ -1688,7 +1706,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": null
+            "sampleNotice": null,
+            "staleNotice": null
           }
         },
         "reach": {
@@ -1716,7 +1735,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": null
+            "sampleNotice": null,
+            "staleNotice": null
           }
         },
         "reach": {
@@ -1752,7 +1772,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": "Sample mode: answer recorded locally — nothing sent."
+            "sampleNotice": "Sample mode: answer recorded locally — nothing sent.",
+            "staleNotice": null
           }
         }
       },
@@ -1766,7 +1787,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": "Sample mode: feedback recorded locally — nothing sent."
+            "sampleNotice": "Sample mode: feedback recorded locally — nothing sent.",
+            "staleNotice": null
           }
         }
       },
@@ -1780,7 +1802,8 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": true,
-            "sampleNotice": "Sample mode: answer recorded locally — nothing sent."
+            "sampleNotice": "Sample mode: answer recorded locally — nothing sent.",
+            "staleNotice": null
           }
         },
         "reach": {
@@ -1811,7 +1834,23 @@
             "activeScopeWorkPersonal": "work",
             "pathname": "/home",
             "sampleMode": false,
-            "sampleNotice": "Sample mode: hidden in live mode"
+            "sampleNotice": "Sample mode: hidden in live mode",
+            "staleNotice": null
+          }
+        }
+      },
+      {
+        "name": "staleNoticeShown",
+        "when": "Live mode when a later read fails while last good data stays visible",
+        "shows": "Quiet single-line notice ([data-stale-notice=\"true\"], role=\"status\") above main showing staleNotice without hiding page content.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": false,
+            "sampleNotice": null,
+            "staleNotice": "Shown as of 10:15. Your Mac did not answer just now."
           }
         }
       },
