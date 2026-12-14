@@ -302,7 +302,7 @@ export function fixtureRowShapeIssues(
 /** Prompt section listing exact typed row fields for every operation-backed binding during infer-data. */
 export function operationRowShapesPrompt(root: string, bindings: readonly Binding[]): string {
 	const rows = bindings
-		.filter((b) => b.kind === 'field')
+		.filter((b) => b.kind === 'field' && !(/PageHeading\.svelte$/i.test(b.component) && b.prop === 'title'))
 		.map((b) => {
 			const shape = resolvedRowShape(root, b, bindings);
 			return shape

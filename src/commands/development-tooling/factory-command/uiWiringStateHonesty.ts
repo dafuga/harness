@@ -8,19 +8,11 @@ const STATUS_PROP_RE =
 	/^(?:status|state|load(?:ing|State)|error(?:Message|Text)?|isLoading|isOffline|offline|phase|fetchState|viewState)$/i;
 
 function hasStatusFieldProp(fieldsByComponent: Map<string, Set<string>>): boolean {
-	for (const props of fieldsByComponent.values()) {
-		for (const prop of props) {
-			if (STATUS_PROP_RE.test(prop)) return true;
-		}
-	}
-	return false;
+	return [...fieldsByComponent.values()].some((props) => [...props].some((p) => STATUS_PROP_RE.test(p)));
 }
 
 function hasAnyFieldProp(fieldsByComponent: Map<string, Set<string>>): boolean {
-	for (const props of fieldsByComponent.values()) {
-		if (props.size > 0) return true;
-	}
-	return false;
+	return [...fieldsByComponent.values()].some((props) => props.size > 0);
 }
 
 function fieldsByComponentFromPlan(plan: Record<string, unknown>): Map<string, Set<string>> {
@@ -161,7 +153,14 @@ function checkTitleConsistency(
 	issues: string[]
 ): void {
 	for (const [compPath, compProps] of Object.entries(fixtureProps)) {
-		if (!isPlainObject(compProps) || typeof compProps.title !== 'string') continue;
+		if (!isPlainObject(compProps) || !('title' in compProps)) continue;
+		if (/PageHeading\.svelte$/i.test(compPath) && typeof compProps.title !== 'string') {
+			issues.push(
+				`State "${stateName}" component "${compPath}" prop "title" must be a string (e.g. project.name / part.name), not ${Array.isArray(compProps.title) ? 'array' : typeof compProps.title}`
+			);
+			continue;
+		}
+		if (typeof compProps.title !== 'string') continue;
 		const title = compProps.title.trim();
 		if (!title) continue;
 		const first = titleByComponent.get(compPath);
