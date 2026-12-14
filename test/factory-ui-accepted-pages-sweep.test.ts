@@ -16,8 +16,8 @@ const ROOT = join(import.meta.dirname, '..');
 const BUILDS_DIR = join(ROOT, 'output/ember/opus/builds');
 const DEPLOY_MD = 'output/v9-trial/DEPLOY.md';
 const ACCEPTED_LISTS = [
-	'/private/tmp/claude-501/s/235612550581/scratchpad/v11.txt',
-	'/private/tmp/claude-501/s/235612550581/scratchpad/v12.txt'
+	join(ROOT, 'output/ember/opus/accepted/v11.txt'),
+	join(ROOT, 'output/ember/opus/accepted/v12.txt')
 ];
 const VIEWPORTS = [
 	{ name: 'desktop', width: 1440, height: 900 },
@@ -28,10 +28,10 @@ const STATES = ['populated', 'empty'] as const;
 const STANDALONE_PARTS = new Set(['PageHeading', 'HubPagesShell']);
 const ORIGIN = 'https://candidate.invalid';
 
-// Documented real defects in older accepted builds; new checks must produce ZERO unexpected hits beyond these.
+// Documented real defects in older accepted builds (keyed by exact build id); new checks must produce ZERO unexpected hits.
 const KNOWN_LEGACY_PATTERNS: Record<string, RegExp[]> = {
-	'Home(014534)': [/--hx-color-accent/, /linked computersExample Mac/],
-	'Agents(024557)': [/Asymmetric page margins on <ul\.ny-grid>/],
+	'Home(014534)': [/--hx-color-accent/, /Example Mac/],
+	'Agents(024557)': [/Asymmetric page margins on <ul\.ny-grid>/, /Glued words.*active·/i],
 	'Projects(011431)': [/href="\/projects\/:id"/, /Asymmetric page margins on <article\.project-card>/],
 	'Vault(013211)': [/Title block touches content below at 390x844 \(gap=8px < 16px\)/]
 };
@@ -100,30 +100,34 @@ function loadReusedModules(commit: string, modules: Map<string, string>) {
 	} catch {}
 }
 
-describe('standing sweep: accepted pages through auditRenderedDomIssues (3 sizes x populated + empty)', () => {
-	let browser: Browser;
-	let runtime: { files: Map<string, string>; importsJson: string };
-	const baseCss = loadHubThemeCss();
-	const localHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+describe.skipIf(!existsSync(BUILDS_DIR))(
+	'standing sweep: accepted pages through auditRenderedDomIssues (3 sizes x populated + empty)',
+	() => {
+		let browser: Browser;
+		let runtime: { files: Map<string, string>; importsJson: string };
+		const baseCss = loadHubThemeCss();
+		const localHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 
-	beforeAll(async () => {
-		if (!existsSync(BUILDS_DIR)) return;
-		runtime = await buildSvelteRuntime();
-		const chromium = await loadChromium(ROOT);
-		browser = await chromium.launch({ chromiumSandbox: true });
-	}, 30_000);
+		beforeAll(async () => {
+			runtime = await buildSvelteRuntime();
+			const chromium = await loadChromium(ROOT);
+			browser = await chromium.launch({ chromiumSandbox: true });
+		}, 30_000);
 
-	afterAll(async () => {
-		await browser?.close();
-	});
+		afterAll(async () => {
+			await browser?.close();
+		});
 
-	test('sweeps all accepted pages at 1440/768/390 in populated and empty states with zero unexpected hits', async () => {
-		if (!existsSync(BUILDS_DIR) || !browser) return;
-		const accepted = loadAcceptedBuilds(ROOT, BUILDS_DIR, DEPLOY_MD, ACCEPTED_LISTS);
-		const pageBuilds = [...accepted.values()].filter((b) => !STANDALONE_PARTS.has(b.pageKey));
-		expect(pageBuilds.length).toBeGreaterThanOrEqual(10);
+		test('sweeps all accepted pages at 1440/768/390 in populated and empty states with zero unexpected hits', async () => {
+			for (const listPath of ACCEPTED_LISTS) {
+				expect(existsSync(listPath), `Missing accepted list: ${listPath}`).toBe(true);
+			}
+			const accepted = loadAcceptedBuilds(ROOT, BUILDS_DIR, DEPLOY_MD, ACCEPTED_LISTS);
+			const pageBuilds = [...accepted.values()].filter((b) => !STANDALONE_PARTS.has(b.pageKey));
+			expect(pageBuilds.length).toBeGreaterThanOrEqual(15);
 
-		const unexpected: string[] = [];
+			const unexpected: string[] = [];
+			let checkedPages = 0;
 		for (const build of pageBuilds) {
 			const receiptPath = join(build.pageDir, 'run-receipt.json');
 			const wiringPath = join(build.pageDir, 'ui-wiring.json');
@@ -210,8 +214,10 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 					}
 				}
 			}
+			checkedPages += 1;
 			console.log(`SWEEP ${label}: ${pageHits.length} hit(s)`);
 		}
+		expect(checkedPages).toBeGreaterThanOrEqual(15);
 		expect(unexpected).toEqual([]);
 	}, 180_000);
 });

@@ -42,8 +42,8 @@ const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).di
 
 const DEFAULT_DEPLOY_MD = 'output/v9-trial/DEPLOY.md';
 const DEFAULT_ACCEPTED_LISTS = [
-	'/private/tmp/claude-501/s/235612550581/scratchpad/v11.txt',
-	'/private/tmp/claude-501/s/235612550581/scratchpad/v12.txt'
+	'output/ember/opus/accepted/v11.txt',
+	'output/ember/opus/accepted/v12.txt'
 ];
 
 const HUB_LIGHT_BG = { r: 242, g: 239, b: 227, alpha: 1 }; // #f2efe3
@@ -94,8 +94,9 @@ export function loadAcceptedBuilds(
 	}
 	// 2. Overrides from v11.txt, v12.txt in order
 	for (const listPath of acceptedLists) {
-		if (!existsSync(listPath)) continue;
-		for (const raw of readFileSync(listPath, 'utf8').split(/\r?\n/)) {
+		const resolvedList = resolve(root, listPath);
+		if (!existsSync(resolvedList)) continue;
+		for (const raw of readFileSync(resolvedList, 'utf8').split(/\r?\n/)) {
 			const line = raw.trim();
 			if (!line || line.startsWith('#')) continue;
 			const parts = line.split(/\s+/);

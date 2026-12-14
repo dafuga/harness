@@ -36,13 +36,29 @@ test('glued words check catches 3linked and Studio Maclinked while allowing spac
 		const issues2 = auditRenderedDomIssues(snap2, { expectedSections: [], componentKind: 'page', state: 'populated' });
 		expect(issues2.some((i) => i.includes('Glued words') && i.includes('Studio Maclinked'))).toBe(true);
 
-		// Good case: proper separator " · ", normal spaces, units, 7-40 char hex commit IDs, and <code> text
+		// Bad case 3: middle-dot separator missing space before or after ("Active· Primary Mac" / "Active ·Primary Mac")
+		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
+			<main data-part="HubAgentsPage"><h1>Agents</h1><p class="meta">Active· Primary Mac</p></main>
+		</body></html>`);
+		const snapDot1 = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const issuesDot1 = auditRenderedDomIssues(snapDot1, { expectedSections: [], componentKind: 'page', state: 'populated' });
+		expect(issuesDot1.some((i) => i.includes('Glued words') && i.includes('Active·'))).toBe(true);
+
+		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
+			<main data-part="HubAgentsPage"><h1>Agents</h1><p class="meta">Active ·Primary Mac</p></main>
+		</body></html>`);
+		const snapDot2 = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const issuesDot2 = auditRenderedDomIssues(snapDot2, { expectedSections: [], componentKind: 'page', state: 'populated' });
+		expect(issuesDot2.some((i) => i.includes('Glued words') && i.includes('·Primary'))).toBe(true);
+
+		// Good case: proper separator " · ", normal spaces, units, 7-40 char hex commit IDs, <code> text, and vertically stacked blocks
 		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
 			<main data-part="HubHomePage">
 				<h1>Home</h1>
 				<p class="status"><span>Studio Mac</span> · <span>3 linked</span> · <span>1st run in 5mins (44px)</span></p>
 				<p class="commit">Commit 9abcdef and 3cafebe1234567890</p>
 				<p><code>3linked</code></p>
+				<div class="stack"><div>All</div><div>Tracker</div></div>
 			</main>
 		</body></html>`);
 		const snap3 = await collectRenderedDomSnapshot(page, 'HubHomePage', false);

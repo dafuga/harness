@@ -1034,6 +1034,7 @@ export async function collectRenderedDomSnapshot(
 			}
 			const gluedTexts: Array<{ el: string; text: string }> = [];
 			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/g;
+			const GLUED_DOT_RE = /[A-Za-z0-9]+[·•]|[·•][A-Za-z0-9]+/g;
 			const HEX_COMMIT_RE = /^[a-f0-9]{7,40}$/i;
 			const seenGlued = new Set<string>();
 			const pushGlued = (el: Element, sample: string) => {
@@ -1069,7 +1070,7 @@ export async function collectRenderedDomSnapshot(
 			for (const el of Array.from(root.querySelectorAll('p,span,div,li,a,button,h1,h2,h3,h4,dd,dt,small,strong')).filter(vis)) {
 				if (gluedTexts.length >= 4) break;
 				if (el.closest('code, pre')) continue;
-				// Check single text nodes for number directly followed by word (e.g. "3linked")
+				// Check single text nodes for number directly followed by word (e.g. "3linked") or separator ·/• missing space on either side (e.g. "Active· Primary")
 				for (const node of Array.from(el.childNodes)) {
 					if (node.nodeType === Node.TEXT_NODE) {
 						const raw = node.textContent ?? '';
@@ -1077,9 +1078,12 @@ export async function collectRenderedDomSnapshot(
 							if (HEX_COMMIT_RE.test(m[0])) continue;
 							pushGlued(el, m[0]);
 						}
+						for (const m of raw.matchAll(GLUED_DOT_RE)) {
+							pushGlued(el, m[0]);
+						}
 					}
 				}
-				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked")
+				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked", "Active" + "· Primary")
 				const children = Array.from(el.childNodes).filter((n) => {
 					if (n.nodeType === Node.TEXT_NODE) return (n.textContent ?? '').length > 0;
 					if (n.nodeType === Node.ELEMENT_NODE) return vis(n as Element) && txt(n as Element).length > 0;
@@ -1092,7 +1096,11 @@ export async function collectRenderedDomSnapshot(
 					const bText = b.textContent ?? '';
 					if (!aText || !bText) continue;
 					if (/\s$/.test(aText) || /^\s/.test(bText)) continue;
-					if (!/[A-Za-z0-9]$/.test(aText) || !/^[A-Za-z]/.test(bText)) continue;
+					const gluedWord = /[A-Za-z0-9]$/.test(aText) && /^[A-Za-z]/.test(bText);
+					const gluedDot =
+						(/[A-Za-z0-9]$/.test(aText) && /^[·•]/.test(bText)) ||
+						(/[·•]$/.test(aText) && /^[A-Za-z0-9]/.test(bText));
+					if (!gluedWord && !gluedDot) continue;
 					const ar = nodeEdgeRect(a);
 					const br = nodeStartRect(b);
 					if (!ar || !br) continue;
