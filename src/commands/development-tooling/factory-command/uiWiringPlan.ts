@@ -8,7 +8,8 @@ import { collectionsCommandIssues, correctCollectionBindings, correctCollectionI
 import { collectDomainIssues } from './domainRegistryPlan';
 import { projectHubRealTypes } from './factoryHubRealTypes';
 import { compositionIssues, compositionSpecFor } from './uiWiringComposition';
-import {homeBindings,homeInventory} from './uiHomeOperationBindings';
+import { validHubRouteIssues, writeOnSelectionControlIssues } from './uiWiringBoundElement';
+import { homeBindings, homeInventory } from './uiHomeOperationBindings';
 import { needsInventory } from './uiWiringNeedsCommand';
 import { needsPlanAdjustment } from './uiWiringNeedsTyped';
 import { type PlanCatalogue, type PlanRow, type PlanRowContext, resolvePlannedRow } from './uiWiringPlanPorts';
@@ -298,7 +299,13 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));
 	const inv = adjustment ? needsInventory(effective) : homeInventory(target,correctCollectionInventory(target, needsRows, items),needsRows);
 	coverage(inv, { ...data, bindings: effective }, issues);
-	issues.push(...rowRouteIssues(effective), ...selfRouteIssues(target, effective), ...uiLocalDataIssues(effective));
+	issues.push(
+		...rowRouteIssues(effective),
+		...selfRouteIssues(target, effective),
+		...validHubRouteIssues(effective),
+		...writeOnSelectionControlIssues(effective),
+		...uiLocalDataIssues(effective)
+	);
 	const resolved = resolveTypedCatalogue(root, issues);
 	const catalogue = verifyHubComponentApi(root, target, resolved.catalogue, issues);
 	const fallbackKeys = new Set<string>();

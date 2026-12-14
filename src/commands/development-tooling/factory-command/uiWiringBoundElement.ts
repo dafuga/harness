@@ -101,3 +101,52 @@ export function boundElementDataIssues(views: readonly AnnotatedView[]): string[
 	}
 	return [...new Set(issues)];
 }
+
+const VALID_HUB_ROUTE_RE =
+	/^\/(?:home|tasks(?:\/:id)?|plans|projects(?:\/:id(?:\/parts(?:\/(?:pages|components|factories)(?:\/:partid)?)?)?)?|agents|scheduled|reminders|vault|settings|needs-you(?:\/:(?:itemid|id))?)?$/i;
+
+const SELECTION_CONTROL_RE =
+	/\.ny-choice\b|\.ask-option\b|role=["'](?:radio|option)["']|input\[type=["']?(?:radio|checkbox)|(?:^|[\s>+~])select(?:[.#:\[\s]|$)/i;
+
+const WRITE_METHOD_RE = /^(?:POST|PUT|PATCH|DELETE)\s+/i;
+const WRITE_FACTORY_RE = /^(?:Submit|Control|Open\w+Chat|SignOut|SignIn|Sync|Create|Update|Delete)/;
+
+/** Refuse route bindings whose pathname does not match a real Hub route pattern (e.g. /tasksstatusblocked). */
+export function validHubRouteIssues(
+	bindings: readonly { kind: string; selector: string; label: string; step?: string; route?: string }[]
+): string[] {
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind !== 'route') continue;
+		const raw = (b.route ?? b.step ?? '').trim();
+		const pathname = raw.split('?')[0].replace(/\/+$/, '') || '/';
+		if (!VALID_HUB_ROUTE_RE.test(pathname)) {
+			issues.push(`Route "${raw}" on ${b.selector} (${b.label}) does not match any real Hub route pattern`);
+		}
+	}
+	return [...new Set(issues)];
+}
+
+/** Refuse write actions bound to selection controls (e.g. .ny-choice, radio, option). */
+export function writeOnSelectionControlIssues(
+	bindings: readonly {
+		kind: string;
+		selector: string;
+		label: string;
+		prop: string;
+		factory: string;
+		apiRequest?: string;
+	}[]
+): string[] {
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind !== 'action') continue;
+		const isWrite = WRITE_METHOD_RE.test(b.apiRequest ?? '') || WRITE_FACTORY_RE.test(b.factory);
+		if (isWrite && SELECTION_CONTROL_RE.test(b.selector)) {
+			issues.push(
+				`Write action ${b.prop} (${b.factory}) cannot bind to selection control "${b.selector}"; selection controls only update local state and never send`
+			);
+		}
+	}
+	return [...new Set(issues)];
+}

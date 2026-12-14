@@ -66,7 +66,7 @@ function normalizeRouteBinding(
 	mounted: Set<string> | undefined
 ) {
 	const route = normalizePlainRoute(clip(b.route) || base.step);
-	if (!route || (mounted && !mounted.has(route))) return undefined;
+	if (!route || (mounted && !mounted.has(route.split('?')[0]))) return undefined;
 	const apiRequest = clip(b.apiRequest);
 	return {
 		kind: 'route' as const,

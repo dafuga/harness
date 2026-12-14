@@ -84,13 +84,12 @@ const CONTENT_NAV_ROUTES: Array<[RegExp, string]> = [
 ];
 
 function slugToRoute(raw: string): string | undefined {
-	const slug = raw
-		.trim()
-		.replace(/^[#/]+/, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9/_:-]+/g, '');
+	const trimmed = raw.trim().replace(/^[#/]+/, '');
+	const [rawPath, rawQuery = ''] = trimmed.split('?');
+	const slug = rawPath.toLowerCase().replace(/[^a-z0-9/_:-]+/g, '');
 	if (!slug || NON_ROUTE_SLUGS.has(slug)) return undefined;
-	return '/' + slug;
+	const query = rawQuery.split('#')[0].replace(/[^a-z0-9_=&.-]+/gi, '');
+	return query ? `/${slug}?${query}` : `/${slug}`;
 }
 
 function firstNonEmpty(values: unknown[]): string {

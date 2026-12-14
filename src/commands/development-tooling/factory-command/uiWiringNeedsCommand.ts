@@ -61,7 +61,7 @@ function readField(component: string, selector: string, label: string, prop: str
 }
 
 function submitAction(component: string): NeedsBindingRow {
-	return { kind: 'action', selector: 'button#pg-submit-answer, button.ny-choice', label: 'Submit answer', component, prop: NEEDS_SUBMIT_PROP, factory: NEEDS_SUBMIT_FACTORY, step: NEEDS_SUBMIT_STEP, port: NEEDS_SUBMIT_PORT, apiRequest: answerPost };
+	return { kind: 'action', selector: 'button#pg-submit-answer', label: 'Submit answer', component, prop: NEEDS_SUBMIT_PROP, factory: NEEDS_SUBMIT_FACTORY, step: NEEDS_SUBMIT_STEP, port: NEEDS_SUBMIT_PORT, apiRequest: answerPost };
 }
 
 const routeRow = (component: string): NeedsBindingRow => ({

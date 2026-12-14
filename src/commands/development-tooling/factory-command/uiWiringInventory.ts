@@ -34,15 +34,17 @@ export function normalizePlainRoute(raw: string): string | undefined {
 	const trimmed = raw.trim();
 	if (!trimmed || /^\/\/|^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return undefined;
 	const noHashPrefix = trimmed.replace(/^#(?=\/)/, '');
-	const pathOnly = noHashPrefix.split(/[?#]/)[0]?.trim() ?? '';
+	const [rawPath, rawQuery = ''] = noHashPrefix.split('?');
+	const pathOnly = rawPath.split('#')[0]?.trim() ?? '';
 	if (!pathOnly || pathOnly.startsWith('//')) return undefined;
 	let clean = ('/' + pathOnly.replace(/^\/+|\/+$/g, '')).toLowerCase();
 	if (MOUNT_PREFIX_RE.test(clean)) clean = clean.replace(MOUNT_PREFIX_RE, '') || '/home';
 	if (clean === '/') return '/home';
 	const templated = routeTemplate(clean);
 	const base = '/' + (templated.split('/').filter(Boolean)[0] ?? '');
-	if (SINGLE_VIEW_ROUTES.has(base) && templated !== base) return base;
-	return templated;
+	const normalizedPath = SINGLE_VIEW_ROUTES.has(base) && templated !== base ? base : templated;
+	const query = rawQuery.split('#')[0].replace(/[^a-z0-9_=&.-]+/gi, '');
+	return query ? `${normalizedPath}?${query}` : normalizedPath;
 }
 
 function identify(row: z.infer<typeof record>, i: number) {

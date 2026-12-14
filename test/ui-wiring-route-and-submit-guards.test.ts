@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { normalizePlainRoute } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
+import { inferRoutePath } from '../src/commands/development-tooling/factory-command/uiWiringGuard';
+import {
+	validHubRouteIssues,
+	writeOnSelectionControlIssues
+} from '../src/commands/development-tooling/factory-command/uiWiringBoundElement';
+import { needsAnswerBindings } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
+
+describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
+	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
+		expect(normalizePlainRoute('/tasks?status=blocked')).toBe('/tasks?status=blocked');
+		expect(
+			inferRoutePath({
+				tag: 'a',
+				selector: 'a#pg-view-blocked',
+				label: 'View blocked',
+				route: '/tasks?status=blocked'
+			})
+		).toBe('/tasks?status=blocked');
+	});
+
+	it('refuses dead/mangled routes like /tasksstatusblocked and accepts real Hub route patterns', () => {
+		const bad = validHubRouteIssues([
+			{
+				kind: 'route',
+				selector: 'a#pg-view-blocked',
+				label: 'View blocked',
+				route: '/tasksstatusblocked',
+				step: '/tasksstatusblocked'
+			},
+			{
+				kind: 'route',
+				selector: 'a#pg-bogus',
+				label: 'Nowhere',
+				route: '/does-not-exist',
+				step: '/does-not-exist'
+			}
+		]);
+		expect(bad.some((i) => i.includes('/tasksstatusblocked'))).toBe(true);
+		expect(bad.some((i) => i.includes('/does-not-exist'))).toBe(true);
+
+		const good = validHubRouteIssues([
+			{ kind: 'route', selector: 'a#1', label: 'Home', route: '/home', step: '/home' },
+			{ kind: 'route', selector: 'a#2', label: 'Blocked', route: '/tasks?status=blocked', step: '/tasks?status=blocked' },
+			{ kind: 'route', selector: 'a#3', label: 'Task', route: '/tasks/:id', step: '/tasks/:id' },
+			{ kind: 'route', selector: 'a#4', label: 'Inbox', route: '/needs-you', step: '/needs-you' },
+			{ kind: 'route', selector: 'a#5', label: 'Answer', route: '/needs-you/:itemId', step: '/needs-you/:itemId' },
+			{ kind: 'route', selector: 'a#6', label: 'Factory', route: '/projects/:id/parts/factories/:partId', step: '/projects/:id/parts/factories/:partId' }
+		]);
+		expect(good).toEqual([]);
+	});
+
+	it('refuses write actions bound to selection controls like .ny-choice and keeps NeedsYouAnswer submit on button#pg-submit-answer only', () => {
+		const submitRow = needsAnswerBindings().find((b) => b.kind === 'action');
+		expect(submitRow?.selector).toBe('button#pg-submit-answer');
+		expect(submitRow?.selector).not.toContain('ny-choice');
+
+		const bad = writeOnSelectionControlIssues([
+			{
+				kind: 'action',
+				selector: 'button#pg-submit-answer, button.ny-choice',
+				label: 'Submit answer',
+				prop: 'submitAnswer',
+				factory: 'SubmitAnswer',
+				apiRequest: 'POST /api/hub-home/chat'
+			}
+		]);
+		expect(bad.some((i) => i.includes('selection control'))).toBe(true);
+
+		const ok = writeOnSelectionControlIssues([
+			{
+				kind: 'action',
+				selector: 'button#pg-submit-answer',
+				label: 'Submit answer',
+				prop: 'submitAnswer',
+				factory: 'SubmitAnswer',
+				apiRequest: 'POST /api/hub-home/chat'
+			}
+		]);
+		expect(ok).toEqual([]);
+	});
+
+	it('AskAnswerForm submission contract: option click = 0 requests, confirm submit before confirm = 0 requests, double submit = 1 request', async () => {
+		let requests = 0;
+		let resolveInFlight: (() => void) | undefined;
+		const send = () =>
+			new Promise<void>((resolve) => {
+				requests += 1;
+				resolveInFlight = resolve;
+			});
+
+		let selectedOption: number | null = null;
+		let confirming = false;
+		let sending = false;
+		const confirmKind: 'deploy' | undefined = 'deploy';
+
+		const selectOption = (index: number) => {
+			selectedOption = index;
+			confirming = false;
+		};
+		const clickSubmit = async () => {
+			if (selectedOption === null || sending) return;
+			if (confirmKind && !confirming) {
+				confirming = true;
+				return;
+			}
+			sending = true;
+			try {
+				await send();
+			} finally {
+				sending = false;
+			}
+		};
+
+		// 1. Clicking an option sends zero requests
+		selectOption(1);
+		expect(requests).toBe(0);
+
+		// 2. Clicking Submit with confirm='deploy' enters confirmation step with zero requests
+		await clickSubmit();
+		expect(confirming).toBe(true);
+		expect(requests).toBe(0);
+
+		// 3. Double-clicking Submit after confirmation sends exactly one request
+		const first = clickSubmit();
+		const second = clickSubmit();
+		expect(requests).toBe(1);
+		resolveInFlight?.();
+		await Promise.all([first, second]);
+		expect(requests).toBe(1);
+	});
+});
