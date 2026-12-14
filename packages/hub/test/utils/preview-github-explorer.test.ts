@@ -34,11 +34,11 @@ function read(
 	id: string | null = 'owner',
 	method = 'GET',
 	environment = 'staging',
-	owner = 'owner'
+	linked = async (actor: string) => actor === 'owner'
 ) {
 	return serveProjects(
 		new Request('https://preview.example/api/preview-explorer/' + path, { method }),
-		{ owner, environment, resolve: async () => (id ? { actor: { id } } : null), snapshot }
+		{ linked, environment, resolve: async () => (id ? { actor: { id } } : null), snapshot }
 	);
 }
 it.each(paths)('protects %s even with a warm catalog', async (path) => {
@@ -58,7 +58,11 @@ it.each(paths)('protects %s even with a warm catalog', async (path) => {
 	for (const method of ['HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'])
 		expect((await read(path, 'owner', method)).status).toBe(405);
 	expect((await read(path, 'owner', 'GET', 'production')).status).toBe(404);
-	expect((await read(path, 'owner', 'GET', 'staging', '')).status).toBe(404);
+	const failed = await read(path, 'owner', 'GET', 'staging', async () => {
+		throw Error('unavailable');
+	});
+	expect(failed.status).toBe(503);
+	expect(await failed.text()).toBe('');
 	expect(snapshot).not.toHaveBeenCalled();
 });
 it('maps the five factory contracts into the corresponding page inputs', async () => {
@@ -86,4 +90,12 @@ it.each([
 	'harness/parts/widgets'
 ])('refuses %s', async (path) => {
 	expect((await read(path)).status).toBe(404);
+});
+
+it('checks the session account again after unlinking, even with a warm cache', async () => {
+	const linked = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+	const request = () => read('projects', 'other-linked-user', 'GET', 'staging', linked);
+	expect((await request()).status).toBe(200);
+	expect((await request()).status).toBe(403);
+	expect(linked.mock.calls).toEqual([['other-linked-user'], ['other-linked-user']]);
 });

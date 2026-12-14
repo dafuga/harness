@@ -11,16 +11,22 @@ export async function stageExplorer(worktree: string) {
 		`
 import {env} from '$env/dynamic/private';
 import {hubEnvConfig} from '../../../../configs/development-tooling/hubEnvConfig';
-import {overviewSessions} from '../../tracker-overview/trackerOverviewPolicy';
+import {createHubRouteSessions} from '../../../../utils/networking-security/hub-route-shell/hubRouteSession';
+import {hubRemote} from '../../[...path]/hubRemote';
 import {serveProjects} from '$lib/preview/github-explorer/serveProjects';
 import snapshot from './snapshot.server.json';
 import type {RequestHandler} from './$types';
-export const GET:RequestHandler=({request,platform})=>{
+export const fallback:RequestHandler=({request,platform})=>{
  const config=hubEnvConfig({...env,...platform?.env});
  return serveProjects(request,{
  environment:config.HARNESS_ENVIRONMENT,
- owner:config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
- resolve:async request=>overviewSessions(config)?.resolve(request)??null,
+ resolve:async request=>createHubRouteSessions(config)?.resolve(request)??null,
+ linked:async id=>{
+  const remote=hubRemote(config);
+  if(!remote) throw Error('No directory');
+  const computers=await remote.relay.computers({id},true);
+  return computers.length>0;
+ },
  snapshot:()=>snapshot
  });
 };

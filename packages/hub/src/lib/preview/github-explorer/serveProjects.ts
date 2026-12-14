@@ -26,7 +26,7 @@ interface Snapshot {
 }
 interface Access {
 	environment?: string;
-	owner?: string;
+	linked: (actor: string) => Promise<boolean>;
 	resolve: (request: Request) => Promise<{ actor: { id: string } } | null>;
 	snapshot: () => Snapshot;
 }
@@ -94,7 +94,6 @@ export async function serveProjects(request: Request, access: Access) {
 	const path = url.pathname.slice('/api/preview-explorer/'.length);
 	if (
 		!['local', 'staging'].includes(access.environment ?? '') ||
-		!access.owner?.trim() ||
 		!url.pathname.startsWith('/api/preview-explorer/') ||
 		url.search ||
 		!/^(projects|harness(\/images\/[A-Za-z0-9_-]+|\/parts(\/(pages|components|factories)(\/[a-zA-Z0-9_.-]+)?)?)?)$/.test(
@@ -106,7 +105,7 @@ export async function serveProjects(request: Request, access: Access) {
 	try {
 		const session = await access.resolve(request);
 		if (!session) return refuse(401);
-		if (session.actor.id !== access.owner) return refuse(403);
+		if (!session.actor.id || !(await access.linked(session.actor.id))) return refuse(403);
 		const source = access.snapshot();
 		if (path.startsWith('harness/images/')) {
 			const name = path.split('/')[2];

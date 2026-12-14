@@ -32,8 +32,9 @@ export async function readProjects(
 				error: null,
 				staleNotice: null
 			};
-		if (response.status === 401 || response.status === 403)
-			return failed('Sign in as the project owner to see this project.');
+		if (response.status === 401) return failed('Sign in to see projects.');
+		if (response.status === 403) return failed('Link a computer to your account to see projects.');
+		if (response.status === 503) return failed('Could not check the linked computer. Try again.');
 		if (response.status === 404) return failed('Project or part not found.');
 	} catch {}
 	return failed('Could not load the project. Try again.');
