@@ -7,7 +7,10 @@ import { decodeGeminiReply } from './factoryRunGemini';
 import {
 	acquireMuseSlot,
 	readMuseTraceStatusSince,
+	recordMuseProviderDown,
+	recordMuseProviderHealthy,
 	recordMuseRateLimit,
+	resolveMuseLimiterConfig,
 	type MuseLimiterConfig
 } from './factoryRunMuseLimiter';
 
@@ -198,11 +201,11 @@ async function runMuseOnce(
 					);
 				}
 				if ((sawRetrying || trace.has5xx) && !hasJsonAnswer(capturedOut)) {
-					const backoff = await recordMuseRateLimit(opts.limiter);
-					const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
+					const down = await recordMuseProviderDown(opts.limiter);
+					const secs = Math.max(1, Math.round(down.probeIntervalMs / 1000));
 					return fail(
 						'PROVIDER_DOWN',
-						`Muse provider is down (${trace.has5xx ? 'HTTP 5xx' : 'retrying meta model stream'} until timeout); ${secs}s pause applied, no attempt counted, no page fault — run --resume once provider recovers.`
+						`Muse provider is down (${trace.has5xx ? 'HTTP 5xx' : 'retrying meta model stream'} until timeout); probing every ${secs}s, no attempt counted, no page fault — run --resume once provider recovers.`
 					);
 				}
 				const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
@@ -243,17 +246,18 @@ async function runMuseOnce(
 		(sawRetryingOnExit || PROVIDER_DOWN_5XX_RE.test(combined) || exitTrace.has5xx) &&
 		!hasJsonAnswer(output)
 	) {
-		const backoff = await recordMuseRateLimit(opts.limiter);
-		const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
+		const down = await recordMuseProviderDown(opts.limiter);
+		const secs = Math.max(1, Math.round(down.probeIntervalMs / 1000));
 		return fail(
 			'PROVIDER_DOWN',
-			`Muse provider is down${exitTrace.has5xx ? ' (HTTP 5xx)' : stderrTail ? ` (${stderrTail})` : ' (retrying meta model stream / 5xx)'}; ${secs}s pause applied, no attempt counted, no page fault — run --resume once provider recovers.`
+			`Muse provider is down${exitTrace.has5xx ? ' (HTTP 5xx)' : stderrTail ? ` (${stderrTail})` : ' (retrying meta model stream / 5xx)'}; probing every ${secs}s, no attempt counted, no page fault — run --resume once provider recovers.`
 		);
 	}
 	if (result.code !== 0 || !extractMuseReplyText(output).trim()) {
 		const detail = stderrTail ? `: ${stderrTail}` : ' (no answer)';
 		return fail('E_MODEL_EXEC', `Muse subscription request failed (exit ${result.code})${detail}`);
 	}
+	await recordMuseProviderHealthy(opts.limiter);
 	return output;
 }
 
@@ -264,23 +268,47 @@ async function runMuse(
 	prompt: string,
 	opts: MuseRunOptions
 ): Promise<string> {
-	try {
-		return await runMuseOnce(cwd, model, effort, prompt, opts);
-	} catch (firstError) {
-		const firstCode = (firstError as { code?: unknown } | null)?.code;
-		if (firstCode !== 'E_MODEL_TIMEOUT') throw firstError;
+	const cfg = resolveMuseLimiterConfig(opts.limiter);
+	const outageWaitStart = Date.now();
+	let firstTimeoutError: unknown;
+	for (;;) {
 		try {
-			return await runMuseOnce(cwd, model, effort, prompt, opts);
-		} catch (secondError) {
-			const firstMsg = firstError instanceof Error ? firstError.message : String(firstError);
-			const secondMsg = secondError instanceof Error ? secondError.message : String(secondError);
-			if (secondError && typeof secondError === 'object') {
-				(secondError as { repairAttempts?: unknown }).repairAttempts = [
-					{ attempt: 0, status: 'failed', error: firstMsg },
-					{ attempt: 1, status: 'failed', error: secondMsg }
-				];
+			return await runMuseOnce(cwd, model, effort, prompt, {
+				...opts,
+				limiter: { ...opts.limiter, outageWaitStart }
+			});
+		} catch (error) {
+			const code = (error as { code?: unknown } | null)?.code;
+			if (code === 'PROVIDER_DOWN') {
+				if (cfg.outageMaxWaitMs > 0) {
+					if (Date.now() - outageWaitStart < cfg.outageMaxWaitMs) {
+						continue;
+					}
+					const sinceIso = new Date(outageWaitStart).toISOString();
+					const secs = Math.max(1, Math.round(cfg.outageMaxWaitMs / 1000));
+					const err = new Error(
+						`PROVIDER_DOWN: Muse provider remained down (waiting for provider since ${sinceIso}; exceeded ${secs}s max wait); no attempt counted, no page fault — run --resume once provider recovers.`
+					);
+					(err as { code?: string }).code = 'PROVIDER_DOWN';
+					throw err;
+				}
+				throw error;
 			}
-			throw secondError;
+			if (code === 'E_MODEL_TIMEOUT' && !firstTimeoutError) {
+				firstTimeoutError = error;
+				continue;
+			}
+			if (firstTimeoutError) {
+				const firstMsg = firstTimeoutError instanceof Error ? firstTimeoutError.message : String(firstTimeoutError);
+				const secondMsg = error instanceof Error ? error.message : String(error);
+				if (error && typeof error === 'object') {
+					(error as { repairAttempts?: unknown }).repairAttempts = [
+						{ attempt: 0, status: 'failed', error: firstMsg },
+						{ attempt: 1, status: 'failed', error: secondMsg }
+					];
+				}
+			}
+			throw error;
 		}
 	}
 }
