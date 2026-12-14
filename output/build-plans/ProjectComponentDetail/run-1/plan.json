@@ -47,7 +47,7 @@
       },
       {
         "kind": "field",
-        "selector": "main, section[aria-labelledby=\"inputs-heading\"], section[aria-labelledby=\"used-in-heading\"], section[aria-labelledby=\"uses-heading\"], section[aria-labelledby=\"factories-heading\"]",
+        "selector": "main, section:nth-of-type(2), section:nth-of-type(3), section:nth-of-type(4), section:nth-of-type(5), section:nth-of-type(6), section:nth-of-type(7), section:nth-of-type(8)",
         "label": "part"
       },
       {
