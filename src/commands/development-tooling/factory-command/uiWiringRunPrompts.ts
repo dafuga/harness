@@ -52,7 +52,7 @@ function taskDetailRules(target: string) {
 	if (/^(Hub)?Agents(Page)?$/.test(target))
 		return 'On AgentCard, render agent.name as the card title heading (<h2>{agent.name}</h2>) and render agent.currentTask only when present ({#if agent.currentTask}), never as the sole card title since currentTask can be null in disabled/idle states.';
 	if (/^(Hub)?NeedsYouAnswer(Page)?$/.test(target))
-		return 'HubNeedsYouAnswerPage owns ask: OpenAskSummary | null (one ask by :itemId, never the whole list) and submitAnswer, passing ask.title to PageHeading and (question, options, confirm, submitAnswer) to AskAnswerForm. Render the back link to /needs-you and the agent/project metadata from ask.agentId (NEVER hardcode "Harness Hub · Astra"). Bind SubmitAnswer (POST /api/hub-home/chat) ONLY to button#pg-submit-answer (never to option controls). Option selection starts EMPTY (null) with Submit disabled until an option is chosen; clicking an option sends zero requests; when confirm is set (deploy|money|secret), clicking Submit enters a second confirmation step with zero requests and only sends after explicit confirmation; double-clicking Submit while sending fires at most one request. Cover states: populated, selected, confirming, sending, sent, and failed with Retry. Never reuse HubHomeChoices.';
+		return 'HubNeedsYouAnswerPage owns ask: OpenAskSummary | null (one ask by :itemId, never the whole list) and submitAnswer, passing ask.title to PageHeading and (question, options, confirm, submitAnswer) to AskAnswerForm. Render the back link to /needs-you above PageHeading and omit raw agent IDs like "agent-1" (never hardcode "Harness Hub · Astra"). Keep the h1 left edge aligned with the form card left edge. Inside AskAnswerForm, place button#pg-submit-answer INSIDE the form card right below the confirm strip (never bind SubmitAnswer to option controls). In populated state, NO option is selected (all radios hollow) and Submit answer is disabled; clicking an option updates local selection with zero requests (state "selected": accent border, filled radio, Submit enabled); when confirm is deploy|money|secret, clicking Submit enters a second explicit confirmation step with zero requests and only calls submitAnswer(itemId, choice) after explicit confirmation; double-clicking Submit while sending fires at most one request; when ask is null render a not-found message without the form. Cover states: populated, selected, confirming, sending, sent, failed with Retry, empty. Never reuse HubHomeChoices.';
 	if (/^(Hub)?NeedsYouList(Page)?$/.test(target))
 		return 'HubNeedsYouListPage owns asks: OpenAskSummary[] from ReadOpenAsks (GET /api/needs-you) and renders each ask in <AskCard> linking to /needs-you/ + encodeURIComponent(ask.itemId). Never put a form or submit button inside a card. In empty state, render the visible sentence "Nothing needs you right now" with zero cards.';
 	if (/^(Hub)?Reminders(Page)?$/.test(target))
@@ -191,7 +191,7 @@ function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
 	}
 	if (nullableProps.size) {
 		parts.push(
-			`Nullable page props (must accept | null in $props() type and default to null so empty/missing states mount cleanly): ${[...nullableProps].sort().join(', ')}.`
+			`Nullable page props (MUST declare "| null" in $props() type, default to null, and render a visible empty-state sentence when the prop is null instead of a blank card): ${[...nullableProps].sort().join(', ')}.`
 		);
 	}
 	if (hasDateField || plan.bindings.some((b) => /(?:At|Date)$/.test(b.prop))) {
