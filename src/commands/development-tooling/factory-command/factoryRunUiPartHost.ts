@@ -15,21 +15,32 @@ function validHostToken(value: unknown): string | undefined {
 
 export type LocalTrackerProfile = { node?: string; role?: string; uiRenderHost?: string };
 export type TrackerMachineEntry = { node: string; role?: string; status?: string };
-export type UiPartHostDeps = { listTrackerMachines?: () => TrackerMachineEntry[] | undefined };
+export type UiPartHostDeps = {
+	listTrackerMachines?: () => TrackerMachineEntry[] | undefined;
+	retryDelaysMs?: readonly number[];
+	sleepSync?: (ms: number) => void;
+};
 
-let cachedTrackerMachines: TrackerMachineEntry[] | null | undefined;
+const DEFAULT_HOST_RETRY_DELAYS_MS = [10_000, 30_000, 60_000] as const;
+
+function defaultSleepSync(ms: number): void {
+	if (ms <= 0) return;
+	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+let cachedTrackerMachines: TrackerMachineEntry[] | undefined;
 
 export function resetTrackerMachinesCacheForTests(): void {
 	cachedTrackerMachines = undefined;
 }
 
 function listTrackerMachines(): TrackerMachineEntry[] | undefined {
-	if (cachedTrackerMachines !== undefined) return cachedTrackerMachines ?? undefined;
+	if (cachedTrackerMachines !== undefined) return cachedTrackerMachines;
 	try {
 		const res = spawnSync('tracker', ['machines', '--json'], { encoding: 'utf8', timeout: 5_000 });
-		if (res.status !== 0 || !res.stdout) return (cachedTrackerMachines = null), undefined;
+		if (res.status !== 0 || !res.stdout) return undefined;
 		const parsed: unknown = JSON.parse(res.stdout);
-		if (!Array.isArray(parsed)) return (cachedTrackerMachines = null), undefined;
+		if (!Array.isArray(parsed)) return undefined;
 		const entries: TrackerMachineEntry[] = [];
 		for (const item of parsed) {
 			if (!item || typeof item !== 'object') continue;
@@ -42,9 +53,10 @@ function listTrackerMachines(): TrackerMachineEntry[] | undefined {
 				status: typeof rec['status'] === 'string' ? rec['status'].trim() : undefined
 			});
 		}
-		return (cachedTrackerMachines = entries);
+		if (entries.length > 0) cachedTrackerMachines = entries;
+		return entries;
 	} catch {
-		return (cachedTrackerMachines = null), undefined;
+		return undefined;
 	}
 }
 
@@ -83,8 +95,8 @@ function readConfiguredRenderHostFromDisk(profile?: LocalTrackerProfile): string
 	return validHostToken(readConfigJson('ui-render-host.json')?.host) ?? profile?.uiRenderHost;
 }
 
-function failHost(message: string): never {
-	throw Object.assign(new Error(message), { code: 'UI_PART_TRANSPORT_FAILED' });
+function failHost(message: string, code = 'UI_PART_TRANSPORT_FAILED'): never {
+	throw Object.assign(new Error(message), { code, stage: 'host' });
 }
 
 function isKnownHostWorkTarget(target: string, machines: TrackerMachineEntry[]): boolean {
@@ -124,9 +136,21 @@ export function resolveUiPartTransportHost(
 		failHost(`Transport target "${candidate}" cannot be the local hub host`);
 	}
 	if (!inVitest || deps?.listTrackerMachines) {
-		const machines = (deps?.listTrackerMachines ?? listTrackerMachines)();
+		const listFn = deps?.listTrackerMachines ?? listTrackerMachines;
+		const runningUnderVitest = inVitest || '__vitest_worker__' in globalThis;
+		const delays = deps?.retryDelaysMs ?? (runningUnderVitest ? [] : DEFAULT_HOST_RETRY_DELAYS_MS);
+		const sleepFn = deps?.sleepSync ?? defaultSleepSync;
+		let machines: TrackerMachineEntry[] | undefined;
+		for (let attempt = 0; attempt <= delays.length; attempt++) {
+			machines = listFn();
+			if (machines) break;
+			if (attempt < delays.length) sleepFn(delays[attempt]);
+		}
 		if (!machines) {
-			failHost(`Cannot verify transport target "${candidate}" against tracker machines`);
+			failHost(
+				`[stage=host] Cannot verify transport target "${candidate}" against tracker machines`,
+				'E_HOST_VERIFICATION_FAILED'
+			);
 		}
 		if (!isKnownHostWorkTarget(candidate, machines)) {
 			failHost(`Transport target "${candidate}" is not a known tracker host-work target`);

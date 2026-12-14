@@ -12,6 +12,8 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartHost';
 import { runUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
 import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
+import { isLimitStepFailure, isResumableStepFailure } from '../src/commands/development-tooling/factory-command/factoryRunResume';
+import { runUiVisualRepairLoop } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
 import { transportFixture } from './support/uiPartTransportFixture';
 import { fakeWireTester, wireRemoteStageDir } from './support/uiPartWireFixture';
 import { withTempDir } from './support/temporary';
@@ -234,9 +236,89 @@ describe('UI part host guard', () => {
 			).rejects.toThrow(/not a UI render host role/i);
 
 			// 3. Sender computer without tracker on PATH => REFUSED (tracker check stays mandatory)
-			expect(() => resolveUiPartTransportHost({ PATH: '' })).toThrow(
+			expect(() => resolveUiPartTransportHost({ PATH: '' }, { retryDelaysMs: [] })).toThrow(
 				/Cannot verify transport target "render-worker-2" against tracker machines/
 			);
+		});
+	});
+
+	test('transient tracker dropout retries with backoff (fails twice then succeeds); persistent dropout stops resumable with 0 model rounds', async () => {
+		await withProfile({ node: 'primary-dev-host', role: 'hub' }, { host: 'render-worker-2' })(async () => {
+			// 1. Fails twice, succeeds on 3rd attempt
+			let calls = 0;
+			const slept: number[] = [];
+			const host = resolveUiPartTransportHost(
+				{ VITEST: '' },
+				{
+					listTrackerMachines: () => (++calls <= 2 ? undefined : KNOWN_MACHINES),
+					retryDelaysMs: [10_000, 30_000, 60_000],
+					sleepSync: (ms) => slept.push(ms)
+				}
+			);
+			expect(host).toBe('render-worker-2');
+			expect(calls).toBe(3);
+			expect(slept).toEqual([10_000, 30_000]);
+
+			// 2. Unknown host fails immediately with 0 retries (safety check stays strict)
+			const unknownSlept: number[] = [];
+			expect(() =>
+				resolveUiPartTransportHost(
+					{ VITEST: '', HARNESS_UI_REMOTE_HOST: 'unknown-host' },
+					{
+						listTrackerMachines: () => KNOWN_MACHINES,
+						retryDelaysMs: [10_000, 30_000, 60_000],
+						sleepSync: (ms) => unknownSlept.push(ms)
+					}
+				)
+			).toThrow(/not a known tracker host-work target/);
+			expect(unknownSlept).toEqual([]);
+
+			// 3. Persistent tracker dropout exhausts retries, fails with stage=host + E_HOST_VERIFICATION_FAILED,
+			// is resumable, and burns 0 model rounds in the visual repair loop
+			const allSlept: number[] = [];
+			let caught: (Error & { code?: string; stage?: string }) | undefined;
+			try {
+				resolveUiPartTransportHost(
+					{ VITEST: '' },
+					{
+						listTrackerMachines: () => undefined,
+						retryDelaysMs: [10_000, 30_000, 60_000],
+						sleepSync: (ms) => allSlept.push(ms)
+					}
+				);
+			} catch (err) {
+				caught = err as Error & { code?: string; stage?: string };
+			}
+			expect(allSlept).toEqual([10_000, 30_000, 60_000]);
+			expect(caught?.code).toBe('E_HOST_VERIFICATION_FAILED');
+			expect(caught?.stage).toBe('host');
+			expect(caught?.message).toMatch(/\[stage=host\].*Cannot verify transport target "render-worker-2"/);
+
+			const failedReceipt = {
+				stepId: 'test-part-and-eye-review',
+				status: 'failed' as const,
+				attempts: 1,
+				costUsd: 0,
+				outputs: [],
+				error: caught?.message,
+				errorCode: caught?.code
+			};
+			expect(isLimitStepFailure(failedReceipt)).toBe(true);
+			expect(isResumableStepFailure('UIBuildFactory', failedReceipt)).toBe(true);
+
+			let modelCalls = 0;
+			const loopRes = await runUiVisualRepairLoop({
+				triggerStep: 'test-part-and-eye-review',
+				initialError: caught!.message,
+				bag: {},
+				runStep: async () => {
+					modelCalls += 1;
+					return { failed: true, error: caught!.message };
+				}
+			});
+			expect(loopRes.recovered).toBe(false);
+			expect(loopRes.rounds).toEqual([]);
+			expect(modelCalls).toBe(0);
 		});
 	});
 });

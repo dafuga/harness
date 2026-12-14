@@ -1,7 +1,33 @@
 // @harness-uid u_kw7hf3onif
-import type { RouteParamBinding, RouteParamPlan } from './uiWiringRouteParams.types';
 
-export type { RouteParamBinding, RouteParamPlan };
+export type RouteParamBinding = {
+	kind: 'action' | 'field' | 'route';
+	selector: string;
+	label: string;
+	component: string;
+	prop: string;
+	factory: string;
+	step: string;
+	port: string;
+	route?: string;
+	apiRequest?: string;
+	module?: string;
+	moduleSha256?: string | null;
+	definitionSha256?: string | null;
+};
+
+export type RouteParamPlan = {
+	target?: string;
+	kind?: 'page' | 'component';
+	bindings: RouteParamBinding[];
+	components?: Array<{
+		component: string;
+		actions: string[];
+		fields: string[];
+		missingFactories: string[];
+	}>;
+	states: Array<Record<string, unknown>>;
+};
 
 const PROJECT_ID_ROUTE_RE = /\/projects\/:(?:id|projectId)(?:\/|$)/i;
 const PROJECT_ID_SOURCES = new Set(['projectId', 'project', 'projects', 'overview']);
@@ -44,8 +70,23 @@ export function missingRouteParamIssues(plan: RouteParamPlan): string[] {
 	];
 }
 
-function buildProjectIdBinding(pageComp: string): RouteParamBinding {
-	return {
+/**
+ * Deterministically add a required `projectId` page prop (source "route param") and its
+ * fixture value across all applicable states (including `empty`) whenever a page binds
+ * `/projects/:id/...` routes with no project-id-bearing record (`project`/`projects`/`overview`).
+ * Pages that already supply a project id (`Projects`, `ProjectDetail`, `ProjectParts`) are unchanged.
+ */
+export function ensureRouteParamBindings<T extends RouteParamPlan>(
+	plan: T
+): { plan: T; changed: boolean } {
+	if (plan.kind === 'component') return { plan, changed: false };
+	const pageComp = findPageComponent(plan);
+	if (!pageComp) return { plan, changed: false };
+	if (!projectIdRoutes(plan).length || hasProjectIdSource(plan, pageComp)) {
+		return { plan, changed: false };
+	}
+
+	const routeParamBinding: RouteParamBinding = {
 		kind: 'field',
 		selector: 'main',
 		label: 'Project ID (route param)',
@@ -59,37 +100,8 @@ function buildProjectIdBinding(pageComp: string): RouteParamBinding {
 		moduleSha256: null,
 		definitionSha256: null
 	};
-}
 
-function addProjectIdToState(state: Record<string, unknown>, pageComp: string): Record<string, unknown> {
-	if (typeof state.notApplicable === 'string' && state.notApplicable.trim()) return state;
-	const fp = state.fixtureProps as Record<string, Record<string, unknown>> | undefined;
-	if (!fp || typeof fp !== 'object') return state;
-	const pageProps = fp[pageComp] ?? {};
-	if (typeof pageProps.projectId === 'string' && pageProps.projectId.trim()) return state;
-	return {
-		...state,
-		fixtureProps: {
-			...fp,
-			[pageComp]: { ...pageProps, projectId: 'project-example' }
-		}
-	};
-}
-
-/**
- * Deterministically add a required `projectId` page prop (source "route param") and its
- * fixture value across all applicable states (including `empty`) whenever a page binds
- * `/projects/:id/...` routes with no project-id-bearing record (`project`/`projects`/`overview`).
- */
-export function ensureRouteParamBindings<T extends RouteParamPlan>(
-	plan: T
-): { plan: T; changed: boolean } {
-	if (plan.kind === 'component') return { plan, changed: false };
-	const pageComp = findPageComponent(plan);
-	if (!pageComp || !projectIdRoutes(plan).length || hasProjectIdSource(plan, pageComp)) {
-		return { plan, changed: false };
-	}
-	const nextBindings = [...plan.bindings, buildProjectIdBinding(pageComp)];
+	const nextBindings = [...plan.bindings, routeParamBinding];
 	const nextComponents = plan.components?.map((c) =>
 		c.component === pageComp
 			? {
@@ -100,7 +112,22 @@ export function ensureRouteParamBindings<T extends RouteParamPlan>(
 				}
 			: c
 	);
-	const nextStates = plan.states.map((state) => addProjectIdToState(state, pageComp));
+
+	const nextStates = plan.states.map((state) => {
+		if (typeof state.notApplicable === 'string' && state.notApplicable.trim()) return state;
+		const fp = state.fixtureProps as Record<string, Record<string, unknown>> | undefined;
+		if (!fp || typeof fp !== 'object') return state;
+		const pageProps = fp[pageComp] ?? {};
+		if (typeof pageProps.projectId === 'string' && pageProps.projectId.trim()) return state;
+		return {
+			...state,
+			fixtureProps: {
+				...fp,
+				[pageComp]: { ...pageProps, projectId: 'project-example' }
+			}
+		};
+	});
+
 	return {
 		plan: {
 			...plan,

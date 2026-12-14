@@ -1,8 +1,12 @@
 // @harness-uid u_kw7hf3onif
 import type { AST } from 'svelte/compiler';
-import type { HollowBinding } from './uiWiringHollowChecks.types';
 
-export type { HollowBinding };
+export type HollowBinding = {
+	kind: 'action' | 'field' | 'route';
+	component: string;
+	prop: string;
+	factory: string;
+};
 
 const ROUTE_PARAM_HREF_RE = /\/:([A-Za-z]\w*)\b/;
 const SAMPLE_DESIGN_TEXT_RE =
@@ -83,99 +87,6 @@ function attrTextLiteral(el: Record<string, unknown>, name: string): string | un
 	return part.type === 'Text' ? part.data : undefined;
 }
 
-function buildChildBindingMaps(
-	path: string,
-	bindings: readonly HollowBinding[],
-	remoteReadBindings: readonly HollowBinding[]
-) {
-	const remoteChildProps = new Map<string, Set<string>>();
-	for (const b of remoteReadBindings) {
-		if (b.component === path) continue;
-		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
-		const set = remoteChildProps.get(compName) ?? new Set<string>();
-		set.add(b.prop);
-		remoteChildProps.set(compName, set);
-	}
-	const childActionProps = new Map<string, Set<string>>();
-	for (const b of bindings) {
-		if (b.kind !== 'action' || b.component === path) continue;
-		if (b.factory === 'ui-local' && /^(?:toggle|expand|collapse)/i.test(b.prop)) continue;
-		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
-		const set = childActionProps.get(compName) ?? new Set<string>();
-		set.add(b.prop);
-		childActionProps.set(compName, set);
-	}
-	return { remoteChildProps, childActionProps };
-}
-
-function checkComponentBoundProps(
-	compName: string,
-	attrs: Array<Record<string, unknown>>,
-	boundProps: Set<string> | undefined,
-	issues: string[]
-): void {
-	if (!boundProps) return;
-	for (const attr of attrs) {
-		if (attr.type === 'Attribute' && typeof attr.name === 'string' && boundProps.has(attr.name) && isStaticOrEmptyAttr(attr)) {
-			issues.push(
-				`Child <${compName}> bound prop "${attr.name}" receives a static/empty literal instead of dynamic data; pass the page's data prop (e.g. ${attr.name}={...}).`
-			);
-		}
-	}
-}
-
-function checkComponentNode(
-	node: Record<string, unknown>,
-	isPage: boolean,
-	declaredProps: ReadonlySet<string>,
-	remoteChildProps: Map<string, Set<string>>,
-	childActionProps: Map<string, Set<string>>,
-	issues: string[]
-): void {
-	const compName = String(node.name ?? '');
-	const attrs = (node.attributes as Array<Record<string, unknown>> | undefined) ?? [];
-	checkComponentBoundProps(compName, attrs, remoteChildProps.get(compName), issues);
-	const actionProps = isPage ? childActionProps.get(compName) : undefined;
-	for (const act of actionProps ?? []) {
-		if (!declaredProps.has(act)) {
-			issues.push(
-				`Page renders <${compName}> with planned action "${act}" but does not declare "${act}" in $props(); declare ${act} in $props() and pass ${act}={${act}} to <${compName}>.`
-			);
-		}
-		const passed = attrs.find((a) => a.type === 'Attribute' && a.name === act);
-		if (!passed || isStaticOrEmptyAttr(passed)) {
-			issues.push(
-				`Child <${compName}> planned action "${act}" is omitted or empty; pass the page's "${act}" prop (e.g. <${compName} ${act}={${act}} />).`
-			);
-		}
-	}
-}
-
-function checkTemplateNode(node: Record<string, unknown>, issues: string[]): void {
-	if (node.type === 'RegularElement' && node.name === 'a') {
-		const href = attrTextLiteral(node, 'href');
-		const paramMatch = href ? ROUTE_PARAM_HREF_RE.exec(href) : null;
-		if (href && paramMatch) {
-			issues.push(
-				`Anchor href "${href}" contains an unexpanded route parameter ":${paramMatch[1]}"; build the URL dynamically from the record id (e.g. href={\`/.../\${encodeURIComponent(row.id)}\`}).`
-			);
-		}
-	}
-	if (node.type === 'Text' && typeof node.data === 'string') {
-		const sampleMatch = node.data.trim() ? SAMPLE_DESIGN_TEXT_RE.exec(node.data.trim()) : null;
-		if (sampleMatch) {
-			issues.push(
-				`Template renders hardcoded design sample text ("${sampleMatch[0]}"); bind it to a dynamic data prop instead of copying sample text from the design.`
-			);
-		}
-	}
-	if (node.type === 'ClassDirective' && node.name === 'is-selected' && isIndexZeroComparison(node.expression)) {
-		issues.push(
-			`Selection class "is-selected" is hardcoded to index 0; bind selection to a reactive $state variable updated on user interaction.`
-		);
-	}
-}
-
 /**
  * Refuse hollow generated Svelte pages/components:
  * (a) Page declares no $props() data prop even though the plan reads remote operations.
@@ -195,17 +106,100 @@ export function checkHollowUiSource(params: {
 	const remoteReadBindings = bindings.filter(
 		(b) => b.kind === 'field' && b.factory !== 'ui-local' && b.factory !== 'route'
 	);
+
+	// (a) Page with remote read operation(s) must declare at least one data prop in $props()
 	if (isPage && remoteReadBindings.length > 0 && declaredProps.size === 0) {
 		const ops = [...new Set(remoteReadBindings.map((b) => b.factory))].join(', ');
 		issues.push(
 			`Page plan reads ${ops} but declares no data props in $props(); declare the page's data prop(s) and pass them to child components.`
 		);
 	}
-	const { remoteChildProps, childActionProps } = buildChildBindingMaps(path, bindings, remoteReadBindings);
+
+	// Build map of child component name -> remote-bound field prop names & action prop names
+	const remoteChildProps = new Map<string, Set<string>>();
+	for (const b of remoteReadBindings) {
+		if (b.component === path) continue;
+		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
+		const set = remoteChildProps.get(compName) ?? new Set<string>();
+		set.add(b.prop);
+		remoteChildProps.set(compName, set);
+	}
+	const childActionProps = new Map<string, Set<string>>();
+	for (const b of bindings) {
+		if (b.kind !== 'action' || b.component === path) continue;
+		if (b.factory === 'ui-local' && /^(?:toggle|expand|collapse)/i.test(b.prop)) continue;
+		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
+		const set = childActionProps.get(compName) ?? new Set<string>();
+		set.add(b.prop);
+		childActionProps.set(compName, set);
+	}
+
 	walkNodes(fragment, (node) => {
+		// (b) Child component bound field prop or bound action prop
 		if (node.type === 'Component') {
-			checkComponentNode(node, isPage, declaredProps, remoteChildProps, childActionProps, issues);
+			const compName = String(node.name ?? '');
+			const attrs = (node.attributes as Array<Record<string, unknown>> | undefined) ?? [];
+			const boundProps = remoteChildProps.get(compName);
+			if (boundProps) {
+				for (const attr of attrs) {
+					if (attr.type !== 'Attribute' || typeof attr.name !== 'string') continue;
+					if (!boundProps.has(attr.name)) continue;
+					if (isStaticOrEmptyAttr(attr)) {
+						issues.push(
+							`Child <${compName}> bound prop "${attr.name}" receives a static/empty literal instead of dynamic data; pass the page's data prop (e.g. ${attr.name}={...}).`
+						);
+					}
+				}
+			}
+			const actionProps = isPage ? childActionProps.get(compName) : undefined;
+			if (actionProps) {
+				for (const act of actionProps) {
+					if (!declaredProps.has(act)) {
+						issues.push(
+							`Page renders <${compName}> with planned action "${act}" but does not declare "${act}" in $props(); declare ${act} in $props() and pass ${act}={${act}} to <${compName}>.`
+						);
+					}
+					const passed = attrs.find((a) => a.type === 'Attribute' && a.name === act);
+					if (!passed || isStaticOrEmptyAttr(passed)) {
+						issues.push(
+							`Child <${compName}> planned action "${act}" is omitted or empty; pass the page's "${act}" prop (e.g. <${compName} ${act}={${act}} />).`
+						);
+					}
+				}
+			}
 		}
-		checkTemplateNode(node, issues);
+
+		// (c) Anchor href with unexpanded :param
+		if (node.type === 'RegularElement' && node.name === 'a') {
+			const href = attrTextLiteral(node, 'href');
+			const paramMatch = href ? ROUTE_PARAM_HREF_RE.exec(href) : null;
+			if (href && paramMatch) {
+				issues.push(
+					`Anchor href "${href}" contains an unexpanded route parameter ":${paramMatch[1]}"; build the URL dynamically from the record id (e.g. href={\`/.../\${encodeURIComponent(row.id)}\`}).`
+				);
+			}
+		}
+
+		// (d1) Hardcoded design sample text
+		if (node.type === 'Text' && typeof node.data === 'string') {
+			const trimmed = node.data.trim();
+			const sampleMatch = trimmed ? SAMPLE_DESIGN_TEXT_RE.exec(trimmed) : null;
+			if (sampleMatch) {
+				issues.push(
+					`Template renders hardcoded design sample text ("${sampleMatch[0]}"); bind it to a dynamic data prop instead of copying sample text from the design.`
+				);
+			}
+		}
+
+		// (d2) Fixed class:is-selected={optionIndex === 0}
+		if (
+			node.type === 'ClassDirective' &&
+			node.name === 'is-selected' &&
+			isIndexZeroComparison(node.expression)
+		) {
+			issues.push(
+				`Selection class "is-selected" is hardcoded to index 0; bind selection to a reactive $state variable updated on user interaction.`
+			);
+		}
 	});
 }

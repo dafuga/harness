@@ -16,7 +16,7 @@ const GENERATED_PAGE_ORIGIN_RE =
 	/(?:pageerror@|consoleErrors=|\/built\/|src\/pages\/|\.svelte\b)/i;
 
 export const DETERMINISTIC_STOP_RE =
-	/PROVIDER_DOWN|RATE_LIMITED|AUTH_REQUIRED|E_MODEL_NOT_FOUND|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
+	/PROVIDER_DOWN|RATE_LIMITED|AUTH_REQUIRED|E_MODEL_NOT_FOUND|E_HOST_VERIFICATION_FAILED|\[stage=host\]|Cannot verify transport target|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
 
 export function extractVisualFindings(error: string): string {
 	const freshIdx = error.indexOf('\n\nFresh ');
