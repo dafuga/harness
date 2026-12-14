@@ -11,7 +11,7 @@
     {
       "path": "src/pages/ProjectParts.svelte",
       "componentName": "ProjectParts",
-      "content": "ProjectParts\noverview -> ReadPartsOverview.read-parts-overview\ncomponents -> route /projects/:id/parts/components\ncomponentsSection -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactoriesSection -> route /projects/:id/parts/factories\nharness -> route /projects/:id\nopenComponent -> route /projects/:id/parts/components/:partid\nopenFactory -> route /projects/:id/parts/factories/:partid\nopenPage -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\npagesSection -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "ProjectParts\noverview -> ReadPartsOverview.read-parts-overview\ncomponents -> route /projects/:id/parts/components\ncomponentsSection -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactoriesSection -> route /projects/:id/parts/factories\nproject -> route /projects/:id\nopenComponent -> route /projects/:id/parts/components/:partid\nopenFactory -> route /projects/:id/parts/factories/:partid\nopenPage -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\npagesSection -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "ProjectParts",
       "sharedDependencies": [
         "PageHeading"
@@ -22,7 +22,7 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -214,7 +214,7 @@
         "selector": "nav.ex-crumb a:nth-of-type(2)",
         "label": "Project",
         "component": "src/pages/ProjectParts.svelte",
-        "prop": "harness",
+        "prop": "project",
         "factory": "route",
         "step": "/projects/:id",
         "port": "navigate",
@@ -361,20 +361,7 @@
     "components": [
       {
         "component": "src/pages/ProjectParts.svelte",
-        "actions": [
-          "components -> route /projects/:id/parts/components",
-          "componentsSection -> route /projects/:id/parts/components",
-          "factories -> route /projects/:id/parts/factories",
-          "factoriesSection -> route /projects/:id/parts/factories",
-          "harness -> route /projects/:id",
-          "openComponent -> route /projects/:id/parts/components/:partid",
-          "openFactory -> route /projects/:id/parts/factories/:partid",
-          "openPage -> route /projects/:id/parts/pages/:partid",
-          "pages -> route /projects/:id/parts/pages",
-          "pagesSection -> route /projects/:id/parts/pages",
-          "parts -> route /projects/:id/parts",
-          "projects -> route /projects"
-        ],
+        "actions": [],
         "fields": [
           "overview -> ReadPartsOverview.read-parts-overview"
         ],
@@ -3803,15 +3790,52 @@
     ],
     "states": [
       {
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+      },
+      {
+        "name": "empty",
+        "when": "overview.changedParts is empty and all counts are zero",
+        "shows": "PageHeading title Parts, breadcrumbs and tabs (no tab active), and per-section empty sentences: \"No pages yet\", \"No components yet\", \"No factories yet\".",
+        "fixtureProps": {
+          "src/pages/ProjectParts.svelte": {
+            "overview": {
+              "schema": "parts-overview-v1",
+              "projectId": "sample-project",
+              "projectName": "Sample Project",
+              "commit": "abc1234",
+              "status": "ready",
+              "counts": {
+                "pages": 0,
+                "components": 0,
+                "factories": 0,
+                "changed": 0,
+                "planned": 0,
+                "withPlan": 0
+              },
+              "changedParts": []
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Parts"
+          }
+        }
+      },
+      {
+        "name": "error",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+      },
+      {
         "name": "populated",
-        "when": "overview loaded with at least one part in counts or changedParts",
-        "shows": "PageHeading title Parts, breadcrumb and tabs, Pages, Components and Factories sections with tiles for every item, preview captures or 'No screenshot yet' where absent",
+        "when": "overview.changedParts contains at least two page items, at least two component items and at least two factory items",
+        "shows": "PageHeading title Parts, dynamic breadcrumb, Pages Components and Factories tabs, populated tiles in all three sections, capture image where preview thumbUrl is present and No screenshot yet where preview is null",
         "fixtureProps": {
           "src/pages/ProjectParts.svelte": {
             "overview": {
               "schema": 1,
-              "projectId": "project-example",
-              "commit": "a1b2c3d4",
+              "projectId": "sample-project",
+              "projectName": "Sample Project",
+              "commit": "abc1234",
               "status": "ready",
               "counts": {
                 "pages": 2,
@@ -3867,25 +3891,54 @@
         }
       },
       {
-        "name": "empty",
-        "when": "overview loaded with zero counts and no changedParts",
-        "shows": "PageHeading title Parts, breadcrumbs and tabs (no tab active), and per-section empty sentences: \"No pages yet\", \"No components yet\", \"No factories yet\".",
+        "name": "disabled",
+        "when": "overview is present but navigation from tiles is temporarily unavailable",
+        "shows": "PageHeading title Parts, breadcrumb and tabs, one tile in each section rendered without active navigation affordance",
         "fixtureProps": {
           "src/pages/ProjectParts.svelte": {
             "overview": {
-              "schema": "explorer-overview/v1",
-              "projectId": "project-example",
-              "commit": "a1b2c3d4",
-              "status": "empty",
+              "schema": "parts-overview-v1",
+              "projectId": "sample-project",
+              "projectName": "Sample Project",
+              "commit": "def5678",
+              "status": "ready",
               "counts": {
-                "pages": 0,
-                "components": 0,
-                "factories": 0,
-                "changed": 0,
-                "planned": 0,
-                "withPlan": 0
+                "pages": 1,
+                "components": 1,
+                "factories": 1,
+                "changed": 3,
+                "planned": 3,
+                "withPlan": 2
               },
-              "changedParts": []
+              "changedParts": [
+                {
+                  "id": "dashboard-page",
+                  "title": "Dashboard",
+                  "kind": "page",
+                  "category": "pages",
+                  "preview": {
+                    "scenario": "disabled",
+                    "state": "disabled",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
+                    "url": "/part-previews/8f0adac295b6-thumb.webp"
+                  }
+                },
+                {
+                  "id": "profile-card",
+                  "title": "Profile card",
+                  "kind": "component",
+                  "category": "components",
+                  "preview": null
+                },
+                {
+                  "id": "report-factory",
+                  "title": "Report builder",
+                  "kind": "factory",
+                  "category": "factories",
+                  "preview": null
+                }
+              ]
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
@@ -3894,24 +3947,77 @@
         }
       },
       {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
-      },
-      {
-        "name": "error",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
-      },
-      {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "disabled",
-        "notApplicable": "no disableable controls on this page"
-      },
-      {
         "name": "pending approval",
-        "notApplicable": "no approval action or approval state on this page"
+        "when": "overview.status is pending-approval",
+        "shows": "PageHeading title Parts, breadcrumb and tabs, tiles in all three sections with a pending approval status label and no approval action on this page",
+        "fixtureProps": {
+          "src/pages/ProjectParts.svelte": {
+            "overview": {
+              "schema": "parts-overview-v1",
+              "projectId": "sample-project",
+              "projectName": "Sample Project",
+              "commit": "9abcdef",
+              "status": "pending-approval",
+              "counts": {
+                "pages": 2,
+                "components": 2,
+                "factories": 2,
+                "changed": 4,
+                "planned": 6,
+                "withPlan": 4
+              },
+              "changedParts": [
+                {
+                  "id": "dashboard-page",
+                  "title": "Dashboard",
+                  "kind": "page",
+                  "category": "pages",
+                  "preview": {
+                    "scenario": "pending-approval",
+                    "state": "pending approval",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/0ef00d0a29d1-thumb.webp",
+                    "url": "/part-previews/0ef00d0a29d1-thumb.webp"
+                  }
+                },
+                {
+                  "id": "settings-page",
+                  "title": "Settings",
+                  "kind": "page",
+                  "category": "pages",
+                  "preview": null
+                },
+                {
+                  "id": "profile-card",
+                  "title": "Profile card",
+                  "kind": "component",
+                  "category": "components",
+                  "preview": {
+                    "scenario": "pending-approval",
+                    "state": "pending approval",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
+                    "url": "/part-previews/8f0adac295b6-thumb.webp"
+                  }
+                },
+                {
+                  "id": "report-factory",
+                  "title": "Report builder",
+                  "kind": "factory",
+                  "category": "factories",
+                  "preview": null
+                }
+              ]
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Parts"
+          }
+        }
       }
     ],
     "issues": []
