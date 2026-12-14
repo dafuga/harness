@@ -324,7 +324,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 }
 
 function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
-	const csp = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+	const csp = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
 	const security = '<meta http-equiv="Content-Security-Policy" content="' + csp + '"><link rel="icon" href="data:,">';
 	const runtime = '<script type="importmap">' + imports + '</script>';
 	const mount = '<script type="module" src="/mount.js"></script>';

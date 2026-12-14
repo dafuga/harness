@@ -48,9 +48,10 @@ export async function renderPartStates(
 						context.route('**/*', (route) => {
 							const url = new URL(route.request().url());
 							if (url.origin === origin) {
-								const previewMatch = /^\/part-previews\/([a-f0-9]{12}-(?:thumb|full)\.webp)$/.exec(
-									url.pathname
-								);
+								const previewMatch =
+									/^\/part-previews\/((?:[a-f0-9]{12}-(?:thumb|full)|sample-[a-z0-9-]+)\.webp)$/.exec(
+										url.pathname
+									);
 								if (previewMatch) {
 									const assetPath = join(root, 'packages/hub/static/part-previews', previewMatch[1]);
 									if (existsSync(assetPath)) {
