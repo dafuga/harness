@@ -5,7 +5,11 @@ import { planStateReachIssues } from './factoryRunUiStateReach';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
-import { hubPagesShellStates, isHubPagesShellTarget } from './uiWiringShellStates';
+import {
+	ensureHubPagesShellBindings,
+	hubPagesShellStates,
+	isHubPagesShellTarget
+} from './uiWiringShellStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -72,7 +76,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const pageComp = plan.bindings.find((b) => b.component.includes('/pages/'))?.component;
 	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
 
-	const bindRes = normalizePlanBindings(plan, pageComp, isTaskDetail, hasPageHeadingTitle);
+	const bindRes0 = normalizePlanBindings(plan, pageComp, isTaskDetail, hasPageHeadingTitle);
+	const bindRes = isHubPagesShellTarget(plan.target)
+		? (() => {
+				const sh = ensureHubPagesShellBindings(bindRes0.bindings);
+				return { bindings: sh.bindings, changed: bindRes0.changed || sh.changed };
+			})()
+		: bindRes0;
 	const designRes = normalizePlanDesign(plan, pageComp);
 	const stateRes = normalizePlanStates(designRes.plan, pageComp, isTaskDetail, hasPageHeadingTitle);
 

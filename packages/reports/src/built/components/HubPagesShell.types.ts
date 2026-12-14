@@ -34,4 +34,7 @@ export interface HubPagesShellProps {
 	morePhone?: () => void;
 	accountIdentityNameAvatar?: string;
 	activeScopeWorkPersonal?: string;
+	sampleMode?: boolean;
+	sampleNotice?: string | null;
+	onDismissNotice?: () => void;
 }

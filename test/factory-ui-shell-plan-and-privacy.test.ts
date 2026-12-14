@@ -41,16 +41,32 @@ describe('dynamic privacy check and HubPagesShell v13 plan/topbarActions support
 			const entry = states.find((s) => s.name === na);
 			expect(entry?.notApplicable).toBeTruthy();
 		}
-		for (const active of ['populated', 'personalActive', 'projectsActive', 'phoneMenuOpen', 'phoneMenuEscapeCloses']) {
+		for (const active of [
+			'populated',
+			'personalActive',
+			'projectsActive',
+			'phoneMenuOpen',
+			'phoneMenuEscapeCloses',
+			'noticeShown',
+			'noticeReplaced',
+			'noticeDismissed',
+			'live'
+		]) {
 			const entry = states.find((s) => s.name === active);
 			expect(entry && !entry.notApplicable).toBe(true);
 		}
+		const dismissed = states.find((s) => s.name === 'noticeDismissed');
+		expect(dismissed?.reach?.expectClosedAfter).toEqual(['[data-shell-notice="true"]']);
+		const live = states.find((s) => s.name === 'live');
+		expect(live?.fixtureProps?.['packages/reports/src/built/components/HubPagesShell.svelte']?.sampleMode).toBe(false);
 		const esc = states.find((s) => s.name === 'phoneMenuEscapeCloses');
 		expect(esc?.reach?.expectClosedAfter).toEqual(['nav.more-menu']);
 		expect(esc?.reach?.expectFocusedAfter).toBe('button#nav-more.nav-item');
 
 		const slotMap = hubPagesShellSlotMap();
 		expect(slotMap.slots.some((s) => s.source === 'topbarActions' && s.optional === true)).toBe(true);
+		expect(slotMap.slots.some((s) => s.source === 'sampleMode' && s.optional === true)).toBe(true);
+		expect(slotMap.slots.some((s) => s.source === 'sampleNotice' && s.optional === true)).toBe(true);
 	});
 
 	it('allows optional topbarActions snippet render on HubPagesShell while still refusing arbitrary RenderTag calls', () => {
