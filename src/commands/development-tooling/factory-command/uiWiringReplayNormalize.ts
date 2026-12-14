@@ -150,6 +150,19 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 			} catch { /* keep unresolved so verify reports it */ }
 		}
 	}
+	if (Array.isArray(plan.components)) {
+		const comps = new Set(plan.bindings.map((b) => b.component));
+		plan.components = [...comps].map((component) => {
+			const owned = plan.bindings.filter((b) => b.component === component);
+			const missing = [...new Set(owned.filter((b) => b.factory !== 'ui-local' && b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256)).map((b) => b.factory))];
+			return {
+				component,
+				actions: owned.filter((b) => b.kind === 'action').map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+				fields: owned.filter((b) => b.kind === 'field').map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+				missingFactories: missing
+			};
+		});
+	}
 	const repairedStates = repairMissingPreviewUrls(plan.states, plan.target, root);
 	if (repairedStates.changed) plan.states = repairedStates.value;
 

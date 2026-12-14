@@ -123,6 +123,13 @@ const specs: CompositionSpec[] = [
 			)
 		]
 	},
+	{
+		page: 'TasksBoard',
+		required: [
+			req('TaskCard', BUILT_COMPONENTS_ROOT + 'TaskCard.svelte', 'every column card (including Needs-you one-tap options + Other / reply; no form in the card)'),
+			req('AskAnswerForm', BUILT_COMPONENTS_ROOT + 'AskAnswerForm.svelte', 'the drawer answer form (full question, options grid, free text, confirm step)')
+		]
+	},
 	{ page: 'ProjectParts', required: [pageHeading] },
 	{ page: 'ProjectPages', required: [pageHeading] },
 	{ page: 'ProjectPageDetail', required: [pageHeading] },
@@ -144,7 +151,7 @@ export function compositionSpecFor(target: string): CompositionSpec | undefined 
 	const name = target.trim();
 	const key = pageKey(name);
 	// Hub pages, *Page targets, and the 7 Project* Explorer pages compose; bare sample names (TaskDetail, Cart) pass through.
-	if (!/^Hub/.test(name) && !/Page$/.test(name) && !/^project(?:parts|pages|pagedetail|components|componentdetail|factories|factorydetail)$/.test(key))
+	if (!/^Hub/.test(name) && !/Page$/.test(name) && !/^TasksBoard$/i.test(name) && !/^project(?:parts|pages|pagedetail|components|componentdetail|factories|factorydetail)$/.test(key))
 		return undefined;
 	return specs.find((s) => pageKey(s.page) === key);
 }
