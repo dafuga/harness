@@ -46,7 +46,13 @@ export const stateReach = z.strictObject({
 				selector: label,
 				nth: z.number().int().min(0).max(50).optional(),
 				doubleClick: z.boolean().optional(),
-				fill: z.string().max(400).optional()
+				fill: z.string().max(400).optional(),
+				drag: z
+					.strictObject({
+						from: z.tuple([z.number(), z.number()]),
+						to: z.tuple([z.number(), z.number()])
+					})
+					.optional()
 			})
 		)
 		.min(1)
@@ -113,6 +119,20 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
  });
  if (!spec) return [...rows];
 	const comp = hubComponentPath(root, target) ?? spec.component;
+	if (spec.name === 'FeedbackWidget') {
+		const mapped = rows.map((row) =>
+			spec.isAction(row, rows.length)
+				? { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest }
+				: { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' }
+		) as T[];
+		const ensure = (row: PlanRow) => {
+			if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
+		};
+		ensure({ kind: 'field', selector: 'main', label: 'Sample mode', component: comp, prop: 'sampleMode', factory: 'ui-local', step: 'sample-mode', port: 'sampleMode', apiRequest: 'local only' });
+		ensure({ kind: 'action', selector: 'button.trigger', label: 'Capture page', component: comp, prop: 'capturePage', factory: 'ui-local', step: 'capture-page', port: 'capturePage', apiRequest: 'local only' });
+		ensure({ kind: 'action', selector: '.shot', label: 'Crop screenshot', component: comp, prop: 'cropScreenshot', factory: 'ui-local', step: 'crop-screenshot', port: 'cropScreenshot', apiRequest: 'local only' });
+		return mapped;
+	}
 	if (spec.name === 'ChiefOfStaffWidget') {
 		const mapped = rows.map((row) => {
 			if (spec.isAction(row, rows.length))
