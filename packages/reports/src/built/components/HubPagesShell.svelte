@@ -63,7 +63,7 @@
 
 	let {
 		children,
-		topbarActions,
+		feedbackAction,
 		pathname,
 		workScope,
 		personalScope,
@@ -161,7 +161,6 @@
 			</div>
 		</div>
 		<div class="topbar-actions">
-			{@render topbarActions?.()}
 			<button
 				id="account-btn"
 				class="acct-btn"
@@ -185,23 +184,28 @@
 			{/each}
 		</nav>
 
-		<main class="content">{@render children?.()}</main>
+		<div class="workspace-column">
+			<main class="content">{@render children?.()}</main>
 
-		<button
-			id="chief-btn"
-			class="chief-btn"
-			type="button"
-			data-action="chiefOfStaff"
-			aria-label="Chief of Staff"
-			onclick={chiefOfStaff}
-		>
-			<svg class="ico chat-ico" viewBox="0 0 24 24" aria-hidden="true"
-				><path
-					d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 16V8A1.5 1.5 0 0 1 5 6.5z"
-				/></svg
-			>
-			<span class="chief-full">Chief of Staff</span><span class="chief-short">Chief</span>
-		</button>
+			<div class="corner-actions">
+				<button
+					id="chief-btn"
+					class="chief-btn"
+					type="button"
+					data-action="chiefOfStaff"
+					aria-label="Chief of Staff"
+					onclick={chiefOfStaff}
+				>
+					<svg class="ico chat-ico" viewBox="0 0 24 24" aria-hidden="true"
+						><path
+							d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 16V8A1.5 1.5 0 0 1 5 6.5z"
+						/></svg
+					>
+					<span class="chief-full">Chief of Staff</span><span class="chief-short">Chief</span>
+				</button>
+				{@render feedbackAction?.()}
+			</div>
+		</div>
 	</div>
 
 	<nav
