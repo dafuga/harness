@@ -328,6 +328,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 					const loopRes = await runUiVisualRepairLoop({
 						triggerStep: id,
 						initialError,
+						...(coordinatorFindings ? { coordinatorFindings } : {}),
 						bag: ctx.bag,
 						runStep: async (stepId) => {
 							const targetStep = cfg.spec.steps.find((s) => s.id === stepId);

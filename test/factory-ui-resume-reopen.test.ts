@@ -8,7 +8,13 @@ import {
 	loadLimitResumeState,
 	saveLimitResumeState
 } from '../src/commands/development-tooling/factory-command/factoryRunResume';
-import { runUiVisualRepairLoop } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
+import {
+	buildVisualRepairPrompt,
+	checkCoordinatorForbiddenLiterals,
+	extractForbiddenFindingsLiterals,
+	extractVisualFindings,
+	runUiVisualRepairLoop
+} from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
 import { collectMissingPageContent } from '../src/commands/development-tooling/factory-command/factoryRunUiPageProof';
 import { auditRenderedDomIssues, type RenderedDomSnapshot } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { withTempDir } from './support/temporary';
@@ -263,5 +269,62 @@ describe('--resume --from <step> and pre-land failed build checkpoints', () => {
 		expect(good.some((i) => i.includes('Missing space after comma'))).toBe(false);
 		expect('1,234'.match(/[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g)).toBeNull();
 		expect('Primary Mac,Studio Mac'.match(/[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g)).toEqual(['Mac,Studio']);
+	});
+
+	it('preserves coordinatorFindings across all repair rounds even when stderr= is present and checks forbidden quoted literals before test trip', async () => {
+		const findings = [
+			'2. Show status once. "built" is green.',
+			'4. "to produce the task list" must not appear anywhere.',
+			'6. Without a preview picture show no "No screenshot yet".'
+		].join('\n');
+		const combined = `Coordinator review:\n${findings}\n\nFresh test-part-and-eye-review findings:\nPART_REVIEW_FAILED (step=run-remote exit=1 stderr=UI part remote failed: Missing space after comma)`;
+		const extracted = extractVisualFindings(combined);
+		expect(extracted).toContain('Coordinator review:');
+		expect(extracted).toContain('no "No screenshot yet"');
+		expect(extracted).toContain('Missing space after comma');
+
+		expect(extractForbiddenFindingsLiterals(findings)).toEqual([
+			'to produce the task list',
+			'No screenshot yet'
+		]);
+
+		const badCode = JSON.stringify({
+			files: [{ path: 'src/pages/ProjectFactoryDetail.svelte', content: '<p>No screenshot yet</p>' }]
+		});
+		const goodCode = JSON.stringify({
+			files: [{ path: 'src/pages/ProjectFactoryDetail.svelte', content: '<p>What runs, in order.</p>' }]
+		});
+		expect(checkCoordinatorForbiddenLiterals(findings, badCode)[0]).toContain('No screenshot yet');
+		expect(checkCoordinatorForbiddenLiterals(findings, goodCode)).toEqual([]);
+
+		// Verify coordinatorFindings persists in EVERY round and forbidden literal stops BEFORE test-part-and-eye-review
+		const promptsSeen: string[] = [];
+		const stepsCalled: string[] = [];
+		const bag: Record<string, unknown> = { 'ui-part-code': badCode };
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: combined,
+			coordinatorFindings: findings,
+			bag,
+			runStep: async (stepId) => {
+				stepsCalled.push(stepId);
+				if (stepId === 'code-part') {
+					const brief = bag._uiVisualRepair as Parameters<typeof buildVisualRepairPrompt>[0];
+					promptsSeen.push(buildVisualRepairPrompt(brief));
+					// Round 1 still leaves forbidden literal; Round 2 fixes it
+					bag['ui-part-code'] = promptsSeen.length === 1 ? badCode : goodCode;
+					return { failed: false };
+				}
+				return { failed: false };
+			}
+		});
+		expect(res.recovered).toBe(true);
+		expect(promptsSeen).toHaveLength(2);
+		expect(promptsSeen[0]).toContain('Coordinator review findings (MANDATORY');
+		expect(promptsSeen[0]).toContain('no "No screenshot yet"');
+		expect(promptsSeen[1]).toContain('Coordinator review findings (MANDATORY');
+		expect(promptsSeen[1]).toContain('no "No screenshot yet"');
+		// Round 1 was stopped locally right after code-part, BEFORE run-module-unit-tests or test-part-and-eye-review!
+		expect(stepsCalled).toEqual(['code-part', 'code-part', 'run-module-unit-tests', 'test-part-and-eye-review']);
 	});
 });

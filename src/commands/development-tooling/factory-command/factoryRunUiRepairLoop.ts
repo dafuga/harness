@@ -16,6 +16,7 @@ export interface UiVisualRepairBrief {
 	triggerStep: UiVisualRepairTriggerStep;
 	failingPart?: string;
 	failingParts?: string[];
+	coordinatorFindings?: string;
 	findings: string;
 	priorFindings?: Array<{ round: number; findings: string }>;
 	previousCode: string;
@@ -36,9 +37,73 @@ const MAX_VISUAL_REPAIR_ROUNDS = 3;
 const MAX_TRANSPORT_RETRIES = 2;
 
 export function extractVisualFindings(error: string): string {
+	const freshIdx = error.indexOf('\n\nFresh ');
+	if (freshIdx >= 0 && error.startsWith('Coordinator review:')) {
+		const head = error.slice(0, freshIdx).trim();
+		const tail = error.slice(freshIdx + 2);
+		const stderrIdx = tail.indexOf('stderr=');
+		const cleanTail =
+			stderrIdx >= 0 ? tail.slice(stderrIdx + 'stderr='.length).replace(/\)\s*$/, '').trim() : tail.trim();
+		return `${head}\n\n${cleanTail}`.slice(0, 2800);
+	}
 	const stderrIdx = error.indexOf('stderr=');
 	const core = stderrIdx >= 0 ? error.slice(stderrIdx + 'stderr='.length).replace(/\)\s*$/, '') : error;
 	return core.trim().slice(0, 1400);
+}
+
+/** Extract quoted literals explicitly forbidden by coordinator findings (e.g. `no "No screenshot yet"`, `"foo" must not appear`). */
+export function extractForbiddenFindingsLiterals(coordinatorFindings?: string): string[] {
+	if (!coordinatorFindings?.trim()) return [];
+	const out: string[] = [];
+	const seen = new Set<string>();
+	const add = (lit: string) => {
+		const clean = lit.trim();
+		if (clean.length < 3 || seen.has(clean)) return;
+		seen.add(clean);
+		out.push(clean);
+	};
+	for (const line of coordinatorFindings.split(/\r?\n/)) {
+		// Pattern 1: "literal" must not appear / must not be rendered / must not exist
+		for (const m of line.matchAll(/"([^"\n]{3,80})"\s+must\s+not\s+(?:appear|be\s+(?:shown|rendered|present)|exist|remain)/gi)) {
+			add(m[1]);
+		}
+		// Pattern 2: no "literal" / never "literal" / without "literal" / omit "literal" / remove "literal" / do not show "literal"
+		for (const m of line.matchAll(
+			/\b(?:no|never|without|omit|remove|forbid|must\s+not\s+(?:show|render|contain|include|use)|do\s+not\s+(?:show|render|contain|include|use))\s+"([^"\n]{3,80})"/gi
+		)) {
+			add(m[1]);
+		}
+	}
+	return out;
+}
+
+/** Cheap local check before the remote test trip: refuse code that still contains a quoted literal forbidden by coordinator findings. */
+export function checkCoordinatorForbiddenLiterals(
+	coordinatorFindings: string | undefined,
+	codeJson: string
+): string[] {
+	const forbidden = extractForbiddenFindingsLiterals(coordinatorFindings);
+	if (!forbidden.length || !codeJson) return [];
+	let files: Array<{ path?: string; content?: string }> = [];
+	try {
+		const parsed = JSON.parse(codeJson) as { files?: Array<{ path?: string; content?: string }> };
+		if (Array.isArray(parsed.files)) files = parsed.files;
+	} catch {
+		return [];
+	}
+	const issues: string[] = [];
+	for (const file of files) {
+		if (typeof file.path !== 'string' || typeof file.content !== 'string') continue;
+		const stripped = file.content.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+		for (const lit of forbidden) {
+			if (stripped.includes(lit)) {
+				issues.push(
+					`Coordinator finding violated in ${file.path}: forbidden literal "${lit}" still appears in generated code`
+				);
+			}
+		}
+	}
+	return issues;
 }
 
 export function classifyVisualRepairFailure(error: string): {
@@ -145,6 +210,9 @@ export function resolveFailingOwnerParts(
 export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 	const parts = brief.failingParts?.length ? brief.failingParts : brief.failingPart ? [brief.failingPart] : [];
 	const targetLabel = parts.length ? parts.map((p) => `"${p}"`).join(' and ') : 'the failing part';
+	const coordinatorBlock = brief.coordinatorFindings?.trim()
+		? `Coordinator review findings (MANDATORY — keep EVERY point below satisfied in EVERY repair round):\n${brief.coordinatorFindings.trim()}`
+		: '';
 	const historyBlock = brief.priorFindings?.length
 		? [
 				'Earlier rounds\' findings that MUST remain fixed (do NOT regress any of these):',
@@ -157,6 +225,7 @@ export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 		`Repair ONLY ${targetLabel} to fix EVERY exact finding below; keep every other file in ui-part-code verbatim.`,
 		'Never use :global(...) !important in a page to patch a child component built in the same run; edit the owning child component directly.',
 		'Do NOT loosen or remove any required binding, route, or design section—fix the actual layout, CSS, sizing, overflow, or state rendering.',
+		coordinatorBlock,
 		`Exact browser / eye-review findings (latest):\n${brief.findings}`,
 		historyBlock,
 		brief.previousCode
@@ -174,6 +243,7 @@ export function isVisualRepairTriggerStep(stepId: string): stepId is UiVisualRep
 export async function runUiVisualRepairLoop(input: {
 	triggerStep: UiVisualRepairTriggerStep;
 	initialError: string;
+	coordinatorFindings?: string;
 	bag: Record<string, unknown>;
 	runStep: (stepId: string) => Promise<{ failed: boolean; error?: string }>;
 }): Promise<{ recovered: boolean; rounds: UiVisualRepairRound[]; lastError?: string }> {
@@ -250,6 +320,7 @@ export async function runUiVisualRepairLoop(input: {
 			triggerStep: input.triggerStep,
 			failingPart,
 			...(ownerParts.length ? { failingParts: ownerParts } : {}),
+			...(input.coordinatorFindings ? { coordinatorFindings: input.coordinatorFindings } : {}),
 			findings: classified.findings,
 			...(priorFindings.length ? { priorFindings } : {}),
 			previousCode,
@@ -266,6 +337,15 @@ export async function runUiVisualRepairLoop(input: {
 				roundFailed = true;
 				roundError = stepRes.error ?? `${stepId} failed`;
 				break;
+			}
+			if (stepId === 'code-part' && input.coordinatorFindings) {
+				const newCode = typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '';
+				const literalIssues = checkCoordinatorForbiddenLiterals(input.coordinatorFindings, newCode);
+				if (literalIssues.length) {
+					roundFailed = true;
+					roundError = literalIssues.join(' ; ');
+					break;
+				}
 			}
 		}
 
