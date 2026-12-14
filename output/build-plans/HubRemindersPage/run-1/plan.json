@@ -1122,29 +1122,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadReminders read-reminders request GET /api/reminders is pending",
-        "shows": "PageHeading title and a loading status in main; no reminder is presented as loaded content",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubRemindersPage.svelte": {
-            "liveReminders": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Reminders"
-          },
-          "packages/reports/src/built/components/ReminderCard.svelte": {
-            "reminder": {
-              "id": "reminder-loading",
-              "itemId": "item-loading",
-              "title": "Loading reminder",
-              "scope": "personal",
-              "armedAt": "2026-12-13T08:00:00.000Z",
-              "dueAt": "2026-12-13T09:00:00.000Z",
-              "receiptState": "upcoming",
-              "updatedAt": "2026-12-13T08:05:00.000Z",
-              "syncedAt": "2026-12-13T08:05:00.000Z"
-            }
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -1158,45 +1136,13 @@
             "title": "Reminders"
           },
           "packages/reports/src/built/components/ReminderCard.svelte": {
-            "reminder": {
-              "id": "reminder-empty",
-              "itemId": "item-empty",
-              "title": "No reminder yet",
-              "scope": "personal",
-              "armedAt": "2026-12-13T07:00:00.000Z",
-              "dueAt": "2026-12-13T10:00:00.000Z",
-              "receiptState": "done",
-              "updatedAt": "2026-12-13T07:05:00.000Z",
-              "syncedAt": "2026-12-13T07:05:00.000Z"
-            }
+            "reminder": null
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadReminders GET /api/reminders fails",
-        "shows": "PageHeading title and an error message in main with a retry indication; no reminder is presented as loaded content",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubRemindersPage.svelte": {
-            "liveReminders": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Reminders"
-          },
-          "packages/reports/src/built/components/ReminderCard.svelte": {
-            "reminder": {
-              "id": "reminder-error",
-              "itemId": "item-error",
-              "title": "Unavailable reminder",
-              "scope": "shared",
-              "armedAt": "2026-12-12T08:00:00.000Z",
-              "dueAt": "2026-12-12T09:00:00.000Z",
-              "receiptState": "active",
-              "updatedAt": "2026-12-12T08:05:00.000Z",
-              "syncedAt": "2026-12-12T08:05:00.000Z"
-            }
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -1260,29 +1206,7 @@
       },
       {
         "name": "offline",
-        "when": "ReadReminders GET /api/reminders cannot complete because the device is offline",
-        "shows": "PageHeading title and an offline notice in main; no reminder is presented as loaded content",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubRemindersPage.svelte": {
-            "liveReminders": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Reminders"
-          },
-          "packages/reports/src/built/components/ReminderCard.svelte": {
-            "reminder": {
-              "id": "reminder-offline",
-              "itemId": "item-offline",
-              "title": "Offline reminder",
-              "scope": "personal",
-              "armedAt": "2026-12-11T08:00:00.000Z",
-              "dueAt": "2026-12-11T09:00:00.000Z",
-              "receiptState": "due-soon",
-              "updatedAt": "2026-12-11T08:05:00.000Z",
-              "syncedAt": "2026-12-11T08:05:00.000Z"
-            }
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "disabled",

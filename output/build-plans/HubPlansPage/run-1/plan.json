@@ -2183,30 +2183,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "GET /api/plans request is pending",
-        "shows": "Heading with title Plans and quiet placeholder rows in place of plan cards",
-        "fixtureProps": {
-          "packages/reports/src/built/components/PlanCard.svelte": {
-            "plan": {
-              "id": "loading-plan",
-              "title": "Loading plan",
-              "project": "Example Project",
-              "state": "loading",
-              "stage": "loading",
-              "stepsDone": 0,
-              "stepsTotal": 0,
-              "steps": [],
-              "updatedAt": "Today 09:00",
-              "syncedAt": "Today 09:00"
-            }
-          },
-          "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Plans"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2214,18 +2191,7 @@
         "shows": "Heading and the empty-state line with no plan cards and no placeholder siblings",
         "fixtureProps": {
           "packages/reports/src/built/components/PlanCard.svelte": {
-            "plan": {
-              "id": "empty-plan",
-              "title": "No plans yet",
-              "project": "Example Project",
-              "state": "empty",
-              "stage": "none",
-              "stepsDone": 0,
-              "stepsTotal": 0,
-              "steps": [],
-              "updatedAt": "Today 09:01",
-              "syncedAt": "Today 09:01"
-            }
+            "plan": null
           },
           "packages/reports/src/built/pages/HubPlansPage.svelte": {
             "plans": []
@@ -2237,47 +2203,7 @@
       },
       {
         "name": "error",
-        "when": "GET /api/plans fails with a server or network error",
-        "shows": "Heading, an error message and a retry action in place of plan cards",
-        "fixtureProps": {
-          "packages/reports/src/built/components/PlanCard.svelte": {
-            "plan": {
-              "id": "error-plan",
-              "title": "Example plan error",
-              "project": "Example Project",
-              "state": "error",
-              "stage": "failed",
-              "stepsDone": 1,
-              "stepsTotal": 3,
-              "steps": [
-                "Check inputs"
-              ],
-              "updatedAt": "Today 08:40",
-              "syncedAt": "Today 08:41"
-            }
-          },
-          "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": [
-              {
-                "id": "error-plan-1",
-                "title": "Example plan error",
-                "project": "Example Project",
-                "state": "error",
-                "stage": "failed",
-                "stepsDone": 1,
-                "stepsTotal": 3,
-                "steps": [
-                  "Check inputs"
-                ],
-                "updatedAt": "Today 08:40",
-                "syncedAt": "Today 08:41"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Plans"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2388,43 +2314,7 @@
       },
       {
         "name": "offline",
-        "when": "The browser is offline and GET /api/plans cannot complete",
-        "shows": "Heading, an offline message and a retry action in place of plan cards",
-        "fixtureProps": {
-          "packages/reports/src/built/components/PlanCard.svelte": {
-            "plan": {
-              "id": "offline-plan",
-              "title": "Example offline plan",
-              "project": "Example Project",
-              "state": "offline",
-              "stage": "unavailable",
-              "stepsDone": 0,
-              "stepsTotal": 2,
-              "steps": [],
-              "updatedAt": "Apr 10 15:20",
-              "syncedAt": "Apr 10 15:21"
-            }
-          },
-          "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": [
-              {
-                "id": "offline-plan-1",
-                "title": "Example offline plan",
-                "project": "Example Project",
-                "state": "offline",
-                "stage": "unavailable",
-                "stepsDone": 0,
-                "stepsTotal": 2,
-                "steps": [],
-                "updatedAt": "Apr 10 15:20",
-                "syncedAt": "Apr 10 15:21"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Plans"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",

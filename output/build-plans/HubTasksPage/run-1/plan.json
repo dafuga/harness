@@ -1993,28 +1993,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadTasks.read-tasks GET /api/tasks is pending",
-        "shows": "Page heading and quiet placeholder rows in the task list",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": []
-          },
-          "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "loading-1",
-              "title": "Loading task",
-              "status": "loading",
-              "project": "Loading project",
-              "assignedAgent": "S",
-              "assignedAt": "Today 09:00",
-              "updatedAt": "Today 09:05",
-              "syncedAt": "Today 09:05"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Tasks"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2025,16 +2004,7 @@
             "tasks": []
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "",
-              "title": "No task",
-              "status": "",
-              "project": "",
-              "assignedAgent": "S",
-              "assignedAt": "",
-              "updatedAt": "",
-              "syncedAt": ""
-            }
+            "task": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Tasks"
@@ -2043,28 +2013,7 @@
       },
       {
         "name": "error",
-        "when": "ReadTasks.read-tasks GET /api/tasks fails",
-        "shows": "Page heading, an error message and a retry action",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": []
-          },
-          "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "error-1",
-              "title": "Task unavailable",
-              "status": "error",
-              "project": "Unavailable",
-              "assignedAgent": "S",
-              "assignedAt": "Today 10:00",
-              "updatedAt": "Today 10:00",
-              "syncedAt": "Today 10:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Tasks"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2150,28 +2099,7 @@
       },
       {
         "name": "offline",
-        "when": "The client is offline and ReadTasks.read-tasks cannot complete",
-        "shows": "Page heading, an offline message and a retry action",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": []
-          },
-          "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "offline-1",
-              "title": "Offline task",
-              "status": "offline",
-              "project": "Example project",
-              "assignedAgent": "S",
-              "assignedAt": "Today 08:00",
-              "updatedAt": "Today 08:00",
-              "syncedAt": "Today 08:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Tasks"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",

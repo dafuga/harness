@@ -1991,23 +1991,15 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadAgents read-agents request is pending",
-        "shows": "Quiet placeholder rows in ul.ny-grid, PageHeading title visible, Open chat actions quiet",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+      },
+      {
+        "name": "empty",
+        "when": "ReadAgents returns zero agents",
+        "shows": "Empty-state line in ul.ny-grid with no cards",
         "fixtureProps": {
           "packages/reports/src/built/components/AgentCard.svelte": {
-            "agent": {
-              "id": "loading-1",
-              "name": "Loading",
-              "state": "loading",
-              "machine": "",
-              "model": "",
-              "currentTask": null,
-              "sessionCount": 0,
-              "taskCount": 0,
-              "latestMessage": "",
-              "updatedAt": "",
-              "syncedAt": ""
-            }
+            "agent": null
           },
           "packages/reports/src/built/pages/HubAgentsPage.svelte": {
             "agents": []
@@ -2018,62 +2010,8 @@
         }
       },
       {
-        "name": "empty",
-        "when": "ReadAgents returns zero agents",
-        "shows": "Empty-state line in ul.ny-grid with no cards",
-        "fixtureProps": {
-          "packages/reports/src/built/components/AgentCard.svelte": {
-            "agent": {}
-          },
-          "packages/reports/src/built/pages/HubAgentsPage.svelte": {
-            "agents": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "No agents yet"
-          }
-        }
-      },
-      {
         "name": "error",
-        "when": "ReadAgents fails with an error",
-        "shows": "Error message with retry, no cards, PageHeading title visible",
-        "fixtureProps": {
-          "packages/reports/src/built/components/AgentCard.svelte": {
-            "agent": {
-              "id": "error-1",
-              "name": "Sam Example",
-              "state": "error",
-              "machine": "Mac",
-              "model": "Example",
-              "currentTask": null,
-              "sessionCount": 0,
-              "taskCount": 0,
-              "latestMessage": "Could not load agents",
-              "updatedAt": "Today 09:00",
-              "syncedAt": "Today 09:00"
-            }
-          },
-          "packages/reports/src/built/pages/HubAgentsPage.svelte": {
-            "agents": [
-              {
-                "id": "error-1",
-                "name": "Sam Example",
-                "state": "error",
-                "machine": "Mac",
-                "model": "Example",
-                "currentTask": null,
-                "sessionCount": 0,
-                "taskCount": 0,
-                "latestMessage": "Could not load agents",
-                "updatedAt": "Today 09:00",
-                "syncedAt": "Today 09:00"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Agents unavailable"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2174,45 +2112,7 @@
       },
       {
         "name": "offline",
-        "when": "Network is offline and ReadAgents cannot load",
-        "shows": "Offline message with retry, no populated cards, PageHeading title visible",
-        "fixtureProps": {
-          "packages/reports/src/built/components/AgentCard.svelte": {
-            "agent": {
-              "id": "offline-1",
-              "name": "Sam Example",
-              "state": "offline",
-              "machine": "Mac",
-              "model": "Example",
-              "currentTask": null,
-              "sessionCount": 1,
-              "taskCount": 1,
-              "latestMessage": "You are offline",
-              "updatedAt": "Today 07:00",
-              "syncedAt": "Today 07:00"
-            }
-          },
-          "packages/reports/src/built/pages/HubAgentsPage.svelte": {
-            "agents": [
-              {
-                "id": "offline-1",
-                "name": "Sam Example",
-                "state": "offline",
-                "machine": "Mac",
-                "model": "Example",
-                "currentTask": null,
-                "sessionCount": 1,
-                "taskCount": 1,
-                "latestMessage": "You are offline",
-                "updatedAt": "Today 07:00",
-                "syncedAt": "Today 07:00"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Agents offline"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",

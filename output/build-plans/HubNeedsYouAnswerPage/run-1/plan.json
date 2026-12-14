@@ -1954,20 +1954,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadOpenAsks request is in flight",
-        "shows": "PageHeading title Loading question, no question text, empty options list and no confirm warning",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "question": ""
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
-            "confirm": null,
-            "options": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Loading question"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -1982,26 +1969,13 @@
             "options": []
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "No open questions"
+            "title": "Layout choice for Sam Example"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadOpenAsks fails to load",
-        "shows": "Error title and retry wording, no option tiles and no confirm warning",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "question": "This question could not be loaded. Please try again."
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
-            "confirm": null,
-            "options": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Could not load question"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2087,7 +2061,7 @@
             ]
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Spending approval needed"
+            "title": "Layout choice for Sam Example"
           }
         }
       },
@@ -2131,49 +2105,13 @@
             ]
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Sending answer"
+            "title": "Layout choice for Sam Example"
           }
         }
       },
       {
         "name": "offline",
-        "when": "The device is offline and only cached ask data can be shown",
-        "shows": "Cached question title and question and cached option tiles, clearly without a live submission result",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "question": "Cached question for Sam Example while offline."
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte": {
-            "confirm": null,
-            "options": [
-              {
-                "id": "ask-offline-1",
-                "itemId": "tracker-example-4",
-                "agentId": "agent-s",
-                "title": "Cached layout choice",
-                "question": "Cached question for Sam Example while offline.",
-                "options": [
-                  {
-                    "label": "Approve Recommended Use this layout on remaining pages.",
-                    "effect": "Applies the approved layout everywhere.",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Revise Request changes before we continue.",
-                    "effect": "Pauses work for requested changes."
-                  }
-                ],
-                "confirm": null,
-                "createdAt": "Yesterday 08:00",
-                "updatedAt": "Yesterday 08:20",
-                "syncedAt": "Yesterday 08:21"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Offline cached question"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       }
     ],
     "issues": []

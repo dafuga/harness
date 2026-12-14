@@ -2323,7 +2323,7 @@
             "currentWork": ""
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Loading task"
+            "title": "Build task detail page"
           }
         }
       },
@@ -2345,7 +2345,7 @@
             "currentWork": ""
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Untitled task"
+            "title": "Build task detail page"
           }
         }
       },
@@ -2367,7 +2367,7 @@
             "currentWork": ""
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Task unavailable"
+            "title": "Build task detail page"
           }
         }
       },

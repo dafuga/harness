@@ -2320,16 +2320,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "parts request for the current project has not completed",
-        "shows": "Page heading placeholder and a loading indicator in main, with no factory cards",
-        "fixtureProps": {
-          "src/pages/ProjectFactories.svelte": {
-            "parts": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": ""
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2346,16 +2337,7 @@
       },
       {
         "name": "error",
-        "when": "parts request fails",
-        "shows": "Page heading and an error message with a retry affordance, with no broken cards or misleading populated data",
-        "fixtureProps": {
-          "src/pages/ProjectFactories.svelte": {
-            "parts": []
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Factories unavailable"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",

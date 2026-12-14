@@ -2491,39 +2491,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadRequests.read-requests is in flight",
-        "shows": "PageHeading title, inactive Pending and History filters, and quiet placeholder rows in the list",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubVaultPage.svelte": {
-            "requests": [
-              {
-                "id": "loading-1",
-                "agent": "Sam Example",
-                "taskLabel": "Request being loaded",
-                "status": "pending",
-                "safeOutcome": "Loading",
-                "requestedAt": "Today 09:00",
-                "updatedAt": "Today 09:00",
-                "syncedAt": "Today 09:00"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/VaultRequestCard.svelte": {
-            "request": {
-              "id": "loading-1",
-              "agent": "Sam Example",
-              "taskLabel": "Request being loaded",
-              "status": "pending",
-              "safeOutcome": "Loading",
-              "requestedAt": "Today 09:00",
-              "updatedAt": "Today 09:00",
-              "syncedAt": "Today 09:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Loading vault requests"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2534,57 +2502,16 @@
             "requests": []
           },
           "packages/reports/src/built/components/VaultRequestCard.svelte": {
-            "request": {
-              "id": "empty-none",
-              "agent": "S",
-              "taskLabel": "No request yet",
-              "status": "none",
-              "safeOutcome": "No requests",
-              "requestedAt": "Today 08:00",
-              "updatedAt": "Today 08:00",
-              "syncedAt": "Today 08:00"
-            }
+            "request": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Vault requests, none yet"
+            "title": "Vault"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadRequests.read-requests fails",
-        "shows": "PageHeading title, an error message with retry, and no populated cards",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubVaultPage.svelte": {
-            "requests": [
-              {
-                "id": "error-1",
-                "agent": "Sam Example",
-                "taskLabel": "Request that failed to load",
-                "status": "error",
-                "safeOutcome": "Could not load",
-                "requestedAt": "Apr 11 10:00",
-                "updatedAt": "Apr 11 11:00",
-                "syncedAt": "Apr 11 12:00"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/VaultRequestCard.svelte": {
-            "request": {
-              "id": "error-1",
-              "agent": "Sam Example",
-              "taskLabel": "Request that failed to load",
-              "status": "error",
-              "safeOutcome": "Could not load",
-              "requestedAt": "Apr 11 10:00",
-              "updatedAt": "Apr 11 11:00",
-              "syncedAt": "Apr 11 12:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Vault requests unavailable"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2628,7 +2555,7 @@
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault"
           }
         }
       },
@@ -2664,45 +2591,13 @@
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Vault requests, actions disabled"
+            "title": "Vault"
           }
         }
       },
       {
         "name": "offline",
-        "when": "The device is offline and ReadRequests.read-requests cannot complete",
-        "shows": "PageHeading title, an offline message with retry, and quieted actions",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubVaultPage.svelte": {
-            "requests": [
-              {
-                "id": "offline-1",
-                "agent": "S",
-                "taskLabel": "Cached request from earlier",
-                "status": "cached",
-                "safeOutcome": "Offline, showing cached",
-                "requestedAt": "Apr 9 09:00",
-                "updatedAt": "Apr 9 10:00",
-                "syncedAt": "Apr 9 11:00"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/VaultRequestCard.svelte": {
-            "request": {
-              "id": "offline-1",
-              "agent": "S",
-              "taskLabel": "Cached request from earlier",
-              "status": "cached",
-              "safeOutcome": "Offline, showing cached",
-              "requestedAt": "Apr 9 09:00",
-              "updatedAt": "Apr 9 10:00",
-              "syncedAt": "Apr 9 11:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Vault requests while offline"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",
@@ -2736,7 +2631,7 @@
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Pending vault requests"
+            "title": "Vault"
           }
         }
       }

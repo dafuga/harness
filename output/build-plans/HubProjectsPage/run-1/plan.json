@@ -2035,27 +2035,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ListProjects request is in flight",
-        "shows": "Quiet placeholder rows in the projects list and the page heading",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectsPage.svelte": {
-            "projects": []
-          },
-          "packages/reports/src/built/components/ProjectCard.svelte": {
-            "project": {
-              "id": "loading-1",
-              "name": "Loading project",
-              "role": "owner",
-              "sourceRepository": "loading-repo",
-              "createdAt": "Apr 13",
-              "ownerId": "sam-example",
-              "collaborationCommit": "commit-loading"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Projects"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2066,15 +2046,7 @@
             "projects": []
           },
           "packages/reports/src/built/components/ProjectCard.svelte": {
-            "project": {
-              "id": "empty-1",
-              "name": "No projects yet",
-              "role": "owner",
-              "sourceRepository": "empty-repo",
-              "createdAt": "Apr 14",
-              "ownerId": "sam-example",
-              "collaborationCommit": "commit-empty"
-            }
+            "project": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Projects"
@@ -2083,27 +2055,7 @@
       },
       {
         "name": "error",
-        "when": "ListProjects request fails",
-        "shows": "Error message with retry, no placeholder cards, and the page heading",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectsPage.svelte": {
-            "projects": []
-          },
-          "packages/reports/src/built/components/ProjectCard.svelte": {
-            "project": {
-              "id": "error-1",
-              "name": "Project unavailable",
-              "role": "viewer",
-              "sourceRepository": "error-repo",
-              "createdAt": "Apr 15",
-              "ownerId": "sam-example",
-              "collaborationCommit": "commit-error"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Projects"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2184,27 +2136,7 @@
       },
       {
         "name": "offline",
-        "when": "The client is offline and ListProjects cannot complete",
-        "shows": "Offline message with retry, no placeholder cards, and the page heading",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectsPage.svelte": {
-            "projects": []
-          },
-          "packages/reports/src/built/components/ProjectCard.svelte": {
-            "project": {
-              "id": "offline-1",
-              "name": "Offline project",
-              "role": "owner",
-              "sourceRepository": "offline-repo",
-              "createdAt": "Apr 20",
-              "ownerId": "sam-example",
-              "collaborationCommit": "commit-offline"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Projects"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",

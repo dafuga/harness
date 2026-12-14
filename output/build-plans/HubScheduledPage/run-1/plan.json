@@ -2724,30 +2724,7 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadScheduled request is in flight",
-        "shows": "Quiet placeholder rows in the grid with aria-busy, heading and filters visible, count derived from the empty collection",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": []
-          },
-          "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "loading-run",
-              "title": "Loading scheduled run",
-              "source": "all",
-              "dueState": "loading",
-              "dueAt": "Today 09:00",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "Daily",
-              "updatedAt": "Today 09:00",
-              "syncedAt": "Today 09:00"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Scheduled"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -2758,18 +2735,7 @@
             "scheduled": []
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "empty-run",
-              "title": "No scheduled runs",
-              "source": "all",
-              "dueState": "none",
-              "dueAt": "Apr 12",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "None",
-              "updatedAt": "Apr 12",
-              "syncedAt": "Apr 12"
-            }
+            "run": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Scheduled"
@@ -2778,30 +2744,7 @@
       },
       {
         "name": "error",
-        "when": "ReadScheduled request fails",
-        "shows": "Error message with retry that re-runs ReadScheduled, heading and filters visible",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": []
-          },
-          "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "error-run",
-              "title": "Could not load scheduled runs",
-              "source": "tracker",
-              "dueState": "error",
-              "dueAt": "Apr 13",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "Retry needed",
-              "updatedAt": "Apr 13",
-              "syncedAt": "Apr 13"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Scheduled"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
@@ -2897,30 +2840,7 @@
       },
       {
         "name": "offline",
-        "when": "ReadScheduled cannot be reached because the client is offline",
-        "shows": "Offline message with retry that re-runs ReadScheduled, heading and filters visible",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": []
-          },
-          "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "offline-run",
-              "title": "You are offline",
-              "source": "all",
-              "dueState": "offline",
-              "dueAt": "Today",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "Retry needed",
-              "updatedAt": "Today",
-              "syncedAt": "Today"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Scheduled"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",

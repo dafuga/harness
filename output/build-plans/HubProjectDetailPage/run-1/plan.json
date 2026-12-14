@@ -1596,16 +1596,7 @@
       },
       {
         "name": "loading",
-        "when": "Project request is pending",
-        "shows": "Quiet loading placeholder and loading heading",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
-            "project": null
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Loading project"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
@@ -1616,35 +1607,17 @@
             "project": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "No project selected"
+            "title": "Sam Example Project"
           }
         }
       },
       {
         "name": "error",
-        "when": "Project request fails",
-        "shows": "Error message with retry action",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
-            "project": null
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Project unavailable"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "offline",
-        "when": "Device is offline and the project cannot be loaded",
-        "shows": "Offline message with retry action",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
-            "project": null
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "You are offline"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "disabled",
