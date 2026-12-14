@@ -77,6 +77,15 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				changed = true;
 				return false;
 			}
+			if (
+				plan.target === 'FeedbackWidget' &&
+				b.kind === 'field' &&
+				b.selector === 'textarea#feedback-note' &&
+				b.prop === 'note'
+			) {
+				changed = true;
+				return false;
+			}
 			return true;
 		})
 		.map((b) => {

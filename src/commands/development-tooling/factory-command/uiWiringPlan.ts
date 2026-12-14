@@ -121,13 +121,15 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
  if (!spec) return [...rows];
 	const comp = hubComponentPath(root, target) ?? spec.component;
 	if (spec.name === 'FeedbackWidget') {
-		const mapped = rows.map((row) => {
-			if (spec.isAction(row, rows.length))
-				return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
-			if (row.kind === 'action' && row.selector === 'button.trigger')
-				return { ...row, component: comp, label: 'Capture page', prop: 'capturePage', factory: 'ui-local', step: 'capture-page', port: 'capturePage', apiRequest: 'local only' };
-			return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
-		}) as T[];
+		const mapped = rows
+			.filter((row) => !(row.kind === 'field' && row.selector === 'textarea#feedback-note'))
+			.map((row) => {
+				if (spec.isAction(row, rows.length))
+					return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
+				if (row.kind === 'action' && row.selector === 'button.trigger')
+					return { ...row, component: comp, label: 'Capture page', prop: 'capturePage', factory: 'ui-local', step: 'capture-page', port: 'capturePage', apiRequest: 'local only' };
+				return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
+			}) as T[];
 		const ensure = (row: PlanRow) => {
 			if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
 		};

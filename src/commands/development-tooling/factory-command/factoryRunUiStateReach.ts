@@ -12,7 +12,13 @@ export const uiStateReachClickSchema = z.strictObject({
 	selector: nonEmpty,
 	nth: z.number().int().min(0).max(50).optional(),
 	doubleClick: z.boolean().optional(),
-	fill: z.string().max(400).optional()
+	fill: z.string().max(400).optional(),
+	drag: z
+		.strictObject({
+			from: z.tuple([z.number(), z.number()]),
+			to: z.tuple([z.number(), z.number()])
+		})
+		.optional()
 });
 
 export const uiStateReachValueCheckSchema = z.strictObject({
