@@ -743,7 +743,7 @@ async function runAcceptance(args: CliArgs) {
 			for (const targetPath of crawledLinks) {
 				linkErrors.length = 0;
 				const resp = await page.goto(`${args.baseUrl}${targetPath}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
-				await page.waitForTimeout(250);
+				await page.locator('[data-v7-page], [data-coming-soon="true"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
 				const status = resp?.status() ?? 0;
 				const hasValidSurface =
 					(await page.locator('[data-v7-page], [data-coming-soon="true"]').count()) > 0;
