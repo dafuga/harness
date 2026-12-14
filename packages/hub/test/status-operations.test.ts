@@ -121,6 +121,7 @@ test('ReadOverviewStatus returns 401 signed out, NOT_SYNCED before sync, owner-i
 	expect(await okA.json()).toEqual({
 		overview: {
 			activeTasksCount: 1,
+			blockedTasksCount: 0,
 			needsYouCount: 1,
 			activeAgentsCount: 1,
 			upcomingRemindersCount: 1,

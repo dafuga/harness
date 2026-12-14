@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { chromium, type BrowserContext, type Page } from '@playwright/test';
 import {
 	checkApi500ErrorState,
@@ -21,6 +21,7 @@ const VIEWPORTS = [
 interface CliArgs {
 	baseUrl: string;
 	deployDoc: string;
+	picturesDir?: string;
 	storageState?: string;
 	cookieEnv?: string;
 	localAuthMock: boolean;
@@ -30,6 +31,7 @@ interface CliArgs {
 function parseArgs(argv: string[]): CliArgs {
 	let baseUrl = '';
 	let deployDoc = resolve(process.cwd(), 'output/v7-trial/DEPLOY.md');
+	let picturesDir: string | undefined;
 	let storageState: string | undefined;
 	let cookieEnv: string | undefined;
 	let localAuthMock = false;
@@ -37,6 +39,7 @@ function parseArgs(argv: string[]): CliArgs {
 	for (let i = 0; i < argv.length; i += 1) {
 		const arg = argv[i];
 		if (arg === '--deploy-doc' && argv[i + 1]) deployDoc = resolve(process.cwd(), argv[++i]);
+		else if (arg === '--pictures-dir' && argv[i + 1]) picturesDir = resolve(process.cwd(), argv[++i]);
 		else if (arg === '--storage-state' && argv[i + 1]) storageState = resolve(process.cwd(), argv[++i]);
 		else if (arg === '--cookie-env' && argv[i + 1]) cookieEnv = argv[++i];
 		else if (arg === '--local-auth-mock') localAuthMock = true;
@@ -45,7 +48,7 @@ function parseArgs(argv: string[]): CliArgs {
 	}
 	if (!baseUrl) {
 		throw new Error(
-			'Usage: bun run packages/hub/scripts/verify-v7-acceptance.ts <baseUrl> [--deploy-doc <DEPLOY.md>] [--storage-state <file>] [--cookie-env <ENV_VAR>] [--local-auth-mock] [--json]'
+			'Usage: bun run packages/hub/scripts/verify-v7-acceptance.ts <baseUrl> [--deploy-doc <DEPLOY.md>] [--pictures-dir <dir>] [--storage-state <file>] [--cookie-env <ENV_VAR>] [--local-auth-mock] [--json]'
 		);
 	}
 	const normalized = normalizeBaseUrl(baseUrl);
@@ -55,7 +58,7 @@ function parseArgs(argv: string[]): CliArgs {
 			throw new Error('--local-auth-mock is only allowed against 127.0.0.1 or localhost');
 		}
 	}
-	return { baseUrl: normalized, deployDoc, storageState, cookieEnv, localAuthMock, json };
+	return { baseUrl: normalized, deployDoc, picturesDir, storageState, cookieEnv, localAuthMock, json };
 }
 
 async function checkSignedOut401(baseUrl: string): Promise<AcceptanceFailure[]> {
@@ -283,9 +286,108 @@ async function checkClientNavAndHistory(page: Page, baseUrl: string): Promise<Ac
 	return failures;
 }
 
-async function checkLiveApi500(context: BrowserContext, baseUrl: string, liveSpecs: DeployPageSpec[]): Promise<AcceptanceFailure[]> {
+async function renderContactSheets(
+	context: BrowserContext,
+	picturesDir: string,
+	shotsByWidth: Map<number, Array<{ label: string; file: string }>>
+): Promise<string[]> {
+	const sheets: string[] = [];
+	const page = await context.newPage();
+	try {
+		for (const [width, items] of shotsByWidth.entries()) {
+			if (!items.length) continue;
+			const cols = width <= 390 ? 4 : 3;
+			const tileW = width <= 390 ? 280 : 440;
+			const tilesHtml = items
+				.map(({ label, file }) => {
+					const b64 = readFileSync(file).toString('base64');
+					return `<figure style="margin:0;background:#fff;border:1px solid #d5d0c0;border-radius:10px;overflow:hidden;display:flex;flex-direction:column"><figcaption style="padding:8px 10px;font:600 13px/1.2 system-ui,sans-serif;background:#f7f4eb;border-bottom:1px solid #e3decb;color:#162432">${label}</figcaption><img src="data:image/png;base64,${b64}" style="width:100%;height:auto;display:block"/></figure>`;
+				})
+				.join('');
+			const sheetW = cols * tileW + (cols + 1) * 16;
+			await page.setViewportSize({ width: sheetW, height: 900 });
+			await page.setContent(
+				`<!doctype html><html><body style="margin:0;padding:16px;background:#ece7d8;font-family:system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:18px;color:#162432">Hub v7 Assembled Contact Sheet — ${width}px (${items.length} views)</h1><div style="display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:16px;align-items:start">${tilesHtml}</div></body></html>`,
+				{ waitUntil: 'load' }
+			);
+			const outPath = join(picturesDir, `contact-sheet-${width}.png`);
+			await page.screenshot({ path: outPath, fullPage: true, animations: 'disabled' });
+			sheets.push(outPath);
+		}
+	} finally {
+		await page.close();
+	}
+	return sheets;
+}
+
+async function checkOverlayClearance(
+	page: Page,
+	route: string,
+	vp: (typeof VIEWPORTS)[number]
+): Promise<AcceptanceFailure[]> {
+	const failures: AcceptanceFailure[] = [];
+	const hits = await page.evaluate(() => {
+		const vis = (el: Element | null) => {
+			if (!el) return false;
+			const r = el.getBoundingClientRect();
+			return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
+		};
+		const overlaps = (a: DOMRect, b: DOMRect) =>
+			Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 &&
+			Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
+		const out: Array<{ check: string; detail: string }> = [];
+		const banner = document.querySelector('[data-sample-banner="true"]');
+		if (vis(banner)) {
+			const br = banner!.getBoundingClientRect();
+			for (const target of Array.from(document.querySelectorAll('main h1, main button, main a'))) {
+				if (!vis(target) || banner!.contains(target)) continue;
+				if (overlaps(br, target.getBoundingClientRect())) {
+					out.push({
+						check: 'sample-banner-clearance',
+						detail: `Sample data banner overlaps "${(target.textContent ?? '').trim().slice(0, 30)}"`
+					});
+					break;
+				}
+			}
+		}
+		const content = document.querySelector('main.content') as HTMLElement | null;
+		if (content) content.scrollTop = content.scrollHeight;
+		window.scrollTo(0, document.body.scrollHeight);
+		const chief = document.querySelector('#chief-btn');
+		if (vis(chief)) {
+			const cr = chief!.getBoundingClientRect();
+			for (const btn of Array.from(document.querySelectorAll('article button, .hx-card button, .ny-tile button, main button'))) {
+				if (!vis(btn) || btn === chief || chief!.contains(btn)) continue;
+				if (overlaps(cr, btn.getBoundingClientRect())) {
+					out.push({
+						check: 'chief-button-clearance',
+						detail: `Chief button overlaps card/page button "${(btn.textContent ?? '').trim().slice(0, 30)}" at bottom of page`
+					});
+					break;
+				}
+			}
+		}
+		if (content) content.scrollTop = 0;
+		window.scrollTo(0, 0);
+		return out;
+	});
+	const label = `${vp.name}(${vp.width}x${vp.height})`;
+	for (const hit of hits) {
+		failures.push({ check: hit.check, route, viewport: label, owner: 'hub-neon-builder', detail: hit.detail });
+	}
+	return failures;
+}
+
+async function checkLiveApi500(
+	context: BrowserContext,
+	baseUrl: string,
+	liveSpecs: DeployPageSpec[],
+	picturesDir?: string,
+	shotsByWidth?: Map<number, Array<{ label: string; file: string }>>
+): Promise<AcceptanceFailure[]> {
 	const failures: AcceptanceFailure[] = [];
 	const page = await context.newPage();
+	let capturedError = false;
 	try {
 		await page.route('**/api/**', (route) => {
 			const url = route.request().url();
@@ -308,6 +410,16 @@ async function checkLiveApi500(context: BrowserContext, baseUrl: string, liveSpe
 			);
 			const issue = checkApi500ErrorState(spec.route, text, buttons);
 			if (issue) failures.push(issue);
+			if (picturesDir && shotsByWidth && !capturedError) {
+				capturedError = true;
+				for (const vp of VIEWPORTS) {
+					await page.setViewportSize({ width: vp.width, height: vp.height });
+					await page.waitForTimeout(150);
+					const file = join(picturesDir, `Error-${spec.page}-${vp.width}.png`);
+					await page.screenshot({ path: file, animations: 'disabled' });
+					(shotsByWidth.get(vp.width) ?? []).push({ label: `Error (${spec.page}) ${vp.width}px`, file });
+				}
+			}
 		}
 	} finally {
 		await page.close();
@@ -350,8 +462,27 @@ async function runAcceptance(args: CliArgs) {
 		await page.goto(`${args.baseUrl}/preview/plans`, { waitUntil: 'domcontentloaded', timeout: 15000 });
 		await page.waitForTimeout(400);
 		const signedIn = (await page.locator('[data-part="HubPagesShell"], nav.sidebar, nav.tabbar').count()) > 0;
+		const picturesDir = args.picturesDir;
+		const shotsByWidth = new Map<number, Array<{ label: string; file: string }>>(
+			VIEWPORTS.map((v) => [v.width, []])
+		);
+		let contactSheets: string[] = [];
+		if (picturesDir) mkdirSync(picturesDir, { recursive: true });
 		if (signedIn) {
 			failures.push(...(await checkClientNavAndHistory(page, args.baseUrl)));
+			if (picturesDir) {
+				// Capture phone More open right after checkClientNavAndHistory leaves phone More open (or open it now)
+				await page.setViewportSize({ width: 390, height: 844 });
+				const moreVisible = await page.locator('nav.more-menu, [aria-label="More pages"]').first().isVisible().catch(() => false);
+				if (!moreVisible) {
+					const moreBtn = page.locator('#nav-more, nav.tabbar button:has-text("More")').first();
+					if (await moreBtn.isVisible().catch(() => false)) await moreBtn.click();
+					await page.waitForTimeout(150);
+				}
+				const moreFile = join(picturesDir, 'Phone-More-Open-390.png');
+				await page.screenshot({ path: moreFile, animations: 'disabled' });
+				shotsByWidth.get(390)!.push({ label: 'Phone More open (390px)', file: moreFile });
+			}
 			for (const spec of deploySpecs) {
 				if (spec.route.includes(':')) continue;
 				await page.goto(`${args.baseUrl}${spec.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
@@ -361,15 +492,28 @@ async function runAcceptance(args: CliArgs) {
 				if (bannerIssue) failures.push(bannerIssue);
 				for (const vp of VIEWPORTS) {
 					failures.push(...(await checkViewportLayoutAndButtons(page, spec.route, vp)));
+					failures.push(...(await checkOverlayClearance(page, spec.route, vp)));
+					if (picturesDir) {
+						const file = join(picturesDir, `${spec.page}-${vp.width}.png`);
+						await page.screenshot({ path: file, animations: 'disabled' });
+						shotsByWidth.get(vp.width)!.push({ label: `${spec.page} (${spec.dataMode}) ${vp.width}px`, file });
+					}
 				}
 			}
 			const liveSpecs = deploySpecs.filter((s) => s.dataMode === 'live');
-			if (liveSpecs.length) failures.push(...(await checkLiveApi500(context, args.baseUrl, liveSpecs)));
+			if (liveSpecs.length) {
+				failures.push(...(await checkLiveApi500(context, args.baseUrl, liveSpecs, picturesDir, shotsByWidth)));
+			}
+			if (picturesDir) {
+				contactSheets = await renderContactSheets(context, picturesDir, shotsByWidth);
+			}
 		}
 		await context.close();
 		const report = {
 			baseUrl: args.baseUrl,
 			deployDoc: existsSync(args.deployDoc) ? args.deployDoc : null,
+			picturesDir: picturesDir ?? null,
+			contactSheets,
 			signedInChecked: signedIn,
 			passed: failures.length === 0,
 			failureCount: failures.length,
@@ -378,6 +522,7 @@ async function runAcceptance(args: CliArgs) {
 		if (args.json) console.log(JSON.stringify(report, null, 2));
 		else {
 			console.log(`Hub v7 acceptance (${args.baseUrl}): ${report.passed ? 'PASSED' : `FAILED (${failures.length})`} [signedIn=${signedIn}]`);
+			if (contactSheets.length) console.log(`Contact sheets: ${contactSheets.join(', ')}`);
 			for (const f of failures) {
 				console.log(`- [${f.owner}] ${f.check} ${f.route}${f.viewport ? ` @ ${f.viewport}` : ''}: ${f.detail}`);
 			}

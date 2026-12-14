@@ -1,5 +1,6 @@
 export interface OverviewStatusSummary {
 	activeTasksCount: number;
+	blockedTasksCount: number;
 	needsYouCount: number;
 	activeAgentsCount: number;
 	upcomingRemindersCount: number;
@@ -44,14 +45,20 @@ export async function readOwnerOverviewStatus(
 	ownerId: string
 ): Promise<ReadOverviewStatusResult> {
 	let tasks: { count: number; maxSynced: number | null };
+	let blockedTasks: { count: number; maxSynced: number | null };
 	let asks: { count: number; maxSynced: number | null };
 	let agents: { count: number; maxSynced: number | null };
 	let reminders: { count: number; maxSynced: number | null };
 	try {
-		[tasks, asks, agents, reminders] = await Promise.all([
+		[tasks, blockedTasks, asks, agents, reminders] = await Promise.all([
 			countTable(
 				db,
 				"SELECT COUNT(*) AS count, MAX(synced_at) AS max_synced FROM hub_tasks WHERE owner_id = ? AND status NOT IN ('done', 'cancelled')",
+				ownerId
+			),
+			countTable(
+				db,
+				"SELECT COUNT(*) AS count, MAX(synced_at) AS max_synced FROM hub_tasks WHERE owner_id = ? AND status = 'blocked'",
 				ownerId
 			),
 			countTable(
@@ -73,13 +80,18 @@ export async function readOwnerOverviewStatus(
 	} catch (cause) {
 		throw new OverviewReadError(cause instanceof Error ? cause.message : String(cause));
 	}
-	const stamps = [tasks.maxSynced, asks.maxSynced, agents.maxSynced, reminders.maxSynced].filter(
-		(v): v is number => v !== null
-	);
+	const stamps = [
+		tasks.maxSynced,
+		blockedTasks.maxSynced,
+		asks.maxSynced,
+		agents.maxSynced,
+		reminders.maxSynced
+	].filter((v): v is number => v !== null);
 	if (!stamps.length) throw new OverviewNotSyncedError();
 	return {
 		overview: {
 			activeTasksCount: tasks.count,
+			blockedTasksCount: blockedTasks.count,
 			needsYouCount: asks.count,
 			activeAgentsCount: agents.count,
 			upcomingRemindersCount: reminders.count,
