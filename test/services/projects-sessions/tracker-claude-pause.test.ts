@@ -93,7 +93,7 @@ test('a hub Claude pause and resume reach a spoke over its hub link', async () =
 		role: 'hub',
 		now: () => clock,
 		storage: { databaseId: () => 'fixture-hub' },
-		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) }
+		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret), now: () => clock }
 	});
 	const direct = wire(hub.sync!);
 	const spoke = new TrackerNativeRuntimeService(databases[1], {

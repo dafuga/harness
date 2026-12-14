@@ -168,7 +168,7 @@ test('a preference set and cleared on the hub reaches a spoke over its hub link'
 		role: 'hub',
 		now: () => clock,
 		storage: { databaseId: () => 'fixture-hub' },
-		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) }
+		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret), now: () => clock }
 	});
 	const direct = wire(hub.sync!);
 	const spoke = new TrackerNativeRuntimeService(databases[1], {
