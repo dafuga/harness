@@ -38,7 +38,7 @@
         "total",
         "readAt"
       ],
-      "placement": "server",
+      "placement": "host:mac",
       "mock": {
         "mode": "fixture"
       },
