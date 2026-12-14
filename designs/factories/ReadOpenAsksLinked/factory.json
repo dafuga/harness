@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadOpenAsksLinked",
-  "summary": "Reads open structured asks from the linked computer's Tracker via readShownItems(fetcher), returning oldest-first asks (max 100), total count, and ISO readAt, or { status: 'unavailable' } when Tracker cannot be read. Runs ONLY on Daniel's Mac (read, filter private/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext and NEVER import this factory. Never adds version (handler adds version; Hub parseLinkedOpenAsks computes unreadable).",,
+  "summary": "Reads open structured asks from the linked computer's Tracker via readShownItems(fetcher), returning oldest-first asks (max 100), total count, and ISO readAt, or { status: 'unavailable' } when Tracker cannot be read. Runs ONLY on Daniel's Mac (read, filter private/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext and NEVER import this factory. Never adds version (handler adds version; Hub parseLinkedOpenAsks computes unreadable).",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
