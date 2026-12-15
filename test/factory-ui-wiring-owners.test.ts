@@ -102,3 +102,25 @@ test('the generated plan declares buildable parts and preserves section and reus
 			selectedShared: shared
 		});
 	}));
+
+test('one repeated list links each row through a single parameterized route', () =>
+	withTempRepo(async ({ root }) => {
+		const file = join(root, 'packages/hub/src/utils/projects-sessions/explorerRoutes.ts');
+		mkdirSync(dirname(file), { recursive: true });
+		writeFileSync(
+			file,
+			"export const routes = [{pattern:'/projects/:id/parts/factories/:partId'}]"
+		);
+		const manifest = {
+			page: 'ProjectFactories',
+			artboards: [{ html: '<a class="card" href="#">First</a><a class="card" href="#">Second</a>' }]
+		};
+		const result = await planningStep(root, 'load-and-capture', {
+			'DOM element inventory': [{ tag: 'a', selector: 'a.card' }]
+		})({ manifest }, {});
+		expect(result).toMatchObject({
+			'DOM element inventory': [
+				{ selector: 'a.card', route: '/projects/:id/parts/factories/:partId' }
+			]
+		});
+	}));
