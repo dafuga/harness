@@ -1,3 +1,4 @@
+import { nativeInstallEffects } from '../scripts/native-install/nativeInstallEffects';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { readFile, rm } from 'node:fs/promises';
@@ -199,3 +200,19 @@ darwin(
 		});
 	}
 );
+
+test('Mac activation retires staging before moving and refreshes the installed registration', async () => {
+	const register =
+		'/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
+	const calls: string[][] = [];
+	const effects = nativeInstallEffects(plan, plan.targets[0], '/mock', async (program, args) => {
+		calls.push([program, ...args]);
+		return { stdout: '', stderr: '' };
+	});
+	await effects.activate(3);
+	expect(calls, 'Mac registration sequence').toEqual([
+		[register, '-u', artifact.artifact],
+		['/mock'],
+		[register, '-f', '/Applications/Harness.app']
+	]);
+});

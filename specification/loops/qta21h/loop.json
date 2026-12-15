@@ -1,0 +1,67 @@
+{
+	"name": "qta21h",
+	"goal": "Ensure disposable Mac bundles cannot remain launch candidates after installs and proofs",
+	"createdAt": "2026-12-15T12:23:11.521Z",
+	"updatedAt": "2026-12-15T12:27:58.637Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-15T12:23:44.240Z",
+			"evidence": "LaunchServices lists old proof paths after teardown. Unregister before removal and prefer the installed Mac app after activation."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-15T12:23:46.500Z",
+			"evidence": "Existing native install tests mock the whole activation and never check LaunchServices. Packaged fixture removes files only."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-15T12:24:46.474Z",
+			"evidence": "Recorded ddb6373d5d4 red assertion Mac registration sequence."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-15T12:27:53.389Z",
+			"evidence": "6cdc6784915 retires staging before activation and refreshes /Applications/Harness.app even on failure."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-15T12:27:58.637Z",
+			"evidence": "Stable environment red ddb6373d5d4 and green 6cdc6784915, identical test/native-install.test.ts, three passing tests."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
