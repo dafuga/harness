@@ -5,7 +5,10 @@ import { join, dirname } from 'node:path';
 import { withTempRepo } from './support/temporary';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
-import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
+import {
+	planDocument,
+	wiringSheet
+} from '../src/commands/development-tooling/factory-command/uiWiringSheet';
 import {
 	bindUi,
 	bindingModule
@@ -211,4 +214,22 @@ test('allows inline type specifiers but reports a runtime component import in a 
 		expect(
 			verifyUi(plan, wave(withImport('import Tile from "./Tile.svelte"')), { shared: [] }).join()
 		).toMatch(/runtime import/i);
+	}));
+
+test('the generated plan declares buildable parts and preserves section and reuse evidence', () =>
+	withTempRepo(({ root }) => {
+		const plan = ready(root);
+		const sections = [{ id: 'totals', title: 'Cart totals', content: 'Display balance' }];
+		const shared = [{ name: 'Money', usedInSections: ['totals'] }];
+		const saved = JSON.parse(
+			planDocument(plan, { 'plan-sections output': sections, 'plan-shared output': shared })
+		);
+		expect(saved).toMatchObject({
+			schemaVersion: 1,
+			name: 'Cart',
+			parts: ['Cart'],
+			sections: [{ id: 'Cart', path, content: expect.stringContaining('Display balance') }],
+			designSections: sections,
+			selectedShared: shared
+		});
 	}));
