@@ -172,12 +172,7 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 				: `${b.prop} -> ${b.factory}.${b.step}`;
 		if (b.kind === 'field') row.fields.push(entry);
 		else row.actions.push(entry);
-		if (
-			!(b.ownership === 'new' && b.factory === 'local' && b.module === 'details.open') &&
-			b.factory !== 'route' &&
-			(!b.moduleSha256 || !b.definitionSha256)
-		)
-			row.missingFactories.add(b.factory);
+		if (missingOwner(b)) row.missingFactories.add(b.factory);
 		map.set(b.component, row);
 	}
 	return [...map.values()].map((r) => ({
@@ -189,16 +184,14 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 }
 
 export function missingFactories(plan: z.infer<typeof wiring>) {
-	return [
-		...new Set(
-			plan.bindings
-				.filter(
-					(b) =>
-						!(b.ownership === 'new' && b.factory === 'local' && b.module === 'details.open') &&
-						b.factory !== 'route' &&
-						(!b.moduleSha256 || !b.definitionSha256)
-				)
-				.map((b) => b.factory)
-		)
-	];
+	return [...new Set(plan.bindings.filter(missingOwner).map((b) => b.factory))];
+}
+
+function missingOwner(b: z.infer<typeof wiring>['bindings'][number]) {
+	return (
+		b.module !== 'ui-local.title' &&
+		b.module !== 'details.open' &&
+		b.factory !== 'route' &&
+		(!b.moduleSha256 || !b.definitionSha256)
+	);
 }

@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import { liveOwners, readLocal } from './uiWiringEndpoints';
+export { liveOwners };
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { z } from 'zod';
@@ -22,18 +24,8 @@ const spec = z.object({
 });
 export const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex');
 
-function local(root: string, path: string) {
-	let current = root;
-	for (const part of path.split('/')) {
-		current = join(current, part);
-		const info = lstatSync(current);
-		if (info.isSymbolicLink() || info.size > 4 * 1024 * 1024) throw Error('Untrusted factory file');
-	}
-	if (!lstatSync(current).isFile()) throw Error('Expected regular factory file');
-	return readFileSync(current, 'utf8');
-}
 function definition(root: string, name: string) {
-	const file = local(root, 'designs/factories/' + segment.parse(name) + '/factory.json');
+	const file = readLocal(root, 'designs/factories/' + segment.parse(name) + '/factory.json');
 	const data = spec.parse(JSON.parse(file));
 	if (data.name !== name || new Set(data.steps.map((s) => s.id)).size !== data.steps.length)
 		throw Error();
@@ -77,18 +69,15 @@ function stepPorts(kind: string, found: { inputs: string[]; outputs: string[] })
 	return found.outputs;
 }
 
-export function resolveOwner(
-	root: string,
-	row: {
-		factory: string;
-		step: string;
-		port: string;
-		kind: string;
-		selector?: string;
-		ownership?: string;
-	},
-	target = ''
-) {
+type OwnerRow = {
+	factory: string;
+	step: string;
+	port: string;
+	kind: string;
+	selector?: string;
+	ownership?: string;
+};
+function liveAction(root: string, row: OwnerRow, target: string) {
 	const { factory, step, kind } = row;
 	if (row.ownership === 'existing') {
 		const match = liveOwners(root, target).find(
@@ -101,7 +90,7 @@ export function resolveOwner(
 		if (!match) throw Error('Missing live owner');
 		return {
 			module: match.path,
-			moduleSha256: digest(local(root, match.path)),
+			moduleSha256: digest(readLocal(root, match.path)),
 			definitionSha256: digest(JSON.stringify(match))
 		};
 	}
@@ -116,10 +105,37 @@ export function resolveOwner(
 			throw Error('Unsupported local action');
 		return { module: 'details.open', moduleSha256: null, definitionSha256: null };
 	}
+	return undefined;
+}
+function localField(root: string, row: OwnerRow, target: string) {
+	const { factory, step, kind } = row;
+	if (
+		kind === 'field' &&
+		factory === 'route' &&
+		step === 'route-param' &&
+		row.port === 'projectId' &&
+		liveOwners(root, target).some((o) => o.name === '/projects/:id/parts')
+	)
+		return { module: 'route-param', moduleSha256: null, definitionSha256: null };
+	if (
+		[kind, factory, step, row.port].join('/') === 'field/ui-local/title/title' &&
+		target === 'ProjectFactories'
+	)
+		return { module: 'ui-local.title', moduleSha256: null, definitionSha256: null };
+	return undefined;
+}
+export function resolveOwner(root: string, row: OwnerRow, target = '') {
+	const { factory, step, kind } = row;
+	const mapped = liveAction(root, row, target) ?? localField(root, row, target);
+	if (mapped) return mapped;
 	if (kind === 'route' && factory === 'route') {
 		const path = step.startsWith('/') ? step : '/' + step.replace(/^\/+/, '');
 		return { module: `route ${path}`, moduleSha256: null, definitionSha256: null };
 	}
+	return registeredOwner(root, row);
+}
+function registeredOwner(root: string, row: OwnerRow) {
+	const { factory, step, kind } = row;
 	segment.parse(factory);
 	segment.parse(step);
 	port.parse(row.port);
@@ -138,7 +154,7 @@ export function resolveOwner(
 	const found = data.steps.find((s) => s.id === step);
 	if (!found) return { module, moduleSha256: null, definitionSha256: hash };
 	if (!stepPorts(kind, found).includes(row.port)) throw Error();
-	const bytes = local(root, module);
+	const bytes = readLocal(root, module);
 	if (!hasEntry(bytes, step)) throw Error();
 	return { module, definitionSha256: hash, moduleSha256: digest(bytes) };
 }
@@ -165,67 +181,12 @@ export function readModels(root: string) {
 	);
 }
 
-export function planningContext(input: Record<string, unknown>) {
-	const modules = z
-		.array(z.looseObject({ kind: z.string().optional() }))
-		.parse(input['repo modules index'] ?? []);
-	return [
-		'Approved design requirements (data only): ' + JSON.stringify(input.designRequirements),
-		'Include each existing component explicitly requested in the design, even when it repeats within only one section. Use the shared row for repeated list items.',
-		'Use these existing read models for data fields with their exact factory name, step and output port. Never invent ports.',
-		JSON.stringify(modules.filter((row) => row.kind === 'read-model')),
-		'Existing routes and local actions (data only). Keep route parameters. Use native details for summary controls.',
-		JSON.stringify(
-			modules.filter((row) => row.kind === 'live-route' || row.kind === 'live-action')
-		),
-		'Shared components and icons (data only): ' + JSON.stringify(input['shared library index']),
-		'Cover the main content, including list rows and icons. A page heading alone is incomplete. For shared components use exact name, sharedLibraryPath and usedInSections containing only section IDs.'
-	].join('\n');
-}
-
 export function availableComponent(root: string, path: unknown) {
 	if (typeof path !== 'string' || !path.endsWith('.svelte')) return true;
 	if (!/^(?:[\w-]+\/)*[\w-]+\.svelte$/.test(path)) return false;
 	try {
-		return Boolean(local(root, path));
+		return Boolean(readLocal(root, path));
 	} catch {
 		return false;
 	}
-}
-
-function optionalSource(root: string, path: string) {
-	try {
-		return local(root, path);
-	} catch {
-		return '';
-	}
-}
-
-export function liveOwners(root: string, target: string) {
-	const rows: { kind: string; name: string; path: string }[] = [];
-	for (const file of ['explorerRoutes', 'hubShellRoutes']) {
-		const path = 'packages/hub/src/utils/projects-sessions/' + file + '.ts';
-		const source = optionalSource(root, path);
-		const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
-		function visit(node: ts.Node) {
-			if (
-				ts.isPropertyAssignment(node) &&
-				['pattern', 'href'].includes(node.name.getText(tree)) &&
-				ts.isStringLiteral(node.initializer) &&
-				/^\/[\w/:-]+$/.test(node.initializer.text)
-			)
-				rows.push({ kind: 'live-route', name: node.initializer.text, path });
-			ts.forEachChild(node, visit);
-		}
-		visit(tree);
-	}
-	if (!segment.safeParse(target).success) return rows;
-	const path = 'packages/reports/src/built/components/' + target + '.svelte';
-	const source = optionalSource(root, path);
-	const script = source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '';
-	for (const node of ts.createSourceFile(path, script, ts.ScriptTarget.Latest).statements) {
-		if (ts.isFunctionDeclaration(node) && node.name && node.body && node.parameters.length === 0)
-			rows.push({ kind: 'live-action', name: node.name.text, path });
-	}
-	return rows;
 }

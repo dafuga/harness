@@ -4,7 +4,7 @@ import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { collectComponents, STATE_TEMPLATES, SVELTE_PATH_RE, toSveltePath } from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
-import { matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
+import { projectFields, matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
 import { liveOwners } from './uiWiringRegistry';
 import { uiStates } from './uiWiringPlan';
 
@@ -82,56 +82,43 @@ function proposeStates(target: string, kind: 'page' | 'component') {
 	});
 }
 
-export function proposeUiWiring(root: string, input: Record<string, unknown>) {
+function context(root: string, input: Record<string, unknown>) {
 	const target = String(
 		input['validated target name'] ?? input['target name'] ?? input.name ?? 'UI'
 	);
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const explicit = typeof input.componentPath === 'string' ? input.componentPath : '';
-	const defaultComp = toSveltePath(explicit || target, kind);
+	const owners = liveOwners(root, target);
+	const source = owners.find((o) => o.kind === 'live-action')?.path;
+	const defaultComp = toSveltePath(
+		explicit || (kind === 'component' ? (source ?? target) : target),
+		kind
+	);
+	return { target, kind, defaultComp, owners };
+}
+export function proposeUiWiring(root: string, input: Record<string, unknown>) {
+	const { target, kind, defaultComp, owners } = context(root, input);
 	const candidates = kind === 'page' ? collectComponents(input) : [];
 	const discovered = discoverCatalog(root, input);
-	const owners = liveOwners(root, target);
-	const usedProps = new Set<string>();
+	const project =
+		/^Project(Factories|Detail)$/.test(target) &&
+		owners.some((o) => o.name === '/projects/:id/parts');
+	const fields = project ? projectFields(root, target, defaultComp, input.designRequirements) : [];
+	const usedProps = new Set(fields.map((f) => f.component + ' ' + f.prop));
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
 		const component =
 			owners.length && !item.component && item.kind !== 'field'
 				? defaultComp
 				: assignComponent(item, defaultComp, candidates, kind);
-		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
+		const prop = uniqueProp(usedProps, component, item.label, item.kind);
 		const compName =
 			component
 				.split('/')
 				.at(-1)
 				?.replace(/\.svelte$/, '') ?? '';
-		if (item.kind === 'route') {
-			const route = item.route ?? '/' + toKebabCase(item.label || prop);
-			return {
-				...item,
-				component,
-				prop,
-				...(owners.some((o) => o.kind === 'live-route' && o.name === route)
-					? { ownership: 'existing' }
-					: {}),
-				factory: 'route',
-				step: route,
-				port: 'navigate',
-				apiRequest: 'local only'
-			};
-		}
-		if (item.kind === 'action') {
-			const base = { ...item, component, prop, factory: 'local', apiRequest: 'local only' };
-			if (/^summary(?:[.#:]|$)/.test(item.selector))
-				return { ...base, ownership: 'new', step: 'toggle', port: 'open' };
-			const action = owners.find(
-				(o) =>
-					o.kind === 'live-action' &&
-					o.name === 'close' &&
-					/^button[.#]close(?:$|[.:-])/.test(item.selector) &&
-					/^close\b/i.test(item.label)
-			);
-			if (action) return { ...base, ownership: 'existing', step: action.name, port: action.name };
-		}
+		const mapped = localBinding(item, component, prop, owners);
+		if (mapped) return mapped;
+		if (item.kind === 'route') throw Error('Missing route');
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(wiringTokens(elementText));
 		const ctx = new Set([...own, ...wiringTokens(`${compName} ${target}`)]);
@@ -145,5 +132,42 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		);
 		return { ...item, component, prop, ...owner, apiRequest };
 	});
-	return { bindings, states: proposeStates(target, kind) };
+	return { bindings: [...bindings, ...fields], states: proposeStates(target, kind) };
+}
+
+function localBinding(
+	item: ReturnType<typeof inventoryItems>[number],
+	component: string,
+	prop: string,
+	owners: ReturnType<typeof liveOwners>
+) {
+	if (item.kind === 'route') {
+		const route = item.route ?? '/' + toKebabCase(item.label || prop);
+		return {
+			...item,
+			component,
+			prop,
+			...(owners.some((o) => o.kind === 'live-route' && o.name === route)
+				? { ownership: 'existing' }
+				: {}),
+			factory: 'route',
+			step: route,
+			port: 'navigate',
+			apiRequest: 'local only'
+		};
+	}
+	if (item.kind === 'action') {
+		const base = { ...item, component, prop, factory: 'local', apiRequest: 'local only' };
+		if (/^summary(?:[.#:]|$)/.test(item.selector))
+			return { ...base, ownership: 'new', step: 'toggle', port: 'open' };
+		const action = owners.find(
+			(o) =>
+				o.kind === 'live-action' &&
+				o.name === 'close' &&
+				/^button[.#]close(?:$|[.:-])/.test(item.selector) &&
+				/^close\b/i.test(item.label)
+		);
+		if (action) return { ...base, ownership: 'existing', step: action.name, port: action.name };
+	}
+	return undefined;
 }

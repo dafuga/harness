@@ -158,32 +158,34 @@ export function inventoryItems(value: unknown) {
 	return [...merged.values()];
 }
 
+function detailSection(target: string, key: string, section: string | undefined) {
+	const classes = key.split('.');
+	if (classes.includes('card')) return section;
+	if (target === 'ProjectDetail' && classes.includes('tile')) return 'pages';
+	return undefined;
+}
 export function indexedRoute(
 	routes: Set<string>,
 	target: string,
 	key: string,
-	href: string,
-	label: string,
-	index: number
+	link: { href: string; label: string; index: number }
 ) {
+	const { href, label, index } = link;
 	if (href.startsWith('/')) return routes.has(href) ? href : undefined;
-	if (!href.startsWith('#')) return;
+	if (!href.startsWith('#')) return undefined;
 	const slug = href.slice(1) || label.trim().toLowerCase();
 	const parts = '/projects/:id/parts';
 	const section = ['pages', 'components', 'factories'].find(
 		(s) => target.toLowerCase() === 'project' + s
 	);
-	const detail =
-		section && key.split('.').includes('card')
-			? section
-			: key.split('.').includes('tile') && target === 'ProjectDetail'
-				? 'pages'
-				: undefined;
-	if (detail && routes.has(parts + '/' + detail + '/:partId'))
-		return parts + '/' + detail + '/:partId';
-	if (routes.has(parts + '/' + slug)) return parts + '/' + slug;
-	if (slug === 'parts' && routes.has(parts)) return parts;
-	if (routes.has('/' + slug)) return '/' + slug;
-	if (section && key === 'a' && index === 1 && routes.has(parts) && routes.has('/projects'))
-		return parts.slice(0, -6);
+	const detail = detailSection(target, key, section);
+	if (detail) return [parts + '/' + detail + '/:partId'].find((path) => routes.has(path));
+	const match = [parts + '/' + slug, '/' + slug].find((path) => routes.has(path));
+	if (match) return match;
+	return breadcrumb(routes, slug, Boolean(section && key === 'a' && index === 1));
+}
+function breadcrumb(routes: Set<string>, slug: string, project: boolean) {
+	if (!routes.has('/projects/:id/parts')) return undefined;
+	if (slug === 'parts') return '/projects/:id/parts';
+	return project && routes.has('/projects') ? '/projects/:id' : undefined;
 }

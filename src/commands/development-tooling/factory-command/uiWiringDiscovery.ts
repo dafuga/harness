@@ -211,7 +211,7 @@ export function planningIndexes(root: string, output: unknown, manifest?: unknow
 	const additions = files.filter((row) => !existing.has(row.name));
 	return {
 		...data,
-		[shared]: [...library, ...additions],
+		[shared]: [...library, ...additions].filter((row) => row.name !== board?.page),
 		[modules]: [...entries.parse(data[modules] ?? []), ...readModels(root), ...owners]
 	};
 }

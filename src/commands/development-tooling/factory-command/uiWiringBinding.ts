@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import { missingFactories, type wiring } from './uiWiringPlan';
+import { componentMappings, missingFactories, type wiring } from './uiWiringPlan';
 
 // The factory host supplies the dispatch and read operations. Components only receive props.
 export function bindUi(
@@ -76,4 +76,60 @@ export function publishPlan(fn: FactoryStepFn, input: Record<string, unknown>, d
 				review(action, { ...req, item: input.item ?? req.item })
 		}
 	);
+}
+
+export function planDocument(plan: z.infer<typeof wiring>, input: Record<string, unknown>) {
+	const designSections = input['plan-sections output'];
+	const selectedShared =
+		input['plan-shared output'] ?? input['plan-shared output: shared components'];
+	const { target: name, kind = 'page', model } = plan;
+	const entries = componentMappings(plan).map(({ component: path, fields, actions }) => {
+		const componentName = path
+			.split('/')
+			.at(-1)!
+			.replace(/\.svelte$/, '');
+		const content = [
+			componentName,
+			input.designRequirements,
+			JSON.stringify(designSections),
+			JSON.stringify(selectedShared),
+			...fields,
+			...actions
+		]
+			.filter(Boolean)
+			.join('\n');
+		return { componentName, path, content };
+	});
+	const primary = entries.find((row) => row.componentName === name) ?? entries[0];
+	const shared = entries
+		.filter((row) => row !== primary)
+		.map((row) => ({ ...row, name: row.componentName }));
+	const sections = primary
+		? [{ ...primary, id: primary.componentName, sharedDependencies: shared.map((row) => row.name) }]
+		: [];
+	const data = {
+		schemaVersion: 1,
+		name,
+		kind,
+		model,
+		parts: entries.map((row) => row.componentName),
+		sections,
+		shared,
+		designSections,
+		selectedShared,
+		uiWiring: plan
+	};
+	return JSON.stringify(data, null, 2) + '\n';
+}
+export async function writeDocument(result: Record<string, unknown>, deps: unknown) {
+	if (result['output/build-plans/<name>/run-*']) {
+		const writer = schema.record(schema.string(), schema.unknown()).parse(deps)[
+			'filesystem.write-plan'
+		] as (action: string, request: Record<string, unknown>) => Promise<unknown>;
+		await writer('write-plan', {
+			path: result['output/build-plans/<name>/run-*'] + '/plan.json',
+			content: result['plan.json'],
+			encoding: 'utf-8'
+		});
+	}
 }

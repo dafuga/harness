@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { readModels } from './uiWiringRegistry';
 import {
 	endpointToFactoryStep,
 	type DiscoveredEndpoint,
@@ -100,3 +101,64 @@ export function matchEndpoint(
 		return undefined;
 	return candidate;
 }
+
+// A project page's route parameters and data are not controls in the DOM.
+export function projectFields(
+	root: string,
+	target: string,
+	component: string,
+	requirements: unknown
+) {
+	if (typeof requirements !== 'string') return [];
+	const props = /\bProps\s+([^.]+)/i.exec(requirements)?.[1]?.split(/\W+/) ?? [];
+	const fields = [
+		{
+			kind: 'field',
+			component,
+			selector: 'main',
+			label: 'Project ID',
+			prop: 'projectId',
+			factory: 'route',
+			step: 'route-param',
+			port: 'projectId',
+			apiRequest: 'local only'
+		}
+	];
+	const models = readModels(root);
+	for (const [prop, factory, port, selector] of projectReads) {
+		if (!props.includes(prop)) continue;
+		const hit = models.find((row) => row.name === factory && row.outputs.includes(port));
+		if (!hit) throw Error('Unresolved project read: ' + factory + '.' + port);
+		fields.push({
+			kind: 'field',
+			component,
+			selector,
+			label: prop,
+			prop,
+			factory,
+			step: hit.step,
+			port,
+			apiRequest: factory
+		});
+	}
+	if (target === 'ProjectFactories')
+		fields.push({
+			kind: 'field',
+			component: 'packages/reports/src/built/components/PageHeading.svelte',
+			selector: 'h1',
+			label: 'Page heading',
+			prop: 'title',
+			factory: 'ui-local',
+			step: 'title',
+			port: 'title',
+			apiRequest: 'local only'
+		});
+	return fields;
+}
+
+const projectReads = [
+	['project', 'ReadProject', 'project', 'main .back'],
+	['counts', 'ReadPartsOverview', 'overview', 'main .stat'],
+	['pages', 'ReadPartsList', 'items', 'main .tile'],
+	['factories', 'ReadPartsList', 'items', 'main .card']
+];

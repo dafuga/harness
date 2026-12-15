@@ -13,8 +13,8 @@ import { planUi, uiStates, wiring, missingFactories } from './uiWiringPlan';
 import { publishWiringArtifacts, wiringText, planDocument } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
-import { publishPlan } from './uiWiringBinding';
-import { planningContext } from './uiWiringRegistry';
+import { writeDocument, publishPlan } from './uiWiringBinding';
+import { planningContext } from './uiWiringProof';
 import { readWiring, validateBuild, verifySelection } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 
@@ -106,17 +106,7 @@ async function save(
 	for (const key of ['plan.md', 'plan.txt', 'plan.json'])
 		if (key in result) result[key] = decorate(plan, key, result[key]);
 	result['plan.json'] ??= planDocument(plan, input);
-	if (!ctx.cfg.mock && result['output/build-plans/<name>/run-*']) {
-		const writer = record.parse(deps)[write] as (
-			action: string,
-			request: Record<string, unknown>
-		) => Promise<unknown>;
-		await writer('write-plan', {
-			path: result['output/build-plans/<name>/run-*'] + '/plan.json',
-			content: result['plan.json'],
-			encoding: 'utf-8'
-		});
-	}
+	if (!ctx.cfg.mock) await writeDocument(result, deps);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
 function reminderExamples(plan: z.infer<typeof wiring>) {
@@ -209,8 +199,8 @@ export function wireStep(
 				const result = await fn(input, promptModel(deps, prompt + '\n' + planningContext(input)));
 				return !cfg.mock && step === 'plan-shared' ? verifySelection(input, result) : result;
 			};
-		if (!cfg.mock && operation === 'UIPlanFactory/publish-and-post-review')
-			loaded.fn = (input, deps) => publishPlan(fn, input, deps);
+		if (operation === 'UIPlanFactory/publish-and-post-review')
+			loaded.fn = (input, deps) => (cfg.mock ? fn(input, deps) : publishPlan(fn, input, deps));
 		if (operation === 'UIBuildFactory/validate-build-request')
 			loaded.fn = async (input, deps) =>
 				fn(cfg.mock ? input : validateBuild(root, ctx.bag, input), deps);
@@ -223,9 +213,12 @@ export function wireStep(
 			};
 		}
 		if (operation === 'UIBuildFactory/code-part') {
-			if (cfg.mock && !(ctx.bag.wiringPath ?? ctx.bag.planCommit)) return loaded;
+			if (skipMockBuild(cfg, ctx)) return loaded;
 			loaded.fn = buildStep(root, cfg, ctx, fn);
 		}
 		return loaded;
 	};
+}
+function skipMockBuild(cfg: FactoryRunConfig, ctx: FactoryRunContext) {
+	return cfg.mock && !(ctx.bag.wiringPath ?? ctx.bag.planCommit);
 }

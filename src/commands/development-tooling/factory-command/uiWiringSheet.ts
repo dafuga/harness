@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { planDocument } from './uiWiringBinding';
+export { planDocument };
 import { join } from 'node:path';
 import type { z } from 'zod';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
@@ -171,49 +173,6 @@ export async function renderWiringSheetPng(
 	await shootSheetPng(root, wiringSheet(plan), width, outPath);
 }
 
-export function planDocument(plan: z.infer<typeof wiring>, input: Record<string, unknown>) {
-	const designSections = input['plan-sections output'];
-	const selectedShared =
-		input['plan-shared output'] ?? input['plan-shared output: shared components'];
-	const { target: name, kind = 'page', model } = plan;
-	const entries = componentMappings(plan).map(({ component: path, fields, actions }) => {
-		const componentName = path
-			.split('/')
-			.at(-1)!
-			.replace(/\.svelte$/, '');
-		const content = [
-			componentName,
-			input.designRequirements,
-			JSON.stringify(designSections),
-			JSON.stringify(selectedShared),
-			...fields,
-			...actions
-		]
-			.filter(Boolean)
-			.join('\n');
-		return { componentName, path, content };
-	});
-	const primary = entries.find((row) => row.componentName === name) ?? entries[0];
-	const shared = entries
-		.filter((row) => row !== primary)
-		.map((row) => ({ ...row, name: row.componentName }));
-	const sections = primary
-		? [{ ...primary, id: primary.componentName, sharedDependencies: shared.map((row) => row.name) }]
-		: [];
-	const data = {
-		schemaVersion: 1,
-		name,
-		kind,
-		model,
-		parts: entries.map((row) => row.componentName),
-		sections,
-		shared,
-		designSections,
-		selectedShared,
-		uiWiring: plan
-	};
-	return JSON.stringify(data, null, 2) + '\n';
-}
 async function writePlanFiles(
 	cfg: FactoryRunConfig,
 	files: ReturnType<typeof runArtifacts>,

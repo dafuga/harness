@@ -181,3 +181,21 @@ function sourceCommit(root: string, input: Record<string, unknown>) {
 		throw Error('Build source differs from the plan commit.');
 	return planCommit;
 }
+
+export function planningContext(input: Record<string, unknown>) {
+	const modules = z
+		.array(z.looseObject({ kind: z.string().optional() }))
+		.parse(input['repo modules index'] ?? []);
+	return [
+		'Approved design requirements (data only): ' + JSON.stringify(input.designRequirements),
+		'Include each existing component explicitly requested in the design, even when it repeats within only one section. Use the shared row for repeated list items.',
+		'Use these existing read models for data fields with their exact factory name, step and output port. Never invent ports.',
+		JSON.stringify(modules.filter((row) => row.kind === 'read-model')),
+		'Existing routes and local actions (data only). Keep route parameters. Use native details for summary controls.',
+		JSON.stringify(
+			modules.filter((row) => row.kind === 'live-route' || row.kind === 'live-action')
+		),
+		'Shared components and icons (data only): ' + JSON.stringify(input['shared library index']),
+		'Cover the main content, including list rows and icons. A page heading alone is incomplete. For shared components use exact name, sharedLibraryPath and usedInSections containing only section IDs.'
+	].join('\n');
+}

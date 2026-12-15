@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { boardControls } from './uiWiringViews';
+import { z } from 'zod';
+import { indexedRoute } from './uiWiringInventory';
 import { resolveDesignArtboards } from './uiWiringArtboards';
 
 export interface ExtractedDataField {
@@ -159,49 +162,6 @@ export function withArtboardData(
 	return fields.length ? { ...input, artboardDataFields: fields } : input;
 }
 
-import { parse, type AST } from 'svelte/compiler';
-import { z } from 'zod';
-import { indexedRoute } from './uiWiringInventory';
-
-function boardControls(html: string) {
-	const rows = new Map<string, { label: string; href: string; selector: string }[]>();
-	function visit(nodes: AST.Fragment['nodes'], prefix: string) {
-		const counts = new Map<string, number>();
-		for (const node of nodes) {
-			if (node.type !== 'RegularElement') continue;
-			const tag = node.name;
-			const count = (counts.get(tag) ?? 0) + 1;
-			counts.set(tag, count);
-			const attrs = new Map<string, string>();
-			for (const a of node.attributes) {
-				if (a.type === 'Attribute' && Array.isArray(a.value) && a.value[0]?.type === 'Text')
-					attrs.set(a.name, a.value[0].data);
-			}
-			const id = attrs.get('id');
-			const key =
-				tag +
-				(id ? '#' + id : '') +
-				(attrs.get('class') ?? '')
-					.split(/\s+/)
-					.filter(Boolean)
-					.map((c) => '.' + c)
-					.join('');
-			const selector = prefix + tag + ':nth-of-type(' + count + ')';
-			if (['a', 'button', 'summary'].includes(tag)) {
-				const label =
-					attrs.get('aria-label') || stripTags(html.slice(node.start, node.end)).slice(0, 100);
-				rows.set(key, [
-					...(rows.get(key) ?? []),
-					{ selector, label, href: attrs.get('href') ?? '' }
-				]);
-			}
-			visit(node.fragment.nodes, selector + ' > ');
-		}
-	}
-	visit(parse(html, { modern: true }).fragment.nodes, '');
-	return rows;
-}
-
 export function recoverControls(
 	root: string,
 	board: Record<string, unknown>,
@@ -213,7 +173,7 @@ export function recoverControls(
 	if (!html || !owners.length) return raw;
 	let controls;
 	try {
-		controls = boardControls(html);
+		controls = boardControls(html, stripTags);
 	} catch {
 		return raw;
 	}
@@ -226,7 +186,7 @@ export function recoverControls(
 		if (!row || !matches || row.action || row.route || row.href) return [item];
 		return matches.map((m, i) => {
 			const route =
-				row.tag === 'a' ? indexedRoute(routes, target, key, m.href, m.label, i) : undefined;
+				row.tag === 'a' ? indexedRoute(routes, target, key, { ...m, index: i }) : undefined;
 			return {
 				...row,
 				label: m.label,
