@@ -171,3 +171,34 @@ it('refuses outside-action requests and scripted replies the live adapters would
 	);
 	expect(prompt).toContain('git:commit takes { paths, message? } and returns { commit }');
 });
+
+it('uses planned action replies only for missing success scripts and keeps explicit errors', async () => {
+	const root = await approvedPlanRepo(repos.make('planned-actions-'));
+	const pin = readDoorLockPlan(root).parts.find((part) => part.stepId === 'verify-pin')!;
+	const part = gitCommitPart(pin);
+	const actionReplies = { 'git:commit': COMMIT_REPLY['git:commit'].reply };
+	const planned = { ...part, judgeRows: part.judgeRows.map((row) => ({ ...row, actionReplies })) };
+	const code = `export async function executeVerifyPin(input,deps){
+ await deps.git('commit',{paths:['factory.json']});
+ return ${outputs(pin)};
+ }`;
+	const success = successRows(part);
+	expect(success.length).toBeGreaterThan(0);
+	const explicit = { 'git:commit': { error: 'E_COMMIT_FAILED' } };
+	const id = success[0];
+	const judged = await judgeFactoryStep(planned, code);
+	expect(judged.verdicts.find((row) => row.rowId === id)).toMatchObject({
+		passed: true,
+		sample: { $actions: COMMIT_REPLY }
+	});
+	const failed = judged.verdicts.find((row) => row.rowId === 'verify-pin:commit-fails');
+	expect(failed).toBeDefined();
+	expect(failed?.sample).not.toHaveProperty('$actions');
+	const override = await judgeFactoryStep(planned, code, {
+		samples: { [id]: { $actions: explicit } }
+	});
+	expect(override.verdicts.find((row) => row.rowId === id)).toMatchObject({
+		passed: false,
+		sample: { $actions: explicit }
+	});
+});
