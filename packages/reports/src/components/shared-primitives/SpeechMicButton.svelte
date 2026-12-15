@@ -5,13 +5,12 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import HarnessIcon from '../explorer-ui/HarnessIcon.svelte';
-	import {
-		fetchDictationStatus,
-		startSpeechDictation
-	} from '../../lib/projects-sessions/speechDictation';
+	import { createSpeechMicController } from './speechMicController';
+	import { fetchDictationStatus } from '../../lib/projects-sessions/speechDictation';
 	import type {
 		SpeechDictationMeta,
-		SpeechDictationOptions
+		SpeechDictationOptions,
+		SpeechMicPhase
 	} from '../../lib/projects-sessions/speechDictation.types';
 
 	let {
@@ -28,55 +27,48 @@
 		onStatus?: (message: string) => void;
 	} = $props();
 
-	let phase = $state<'idle' | 'recording' | 'transcribing'>('idle');
+	let phase = $state<SpeechMicPhase>('idle');
 	let mock = $state(false);
-	let stopRecording: (() => void) | null = null;
+	const controller = createSpeechMicController(
+		{
+			onPhase: (next) => {
+				phase = next;
+			},
+			onMock: (next) => {
+				mock = next;
+			},
+			onTranscript: (text, meta) => onTranscript(text, meta),
+			onStatus: (message) => onStatus?.(message)
+		},
+		() => options
+	);
 
 	onMount(() => {
-		void fetchDictationStatus(options).then((status) => {
-			if (status.available && status.mock) mock = true;
+		const abortController = new AbortController();
+		void fetchDictationStatus(options, abortController.signal).then((status) => {
+			if (!abortController.signal.aborted && status.available && status.mock) {
+				controller.setMock(true);
+			}
 		});
+		return () => abortController.abort();
 	});
 
 	onDestroy(() => {
-		stopRecording?.();
-		stopRecording = null;
+		controller.destroy();
 	});
 
 	function toggle() {
-		if (disabled || phase === 'transcribing') return;
-		if (phase === 'recording') {
-			stopRecording?.();
-			stopRecording = null;
-			return;
-		}
-		onStatus?.('Listening…');
-		stopRecording = startSpeechDictation(
-			{
-				onRecording: () => {
-					phase = 'recording';
-					onStatus?.(mock ? 'Listening (MOCK)…' : 'Listening…');
-				},
-				onTranscribing: () => {
-					phase = 'transcribing';
-					onStatus?.(mock ? 'Transcribing (MOCK)…' : 'Transcribing…');
-				},
-				onTranscript: (text, meta) => {
-					if (meta.mock) mock = true;
-					onTranscript(text, meta);
-				},
-				onDone: (error) => {
-					phase = 'idle';
-					stopRecording = null;
-					onStatus?.(error ?? '');
-				}
-			},
-			options
-		);
+		controller.toggle(disabled);
 	}
 
 	const buttonLabel = $derived(
-		phase === 'recording' ? 'Stop dictation' : phase === 'transcribing' ? 'Transcribing…' : label
+		phase === 'recording'
+			? 'Stop dictation'
+			: phase === 'starting'
+				? 'Starting dictation…'
+				: phase === 'transcribing'
+					? 'Transcribing…'
+					: label
 	);
 </script>
 
@@ -86,7 +78,7 @@
 		class="hx-mic-btn"
 		aria-label={buttonLabel}
 		aria-pressed={phase === 'recording'}
-		disabled={disabled || phase === 'transcribing'}
+		disabled={disabled || phase === 'starting' || phase === 'transcribing'}
 		onclick={toggle}
 	>
 		<HarnessIcon name={phase === 'recording' ? 'stop' : 'mic'} size={18} />

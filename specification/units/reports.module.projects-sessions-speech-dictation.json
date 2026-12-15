@@ -21,6 +21,11 @@
 			"SpeechDictationRecorder",
 			"SpeechDictationEvents",
 			"SpeechFetch",
+			"SpeechMicPhase",
+			"SpeechDictationSession",
+			"SpeechMicControllerCallbacks",
+			"SpeechMicController",
+			"SpeechDictationSessionContext",
 			"SpeechDictationOptions"
 		]
 	},
@@ -42,6 +47,11 @@
 				"type": "Pick<SpeechDictationOptions, 'endpoint' | 'fetchImpl'>",
 				"required": false,
 				"default": {}
+			},
+			{
+				"name": "fetchDictationStatus.signal",
+				"type": "AbortSignal",
+				"required": false
 			},
 			{
 				"name": "startSpeechDictation.events",
@@ -66,7 +76,7 @@
 			},
 			{
 				"name": "startSpeechDictation",
-				"type": "()"
+				"type": "SpeechDictationSession"
 			}
 		],
 		"errors": [],
@@ -103,6 +113,11 @@
 						"type": "Pick<SpeechDictationOptions, 'endpoint' | 'fetchImpl'>",
 						"required": false,
 						"default": {}
+					},
+					{
+						"name": "fetchDictationStatus.signal",
+						"type": "AbortSignal",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -132,7 +147,7 @@
 				"outputs": [
 					{
 						"name": "startSpeechDictation",
-						"type": "()"
+						"type": "SpeechDictationSession"
 					}
 				],
 				"errors": [],

@@ -50,13 +50,13 @@ test('startSpeechDictation records audio, posts to /api/speech, and surfaces moc
 	const transcripts: Array<{ text: string; mock: boolean }> = [];
 	const events: string[] = [];
 	const done = new Promise<string | undefined>((resolve) => {
-		const stop = startSpeechDictation(
+		const session = startSpeechDictation(
 			{
 				onRecording: () => {
 					events.push('recording');
 					handlers?.onData(new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' }));
 					time += 4_200;
-					stop();
+					session.stop();
 				},
 				onTranscribing: () => events.push('transcribing'),
 				onTranscript: (text, meta) => transcripts.push({ text, mock: meta.mock }),
@@ -104,6 +104,58 @@ test('startSpeechDictation reports microphone permission errors clearly', async 
 		);
 	});
 	expect(error).toBe('Allow microphone access to dictate.');
+});
+
+test('startSpeechDictation releases browser microphone tracks when MediaRecorder startup throws', async () => {
+	const originalNavigator = globalThis.navigator;
+	const originalMediaRecorder = globalThis.MediaRecorder;
+	let trackStops = 0;
+	Object.defineProperty(globalThis, 'navigator', {
+		configurable: true,
+		value: {
+			mediaDevices: {
+				getUserMedia: async () => ({
+					getTracks: () => [{ stop: () => (trackStops += 1) }]
+				})
+			}
+		}
+	});
+	class FailingMediaRecorder {
+		static isTypeSupported = () => true;
+		state = 'inactive';
+		start() {
+			throw new Error('recorder-start-failed');
+		}
+		stop() {}
+	}
+	Object.defineProperty(globalThis, 'MediaRecorder', {
+		configurable: true,
+		value: FailingMediaRecorder
+	});
+	try {
+		const error = await new Promise<string | undefined>((resolve) => {
+			startSpeechDictation(
+				{
+					onRecording: () => {},
+					onTranscribing: () => {},
+					onTranscript: () => {},
+					onDone: resolve
+				},
+				{ fetchImpl: async () => Response.json({ available: true, remainingSeconds: 60 }) }
+			);
+		});
+		expect(error).toBe('Could not start dictation. You can keep typing.');
+		expect(trackStops).toBeGreaterThanOrEqual(1);
+	} finally {
+		Object.defineProperty(globalThis, 'navigator', {
+			configurable: true,
+			value: originalNavigator
+		});
+		Object.defineProperty(globalThis, 'MediaRecorder', {
+			configurable: true,
+			value: originalMediaRecorder
+		});
+	}
 });
 
 test('SpeechMicButton renders an accessible non-submitting mic button', () => {
