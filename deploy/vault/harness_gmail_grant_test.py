@@ -2,7 +2,9 @@
 
 import json
 import os
+import socket
 import tempfile
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -129,6 +131,26 @@ class GmailGrantTests(unittest.TestCase):
             path.chmod(0o640)
             with self.assertRaises(gmail.GrantError):
                 gmail.private_record(path)
+
+    def test_refresh_only_writes_to_private_child_streams(self):
+        def run(stream):
+            with patch.object(gmail.sys, 'stdout', stream), patch.object(gmail, 'private_record', return_value=POLICY):
+                with patch.object(gmail, 'refresh', return_value='fixture'):
+                    gmail.main(['refresh', 'policy', 'target'])
+
+        with tempfile.TemporaryFile(mode='w') as file, socket.socket() as network:
+            for blocked in (file, network):
+                with self.assertRaises(gmail.GrantError):
+                    run(blocked)
+        reader, writer = socket.socketpair()
+        with reader, writer, writer.makefile('w') as stream:
+            try:
+                run(stream)
+            except gmail.GrantError:
+                self.fail('Tracker private child stream refused')
+            stream.flush()
+            reader.settimeout(1)
+            self.assertEqual(json.loads(reader.recv(4096)), gmail.token_packet(POLICY, 'fixture'))
 
     def test_refresh_is_pinned_and_time_bounded(self):
         record = gmail.exchange(POLICY, PACKET, self.requester({**REPLY, 'refresh_token_expires_in': 900}), 100)
