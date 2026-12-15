@@ -40,7 +40,9 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 	const wiringRows = plan.bindings.map((b) => {
 		const api = b.apiRequest ?? 'local only';
 		const missing =
-			b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256) ? ' [missing factory]' : '';
+			b.ownership !== 'new' && b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256)
+				? ' [missing factory]'
+				: '';
 		if (b.kind === 'route') {
 			const dest = b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : '';
 			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.route ?? b.step}${dest} (${api})${missing}`;
@@ -113,7 +115,10 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 			const items = list
 				.map((b) => {
 					const api = b.apiRequest ?? 'local only';
-					const missing = b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256);
+					const missing =
+						b.ownership !== 'new' &&
+						b.factory !== 'route' &&
+						(!b.moduleSha256 || !b.definitionSha256);
 					const badge = missing ? ' <mark>Missing factory</mark>' : '';
 					if (b.kind === 'route') {
 						const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
@@ -167,10 +172,46 @@ export async function renderWiringSheetPng(
 }
 
 export function planDocument(plan: z.infer<typeof wiring>, input: Record<string, unknown>) {
-	const sections = input['plan-sections output'];
-	const shared = input['plan-shared output'];
+	const designSections = input['plan-sections output'];
+	const selectedShared =
+		input['plan-shared output'] ?? input['plan-shared output: shared components'];
 	const { target: name, kind = 'page', model } = plan;
-	const data = { name, kind, model, sections, shared, uiWiring: plan };
+	const entries = componentMappings(plan).map(({ component: path, fields, actions }) => {
+		const componentName = path
+			.split('/')
+			.at(-1)!
+			.replace(/\.svelte$/, '');
+		const content = [
+			componentName,
+			input.designRequirements,
+			JSON.stringify(designSections),
+			JSON.stringify(selectedShared),
+			...fields,
+			...actions
+		]
+			.filter(Boolean)
+			.join('\n');
+		return { componentName, path, content };
+	});
+	const primary = entries.find((row) => row.componentName === name) ?? entries[0];
+	const shared = entries
+		.filter((row) => row !== primary)
+		.map((row) => ({ ...row, name: row.componentName }));
+	const sections = primary
+		? [{ ...primary, id: primary.componentName, sharedDependencies: shared.map((row) => row.name) }]
+		: [];
+	const data = {
+		schemaVersion: 1,
+		name,
+		kind,
+		model,
+		parts: entries.map((row) => row.componentName),
+		sections,
+		shared,
+		designSections,
+		selectedShared,
+		uiWiring: plan
+	};
 	return JSON.stringify(data, null, 2) + '\n';
 }
 async function writePlanFiles(

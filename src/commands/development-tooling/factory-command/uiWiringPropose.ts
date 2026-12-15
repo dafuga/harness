@@ -94,7 +94,10 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const owners = liveOwners(root, target);
 	const usedProps = new Set<string>();
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
-		const component = assignComponent(item, defaultComp, candidates, kind);
+		const component =
+			owners.length && !item.component && item.kind !== 'field'
+				? defaultComp
+				: assignComponent(item, defaultComp, candidates, kind);
 		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
 		const compName =
 			component

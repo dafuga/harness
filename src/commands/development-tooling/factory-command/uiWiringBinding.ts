@@ -42,3 +42,38 @@ export function bindingModule(plan: z.infer<typeof wiring>) {
 		''
 	].join('\n');
 }
+
+import type { FactoryStepFn } from './factoryBuild.types';
+import { z as schema } from 'zod';
+
+export function publishPlan(fn: FactoryStepFn, input: Record<string, unknown>, deps: unknown) {
+	const host = schema.record(schema.string(), schema.unknown()).parse(deps);
+	const dir = schema
+		.string()
+		.regex(/^output\/build-plans\/[\w-]+\/run-[\w-]+\/?$/)
+		.parse(input['output/build-plans/<name>/run-*'])
+		.replace(/\/$/, '');
+	const selected = schema
+		.array(schema.object({ name: schema.string().min(1) }))
+		.min(1)
+		.parse(input['plan-shared output'] ?? input['plan-shared output: shared components']);
+	const marks = selected.map((row) => row.name);
+	const commit = host['git.commit'] as (
+		action: string,
+		req: Record<string, unknown>
+	) => Promise<unknown>;
+	const review = host['tracker.flag-review'] as typeof commit;
+	const paths = ['plan.txt', 'plan.md', 'plan.json', 'check.json', 'run.json'].map(
+		(file) => dir + '/' + file
+	);
+	return fn(
+		{ ...input, 'shared component marks': marks },
+		{
+			...host,
+			'git.commit': (action: string, req: Record<string, unknown>) =>
+				commit(action, { ...req, paths }),
+			'tracker.flag-review': (action: string, req: Record<string, unknown>) =>
+				review(action, { ...req, item: input.item ?? req.item })
+		}
+	);
+}
