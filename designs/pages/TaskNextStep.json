@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "page": "TaskNextStep",
+  "decision": "approved",
+  "approvalItem": "scsyje5way",
+  "revision": "020294852d4252c74bea92454b5a775b85e02250",
+  "artboards": [
+    {
+      "name": "desktop",
+      "path": "designs/task-next-step/desktop.html",
+      "blob": "e0734bce99418df6e8953da16ef58582e485c90d"
+    },
+    {
+      "name": "tablet",
+      "path": "designs/task-next-step/tablet.html",
+      "blob": "791d837d1ac69c83a82fbf926f062614cbdcd6a1"
+    },
+    {
+      "name": "phone",
+      "path": "designs/task-next-step/phone.html",
+      "blob": "b72336dc84a04a5de6c2fe69b38ea772661208af"
+    }
+  ],
+  "library": [],
+  "requirements": "Single TaskNextStep overlay component outside the task list in HubTasksPage. The open card shows only a small Next step pill and one-line receipt. Open a native dialog overlay, bottom sheet on phone, with task title, short instruction input, Cancel and Send. Preserve draft on failure. No form in a card. Reuse Feedback composer and TaskDraftCard patterns.",
+  "sharedLibrary": [
+    {
+      "name": "AskCard",
+      "path": "output/HubTasksPage/AskCard.svelte"
+    }
+  ],
+  "repoModules": [
+    {
+      "name": "HubTasksPage",
+      "path": "output/HubTasksPage/HubTasksPage.svelte"
+    }
+  ]
+}
