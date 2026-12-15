@@ -1,0 +1,20 @@
+{
+  "item": "scsyje5way",
+  "branch": "build/scsyje5way",
+  "requestedBranch": "build/scsyje5way",
+  "name": "TaskNextStep",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "6b24672f5d5aebeb0227dab4da731f1b1edc602f",
+  "target": "component",
+  "mode": "create",
+  "parts": [
+    "TaskNextStep"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/TaskNextStep/plan.json",
+  "planCommit": "6b24672f5d5aebeb0227dab4da731f1b1edc602f",
+  "planSha256": "200cd0c32a9dffa96497fa3682772ddd4ce8e2c45345a62abd86824bb8fa7480"
+}
