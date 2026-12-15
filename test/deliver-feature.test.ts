@@ -1,10 +1,24 @@
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { deliverFeature } from '../scripts/deliver-feature/deliverFeature';
 import type {
 	DeliveryInput,
 	DeliveryServices
 } from '../scripts/deliver-feature/deliverFeature.types';
+import * as deliveryProcessModule from '../scripts/deliver-feature/deliveryProcess';
+import { recordDelivery } from '../scripts/deliver-feature/recordDelivery';
 import type { TrackerItem } from '../src/repositories/projects-sessions/TrackerItemReadRepository.types';
+
+vi.mock('../scripts/deliver-feature/deliveryProcess', () => ({
+	deliveryProcess: vi.fn()
+}));
+
+const originalPlatform = process.platform;
+
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
+	Object.defineProperty(process, 'platform', { value: originalPlatform, configurable: true });
+});
 
 const item = {
 	id: 'delivery01',
@@ -104,4 +118,60 @@ test('backfills the original date without completing the same item again', async
 	const { delivery } = await deliverFeature({ ...input, backfillAt }, deps);
 	expect(delivery.at).toBe(backfillAt);
 	expect(deps.record).toHaveBeenCalledWith(item.id, expect.any(String), false);
+});
+
+test('fails fast in recordDelivery when the headless runner image is missing in the VM', async () => {
+	Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
+	vi.stubEnv('HEADLESS_RUN_DOCKER_SOCKET', '/tmp/harness-browser.sock');
+	vi.stubEnv('HEADLESS_RUN_IMAGE', '');
+	const run = vi.mocked(deliveryProcessModule.deliveryProcess);
+	run.mockResolvedValueOnce({ stdout: '', stderr: 'No such image', code: 1 });
+
+	await expect(recordDelivery(['echo', 'capture'])).rejects.toThrow(
+		'Headless image tracker-headless:local is missing in VM (/tmp/harness-browser.sock). Run deploy/headless-run/setup.sh'
+	);
+	expect(run).toHaveBeenCalledTimes(1);
+	expect(run).toHaveBeenCalledWith(
+		[
+			'docker',
+			'--host',
+			'unix:///tmp/harness-browser.sock',
+			'image',
+			'inspect',
+			'tracker-headless:local'
+		],
+		expect.objectContaining({ HEADLESS_RUN_DOCKER_SOCKET: '/tmp/harness-browser.sock' })
+	);
+});
+
+test('runs headless-run after image preflight succeeds in recordDelivery', async () => {
+	Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
+	vi.stubEnv('HEADLESS_RUN_DOCKER_SOCKET', '/tmp/harness-browser.sock');
+	vi.stubEnv('HEADLESS_RUN_IMAGE', 'custom-headless:local');
+	const run = vi.mocked(deliveryProcessModule.deliveryProcess);
+	run
+		.mockResolvedValueOnce({ stdout: 'sha256:abc', stderr: '', code: 0 })
+		.mockResolvedValueOnce({ stdout: '', stderr: 'headless-run: failed', code: 1 });
+
+	await expect(recordDelivery(['echo', 'capture'])).rejects.toThrow('Headless recording failed');
+	expect(run).toHaveBeenNthCalledWith(
+		1,
+		[
+			'docker',
+			'--host',
+			'unix:///tmp/harness-browser.sock',
+			'image',
+			'inspect',
+			'custom-headless:local'
+		],
+		expect.objectContaining({ HEADLESS_RUN_IMAGE: 'custom-headless:local' })
+	);
+	expect(run).toHaveBeenNthCalledWith(
+		2,
+		['headless-run', '--', 'echo', 'capture'],
+		expect.objectContaining({
+			HEADLESS_RUN_DOCKER_SOCKET: '/tmp/harness-browser.sock',
+			HEADLESS_RUN_IMAGE: 'custom-headless:local'
+		})
+	);
 });
