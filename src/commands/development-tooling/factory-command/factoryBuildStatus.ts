@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type {
@@ -92,12 +93,13 @@ export function writeStepFiles(
 	const stepDir = join(outDir, 'steps', part.stepId);
 	mkdirSync(stepDir, { recursive: true });
 	const modulePath = join(stepDir, `${part.stepId}.ts`);
+	const codeSha256 = createHash('sha256').update(code).digest('hex');
 	const judgeRowsPath = join(stepDir, 'judge-rows.json');
 	writeFileSync(modulePath, code);
 	const samplesPath = join(stepDir, 'samples.json');
 	writeFileSync(judgeRowsPath, `${JSON.stringify(part.judgeRows, null, '\t')}\n`);
 	writeFileSync(samplesPath, `${JSON.stringify(samples, null, '\t')}\n`);
-	return { modulePath, judgeRowsPath, samplesPath };
+	return { modulePath, codeSha256, judgeRowsPath, samplesPath };
 }
 
 /** Reuse a previously passing step on disk when resuming a build. */
