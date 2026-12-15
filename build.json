@@ -1,0 +1,21 @@
+{
+  "item": "6e31pb",
+  "branch": "build/6e31pb",
+  "requestedBranch": "build/6e31pb",
+  "name": "ProjectFactories",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "2931f6e5f91839ccea38c2ab55f340f7d2d29ac4",
+  "target": "page",
+  "mode": "create",
+  "parts": [
+    "ProjectFactories",
+    "PageHeading"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/ProjectFactories/run-1/plan.json",
+  "planCommit": "2931f6e5f91839ccea38c2ab55f340f7d2d29ac4",
+  "planSha256": "04f46e26e17202af4051a357476d8e36fe92ddd9c39712aacc2b3e50eebdb951"
+}
