@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-15T14:05:54.024Z","name":"r8w79n-publish","goal":"Keep --no-publish UI builds local from initial receipt to completion","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T14:06:16.454Z","loop":"r8w79n-publish","step":"spec","evidence":"Build component --no-publish must leave the bare origin unchanged at every receipt."}
+{"event":"step.completed","timestamp":"2026-12-15T14:06:17.397Z","loop":"r8w79n-publish","step":"coverage","evidence":"factory-git-push tested requested pushes directly, missing CLI opt-out through the initial and final UI receipts."}

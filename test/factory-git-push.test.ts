@@ -1,3 +1,8 @@
+import { Command } from 'commander';
+import { BuildCommand } from '../src/commands/development-tooling/BuildCommand';
+import * as runner from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { executeWriteInitialReceipt } from '../output/built-factories/UIBuildFactory/steps/write-initial-receipt/write-initial-receipt';
+import { executeFinishBuild } from '../output/built-factories/UIBuildFactory/steps/finish-build/finish-build';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -31,10 +36,51 @@ function fixture({ root, git }: TemporaryRepo) {
 	return { bare, expected, other, outside, refs };
 }
 
+async function localBuild(root: string) {
+	const program = new Command();
+	new BuildCommand().register(program);
+	const stop = new Error('stop before model execution');
+	const run = vi.spyOn(runner, 'runFactory').mockRejectedValue(stop);
+	const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+	try {
+		const args = ['build', 'component', 'Tile', '--item', 'fixture', '--no-publish'];
+		await expect(program.parseAsync(args, { from: 'user' })).rejects.toBe(stop);
+		expect(run.mock.calls[0][0]).toBe('UIBuildFactory');
+		return run.mock.calls[0][1];
+	} finally {
+		cwd.mockRestore();
+		run.mockRestore();
+	}
+}
+
+async function checkLocalReceipts(root: string, refs: () => string) {
+	const { inputs, outsideAdapter } = await localBuild(root);
+	const git = (action: string, request: Record<string, unknown>) =>
+		outsideAdapter!('git', action, request);
+	const initial = await executeWriteInitialReceipt(
+		{ 'validated-request': inputs, 'tracker-item': 'fixture' },
+		{ git }
+	);
+	expect(refs(), 'initial receipt reached origin').toBe('');
+	expect(initial['initial-receipt']).toMatchObject({ branch, pushed: false });
+	const finished = await executeFinishBuild(
+		{
+			...initial,
+			'landed-parts': { branch, parts: ['Tile'], target: 'component' },
+			'test-factory-result': { passed: true }
+		},
+		{ git }
+	);
+	expect(finished.receipt).toMatchObject({ branch, pushed: false });
+	expect(finished['build-sheet']).not.toHaveProperty('pushedBranch');
+	expect(refs()).toBe('');
+}
+
 test.each(['push-branch', 'push'])('git:%s publishes only the requested branch tip', (action) =>
 	withTempRepo(async (repo) => {
 		const { git } = repo;
 		const { outside, expected, other, refs } = fixture(repo);
+		if (action === 'push-branch') await checkLocalReceipts(repo.root, refs);
 		git('config', 'push.followTags', 'true');
 		git('tag', '-a', 'sibling', '-m', 'not requested', expected);
 		git('config', 'remote.origin.push', 'refs/heads/main:refs/heads/extra');
