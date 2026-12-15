@@ -1,4 +1,7 @@
-import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { readBuildReceipt } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
@@ -150,5 +153,63 @@ test.each([
 		}
 		expect(unwiredOutsideActions([key])).toEqual([key]);
 		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('only live pinned UI builds initialize a branch and never replace an existing receipt', async () => {
+	await withTempRepo(async (repo) => {
+		const { root, git } = repo;
+		const approvedPlan = {
+			schemaVersion: 1,
+			name: 'Card',
+			parts: ['card'],
+			shared: [],
+			sections: [{ id: 'card', path: 'src/Card.svelte', content: 'Card' }]
+		};
+		const bytes = JSON.stringify(approvedPlan);
+		const planPath = 'plan/plan.json';
+		mkdirSync(join(root, 'plan'));
+		writeFileSync(join(root, planPath), bytes);
+		git('add', planPath);
+		git('commit', '-qm', 'plan');
+		const planCommit = git('rev-parse', 'HEAD');
+		writeFileSync(join(root, 'other'), 'staged');
+		git('add', 'other');
+		const req = {
+			approvedPlan,
+			planPath,
+			planCommit,
+			item,
+			planSha256: createHash('sha256').update(bytes).digest('hex'),
+			receipt: { ...receipt, from: planCommit, name: 'Card', mode: 'create', target: 'component' }
+		};
+		writeFileSync(
+			join(root, 'factory.json'),
+			JSON.stringify({ name: 'UIBuildFactory', steps: [] })
+		);
+		const options = {
+			root,
+			uiProjectRoot: root,
+			planPath: 'factory.json',
+			outDir: join(root, 'out'),
+			inputs: { ...req, ...req.receipt },
+			env: {}
+		};
+		await runFactory('UIBuildFactory', { ...options, mock: true });
+		expect(git('branch', '--list', branch)).toBe('');
+		await expect(
+			runFactory('UIBuildFactory', {
+				...options,
+				inputs: { ...options.inputs, planSha256: '0'.repeat(64) }
+			})
+		).rejects.toMatchObject({ code: 'INVALID_BUILD_REQUEST' });
+		expect(git('branch', '--list', branch)).toBe('');
+		await runFactory('UIBuildFactory', options);
+		const commit = git('rev-parse', branch);
+		expect(git('rev-parse', branch + '^')).toBe(req.planCommit);
+		expect(readBuildReceipt(root, req).receipt).toMatchObject(req.receipt);
+		await runFactory('UIBuildFactory', options);
+		expect(git('rev-parse', branch)).toBe(commit);
+		expect(git('diff', '--cached', '--name-only')).toBe('other');
 	});
 });

@@ -1,4 +1,3 @@
-import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -22,7 +21,7 @@ const approvedPlan = {
 	run: 'run-1',
 	dir: dirname(planPath),
 	parts,
-	sections: parts.map((id) => ({ id, title: id, content: id, path: `src/${id}.svelte` })),
+	sections: parts.map((id) => ({ id, title: id, content: id })),
 	shared: [],
 	changeFit: [],
 	dataNeeds: [],
@@ -211,38 +210,3 @@ test('refuses to finish while another checkout has the build branch or a newer t
 		await expect(write(root, finish)).rejects.toThrow();
 		expect(git('rev-parse', branch)).toBe(next);
 	}));
-
-test('only live pinned UI builds initialize a branch and never replace an existing receipt', async () => {
-	await withTempRepo(async (repo) => {
-		const { root, git } = repo;
-		const req = prepare(repo);
-		writeFileSync(
-			join(root, 'factory.json'),
-			JSON.stringify({ name: 'UIBuildFactory', steps: [] })
-		);
-		const options = {
-			root,
-			uiProjectRoot: root,
-			planPath: 'factory.json',
-			outDir: join(root, 'out'),
-			inputs: { ...req, ...req.receipt },
-			env: {}
-		};
-		await runFactory('UIBuildFactory', { ...options, mock: true });
-		expect(git('branch', '--list', branch)).toBe('');
-		await expect(
-			runFactory('UIBuildFactory', {
-				...options,
-				inputs: { ...options.inputs, planSha256: '0'.repeat(64) }
-			})
-		).rejects.toMatchObject({ code: 'INVALID_BUILD_REQUEST' });
-		expect(git('branch', '--list', branch)).toBe('');
-		await runFactory('UIBuildFactory', options);
-		const commit = git('rev-parse', branch);
-		expect(git('rev-parse', branch + '^')).toBe(req.planCommit);
-		expect(readBuildReceipt(root, req).receipt).toMatchObject(req.receipt);
-		await runFactory('UIBuildFactory', options);
-		expect(git('rev-parse', branch)).toBe(commit);
-		expect(git('diff', '--cached', '--name-only')).toBe('other');
-	});
-});
