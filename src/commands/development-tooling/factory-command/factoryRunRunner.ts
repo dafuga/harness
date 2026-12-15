@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
@@ -183,6 +184,9 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
+	if (name === 'UIBuildFactory' && !cfg.mock && options.uiProjectRoot) {
+		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
+	}
 	let stoppedAt: string | undefined;
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
