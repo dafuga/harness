@@ -1,9 +1,12 @@
+import * as browserLoader from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
+import { shootSheetPng } from '../src/commands/development-tooling/factory-command/factoryPlanTable';
+import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { wireStep } from '../src/commands/development-tooling/factory-command/uiWiringRun';
 import type { FactoryRunContext } from '../src/commands/development-tooling/factory-command/factoryRunRunner.types';
 
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import { planningInventory } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
@@ -124,3 +127,68 @@ test('one repeated list links each row through a single parameterized route', ()
 			]
 		});
 	}));
+
+test('the quota view is a single live prop even with multiple inferred data fields', () =>
+	withTempRepo(({ root }) => {
+		const component = 'packages/reports/src/built/components/HubQuotaRing.svelte';
+		for (const [path, content] of [
+			[
+				component,
+				'<script lang="ts">let { view }: { view: ReturnType<typeof quotaRing> } = $props(); function close(){}</script>'
+			],
+			[
+				'designs/factories/ReadQuota/factory.json',
+				JSON.stringify({
+					name: 'ReadQuota',
+					steps: [{ id: 'read-quota', outputs: ['quota', 'quotaUsage'] }]
+				})
+			],
+			[
+				'output/built-factories/ReadQuota/steps/read-quota/read-quota.ts',
+				'export async function executeReadQuota() {}'
+			]
+		]) {
+			mkdirSync(dirname(join(root, path)), { recursive: true });
+			writeFileSync(join(root, path), content);
+		}
+		const input = { name: 'HubQuotaRing', kind: 'component', manifest: { page: 'HubQuotaRing' } };
+		const result = mergeInferredProposal(root, input, {
+			bindings: ['quota', 'quotaUsage'].map((prop) => ({
+				kind: 'field',
+				selector: '.' + prop,
+				label: prop,
+				prop,
+				component,
+				factory: 'ReadQuota',
+				step: 'read-quota',
+				port: prop
+			}))
+		});
+		expect(result.bindings).toMatchObject([
+			{ prop: 'view', factory: 'ReadQuota', port: 'quota', component }
+		]);
+	}));
+
+test('sheet capture retries just one launch timeout and still requires a working browser', async () => {
+	const launch = vi
+		.fn()
+		.mockRejectedValueOnce(Object.assign(new Error('launch timeout'), { name: 'TimeoutError' }))
+		.mockRejectedValue(new Error('browser unavailable'));
+	const stub = vi
+		.spyOn(browserLoader, 'loadChromium')
+		.mockResolvedValue({ launch } as unknown as Awaited<
+			ReturnType<typeof browserLoader.loadChromium>
+		>);
+	try {
+		await expect(shootSheetPng('root', '', 1440, 'sheet.png')).rejects.toThrow(
+			'browser unavailable'
+		);
+		expect(launch).toHaveBeenCalledTimes(2);
+		await expect(shootSheetPng('root', '', 1440, 'sheet.png')).rejects.toThrow(
+			'browser unavailable'
+		);
+		expect(launch).toHaveBeenCalledTimes(3);
+	} finally {
+		stub.mockRestore();
+	}
+});

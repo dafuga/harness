@@ -4,7 +4,13 @@ import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { collectComponents, STATE_TEMPLATES, SVELTE_PATH_RE, toSveltePath } from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
-import { projectFields, matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
+import {
+	componentFields,
+	projectFields,
+	matchEndpoint,
+	matchFactory,
+	wiringTokens
+} from './uiWiringMatch';
 import { liveOwners } from './uiWiringRegistry';
 import { uiStates } from './uiWiringPlan';
 
@@ -103,7 +109,13 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const project =
 		/^Project(Factories|Detail)$/.test(target) &&
 		owners.some((o) => o.name === '/projects/:id/parts');
-	const fields = project ? projectFields(root, target, defaultComp, input.designRequirements) : [];
+	const componentInputs =
+		kind === 'component' && owners.some((o) => o.kind === 'live-action')
+			? componentFields(root, target, defaultComp)
+			: [];
+	const fields = project
+		? projectFields(root, target, defaultComp, input.designRequirements)
+		: componentInputs;
 	const usedProps = new Set(fields.map((f) => f.component + ' ' + f.prop));
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
 		const component =
@@ -167,7 +179,25 @@ function localBinding(
 				/^button[.#]close(?:$|[.:-])/.test(item.selector) &&
 				/^close\b/i.test(item.label)
 		);
-		if (action) return { ...base, ownership: 'existing', step: action.name, port: action.name };
+		if (action)
+			return {
+				...base,
+				prop: action.name,
+				ownership: 'existing',
+				step: action.name,
+				port: action.name
+			};
 	}
 	return undefined;
+}
+
+export function hasLiveFields(
+	bindings: ReturnType<typeof proposeUiWiring>['bindings'],
+	target: string
+) {
+	return bindings.some(
+		(b) =>
+			b.step === 'route-param' ||
+			(b.prop === 'view' && b.factory === 'ReadQuota' && target === 'HubQuotaRing')
+	);
 }

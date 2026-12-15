@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog } from './uiWiringDiscovery';
-import { proposeUiWiring } from './uiWiringPropose';
+import { hasLiveFields, proposeUiWiring } from './uiWiringPropose';
 import { proposal, uiStates } from './uiWiringPlan';
 import { stateKey, VIEWPORT_SIZES } from './uiWiringViews';
 
@@ -207,7 +207,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route' && !('ownership' in b));
 	const catalog = discoverCatalog(root, input);
 	const rawBindings =
-		!fallback.bindings.some((b) => b.step === 'route-param') && Array.isArray(rec.bindings)
+		!hasLiveFields(fallback.bindings, target) && Array.isArray(rec.bindings)
 			? rec.bindings
 					.map((b) => normalizeBinding(b, target))
 					.filter((b) => b !== undefined)

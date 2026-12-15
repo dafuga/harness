@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { readLocal } from './uiWiringEndpoints';
 import { readModels } from './uiWiringRegistry';
 import {
 	endpointToFactoryStep,
@@ -157,8 +158,40 @@ export function projectFields(
 }
 
 const projectReads = [
-	['project', 'ReadProject', 'project', 'main .back'],
+	['project', 'ReadProject', 'project', 'main h1'],
 	['counts', 'ReadPartsOverview', 'overview', 'main .stat'],
 	['pages', 'ReadPartsList', 'items', 'main .tile'],
 	['factories', 'ReadPartsList', 'items', 'main .card']
 ];
+
+export function componentFields(root: string, target: string, component: string) {
+	if (
+		target !== 'HubQuotaRing' ||
+		component !== 'packages/reports/src/built/components/HubQuotaRing.svelte'
+	)
+		return [];
+	const script = readLocal(root, component).match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '';
+	if (
+		!/let\s*\{\s*view\s*\}\s*:\s*\{\s*view:\s*ReturnType<typeof quotaRing>\s*\}\s*=\s*\$props\(\)/.test(
+			script
+		)
+	)
+		return [];
+	const model = readModels(root).find(
+		(row) => row.name === 'ReadQuota' && row.outputs.includes('quota')
+	);
+	if (!model) throw Error('Unresolved quota read: ReadQuota.quota');
+	return [
+		{
+			kind: 'field',
+			component,
+			selector: 'div.big',
+			label: 'Quota remaining',
+			prop: 'view',
+			factory: model.name,
+			step: model.step,
+			port: 'quota',
+			apiRequest: 'GET /api/status/quota'
+		}
+	];
+}
