@@ -33,11 +33,17 @@ enum RemotePolicy {
     }
 
     /// Only a tap in the bundled main frame can present the isolated Hub browser.
-    static func tasksNavigation(_ url: URL, destination: URL?, scheme: String, host: String, tapped: Bool,
-                                sourceMain: Bool, targetMain: Bool) -> Bool? {
-        guard url.absoluteString == destination?.absoluteString
-        else { return nil }
-        return scheme == "capacitor" && host == "localhost" && tapped && sourceMain && targetMain
+    struct TasksTap {
+        let scheme: String
+        let host: String
+        let tapped: Bool
+        let sourceMain: Bool
+        let targetMain: Bool
+
+        func permits(_ url: URL, destination: URL?) -> Bool? {
+            guard url.absoluteString == destination?.absoluteString else { return nil }
+            return scheme == "capacitor" && host == "localhost" && tapped && sourceMain && targetMain
+        }
     }
 
     private static func local(_ host: String) -> Bool {

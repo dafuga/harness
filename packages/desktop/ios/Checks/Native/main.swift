@@ -25,17 +25,19 @@ func tasksChecks() {
           && release("https://other.invalid/preview/tasks") == nil
           && release("http://test.dafuga-harness.pages.dev/preview/tasks") == nil,
           "missing, foreign, insecure and parameterized Tasks manifests fail closed")
-    func admits(_ path: String, scheme: String = "capacitor", host: String = "localhost",
-                tapped: Bool = true, source: Bool = true, target: Bool = true) -> Bool? {
+    func admits(_ path: String, origin: (String, String) = ("capacitor", "localhost"),
+                tapped: Bool = true, frames: (Bool, Bool) = (true, true)) -> Bool? {
         guard let url = URL(string: path) else { return false }
-        return RemotePolicy.tasksNavigation(url, destination: destination, scheme: scheme, host: host, tapped: tapped,
-                                            sourceMain: source, targetMain: target)
+        let tap = RemotePolicy.TasksTap(scheme: origin.0, host: origin.1, tapped: tapped,
+                                        sourceMain: frames.0, targetMain: frames.1)
+        return tap.permits(url, destination: destination)
     }
     check(admits(tasks) == true, "a bundled Tasks tap opens the isolated Hub")
-    check(admits(tasks, scheme: "https") == false && admits(tasks, host: "other") == false,
+    check(admits(tasks, origin: ("https", "localhost")) == false
+          && admits(tasks, origin: ("capacitor", "other")) == false,
           "remote frames cannot present Tasks")
-    check(admits(tasks, tapped: false) == false && admits(tasks, source: false) == false
-          && admits(tasks, target: false) == false, "scripts, child frames and popups cannot present Tasks")
+    check(admits(tasks, tapped: false) == false && admits(tasks, frames: (false, true)) == false
+          && admits(tasks, frames: (true, false)) == false, "scripts, child frames and popups cannot present Tasks")
     check(["?data=sample", "#personal", "/", "/other"].allSatisfy { admits(tasks + $0) == nil },
           "other destinations never enter the Tasks handler")
 }

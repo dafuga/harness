@@ -28,12 +28,13 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
     // Keep Hub sign-in on its authorized HTTPS origin, outside the privileged Capacitor view.
     public override func shouldOverrideLoad(_ action: WKNavigationAction) -> NSNumber? {
         let source = action.sourceFrame
-        guard let url = action.request.url, let allowed = RemotePolicy.tasksNavigation(
-            url, destination: RemotePolicy.tasksURL, scheme: source.securityOrigin.protocol,
-            host: source.securityOrigin.host,
+        let tap = RemotePolicy.TasksTap(
+            scheme: source.securityOrigin.protocol, host: source.securityOrigin.host,
             tapped: action.navigationType == .linkActivated, sourceMain: source.isMainFrame,
             targetMain: action.targetFrame?.isMainFrame == true
-        ) else { return nil }
+        )
+        guard let url = action.request.url, let allowed = tap.permits(url, destination: RemotePolicy.tasksURL)
+        else { return nil }
         guard allowed else { return true }
         DispatchQueue.main.async { [weak self] in
             guard let presenter = self?.bridge?.viewController,
