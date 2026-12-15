@@ -5,6 +5,7 @@ export type Ask = HomeOpenAsk;
 export type Column = HomeTaskColumn;
 export type Phase = 'pending' | 'sending' | 'refused' | 'unconfirmed' | 'sent';
 export interface Task {
+	draftRecipient?: string;
 	pictures?: { count: number; read(index: number): Promise<string | null> };
 	id: string;
 	title: string;
@@ -38,7 +39,7 @@ export interface TasksLive {
  canComplete?(id:string):boolean;
  complete?(id:string,action:'done'|'undo'):Promise<{status:'closed'|'reopened'|'uncertain'|'refused';open?:number}>;
 	readonly board?: Read & { columns: Lane[]; asks: Ask[]; unreadable: number };
-	readonly current?: Read & { card: Task | null; notes: { at: string; text: string }[] };
+	readonly current?: Read & { draft?: { recipient: string; body: string }; card: Task | null; notes: { at: string; text: string }[] };
 	refresh(): Promise<void>;
 	more(column: Column): Promise<void>;
 	detail(id: string): Promise<void>;

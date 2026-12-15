@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import AskCard from './AskCard.svelte';
+	import TaskDraftCard from '../TaskDraftCard/TaskDraftCard.svelte';
 	import TaskPictureCard from '../TaskPictureCard/TaskPictureCard.svelte';
 	import type { Ask, Column, TasksLive } from './HubTasksPage.types';
 	import { labels, notice, order, pageFor } from './HubTasksPage';
@@ -217,6 +218,9 @@ failure='';
 						{#each lane.cards as card (card.id)}
 							{@const question = $page.asks.get(card.id)}
 							<article class:ask-card={!!question}>
+								{#if card.draftRecipient && !card.held && !locked}
+									<TaskDraftCard recipient={card.draftRecipient} />
+								{/if}
 								{#if card.pictures && !card.held && !$page.refreshing && !$page.data?.stale && !$page.data?.loadError}
 									{#key card.pictures}
 										<TaskPictureCard pictures={card.pictures} title={plain(card.title)} />
@@ -276,6 +280,11 @@ failure='';
 					{detail.stale ? 'Showing older details. ' : ''}{notice(detail.state)}
 				</p>
 			{:else if detail.card?.id === task.id}
+				{#if detail.draft && !task.held && !detail.card.held && !detail.stale && !locked}
+					{#key detail.draft}
+						<TaskDraftCard recipient={detail.draft.recipient} body={detail.draft.body} />
+					{/key}
+				{/if}
 				{#if failure}<p role="alert">{failure}</p>{:else}{#if detail?.card?.id === task.id && live.canComplete?.(task.id)}
 				<button class="primary" disabled={completing} on:click={() => completeTask(task.id)}>{completing ? 'Closing…' : 'Done'}</button>
 			{/if}{/if}

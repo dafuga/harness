@@ -30,6 +30,13 @@ const taskCard = boardCardPayload.extend({
 	held: z.literal(true).optional(),
 	unknownStatus: z.literal(true).optional()
 });
+// Personal uses the original schemas, which strip both draft fields.
+const recipient = z
+	.string()
+	.min(1)
+	.max(7678)
+	.regex(/^[^\p{Cc}]+$/u);
+const workCard = taskCard.extend({ draftRecipient: recipient.optional().catch(undefined) });
 const boardRead = z.object({
 	...stamp,
 	columns: z
@@ -80,16 +87,34 @@ export function parseLinkedOpenAsks(value: unknown): Reads.LinkedOpenAsks | null
 	return { asks, readAt: read.readAt, total: read.total, unreadable };
 }
 
-export function parseTasksBoard(value: unknown): Reads.Checked<Reads.HomeTasksBoardRead> | null {
+function tasksBoard(value: unknown, work: boolean): Reads.Checked<Reads.HomeTasksBoardRead> | null {
 	const read = answer(boardRead, value);
 	if (!read) return null;
 	let unreadable = 0;
 	const columns = read.columns.map((part) => {
-		const cards = readable(taskCard, part.cards);
+		const cards = readable(work ? workCard : taskCard, part.cards);
 		unreadable += cards.unreadable;
 		return { ...part, cards: cards.good };
 	});
 	return { ...read, columns, unreadable };
+}
+
+export const parseTasksBoard = (value: unknown) => tasksBoard(value, false);
+export const parseWorkBoard = (value: unknown) => tasksBoard(value, true);
+
+const workDetail = detailRead.extend({
+	task: detailRead.shape.task
+		.unwrap()
+		.extend({
+			draft: z
+				.object({ recipient, body: z.string().min(1).max(16000).regex(/\S/u) })
+				.optional()
+				.catch(undefined)
+		})
+		.nullable()
+});
+export function parseWorkDetail(value: unknown): Reads.HomeTaskDetailRead | null {
+	return answer(workDetail, value);
 }
 
 export function parseTaskDetail(value: unknown): Reads.HomeTaskDetailRead | null {

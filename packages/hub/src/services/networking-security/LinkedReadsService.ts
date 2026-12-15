@@ -85,7 +85,7 @@ export class LinkedReadsService {
 			const version = this.pictureGeneration;
 			const read = await this.computers.read({
 				method: 'homeTasksBoard',
-				parse: payload.parseTasksBoard,
+				parse: payload.parseWorkBoard,
 				fields: page
 			});
 			if (read.state !== 'ready') {
@@ -134,7 +134,7 @@ export class LinkedReadsService {
 	/** One task; `task` is null when there is none the Hub may show. */
 	taskDetail(itemId: string) {
 		const fields = { itemId };
-		return this.freshest({ method: 'homeTaskDetail', parse: payload.parseTaskDetail, fields });
+		return this.freshest({ method: 'homeTaskDetail', parse: payload.parseWorkDetail, fields });
 	}
 
 	/** A visit to the Personal board uses the same approved links without sharing Work reads. */

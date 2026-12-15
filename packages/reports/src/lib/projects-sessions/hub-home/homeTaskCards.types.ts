@@ -15,6 +15,8 @@ export interface HomeTaskCard extends Omit<HomeBoardCard, 'column'> {
 	kind: string;
 	/** Opaque references on the linked Mac, only for a visible board card. */
 	pictureIds?: string[];
+	/** Recipient only, on visible Work cards. */
+	draftRecipient?: string;
 	rest?: HomeTaskRest;
 	/** The question in "Needs you". */
 	ask?: HomeOpenAsk;

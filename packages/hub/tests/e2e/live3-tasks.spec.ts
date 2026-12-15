@@ -723,3 +723,95 @@ for (const { width, height } of VIEWPORTS) {
 		}
 	);
 }
+
+for (const { width, height } of VIEWPORTS) {
+	test(
+		'MOCK encrypted Work draft copies exact text without delivery ' + width,
+		async ({ page }) => {
+			const errors: string[] = [];
+			const draft = {
+				recipient: 'Morgan',
+				body: '  Hi Morgan,\n\nThe revised schedule is ready.\n<Review> ✓  '
+			};
+			const { reads } = privateBoard();
+			const board = reads.homeTasksBoard();
+			const first = board.columns[3].cards[0];
+			first.row.title = 'MOCK · Review the revised schedule';
+			Object.assign(first, { draftRecipient: draft.recipient });
+			await page.setViewportSize({ width, height });
+			await stubSignedInAuth(page, errors);
+			await linkedComputersFixture(page, undefined, [], undefined, {
+				reads: {
+					...reads,
+					homeTasksBoard: () => board,
+					homeTaskDetail: (input?: unknown) => {
+						const response = reads.homeTaskDetail(input);
+						if (response.task?.card.row.itemId === first.row.itemId)
+							Object.assign(response.task, { draft });
+						return response;
+					}
+				}
+			});
+			await page.addInitScript(() => {
+				const writes: string[] = [];
+				Object.defineProperty(window, 'mockWrites', { value: writes });
+				Object.defineProperty(navigator, 'clipboard', {
+					value: {
+						writeText: async (text: string) => {
+							if (writes.length) throw new Error('Denied');
+							writes.push(text);
+						}
+					}
+				});
+			});
+			page.on('request', (r) => {
+				if (/Morgan|revised schedule|outgoing-drafts/.test(r.url() + (r.postData() ?? '')))
+					errors.push('unexpected plaintext or delivery request');
+			});
+			await page.goto(livePath('/preview/tasks'));
+			const lane = page.locator('section[data-column="todo"]');
+			const label = lane.getByText('Draft for Morgan', { exact: true });
+			await expect(label).toBeVisible({ timeout: 20000 });
+			await expect(page.getByText('Hi Morgan,', { exact: false })).toHaveCount(0);
+			const shot = async (state: string) => {
+				await page.evaluate(async () => {
+					await document.fonts.ready;
+					await Promise.all(
+						Array.from(document.images)
+							.filter((img) => img.getBoundingClientRect().width > 0)
+							.map((img) => img.decode())
+					);
+					await new Promise<void>((done) =>
+						requestAnimationFrame(() => requestAnimationFrame(() => done()))
+					);
+				});
+				if (process.env.LIVE3_PICTURES)
+					await page.screenshot({
+						path: process.env.LIVE3_PICTURES + '/' + width + '-draft-' + state + '.png'
+					});
+			};
+			await shot('board');
+			await lane.getByRole('button', { name: first.row.title }).click();
+			const dialog = page.getByRole('dialog');
+			const card = dialog.locator('[data-part="TaskDraftCard"][data-private]');
+			await expect(card).toContainText('Draft for Morgan');
+			await expect(card.getByRole('button', { name: /send|discard/i })).toHaveCount(0);
+			await expect(card.getByText('Hi Morgan,', { exact: false })).toBeVisible();
+			await shot('detail');
+			await card.getByRole('button', { name: 'Copy', exact: true }).click();
+			await expect(card.getByText('Copied', { exact: true })).toBeVisible();
+			expect(await page.evaluate(() => Reflect.get(window, 'mockWrites'))).toEqual([draft.body]);
+			await shot('copied');
+			await dialog.getByRole('button', { name: 'Close' }).click();
+			await lane.getByRole('button', { name: first.row.title }).click();
+			await dialog.getByRole('button', { name: 'Copy', exact: true }).click();
+			await expect(card.getByRole('alert')).toContainText(/select/i);
+			await expect(card.getByText('Copied', { exact: true })).toHaveCount(0);
+			await dialog.getByRole('button', { name: 'Close' }).click();
+			await page.locator('[data-action="personalScope"]').click();
+			await expect(page.getByText('Plant the mint seedlings')).toBeVisible();
+			await expect(page.getByText(/Morgan/)).toHaveCount(0);
+			expect(errors).toEqual([]);
+		}
+	);
+}

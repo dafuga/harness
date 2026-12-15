@@ -64,6 +64,8 @@ export interface HomeTasksBoardRead extends HomeReadStamp {
 
 /** One task. `notes` are the newest first, at most 20, without automated ones. */
 export interface HomeTaskDetail {
+	/** Current unsent message, loaded only for this Work task. */
+	draft?: { recipient: string; body: string };
 	card: HomeTaskCard;
 	notes: HomeBoardNote[];
 	ask: HomeOpenAsk | null;

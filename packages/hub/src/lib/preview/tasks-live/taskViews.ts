@@ -26,6 +26,7 @@ function taskView(
 	const { itemId: id, title, owner, computer, now, startedAt, updatedAt } = row;
 	return {
 		...taskPictures(card, client, current),
+		...(!held && card.draftRecipient && { draftRecipient: card.draftRecipient }),
 		id,
 		title,
 		project,
@@ -130,6 +131,10 @@ function detailProps(card: ReturnType<typeof taskView>, latestNote: string | nul
 	};
 }
 
+function visibleDraft(task: HomeTaskDetailRead['task']) {
+	return task?.draft && !task.card.held ? { draft: task.draft } : {};
+}
+
 export function detailView(read: Ready<HomeTaskDetailRead>, resolve: StatusResolver) {
 	const {
 		value: { task, readAt },
@@ -142,6 +147,7 @@ export function detailView(read: Ready<HomeTaskDetailRead>, resolve: StatusResol
 	const ask = task && visibleAsk(task.card, task.ask);
 	return {
 		state: quality(answered < linked, 0, notes.length),
+		...visibleDraft(task),
 		readAt,
 		props,
 		notes,
