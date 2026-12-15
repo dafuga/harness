@@ -11,6 +11,7 @@ import type {
 	TrackerResourceSample
 } from '../../utils/projects-sessions/trackerMachine.types';
 import {
+	readMacAvailableDiskBytes,
 	readTrackerMemory,
 	readTrackerMetricsCommand
 } from './tracker-machine-sampler-adapter/readTrackerMemory';
@@ -31,7 +32,11 @@ export class TrackerMachineSamplerAdapter {
 		const times = cpuTimes();
 		const busy = busyPercent(this.previous, times);
 		this.previous = times;
-		const [memory, groups] = await Promise.all([readTrackerMemory(), this.groups()]);
+		const [memory, groups, disks] = await Promise.all([
+			readTrackerMemory(),
+			this.groups(),
+			diskSamples()
+		]);
 		return {
 			at: new Date(now).toISOString(),
 			platform: process.platform,
@@ -39,7 +44,7 @@ export class TrackerMachineSamplerAdapter {
 			load: loadavg().map(round),
 			cpu_busy_pct: busy,
 			...memory,
-			disks: diskSamples(),
+			disks,
 			agents: agentCounts(groups),
 			top_cpu: top(groups, 'cpu'),
 			top_rss: top(groups, 'rss_mb')
@@ -97,24 +102,32 @@ function busyPercent(before: ReturnType<typeof cpuTimes>, after: ReturnType<type
 	return elapsed > 0 ? round((100 * (after.busy - before.busy)) / elapsed) : null;
 }
 
-function diskSamples(): TrackerDiskSample[] {
+async function diskSamples(): Promise<TrackerDiskSample[]> {
 	const mounts =
 		process.platform === 'darwin' ? ['/System/Volumes/Data'] : ['/', '/workspace', '/home'];
 	const seen = new Set<number>();
-	return mounts.filter(existsSync).flatMap((mount) => {
+	const uniqueMounts = mounts.filter((mount) => {
+		if (!existsSync(mount)) return false;
 		const { dev } = statSync(mount);
-		if (seen.has(dev)) return [];
+		if (seen.has(dev)) return false;
 		seen.add(dev);
-		const { blocks, bavail, bsize } = statfsSync(mount);
-		return [
-			{
-				mount,
-				total_gb: round((blocks * bsize) / gib),
-				free_gb: round((bavail * bsize) / gib),
-				free_pct: blocks ? round((100 * bavail) / blocks) : 0
-			}
-		];
+		return true;
 	});
+	return Promise.all(uniqueMounts.map((mount) => sampleDisk(mount)));
+}
+
+async function sampleDisk(mount: string): Promise<TrackerDiskSample> {
+	const { blocks, bavail, bsize } = statfsSync(mount);
+	const important =
+		process.platform === 'darwin' ? await readMacAvailableDiskBytes(mount) : undefined;
+	const freeBytes = Math.max(bavail * bsize, important ?? 0);
+	const totalBytes = blocks * bsize;
+	return {
+		mount,
+		total_gb: round(totalBytes / gib),
+		free_gb: round(freeBytes / gib),
+		free_pct: totalBytes ? Math.min(100, round((100 * freeBytes) / totalBytes)) : 0
+	};
 }
 
 function agentCounts(groups: readonly TrackerProcessGroup[]) {

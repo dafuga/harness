@@ -11,11 +11,16 @@
 		"source": [
 			"src/adapters/projects-sessions/tracker-machine-sampler-adapter/readTrackerMemory.ts"
 		],
-		"symbols": ["readTrackerMemory", "readTrackerMetricsCommand"]
+		"symbols": ["readMacAvailableDiskBytes", "readTrackerMemory", "readTrackerMetricsCommand"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "readMacAvailableDiskBytes.path",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "readTrackerMetricsCommand.command",
 				"type": "string",
@@ -29,6 +34,10 @@
 		],
 		"outputs": [
 			{
+				"name": "readMacAvailableDiskBytes",
+				"type": "Promise<number | undefined>"
+			},
+			{
 				"name": "readTrackerMemory",
 				"type": "Promise<Pick<TrackerResourceSample, 'ram' | 'swap'>>"
 			},
@@ -40,6 +49,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "readMacAvailableDiskBytes",
+				"inputs": [
+					{
+						"name": "readMacAvailableDiskBytes.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readMacAvailableDiskBytes",
+						"type": "Promise<number | undefined>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "readTrackerMemory",
 				"inputs": [],

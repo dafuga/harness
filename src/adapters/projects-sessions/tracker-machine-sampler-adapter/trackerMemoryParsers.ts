@@ -49,3 +49,9 @@ export function parseTrackerPressureFree(text: string): number | undefined {
 	const match = /System-wide memory free percentage:\s*(\d+)%/.exec(text);
 	return match ? Number(match[1]) : undefined;
 }
+
+/** macOS NSURLVolumeAvailableCapacityForImportantUsageKey output in bytes. */
+export function parseMacAvailableBytes(text: string): number | undefined {
+	const value = Number(text.trim());
+	return Number.isFinite(value) && value > 0 ? value : undefined;
+}

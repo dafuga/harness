@@ -1,25 +1,38 @@
 // @harness-uid u_q3q7iyuldw
-import { existsSync, readFileSync, statfsSync } from 'node:fs';
+import { existsSync, readFileSync, statfsSync, statSync } from 'node:fs';
 import { availableParallelism, freemem, loadavg, totalmem } from 'node:os';
 import { dirname } from 'node:path';
 import type {
 	TrackerHostResources,
 	TrackerHostVolume
 } from '../../utils/projects-sessions/trackerHostResources.types';
-import { readTrackerMetricsCommand } from './tracker-machine-sampler-adapter/readTrackerMemory';
+import {
+	readMacAvailableDiskBytes,
+	readTrackerMetricsCommand
+} from './tracker-machine-sampler-adapter/readTrackerMemory';
 import { parseTrackerPressureFree } from './tracker-machine-sampler-adapter/trackerMemoryParsers';
 
 /** Admission runs several times per scheduler tick; reuse one memory reading briefly. */
 const memoryAge = 5000;
 /** Each dispatch tick refreshes the Mac reading first, and a tick may run for two minutes. */
 const maximumMemoryAge = 120_000;
+const macDataVolume = '/System/Volumes/Data';
 
 /** Read the local computer's load, memory, disk and inode availability. */
 export class TrackerHostResourceAdapter implements TrackerHostResources {
-	private reading?: { at: number; value: ReturnType<TrackerHostResources['memory']> };
+	private reading?: {
+		at: number;
+		value: ReturnType<TrackerHostResources['memory']>;
+		disk?: { dev: number; bytes: number };
+	};
 	private refreshing?: Promise<void>;
 
-	constructor(private readonly platform: typeof process.platform = process.platform) {}
+	constructor(
+		private readonly platform: typeof process.platform = process.platform,
+		private readonly readMacDisk: (
+			path: string
+		) => Promise<number | undefined> = readMacAvailableDiskBytes
+	) {}
 
 	cores(): number {
 		return availableParallelism();
@@ -45,9 +58,9 @@ export class TrackerHostResourceAdapter implements TrackerHostResources {
 	 */
 	refresh(): Promise<void> {
 		if (this.platform !== 'darwin' || this.age() < memoryAge) return Promise.resolve();
-		this.refreshing ??= macMemory()
-			.then((value) => {
-				this.reading = { at: Date.now(), value };
+		this.refreshing ??= Promise.all([macMemory(), macDataDisk(this.readMacDisk)])
+			.then(([value, disk]) => {
+				this.reading = { at: Date.now(), value, disk };
 			})
 			.finally(() => {
 				this.refreshing = undefined;
@@ -63,10 +76,35 @@ export class TrackerHostResourceAdapter implements TrackerHostResources {
 		let target = path;
 		while (!existsSync(target) && dirname(target) !== target) target = dirname(target);
 		const { bavail, bsize, files, ffree } = statfsSync(target);
+		const freeBytes = this.availableDiskBytes(target, bavail * bsize);
 		return {
-			freeGB: (bavail * bsize) / 1024 ** 3,
+			freeGB: freeBytes / 1024 ** 3,
 			...(files > 0 && { freeInodes: ffree, inodeFreePercent: (100 * ffree) / files })
 		};
+	}
+
+	private availableDiskBytes(target: string, posixFreeBytes: number): number {
+		if (this.platform !== 'darwin') return posixFreeBytes;
+		void this.refresh();
+		const disk = this.age() < maximumMemoryAge ? this.reading?.disk : undefined;
+		if (!disk) return posixFreeBytes;
+		return statSync(target).dev === disk.dev
+			? Math.max(posixFreeBytes, disk.bytes)
+			: posixFreeBytes;
+	}
+}
+
+/** macOS APFS snapshots pin deleted blocks until needed; include purgeable important-usage space. */
+async function macDataDisk(
+	readMacDisk: (path: string) => Promise<number | undefined>
+): Promise<{ dev: number; bytes: number } | undefined> {
+	const target = existsSync(macDataVolume) ? macDataVolume : '/';
+	const bytes = await readMacDisk(target);
+	if (bytes === undefined) return undefined;
+	try {
+		return { dev: statSync(target).dev, bytes };
+	} catch {
+		return undefined;
 	}
 }
 
