@@ -8,7 +8,8 @@ import type { BuildKind, BuildOptions } from '../build-command/buildStages.types
 import { recordBuild } from './uiBuildReceipt';
 import { runFactory } from './factoryRunRunner';
 import { runInputs, readJsonFile } from './registerFactoryRun';
-import type { FactoryRunOptions } from './factoryRun.types';
+import { FAMILY_ALIASES } from './factoryRunAdapterRegistry';
+import type { FactoryOutsideAdapter, FactoryRunOptions } from './factoryRun.types';
 import { hostOutsideAdapter } from './factoryRunAdapters';
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
@@ -28,6 +29,10 @@ function request(
 		(options.from?.match(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/) ? options.from : undefined);
 	const common = {
 		...supplied,
+		'no-publish':
+			options.publish === false ||
+			supplied['no-publish'] === true ||
+			supplied['--no-publish'] === true,
 		kind,
 		name,
 		...(options.video ? { video: true } : {}),
@@ -48,8 +53,7 @@ function modeInputs(
 			'page-name': name,
 			'canvas-name': options.canvas ?? supplied['canvas-name'] ?? name,
 			'budget-usd': budget,
-			'tracker-item': item,
-			'no-publish': options.publish === false || supplied['no-publish'] === true
+			'tracker-item': item
 		};
 	if (options.plan)
 		return {
@@ -76,6 +80,26 @@ function buildInputs(
 	};
 }
 
+function uiHost(outDir: string, local: boolean): FactoryOutsideAdapter {
+	const host = hostOutsideAdapter(process.cwd(), outDir);
+	if (!local) return host;
+	return async (family, action, request) => {
+		const [target, operation] = FAMILY_ALIASES[family] ?? [family, action];
+		if (
+			(target === 'git' && ['push', 'push-branch', 'push-build-branch'].includes(operation)) ||
+			(target === 'registry' && operation === 'push')
+		) {
+			return {
+				ok: true,
+				pushed: false,
+				branch: request.branch,
+				ref: request.ref ?? request.branch
+			};
+		}
+		return host(family, action, request);
+	};
+}
+
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
 	const mock = offline(options);
 	const budgetUsd = Number(options.budgetUsd ?? 5);
@@ -97,7 +121,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		model: factoryCommandModel(options),
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
-		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
+		outsideAdapter: mock ? undefined : uiHost(outDir, inputs['no-publish'])
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;
 	return mode === 'build'
