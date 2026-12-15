@@ -17,7 +17,8 @@
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-strong",
 			"reports.component.shared-primitives-atoms-html-textarea",
-			"reports.component.shared-primitives-linkified-text"
+			"reports.component.shared-primitives-linkified-text",
+			"reports.component.shared-primitives-speech-mic-button"
 		]
 	},
 	"owns": {
@@ -180,7 +181,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-speech-mic-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.report-locale",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-speech-dictation",
 			"via": "import",
 			"origin": "derived"
 		}

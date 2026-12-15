@@ -4,6 +4,8 @@
 <!-- @harness-uid u_anrq6zmbvs -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
+	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 	import HubChessBoard from './HubChessBoard.svelte';
 	import HubSendCard from './HubSendCard.svelte';
@@ -32,6 +34,7 @@
 
 	let input = $state('');
 	let sending = $state(false);
+	let dictationStatus = $state('');
 	const initials = $derived(
 		agent.name
 			.split(/\s+/)
@@ -122,8 +125,15 @@
 			aria-label={`Message ${agent.name}`}
 			bind:value={input}
 		/>
+		<SpeechMicButton
+			disabled={sending}
+			label={`Dictate to ${agent.name}`}
+			onTranscript={(spoken) => (input = appendDictationText(input, spoken))}
+			onStatus={(message) => (dictationStatus = message)}
+		/>
 		<hx-button type="submit" class="hp-chat-send" disabled={!input.trim() || sending}>
 			{sending ? 'Sending' : 'Send'}
 		</hx-button>
 	</hx-form>
+	{#if dictationStatus}<hx-p class="hp-chat-sub" role="status">{dictationStatus}</hx-p>{/if}
 </hx-aside>

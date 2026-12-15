@@ -125,20 +125,25 @@ out the LaunchAgent. Its state is in
 `~/.local/state/harness/hub-home-monitor.json` and contains only the observed
 condition, alert timing, backoff window, and unverified reading count.
 
-### Paid speech fallback and mock mode
+### Speech-to-text and mock mode
 
-Browsers without built-in on-device speech recognition (such as Firefox) can
-fall back to `POST /api/speech` using a project-scoped OpenAI key
-(`HARNESS_SPEECH_OPENAI_API_KEY`, provisioned via Credential Vault into the Hub
-secret store) and `gpt-4o-mini-transcribe` (`HARNESS_SPEECH_OPENAI_MODEL`).
-Per-actor usage is capped in D1 (`0010-speech-usage.sql`) at **5 minutes
-(300 seconds) per UTC day** (`HARNESS_SPEECH_DAILY_LIMIT_SECONDS`).
+Harness replaces OS dictation across web, Mac, and iPhone with Hub-mediated
+`POST /api/speech` transcription capped in D1 (`0010-speech-usage.sql`) at
+**5 minutes (300 seconds) per UTC day per actor**
+(`HARNESS_SPEECH_DAILY_LIMIT_SECONDS`).
 
+- **Engines** (see [cheap-speech-to-text.md](specification/features/planned/cheap-speech-to-text.md)):
+  - **Soniox** (`HARNESS_SPEECH_PROVIDER=soniox`, `HARNESS_SPEECH_SONIOX_API_KEY`,
+    `stt-async-v6`, ~$0.10/hr): primary engine with native EN/FR/ES code-switching.
+  - **Groq** (`HARNESS_SPEECH_PROVIDER=groq`, `HARNESS_SPEECH_GROQ_API_KEY`,
+    `whisper-large-v3-turbo`, ~$0.04/hr): ultra-cheap clip alternative.
+  - **OpenAI** (`HARNESS_SPEECH_PROVIDER=openai`, `HARNESS_SPEECH_OPENAI_API_KEY`,
+    `gpt-4o-mini-transcribe`): backward-compatible option.
 - **Mock mode**: set `HARNESS_SPEECH_MOCK=1` in `local` or `staging` to use the
-  deterministic, network-free `MockSpeechProvider` (`default`, `empty`,
-  `rate-limited`, `unavailable`, and `timeout` fixtures; logs `[speech][MOCK]`
-  and returns `mock: true`).
+  deterministic, network-free `MockSpeechProvider` (`default`, `en`, `fr`, `es`,
+  `mixed`, `empty`, `rate-limited`, `unavailable`, and `timeout` fixtures; logs
+  `[speech][MOCK]` and returns `mock: true` so the UI shows a `MOCK` badge).
 - **Production guard**: when `HARNESS_ENVIRONMENT=production`, setting
   `HARNESS_SPEECH_MOCK=1` fails closed (`500 speech-mock-forbidden`).
 - **Fixture refresh**: update `mockSpeechProvider.ts` and `speech.test.ts`
-  whenever the OpenAI Audio Transcriptions API contract changes.
+  whenever Soniox, Groq, or OpenAI transcription contracts change.

@@ -29,12 +29,13 @@ export function createOpenAiSpeechProvider(
 	options: OpenAiSpeechOptions
 ): SpeechTranscriptionProvider {
 	const fetchImpl = options.fetchImpl ?? fetch;
+	const endpointUrl = options.endpointUrl ?? OPENAI_TRANSCRIPTIONS_URL;
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	return {
 		async transcribe(input: SpeechTranscribeInput): Promise<SpeechTranscribeResult> {
 			let response: Response;
 			try {
-				response = await fetchImpl(OPENAI_TRANSCRIPTIONS_URL, {
+				response = await fetchImpl(endpointUrl, {
 					method: 'POST',
 					headers: { authorization: `Bearer ${options.apiKey}` },
 					body: buildBody(input, options.model),

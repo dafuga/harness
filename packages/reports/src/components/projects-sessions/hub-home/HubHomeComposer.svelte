@@ -3,7 +3,9 @@
 <!-- @harness-uid u_bizwcg2fkv -->
 <script lang="ts">
 	import Select from '../../shared-primitives/Select.svelte';
+	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
+	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type {
 		HomeAgent,
 		HomeChatInput,
@@ -95,6 +97,14 @@
 			aria-label={label}
 			maxlength={maxLength}
 			bind:value={draft}
+		/>
+		<SpeechMicButton
+			disabled={pending}
+			label={`Dictate to ${active.name}`}
+			onTranscript={(spoken) => {
+				draft = appendDictationText(draft, spoken).slice(0, maxLength);
+			}}
+			onStatus={(message) => (feedback = message)}
 		/>
 		<hx-button
 			class="hh-send"

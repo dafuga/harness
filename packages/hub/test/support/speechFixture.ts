@@ -38,14 +38,19 @@ export async function speechHub(options: SpeechHubOptions = {}) {
 			now,
 			environment: options.environment ?? 'local',
 			mock: options.mock ?? true,
+			provider: options.provider,
+			sonioxApiKey: options.sonioxApiKey,
+			sonioxModel: options.sonioxModel,
+			groqApiKey: options.groqApiKey,
+			groqModel: options.groqModel,
 			apiKey: options.apiKey,
 			dailyLimitSeconds: options.dailyLimitSeconds,
 			log: (line: string) => logs.push(line),
-			createLiveProvider: (apiKey: string, model: string) => {
+			createLiveProvider: (apiKey: string, model: string, provider) => {
 				liveFactoryCalls += 1;
 				return {
 					async transcribe() {
-						return { text: `live:${model}:${apiKey.length}`, mock: false };
+						return { text: `live:${provider}:${model}:${apiKey.length}`, mock: false };
 					}
 				};
 			},

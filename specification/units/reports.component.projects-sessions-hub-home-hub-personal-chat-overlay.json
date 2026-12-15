@@ -21,7 +21,8 @@
 			"reports.component.shared-primitives-atoms-html-input",
 			"reports.component.shared-primitives-atoms-html-p",
 			"reports.component.shared-primitives-atoms-html-span",
-			"reports.component.shared-primitives-atoms-html-strong"
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-speech-mic-button"
 		]
 	},
 	"owns": {
@@ -158,6 +159,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.component.shared-primitives-speech-mic-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-home-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
@@ -169,6 +175,11 @@
 		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-personal-agents-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-speech-dictation",
 			"via": "import",
 			"origin": "derived"
 		},

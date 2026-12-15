@@ -30,9 +30,23 @@ export interface SpeechTranscriptionProvider {
 	transcribe(input: SpeechTranscribeInput): Promise<SpeechTranscribeResult>;
 }
 
+export type SpeechProviderName = 'soniox' | 'groq' | 'openai';
+
+export interface ResolvedSpeechProvider {
+	provider: SpeechTranscriptionProvider;
+	providerName: SpeechProviderName | 'mock';
+	model: string;
+	mock: boolean;
+}
+
 export interface SpeechPolicyDeps {
 	environment?: HubEnvironment;
 	mock: boolean;
+	provider?: SpeechProviderName;
+	sonioxApiKey?: string;
+	sonioxModel?: string;
+	groqApiKey?: string;
+	groqModel?: string;
 	apiKey?: string;
 	model?: string;
 	dailyLimitSeconds?: number;
@@ -41,5 +55,9 @@ export interface SpeechPolicyDeps {
 	db?: D1Database;
 	now: number;
 	log?: (message: string) => void;
-	createLiveProvider?: (apiKey: string, model: string) => SpeechTranscriptionProvider;
+	createLiveProvider?: (
+		apiKey: string,
+		model: string,
+		provider: SpeechProviderName
+	) => SpeechTranscriptionProvider;
 }

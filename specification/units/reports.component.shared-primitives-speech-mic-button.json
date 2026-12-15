@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.shared-primitives-speech-mic-button",
+	"uid": "u_ryqxjlrni7",
+	"kind": "component",
+	"title": "SpeechMicButton",
+	"responsibility": "Renders a shared microphone toggle button that records audio, transcribes via Harness /api/speech (with visible MOCK badge in mock mode), and appends text to a composer without auto-sending.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.harness-harness-icon",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/shared-primitives/SpeechMicButton.svelte"],
+		"symbols": ["SpeechMicButton"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "SpeechMicButton.disabled",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Disables recording when the host composer is busy or read-only."
+			},
+			{
+				"name": "SpeechMicButton.label",
+				"type": "string",
+				"required": false,
+				"default": "Dictate",
+				"description": "Accessible idle label for the microphone button."
+			},
+			{
+				"name": "SpeechMicButton.options",
+				"type": "SpeechDictationOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional dictation endpoint, language hint, mock fixture, or test adapter overrides."
+			},
+			{
+				"name": "SpeechMicButton.onTranscript",
+				"type": "(text: string, meta: SpeechDictationMeta) => void",
+				"required": true,
+				"description": "Invoked with the transcribed text and quota/mock metadata so the host appends text without auto-sending."
+			},
+			{
+				"name": "SpeechMicButton.onStatus",
+				"type": "(message: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional status/error callback for listening, transcribing, and permission/quota messages."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SpeechMicButton",
+				"type": "markup",
+				"description": "Non-submitting microphone toggle button with recording state and visible MOCK badge when mock speech mode is active."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.harness-harness-icon",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-speech-dictation",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/shared-primitives/SpeechMicButton.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/shared-primitives/SpeechMicButton.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

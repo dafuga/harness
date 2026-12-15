@@ -1,0 +1,161 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-speech-dictation",
+	"uid": "u_nga7qcb7su",
+	"kind": "module",
+	"title": "speechDictation",
+	"responsibility": "Owns the speechDictation library module.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/speechDictation.ts",
+			"packages/reports/src/lib/projects-sessions/speechDictation.types.ts"
+		],
+		"symbols": [
+			"appendDictationText",
+			"fetchDictationStatus",
+			"startSpeechDictation",
+			"SpeechDictationStatus",
+			"SpeechDictationMeta",
+			"SpeechDictationRecorder",
+			"SpeechDictationEvents",
+			"SpeechFetch",
+			"SpeechDictationOptions"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "appendDictationText.existing",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendDictationText.spoken",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "fetchDictationStatus.options",
+				"type": "Pick<SpeechDictationOptions, 'endpoint' | 'fetchImpl'>",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "startSpeechDictation.events",
+				"type": "SpeechDictationEvents",
+				"required": true
+			},
+			{
+				"name": "startSpeechDictation.options",
+				"type": "SpeechDictationOptions",
+				"required": false,
+				"default": {}
+			}
+		],
+		"outputs": [
+			{
+				"name": "appendDictationText",
+				"type": "string"
+			},
+			{
+				"name": "fetchDictationStatus",
+				"type": "Promise<SpeechDictationStatus>"
+			},
+			{
+				"name": "startSpeechDictation",
+				"type": "()"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "appendDictationText",
+				"inputs": [
+					{
+						"name": "appendDictationText.existing",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "appendDictationText.spoken",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendDictationText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "fetchDictationStatus",
+				"inputs": [
+					{
+						"name": "fetchDictationStatus.options",
+						"type": "Pick<SpeechDictationOptions, 'endpoint' | 'fetchImpl'>",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "fetchDictationStatus",
+						"type": "Promise<SpeechDictationStatus>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "startSpeechDictation",
+				"inputs": [
+					{
+						"name": "startSpeechDictation.events",
+						"type": "SpeechDictationEvents",
+						"required": true
+					},
+					{
+						"name": "startSpeechDictation.options",
+						"type": "SpeechDictationOptions",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "startSpeechDictation",
+						"type": "()"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/speechDictation.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/speechDictation.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
