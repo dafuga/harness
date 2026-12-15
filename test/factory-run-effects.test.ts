@@ -156,16 +156,17 @@ test.each([
 	});
 });
 
+const approvedPlan = {
+	schemaVersion: 1,
+	name: 'Card',
+	parts: ['card'],
+	shared: [],
+	sections: [{ id: 'card', path: 'src/Card.svelte', content: 'Card' }]
+};
+
 test('only live pinned UI builds initialize a branch and never replace an existing receipt', async () => {
 	await withTempRepo(async (repo) => {
 		const { root, git } = repo;
-		const approvedPlan = {
-			schemaVersion: 1,
-			name: 'Card',
-			parts: ['card'],
-			shared: [],
-			sections: [{ id: 'card', path: 'src/Card.svelte', content: 'Card' }]
-		};
 		const bytes = JSON.stringify(approvedPlan);
 		const planPath = 'plan/plan.json';
 		mkdirSync(join(root, 'plan'));
