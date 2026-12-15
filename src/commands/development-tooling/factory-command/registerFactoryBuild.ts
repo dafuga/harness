@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
 import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
@@ -6,6 +7,7 @@ import { runFactoryBuild } from './factoryBuildRunner';
 
 /** Registers `harness build factory <name>`. */
 export function registerFactoryBuild(build: Command): void {
+	registerReplay(build);
 	build
 		.command('factory <name>')
 		.description(
@@ -55,4 +57,32 @@ export function registerFactoryBuild(build: Command): void {
 				].join('\n')
 			);
 		});
+}
+
+function registerReplay(build: Command) {
+	build
+		.command('judge <name>')
+		.description('Run the factory judge on trusted local step files without model calls.')
+		.option('--out <dir>', 'Built factory directory containing steps.')
+		.option('--plan <file>', 'Factory plan JSON file.')
+		.option('--design <file>', 'Factory design JSON file.')
+		.option('--json', 'Print the judge results as JSON.')
+		.action(
+			async (
+				name: string,
+				options: { out?: string; plan?: string; design?: string; json?: boolean }
+			) => {
+				const result = await replayJudgeBuiltFactory(name, {
+					root: process.cwd(),
+					outDir: options.out,
+					planPath: options.plan,
+					designPath: options.design
+				});
+				if (!result.passed) process.exitCode = 1;
+				if (options.json) console.log(JSON.stringify(result, null, 2));
+				else
+					for (const step of result.parts)
+						console.log(step.stepId + ' ' + (step.passed ? 'passed' : 'failed'));
+			}
+		);
 }
