@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="artboard-size" content="1280x800">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factories — ProjectFactories</title>
+<style>
+main.pf{--hx-color-primary:#755200;--hx-color-primary-contrast:#fff;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-primary-gold:#f3c33b;--hx-color-primary-gold-line:#d4a82a;--hx-color-primary-gold-hover:#e8b72e;--hx-color-secondary:#a9b1bb;--hx-color-tertiary:#1b5a99;--hx-color-success:#0c6645;--hx-color-info:#1b5a99;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#eceef2;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-chip-grey:#e3e6eb;background:var(--hx-color-background);color:var(--hx-color-text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0 auto;box-sizing:border-box;padding:28px 36px 44px;min-height:100vh}
+main.pf *{box-sizing:border-box}
+main.pf .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--hx-color-text-muted);margin:0 0 18px;padding:0;list-style:none}
+main.pf .crumb a{color:var(--hx-color-tertiary);text-decoration:none}
+main.pf .crumb a:hover{text-decoration:underline}
+main.pf .crumb li{display:flex;gap:6px;align-items:center}
+main.pf .mark{font-size:11px;color:var(--hx-color-text-muted)}
+main.pf h1{font-size:34px;line-height:1.15;margin:0 0 8px;color:var(--hx-color-text);letter-spacing:-.02em}
+main.pf .lede{color:var(--hx-color-text-supporting);font-size:16px;line-height:1.5;margin:0 0 22px;max-width:720px}
+main.pf .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--hx-color-border);margin:0 0 28px}
+main.pf .tabs a{padding:9px 16px;text-decoration:none;color:var(--hx-color-text-supporting);font-size:14px;font-weight:600;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0}
+main.pf .tabs a:hover{background:var(--hx-color-surface-raised);color:var(--hx-color-text)}
+main.pf .tabs a[aria-current="page"]{color:var(--hx-color-primary-ink);background:var(--hx-color-surface-card);border-color:var(--hx-color-border);box-shadow:inset 0 -2px 0 var(--hx-color-primary-gold)}
+main.pf section{margin:0 0 30px}
+main.pf h2{font-size:17px;margin:0 0 12px;color:var(--hx-color-text);display:flex;gap:8px;align-items:baseline}
+main.pf .count{font-size:12px;font-weight:700;color:var(--hx-color-primary-ink);background:var(--hx-color-primary-soft);border:1px solid var(--hx-color-primary-line);border-radius:999px;padding:2px 8px}
+main.pf .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+main.pf .card{display:block;background:var(--hx-color-surface-card);border:1px solid var(--hx-color-surface-card-line);border-radius:12px;padding:18px 18px 16px;text-decoration:none;color:var(--hx-color-text)}
+main.pf .card:hover{border-color:var(--hx-color-border-strong);background:var(--hx-color-surface)}
+main.pf .card:focus-visible{outline:2px solid var(--hx-color-tertiary);outline-offset:2px}
+main.pf .card h3{font-size:16px;margin:0 0 6px}
+main.pf .card p{font-size:14px;line-height:1.5;color:var(--hx-color-text-supporting);margin:0}
+@media(max-width:640px){main.pf{padding:20px 16px 32px}main.pf h1{font-size:27px}main.pf .grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="pf">
+<nav aria-label="Breadcrumb"><ol class="crumb">
+<li><a href="#">Projects</a><span aria-hidden="true">/</span></li>
+<li><a href="#">Harness</a><span aria-hidden="true">/</span></li>
+<li><a href="#">Parts</a><span aria-hidden="true">/</span></li>
+<li aria-current="page">Factories</li>
+</ol></nav>
+<h1>Factories</h1>
+
+<nav aria-label="Project parts" class="tabs">
+<a href="#">Pages</a><a href="#">Components</a><a href="#" aria-current="page">Factories</a>
+</nav>
+<section aria-labelledby="hub-ops">
+<h2 id="hub-ops">Hub operations <span class="count">3</span></h2>
+<div class="grid">
+<a class="card" href="#"><h3>Read project</h3><p>Reads a single project&rsquo;s details, pages and parts from the Hub catalogue.</p></a>
+<a class="card" href="#"><h3>List projects</h3><p>Lists every project available in the Hub so you can pick one to explore.</p></a>
+<a class="card" href="#"><h3>Read parts list</h3><p>Reads the parts registered for a project, including its pages, components and factories.</p></a>
+</div></section>
+<section aria-labelledby="dev">
+<h2 id="dev">Build pipeline <span class="count">1</span></h2>
+<div class="grid">
+<a class="card" href="#"><h3>Build UI</h3><p>Builds a user interface from a factory template and the project&rsquo;s part definitions.</p></a>
+</div></section>
+</main>
+</body>
+</html>

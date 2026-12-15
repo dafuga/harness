@@ -13,6 +13,18 @@
 		{
 			"file": "Phone.html",
 			"title": "Phone"
+		},
+		{
+			"file": "FactoriesDesktop.html",
+			"title": "FactoriesDesktop"
+		},
+		{
+			"file": "FactoriesTablet.html",
+			"title": "FactoriesTablet"
+		},
+		{
+			"file": "FactoriesPhone.html",
+			"title": "FactoriesPhone"
 		}
 	]
 }
