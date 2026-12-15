@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-15T12:23:11.521Z","name":"qta21h","goal":"Ensure disposable Mac bundles cannot remain launch candidates after installs and proofs","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T12:23:44.240Z","loop":"qta21h","step":"spec","evidence":"LaunchServices lists old proof paths after teardown. Unregister before removal and prefer the installed Mac app after activation."}
+{"event":"step.completed","timestamp":"2026-12-15T12:23:46.500Z","loop":"qta21h","step":"coverage","evidence":"Existing native install tests mock the whole activation and never check LaunchServices. Packaged fixture removes files only."}
