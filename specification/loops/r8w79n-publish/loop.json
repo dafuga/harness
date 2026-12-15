@@ -2,7 +2,7 @@
 	"name": "r8w79n-publish",
 	"goal": "Keep --no-publish UI builds local from initial receipt to completion",
 	"createdAt": "2026-12-15T14:05:54.024Z",
-	"updatedAt": "2026-12-15T14:06:17.397Z",
+	"updatedAt": "2026-12-15T14:08:19.362Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-15T14:08:19.362Z",
+			"evidence": "cf3c7c634ed created refs/heads/build/fixture despite --no-publish"
 		},
 		{
 			"id": "implement",
