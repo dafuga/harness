@@ -40,7 +40,9 @@ export function orphanedCheckClients(table: CheckProcess[], uid: number): number
 }
 
 function isSubmissionClient(args: string): boolean {
-	return /\bscripts\/shared-checks\.ts\b/.test(args) && !/\s--(?:serve|drain|cancel|part)\b/.test(args);
+	return (
+		/\bscripts\/shared-checks\.ts\b/.test(args) && !/\s--(?:serve|drain|cancel|part)\b/.test(args)
+	);
 }
 
 function callerGone(client: CheckProcess, byPid: Map<number, CheckProcess>): boolean {
