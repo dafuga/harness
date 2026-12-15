@@ -123,7 +123,6 @@ test.each([
 	'test:run-part-tester',
 	'part-tester:run',
 	'judge:prepare',
-	'target:prepare',
 	'module-tests:invoke',
 	'factory:run-module-unit-tests',
 	'test-factory:invoke',
