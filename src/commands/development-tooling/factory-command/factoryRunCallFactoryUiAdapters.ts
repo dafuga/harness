@@ -88,6 +88,18 @@ export function uiStepAdapters(ctx: FactoryRunContext, next: FactoryOutsideAdapt
 	let invoked = false;
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
 		const key = family + ':' + action;
+		if (key === 'target:prepare') {
+			const { item, buildName, name, planPath, planSha256, planCommit, approvedPlan } = ctx.bag;
+			return next(family, action, {
+				...request,
+				item,
+				buildName: buildName ?? name,
+				planPath,
+				planSha256,
+				planCommit,
+				approvedPlan
+			});
+		}
 		if (!Object.hasOwn(UI_HANDLERS, key)) return next(family, action, request);
 		if (key === 'registry:update') {
 			const result = await updateRegistry(ctx, next, request);
