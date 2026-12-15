@@ -1,0 +1,20 @@
+{
+  "item": "fa5b5k9qh4",
+  "branch": "build/fa5b5k9qh4",
+  "requestedBranch": "build/fa5b5k9qh4",
+  "name": "TaskDraftCard",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "320c685a9dfa2373fe04c25046bd975d914074d9",
+  "target": "component",
+  "mode": "create",
+  "parts": [
+    "TaskDraftCard"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/TaskDraftCard/plan.json",
+  "planCommit": "320c685a9dfa2373fe04c25046bd975d914074d9",
+  "planSha256": "6b1befd4a4b020f0ba108f5c4858e0da4c9882e2cfb1c258af46cedb1167d6e1"
+}
