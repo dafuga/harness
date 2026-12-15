@@ -118,19 +118,22 @@ test('refuses invalid item references before looking up a branch', async () => {
 	});
 });
 
-test.each([
-	'receipt:write',
+const boundActions = [
+	'module-tests:invoke',
+	'part-tester:run',
 	'registry:update',
+	'test-factory:invoke'
+];
+test.each([
+	...boundActions,
+	'receipt:write',
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
-	'part-tester:run',
 	'judge:prepare',
-	'module-tests:invoke',
 	'factory:run-module-unit-tests',
-	'test-factory:invoke',
 	'factory:run-test-factory'
-])('%s cannot certify work without an implementation', async (key) => {
+])('%s cannot certify work from an unbound request', async (key) => {
 	await withTempRepo(async ({ root, git }) => {
 		const [family, action] = key.split(':');
 		const host = outside(root);
@@ -151,7 +154,7 @@ test.each([
 				code: 'E_ACTION_NOT_WIRED'
 			});
 		}
-		expect(unwiredOutsideActions([key])).toEqual([key]);
+		expect(unwiredOutsideActions([key])).toEqual(boundActions.includes(key) ? [] : [key]);
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });
