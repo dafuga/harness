@@ -99,10 +99,15 @@ def receive_consent(policy, client_secret, open_browser):
 
 
 def main(args):
+    reply = args[:1] == ['--pinned-reply']
+    if reply:
+        args = args[1:]
     grant.ensure(len(args) == 3 and stat.S_ISFIFO(os.fstat(sys.stdin.fileno()).st_mode))
     policy_path, destination, private_browser = args
-    grant.grant_target(destination)
+    grant.grant_target(destination, reply)
     policy = grant.private_record(policy_path)
+    grant.validate_policy(policy)
+    grant.ensure(reply == ('replyTo' in policy))
     client = grant.parse(sys.stdin.buffer.read(grant.MAX_PACKET + 1))
     grant.ensure(set(client) == {'installed'})
     installed = client['installed']
@@ -110,7 +115,7 @@ def main(args):
     secret = installed['client_secret']
     grant.ensure(grant.matches(r'[A-Za-z0-9._~/-]{1,4096}', secret))
     packet = receive_consent(policy, secret, lambda url: open_private_browser(private_browser, url))
-    grant.write_grant(destination, grant.exchange(policy, packet, grant.private_http, int(time.time())))
+    grant.write_grant(destination, grant.exchange(policy, packet, grant.private_http, int(time.time()), pinned_reply=reply))
 
 
 if __name__ == '__main__':

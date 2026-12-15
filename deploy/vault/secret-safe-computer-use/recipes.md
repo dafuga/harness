@@ -172,3 +172,27 @@ or attachments. [Gmail scopes](https://developers.google.com/workspace/gmail/api
    himself. Confirm one receipt in the original thread by exact ID, check the
    same receipt in Tracker and the card, then remove the test binding and
    revoke the ephemeral Google grant through the reviewed executor.
+
+### Pinned Gmail reply after self-test acceptance
+
+Keep the self-test grant disabled and revoked. A reply needs separate approval
+and a new private policy with the same four fields plus `replyTo`, the one
+approved recipient. Set `threadId` to the reviewed Gmail thread. Use the same
+reviewed executor with `--pinned-reply` before the three consent arguments.
+The command writes `gmail-reply.json` in a separate private directory. The
+ordinary self-test command rejects this policy before opening a browser.
+
+Configure the approved hub binding with `account`, `tokenDriver`, `replyThread`
+(the policy thread ID) and `replyTo`. Omit `selfTestThread`. The driver refreshes
+the reply grant over the private pipe as above. Google authorizes mailbox-wide
+send and metadata access. Tracker enforces the thread, single recipient and
+empty Cc, and checks the subject against the parent before submission.
+Only Daniel's signed Send action submits the saved Tracker revision. This sends
+a new message in the thread and leaves any Gmail-native draft untouched.
+Verify the receipt before disabling the binding and revoking the grant.
+Never retry an unconfirmed delivery without reconciling the original attempt.
+
+Offline MOCK checks use injected HTTP responses and a synthetic driver only in
+tests. Run `python3 -B deploy/vault/harness_gmail_grant_test.py` and
+`bun x vitest run test/adapters/projects-sessions/tracker-gmail-send.test.ts test/services/projects-sessions/tracker-outgoing-draft-api.test.ts`.
+The sender maintainer updates these fixtures when Gmail changes its wire format.

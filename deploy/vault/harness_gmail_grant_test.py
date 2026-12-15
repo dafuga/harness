@@ -90,6 +90,31 @@ class GmailGrantTests(unittest.TestCase):
         self.assertIsNone(consent.callback_code(f'/?state={state}&code=a&code=b', state))
         self.assertEqual(consent.callback_code(f'/?state={state}&code=synthetic-code', state), 'synthetic-code')
 
+    def test_reply_requires_explicit_enrollment_and_cannot_reuse_self_grant(self):
+        policy = {**POLICY, 'replyTo': 'club@example.test'}
+        thread = {'messages': [{'threadId': 'a11b', 'payload': {'headers': [
+            {'name': 'Subject', 'value': 'Chess'},
+            {'name': 'Message-ID', 'value': '<club@example.test>'},
+        ]}}]}
+        with self.assertRaises(gmail.GrantError):
+            gmail.exchange(policy, PACKET, self.requester(), 100)
+        self.assertFalse(self.requests)
+        for recipient in ('', POLICY['account'], 'a@b.com,c@d.com', 'a@b.com\n'):
+            with self.assertRaises(gmail.GrantError):
+                gmail.validate_policy({**policy, 'replyTo': recipient})
+        record = gmail.exchange(policy, PACKET, self.requester(thread=thread), 100, pinned_reply=True)
+        with tempfile.TemporaryDirectory() as fixture:
+            gmail.write_grant(os.path.realpath(fixture), record)
+            self.assertTrue((Path(fixture) / 'gmail-reply.json').is_file())
+            self.assertFalse((Path(fixture) / 'gmail-self-test.json').exists())
+        self.assertEqual(gmail.token_packet(policy, 'fixture')['replyTo'], policy['replyTo'])
+        self.assertNotIn('replyTo', gmail.token_packet(POLICY, 'fixture'))
+        self.requests.clear()
+        for changed in [POLICY, {**policy, 'replyTo': 'else@example.test'}]:
+            with self.assertRaises(gmail.GrantError):
+                gmail.refresh(changed, record, self.requester(), 101)
+        self.assertFalse(self.requests)
+
     def test_store_is_private_and_exclusive(self):
         record = gmail.exchange(POLICY, PACKET, self.requester({**REPLY, 'refresh_token_expires_in': 900}), 100)
         with tempfile.TemporaryDirectory() as fixture:
@@ -99,7 +124,7 @@ class GmailGrantTests(unittest.TestCase):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
             self.assertEqual(json.loads(path.read_bytes()), record)
             with self.assertRaises(gmail.GrantError):
-                gmail.write_grant(root, {'invalid': True})
+                gmail.write_grant(root, record)
             self.assertEqual(gmail.private_record(path), record)
             path.chmod(0o640)
             with self.assertRaises(gmail.GrantError):

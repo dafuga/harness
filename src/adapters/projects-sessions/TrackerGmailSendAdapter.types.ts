@@ -2,6 +2,8 @@
 export interface TrackerGmailSendAdapterConfig {
 	account: string;
 	selfTestThread?: string;
+	replyThread?: string;
+	replyTo?: string;
 	readAccessToken(signal: AbortSignal): Promise<string>;
 	fetcher?: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>;
 }

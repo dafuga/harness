@@ -49,17 +49,17 @@ def private_record(path):
         return parse(handle.read(MAX_PACKET + 1))
 
 
-def grant_target(directory):
+def grant_target(directory, reply=False):
     ensure(os.path.isabs(directory) and os.path.realpath(directory) == directory)
     parent = os.lstat(directory)
     ensure(stat.S_ISDIR(parent.st_mode) and parent.st_uid == os.getuid() and not parent.st_mode & 0o077)
-    path = os.path.join(directory, 'gmail-self-test.json')
+    path = os.path.join(directory, 'gmail-reply.json' if reply else 'gmail-self-test.json')
     ensure(not os.path.lexists(path) and not os.path.lexists(path + '.part'))
     return path
 
 
 def write_grant(directory, record):
-    path = grant_target(directory)
+    path = grant_target(directory, 'replyTo' in record['policy'])
     temporary = path + '.part'
     descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
@@ -77,10 +77,14 @@ def matches(pattern, value):
 
 
 def validate_policy(policy):
-    ensure(set(policy) == {'project', 'clientId', 'account', 'threadId'} and policy['project'] == PROJECT)
+    ensure(set(policy) - {'replyTo'} == {'project', 'clientId', 'account', 'threadId'} and policy['project'] == PROJECT)
     ensure(matches(r'[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com', policy['clientId']))
     ensure(matches(r'[A-Za-z0-9._+\-]+@gmail\.com', policy['account']))
     ensure(matches(r'[0-9a-f]{1,128}', policy['threadId']))
+    if 'replyTo' in policy:
+        recipient = policy['replyTo']
+        ensure(matches(r'[A-Za-z0-9._+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', recipient))
+        ensure(len(recipient) <= 254 and recipient.lower() != policy['account'].lower())
 
 
 def validate_callback(packet):
@@ -104,7 +108,8 @@ def checked_access(reply, require_scopes):
     return token
 
 
-def exchange(policy, packet, run_request, now):
+def exchange(policy, packet, run_request, now, *, pinned_reply=False):
+    ensure(pinned_reply == ('replyTo' in policy))
     validate_policy(policy)
     validate_callback(packet)
     reply = run_request(TOKEN, {
@@ -138,7 +143,9 @@ def check_thread(policy, access, run_request):
     parent = messages[-1]
     ensure(parent['threadId'] == policy['threadId'])
     headers = {entry['name'].lower(): entry['value'] for entry in parent['payload']['headers']}
-    ensure(headers.get('subject', '').startswith('[Harness test]') and bool(headers.get('message-id')))
+    ensure(bool(headers.get('subject')) and bool(headers.get('message-id')))
+    if 'replyTo' not in policy:
+        ensure(headers['subject'].startswith('[Harness test]'))
 
 
 def refresh(policy, grant, run_request, now):
@@ -166,6 +173,13 @@ def private_http(url, form=None, *, bearer=None):
         return parse(reply.read(MAX_PACKET + 1))
 
 
+def token_packet(policy, access):
+    packet = {'accessToken': access, 'account': policy['account'], 'threadId': policy['threadId']}
+    if 'replyTo' in policy:
+        packet['replyTo'] = policy['replyTo']
+    return packet
+
+
 def main(args):
     ensure(len(args) == 3 and args[0] in ('enroll', 'refresh'))
     mode, policy_path, target = args
@@ -180,7 +194,7 @@ def main(args):
     # Token output is reserved for Tracker's private capture pipe.
     ensure(stat.S_ISFIFO(os.fstat(sys.stdout.fileno()).st_mode))
     access = refresh(policy, private_record(target), private_http, now)
-    json.dump({'accessToken': access, 'account': policy['account'], 'threadId': policy['threadId']}, sys.stdout)
+    json.dump(token_packet(policy, access), sys.stdout)
 
 
 if __name__ == '__main__':
