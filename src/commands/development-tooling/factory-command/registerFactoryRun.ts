@@ -7,6 +7,7 @@ import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
 } from './factoryRun.types';
+import { prepareUiBuildRunInputs } from './factoryRunUiInputs';
 import { runFactory } from './factoryRunRunner';
 
 export function collect(value: string, previous: string[] = []) {
@@ -21,7 +22,8 @@ export function readJsonFile(path?: string) {
 export function runInputs(
 	options: Partial<
 		Pick<FactoryRunCliOptions, 'inputs' | 'input' | 'goal' | 'from' | 'spec' | 'trackerItem'>
-	>
+	>,
+	pin = readJsonFile(options.inputs)
 ): Record<string, unknown> {
 	const pairs = (options.input ?? []).map((pair) => {
 		const at = pair.indexOf('=');
@@ -30,7 +32,7 @@ export function runInputs(
 	const brief = { goal: options.goal, spec: options.spec, from: options.from };
 	const item = { trackerItem: options.trackerItem };
 	const flags = Object.entries({ ...brief, ...item }).filter(([, v]) => v !== undefined);
-	return { ...readJsonFile(options.inputs), ...Object.fromEntries([...pairs, ...flags]) };
+	return { ...pin, ...Object.fromEntries([...pairs, ...flags]) };
 }
 
 function summary(receipt: FactoryRunReceipt): string {
@@ -48,12 +50,25 @@ function summary(receipt: FactoryRunReceipt): string {
 	].join('\n');
 }
 
+function runRequest(name: string, options: FactoryRunCliOptions) {
+	const mock = options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
+	const ui = name === 'UIBuildFactory';
+	if (options.prepareUiBranch && !ui)
+		throw new ExpectedCliError('--prepare-ui-branch requires UIBuildFactory.');
+	const prepare = ui && options.prepareUiBranch === true && !mock;
+	const pin = readJsonFile(options.inputs);
+	const merged = runInputs(options, pin);
+	const inputs = ui ? prepareUiBuildRunInputs(pin, merged, prepare) : merged;
+	return { mock, inputs, ...(prepare ? { uiProjectRoot: process.cwd() } : {}) };
+}
+
 /** Registers `harness build run-factory <name>`. */
 export function registerFactoryRun(build: Command): void {
 	build
 		.command('run-factory <name>')
 		.description('Run a built factory flow end to end and write run-receipt.json.')
 		.requiredOption('--out <dir>', 'Output folder for run-receipt.json and written files.')
+		.option('--prepare-ui-branch', 'Initialize a pinned live UI build branch if absent.')
 		.option('--flow <name>', 'Flow to run (default: the first flow).')
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
@@ -79,11 +94,10 @@ export function registerFactoryRun(build: Command): void {
 				stepsDir: options.steps,
 				flow: options.flow,
 				outDir: options.out,
-				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
+				...runRequest(name, options),
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),
 				maxModel: options.maxModel,
-				inputs: runInputs(options),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;
