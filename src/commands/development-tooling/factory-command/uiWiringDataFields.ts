@@ -184,7 +184,7 @@ export function recoverControls(
 		const key = String(row?.selector);
 		const matches = controls.get(key);
 		if (!row || !matches || row.action || row.route || row.href) return [item];
-		return matches.map((m, i) => {
+		const expanded = matches.map((m, i) => {
 			const route =
 				row.tag === 'a' ? indexedRoute(routes, target, key, { ...m, index: i }) : undefined;
 			return {
@@ -194,5 +194,18 @@ export function recoverControls(
 				...(route ? { route } : {})
 			};
 		});
+		const route = repeatedDetail(expanded);
+		if (route) {
+			const label = route.includes('/pages/') ? 'Open page' : 'Open factory';
+			return [{ ...row, label, route }];
+		}
+		return expanded;
 	});
+}
+
+function repeatedDetail(rows: { route?: string }[]) {
+	const route = rows[0]?.route;
+	return route?.endsWith('/:partId') && rows.every((row) => row.route === route)
+		? route
+		: undefined;
 }
