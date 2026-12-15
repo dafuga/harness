@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"title": "Work task draft",
+	"artboards": [
+		{
+			"file": "desktop.html",
+			"title": "desktop"
+		},
+		{
+			"file": "tablet.html",
+			"title": "tablet"
+		},
+		{
+			"file": "phone.html",
+			"title": "phone"
+		}
+	]
+}
