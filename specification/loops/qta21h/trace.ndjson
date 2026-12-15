@@ -2,3 +2,5 @@
 {"event":"step.completed","timestamp":"2026-12-15T12:23:44.240Z","loop":"qta21h","step":"spec","evidence":"LaunchServices lists old proof paths after teardown. Unregister before removal and prefer the installed Mac app after activation."}
 {"event":"step.completed","timestamp":"2026-12-15T12:23:46.500Z","loop":"qta21h","step":"coverage","evidence":"Existing native install tests mock the whole activation and never check LaunchServices. Packaged fixture removes files only."}
 {"event":"step.completed","timestamp":"2026-12-15T12:24:46.474Z","loop":"qta21h","step":"red","evidence":"Recorded ddb6373d5d4 red assertion Mac registration sequence."}
+{"event":"step.completed","timestamp":"2026-12-15T12:27:53.389Z","loop":"qta21h","step":"implement","evidence":"6cdc6784915 retires staging before activation and refreshes /Applications/Harness.app even on failure."}
+{"event":"step.completed","timestamp":"2026-12-15T12:27:58.637Z","loop":"qta21h","step":"green","evidence":"Stable environment red ddb6373d5d4 and green 6cdc6784915, identical test/native-install.test.ts, three passing tests."}

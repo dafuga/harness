@@ -2,7 +2,7 @@
 	"name": "qta21h",
 	"goal": "Ensure disposable Mac bundles cannot remain launch candidates after installs and proofs",
 	"createdAt": "2026-12-15T12:23:11.521Z",
-	"updatedAt": "2026-12-15T12:24:46.474Z",
+	"updatedAt": "2026-12-15T12:27:58.637Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-15T12:27:53.389Z",
+			"evidence": "6cdc6784915 retires staging before activation and refreshes /Applications/Harness.app even on failure."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-15T12:27:58.637Z",
+			"evidence": "Stable environment red ddb6373d5d4 and green 6cdc6784915, identical test/native-install.test.ts, three passing tests."
 		},
 		{
 			"id": "siblings",

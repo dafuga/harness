@@ -34,7 +34,16 @@ beforeAll(async () => {
 }, 180_000);
 
 afterAll(() => {
-	if (root) rmSync(root, { recursive: true, force: true });
+	if (!root) return;
+	try {
+		if (lstatSync(app, { throwIfNoEntry: false })?.isDirectory())
+			execFileSync(
+				'/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister',
+				['-u', app]
+			);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
 
 function plistValue(key: string): string {
