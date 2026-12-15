@@ -102,7 +102,7 @@ def main(args):
     reply = args[:1] == ['--pinned-reply']
     if reply:
         args = args[1:]
-    grant.ensure(len(args) == 3 and stat.S_ISFIFO(os.fstat(sys.stdin.fileno()).st_mode))
+    grant.ensure(len(args) == 3 and grant.private_stream(sys.stdin.fileno()))
     policy_path, destination, private_browser = args
     grant.grant_target(destination, reply)
     policy = grant.private_record(policy_path)

@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import stat
 import sys
 import time
@@ -180,19 +181,31 @@ def token_packet(policy, access):
     return packet
 
 
+def private_stream(fd):
+    mode = os.fstat(fd).st_mode
+    if stat.S_ISFIFO(mode):
+        return True
+    if not stat.S_ISSOCK(mode):
+        return False
+    with socket.socket(fileno=os.dup(fd)) as stream:
+        if stream.family != socket.AF_UNIX or stream.type != socket.SOCK_STREAM:
+            return False
+        return stream.getsockname() == '' and stream.getpeername() == ''
+
+
 def main(args):
     ensure(len(args) == 3 and args[0] in ('enroll', 'refresh'))
     mode, policy_path, target = args
     policy = private_record(policy_path)
     now = int(time.time())
     if mode == 'enroll':
-        ensure(stat.S_ISFIFO(os.fstat(sys.stdin.fileno()).st_mode))
+        ensure(private_stream(sys.stdin.fileno()))
         grant_target(target)
         packet = parse(sys.stdin.buffer.read(MAX_PACKET + 1))
         write_grant(target, exchange(policy, packet, private_http, now))
         return
     # Token output is reserved for Tracker's private capture pipe.
-    ensure(stat.S_ISFIFO(os.fstat(sys.stdout.fileno()).st_mode))
+    ensure(private_stream(sys.stdout.fileno()))
     access = refresh(policy, private_record(target), private_http, now)
     json.dump(token_packet(policy, access), sys.stdout)
 
