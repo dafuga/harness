@@ -22,7 +22,7 @@ const approvedPlan = {
 	run: 'run-1',
 	dir: dirname(planPath),
 	parts,
-	sections: parts.map((id) => ({ id, title: id, content: id })),
+	sections: parts.map((id) => ({ id, title: id, content: id, path: `src/${id}.svelte` })),
 	shared: [],
 	changeFit: [],
 	dataNeeds: [],
