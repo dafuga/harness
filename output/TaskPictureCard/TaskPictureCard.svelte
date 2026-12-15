@@ -44,9 +44,6 @@
 			aria-label={'Enlarge picture' + position + ' for ' + title}
 			onclick={() => dialog.showModal()}>
 			<img src={image} alt={title} onerror={() => (image = null)} />
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-				<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
-			</svg>
 		</button>
 	{:else}
 		{@render status()}
@@ -99,11 +96,6 @@
 		max-height: 40dvh;
 		width: auto;
 		max-width: 100%;
-	}
-	svg {
-		width: var(--hx-space-20);
-		height: var(--hx-space-20);
-		margin-top: var(--hx-space-8);
 	}
 	.controls, .toolbar {
 		display: flex;

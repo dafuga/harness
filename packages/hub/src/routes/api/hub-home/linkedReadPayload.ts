@@ -36,7 +36,24 @@ const recipient = z
 	.min(1)
 	.max(7678)
 	.regex(/^[^\p{Cc}]+$/u);
-const workCard = taskCard.extend({ draftRecipient: recipient.optional().catch(undefined) });
+const step = <T extends 'work' | 'personal'>(scope: T) =>
+	z
+		.object({
+			scope: z.literal(scope),
+			text: z
+				.string()
+				.trim()
+				.min(1)
+				.max(500)
+				.regex(/^[^\p{Cc}]+$/u)
+		})
+		.optional()
+		.catch(undefined);
+const personalCard = taskCard.extend({ nextStep: step('personal') });
+const workCard = taskCard.extend({
+	nextStep: step('work'),
+	draftRecipient: recipient.optional().catch(undefined)
+});
 const boardRead = z.object({
 	...stamp,
 	columns: z
@@ -92,7 +109,7 @@ function tasksBoard(value: unknown, work: boolean): Reads.Checked<Reads.HomeTask
 	if (!read) return null;
 	let unreadable = 0;
 	const columns = read.columns.map((part) => {
-		const cards = readable(work ? workCard : taskCard, part.cards);
+		const cards = readable(work ? workCard : personalCard, part.cards);
 		unreadable += cards.unreadable;
 		return { ...part, cards: cards.good };
 	});

@@ -17,6 +17,7 @@ export interface HomeTaskCard extends Omit<HomeBoardCard, 'column'> {
 	pictureIds?: string[];
 	/** Recipient only, on visible Work cards. */
 	draftRecipient?: string;
+	nextStep?: { scope: 'work' | 'personal'; text: string };
 	rest?: HomeTaskRest;
 	/** The question in "Needs you". */
 	ask?: HomeOpenAsk;

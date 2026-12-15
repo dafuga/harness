@@ -12,7 +12,7 @@ import type {
 	HomeChatReceipt,
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import type { Feedback } from '../../components/projects-sessions/feedbackDelivery';
+import type { Feedback, NextStep } from '../../components/projects-sessions/feedbackDelivery';
 import { personalTasks } from '../../lib/preview/tasks-live/personalTasks';
 import * as payload from '../../routes/api/hub-home/linkedReadPayload';
 import type { BrowserApi } from '../../utils/browserApi';
@@ -187,12 +187,12 @@ export class LinkedReadsService {
 	}
 
 	/** Use the session's existing link. Never retry a private submission on another host. */
-	async submitFeedback(host: string, input: Feedback): Promise<unknown> {
+	async submitFeedback(host: string, input: Feedback | NextStep): Promise<unknown> {
 		const match = () => this.computers.connected().find(([id]) => id === host)?.[1];
 		if (!match()) await this.tasksBoard();
 		const link = match();
 		if (!link) throw new Error('Feedback unavailable');
-		return within(link.chat({ ...input, kind: 'feedback' }), writeMs);
+		return within(link.chat({ ...input }), writeMs);
 	}
 
 	clearTaskPictures(): void {

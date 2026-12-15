@@ -26,6 +26,7 @@ function taskView(
 	const { itemId: id, title, owner, computer, now, startedAt, updatedAt } = row;
 	return {
 		...taskPictures(card, client, current),
+		...(!held && column !== 'done' && card.nextStep && { nextStep: card.nextStep.text }),
 		...(!held && card.draftRecipient && { draftRecipient: card.draftRecipient }),
 		id,
 		title,

@@ -6,6 +6,7 @@ export type Column = HomeTaskColumn;
 export type Phase = 'pending' | 'sending' | 'refused' | 'unconfirmed' | 'sent';
 export interface Task {
 	draftRecipient?: string;
+	nextStep?: string;
 	pictures?: { count: number; read(index: number): Promise<string | null> };
 	id: string;
 	title: string;

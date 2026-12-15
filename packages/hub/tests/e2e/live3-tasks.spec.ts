@@ -672,6 +672,25 @@ for (const { width, height } of VIEWPORTS) {
 				for (const [index, size] of shapes.entries()) {
 					if (index) await part.locator(':scope > .controls .next').click();
 					const expected = tiles[index + (side === 'personal' ? 3 : 0)];
+					await expect(thumb).toBeVisible();
+					await expect(part.locator('.openDialog svg')).toHaveCount(0);
+					await expect(part.locator('.openDialog')).toHaveAccessibleName(/Enlarge picture/);
+					await expect(part.locator('.openDialog')).toHaveCSS('cursor', 'zoom-in');
+					const actions = page.locator('.corner-actions');
+					await expect(actions).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+					await expect(actions).toHaveCSS('pointer-events', 'none');
+					await expect(actions.locator('#chief-btn')).toHaveCSS('pointer-events', 'auto');
+					await expect(actions.locator('.fb-trigger')).toHaveCSS('pointer-events', 'auto');
+					expect(
+						await actions.evaluate(
+							(el) =>
+								el.getBoundingClientRect().top <
+								el.parentElement!.querySelector('main')!.getBoundingClientRect().bottom
+						)
+					).toBe(true);
+					await page.evaluate(async () => {
+						await document.fonts.ready;
+					});
 					for (const view of ['card', 'large']) {
 						if (view === 'large') await thumb.click();
 						const img = view === 'large' ? part.locator('dialog[open] img') : thumb;
