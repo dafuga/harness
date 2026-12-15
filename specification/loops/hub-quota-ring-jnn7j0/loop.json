@@ -1,0 +1,18 @@
+{
+	"name": "hub-quota-ring-jnn7j0",
+	"goal": "Prove weekly-only mean and account-free signed Mac quota windows at desktop and 390px",
+	"createdAt": "2026-12-15T16:46:48.915Z",
+	"updatedAt": "2026-12-15T16:48:10.745Z",
+	"steps": [
+		{
+			"id": "design",
+			"title": "Review Ember ring, credits and 390px layout with Chief of Staff",
+			"status": "pending"
+		},
+		{
+			"id": "build",
+			"title": "Verify Mac source, weekly mean and interactions on all targets",
+			"status": "pending"
+		}
+	]
+}

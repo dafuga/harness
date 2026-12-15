@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="artboard-size" content="1100x780">
+<title>Harness Hub Home</title>
+<style>
+:root{--bg:#f4f6f7;--sf:#fff;--ink:#151a1e;--mu:#5b6670;--ln:#dfe4e8;--te:#0d7a6f;--tr:#e2e8ea;--soft:#edf3f1}
+:root[data-theme="dark"]{--bg:#111416;--sf:#181c1f;--ink:#eef2f3;--mu:#a9b4ba;--ln:#2c3439;--te:#33d0bd;--tr:#2c3439;--soft:#1e2b28}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit}
+.top{height:54px;background:var(--sf);border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.brand{font-size:15px;font-weight:750}.brand span{color:var(--mu);font-weight:500}.brand i{font-style:normal;color:var(--ln);margin:0 7px}
+.right{position:relative;display:flex;align-items:center;gap:10px}
+.ring{width:38px;height:38px;border-radius:50%;position:relative;flex:none}
+.ring svg{display:block;width:38px;height:38px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:8.5px;font-weight:750;color:var(--te)}
+.acct{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mu)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--soft);border:1px solid var(--ln);display:grid;place-items:center;color:var(--te)}
+.pop{position:absolute;top:calc(100% + 12px);right:0;width:368px;max-width:calc(100vw - 24px);background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 16px 40px rgb(16 24 40/.16);padding:14px 16px 10px;z-index:30}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.big{font-size:29px;line-height:1;font-weight:780;letter-spacing:-.03em}.big span{font-size:13px;color:var(--mu);font-weight:650}
+.fx{margin:6px 0 0;color:var(--mu);font-size:12px}
+.close{width:44px;height:44px;flex:none;margin:-10px -10px 0 0;border:0;border-radius:50%;background:transparent;font-size:23px;line-height:1;cursor:pointer}
+.close:focus-visible{outline:2px solid var(--te);outline-offset:-4px}
+.rows{list-style:none;margin:10px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8.5px 0;border-top:1px solid var(--ln);font-size:13.5px}
+.pct{font-weight:750;color:var(--te);font-variant-numeric:tabular-nums}
+.nm{min-width:0}.nm em{font-style:normal;color:var(--mu)}
+.rs{color:var(--mu);font-size:12px;white-space:nowrap}
+.paid{display:flex;gap:8px;align-items:baseline;margin:0;padding:11px 0 3px;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu)}
+.paid b{color:var(--ink);font-size:14px;margin-left:auto}
+main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+.mh{display:flex;align-items:center;gap:10px}h1{font-size:26px;margin:0;letter-spacing:-.02em}
+.mock{font-size:10px;font-weight:750;letter-spacing:.08em;color:var(--mu);border:1px solid var(--ln);border-radius:999px;padding:3px 7px;background:var(--sf)}
+.sub{color:var(--mu);font-size:13.5px;margin:7px 0 18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
+h2{font-size:15px;margin:0 0 6px}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ln);font-size:14px}
+.tasks li:first-child{border-top:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--te);flex:none;transform:translateY(-1px)}
+.dot.g{background:#b6c0c6}.dot.a{background:#d97706}
+.tasks span{margin-left:auto;color:var(--mu);font-size:12px;white-space:nowrap}
+@media(max-width:480px){.top{padding:0 12px}.acct .lab{display:none}.pop{width:calc(100vw - 16px)}main{padding:20px 12px 32px}.rows li{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;font-size:13px}.rs{font-size:11px}.tasks li{font-size:13px}.big{font-size:27px}}
+body{min-height:100vh}.ring,.ring svg{width:44px;height:44px}.ring b{font-size:11px}.pop{top:52px;width:min(414px,calc(100vw - 24px))}.big .mock{vertical-align:middle;font-size:10px}</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">Harness<i>/</i><span>Home</span></div>
+<div class="right">
+<div class="ring" role="img" aria-label="64 percent quota remaining">
+<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--tr)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--te)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="62.3 97.4" transform="rotate(-90 18 18)"/></svg>
+<b>64%</b>
+</div>
+<div class="acct"><span class="av" role="img" aria-label="Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5z"/></svg></span><span class="lab">Account</span></div>
+<section id="quota" class="pop" aria-label="Quota details">
+<div class="ph">
+<div><div class="big">64% <span>left</span> <span class="mock">MOCK</span></div><p class="fx">Weekly average · (80 + 40 + 60 + 70 + 70) / 5</p></div>
+<button type="button" class="close" aria-label="Close quota">×</button>
+</div>
+<ul class="rows">
+<li><span class="pct">80%</span><span class="nm">Codex <em>week</em></span><span class="rs">Resets Tue 09:00</span></li>
+<li><span class="pct">40%</span><span class="nm">Claude <em>week</em></span><span class="rs">Resets Wed 18:00</span></li>
+<li><span class="pct">72%</span><span class="nm">Claude <em>5h</em></span><span class="rs">Resets today 16:40</span></li>
+<li><span class="pct">60%</span><span class="nm">Gemini <em>week</em></span><span class="rs">Resets Thu 08:30</span></li>
+<li><span class="pct">70%</span><span class="nm">Antigravity <em>Claude/GPT week</em></span><span class="rs">Resets Fri 14:00</span></li>
+<li><span class="pct">92%</span><span class="nm">Muse Code <em>plan window</em></span><span class="rs">Resets today 20:00</span></li>
+<li><span class="pct">70%</span><span class="nm">Muse Code <em>week</em></span><span class="rs">Resets Mon 07:00</span></li>
+</ul>
+<p class="paid"><span>Paid credits</span><b>$15</b><span>excluded</span></p>
+</section>
+</div>
+</header>
+<main>
+<div class="mh"><h1>Home</h1><span class="mock">MOCK</span></div>
+<p class="sub">Your tasks and quota for today.</p>
+<section class="card" aria-label="Tasks">
+<h2>Tasks</h2>
+<ul class="tasks">
+<li><i class="dot"></i>Review quota popover at small sizes<span>Today 16:00</span></li>
+<li><i class="dot a"></i>Fix Home overflow at 390px<span>Tomorrow</span></li>
+<li><i class="dot g"></i>Prepare release notes for Friday<span>Fri</span></li>
+<li><i class="dot g"></i>Verify weekly reset times<span>Mon 09:00</span></li>
+</ul>
+</section>
+</main>
+</body>
+</html>
