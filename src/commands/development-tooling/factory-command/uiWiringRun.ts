@@ -14,8 +14,7 @@ import { publishWiringArtifacts, wiringText, planDocument } from './uiWiringShee
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
 import { writeDocument, publishPlan } from './uiWiringBinding';
-import { planningContext } from './uiWiringProof';
-import { readWiring, validateBuild, verifySelection } from './uiWiringProof';
+import { planningContext, readWiring, validateBuild, verifySelection } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
@@ -23,12 +22,11 @@ const write = 'filesystem.write-plan';
 const record = z.record(z.string(), z.unknown());
 function promptModel(deps: unknown, extra: string) {
 	const host = record.parse(deps);
-	const model = host.model as FactoryStepFn;
 	const priority = 'Apply this UI ownership contract even when examples differ.';
 	return {
 		...host,
 		model: (req: Record<string, unknown>) =>
-			model({
+			(host.model as FactoryStepFn)({
 				...req,
 				systemPrompt: [req.systemPrompt, priority, extra].filter(Boolean).join('\n')
 			})
@@ -88,11 +86,13 @@ async function resolvePlan(
 	const gaps = [...base.issues, ...missingFactories(base)];
 	if (!ctx.cfg.mock && gaps.length)
 		throw Error('Unresolved UI plan: ' + gaps.slice(0, 5).join(', '));
-	const captured = await captureAnnotatedViews(ctx.root, input, base);
+	const capture = await captureAnnotatedViews(ctx.root, input, base);
+	const { states, views, stateThumbnails } = { states: base.states, ...capture };
 	return wiring.parse({
 		...base,
-		...(captured.views.length ? { views: captured.views } : {}),
-		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
+		states,
+		...(views.length ? { views } : {}),
+		...(stateThumbnails.length ? { stateThumbnails } : {})
 	});
 }
 async function save(

@@ -36,7 +36,21 @@ const binding = z.object({
 	apiRequest: label.optional()
 });
 const state = z.union([
-	z.strictObject({ name: label, when: label, shows: label }),
+	z.strictObject({
+		name: label,
+		when: label,
+		shows: label,
+		sameViewAs: label.optional(),
+		reach: z
+			.strictObject({
+				clicks: z
+					.array(z.strictObject({ selector: label }))
+					.min(1)
+					.max(12)
+			})
+			.optional(),
+		fixtureProps: z.record(component, z.record(identifier, z.json())).optional()
+	}),
 	z.strictObject({ name: label, notApplicable: label })
 ]);
 export const proposal = z.object({
