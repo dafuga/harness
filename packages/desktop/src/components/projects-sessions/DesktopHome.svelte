@@ -52,6 +52,7 @@
 		/** The iPhone's saved inbox, shown while its computer does not answer. */
 		unread?: Snippet;
 	} = $props();
+	const hubTasks: string | undefined = import.meta.env.VITE_HARNESS_TASKS_URL;
 	const shared = sharedNativeHome();
 	const source =
 		shared ??
@@ -127,6 +128,11 @@
 			data-harness-component="desktop-home"
 			aria-labelledby="hh-title"
 		>
+			{#if surface === 'phone' && hubTasks}
+				<hx-div class="native-home-actions">
+					<hx-a class="po-action" href={hubTasks} data-sveltekit-reload>Open Hub Tasks</hx-a>
+				</hx-div>
+			{/if}
 			{#if needsOnly}
 				<HubHomeCards {view} {open} send={source.send} receipt={source.receipt} {needsOnly} />
 				<hx-div class="native-home-actions">

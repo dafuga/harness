@@ -1,7 +1,9 @@
 import Capacitor
 import Foundation
 import LocalAuthentication
+import SafariServices
 import UIKit
+import WebKit
 
 /// The one bridge between the page and this phone's connection to a computer. The page gets a
 /// state, answers and events; the socket, the keys, the credential and the saved copies stay
@@ -22,6 +24,25 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     private let session = TrackerRefresh.session
+
+    // Keep Hub sign-in on its authorized HTTPS origin, outside the privileged Capacitor view.
+    public override func shouldOverrideLoad(_ action: WKNavigationAction) -> NSNumber? {
+        let source = action.sourceFrame
+        guard let url = action.request.url, let allowed = RemotePolicy.tasksNavigation(
+            url, destination: RemotePolicy.tasksURL, scheme: source.securityOrigin.protocol,
+            host: source.securityOrigin.host,
+            tapped: action.navigationType == .linkActivated, sourceMain: source.isMainFrame,
+            targetMain: action.targetFrame?.isMainFrame == true
+        ) else { return nil }
+        guard allowed else { return true }
+        DispatchQueue.main.async { [weak self] in
+            guard let presenter = self?.bridge?.viewController,
+                  presenter.presentedViewController == nil,
+                  UIApplication.shared.applicationState == .active else { return }
+            presenter.present(SFSafariViewController(url: url), animated: true)
+        }
+        return true
+    }
 
     override public func load() {
         session.onStatus = { [weak self] status in self?.notifyListeners("status", data: status) }

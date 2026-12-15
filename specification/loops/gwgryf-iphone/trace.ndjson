@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-15T12:23:14.707Z","name":"gwgryf-iphone","goal":"Verify live11 archive, bundle Tasks safely for iOS, sign, install and read back on iPhone 16 Pro Max"}
+{"event":"step.added","timestamp":"2026-12-15T12:23:53.257Z","loop":"gwgryf-iphone","step":"archive","title":"Verify the archive and released Tasks entry match"}
+{"event":"step.added","timestamp":"2026-12-15T12:23:54.513Z","loop":"gwgryf-iphone","step":"device","title":"Verify the signed bundle, install in place, read back, and inspect both sides"}
+{"event":"step.completed","timestamp":"2026-12-15T12:24:14.258Z","loop":"gwgryf-iphone","step":"archive","evidence":"SHA256 131342daede51a3dd022e0a6c42afc91976b334d30bd70762a8d7700ff00f95e, 2037 checksums and live entry names matched"}
