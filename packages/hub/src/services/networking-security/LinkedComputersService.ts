@@ -112,7 +112,7 @@ export class LinkedComputersService {
 			const value = parse(answer);
 			if (value === null) return { kind: 'tracker-unreadable' };
 			if (this.open.get(hostId) === link) this.answered.add(hostId);
-			return { kind: 'ready', hostId, value };
+			return { kind: 'ready', hostId, value, link };
 		} catch (cause) {
 			if (unsupported(cause as Error)) return { kind: 'update-app' };
 			lost();

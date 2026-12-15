@@ -1,4 +1,6 @@
 // @harness-uid u_rewihhv273
+import type { HomeTaskCard } from '$reports/lib/projects-sessions/hub-home/homeTaskCards.types';
+import type { BrowserComputerService } from './BrowserComputerService';
 import type {
 	HomeReadStamp,
 	HomeTasksPage,
@@ -38,6 +40,16 @@ function wasShown(
  * the account, over the end-to-end encrypted device connection. The Hub stores nothing of it.
  */
 export class LinkedReadsService {
+	private pictureSources = new WeakMap<
+		HomeTaskCard,
+		{
+			host: string;
+			link: BrowserComputerService;
+			item: string;
+			ids: string[];
+		}
+	>();
+	private pictureGeneration = 0;
 	private readonly computers: LinkedComputersService;
 	private readonly underWay = new Map<string, Promise<unknown>>();
 	/** What each computer showed last, which is all that may be answered there. */
@@ -65,8 +77,58 @@ export class LinkedReadsService {
 
 	/** The first 20 cards of each column with its true total, or the part of one column named. */
 	tasksBoard(page?: HomeTasksPage) {
-		const fields = page;
-		return this.freshest({ method: 'homeTasksBoard', parse: payload.parseTasksBoard, fields });
+		const key = page ? JSON.stringify(page) + this.pictureGeneration : 'refresh';
+		return this.shared('board:' + key, async () => {
+			if (!page) {
+				this.clearTaskPictures();
+			}
+			const version = this.pictureGeneration;
+			const read = await this.computers.read({
+				method: 'homeTasksBoard',
+				parse: payload.parseTasksBoard,
+				fields: page
+			});
+			if (read.state !== 'ready') {
+				if (version === this.pictureGeneration) this.clearTaskPictures();
+				return read;
+			}
+			const { answers, linked } = read;
+			const value = freshestRead(answers.map((entry) => entry.value));
+			const chosen = answers.filter((entry) => entry.value === value);
+			if (version === this.pictureGeneration && chosen.length === 1) {
+				const { hostId, link } = chosen[0];
+				this.bindPictures(
+					value.columns.flatMap((part) => part.cards),
+					hostId,
+					link
+				);
+			}
+			return { state: 'ready', value, linked, answered: answers.length };
+		});
+	}
+
+	private bindPictures(cards: HomeTaskCard[], host: string, link: BrowserComputerService) {
+		if (new Set(cards.map((card) => card.row.itemId)).size !== cards.length) return;
+		for (const card of cards) {
+			const ids = card.pictureIds;
+			if (card.held || !ids?.length || new Set(ids).size !== ids.length) continue;
+			this.pictureSources.set(card, { host, link, item: card.row.itemId, ids: [...ids] });
+		}
+	}
+
+	async readTaskPicture(card: HomeTaskCard, key: string): Promise<unknown> {
+		const source = this.pictureSources.get(card);
+		if (!source || !source.ids.includes(key)) return null;
+		const current = () =>
+			!card.held &&
+			card.row.itemId === source.item &&
+			this.pictureSources.get(card) === source &&
+			this.computers
+				.connected()
+				.some(([host, link]) => host === source.host && link === source.link);
+		if (!current()) return null;
+		const document = await within(source.link.readDocument(source.item, key), 15_000);
+		return current() ? document : null;
 	}
 
 	/** One task; `task` is null when there is none the Hub may show. */
@@ -133,7 +195,12 @@ export class LinkedReadsService {
 		return within(link.chat({ ...input, kind: 'feedback' }), writeMs);
 	}
 
+	clearTaskPictures(): void {
+		this.pictureGeneration++;
+		this.pictureSources = new WeakMap();
+	}
 	close(): void {
+		this.clearTaskPictures();
 		this.computers.close();
 		this.asks.clear();
 		this.reminded.clear();

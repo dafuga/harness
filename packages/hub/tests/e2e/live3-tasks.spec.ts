@@ -587,3 +587,139 @@ test('signed out Tasks cannot switch scope or read linked computers', async ({ p
 	);
 	expect(reads).toBe(0);
 });
+
+const shapes = [
+	[420, 420],
+	[640, 240],
+	[240, 520]
+];
+async function inventedTiles(page: Page) {
+	return page.evaluate(
+		(sizes) =>
+			[...sizes, ...sizes].map(([w, h], i) => {
+				const canvas = document.createElement('canvas');
+				canvas.width = w;
+				canvas.height = h;
+				const ctx = canvas.getContext('2d')!;
+				ctx.fillStyle = i < 3 ? '#154761' : '#275b45';
+				ctx.fillRect(0, 0, w, h);
+				for (let y = 0; y < h; y += 60)
+					for (let x = 0; x < w; x += 60) {
+						ctx.fillStyle = ((x + y) / 60 + i) % 3 ? '#faf2d0' : '#ef915e';
+						ctx.beginPath();
+						ctx.arc(x + 30, y + 30, 24, (i * Math.PI) / 2, ((i + 1.5) * Math.PI) / 2);
+						ctx.fill();
+					}
+				ctx.strokeStyle = '#edb961';
+				ctx.lineWidth = 8;
+				ctx.strokeRect(4, 4, w - 8, h - 8);
+				return canvas.toDataURL();
+			}),
+		shapes
+	);
+}
+async function pictureReads(page: Page, errors: string[]) {
+	const { reads } = privateBoard();
+	const tiles = await inventedTiles(page);
+	const keys = tiles.map((_, i) => 'faceba5e' + String(i + 1).repeat(56));
+	const board = reads.homeTasksBoard();
+	Object.assign(board.columns[3].cards[0], { pictureIds: keys.slice(0, 3) });
+	const personal = reads.personalTasksBoard();
+	Object.assign(personal.columns[0].cards[0], { pictureIds: keys.slice(3) });
+	function image(input: unknown, privateSide: boolean) {
+		const { id, picture, itemId } = input as Record<string, string>;
+		const key = privateSide ? picture : id;
+		const index = keys.indexOf(key);
+		if (
+			index < 0 ||
+			index >= 3 !== privateSide ||
+			itemId !== (privateSide ? 'garden1234' : 'fixture-3-0')
+		) {
+			errors.push('crossed scopes');
+			return null;
+		}
+		return { markdown: 'Tile', images: { [key]: tiles[index] } };
+	}
+	return {
+		tiles,
+		reads: {
+			...reads,
+			homeTasksBoard: () => board,
+			personalTasksBoard: () => personal,
+			homeDocument: (input?: unknown) => image(input, false),
+			personalTaskDetail: (input?: unknown) => image(input, true)
+		}
+	};
+}
+for (const { width, height } of VIEWPORTS) {
+	test(
+		'Encrypted square, wide and tall pictures on Work and Personal ' + width,
+		async ({ page }) => {
+			const errors: string[] = [];
+			await page.setViewportSize({ width, height });
+			const { tiles, reads } = await pictureReads(page, errors);
+			await stubSignedInAuth(page, errors);
+			await linkedComputersFixture(page, undefined, [], undefined, { reads });
+			page.on('request', (r) => {
+				if (/faceba5e|garden1234|iVBORw0KGgo/.test(r.url() + (r.postData() || '')))
+					errors.push('plaintext');
+			});
+			await page.goto(livePath('/preview/tasks'));
+			const part = page.locator('[data-part="TaskPictureCard"]');
+			const thumb = part.locator('.openDialog img');
+			for (const side of ['work', 'personal']) {
+				if (side === 'personal') await page.locator('[data-action="personalScope"]').click();
+				for (const [index, size] of shapes.entries()) {
+					if (index) await part.locator(':scope > .controls .next').click();
+					const expected = tiles[index + (side === 'personal' ? 3 : 0)];
+					for (const view of ['card', 'large']) {
+						if (view === 'large') await thumb.click();
+						const img = view === 'large' ? part.locator('dialog[open] img') : thumb;
+						await expect
+							.poll(
+								() =>
+									img.evaluateAll(
+										(nodes, src) => nodes.length === 1 && nodes[0].getAttribute('src') === src,
+										expected
+									),
+								{ timeout: 20000 }
+							)
+							.toBe(true);
+						await expect(img).toBeVisible();
+						expect(
+							await img.evaluate(async (node: HTMLImageElement) => {
+								await node.decode();
+								return [node.naturalWidth, node.naturalHeight, getComputedStyle(node).objectFit];
+							})
+						).toEqual([...size, 'contain']);
+						await img.scrollIntoViewIfNeeded();
+						if (process.env.LIVE3_PICTURES)
+							await page.screenshot({
+								path:
+									process.env.LIVE3_PICTURES +
+									'/' +
+									width +
+									'-tiles-' +
+									side +
+									'-' +
+									index +
+									'-' +
+									view +
+									'.png'
+							});
+					}
+					await page.keyboard.press('Escape');
+					await expect(part.locator('dialog')).toBeHidden();
+				}
+				await assertCleanLiveSurface(page, [], errors);
+			}
+			await page.locator('[data-action="workScope"]').click();
+			await expect
+				.poll(() =>
+					thumb.evaluateAll((nodes, src) => nodes[0]?.getAttribute('src') === src, tiles[0])
+				)
+				.toBe(true);
+			expect(errors).toEqual([]);
+		}
+	);
+}

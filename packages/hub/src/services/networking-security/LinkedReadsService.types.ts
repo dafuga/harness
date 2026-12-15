@@ -17,7 +17,7 @@ export interface LinkedRequest<T> {
 
 /** What one computer answered: its data, or why there is none. */
 export type ComputerAnswer<T> =
-	| { kind: 'ready'; hostId: string; value: T }
+	| { kind: 'ready'; hostId: string; value: T; link: BrowserComputerService }
 	| { kind: 'update-app' | 'update-page' | 'tracker-unreadable' | 'no-answer' };
 
 type ReadyAnswer<T> = Extract<ComputerAnswer<T>, { kind: 'ready' }>;
