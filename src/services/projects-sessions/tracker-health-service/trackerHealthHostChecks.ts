@@ -18,6 +18,7 @@ export function trackerHealthHostChecks(
 	const freeGb = host.freeDiskBytes(dirname(node.config.database)) / 1e9;
 	const memory = host.availableMemoryMb();
 	const load = host.load15();
+	const headless = host.headlessImage?.() ?? null;
 	return [
 		strayCheck(host, node.configPath, status?.pid),
 		check('disk', freeGb >= minFreeDiskGb, `${freeGb.toFixed(1)} GB free for the database`),
@@ -28,7 +29,8 @@ export function trackerHealthHostChecks(
 			'load',
 			load < host.cores * maxLoadPerCore,
 			`load(15) ${load.toFixed(2)} on ${host.cores} cores`
-		)
+		),
+		...(headless === null ? [] : [check('headless_image', headless.ok, headless.detail)])
 	];
 }
 

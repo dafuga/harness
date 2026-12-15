@@ -19,6 +19,7 @@
 			"TrackerHealthCheck",
 			"TrackerHealthReport",
 			"TrackerHealthProcess",
+			"TrackerHealthHeadlessImage",
 			"TrackerHealthHost",
 			"TrackerHealthOptions",
 			"TrackerHealthStatus"

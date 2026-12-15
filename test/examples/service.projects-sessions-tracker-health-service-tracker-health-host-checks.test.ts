@@ -198,3 +198,31 @@ test('Reports an info check and still runs the other checks when ps is unavailab
 		}
 	]);
 });
+test('Includes headless_image check when the host reports a headless runner VM', () => {
+	const missing = trackerHealthHostChecks(
+		host({
+			headlessImage: vi.fn(() => ({ ok: false, detail: 'tracker-headless:local missing in VM' }))
+		}),
+		node,
+		api
+	);
+	const ready = trackerHealthHostChecks(
+		host({
+			headlessImage: vi.fn(() => ({ ok: true, detail: 'tracker-headless:local ready in VM' }))
+		}),
+		node,
+		api
+	);
+	expect(check(missing, 'headless_image')).toEqual({
+		name: 'headless_image',
+		ok: false,
+		severity: 'fail',
+		detail: 'tracker-headless:local missing in VM'
+	});
+	expect(check(ready, 'headless_image')).toEqual({
+		name: 'headless_image',
+		ok: true,
+		severity: 'fail',
+		detail: 'tracker-headless:local ready in VM'
+	});
+});

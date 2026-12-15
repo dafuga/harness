@@ -23,6 +23,11 @@ export interface TrackerHealthProcess {
 	command: string;
 }
 
+export interface TrackerHealthHeadlessImage {
+	ok: boolean;
+	detail: string;
+}
+
 export interface TrackerHealthHost {
 	freeDiskBytes(path: string): number;
 	/** Null where the platform has no trustworthy available-memory figure. */
@@ -30,6 +35,8 @@ export interface TrackerHealthHost {
 	load15(): number;
 	cores: number;
 	processes(): TrackerHealthProcess[];
+	/** Null when this host does not use a macOS headless-run Docker VM. */
+	headlessImage?(): TrackerHealthHeadlessImage | null;
 }
 
 export interface TrackerHealthOptions {
