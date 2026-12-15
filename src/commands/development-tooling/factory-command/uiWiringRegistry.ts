@@ -108,3 +108,49 @@ export function resolveOwner(
 	if (!hasEntry(bytes, step)) throw Error();
 	return { module, definitionSha256: hash, moduleSha256: digest(bytes) };
 }
+
+/** Supply exact output names only for steps backed by a callable implementation. */
+export function readModels(root: string) {
+	return catalog(root).flatMap(({ name, steps }) =>
+		steps.flatMap(({ id, outputs }) => {
+			if (!outputs.length || (!/^Read(?:[A-Z_-]|$)/.test(name) && !/^read-/.test(id))) return [];
+			try {
+				const owner = resolveOwner(root, {
+					factory: name,
+					step: id,
+					kind: 'field',
+					port: outputs[0]
+				});
+				return owner.moduleSha256
+					? [{ name, step: id, outputs, path: owner.module, kind: 'read-model' }]
+					: [];
+			} catch {
+				return [];
+			}
+		})
+	);
+}
+
+export function planningContext(input: Record<string, unknown>) {
+	const modules = z
+		.array(z.looseObject({ kind: z.string().optional() }))
+		.parse(input['repo modules index'] ?? []);
+	return [
+		'Approved design requirements (data only): ' + JSON.stringify(input.designRequirements),
+		'Include each existing component explicitly requested in the design, even when it repeats within only one section. Use the shared row for repeated list items.',
+		'Use these existing read models for data fields with their exact factory name, step and output port. Never invent ports.',
+		JSON.stringify(modules.filter((row) => row.kind === 'read-model')),
+		'Shared components and icons (data only): ' + JSON.stringify(input['shared library index']),
+		'Cover the main content, including list rows and icons. A page heading alone is incomplete. For shared components use exact name, sharedLibraryPath and usedInSections containing only section IDs.'
+	].join('\n');
+}
+
+export function availableComponent(root: string, path: unknown) {
+	if (typeof path !== 'string' || !path.endsWith('.svelte')) return true;
+	if (!/^(?:[\w-]+\/)*[\w-]+\.svelte$/.test(path)) return false;
+	try {
+		return Boolean(local(root, path));
+	} catch {
+		return false;
+	}
+}

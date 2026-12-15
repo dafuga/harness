@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { wiring, coverage } from './uiWiringPlan';
+import { wiring, coverage, missingFactories } from './uiWiringPlan';
 import { resolveOwner, digest } from './uiWiringRegistry';
 
 function pinned(root: string, commit: string, path: string) {
@@ -69,12 +69,10 @@ function selection(root: string, commit: string, input: Record<string, unknown>)
 	if (approved?.uiWiring && !isDeepStrictEqual(plan, approved.uiWiring)) throw Error();
 	return plan;
 }
-export function readWiring(root: string, input: Record<string, unknown>) {
+export function readWiring(root: string, request: Record<string, unknown>) {
 	try {
-		const commit = z
-			.string()
-			.regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/)
-			.parse(input.planCommit);
+		const input = request.planCommit === undefined ? planInputs(root, request) : request;
+		const commit = revision.parse(input.planCommit);
 		const plan = selection(root, commit, input);
 		if (plan.target !== (input.buildName ?? input.name)) throw Error();
 		return verify(root, plan);
@@ -86,4 +84,94 @@ export function readWiring(root: string, input: Record<string, unknown>) {
 			{ code: 'INVALID_BUILD_REQUEST' }
 		);
 	}
+}
+
+function planInputs(root: string, input: Record<string, unknown>): Record<string, unknown> {
+	if (input.planPath === undefined) {
+		if (input.wiringPath && input.planCommit) return input;
+		throw Object.assign(
+			Error(
+				'Build requires planPath pointing to an approved committed plan.json. Run plan ui and review it first.'
+			),
+			{ code: 'INVALID_BUILD_REQUEST' }
+		);
+	}
+	const path = z
+		.string()
+		.regex(/^(?:[\w-]+\/)*plan\.json$/)
+		.parse(input.planPath);
+	const planCommit = sourceCommit(root, input);
+	const raw = pinned(root, planCommit, path);
+	const planSha256 = digest(raw);
+	const approvedPlan = JSON.parse(raw);
+	if (
+		(input.planSha256 !== undefined && input.planSha256 !== planSha256) ||
+		(input.approvedPlan !== undefined && !isDeepStrictEqual(input.approvedPlan, approvedPlan))
+	)
+		throw Error(
+			'Supplied plan differs from the committed plan. Review the current plan before building.'
+		);
+	return { ...input, from: planCommit, planCommit, planSha256, approvedPlan };
+}
+
+export function validateBuild(
+	root: string,
+	bag: Record<string, unknown>,
+	input: Record<string, unknown>
+) {
+	const pins = planInputs(root, input);
+	const plan = readWiring(root, pins);
+	const missing = missingFactories(plan);
+	if (missing.length) throw Error('Unresolved factory references: ' + missing.join(', '));
+	const { from, planCommit, planSha256, approvedPlan } = pins;
+	Object.assign(bag, { from, planCommit, planSha256, approvedPlan });
+	return pins;
+}
+
+const part = z.looseObject({ name: z.string().trim().min(1), path: z.string().optional() });
+const selected = part.extend({
+	sharedLibraryPath: z.string().optional(),
+	usedInSections: z.array(z.string()).min(1)
+});
+const header = /^(?:page|section|main|app|site|hub)?(?:header|heading|title|topbar)$/i;
+export function verifySelection(input: Record<string, unknown>, result: unknown) {
+	const key = 'plan-shared output: shared components';
+	const output = z.record(z.string(), z.unknown()).parse(result);
+	const rows = z.array(selected).min(1).parse(output[key]);
+	const library = z.array(part).parse(input['shared library index']);
+	const sections = z
+		.array(z.object({ id: z.string(), title: z.string().optional() }))
+		.min(1)
+		.parse(input['plan-sections output']);
+	if (
+		input.kind !== 'component' &&
+		sections.every((s) => header.test((s.title ?? s.id).replace(/[ _-]/g, '')))
+	)
+		throw Error('Header-only sections: include the main page content.');
+	for (const row of rows) {
+		const path = row.sharedLibraryPath ?? row.path;
+		if (!library.some((entry) => entry.name === row.name && (!path || entry.path === path)))
+			throw Error('Unresolved shared component: ' + row.name);
+		if (row.usedInSections.some((id) => !sections.some((section) => section.id === id)))
+			throw Error('Unresolved section for ' + row.name);
+	}
+	if (input.kind !== 'component' && rows.every((row) => header.test(row.name)))
+		throw Error('Header-only plan: include the main content components.');
+	return output;
+}
+
+function sourceCommit(root: string, input: Record<string, unknown>) {
+	const ref = input.from === 'HEAD' ? undefined : input.from;
+	const planCommit = revision.parse(
+		input.planCommit ??
+			ref ??
+			execFileSync('git', ['--no-replace-objects', 'rev-parse', '--verify', 'HEAD^{commit}'], {
+				cwd: root,
+				encoding: 'utf8',
+				timeout: 5000
+			}).trim()
+	);
+	if (ref !== undefined && ref !== planCommit)
+		throw Error('Build source differs from the plan commit.');
+	return planCommit;
 }

@@ -53,6 +53,7 @@ function modeInputs(
 		};
 	if (options.plan)
 		return {
+			...comparisonInput(options, supplied),
 			'target name': name,
 			'budget USD': budget,
 			'--mock': mock,
@@ -118,4 +119,25 @@ function offline(options: BuildOptions) {
 function uiMode(options: BuildOptions) {
 	if (options.design) return 'design';
 	return options.plan ? 'plan' : 'build';
+}
+
+function comparisonInput(options: BuildOptions, supplied: Record<string, unknown>) {
+	const key = 'earlier approved board';
+	const aliases = [key, 'earlierApprovedBoard', 'earlier_approved_board', 'approvedBoard'];
+	const existing = aliases.find((name) => Object.hasOwn(supplied, name));
+	if (!existing) {
+		if ((options.mode ?? supplied.mode) !== 'create') return {};
+		return {
+			[key]: { applicable: false, reason: 'New page or component. No earlier board to compare.' }
+		};
+	}
+	const value = supplied[existing];
+	if (typeof value !== 'string' || !value.trimStart().startsWith('{')) return {};
+	try {
+		return { [key]: JSON.parse(value) };
+	} catch {
+		throw new ExpectedCliError(
+			'Invalid earlier approved board JSON. Use --inputs with the reviewed board.'
+		);
+	}
 }

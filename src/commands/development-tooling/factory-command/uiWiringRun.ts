@@ -7,13 +7,14 @@ import type { FactoryStepFn } from './factoryBuild.types';
 import { captureAnnotatedViews } from './uiWiringCapture';
 import { withArtboardData } from './uiWiringDataFields';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
-import { discoverCatalog } from './uiWiringDiscovery';
+import { discoverCatalog, planningIndexes } from './uiWiringDiscovery';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
-import { planUi, uiStates, wiring } from './uiWiringPlan';
-import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
+import { planUi, uiStates, wiring, missingFactories } from './uiWiringPlan';
+import { publishWiringArtifacts, wiringText, planDocument } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
-import { readWiring } from './uiWiringProof';
+import { planningContext } from './uiWiringRegistry';
+import { readWiring, validateBuild, verifySelection } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
@@ -22,18 +23,13 @@ const record = z.record(z.string(), z.unknown());
 function promptModel(deps: unknown, extra: string) {
 	const host = record.parse(deps);
 	const model = host.model as FactoryStepFn;
+	const priority = 'Apply this UI ownership contract even when examples differ.';
 	return {
 		...host,
 		model: (req: Record<string, unknown>) =>
 			model({
 				...req,
-				systemPrompt: [
-					req.systemPrompt,
-					'Apply this UI ownership contract even when examples differ.',
-					extra
-				]
-					.filter(Boolean)
-					.join('\n')
+				systemPrompt: [req.systemPrompt, priority, extra].filter(Boolean).join('\n')
 			})
 	};
 }
@@ -52,14 +48,6 @@ function instruction(root: string, rawInput: Record<string, unknown>) {
 		'Available factories and endpoints: ' + JSON.stringify(discovered)
 	].join('\n');
 }
-function inferred(value: unknown) {
-	if (typeof value !== 'string') return record.safeParse(value).data;
-	try {
-		return record.safeParse(JSON.parse(value)).data;
-	} catch {
-		return undefined;
-	}
-}
 function decorate(plan: z.infer<typeof wiring>, path: unknown, content: unknown) {
 	if (typeof path !== 'string' || typeof content !== 'string') return content;
 	if (/(?:^|\/)plan\.(txt|md)$/.test(path)) return content + '\n' + wiringText(plan);
@@ -75,11 +63,12 @@ function planWriter(deps: unknown, plan: z.infer<typeof wiring>) {
 	return { ...host, [write]: Object.assign(wrapped, writer) };
 }
 function inferredWiring(value: unknown) {
-	const rec = inferred(value);
-	if (!rec) return undefined;
-	if (rec.uiWiring) return rec.uiWiring;
-	const dn = record.safeParse(rec.dataNeeds).data;
-	return dn?.uiWiring;
+	try {
+		const rec = record.parse(typeof value === 'string' ? JSON.parse(value) : value);
+		return rec.uiWiring ?? record.safeParse(rec.dataNeeds).data?.uiWiring;
+	} catch {
+		return undefined;
+	}
 }
 async function resolvePlan(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
@@ -95,6 +84,9 @@ async function resolvePlan(
 		kind,
 		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
 	});
+	const gaps = [...base.issues, ...missingFactories(base)];
+	if (!ctx.cfg.mock && gaps.length)
+		throw Error('Unresolved UI plan: ' + gaps.slice(0, 5).join(', '));
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	return wiring.parse({
 		...base,
@@ -112,12 +104,7 @@ async function save(
 	const result = record.parse(await fn(input, planWriter(deps, plan)));
 	for (const key of ['plan.md', 'plan.txt', 'plan.json'])
 		if (key in result) result[key] = decorate(plan, key, result[key]);
-	if (!('plan.json' in result))
-		result['plan.json'] = JSON.stringify(
-			{ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan },
-			null,
-			2
-		);
+	result['plan.json'] ??= planDocument(plan, input);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
 function reminderExamples(plan: z.infer<typeof wiring>) {
@@ -179,6 +166,7 @@ function buildStep(
 	};
 }
 
+const planningSteps = /^UIPlanFactory\/(infer-data|plan-sections|plan-shared)$/;
 export function wireStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -189,35 +177,41 @@ export function wireStep(
 		const { fn } = loaded;
 		const root = options.uiProjectRoot ?? cfg.root;
 		const operation = cfg.spec.name + '/' + step;
-		if (operation === 'UIPlanFactory/load-and-capture') {
-			loaded.fn = (input, deps) => {
-				const hydrated = {
-					...input,
-					...(input.manifest ? { manifest: hydrateManifestObject(root, input.manifest) } : {})
+		if (operation === 'UIPlanFactory/load-and-capture')
+			loaded.fn = async (input, deps) => {
+				const hydrated = input.manifest
+					? { ...input, manifest: hydrateManifestObject(root, input.manifest) }
+					: input;
+				let manifest = input.manifest;
+				const observe = (value: unknown) => {
+					manifest = value;
 				};
-				return fn(hydrated, wrapManifestDeps(root, deps));
+				const result = await fn(hydrated, wrapManifestDeps(root, deps, observe));
+				if (cfg.mock) return result;
+				const designRequirements = record.safeParse(manifest).data?.requirements;
+				return planningIndexes(root, { ...record.parse(result), designRequirements });
 			};
-		}
-		if (operation === 'UIPlanFactory/infer-data') {
-			loaded.fn = (input, deps) => fn(input, promptModel(deps, instruction(root, input)));
-		}
+		if (planningSteps.test(operation))
+			loaded.fn = async (input, deps) => {
+				const prompt = step === 'infer-data' ? instruction(root, input) : '';
+				const result = await fn(input, promptModel(deps, prompt + '\n' + planningContext(input)));
+				return !cfg.mock && step === 'plan-shared' ? verifySelection(input, result) : result;
+			};
+		if (operation === 'UIBuildFactory/validate-build-request')
+			loaded.fn = async (input, deps) =>
+				fn(cfg.mock ? input : validateBuild(root, ctx.bag, input), deps);
 		if (operation === 'UIPlanFactory/save-plan') {
 			loaded.fn = async (input, deps) => {
-				const { plan, result } = await save(
-					{ root, cfg, run: ctx, model: options.model },
-					fn,
-					input,
-					deps
-				);
+				const context = { root, cfg, run: ctx, model: options.model };
+				const { plan, result } = await save(context, fn, input, deps);
 				await publishWiringArtifacts(cfg, ctx, plan);
 				return result;
 			};
 		}
-		if (
-			operation === 'UIBuildFactory/code-part' &&
-			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit)
-		)
+		if (operation === 'UIBuildFactory/code-part') {
+			if (cfg.mock && !(ctx.bag.wiringPath ?? ctx.bag.planCommit)) return loaded;
 			loaded.fn = buildStep(root, cfg, ctx, fn);
+		}
 		return loaded;
 	};
 }

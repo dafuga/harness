@@ -166,18 +166,20 @@ export async function renderWiringSheetPng(
 	await shootSheetPng(root, wiringSheet(plan), width, outPath);
 }
 
+export function planDocument(plan: z.infer<typeof wiring>, input: Record<string, unknown>) {
+	const sections = input['plan-sections output'];
+	const shared = input['plan-shared output'];
+	const { target: name, kind = 'page', model } = plan;
+	const data = { name, kind, model, sections, shared, uiWiring: plan };
+	return JSON.stringify(data, null, 2) + '\n';
+}
 async function writePlanFiles(
 	cfg: FactoryRunConfig,
 	files: ReturnType<typeof runArtifacts>,
-	plan: z.infer<typeof wiring>
+	plan: z.infer<typeof wiring>,
+	input: Record<string, unknown>
 ): Promise<string | undefined> {
-	const planJson =
-		JSON.stringify(
-			{ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan },
-			null,
-			2
-		) + '\n';
-	files.write('plan.json', planJson);
+	files.write('plan.json', planDocument(plan, input));
 	if (!plan.views?.length) return undefined;
 	const sheetPng = join(cfg.outDir, 'ui-wiring.png');
 	await renderWiringSheetPng(cfg.root, plan, sheetPng);
@@ -194,7 +196,7 @@ export async function publishWiringArtifacts(
 	const json = JSON.stringify(plan, null, 2) + '\n';
 	const { path } = files.write('ui-wiring.json', json);
 	const sheet = files.write('ui-wiring.html', wiringSheet(plan)).path;
-	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan);
+	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan, ctx.bag);
 	const gaps = missingFactories(plan);
 	const canAdapt = build && !plan.issues.length && !gaps.length;
 	const adapter = canAdapt ? files.write('ui-bindings.mjs', bindingModule(plan)).path : undefined;

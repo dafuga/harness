@@ -70,27 +70,33 @@ export function hydrateManifestObject(root: string, manifest: unknown, baseDir =
 	};
 }
 
-export function wrapManifestDeps(root: string, deps: unknown): unknown {
+export function wrapManifestDeps(
+	root: string,
+	deps: unknown,
+	observe: (value: unknown) => void
+): unknown {
 	const host = record.safeParse(deps).data;
 	const readerKey = 'filesystem.read-design-manifest';
 	if (!host || typeof host[readerKey] !== 'function') return deps;
-	const orig = host[readerKey] as (
+	const orig = host[readerKey] as typeof wrapped;
+	const wrapped = async (
 		action: string,
 		req: Record<string, unknown>
-	) => Promise<Record<string, unknown>>;
-	const wrapped = async (action: string, req: Record<string, unknown>) => {
+	): Promise<Record<string, unknown>> => {
 		const res = await orig(action, req);
 		const reqPath = str(req?.path);
 		const baseDir = reqPath ? dirname(resolve(root, reqPath)) : root;
 		if (typeof res?.content === 'string') {
 			try {
 				const hydrated = hydrateManifestObject(root, JSON.parse(res.content), baseDir);
+				observe(hydrated);
 				return { ...res, content: JSON.stringify(hydrated) };
 			} catch {
 				return res;
 			}
 		}
-		if (res && typeof res === 'object' && 'manifest' in res) {
+		observe(res.manifest ?? res);
+		if ('manifest' in res) {
 			return { ...res, manifest: hydrateManifestObject(root, res.manifest, baseDir) };
 		}
 		return hydrateManifestObject(root, res, baseDir) as Record<string, unknown>;
@@ -108,14 +114,7 @@ function isAllowedKind(kind: unknown): kind is 'action' | 'field' | 'route' {
 
 function isSafeBindingTarget(
 	kind: 'action' | 'field' | 'route',
-	parts: {
-		selector: string;
-		label: string;
-		prop: string;
-		factory: string;
-		step: string;
-		port: string;
-	},
+	parts: Record<'selector' | 'label' | 'prop' | 'factory' | 'step' | 'port', string>,
 	target: string
 ): boolean {
 	if (kind !== 'route' && isMetaFactory(parts.factory, target)) return false;
