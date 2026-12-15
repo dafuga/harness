@@ -1,3 +1,8 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { wireStep } from '../src/commands/development-tooling/factory-command/uiWiringRun';
+import type { FactoryRunContext } from '../src/commands/development-tooling/factory-command/factoryRunRunner.types';
+
 import { test, expect } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import {
@@ -94,3 +99,117 @@ test('placeBadge avoids text obstacle boxes above a card button', () => {
 	const ny = Math.min(Math.max(badge.cy, headingAbove.y), headingAbove.y + headingAbove.height);
 	expect(Math.hypot(badge.cx - nx, badge.cy - ny)).toBeGreaterThanOrEqual(badge.r);
 });
+
+function planningStep(root: string, id: string, reply: Record<string, unknown>) {
+	const cfg = {
+		root,
+		mock: false,
+		spec: { name: 'UIPlanFactory', steps: [] },
+		stepsDir: root,
+		outDir: root
+	};
+	const wrap = wireStep(cfg, { bag: {} } as FactoryRunContext, {}, id);
+	return wrap({ actions: {}, fn: async () => reply }).fn;
+}
+test('planning steps merge the project library and built read ports with manifest entries', () =>
+	withTempRepo(async ({ root, git }) => {
+		const icon = 'packages/reports/src/components/explorer-ui/HarnessIcon.svelte';
+		const row = 'packages/reports/src/built/components/ExplorerPartRow.svelte';
+		for (const [file, text] of [
+			[icon, '<svg/>'],
+			[row, '<article/>'],
+			[
+				'designs/factories/ReadPartsList/factory.json',
+				JSON.stringify({
+					name: 'ReadPartsList',
+					steps: [{ id: 'read-parts-list', outputs: ['items'] }]
+				})
+			],
+			[
+				'output/built-factories/ReadPartsList/steps/read-parts-list/read-parts-list.ts',
+				'export function executeReadPartsList(){return {items:[]}}'
+			]
+		]) {
+			mkdirSync(dirname(join(root, file)), { recursive: true });
+			writeFileSync(join(root, file), text);
+		}
+		git('add', '.');
+		git('commit', '-qm', 'library');
+		const result = await planningStep(root, 'load-and-capture', {
+			'shared library index': [{ name: 'PageHeading' }],
+			'repo modules index': []
+		})({}, {});
+		expect(result).toMatchObject({
+			'shared library index': expect.arrayContaining([
+				{ name: 'PageHeading' },
+				expect.objectContaining({ path: icon }),
+				expect.objectContaining({ path: row })
+			])
+		});
+		expect(JSON.stringify(result)).toContain('ReadPartsList');
+		expect(JSON.stringify(result)).toContain('items');
+	}));
+test.each([[['PageHeading']], [['MissingRow']], [['PageHeading', 'MissingRow']]])(
+	'rejects incomplete shared selections %s before crops',
+	async (names) => {
+		const input = {
+			'shared library index': [{ name: 'PageHeading' }, { name: 'ExplorerPartRow' }],
+			'plan-sections output': [{ id: 'rows' }]
+		};
+		const shared = (values: string[]) =>
+			planningStep('.', 'plan-shared', {
+				'plan-shared output: shared components': values.map((name) => ({
+					name,
+					usedInSections: ['rows']
+				}))
+			})(input, {});
+		await expect(shared(names)).rejects.toThrow(/header|unresolved/i);
+		await expect(shared(['ExplorerPartRow'])).resolves.toBeDefined();
+	}
+);
+
+test('the live build validation step requires a plan and pins the exact committed plan before work', () =>
+	withTempRepo(async ({ root, git }) => {
+		const cfg = {
+			root,
+			mock: false,
+			spec: { name: 'UIBuildFactory', steps: [] },
+			stepsDir: root,
+			outDir: root
+		};
+		const bag: Record<string, unknown> = {};
+		const run = wireStep(
+			cfg,
+			{ bag } as FactoryRunContext,
+			{},
+			'validate-build-request'
+		)({ actions: {}, fn: async (input) => input }).fn;
+		await expect(run({ name: 'Cart' })).rejects.toThrow(/planPath/);
+		const planPath = 'plans/Cart/plan.json';
+		const states = [
+			'loading',
+			'empty',
+			'error',
+			'populated',
+			'disabled',
+			'offline',
+			'pending approval'
+		].map((name) => ({ name, when: name, shows: name }));
+		const approvedPlan = {
+			name: 'Cart',
+			uiWiring: planUi(root, 'Cart', [], { bindings: [], states })
+		};
+		mkdirSync(dirname(join(root, planPath)), { recursive: true });
+		writeFileSync(join(root, planPath), JSON.stringify(approvedPlan));
+		git('add', '.');
+		git('commit', '-qm', 'approved plan');
+		const planCommit = git('rev-parse', 'HEAD');
+		const expected = {
+			from: planCommit,
+			planCommit,
+			approvedPlan,
+			planSha256: expect.stringMatching(/^[a-f0-9]{64}$/)
+		};
+		await expect(run({ name: 'Cart', planPath, from: 'HEAD' })).resolves.toMatchObject(expected);
+		expect(bag).toMatchObject(expected);
+	}));
