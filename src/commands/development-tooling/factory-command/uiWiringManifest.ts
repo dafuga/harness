@@ -211,8 +211,8 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	if (!rec) return fallback;
 	const target =
 		str(input['validated target name']) || str(input['target name']) || str(input.name);
-	const fallbackRoutes = fallback.bindings.filter((b) => b.kind === 'route');
-	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route');
+	const fallbackRoutes = fallback.bindings.filter((b) => b.kind === 'route' || 'ownership' in b);
+	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route' && !('ownership' in b));
 	const catalog = discoverCatalog(root, input);
 	const rawBindings = Array.isArray(rec.bindings)
 		? rec.bindings

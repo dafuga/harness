@@ -33,7 +33,13 @@ function verify(root: string, plan: z.infer<typeof wiring>) {
 	if (issues.length) throw Error();
 	for (const row of plan.bindings) {
 		const { module, moduleSha256, definitionSha256 } = row;
-		if (!isDeepStrictEqual(resolveOwner(root, row), { module, moduleSha256, definitionSha256 }))
+		if (
+			!isDeepStrictEqual(resolveOwner(root, row, plan.target), {
+				module,
+				moduleSha256,
+				definitionSha256
+			})
+		)
 			throw Error();
 	}
 	return plan;

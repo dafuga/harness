@@ -38,7 +38,10 @@ function identify(row: z.infer<typeof record>, i: number) {
 	const tag = first(row.tag, row.tagName).toLowerCase();
 	const role = first(row.role, attrs.role);
 	const selector = first(row.selector, row.id, row.name, tag + '-' + (i + 1));
-	const route = inferRoutePath({ ...row, selector });
+	const route =
+		text(row.route).startsWith('/') && text(row.route).includes(':partId')
+			? text(row.route)
+			: inferRoutePath({ ...row, selector });
 	const action = [
 		controls.has(tag),
 		roles.has(role),
@@ -153,4 +156,34 @@ export function inventoryItems(value: unknown) {
 		merged.set(key, prev ? mergeDuplicate(prev, item) : item);
 	}
 	return [...merged.values()];
+}
+
+export function indexedRoute(
+	routes: Set<string>,
+	target: string,
+	key: string,
+	href: string,
+	label: string,
+	index: number
+) {
+	if (href.startsWith('/')) return routes.has(href) ? href : undefined;
+	if (!href.startsWith('#')) return;
+	const slug = href.slice(1) || label.trim().toLowerCase();
+	const parts = '/projects/:id/parts';
+	const section = ['pages', 'components', 'factories'].find(
+		(s) => target.toLowerCase() === 'project' + s
+	);
+	const detail =
+		section && key.split('.').includes('card')
+			? section
+			: key.split('.').includes('tile') && target === 'ProjectDetail'
+				? 'pages'
+				: undefined;
+	if (detail && routes.has(parts + '/' + detail + '/:partId'))
+		return parts + '/' + detail + '/:partId';
+	if (routes.has(parts + '/' + slug)) return parts + '/' + slug;
+	if (slug === 'parts' && routes.has(parts)) return parts;
+	if (routes.has('/' + slug)) return '/' + slug;
+	if (section && key === 'a' && index === 1 && routes.has(parts) && routes.has('/projects'))
+		return parts.slice(0, -6);
 }

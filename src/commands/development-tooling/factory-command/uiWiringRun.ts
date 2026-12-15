@@ -182,14 +182,14 @@ export function wireStep(
 				const hydrated = input.manifest
 					? { ...input, manifest: hydrateManifestObject(root, input.manifest) }
 					: input;
-				let manifest = input.manifest;
+				let manifest = hydrated.manifest;
 				const observe = (value: unknown) => {
 					manifest = value;
 				};
 				const result = await fn(hydrated, wrapManifestDeps(root, deps, observe));
 				if (cfg.mock) return result;
 				const designRequirements = record.safeParse(manifest).data?.requirements;
-				return planningIndexes(root, { ...record.parse(result), designRequirements });
+				return planningIndexes(root, { ...record.parse(result), designRequirements }, manifest);
 			};
 		if (planningSteps.test(operation))
 			loaded.fn = async (input, deps) => {

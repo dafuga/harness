@@ -9,7 +9,7 @@ import {
 	type DiscoveredEndpoint
 } from './uiWiringEndpoints';
 import { execFileSync } from 'node:child_process';
-import { catalog, readModels, availableComponent } from './uiWiringRegistry';
+import { catalog, readModels, liveOwners, availableComponent } from './uiWiringRegistry';
 
 export { endpointToFactoryStep, type DiscoveredEndpoint };
 
@@ -192,8 +192,14 @@ function sharedFiles(root: string) {
 	}
 }
 
-export function planningIndexes(root: string, output: unknown) {
+import { recoverControls } from './uiWiringDataFields';
+export function planningIndexes(root: string, output: unknown, manifest?: unknown) {
 	const data = record.parse(output);
+	const board = record.safeParse(manifest).data;
+	const owners = liveOwners(root, String(board?.page ?? board?.name ?? ''));
+	const key = 'DOM element inventory';
+	if (board && Array.isArray(data[key]))
+		data[key] = recoverControls(root, board, data[key], owners);
 	const shared = 'shared library index',
 		modules = 'repo modules index';
 	const entries = z.array(z.looseObject({ name: z.string() }));
@@ -206,6 +212,6 @@ export function planningIndexes(root: string, output: unknown) {
 	return {
 		...data,
 		[shared]: [...library, ...additions],
-		[modules]: [...entries.parse(data[modules] ?? []), ...readModels(root)]
+		[modules]: [...entries.parse(data[modules] ?? []), ...readModels(root), ...owners]
 	};
 }

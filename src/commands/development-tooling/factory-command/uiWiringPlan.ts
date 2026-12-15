@@ -31,6 +31,7 @@ const binding = z.object({
 	factory: label,
 	step: label,
 	port: label,
+	ownership: z.enum(['existing', 'new']).optional(),
 	route: label.optional(),
 	apiRequest: label.optional()
 });
@@ -125,7 +126,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 			return [];
 		}
 		try {
-			return [{ ...row, ...resolveOwner(root, row) }];
+			return [{ ...row, ...resolveOwner(root, row, target) }];
 		} catch {
 			issues.push(
 				'Unverified ' +
@@ -171,7 +172,11 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 				: `${b.prop} -> ${b.factory}.${b.step}`;
 		if (b.kind === 'field') row.fields.push(entry);
 		else row.actions.push(entry);
-		if (b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+		if (
+			!(b.ownership === 'new' && b.factory === 'local' && b.module === 'details.open') &&
+			b.factory !== 'route' &&
+			(!b.moduleSha256 || !b.definitionSha256)
+		)
 			row.missingFactories.add(b.factory);
 		map.set(b.component, row);
 	}
@@ -187,7 +192,12 @@ export function missingFactories(plan: z.infer<typeof wiring>) {
 	return [
 		...new Set(
 			plan.bindings
-				.filter((b) => b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+				.filter(
+					(b) =>
+						!(b.ownership === 'new' && b.factory === 'local' && b.module === 'details.open') &&
+						b.factory !== 'route' &&
+						(!b.moduleSha256 || !b.definitionSha256)
+				)
 				.map((b) => b.factory)
 		)
 	];

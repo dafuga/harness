@@ -5,6 +5,7 @@ import { discoverCatalog } from './uiWiringDiscovery';
 import { collectComponents, STATE_TEMPLATES, SVELTE_PATH_RE, toSveltePath } from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
+import { liveOwners } from './uiWiringRegistry';
 import { uiStates } from './uiWiringPlan';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
@@ -90,6 +91,7 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const defaultComp = toSveltePath(explicit || target, kind);
 	const candidates = kind === 'page' ? collectComponents(input) : [];
 	const discovered = discoverCatalog(root, input);
+	const owners = liveOwners(root, target);
 	const usedProps = new Set<string>();
 	const bindings = inventoryItems(planningInventory(input)).map((item) => {
 		const component = assignComponent(item, defaultComp, candidates, kind);
@@ -105,11 +107,27 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 				...item,
 				component,
 				prop,
+				...(owners.some((o) => o.kind === 'live-route' && o.name === route)
+					? { ownership: 'existing' }
+					: {}),
 				factory: 'route',
 				step: route,
 				port: 'navigate',
 				apiRequest: 'local only'
 			};
+		}
+		if (item.kind === 'action') {
+			const base = { ...item, component, prop, factory: 'local', apiRequest: 'local only' };
+			if (/^summary(?:[.#:]|$)/.test(item.selector))
+				return { ...base, ownership: 'new', step: 'toggle', port: 'open' };
+			const action = owners.find(
+				(o) =>
+					o.kind === 'live-action' &&
+					o.name === 'close' &&
+					/^button[.#]close(?:$|[.:-])/.test(item.selector) &&
+					/^close\b/i.test(item.label)
+			);
+			if (action) return { ...base, ownership: 'existing', step: action.name, port: action.name };
 		}
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(wiringTokens(elementText));
