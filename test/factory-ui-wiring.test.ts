@@ -10,10 +10,7 @@ import {
 	bindUi,
 	bindingModule
 } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
-import {
-	readWiring,
-	buildPins
-} from '../src/commands/development-tooling/factory-command/uiWiringProof';
+import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
 
 const path = 'src/Cart.svelte';
 const step = 'open-cart';
