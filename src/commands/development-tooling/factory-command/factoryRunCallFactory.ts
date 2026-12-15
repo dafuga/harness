@@ -1,8 +1,8 @@
 // @harness-uid u_mxkjzo6o2w
+import { uiStepAdapters, applyLanding, validateUiCall } from './factoryRunCallFactoryUiAdapters';
 import { appendChildUsage } from './factoryRunUsage';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
 import type {
 	FactoryCallFactoryCaller,
 	FactoryCallFactoryRequest,
@@ -113,13 +113,6 @@ async function runSingleSubMode(
 	return childReceipt;
 }
 
-function validateUiCall(cfg: FactoryRunConfig, request: FactoryCallFactoryRequest) {
-	if (cfg.spec.name !== 'UIBuildFactory' || request.factory !== 'TestFactory') return;
-	const both = isDeepStrictEqual(request.modes, ['mock', 'live']);
-	if (request.flow || request.budgetUsd !== 0.5 || (!cfg.mock && !both))
-		throw coded('E_SUB_FACTORY_FAILED', 'Invalid UI TestFactory modes or budget');
-}
-
 async function missingChild(
 	cfg: FactoryRunConfig,
 	options: FactoryRunOptions,
@@ -182,19 +175,28 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		}
 		return result;
 	};
+	const live = ui && !cfg.mock ? uiStepAdapters(ctx, ctx.outsideAdapter) : undefined;
+	const dispatch = live?.outsideAdapter ?? ctx.outsideAdapter;
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
 		if (!ui || family + ':' + action !== 'test-factory:invoke')
-			return ctx.outsideAdapter(family, action, request);
+			return dispatch(family, action, request);
 		if (cfg.mock && !called) {
 			const declared = cfg.spec.steps.find((step) => step.id === 'run-test-factory')?.callFactory;
 			if (declared?.factory === 'TestFactory') await callFactory({ ...declared, inputs: ctx.bag });
 		}
 		if (!child || verified)
 			throw coded('E_SUB_FACTORY_FAILED', 'Expected fresh TestFactory receipts');
-		verified = await ctx.outsideAdapter(family, action, bindUiTestChild(request, child, ctx.bag));
+		verified = await dispatch(family, action, bindUiTestChild(request, child, ctx.bag));
 		return verified;
 	};
-	return { callFactory, outsideAdapter, called: () => called, verified: () => verified };
+	const complete = () => called || live?.invoked() === true;
+	return {
+		callFactory,
+		outsideAdapter,
+		called: complete,
+		verified: () => verified,
+		landed: live?.landed
+	};
 }
 
 export async function finishFactoryCalls(
@@ -203,8 +205,9 @@ export async function finishFactoryCalls(
 	inputs: Record<string, unknown>,
 	result: Awaited<ReturnType<typeof runFactoryRunStep>>
 ) {
-	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory)
-		return;
+	if (result.receipt.status !== 'passed') return;
+	applyLanding(result.outputs, calls.landed?.());
+	if (step.kind !== 'call-factory' || !step.callFactory) return;
 	try {
 		if (!calls.called())
 			result.outputs.subFactoryResult = await calls.callFactory({ ...step.callFactory, inputs });

@@ -193,6 +193,13 @@ test('bound handler refuses tampered parts, wrong code hash, and a mismatched re
 	await withTempRepo(async (repo) => {
 		seedReceipt(repo);
 		const bag = evidenceBag();
+		const once = bindUiRegistryChild({ parts: ['Header'] }, uiRegistryEvidence(bag), bag);
+		await expect(runBoundUiRegistryUpdate(repo.root, once)).rejects.toMatchObject({
+			code: 'E_BAD_ACTION_REQUEST'
+		});
+		await expect(runBoundUiRegistryUpdate(repo.root, { ...once })).rejects.toMatchObject({
+			code: 'E_ACTION_NOT_WIRED'
+		});
 		await expect(bound(repo.root, bag, ['Header'])).rejects.toMatchObject({
 			code: 'E_BAD_ACTION_REQUEST'
 		});

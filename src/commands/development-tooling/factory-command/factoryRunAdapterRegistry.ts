@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import { UI_HANDLERS } from './factoryRunCallFactoryUiAdapters';
 import { prepareUiTargets } from './factoryRunUiTargets';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
@@ -138,6 +139,7 @@ export const EXTENDED_HANDLERS: Record<
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
+	...UI_HANDLERS,
 	'target:prepare': prepareUiTargets,
 	'receipt:read': readBuildReceipt,
 	'git:create-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
