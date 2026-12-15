@@ -98,3 +98,33 @@ async function cardManifest() {
 		)
 	);
 }
+
+test('plan ui accepts an earlier board through the CLI and refuses rejected board evidence', async () => {
+	await withTempDir('factory-board-', async (root) => {
+		const result = await runHarness(
+			[
+				'plan',
+				'ui',
+				'Fixture',
+				'--mock',
+				'--json',
+				'--mode',
+				'create',
+				'--manifest',
+				'design/checkout-page.manifest.json',
+				'--input',
+				'earlier approved board={"approved":false}',
+				'--out',
+				'result'
+			],
+			root,
+			false
+		);
+		const receipt = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
+		expect(receipt).toMatchObject({ mode: 'mock', paidCalls: 0, stoppedAt: 'plan-change-fit' });
+		expect(
+			receipt.steps.find((s: { stepId: string }) => s.stepId === 'plan-change-fit').error
+		).toMatch(/not approved/i);
+		expect(result.exitCode).toBe(1);
+	});
+}, 60000);

@@ -11,7 +11,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/uiWiringDataFields';
 import { planningInventory } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { placeBadge } from '../src/commands/development-tooling/factory-command/uiWiringPlacement';
-import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { proposeUiWiring } from '../src/commands/development-tooling/factory-command/uiWiringPropose';
 import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
 
@@ -108,7 +108,7 @@ function planningStep(root: string, id: string, reply: Record<string, unknown>) 
 		stepsDir: root,
 		outDir: root
 	};
-	const wrap = wireStep(cfg, { bag: {} } as FactoryRunContext, {}, id);
+	const wrap = wireStep(cfg, { bag: {} } as FactoryRunContext, { outDir: root }, id);
 	return wrap({ actions: {}, fn: async () => reply }).fn;
 }
 test('planning steps merge the project library and built read ports with manifest entries', () =>
@@ -181,20 +181,12 @@ test('the live build validation step requires a plan and pins the exact committe
 		const run = wireStep(
 			cfg,
 			{ bag } as FactoryRunContext,
-			{},
+			{ outDir: root },
 			'validate-build-request'
 		)({ actions: {}, fn: async (input) => input }).fn;
 		await expect(run({ name: 'Cart' })).rejects.toThrow(/planPath/);
 		const planPath = 'plans/Cart/plan.json';
-		const states = [
-			'loading',
-			'empty',
-			'error',
-			'populated',
-			'disabled',
-			'offline',
-			'pending approval'
-		].map((name) => ({ name, when: name, shows: name }));
+		const states = uiStates.map((name) => ({ name, when: name, shows: name }));
 		const approvedPlan = {
 			name: 'Cart',
 			uiWiring: planUi(root, 'Cart', [], { bindings: [], states })

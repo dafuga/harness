@@ -189,3 +189,19 @@ test('rejects missing, stale or mismatched selections and invalid artboard recta
 		cropFields({ ...cropFacts, 'plan-shared output': [{ name: 'NEEDS-YOU' }] })
 	).rejects.toThrow(/duplicate/i);
 });
+
+test('new page comparisons distinguish no previous page from a supplied earlier board', async () => {
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	const args = ['plan', 'ui', 'Directory', '--mode', 'create', '--mock'];
+	await cli().parseAsync(args, { from: 'user' });
+	const comparison = () =>
+		vi.mocked(runFactory).mock.calls.at(-1)?.[1].inputs?.['earlier approved board'];
+	expect(comparison()).toEqual({
+		applicable: false,
+		reason: 'New page or component. No earlier board to compare.'
+	});
+	await cli().parseAsync([...args, '--input', 'earlier approved board={"approved":false}'], {
+		from: 'user'
+	});
+	expect(comparison()).toEqual({ approved: false });
+});
