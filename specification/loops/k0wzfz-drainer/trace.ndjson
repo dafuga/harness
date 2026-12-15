@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-15T18:19:29.910Z","name":"k0wzfz-drainer","goal":"Keep detached check workers alive when a later client cleans up abandoned submissions","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T18:19:50.285Z","loop":"k0wzfz-drainer","step":"spec","evidence":"A new submission reaped a detached worker after its SSH caller left. Preserve the worker under PID 1."}
+{"event":"step.completed","timestamp":"2026-12-15T18:19:54.090Z","loop":"k0wzfz-drainer","step":"coverage","evidence":"The process matrix covered serve only. The detached lifecycle test had no later client running cleanup. Exercise the real absolute-path drain command under PID 1."}
