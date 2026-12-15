@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-15T17:03:04.120Z","name":"xqybrm-hub-design","goal":"Ember components render inside Hub with token-only colors and type.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T17:05:04.233Z","loop":"xqybrm-hub-design","step":"spec","evidence":"Quota Desktop at 3ab52554c4b defines #0d7a6f and its own header. TaskDraftCard has no frame. Require the live shell and token-bound component styles."}
+{"event":"step.completed","timestamp":"2026-12-15T17:05:07.433Z","loop":"xqybrm-hub-design","step":"coverage","evidence":"The existing draw fixture checks shell substrings for NeedsYou only. Exercise component insertion, bad colors and type through the same factory."}

@@ -1,5 +1,8 @@
 import { drawHubFixture } from './support/factories/factoryRunFixture';
-import { expect, test } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
 import { executeAiVisionReview } from '../output/built-factories/UIDesignFactory/steps/ai-vision-review/ai-vision-review';
 import { executeDrawDesktopArtboard } from '../output/built-factories/UIDesignFactory/steps/draw-desktop-artboard/draw-desktop-artboard';
 import { executePublishDesign } from '../output/built-factories/UIDesignFactory/steps/publish-design/publish-design';
@@ -74,6 +77,61 @@ test('#1585: UIDesignFactory draw-desktop prompt uses requested page/canvas, not
 	for (const prompt of prompts) expect.soft(prompt).toContain('--hx-color-surface');
 	const broken = await drawHubFixture('Tasks', '<main></main>');
 	expect(broken.check?.status).toBe('failed');
+});
+
+test('UIDesignFactory embeds Hub components in the shipped page and rejects theme drift', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'design-hub-'));
+	vi.stubEnv('HARNESS_HUB_DESIGN_DIR', dir);
+	try {
+		const tokens = ['app-tokens', 'app-theme-light']
+			.map((name) => readFileSync('packages/reports/src/lib/styles/' + name + '.css', 'utf8'))
+			.join('\n');
+		for (const [name, page, slot] of [
+			['HubQuotaRing', 'home', 'account'],
+			['TaskDraftCard', 'tasks', 'card']
+		]) {
+			const frame =
+				'<div class="shell hub-shell"><header class="topbar">' +
+				(slot === 'account' ? '<!-- COMPONENT -->' : '') +
+				'<button id="account-btn">Account</button></header><nav class="sidebar">Tasks</nav><main>' +
+				page +
+				' sample ' +
+				(slot === 'card' ? '<!-- COMPONENT -->' : '') +
+				'</main><button id="chief-btn">Chief</button><button class="fb-trigger">Feedback</button><nav class="tabbar">More</nav></div>';
+			writeFileSync(
+				join(dir, page + '.json'),
+				JSON.stringify({ revision: 'a'.repeat(40), tokens, frame, css: '.hub-shell{display:flex}' })
+			);
+			const result = await drawHubFixture(
+				name,
+				'<main><button style="color:var(--hx-color-primary);font-size:var(--hx-type-size-sm)">Review</button></main>'
+			);
+			expect.soft(result.check?.status).toBe('passed');
+			expect(result.boards).toHaveLength(3);
+			for (const board of result.boards) {
+				expect.soft(board.includes(page + ' sample')).toBe(true);
+				expect.soft(board.includes('class="fb-trigger"')).toBe(true);
+				expect
+					.soft(board.indexOf('>Review<') < board.indexOf('id="account-btn"'))
+					.toBe(slot === 'account');
+			}
+			for (const prompt of result.prompts)
+				expect.soft(prompt.includes('--hx-type-size-sm')).toBe(true);
+		}
+		for (const style of [
+			'color:#0d7a6f',
+			'font-family:Arial',
+			'font-size:17px',
+			'--hx-color-primary:red',
+			'background:var(--hx-color-fake)'
+		]) {
+			const bad = await drawHubFixture('HubQuotaRing', '<main style="' + style + '">Review</main>');
+			expect.soft(bad.check?.status, style).toBe('failed');
+		}
+	} finally {
+		vi.unstubAllEnvs();
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 
 test('#1585: UIDesignFactory save-run-json writes run.json and HTML artifacts via fs:write', async () => {
