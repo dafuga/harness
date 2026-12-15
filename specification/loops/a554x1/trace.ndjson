@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-15T20:01:55.697Z","name":"a554x1","goal":"Restore validated UI factory actions and initial receipts with synthetic tests","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T20:03:06.389Z","loop":"a554x1","step":"spec","evidence":"Pinned live UI builds lack an initial receipt and five declared actions reject valid requests."}
+{"event":"step.completed","timestamp":"2026-12-15T20:03:08.740Z","loop":"a554x1","step":"coverage","evidence":"Target tests selected a direct import before the registry and effects tests required unwired actions."}
+{"event":"step.completed","timestamp":"2026-12-15T20:07:50.982Z","loop":"a554x1","step":"red","evidence":"375f4d9dfe6 failed on absent target handler and unchecked pin."}
+{"event":"step.completed","timestamp":"2026-12-15T20:08:01.287Z","loop":"a554x1","step":"implement","evidence":"532f4455493 validates targets and creates initial receipts for pinned live UI builds."}
+{"event":"step.completed","timestamp":"2026-12-15T20:09:15.873Z","loop":"a554x1","step":"green","evidence":"Runner receipts, host effects and target validation passed on 532f4455493."}
