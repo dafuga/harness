@@ -46,6 +46,11 @@ function mountData(target: string, source: string, selected: unknown) {
 		props.children = 'Child content';
 		snippets.push('children');
 	}
+	// Layout children are owned by the isolated tester, never read from JSON.
+	if (fields.some((f) => f.name === 'children' && f.type === 'Snippet' && !f.optional)) {
+		props.children = 'Child content';
+		snippets.push('children');
+	}
 	return { props, snippets };
 }
 

@@ -1,3 +1,4 @@
+import { uiPartMount } from '../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -26,10 +27,21 @@ const sizes = [
 	[768, 1024],
 	[390, 844]
 ];
+async function verifyLayout(f: ReturnType<typeof setup>) {
+	const layout =
+		'<script lang="ts">let {children}:{children:Snippet}=$props();</script>{@render children()}';
+	select.mockReturnValue({});
+	const mount = () => uiPartMount({ visualFixture: f.fixture }, f.target, layout, false);
+	expect((await mount()).entry).toContain('Child content');
+	select.mockReturnValue({ children: { snippetText: 'untrusted' } });
+	await expect(mount()).rejects.toThrow();
+	select.mockClear();
+}
 const refused = { code: 'PART_REVIEW_FAILED' };
 test('mounts only the selected tester props, escapes Snippet text and binds three reviewer captures', () =>
 	withTempRepo(async (repo) => {
 		const f = setup(repo, load);
+		await verifyLayout(f);
 		select.mockReturnValue(props);
 		const result = await f.run();
 		expect(f.html[0], 'expected populated Svelte branch').toContain('Synthetic invoice');
