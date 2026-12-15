@@ -17,9 +17,11 @@ const snapshot = z.object({
 function snapshotPage(target: string, input: Record<string, unknown>) {
 	const name = target.replace(/[-_ ]/g, '');
 	const placement = input['hub-slot'];
+	const page = /quota|topbar|account|navbar|header/i.test(name) ? 'home' : 'tasks';
 	if (placement === 'account') return 'home';
 	if (placement === 'task-card') return 'tasks';
 	if (placement !== undefined) throw new ExpectedCliError('Choose hub-slot account or task-card.');
+	if (input['hub-build'] !== undefined) return page;
 	if (!/\b(?:hub|task[-_ ]?(?:draft|reply))/i.test(target)) return undefined;
 	if (
 		input.kind !== 'component' &&
@@ -28,14 +30,23 @@ function snapshotPage(target: string, input: Record<string, unknown>) {
 		)
 	)
 		return undefined;
-	const account = /quota|topbar|account|navbar|header/i.test(name);
-	return account ? 'home' : 'tasks';
+	return page;
 }
 export function hubSnapshot(root: string, target: string, input: Record<string, unknown>) {
 	const page = snapshotPage(target, input);
 	if (!page) return undefined;
 	const dir =
 		process.env.HARNESS_HUB_DESIGN_DIR ?? resolve(realpathSync(root), '.cache/harness/hub-design');
+	const data = readSnapshot(dir, page);
+	const pin = input['hub-build'];
+	if (
+		pin !== undefined &&
+		(typeof pin !== 'string' || !/^[a-f0-9]{11,40}$/.test(pin) || !data.revision.startsWith(pin))
+	)
+		throw new ExpectedCliError('Hub snapshot does not match the requested build commit.');
+	return { ...data, page };
+}
+function readSnapshot(dir: string, page: string) {
 	const path = resolve(dir, page + '.json');
 	try {
 		if (realpathSync(path) !== resolve(realpathSync(dir), page + '.json')) throw Error();
@@ -47,7 +58,7 @@ export function hubSnapshot(root: string, target: string, input: Record<string, 
 			)
 		)
 			throw Error();
-		return { ...data, page };
+		return data;
 	} catch {
 		throw new ExpectedCliError(
 			'Missing or invalid Hub ' +
@@ -168,19 +179,7 @@ export function frameSnapshot(data: Snapshot, head: string, body: string, css: s
 		slot,
 		() => '<div class="design-component">' + body.trim() + '</div><!-- END COMPONENT -->'
 	);
-	return (
-		'<!doctype html><html lang="en" data-theme="light"><head>' +
-		head +
-		'<style data-hub="' +
-		data.revision +
-		'">' +
-		shellStyle(data) +
-		'</style><style>@scope (.design-component){' +
-		css +
-		'}</style></head><body>' +
-		frame +
-		'</body></html>'
-	);
+	return `<!doctype html><html lang="en" data-theme="light"><head>${head}<style data-hub="${data.revision}">${shellStyle(data)}</style><style>@scope (.design-component){${css}}</style></head><body>${frame}</body></html>`;
 }
 function validMain(main: string) {
 	return (

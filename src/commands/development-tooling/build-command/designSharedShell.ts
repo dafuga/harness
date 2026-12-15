@@ -83,8 +83,19 @@ function hubLayout(root: string, needsOnly: boolean) {
 
 /** Read the project's reviewed inputs. Standalone overlays and other projects never inherit Hub navigation. */
 export function loadSharedShell(root: string, input: Record<string, unknown>) {
-	if (!existsSync(join(root, reports, 'lib/styles/app-tokens.css'))) return undefined;
+	const project = existsSync(join(root, reports, 'lib/styles/app-tokens.css'));
+	if (!project && input['hub-build'] === undefined && input['hub-slot'] === undefined)
+		return undefined;
 	const target = [input['page-name'], input['canvas-name']].join(' ');
+	const snapshot = hubSnapshot(root, target, input);
+	if (snapshot)
+		return {
+			snapshot,
+			tokens: snapshot.tokens,
+			layout: undefined,
+			components: [],
+			palette: undefined
+		};
 	const useHub =
 		/\b(?:Hub|Needs[-_ ]?You|Tracker|Reminders|Tasks|Plans|Scheduled|Vault|Private|Lists|ConnectDevice|NewDevice|Xfeed|Projects|Agents|Settings)/i.test(
 			target
@@ -100,8 +111,8 @@ export function loadSharedShell(root: string, input: Record<string, unknown>) {
 			return variants ? name + ' (' + variants.join(', ') + ')' : name;
 		}
 	);
-	const snapshot = hubSnapshot(root, target, input);
-	const layout = !snapshot && useHub ? hubLayout(root, /needs[-_ ]?you/i.test(target)) : undefined;
+
+	const layout = useHub ? hubLayout(root, /needs[-_ ]?you/i.test(target)) : undefined;
 	const palette = tokens.match(/--hx-color-[\w-]+:\s*#[a-f\d]+;/gi)?.join(' ');
 	return { tokens, layout, components, palette, snapshot };
 }

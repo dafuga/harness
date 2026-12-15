@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { build, type Plugin } from 'esbuild';
+import postcss from 'postcss';
 import { compile } from 'svelte/compiler';
 
 const [checkout, pin] = process.argv.slice(2);
@@ -87,10 +88,25 @@ if (!wrapper) throw Error('Missing Hub page frame styles');
 const heading =
 	':root[data-theme="dark"] .hub-shell [data-part="PageHeading"]{--ink:var(--hx-color-text);--muted:var(--hx-color-text-muted)}';
 const sheet = [...ordered.map((key) => css.get(key)), wrapper, heading].join('\n');
+function sanitizedStyles(source: string) {
+	const rules = postcss.parse(source);
+	rules.walkComments((comment) => {
+		comment.remove();
+	});
+	const result = rules.toString();
+	if (/https?:|url\s*\(|@import|\/Users\/|\/private\//i.test(result))
+		throw Error('Unexpected external reference in snapshot');
+	return result;
+}
 const dir = process.env.HARNESS_HUB_DESIGN_DIR ?? '.cache/harness/hub-design';
 mkdirSync(dir, { recursive: true });
 for (const page of ['home', 'tasks']) {
-	const data = { revision: pin, frame: snapshot(page), tokens, css: sheet };
+	const data = {
+		revision: pin,
+		frame: snapshot(page),
+		tokens: sanitizedStyles(tokens),
+		css: sanitizedStyles(sheet)
+	};
 	writeFileSync(join(dir, page + '.json'), JSON.stringify(data));
 	console.log('MOCK', page, pin, dir);
 }
