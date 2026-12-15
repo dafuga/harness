@@ -16,7 +16,8 @@
 			"parseTrackerVmStat",
 			"parseTrackerSwapUsage",
 			"parseTrackerMemoryPressure",
-			"parseTrackerPressureFree"
+			"parseTrackerPressureFree",
+			"parseMacAvailableBytes"
 		]
 	},
 	"contract": {
@@ -46,6 +47,11 @@
 				"name": "parseTrackerPressureFree.text",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "parseMacAvailableBytes.text",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -67,6 +73,10 @@
 			},
 			{
 				"name": "parseTrackerPressureFree",
+				"type": "number | undefined"
+			},
+			{
+				"name": "parseMacAvailableBytes",
 				"type": "number | undefined"
 			}
 		],
@@ -157,6 +167,24 @@
 				"outputs": [
 					{
 						"name": "parseTrackerPressureFree",
+						"type": "number | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "parseMacAvailableBytes",
+				"inputs": [
+					{
+						"name": "parseMacAvailableBytes.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "parseMacAvailableBytes",
 						"type": "number | undefined"
 					}
 				],

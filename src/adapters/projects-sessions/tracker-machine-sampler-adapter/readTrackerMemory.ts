@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { freemem, totalmem } from 'node:os';
 import {
+	parseMacAvailableBytes,
 	parseTrackerMeminfo,
 	parseTrackerMemoryPressure,
 	parseTrackerPressureFree,
@@ -13,6 +14,20 @@ import type { TrackerResourceSample } from '../../../utils/projects-sessions/tra
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 
 const mib = 1024 * 1024;
+const macDiskScript =
+	'function run(argv){ObjC.import("Foundation");const r=Ref();return $.NSURL.fileURLWithPath(argv[0]).getResourceValueForKeyError(r,$.NSURLVolumeAvailableCapacityForImportantUsageKey,null)?String(ObjC.unwrap(r[0])):"";}';
+
+/** macOS available bytes including purgeable APFS snapshot space, or undefined if unavailable. */
+export async function readMacAvailableDiskBytes(path: string): Promise<number | undefined> {
+	const output = await readTrackerMetricsCommand('/usr/bin/osascript', [
+		'-l',
+		'JavaScript',
+		'-e',
+		macDiskScript,
+		path
+	]);
+	return parseMacAvailableBytes(output);
+}
 
 /** This computer's memory and swap, as the sample reports them. */
 export async function readTrackerMemory(): Promise<Pick<TrackerResourceSample, 'ram' | 'swap'>> {

@@ -28,6 +28,11 @@
 				"required": false
 			},
 			{
+				"name": "TrackerHostResourceAdapter.constructor.readMacDisk",
+				"type": "( path: string ) => Promise<number | undefined>",
+				"required": false
+			},
+			{
 				"name": "TrackerHostResourceAdapter.volume.path",
 				"type": "string",
 				"required": true
@@ -132,6 +137,11 @@
 					{
 						"name": "TrackerHostResourceAdapter.constructor.platform",
 						"type": "typeof process.platform",
+						"required": false
+					},
+					{
+						"name": "TrackerHostResourceAdapter.constructor.readMacDisk",
+						"type": "( path: string ) => Promise<number | undefined>",
 						"required": false
 					}
 				],

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+	parseMacAvailableBytes,
 	parseTrackerMeminfo,
 	parseTrackerMemoryPressure,
 	parseTrackerPressureFree,
@@ -10,6 +11,7 @@ import {
 	groupTrackerProcesses,
 	parseTrackerProcesses
 } from '../../../src/utils/projects-sessions/groupTrackerProcesses';
+import { TrackerHostResourceAdapter } from '../../../src/adapters/projects-sessions/TrackerHostResourceAdapter';
 import { TrackerMachineSamplerAdapter } from '../../../src/adapters/projects-sessions/TrackerMachineSamplerAdapter';
 import { trackerResourceSample } from '../../../src/repositories/projects-sessions/tracker-machine-repository/trackerResourceSample';
 
@@ -91,4 +93,23 @@ test('counts Claude Code launched from its versioned install path', () => {
 		['claude', 40],
 		['claude', 41]
 	]);
+});
+
+test('counts macOS purgeable available disk space for host resource checks', async () => {
+	expect(parseMacAvailableBytes('102038224960\n')).toBe(102038224960);
+	expect(['', '0', '-5', 'NaN'].map(parseMacAvailableBytes)).toEqual([
+		undefined,
+		undefined,
+		undefined,
+		undefined
+	]);
+
+	const purgeableGB = 500_000;
+	const macHost = new TrackerHostResourceAdapter('darwin', async () => purgeableGB * 1024 ** 3);
+	await macHost.refresh();
+	expect(macHost.volume(process.cwd()).freeGB).toBeGreaterThanOrEqual(purgeableGB);
+
+	const linuxHost = new TrackerHostResourceAdapter('linux', async () => purgeableGB * 1024 ** 3);
+	await linuxHost.refresh();
+	expect(linuxHost.volume(process.cwd()).freeGB).toBeLessThan(purgeableGB);
 });
