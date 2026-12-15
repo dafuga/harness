@@ -83,7 +83,10 @@ const ordered = [...css.keys()].sort();
 const layout = read('packages/hub/src/routes/preview/+layout.svelte');
 const wrapper = layout.match(/\.v7-page-frame\s*\{[^}]+\}\s*@media[^}]+\}\s*\}/)?.[0];
 if (!wrapper) throw Error('Missing Hub page frame styles');
-const sheet = [...ordered.map((key) => css.get(key)), wrapper].join('\n');
+// The staged heading has private light-only aliases. Bind them to the release palette in dark previews.
+const heading =
+	':root[data-theme="dark"] .hub-shell [data-part="PageHeading"]{--ink:var(--hx-color-text);--muted:var(--hx-color-text-muted)}';
+const sheet = [...ordered.map((key) => css.get(key)), wrapper, heading].join('\n');
 const dir = process.env.HARNESS_HUB_DESIGN_DIR ?? '.cache/harness/hub-design';
 mkdirSync(dir, { recursive: true });
 for (const page of ['home', 'tasks']) {

@@ -2,7 +2,7 @@
 	"name": "xqybrm-hub-design",
 	"goal": "Ember components render inside Hub with token-only colors and type.",
 	"createdAt": "2026-12-15T17:03:04.120Z",
-	"updatedAt": "2026-12-15T17:12:37.658Z",
+	"updatedAt": "2026-12-15T17:15:15.534Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-15T17:15:15.534Z",
+			"evidence": "Same regression, isolated environment and runtime. Recorded failure at 896d514eb5f and pass at a336d4bee94. Moved the unchanged assertions to the visual fixture suite afterward."
 		},
 		{
 			"id": "siblings",
