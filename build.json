@@ -1,0 +1,21 @@
+{
+  "item": "6e31pbzt2v",
+  "branch": "build/6e31pbzt2v",
+  "requestedBranch": "build/6e31pbzt2v",
+  "name": "HubProjectDetailPage",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "2931f6e5f91839ccea38c2ab55f340f7d2d29ac4",
+  "target": "page",
+  "mode": "create",
+  "parts": [
+    "HubProjectDetailPage",
+    "PageHeading"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/HubProjectDetailPage/run-1/plan.json",
+  "planCommit": "2931f6e5f91839ccea38c2ab55f340f7d2d29ac4",
+  "planSha256": "0735ade4d8aeedfa57f5458bd8d3ba222012f56d37e4fa39e5411b7d2f7883db"
+}
