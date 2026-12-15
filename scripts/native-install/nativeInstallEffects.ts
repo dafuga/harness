@@ -1,9 +1,9 @@
 // @harness-uid u_m3j5pldz4r
 import { NativeInstallError } from './NativeInstallError';
-import { dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { trackerBundleLayout } from '../../packages/desktop/src/services/development-tooling/tracker-bundle/trackerBundleLayout';
 import { verifyNativeArtifact } from './nativeInstallArtifacts';
-import { readNativeTarget } from './nativeInstallReadback';
+import { installedMacApp, readNativeTarget } from './nativeInstallReadback';
 import type {
 	NativeInstallCommand,
 	NativeInstallEffects,
@@ -11,6 +11,9 @@ import type {
 	NativeInstallTarget,
 	NativeReadback
 } from './nativeInstallPlan.types';
+
+const lsregister =
+	'/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 
 async function protectTracker(
 	plan: NativeInstallPlan,
@@ -86,7 +89,18 @@ export function nativeInstallEffects(
 				return;
 			}
 			const [program, ...args] = target.activate;
-			await run(program, args, descriptor);
+			if (target.kind !== 'mac') {
+				await run(program, args, descriptor);
+				return;
+			}
+			// The approved activation can move the staged bundle, so retire its path first.
+			try {
+				if (resolve(target.artifact) !== installedMacApp)
+					await run(lsregister, ['-u', target.artifact], descriptor);
+				await run(program, args, descriptor);
+			} finally {
+				await run(lsregister, ['-f', installedMacApp], descriptor);
+			}
 		}
 	};
 }
