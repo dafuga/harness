@@ -13,6 +13,8 @@ export interface HomeTaskCard extends Omit<HomeBoardCard, 'column'> {
 	column: HomeTaskColumn;
 	/** What the Tracker calls it: task, plan, reminder and so on. */
 	kind: string;
+	/** Opaque references on the linked Mac, only for a visible board card. */
+	pictureIds?: string[];
 	rest?: HomeTaskRest;
 	/** The question in "Needs you". */
 	ask?: HomeOpenAsk;

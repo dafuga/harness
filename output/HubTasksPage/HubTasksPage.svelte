@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import AskCard from './AskCard.svelte';
+	import TaskPictureCard from '../TaskPictureCard/TaskPictureCard.svelte';
 	import type { Ask, Column, TasksLive } from './HubTasksPage.types';
 	import { labels, notice, order, pageFor } from './HubTasksPage';
 
@@ -216,6 +217,11 @@ failure='';
 						{#each lane.cards as card (card.id)}
 							{@const question = $page.asks.get(card.id)}
 							<article class:ask-card={!!question}>
+								{#if card.pictures && !card.held && !$page.refreshing && !$page.data?.stale && !$page.data?.loadError}
+									{#key card.pictures}
+										<TaskPictureCard pictures={card.pictures} title={plain(card.title)} />
+									{/key}
+								{/if}
 								{#if question}
 									{#key JSON.stringify(question)}
 										<AskCard ask={question} {locked} submitAnswer={answer} {openDrawer} />

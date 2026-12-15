@@ -42,7 +42,7 @@ test('each operation asks the Tracker for its own items, never for all of them',
 		'/items?kind=plan&status=all&limit=-1',
 		'/items?parent=plan1&status=all&limit=-1'
 	]);
-	expect(await reads('homeTasksBoard')).toEqual([all]);
+	expect(await reads('homeTasksBoard')).toEqual([all, '/items/plan1,seen/attachments/pictures']);
 	expect(await reads('homeAgents')).toEqual([]);
 	expect(await reads('homeReminders')).toEqual([]);
 });

@@ -5,6 +5,7 @@ export type Ask = HomeOpenAsk;
 export type Column = HomeTaskColumn;
 export type Phase = 'pending' | 'sending' | 'refused' | 'unconfirmed' | 'sent';
 export interface Task {
+	pictures?: { count: number; read(index: number): Promise<string | null> };
 	id: string;
 	title: string;
 	project: string;

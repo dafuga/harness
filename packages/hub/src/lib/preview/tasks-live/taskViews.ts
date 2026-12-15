@@ -1,3 +1,4 @@
+import { taskPictures, type PictureReader } from './taskPictures';
 import type {
 	Checked,
 	HomeTasksBoardRead,
@@ -15,10 +16,16 @@ export type ReadError = Exclude<LinkedRead<never>['state'], 'ready'>;
 type Ready<T> = Extract<LinkedRead<T>, { state: 'ready' }>;
 export const pageSize = 20;
 
-function taskView(card: HomeTaskCard, resolve: StatusResolver) {
+function taskView(
+	card: HomeTaskCard,
+	resolve: StatusResolver,
+	client: PictureReader = {},
+	current = () => false
+) {
 	const { row, project, column, kind, rest, held, unknownStatus } = card;
 	const { itemId: id, title, owner, computer, now, startedAt, updatedAt } = row;
 	return {
+		...taskPictures(card, client, current),
 		id,
 		title,
 		project,
@@ -66,7 +73,8 @@ export function emptyBoard() {
 export function boardView(
 	read: Ready<Checked<HomeTasksBoardRead>>,
 	resolve: StatusResolver,
-	previous: ReturnType<typeof emptyBoard> & { state?: string } = emptyBoard()
+	previous: ReturnType<typeof emptyBoard> & { state?: string },
+	source: { client: PictureReader; current: () => boolean }
 ) {
 	const { value, linked, answered } = read;
 	const seen = new Set(previous.tasks.map((task) => task.id));
@@ -79,7 +87,7 @@ export function boardView(
 		for (const card of part.cards) {
 			if (seen.has(card.row.itemId)) continue;
 			seen.add(card.row.itemId);
-			cards.push(taskView(card, resolve));
+			cards.push(taskView(card, resolve, source.client, source.current));
 			const ask = visibleAsk(card, card.ask);
 			if (ask) asks.push(ask);
 		}

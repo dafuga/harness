@@ -1,3 +1,4 @@
+import type { PictureReader } from './taskPictures';
 import { executeReadTasksBoardLinked } from '../../../../../../output/built-factories/ReadTasksBoardLinked/steps/read-tasks-board-linked/read-tasks-board-linked';
 import { executeReadTaskDetailLinked } from '../../../../../../output/built-factories/ReadTaskDetailLinked/steps/read-task-detail-linked/read-task-detail-linked';
 import type { LinkedReadsService } from '../../../services/networking-security/LinkedReadsService';
@@ -13,10 +14,8 @@ import {
 } from './taskViews';
 import { createAnswers } from './answers';
 
-export type TasksClient = Pick<
-	LinkedReadsService,
-	'tasksBoard' | 'taskDetail' | 'openAsks' | 'send'
->;
+export type TasksClient = PictureReader &
+	Pick<LinkedReadsService, 'tasksBoard' | 'taskDetail' | 'openAsks' | 'send'>;
 export type { StatusResolver, ReadError } from './taskViews';
 
 async function attempt<T>(read: () => Promise<LinkedRead<T>>): Promise<LinkedRead<T>> {
@@ -35,6 +34,10 @@ function boardSession(client: TasksClient, resolve: StatusResolver) {
 	type Board = ReturnType<typeof boardView>;
 	let good: Board | undefined;
 	let board: Board | ReturnType<typeof failed<Board | typeof empty>> | undefined;
+	const source = (version: number) => ({
+		client,
+		current: () => version === generation && !board?.stale
+	});
 	async function refresh() {
 		const version = ++generation;
 		paging.clear();
@@ -46,7 +49,7 @@ function boardSession(client: TasksClient, resolve: StatusResolver) {
 			board = failed(read.state, good ?? empty);
 			return;
 		}
-		board = good = boardView(read, resolve);
+		board = good = boardView(read, resolve, emptyBoard(), source(version));
 	}
 	async function more(column: HomeTaskColumn) {
 		const part = good?.columns.find((c) => c.column === column);
@@ -61,7 +64,7 @@ function boardSession(client: TasksClient, resolve: StatusResolver) {
 			board = failed(read.state, good);
 			return;
 		}
-		board = good = boardView(read, resolve, good);
+		board = good = boardView(read, resolve, good, source(version));
 	}
 	return {
 		refresh,
@@ -145,6 +148,7 @@ export function createTasksLive(
 		},
 		signOut() {
 			active = false;
+			client.clearTaskPictures?.();
 			details.clear();
 			pages.clear();
 			answers.clear();

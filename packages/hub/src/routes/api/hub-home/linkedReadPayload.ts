@@ -21,6 +21,12 @@ const taskCard = boardCardPayload.extend({
 	kind: z.string().min(1).max(40),
 	rest: z.enum(['parked', 'snoozed', 'queued']).optional(),
 	ask: openAskPayload.optional(),
+	pictureIds: z
+		.array(z.string().regex(/^faceba5e[a-f0-9]{56}$/))
+		.min(1)
+		.max(4)
+		.optional()
+		.catch(undefined),
 	held: z.literal(true).optional(),
 	unknownStatus: z.literal(true).optional()
 });
