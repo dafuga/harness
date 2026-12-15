@@ -22,11 +22,19 @@
     }
   ],
   "library": [],
-  "requirements": "Single TaskNextStep overlay component outside the task list in HubTasksPage. The open card shows only a small Next step pill and one-line receipt. Open a native dialog overlay, bottom sheet on phone, with task title, short instruction input, Cancel and Send. Preserve draft on failure. No form in a card. Reuse Feedback composer and TaskDraftCard patterns.",
+  "requirements": "Single TaskNextStep overlay component outside the task list in HubTasksPage. The open card shows only a small Next step pill and one-line receipt. Open a native dialog overlay, bottom sheet on phone, with task title, short instruction input, Cancel and Send. Preserve draft on failure. No form in a card. Reuse Feedback composer and TaskDraftCard patterns. Explicitly plan a non-empty shared components array containing TaskNextStep, a reusable dialog for Work and Personal. Single section TaskNextStep with task title, text, cancel and send callbacks. Include it in the shared plan and section data.",
   "sharedLibrary": [
     {
       "name": "AskCard",
       "path": "output/HubTasksPage/AskCard.svelte"
+    },
+    {
+      "name": "TaskDraftCard",
+      "path": "output/TaskDraftCard/TaskDraftCard.svelte"
+    },
+    {
+      "name": "FeedbackWidget",
+      "path": "packages/hub/src/components/projects-sessions/FeedbackWidget.svelte"
     }
   ],
   "repoModules": [
