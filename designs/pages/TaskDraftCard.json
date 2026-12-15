@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "page": "TaskDraftCard",
+  "decision": "approved",
+  "approvalItem": "fa5b5k9qh4",
+  "revision": "953d25528b425341f7cbec5468fd7dd6ab4afa4b",
+  "artboards": [
+    {
+      "name": "desktop",
+      "path": "designs/task-draft-card/desktop.html",
+      "blob": "1f25fedb50f0b37db21626c7c31e45165e8fa301"
+    },
+    {
+      "name": "tablet",
+      "path": "designs/task-draft-card/tablet.html",
+      "blob": "c3d32aaab590247bbd4800e6561a9759bf5a2f1f"
+    },
+    {
+      "name": "phone",
+      "path": "designs/task-draft-card/phone.html",
+      "blob": "a11ab6f1afcfdec73bc7d9e0c0cf7ae2796d30d4"
+    }
+  ],
+  "library": [],
+  "requirements": "One reusable TaskDraftCard section, inputs recipient and optional body. Compact label on existing Work board, selectable exact plain body in existing detail. Copy changes to Copied only after success. Manual selection hint on error. No filters, send, new pages, extra metadata or discard. Reuse existing HubTasksPage and its buttons.",
+  "sharedLibrary": [
+    {
+      "name": "AskCard",
+      "path": "output/HubTasksPage/AskCard.svelte"
+    }
+  ],
+  "repoModules": [
+    {
+      "name": "HubTasksPage",
+      "path": "output/HubTasksPage/HubTasksPage.svelte"
+    }
+  ]
+}
