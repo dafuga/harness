@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"
-		],
-		"symbols": [
-			"captureSizes",
-			"captureUiPart",
-			"saveUiPart"
-		]
+		"source": ["src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"],
+		"symbols": ["captureSizes", "captureUiPart", "saveUiPart"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -42,6 +36,7 @@
 				"name": "captureUiPart.mount",
 				"type": "Parameters<typeof verifyPageContent>[3]",
 				"required": false,
+				"default": "undefined",
 				"description": "Target and props with an optional state that must match the visible data-state marker."
 			},
 			{
@@ -80,8 +75,19 @@
 				"description": "Saved image paths, dimensions and verified hashes recorded in the target manifest."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "PART_REVIEW_FAILED",
+				"type": "thrown",
+				"description": "A missing or incorrect visible state, invalid layout, browser failure or malformed PNG prevents a passing capture."
+			},
+			{
+				"name": "Capture storage failure",
+				"type": "thrown",
+				"description": "Writing or reading the evidence failed, or a saved image digest did not match."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "captureUiPart",
@@ -108,6 +114,7 @@
 						"name": "captureUiPart.mount",
 						"type": "Parameters<typeof verifyPageContent>[3]",
 						"required": false,
+						"default": "undefined",
 						"description": "Target and props with an optional state that must match the visible data-state marker."
 					}
 				],
@@ -118,8 +125,14 @@
 						"description": "Three verified PNGs for the selected state with their dimensions and digests."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "PART_REVIEW_FAILED",
+						"type": "thrown",
+						"description": "A missing or incorrect visible state, invalid layout, browser failure or malformed PNG prevents a passing capture."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "saveUiPart",
@@ -150,8 +163,14 @@
 						"description": "Saved image paths, dimensions and verified hashes recorded in the target manifest."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Capture storage failure",
+						"type": "thrown",
+						"description": "Writing or reading the evidence failed, or a saved image digest did not match."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []

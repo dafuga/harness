@@ -8,12 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"src/commands/development-tooling/factory-command/factoryRunUiFixtureMount.ts"
-		],
-		"symbols": [
-			"uiPartMount"
-		]
+		"source": ["src/commands/development-tooling/factory-command/factoryRunUiFixtureMount.ts"],
+		"symbols": ["uiPartMount"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -22,8 +18,8 @@
 				"name": "uiPartMount.request",
 				"type": "Record<string, unknown>",
 				"required": true,
-				"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture.",
-				"description": "Build request containing the selected captureState and any separately verified visualFixture."
+				"description": "Build request containing the selected captureState and any separately verified visualFixture.",
+				"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture."
 			},
 			{
 				"name": "uiPartMount.target",
@@ -52,8 +48,14 @@
 				"description": "Offline mount entry, fixture flag and optional target, props and expected state for browser checks."
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Invalid mount",
+				"type": "thrown",
+				"description": "The fixture verifier, prop validation or state selection rejects an invalid mount before rendering."
+			}
+		],
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "uiPartMount",
@@ -62,8 +64,8 @@
 						"name": "uiPartMount.request",
 						"type": "Record<string, unknown>",
 						"required": true,
-						"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture.",
-						"description": "Build request containing the selected captureState and any separately verified visualFixture."
+						"description": "Build request containing the selected captureState and any separately verified visualFixture.",
+						"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture."
 					},
 					{
 						"name": "uiPartMount.target",
@@ -92,8 +94,14 @@
 						"description": "Offline mount entry, fixture flag and optional target, props and expected state for browser checks."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "Invalid mount",
+						"type": "thrown",
+						"description": "The fixture verifier, prop validation or state selection rejects an invalid mount before rendering."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
