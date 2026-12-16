@@ -1,8 +1,19 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
+import {
+	pinUiPartTestRepo,
+	configureTestProfile,
+	target,
+	planSha256,
+	header,
+	footer,
+	files,
+	digest,
+	request,
+	valid,
+	invalidRequests
+} from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
@@ -20,32 +31,6 @@ vi.mock('node:os', async (original) => ({
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
 	loadChromium: async () => ({ launch })
 }));
-
-const target = 'packages/reports/src/Header.svelte';
-const planSha256 = 'a'.repeat(64);
-const section = { part: 'Header', componentName: 'Header', content: 'Show account actions' };
-const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
-const path = 'src/Footer.svelte';
-const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
-const markup = '<footer data-part="Footer">Help</footer>';
-const footerMarkup =
-	`<script lang="ts">let {label='Help'}:{label:string}=$props();</script>` + markup;
-const files = [
-	{ path, content: footerMarkup },
-	{ path: target, content: '<header data-part="Header">My account</header>' }
-];
-const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
-function request(code = JSON.stringify({ files }, null, 2), prepared = [header, footer]) {
-	return {
-		part: header.part,
-		target,
-		planSha256,
-		'prepared-targets': prepared,
-		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
-		'ui-part-code': code,
-		'module-test-result': { ok: true, passed: true, codeSha256: digest(code) }
-	};
-}
 
 let root: string, out: string, planCommit: string;
 const seen = { part: 'Header', visible: true, meaningful: true, fits: true };
@@ -155,46 +140,13 @@ test('allows several planned parts in a single prepared file', async () => {
 	await expect(invoke(input)).resolves.toMatchObject({ passed: true });
 });
 
-const valid = request();
-const receipt = valid['module-test-result'];
-const candidate = (...entries: typeof files) => request(JSON.stringify({ files: entries }));
-test.each([
-	{ planCommit: undefined },
-	candidate({ path, content: markup }, files[1]),
-	{ target: footer.path },
-	{ planSha256: 'b'.repeat(64) },
-	{ 'judge-rows': [] },
-	{ 'judge-rows': valid['judge-rows'].slice(1) },
-	{ 'judge-rows': valid['judge-rows'].map((r) => ({ ...r, content: 'Altered' })) },
-	{ 'judge-rows': valid['judge-rows'].map((r) => ({ ...r, status: 'passed' })) },
-	{ 'prepared-targets': [header, header] },
-	{ 'prepared-targets': [] },
-	{ 'module-test-result': { ...receipt, passed: false } },
-	{ 'module-test-result': { ...receipt, status: 'failed' } },
-	{ 'module-test-result': { ...receipt, refused: true } },
-	{ 'module-test-result': { ...receipt, planSha256: 'b'.repeat(64) } },
-	{ 'module-test-result': { ...receipt, parts: ['Footer'] } },
-	{ 'module-test-result': { ...receipt, paths: [target] } },
-	{ 'module-test-result': { ...receipt, codeSha256: 'b'.repeat(64) } },
-	{ 'ui-part-code': JSON.stringify({ files }) },
-	request('not JSON'),
-	candidate(files[0]),
-	candidate(...files, files[1]),
-	candidate(...files, { path: 'src/Extra.svelte', content: 'extra' }),
-	candidate(files[0], { path: target, content: '<section>' }),
-	candidate(files[0], { path: target, content: '<p>no marker</p>' }),
-	...['../Header.svelte', 'src/../Header.svelte', '/src/Header.svelte', 'src/Header.ts'].map(
-		(path) => ({
-			...request(JSON.stringify({ files: [{ ...files[1], path }] }), [
-				{ ...header, path, target: path }
-			]),
-			target: path
-		})
-	)
-])('rejects missing or inconsistent host input before launch %#', async (patch) => {
-	await expect(invoke({ ...valid, ...patch })).rejects.toMatchObject(failure);
-	expect(launch).not.toHaveBeenCalled();
-});
+test.each(invalidRequests)(
+	'rejects missing or inconsistent host input before launch %#',
+	async (patch) => {
+		await expect(invoke({ ...valid, ...patch })).rejects.toMatchObject(failure);
+		expect(launch).not.toHaveBeenCalled();
+	}
+);
 
 test('refuses symlinked target ancestors and execution on the primary Mac', async () => {
 	host.mockReturnValue('daniel-primary-mbp');

@@ -29,7 +29,7 @@ const cards = agents
 	)
 	.join('');
 const full = heading + '<p>' + props.summary + '</p>' + cards;
-async function render(content: string, state = 'populated') {
+async function render(content: string, state = 'populated', active = 'populated') {
 	const page = await browser.newPage();
 	try {
 		await page.route('**/*', (route) =>
@@ -38,12 +38,15 @@ async function render(content: string, state = 'populated') {
 				body:
 					'<body data-hub-page><main data-page-slot><section data-part="' +
 					part +
-					'" data-state="populated">' +
+					'" data-state="' +
+					active +
+					'">' +
 					content +
 					'</section></main></body>'
 			})
 		);
-		return await captureUiPart(page, part, true, { target, props }, state);
+		const mount = { target, props, state };
+		return await captureUiPart(page, part, true, mount);
 	} finally {
 		await page.close();
 	}
@@ -51,6 +54,10 @@ async function render(content: string, state = 'populated') {
 
 test('accepts the full Agents page including all supplied rows', async () => {
 	expect((await render(full)).map((shot) => shot.width)).toEqual([1440, 768, 390]);
+});
+test('captures an explicit empty view without demanding populated rows', async () => {
+	const shots = await render(heading + 'No agents available', 'empty', 'empty');
+	expect(shots.map((s) => s.width)).toEqual([1440, 768, 390]);
 });
 test('rejects a different rendered page state even if the content passes', async () => {
 	await expect(render(full, 'loading')).rejects.toMatchObject({ code: 'PART_REVIEW_FAILED' });

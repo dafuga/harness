@@ -10,7 +10,7 @@ export async function renderPart(
 	root: string,
 	modules: Map<string, string>,
 	part: string,
-	{ fixture, mount, state }: Awaited<ReturnType<typeof uiPartMount>>
+	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>
 ) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
 	return withUiResource(
@@ -45,7 +45,7 @@ export async function renderPart(
 					page.on('console', (message) => {
 						if (message.type() === 'error') errors.add('console');
 					});
-					const shots = await captureUiPart(page, part, fixture, mount, state);
+					const shots = await captureUiPart(page, part, fixture, mount);
 					if (errors.size)
 						throw Object.assign(Error('Render or resource error'), { code: 'PART_REVIEW_FAILED' });
 					return shots;

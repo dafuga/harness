@@ -10,9 +10,10 @@ import { z } from 'zod';
 
 const text = z.string().refine((value) => value.trim().length > 0);
 const names = z.array(text).refine((values) => new Set(values).size === values.length);
-const stateList = proposal.shape.states.refine(
-	(rows) => new Set(rows.map((r) => r.name)).size === rows.length && rows.some((r) => 'shows' in r)
-);
+const stateList = proposal.shape.states
+	.refine((rows) => names.safeParse(rows.map((r) => r.name)).success)
+	.transform((rows) => rows.filter((r) => 'shows' in r).map((r) => r.name))
+	.pipe(names.min(1));
 const component = z.object({
 	states: stateList.optional(),
 	path: text.optional(),
@@ -118,7 +119,6 @@ function checkPath(root: string, path: string, files: Map<string, string>) {
 			invalid('Unsafe working tree path');
 	}
 }
-
 function resolveFile(root: string, files: Map<string, string>, name: string, declared?: string) {
 	const filename = name + '.svelte';
 	if (declared && basename(declared) !== filename) invalid('Component name and path disagree');
@@ -129,7 +129,10 @@ function resolveFile(root: string, files: Map<string, string>, name: string, dec
 	checkPath(root, matches[0], files);
 	return matches[0];
 }
-
+function stateFields(entry: z.infer<typeof component>, plan: z.infer<typeof uiPlan>) {
+	const states = entry.states ?? plan.uiWiring?.states;
+	return states ? { states } : {};
+}
 function catalog(plan: z.infer<typeof uiPlan>) {
 	const entries = new Map<string, z.infer<typeof component>>();
 	const shared = new Set(plan.shared.map((entry) => entry.name));
@@ -158,7 +161,6 @@ function checkIdentity(request: z.infer<typeof binding>, approved: z.infer<typeo
 	)
 		invalid('Settled build does not match the pinned request');
 }
-
 function settled(plan: z.infer<typeof binding>['plan'], allowed: string[]) {
 	const selected = plan.remainingParts ?? plan.parts;
 	if (!isDeepStrictEqual(selected, plan.parts)) invalid('Inconsistent remaining parts');
@@ -208,9 +210,7 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 			invalid('Unknown shared dependency');
 		const row = { part, target: path, path, componentName, content, sharedDependencies };
 		checkBinding(value, row);
-		const declared = entry.states ?? approved.uiWiring?.states;
-		const states = declared?.filter((s) => 'shows' in s).map((s) => s.name);
-		return { ...row, ...(states ? { states } : {}), planSha256: request.planSha256 };
+		return { ...row, ...stateFields(entry, approved), planSha256: request.planSha256 };
 	});
 	const target = request.targets[0];
 	const grouped = ['page', 'component', 'feature'].includes(target);

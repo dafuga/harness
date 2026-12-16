@@ -128,7 +128,7 @@ export async function runUiPartTester(
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
-		return await captureStates(root, request, outDir, input, modules);
+		return await captureStates(root, request, outDir, { ...input, modules });
 	} catch (error) {
 		forgetUiRuntime(outDir);
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
@@ -155,10 +155,9 @@ async function captureStates(
 	root: string,
 	request: Record<string, unknown>,
 	outDir: string,
-	input: ReturnType<typeof candidate>,
-	modules: Map<string, string>
+	input: ReturnType<typeof candidate> & { modules: Map<string, string> }
 ) {
-	const { proof } = input;
+	const { proof, modules } = input;
 	const selected = input.files.find((file) => file.path === proof.target);
 	requireProof(selected, 'Missing component');
 	const styles = hubStyles(root, request, proof);
@@ -167,11 +166,10 @@ async function captureStates(
 	const results = [];
 	for (const state of input.states ?? [undefined]) {
 		const mounted = await uiPartMount(
-			request,
+			{ ...request, captureState: state },
 			proof.target,
 			selected.content,
-			!!styles?.slot,
-			state
+			!!styles?.slot
 		);
 		modules.set('/mount.js', mounted.entry);
 		const shots = await render(root, modules, proof.part, mounted);

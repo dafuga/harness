@@ -1,0 +1,20 @@
+{
+	"name": "esr7wm",
+	"goal": "Every UI build captures every component and page state at desktop tablet and phone and rejects missing captures.",
+	"createdAt": "2026-12-16T10:35:22.614Z",
+	"updatedAt": "2026-12-16T10:50:18.658Z",
+	"steps": [
+		{
+			"id": "matrix",
+			"title": "Verify state selection, viewport coverage and evidence rejection",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:50:18.658Z",
+			"evidence": "Chromium rejected mismatched markers in the matched c096df1e5b red and 5ea66e171c green runs. The mock build exercised separate state manifests, three sizes, image hashes and rejected missing tablets."
+		},
+		{
+			"id": "live",
+			"title": "Verify live build on harbor-mbp-2",
+			"status": "pending"
+		}
+	]
+}

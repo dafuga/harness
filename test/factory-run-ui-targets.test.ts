@@ -186,6 +186,7 @@ test.each([
 	{ path: 'src/Other.svelte' },
 	{ path: undefined },
 	{ content: ' ' },
+	{ states: [] },
 	{ sharedDependencies: ['Unknown'] },
 	{ sharedDependencies: ['Badge', 'Badge'] }
 ])('refuses unsafe or unresolved committed section %#', async (change) => {
