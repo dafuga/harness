@@ -62,5 +62,7 @@ test('decodeGeminiReply decodes required containers without changing string fiel
 		label: '123'
 	});
 	for (const value of ['{', '{"count":"wrong"}', '{"count":1,"extra":true}'])
-		expect(() => decodeGeminiReply(request, reply(value))).toThrow('Invalid Gemini factory response');
+		expect(() => decodeGeminiReply(request, reply(value))).toThrow(
+			'Invalid Gemini factory response'
+		);
 });
