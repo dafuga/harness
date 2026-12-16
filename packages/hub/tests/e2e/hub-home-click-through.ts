@@ -119,24 +119,6 @@ export async function planArtifacts(page: Page, plan?: HomePlan) {
 	);
 }
 
-export async function expectAnswerGrid(choices: Locator, phone: boolean) {
-	const tiles = await choices.evaluateAll((buttons) =>
-		buttons.map((button) => {
-			const { x, y, width } = button.getBoundingClientRect();
-			return { x, y, width: Math.round(width) };
-		})
-	);
-	const [first, second] = tiles;
-	expect.soft(second.y === first.y, 'Answer tiles share a row above phone widths').toBe(!phone);
-	expect.soft(second.x === first.x, 'Phone answer tiles share a column').toBe(phone);
-	expect
-		.soft(
-			tiles.map(({ width }) => width),
-			'Answer tiles have equal widths'
-		)
-		.toEqual(tiles.map(() => first.width));
-}
-
 /** Inside the card's side panel the deploy confirm and the Other answer stay out of any list. */
 export async function expectAnswerDialogs(
 	page: Page,

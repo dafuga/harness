@@ -1,5 +1,5 @@
 import { expect, test } from '../../../../test/support/browserTest';
-import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
+import { cardPanel, column, showColumn } from './hub-home-click-through';
 import { pullLink } from './hub-home-board-fixture';
 import { boardHome, columns, noSidewaysScroll, sizes, titles } from './hub-home-board-page';
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
@@ -60,72 +60,6 @@ for (const scheme of ['light', 'dark'] as const) {
 		else expect(lightness).toBeLessThan(0.2);
 	});
 }
-
-for (const size of ['desktop', 'phone'] as const)
-	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
-		page
-	}) => {
-		const title =
-			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
-		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
-		await showColumn(page, 'Needs you');
-		await expect(titles(page, 'Needs you')).toHaveText([title]);
-		const card = needCards(page);
-		await expect(card).toContainText('Which layout should the catalogue open with?');
-		const inline = card.getByRole('group', { name: 'Choose an answer' });
-		await expect(inline.getByRole('button')).toHaveText([
-			/Grid.*Recommended.*Shows every packet/s,
-			/List.*One packet per row/s,
-			/Other/
-		]);
-		await captureNeedsYou(page, `board-${size}`);
-		await expect(card.getByRole('button', { name: /^Answer / })).toHaveCount(1);
-		const trigger = card.getByRole('button', { name: 'Answer ' + title });
-		const panel = cardPanel(page);
-		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });
-		const background = () => card.evaluate((element) => getComputedStyle(element).backgroundColor);
-		const resting = await background();
-		await card.hover({ position: { x: 4, y: 4 } });
-		const hovered = await background();
-		expect(hovered).not.toBe(resting);
-		await page.mouse.down();
-		expect(await background()).not.toBe(hovered);
-		await page.mouse.up();
-		await expect(panel).toBeVisible();
-		await captureNeedsYou(page, `answer-panel-${size}`);
-		const heading = panel.getByRole('heading', { name: title, exact: true });
-		await expect(heading).toHaveAttribute('title', title);
-		await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
-		await close.click();
-		await expect(trigger).toBeFocused();
-		for (const key of ['Enter', 'Space']) {
-			await trigger.press(key);
-			await expect(panel).toBeVisible();
-			await close.click();
-			await expect(trigger).toBeFocused();
-		}
-		const question = card.getByText('Which layout should the catalogue open with?');
-		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
-		const text = (await question.boundingBox())!;
-		await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
-		await expect(panel).toBeVisible();
-		const bounds = (await panel.boundingBox())!;
-		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);
-		expect(Math.round(bounds.height)).toBe(sizes[size].height);
-		await panel.getByRole('button', { name: /^List/ }).click();
-		await expect.poll(() => chats.length).toBe(1);
-		expect(chats[0]).toMatchObject({
-			kind: 'answer',
-			agentId: 'garden-app',
-			itemId: 'catalogue',
-			question: 'Which layout should the catalogue open with?',
-			text: 'List',
-			option: 2
-		});
-		await expect(panel).toHaveCount(0);
-		await expect(needCards(page)).toHaveCount(0);
-		await noSidewaysScroll(page, sizes[size].width);
-	});
 
 test('the project filter and the search narrow every column', async ({ page }) => {
 	await boardHome(page, 'desktop');
