@@ -19,6 +19,13 @@ export const previewOrigin = 'http://127.0.0.1:47999';
 const requests = new Map<string, (route: Route) => Promise<void>>([
 	['/favicon.svg', (route) => route.fulfill({ path: '../desktop/static/favicon.svg' })],
 	['/api/project-activity', activityFixture],
+	[
+		'/api/speech',
+		(route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { available: true, mock: true } })
+				: route.fulfill({ status: 405 })
+	],
 	['/api/agent', consoleAgentFixture],
 	['/api/video-flags', serveVideoFeedback],
 	['/api/video-flag-frame', serveVideoPlayerFrameFixture],

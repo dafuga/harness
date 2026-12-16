@@ -77,6 +77,7 @@ export function previewFixture(id: string, variant = '') {
 		...remote.cases,
 		...hub.cases,
 		...desktopStandaloneCases,
+		'reports.component.shared-primitives-speech-mic-button': { onTranscript: noop },
 		'reports.component.accounts-access-device-list-row': { name: 'Harbor Mac', status: 'Online' },
 		'desktop.component.remote-connection': { workspace: desktop.workspace }
 	};

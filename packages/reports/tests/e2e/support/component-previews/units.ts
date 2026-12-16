@@ -56,6 +56,7 @@ const sources = [
 		import.meta.glob(
 			[
 				'../../../../../hub/src/components/**/*.svelte',
+				'../../../../../hub/src/built/components/**/*.svelte',
 				'../../../../../hub/src/routes/**/+page.svelte',
 				'../../../../../hub/src/routes/+layout.svelte'
 			],
@@ -67,6 +68,17 @@ const modules = Object.fromEntries(
 	sources.flatMap(([relative, root, entries]) =>
 		Object.entries(entries).map(([path, component]) => [path.replace(relative, root), component])
 	)
+);
+const examples = import.meta.glob<Record<string, unknown>>(
+	'../../../../../hub/src/built/components/**/*.svelte',
+	{ eager: true, import: 'example' }
+);
+export const builtCases = Object.fromEntries(
+	previewUnits.flatMap(({ id, source }) => {
+		if (!source?.startsWith('packages/hub/src/built/components/')) return [];
+		const input = examples[source.replace('packages/hub/', '../../../../../hub/')];
+		return input ? [[id, input]] : [];
+	})
 );
 export function previewComponent(source: string | undefined) {
 	const component = source ? modules[source] : undefined;

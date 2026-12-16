@@ -1,3 +1,6 @@
+import { builtCases } from './units';
+import { catalogReminders } from './hubHomeReminderData';
+import { NOW } from '../projectOverviewFixture';
 import { catalogHome, catalogPush, isHubHomePreview } from './hubHomeCatalogData';
 import { designPreviewPage, hubDesignCases } from './designCanvasPreviews';
 import { children, done, stamp } from './shared';
@@ -84,6 +87,15 @@ export function hubPreview(id: string, shown: ProjectSnapshot) {
 
 function hubCases(): PreviewCases {
 	return {
+		...builtCases,
+		'hub.component.projects-sessions-hub-built-reminders': {
+			reminders: catalogReminders,
+			now: NOW,
+			stored: [],
+			scope: 'both',
+			send: done,
+			receipt: done
+		},
 		'hub.component.agents-providers-xfeed-panel': { mock: true },
 		'hub.component.projects-sessions-delivered-features': { project: 'Northstar Store' },
 		'hub.component.projects-sessions-hub-agent-dock': {},

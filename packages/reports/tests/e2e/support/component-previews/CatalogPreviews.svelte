@@ -83,6 +83,7 @@
 	setContext(key, fixture.hub);
 	if (
 		id === 'hub.page.root' ||
+		id === 'hub.page.reminders' ||
 		id === 'hub.component.projects-sessions-hub-home' ||
 		id === 'hub.component.projects-sessions-hub-agent-dock'
 	) {

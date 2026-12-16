@@ -12,6 +12,7 @@ export function hubRoute(
 		'hub.layout.root': { route: '/', path: '/' },
 		'hub.page.accounts-access-devices': { route: '/(accounts-access)/devices', path: '/devices' },
 		'hub.page.public-site-about': { route: '/(public-site)/about', path: '/about' },
+		'hub.page.reminders': { route: '/reminders', path: '/reminders' },
 		'hub.page.root': { route: '/', path: '/' },
 		'hub.page.projects': { route: '/projects', path: '/projects' },
 		'hub.page.settings': { route: '/settings', path: '/settings' },
