@@ -24,6 +24,19 @@ export async function assertCatalogPresentation({
 	variant,
 	viewport
 }: CatalogCheckContext) {
+	if (unit.id === 'desktop.component.game-authoring-game-graph-fit') {
+		const graph = component.locator('.svelte-flow');
+		const surface = await graph.evaluate((element) => {
+			const sample = document.createElement('span');
+			sample.style.backgroundColor = 'var(--hx-color-surface)';
+			element.append(sample);
+			const color = getComputedStyle(sample).backgroundColor;
+			sample.remove();
+			return color;
+		});
+		expect(surface).not.toBe('rgba(0, 0, 0, 0)');
+		await expect(graph).toHaveCSS('background-color', surface);
+	}
 	await assertComponentCapture(page, unit.id, viewport.id, variant);
 	await assertShellReview(component, unit.id, variant, viewport.id);
 	await assertShellVisualReview(component, unit.id, variant);
