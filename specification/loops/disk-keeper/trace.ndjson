@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-16T12:11:34.271Z","name":"disk-keeper","goal":"Prove safe hourly cleanup and reporting across both Macs and NUC"}
+{"event":"step.added","timestamp":"2026-12-16T12:12:05.403Z","loop":"disk-keeper","step":"safety","title":"Fake home and dry runs preserve siblings and Git work"}
+{"event":"step.added","timestamp":"2026-12-16T12:12:07.045Z","loop":"disk-keeper","step":"hosts","title":"Verify hourly schedules and tracker reports"}
+{"event":"step.completed","timestamp":"2026-12-16T12:18:07.392Z","loop":"disk-keeper","step":"safety","evidence":"Five fake-home tests passed. rsync -nic showed only disk_keeper.py transfers. All host plans empty except MB2 local snapshot thinning."}
