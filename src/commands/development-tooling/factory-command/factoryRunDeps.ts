@@ -72,7 +72,18 @@ function scriptedAction(
 	if (reply) throw coded('E_BAD_ACTION_REPLY', `step ${ctx.step.id}: ${reply}`);
 	const selected =
 		name === 'playwright.launch:launch' ? captureReply(script, request.width) : script;
-	return scripted(selected, name);
+	const result = scripted(selected, name);
+	// TestFactory replays host actions even when the model runs live.
+	if (
+		name === 'tracker:read' &&
+		ctx.step.id === 'resolve-tracker-item' &&
+		typeof request.item === 'string' &&
+		typeof result.content === 'string' &&
+		result.content.startsWith('{{item}}:')
+	) {
+		return { ...result, content: request.item + result.content.slice('{{item}}'.length) };
+	}
+	return result;
 }
 
 /** Offline responsive fixtures bind a distinct PNG to each requested viewport. */

@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-16T13:32:07.911Z","name":"yjhvda-replay","goal":"Bind only scripted tracker replies for the UI build gate.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-16T13:34:38.914Z","loop":"yjhvda-replay","step":"spec","evidence":"Live model gates must substitute the requested item only in scripted Tracker samples."}
+{"event":"step.completed","timestamp":"2026-12-16T13:34:40.018Z","loop":"yjhvda-replay","step":"coverage","evidence":"Mock-only checks missed the live model mode combined with scripted host replies."}
+{"event":"step.completed","timestamp":"2026-12-16T13:35:03.146Z","loop":"yjhvda-replay","step":"red","evidence":"The actual receipt step refused the unresolved item placeholder."}
+{"event":"step.completed","timestamp":"2026-12-16T13:35:29.156Z","loop":"yjhvda-replay","step":"implement","evidence":"Expand the item prefix only in the resolver scripted reply."}
+{"event":"step.completed","timestamp":"2026-12-16T13:35:33.482Z","loop":"yjhvda-replay","step":"green","evidence":"Unchanged regression passed, including refusal of the host adapter mismatch."}

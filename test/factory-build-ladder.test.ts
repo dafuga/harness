@@ -150,3 +150,47 @@ it('checks declared child receipts before reviewing a built UI module', async ()
 	await expect(invoke('passed', false)).rejects.toMatchObject({ code: 'TEST_FACTORY_FAILED' });
 	expect(trace).toEqual(['child', 'review', 'child', 'child', 'child', 'review']);
 });
+
+it('binds the scripted tracker item before the live UI gate writes its initial receipt', async () => {
+	const steps = readRunSpec(process.cwd(), 'UIBuildFactory').steps;
+	const fail = async () => {
+		throw Error('Unexpected host or model call');
+	};
+	const request = {
+		item: 'UI-1042',
+		name: 'ui-build-factory',
+		from: 'main',
+		parts: ['shell'],
+		target: 'production-web',
+		mode: 'resume',
+		concurrency: 1,
+		mock: false
+	};
+	async function run(id: string, values: unknown, replay = true) {
+		if (!values || typeof values !== 'object' || Array.isArray(values))
+			throw Error('Invalid step result');
+		const step = steps.find((s) => s.id === id)!;
+		const { fn, actions } = await loadRunStep('output/built-factories/UIBuildFactory/steps', step);
+		return fn(
+			{ 'validated-request': request, ...values },
+			factoryRunDeps({
+				step,
+				actions,
+				mock: false,
+				testActions: replay ? new Set<string>() : undefined,
+				tally: { paidCalls: 0, modelCalls: 0, costUsd: 0, actions: [] },
+				outsideAdapter: replay ? fail : async () => ({ content: '{{item}}: real reply' }),
+				paidModel: fail,
+				callFactory: fail
+			})
+		);
+	}
+	const result = await run('resolve-tracker-item', {});
+	await expect(run('write-initial-receipt', result)).resolves.toHaveProperty('initial-receipt');
+	expect(result).toEqual({ 'tracker-item': 'UI-1042: MOCK build' });
+	const real = await run('resolve-tracker-item', {}, false);
+	expect(real).toEqual({ 'tracker-item': '{{item}}: real reply' });
+	await expect(run('write-initial-receipt', real)).rejects.toMatchObject({
+		code: 'TRACKER_ITEM_NOT_FOUND'
+	});
+});
