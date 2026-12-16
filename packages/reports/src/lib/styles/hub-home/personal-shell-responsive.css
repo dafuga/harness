@@ -8,7 +8,8 @@
 	}
 
 	.hs-brand,
-	.hs-nav-label {
+	.hs-nav-label,
+	.hs-nav-group-label {
 		position: absolute;
 		width: 1px;
 		height: 1px;

@@ -33,9 +33,16 @@
 	};
 	let filter = $state<HomePlanState | 'all'>('all');
 	let opened = $state<string>();
+	let showDone = $state(false);
 	const visible = $derived(
 		plans?.filter((plan) => filter === 'all' || plan.state === filter) ?? []
 	);
+	/** With no filter, work first: active plans, then drafts; done plans stay behind one toggle. */
+	const activePlans = $derived(
+		visible.filter((plan) => plan.state !== 'draft' && plan.state !== 'done')
+	);
+	const draftPlans = $derived(visible.filter((plan) => plan.state === 'draft'));
+	const donePlans = $derived(visible.filter((plan) => plan.state === 'done'));
 </script>
 
 {#if plans === null}
@@ -68,63 +75,103 @@
 	{#if !visible.length}<EmptyState as="div" className="po-empty hh-empty"
 			>No plans match this status.</EmptyState
 		>{/if}
-	<hx-div class="po-grid hh-plan-grid">
-		{#each visible as plan (plan.id)}
-			{@const agent = agents.find((agent) => agent.name === plan.project && agent.itemId)}
-			{@const tone = planTones[plan.state]}
-			<hx-article class={`po-card po-${tone} hh-plan hh-row-target`}>
-				<hx-div class="po-card-head">
-					<hx-div class="po-card-title">
-						<hx-h3 class="po-name">
-							<LinkifiedText text={plan.title} />
-							<hx-button
-								type="button"
-								class="hh-open-row"
-								aria-label={plan.title}
-								aria-haspopup="dialog"
-								onclick={(event) => openPlan(plan.id, event.currentTarget)}
-							>
-							</hx-button>
-						</hx-h3>
-						<hx-p class="po-sessions"
-							>{[plan.project, `updated ${when(plan.updatedAt)}`].filter(Boolean).join(' · ')}</hx-p
+	{#snippet planCard(plan: HomePlan)}
+		{@const agent = agents.find((entry) => entry.name === plan.project && entry.itemId)}
+		{@const tone = planTones[plan.state]}
+		<hx-article class={`po-card po-${tone} hh-plan hh-row-target`}>
+			<hx-div class="po-card-head">
+				<hx-div class="po-card-title">
+					<hx-h3 class="po-name">
+						<LinkifiedText text={plan.title} />
+						<hx-button
+							type="button"
+							class="hh-open-row"
+							aria-label={plan.title}
+							aria-haspopup="dialog"
+							onclick={(event) => openPlan(plan.id, event.currentTarget)}
 						>
-					</hx-div>
-					<Pill tone={`hh-tone po-state po-${tone}`} state={tone}
-						><hx-span class="po-mark" aria-hidden="true"></hx-span>{planLabels[plan.state]}</Pill
+						</hx-button>
+					</hx-h3>
+					<hx-p class="po-sessions"
+						>{[plan.project, `updated ${when(plan.updatedAt)}`].filter(Boolean).join(' · ')}</hx-p
 					>
 				</hx-div>
+				<Pill tone={`hh-tone po-state po-${tone}`} state={tone}
+					><hx-span class="po-mark" aria-hidden="true"></hx-span>{planLabels[plan.state]}</Pill
+				>
+			</hx-div>
+			{#if plan.total}
 				<hx-span class="hh-progress" aria-label={`${plan.done} of ${plan.total} steps`}>
-					{#if plan.total}<hx-span class="hh-progress-bar"
-							><hx-span style:width={`${(plan.done / plan.total) * 100}%`}></hx-span></hx-span
-						>{/if}
+					<hx-span class="hh-progress-bar"
+						><hx-span style:width={`${(plan.done / plan.total) * 100}%`}></hx-span></hx-span
+					>
 					<hx-span class="hh-progress-text">{plan.done}/{plan.total}</hx-span>
 				</hx-span>
-				{#if plan.steps.length}
-					<hx-ol class="hh-steps">
-						{#each opened === plan.id ? plan.steps : plan.steps.slice(0, 3) as step (step.id)}
-							<hx-li class="hh-step" data-done={step.done}
-								><LinkifiedText text={step.title} /></hx-li
-							>
-						{/each}
-					</hx-ol>
-				{:else}<hx-p class="po-sessions">No steps recorded.</hx-p>{/if}
-				<hx-div class="po-callout-actions">
-					{#if plan.steps.length > 3}
-						<hx-button
-							class="po-action"
-							type="button"
-							aria-expanded={opened === plan.id}
-							onclick={() => (opened = opened === plan.id ? undefined : plan.id)}
-						>
-							{opened === plan.id ? 'Show fewer steps' : `Show ${count(plan.steps.length, 'step')}`}
-						</hx-button>
-					{/if}
-					{#if agent}<hx-button class="po-action" type="button" onclick={() => discuss(agent.id)}
-							>Discuss</hx-button
-						>{/if}
+			{/if}
+			{#if plan.steps.length}
+				<hx-ol class="hh-steps">
+					{#each opened === plan.id ? plan.steps : plan.steps.slice(0, 3) as step (step.id)}
+						<hx-li class="hh-step" data-done={step.done}><LinkifiedText text={step.title} /></hx-li>
+					{/each}
+				</hx-ol>
+			{/if}
+			<hx-div class="po-callout-actions">
+				{#if plan.steps.length > 3}
+					<hx-button
+						class="po-action"
+						type="button"
+						aria-expanded={opened === plan.id}
+						onclick={() => (opened = opened === plan.id ? undefined : plan.id)}
+					>
+						{opened === plan.id ? 'Show fewer steps' : `Show ${count(plan.steps.length, 'step')}`}
+					</hx-button>
+				{/if}
+				{#if agent}<hx-button class="po-action" type="button" onclick={() => discuss(agent.id)}
+						>Discuss</hx-button
+					>{/if}
+			</hx-div>
+		</hx-article>
+	{/snippet}
+
+	{#if filter === 'all'}
+		{#if activePlans.length}
+			<hx-section class="hh-group">
+				<hx-h3 class="po-band-title"
+					>Active <hx-span class="po-band-count">{activePlans.length}</hx-span></hx-h3
+				>
+				<hx-div class="po-grid hh-plan-grid">
+					{#each activePlans as plan (plan.id)}{@render planCard(plan)}{/each}
 				</hx-div>
-			</hx-article>
-		{/each}
-	</hx-div>
+			</hx-section>
+		{/if}
+		{#if draftPlans.length}
+			<hx-section class="hh-group">
+				<hx-h3 class="po-band-title"
+					>Draft <hx-span class="po-band-count">{draftPlans.length}</hx-span></hx-h3
+				>
+				<hx-div class="po-grid hh-plan-grid">
+					{#each draftPlans as plan (plan.id)}{@render planCard(plan)}{/each}
+				</hx-div>
+			</hx-section>
+		{/if}
+		{#if donePlans.length}
+			<hx-button
+				type="button"
+				class="po-action"
+				aria-expanded={showDone}
+				onclick={() => (showDone = !showDone)}
+			>
+				{showDone ? 'Hide done' : `Done (${donePlans.length})`}
+			</hx-button>
+			{#if showDone}
+				<hx-div class="po-grid hh-plan-grid">
+					{#each donePlans as plan (plan.id)}{@render planCard(plan)}{/each}
+				</hx-div>
+			{/if}
+		{/if}
+	{:else}
+		<hx-div class="po-grid hh-plan-grid">
+			{#each visible as plan (plan.id)}{@render planCard(plan)}{/each}
+		</hx-div>
+	{/if}
 {/if}

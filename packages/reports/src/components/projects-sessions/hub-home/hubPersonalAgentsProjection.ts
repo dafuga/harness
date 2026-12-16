@@ -94,22 +94,62 @@ function toPersonalSummary(
 	};
 }
 
+const TONE_RANK: Record<PersonalAgentSummary['status']['tone'], number> = {
+	needs: 0,
+	working: 1,
+	quiet: 2
+};
+
+/** One person can arrive twice (an id and a display name); the busier entry is the agent. */
+function sameNameRank(state: string, hasWork: boolean): number {
+	if (state === 'needs-you') return 0;
+	if (state === 'working') return 1;
+	return hasWork ? 2 : 3;
+}
+
+type WorkAgent = NonNullable<HomeView['agents']>[number];
+
+/** What a work agent is doing; an idle agent's pill already says so, so its line stays empty. */
+function workActivity(agent: WorkAgent): string {
+	if (agent.question) return `Asked: ${agent.question}`;
+	if (!agent.task || agent.task === 'No current Tracker item') return '';
+	return agent.task;
+}
+
+function toWorkSummary(agent: WorkAgent): PersonalAgentSummary {
+	return {
+		id: agent.id,
+		name: agent.name,
+		area: 'work',
+		status: workAgentStatus(agent.state),
+		activity: workActivity(agent),
+		followsLabel: ''
+	};
+}
+
+/** Keeps one entry per person, preferring the busier duplicate when a name arrives twice. */
+function addWorkAgent(
+	byId: Map<string, PersonalAgentSummary>,
+	byName: Map<string, { id: string; rank: number }>,
+	agent: WorkAgent
+): void {
+	const key = agent.name.trim().toLowerCase();
+	const rank = sameNameRank(agent.state, Boolean(agent.question || agent.task || agent.itemId));
+	const kept = byName.get(key);
+	if (kept && kept.rank <= rank) return;
+	if (kept) byId.delete(kept.id);
+	byId.set(agent.id, toWorkSummary(agent));
+	byName.set(key, { id: agent.id, rank });
+}
+
 /** Merges live work agents and personal/people agents for the Agents page. */
 export function mergedAgentSummaries(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null
 ): PersonalAgentSummary[] {
 	const byId = new Map<string, PersonalAgentSummary>();
-	for (const agent of view.agents ?? []) {
-		byId.set(agent.id, {
-			id: agent.id,
-			name: agent.name,
-			area: 'work',
-			status: workAgentStatus(agent.state),
-			activity: agent.question ? `Asked: ${agent.question}` : agent.task || 'Idle',
-			followsLabel: ''
-		});
-	}
+	const byName = new Map<string, { id: string; rank: number }>();
+	for (const agent of view.agents ?? []) addWorkAgent(byId, byName, agent);
 	const seenNames = new Set([...byId.values()].map((entry) => entry.name.toLowerCase()));
 	if (personal) {
 		for (const agent of personal.agents) {
@@ -119,7 +159,10 @@ export function mergedAgentSummaries(
 			}
 		}
 	}
-	return [...byId.values()];
+	// Needs you first, then working, then idle: the order Daniel scans by.
+	return [...byId.values()].sort(
+		(left, right) => TONE_RANK[left.status.tone] - TONE_RANK[right.status.tone]
+	);
 }
 
 function buildAgentTools(rawTools: readonly string[], followsNames: readonly string[]) {

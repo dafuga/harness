@@ -59,6 +59,11 @@
 	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
 	const tabPages = PAGES.filter((page) => TAB_IDS.includes(page.id));
 	const morePages = PAGES.filter((page) => !TAB_IDS.includes(page.id));
+	/** Sidebar groups: the daily pages, then the work pages; Settings and Vault pin to the bottom. */
+	const DAILY_IDS: HubPageId[] = ['home', 'tasks', 'reminders'];
+	const WORK_IDS: HubPageId[] = ['agents', 'projects', 'scheduled', 'plans'];
+	const dailyPages = PAGES.filter((page) => DAILY_IDS.includes(page.id));
+	const workPages = PAGES.filter((page) => WORK_IDS.includes(page.id));
 
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
 	const scoped = $derived(SCOPED_PAGES.includes(activePage));
@@ -105,8 +110,20 @@
 <hx-div class="hs-shell" data-page={activePage} data-scope={scope}>
 	<hx-nav class="hs-sidebar" aria-label="Pages">
 		<hx-div class="hs-brand">Harness Hub</hx-div>
-		{#each PAGES as page (page.id)}{@render pageLink(page)}{/each}
-		{#if onOpenVault}{@render vaultAction()}{/if}
+		<hx-div class="hs-nav-group">
+			<hx-span class="hs-nav-group-label" aria-hidden="true">Daily</hx-span>
+			{#each dailyPages as page (page.id)}{@render pageLink(page)}{/each}
+		</hx-div>
+		<hx-div class="hs-nav-group">
+			<hx-span class="hs-nav-group-label" aria-hidden="true">Work</hx-span>
+			{#each workPages as page (page.id)}{@render pageLink(page)}{/each}
+		</hx-div>
+		<hx-div class="hs-nav-tail">
+			{#each PAGES.filter((page) => page.id === 'settings') as page (page.id)}
+				{@render pageLink(page)}
+			{/each}
+			{#if onOpenVault}{@render vaultAction()}{/if}
+		</hx-div>
 	</hx-nav>
 
 	<hx-div class="hs-main">

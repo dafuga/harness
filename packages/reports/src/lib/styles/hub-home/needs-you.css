@@ -160,7 +160,39 @@
 	list-style: none;
 }
 .hh-home .hh-cos-empty {
+	display: flex;
 	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--hx-space-8);
+	padding: var(--hx-space-24);
+	text-align: center;
+}
+.hh-home .hh-cos-empty-title {
+	margin: 0;
+	font-weight: var(--hx-style-weight-semibold);
+}
+.hh-home .hh-cos-empty .po-sessions {
+	margin: 0;
+}
+.hh-home .hh-cos-suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--hx-space-8);
+	margin-top: var(--hx-space-8);
+}
+.hh-home .hh-cos-suggestion {
+	min-height: 44px;
+	padding: 0 var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	cursor: pointer;
 }
 @media (min-width: 561px) {
 	.hh-home dialog.hh-dialog:has(.hh-cos-widget) {

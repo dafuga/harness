@@ -196,6 +196,98 @@
 	box-shadow: var(--hx-shadow-overlay);
 }
 
+/* Vault on the web: a status tile and a plain empty state, never a bare note. */
+.hp-vault {
+	display: grid;
+	gap: var(--hx-space-16);
+}
+
+.hp-vault-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: var(--hx-space-12);
+}
+
+.hp-vault-tile {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-4);
+	padding: var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface-raised);
+}
+
+.hp-vault-tile-label {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+}
+
+.hp-vault-tile-count {
+	font-size: var(--hx-type-size-lg);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hp-vault-empty {
+	display: grid;
+	justify-items: center;
+	gap: var(--hx-space-6);
+	padding: var(--hx-space-24);
+	text-align: center;
+}
+
+.hp-vault-empty-title {
+	margin: 0;
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hp-vault-text {
+	margin: 0;
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-sm);
+}
+
+/* Settings: grouped sections in a form-width column, 24 px after the title, 16 px apart. */
+.hp-settings {
+	display: grid;
+	gap: var(--hx-space-16);
+	width: min(100%, 720px);
+}
+
+.hp-settings-group {
+	display: grid;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-18) var(--hx-space-20);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface);
+}
+
+.hp-settings-title {
+	margin: 0;
+	font-size: var(--hx-type-size-base);
+}
+
+/* Home's Work questions: one quiet line each, under the same Needs you heading as replies. */
+.hp-home-ask {
+	display: grid;
+	gap: var(--hx-space-2);
+	padding: var(--hx-space-12) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface);
+}
+
+.hp-home-ask-title {
+	font-weight: var(--hx-style-weight-semibold);
+	overflow-wrap: anywhere;
+}
+
+.hp-home-ask-meta {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+}
+
 /* Pad desktop shell content below floating agent dock; keep legacy topbar hidden. */
 .hs-shell .hs-content {
 	padding-bottom: var(--hx-layout-personal-sheet-clearance);

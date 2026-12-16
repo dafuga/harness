@@ -63,23 +63,27 @@
 					<hx-span class="pa-dot" aria-hidden="true"></hx-span>{agent.status.label}
 				</hx-span>
 			</hx-span>
-			<hx-span class="pa-activity">
-				{#if tagged}
-					<hx-span class="pa-area" data-area={agent.area}>
-						<hx-svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-							{#if agent.area === 'work'}
-								<hx-svg-path
-									d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"
-								/>
-							{:else}
-								<hx-svg-path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0" />
-							{/if}
-						</hx-svg>
-						{agent.area === 'work' ? 'Work' : 'Personal'}
-					</hx-span>
-				{/if}
-				<hx-span class="pa-clip">{agentLine(agent)}</hx-span>
-			</hx-span>
+			{#if tagged || agentLine(agent)}
+				<hx-span class="pa-activity">
+					{#if tagged}
+						<hx-span class="pa-area" data-area={agent.area}>
+							<hx-svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+								{#if agent.area === 'work'}
+									<hx-svg-path
+										d="M4 8h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"
+									/>
+								{:else}
+									<hx-svg-path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0" />
+								{/if}
+							</hx-svg>
+							{agent.area === 'work' ? 'Work' : 'Personal'}
+						</hx-span>
+					{/if}
+					{#if agentLine(agent)}<hx-span class="pa-clip" title={agentLine(agent)}
+							>{agentLine(agent)}</hx-span
+						>{/if}
+				</hx-span>
+			{/if}
 		</hx-span>
 		<hx-svg class="pa-chev" viewBox="0 0 24 24" aria-hidden="true">
 			<hx-svg-path d="M9 6l6 6-6 6" />

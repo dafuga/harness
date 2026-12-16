@@ -209,7 +209,20 @@
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 	border-radius: var(--hx-radius-control);
 	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
 	box-shadow: var(--home-shadow);
+}
+
+/* The name in the menu body colour, the address muted under it: never white on the menu. */
+.hh-home .hh-account-menu .account-name {
+	color: var(--hx-color-text);
+	font-weight: var(--hx-style-weight-semibold);
+}
+
+.hh-home .hh-account-menu .account-email {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-xs);
+	overflow-wrap: anywhere;
 }
 
 .hh-home .hh-live {

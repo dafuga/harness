@@ -26,6 +26,29 @@
 	font-weight: var(--hx-style-weight-semibold);
 }
 
+/* Daily pages, then work pages; Settings and Vault stay at the foot of the sidebar. */
+.hs-nav-group,
+.hs-nav-tail {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-4);
+}
+
+.hs-nav-group-label {
+	padding: var(--hx-space-8) var(--hx-space-12) var(--hx-space-4);
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-2xs);
+	font-weight: var(--hx-style-weight-semibold);
+	letter-spacing: var(--hx-style-tracking-wide);
+	text-transform: uppercase;
+}
+
+.hs-nav-tail {
+	margin-top: auto;
+	padding-top: var(--hx-space-12);
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+}
+
 .hs-nav-item {
 	position: relative;
 	display: flex;
@@ -104,7 +127,8 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--hx-space-12) var(--hx-space-16);
-	padding: var(--hx-space-24) var(--hx-space-32) var(--hx-space-16);
+	/* One page template everywhere: 24 px between the title and the first block. */
+	padding: var(--hx-space-24) var(--hx-space-32);
 }
 
 .hs-page-title {

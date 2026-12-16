@@ -8,7 +8,11 @@ import {
 import {
 	boardCardTime,
 	boardComputerName,
-	boardModel
+	boardModel,
+	boardTime,
+	boardTitle,
+	scrubInternal,
+	tidyTitle
 } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeBoardText';
 import type { HomeOpenAsk } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { boardNow, boardSources, item, run } from '../support/homeBoardSources';
@@ -192,6 +196,24 @@ describe('card words', () => {
 		expect(boardModel(null)).toBeNull();
 		expect(boardComputerName('daniel-primary-mbp')).toBe('Primary Mac');
 		expect(boardComputerName('studio-mac')).toBe('studio-mac');
+	});
+
+	test('titles drop Tracker chrome and excerpts drop internal ids', () => {
+		expect(tidyTitle('Original title: Fix the thing')).toBe('Fix the thing');
+		expect(tidyTitle('BuildFlexity : Keep going')).toBe('BuildFlexity: Keep going');
+		expect(boardTitle('Original title: Fix the thing')).toBe('Fix the thing');
+		expect(scrubInternal('001797421572678-000000-dcnuc3 not delivered to the run')).toBe(
+			'not delivered to the run'
+		);
+		expect(scrubInternal('e8fd6ee57b. Releasing overlap for ggzes1')).toBe(
+			'Releasing overlap for ggzes1'
+		);
+	});
+
+	test('a date states its year only outside the year being viewed', () => {
+		const now = Date.parse('2026-12-16T12:00:00Z');
+		expect(boardTime('2026-12-01T09:00:00Z', now)).not.toContain('2026');
+		expect(boardTime('2025-12-01T09:00:00Z', now)).toContain('2025');
 	});
 
 	test('an ETA in the past says so instead of showing a stale time', () => {

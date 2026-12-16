@@ -12,7 +12,14 @@
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { boardColumns } from './hubHomeBoardView';
-	import { boardComputerName, boardModel, boardTime, boardTitle } from './hubHomeBoardText';
+	import {
+		boardComputerName,
+		boardModel,
+		boardTime,
+		boardTitle,
+		scrubInternal,
+		tidyTitle
+	} from './hubHomeBoardText';
 	import { workNow } from './hubHomeLive';
 	import { waitingLine, waitingReason } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -35,7 +42,9 @@
 	} = $props();
 	const chat = homeCosChat();
 	const title = $derived(boardTitle(card.row.title));
-	const waiting = $derived(card.column === 'waiting' ? waitingLine(card) : null);
+	/** The full title once, cleaned; shown only when it says more than the cleaned title. */
+	const fullTitle = $derived(tidyTitle(card.row.title));
+	const waiting = $derived(card.column === 'waiting' ? scrubInternal(waitingLine(card)) : null);
 	/** A waiting task's full reason follows the short line, without repeating it. */
 	const why = $derived.by(() => {
 		const full = workNow(card.row);
@@ -51,8 +60,7 @@
 			['Model', boardModel(card.row.model)],
 			['Task type', card.row.taskType],
 			['Started', card.row.startedAt && boardTime(card.row.startedAt, now)],
-			[card.column === 'progress' ? 'ETA' : 'Due', card.due && boardTime(card.due, now)],
-			['Task', card.row.itemId]
+			[card.column === 'progress' ? 'ETA' : 'Due', card.due && boardTime(card.due, now)]
 		].filter((fact): fact is [string, string] => Boolean(fact[1]))
 	);
 </script>
@@ -70,9 +78,7 @@
 				{:else}<hx-span class="hb-tag">{state}</hx-span>{/if}
 			</hx-div>
 			{#if waiting}<hx-p class="hb-waiting-on"><LinkifiedText text={waiting} /></hx-p>{/if}
-			{#if title !== card.row.title}<hx-p class="hb-why"
-					><LinkifiedText text={card.row.title} /></hx-p
-				>{/if}
+			{#if title !== fullTitle}<hx-p class="hb-why"><LinkifiedText text={fullTitle} /></hx-p>{/if}
 			<hx-ul class="hb-facts">
 				{#each facts as [label, value] (label)}
 					<hx-li><hx-span class="hb-label">{label}</hx-span><hx-span>{value}</hx-span></hx-li>
@@ -85,7 +91,7 @@
 					{receipt}
 					viewerUrl={browserViewerUrl(card.ask.question)}
 				/>
-			{:else if why}<hx-p class="hb-why"><LinkifiedText text={why} /></hx-p>{/if}
+			{:else if why}<hx-p class="hb-why"><LinkifiedText text={scrubInternal(why)} /></hx-p>{/if}
 			<hx-div class="hb-detail-actions">
 				<hx-button
 					type="button"

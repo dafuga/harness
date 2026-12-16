@@ -190,7 +190,17 @@
 				</hx-ol>
 			</hx-div>
 		{:else}
-			<hx-p class="po-sessions hh-cos-empty">No messages yet.</hx-p>
+			<hx-div class="hh-cos-empty">
+				<hx-p class="hh-cos-empty-title">Ask Chief of Staff anything</hx-p>
+				<hx-p class="po-sessions">No messages yet.</hx-p>
+				<hx-div class="hh-cos-suggestions">
+					{#each ['What needs me?', "Status of today's work", "What's running now?"] as suggestion (suggestion)}
+						<hx-button type="button" class="hh-cos-suggestion" onclick={() => (draft = suggestion)}
+							>{suggestion}</hx-button
+						>
+					{/each}
+				</hx-div>
+			</hx-div>
 		{/if}
 		{#if chat.outgoing?.unavailable}
 			<hx-p class="po-sessions" role="status">Outgoing drafts are temporarily unavailable.</hx-p>
@@ -208,7 +218,11 @@
 		/>
 	</hx-div>
 	{#if editing && outgoingActions}
-		<HubHomeOutgoingDraftEditor draft={editing.draft} save={outgoingActions.edit} close={closeOutgoing} />
+		<HubHomeOutgoingDraftEditor
+			draft={editing.draft}
+			save={outgoingActions.edit}
+			close={closeOutgoing}
+		/>
 	{/if}
 </Modal>
 

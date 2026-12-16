@@ -3,7 +3,10 @@ import {
 	appThemeKey,
 	applyAppTheme,
 	readAppTheme,
-	saveAppTheme
+	readThemePreference,
+	resolveThemePreference,
+	saveAppTheme,
+	saveThemePreference
 } from '../../../src/utils/shared-primitives/readAppTheme';
 
 const stored = (value: string | null) => ({ getItem: () => value });
@@ -43,4 +46,18 @@ test.each([
 	applyAppTheme(theme, root);
 	expect(root.dataset).toEqual({ theme });
 	expect(meta.content).toBe(color);
+});
+
+test('system follows the device, and a fixed choice ignores it', () => {
+	expect(resolveThemePreference('system', true)).toBe('light');
+	expect(resolveThemePreference('system', false)).toBe('dark');
+	expect(resolveThemePreference('light', false)).toBe('light');
+	expect(resolveThemePreference('dark', true)).toBe('dark');
+	expect(readThemePreference(stored('system'))).toBe('system');
+	expect(readThemePreference(stored('other'))).toBe('dark');
+	const saved: string[][] = [];
+	expect(
+		saveThemePreference('system', { setItem: (key, value) => void saved.push([key, value]) })
+	).toBe(true);
+	expect(saved).toEqual([[appThemeKey, 'system']]);
 });

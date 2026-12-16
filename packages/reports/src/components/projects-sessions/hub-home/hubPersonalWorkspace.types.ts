@@ -127,6 +127,8 @@ export interface PersonalWorkspaceProps {
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
 	accountPanel?: Snippet;
+	/** Extra Settings sections (notifications, linked computers) supplied by the host app. */
+	settingsPanel?: Snippet;
 	onOpenVault?: () => void;
 	vaultPending?: number;
 	vaultError?: string;

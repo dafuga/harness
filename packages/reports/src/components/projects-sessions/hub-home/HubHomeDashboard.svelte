@@ -25,7 +25,11 @@
 		{#each tiles as tile (tile.id)}
 			<hx-li class="hs-tile" data-tile={tile.id}>
 				<hx-span class="hs-tile-label">{tile.label}</hx-span>
-				<hx-span class="hs-tile-count">{scopedCount(tile, scope)}</hx-span>
+				<hx-span
+					class="hs-tile-count"
+					data-active={scopedCount(tile, scope) > 0 ? 'true' : undefined}
+					>{scopedCount(tile, scope)}</hx-span
+				>
 			</hx-li>
 		{/each}
 	</hx-ul>

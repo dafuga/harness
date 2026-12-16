@@ -21,6 +21,7 @@
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
+	import LinkedComputers from '../accounts-access/LinkedComputers.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
@@ -199,6 +200,7 @@
 					pageOverrides={{ reminders: builtReminders }}
 				>
 					{#snippet accountPanel()}<AccountMenu />{/snippet}
+					{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
 				</HubPersonalWorkspace>{/if}
 		</hx-main>
 		{#if selected}

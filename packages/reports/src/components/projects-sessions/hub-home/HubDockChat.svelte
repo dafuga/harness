@@ -14,6 +14,7 @@
 	import { dockWait } from './hubDockModel';
 	import { askKey, homeCosChat } from './hubHomeChatContext.svelte';
 	import { messageStatusText, runTime } from './hubHomePresentation';
+	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeComposer from './HubHomeComposer.svelte';
 
@@ -96,7 +97,10 @@
 			{/each}
 		</hx-ol>
 	{:else if !open.length}
-		<hx-p class="hd-meta">No messages yet.</hx-p>
+		<EmptyState as="div" className="hd-empty">
+			<hx-p class="hd-empty-title">Ask {agent.name} anything</hx-p>
+			<hx-p class="hd-empty-text">No messages yet. Messages you send here go to this agent.</hx-p>
+		</EmptyState>
 	{/if}
 	{#each open as ask (askKey(ask))}
 		<hx-div class="hd-ask">

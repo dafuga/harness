@@ -4,7 +4,13 @@
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
-	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
+	import {
+		boardCardTime,
+		boardComputerName,
+		boardModel,
+		boardTitle,
+		scrubInternal
+	} from './hubHomeBoardText';
 	import { waitingLine } from './hubHomeWaiting';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
 
@@ -49,11 +55,13 @@
 		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
 	>
 	{#if card.ask}
-		<hx-span class="hb-line hb-question"><LinkifiedText text={card.ask.question} /></hx-span>
+		<hx-span class="hb-line hb-question"
+			><LinkifiedText text={scrubInternal(card.ask.question)} /></hx-span
+		>
 	{:else if card.column === 'waiting'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"
-				><LinkifiedText text={waitingLine(card)} /></hx-span
+				><LinkifiedText text={scrubInternal(waitingLine(card))} /></hx-span
 			></hx-p
 		>
 	{:else if card.column === 'done'}

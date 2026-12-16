@@ -130,7 +130,7 @@ export function liveNotice(reading: LinkedHome | null): string | null {
 	if (!reading.linked)
 		return 'No computer is linked to this account. This overview comes straight from your Mac over an encrypted connection.';
 	if (!reading.answered)
-		return 'No linked computer answered, so nothing here is current. Open Harness on your Mac to see what is running.';
+		return "Can't reach your Mac, so nothing here is current. Open Harness on your Mac to see what is running.";
 	if (reading.snapshot?.liveOverview) return null;
 	return reading.snapshot?.overview.status === 'ready'
 		? 'Update Harness on your Mac to see every project, session and run.'

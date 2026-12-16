@@ -29,6 +29,15 @@
 .hh-home .hh-plan-grid .hh-plan {
 	gap: var(--hx-space-14);
 }
+/* The plan title leads and stays two lines, however long the Tracker title is. */
+.hh-home .hh-plan .po-name {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow-wrap: anywhere;
+}
 .hh-home .hh-steps {
 	display: flex;
 	flex-direction: column;

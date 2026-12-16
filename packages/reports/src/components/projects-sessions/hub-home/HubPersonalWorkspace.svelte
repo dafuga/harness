@@ -4,6 +4,11 @@
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
+	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
+	import { tidyTitle } from './hubHomeBoardText';
+	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
+	import Modal from '$reports/components/Modal.svelte';
+	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
@@ -34,6 +39,7 @@
 		receipt,
 		initialPage = 'home',
 		accountPanel,
+		settingsPanel,
 		onOpenVault,
 		vaultPending = 0,
 		vaultError = '',
@@ -56,6 +62,8 @@
 			(pair) => pair.draft.status === 'draft'
 		)
 	);
+	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
+	const openVault = $derived(onOpenVault ?? (() => (state.vaultOpen = true)));
 	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
 	const chatDrafts = $derived(
 		(personal?.drafts ?? [])
@@ -86,10 +94,30 @@
 	{tiles}
 	onNavigate={navigate}
 	onScopeChange={changeScope}
-	{onOpenVault}
+	onOpenVault={openVault}
 	{vaultError}
 >
 	{#snippet computers()}
+		{#if view.openAsks.length}
+			<hx-section class="hp-section" aria-label="Needs you">
+				<hx-div class="hp-section-head">
+					<hx-h2 class="hp-section-title">Needs you</hx-h2>
+					<hx-button type="button" class="hp-secondary-btn" onclick={() => navigate('tasks')}
+						>Open Tasks</hx-button
+					>
+				</hx-div>
+				<hx-ul class="hp-reply-list" aria-label="Work questions waiting">
+					{#each view.openAsks as ask (ask.itemId)}
+						<hx-li class="hp-home-ask">
+							<hx-span class="hp-home-ask-title">{tidyTitle(ask.title)}</hx-span>
+							<hx-span class="hp-home-ask-meta"
+								>{ask.agentName} · waiting {waitAge(ask.since, view.now)}</hx-span
+							>
+						</hx-li>
+					{/each}
+				</hx-ul>
+			</hx-section>
+		{/if}
 		{#if scopedReplies.length}
 			<hx-section class="hp-section" aria-label="Needs you">
 				<hx-div class="hp-section-head">
@@ -159,7 +187,22 @@
 			{actions}
 		/>
 	{:else if activePage === 'settings'}
-		<hx-section class="hp-section">{@render accountPanel?.()}</hx-section>
+		<hx-div class="hp-settings">
+			{#if accountPanel}
+				<hx-section class="hp-settings-group" aria-label="Account">
+					<hx-h2 class="hp-settings-title">Account</hx-h2>
+					{@render accountPanel()}
+				</hx-section>
+			{/if}
+			<hx-section class="hp-settings-group" aria-label="Appearance">
+				<AppearanceSettings />
+			</hx-section>
+			{#if settingsPanel}
+				<hx-section class="hp-settings-group" aria-label="Notifications and linked computers">
+					{@render settingsPanel()}
+				</hx-section>
+			{/if}
+		</hx-div>
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button
@@ -216,3 +259,33 @@
 		}}
 	/>
 {/if}
+
+<Modal
+	isOpen={state.vaultOpen}
+	title="Vault"
+	variant="section"
+	onClose={() => (state.vaultOpen = false)}
+>
+	<hx-div class="hp-vault">
+		<hx-div class="hp-vault-tiles">
+			<hx-div class="hp-vault-tile">
+				<hx-span class="hp-vault-tile-label">Waiting requests</hx-span>
+				<hx-span class="hp-vault-tile-count">{vaultPending}</hx-span>
+			</hx-div>
+		</hx-div>
+		{#if vaultPending}
+			<hx-p class="hp-vault-text">
+				Requests waiting for approval appear here and on your paired iPhone. Approve or deny each
+				one where it appears; secrets are never shown on the web.
+			</hx-p>
+		{:else}
+			<EmptyState as="div" className="hp-vault-empty">
+				<hx-p class="hp-vault-empty-title">Nothing is waiting</hx-p>
+				<hx-p class="hp-vault-text">
+					When an app asks to use a login, the request appears here. Logins themselves live in
+					Harness on your paired iPhone.
+				</hx-p>
+			</EmptyState>
+		{/if}
+	</hx-div>
+</Modal>
