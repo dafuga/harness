@@ -36,14 +36,14 @@ function fixture({ root, git }: TemporaryRepo) {
 	return { bare, expected, other, outside, refs };
 }
 
-async function localBuild(root: string) {
+async function localBuild(root: string, flags: string[]) {
 	const program = new Command();
 	new BuildCommand().register(program);
 	const stop = new Error('stop before model execution');
 	const run = vi.spyOn(runner, 'runFactory').mockRejectedValue(stop);
 	const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
 	try {
-		const args = ['build', 'component', 'Tile', '--item', 'fixture', '--no-publish'];
+		const args = ['build', 'component', 'Tile', '--item', 'fixture', ...flags];
 		await expect(program.parseAsync(args, { from: 'user' })).rejects.toBe(stop);
 		expect(run.mock.calls[0][0]).toBe('UIBuildFactory');
 		return run.mock.calls[0][1];
@@ -53,8 +53,8 @@ async function localBuild(root: string) {
 	}
 }
 
-async function checkLocalReceipts(root: string, refs: () => string) {
-	const { inputs, outsideAdapter } = await localBuild(root);
+async function checkLocalReceipts(root: string, refs: () => string, flags: string[]) {
+	const { inputs, outsideAdapter } = await localBuild(root, flags);
 	const git = (action: string, request: Record<string, unknown>) =>
 		outsideAdapter!('git', action, request);
 	const initial = await executeWriteInitialReceipt(
@@ -80,7 +80,14 @@ test.each(['push-branch', 'push'])('git:%s publishes only the requested branch t
 	withTempRepo(async (repo) => {
 		const { git } = repo;
 		const { outside, expected, other, refs } = fixture(repo);
-		if (action === 'push-branch') await checkLocalReceipts(repo.root, refs);
+		if (action === 'push-branch') {
+			git('switch', '-qc', 'private/work');
+			git('branch', '-f', branch, 'HEAD');
+			await checkLocalReceipts(repo.root, refs, ['--no-publish']);
+			await checkLocalReceipts(repo.root, refs, ['--input', 'publish=false']);
+			expect(git('branch', '--show-current')).toBe('private/work');
+			git('branch', '-f', branch, expected);
+		}
 		git('config', 'push.followTags', 'true');
 		git('tag', '-a', 'sibling', '-m', 'not requested', expected);
 		git('config', 'remote.origin.push', 'refs/heads/main:refs/heads/extra');

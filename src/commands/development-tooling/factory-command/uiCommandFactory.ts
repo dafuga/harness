@@ -15,6 +15,16 @@ import { hostOutsideAdapter } from './factoryRunAdapters';
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
 const root = builtinFactoryRoot();
 
+function skipPublish(options: BuildOptions, supplied: Record<string, unknown>) {
+	return (
+		options.publish === false ||
+		supplied.publish === false ||
+		supplied.publish === 'false' ||
+		supplied['no-publish'] === true ||
+		supplied['--no-publish'] === true
+	);
+}
+
 function request(
 	kind: BuildKind,
 	name: string,
@@ -29,10 +39,7 @@ function request(
 		(options.from?.match(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/) ? options.from : undefined);
 	const common = {
 		...supplied,
-		'no-publish':
-			options.publish === false ||
-			supplied['no-publish'] === true ||
-			supplied['--no-publish'] === true,
+		'no-publish': skipPublish(options, supplied),
 		kind,
 		name,
 		...(options.video ? { video: true } : {}),
