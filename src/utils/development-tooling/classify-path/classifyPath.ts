@@ -24,6 +24,12 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	if (config.tests.some((pattern) => pathMatches(relative, pattern))) {
 		return { ...base, classification: 'test' };
 	}
+	if (
+		path.startsWith('packages/desktop/ios/') &&
+		(path.endsWith('.swift') || path.endsWith('.xcodeproj/project.pbxproj'))
+	) {
+		return { ...base, classification: 'source' };
+	}
 	const identity = unitIdentity(relative, workspace.name);
 	if (identity) return { ...base, classification: 'source', identity };
 	// Route-local modules participate in impact analysis without defining endpoints of their own.
