@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-15T18:19:29.910Z","name":"k0wzfz-drainer","goal":"Keep detached check workers alive when a later client cleans up abandoned submissions","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T18:19:50.285Z","loop":"k0wzfz-drainer","step":"spec","evidence":"A new submission reaped a detached worker after its SSH caller left. Preserve the worker under PID 1."}
+{"event":"step.completed","timestamp":"2026-12-15T18:19:54.090Z","loop":"k0wzfz-drainer","step":"coverage","evidence":"The process matrix covered serve only. The detached lifecycle test had no later client running cleanup. Exercise the real absolute-path drain command under PID 1."}
+{"event":"step.completed","timestamp":"2026-12-15T18:24:14.564Z","loop":"k0wzfz-drainer","step":"red","evidence":"707586244e0 failed two existing assertions by including the detached PID 9102."}
+{"event":"step.completed","timestamp":"2026-12-15T18:24:26.516Z","loop":"k0wzfz-drainer","step":"implement","evidence":"ab9c2738c6e excludes drain workers alongside serve workers. 88e71c436b7 formats the predicate."}
+{"event":"step.completed","timestamp":"2026-12-15T18:24:32.225Z","loop":"k0wzfz-drainer","step":"green","evidence":"88e71c436b7 passed the unchanged recorded regression. Orphan and detached-worker tests passed 12 of 12."}
