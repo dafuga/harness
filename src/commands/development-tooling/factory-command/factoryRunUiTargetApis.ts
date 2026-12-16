@@ -88,45 +88,81 @@ function blobAt(root: string, commit: string, path: string) {
 	return undefined;
 }
 
+function blobSource(root: string, commit: string, path: string) {
+	const id = blobAt(root, commit, path);
+	if (!id) return undefined;
+	const data = local(root, 'cat-file', 'blob', id);
+	const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+	const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+	if (
+		(file as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }).parseDiagnostics.length
+	)
+		invalid();
+	return file;
+}
+const typePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z][\w.-]*\.ts$/;
+function candidateName(joined: string, specifier: string) {
+	if (specifier.endsWith('.ts')) return joined;
+	if (/\.(?:m?js)$/.test(specifier)) return joined.replace(/\.(?:m?js)$/, '.ts');
+	return joined + '.ts';
+}
+function siblingPath(specifier: string, fromPath: string) {
+	const parts = fromPath.split('/').slice(0, -1);
+	for (const segment of specifier.split('/')) {
+		if (segment === '.' || segment === '') continue;
+		if (segment === '..') {
+			if (!parts.length) invalid();
+			parts.pop();
+		} else parts.push(segment);
+	}
+	const candidate = candidateName(parts.join('/'), specifier);
+	return typePath.test(candidate) ? candidate : undefined;
+}
+/** Only relative sibling type modules under src read through the pinned blob reader. */
+function typeResolver(root: string, commit: string) {
+	const cache = new Map<string, ts.SourceFile | undefined>();
+	const resolve = (specifier: string, fromPath: string) => {
+		if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined;
+		const key = fromPath + '\0' + specifier;
+		if (cache.has(key)) return cache.get(key);
+		const path = siblingPath(specifier, fromPath);
+		const found = path ? blobSource(root, commit, path) : undefined;
+		cache.set(key, found);
+		return found;
+	};
+	return resolve;
+}
+function readFacts(root: string, planCommit: string, prepared: unknown) {
+	const paths = targets(prepared);
+	if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
+		invalid();
+	const head = local(root, 'rev-parse', '--verify', planCommit + '^{commit}')
+		.toString()
+		.trim();
+	if (head !== planCommit) invalid();
+	const resolve = typeResolver(root, planCommit);
+	const facts = [];
+	for (const [path, componentName] of paths) {
+		const blob = blobAt(root, planCommit, path);
+		if (!blob) continue;
+		const source = local(root, 'cat-file', 'blob', blob);
+		const text = new TextDecoder('utf-8', { fatal: true }).decode(source);
+		const load = (file: string) => blobSource(root, planCommit, file) ?? invalid();
+		const reminder = reminderFacts(path, text, load);
+		if (reminder) {
+			facts.push({ path, componentName, blob, ...reminder });
+			continue;
+		}
+		const props = uiProps(text, false, resolve, path);
+		facts.push({ path, componentName, blob, props });
+	}
+	if (JSON.stringify(facts).length > 65536) invalid();
+	return { facts, resolve };
+}
 /** prepared must be the verified target:prepare output, never command or model input. */
 export function readUiTargetApis(root: string, planCommit: string, prepared: unknown) {
 	try {
-		const paths = targets(prepared);
-		if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
-			invalid();
-		if (
-			local(root, 'rev-parse', '--verify', planCommit + '^{commit}')
-				.toString()
-				.trim() !== planCommit
-		)
-			invalid();
-		const facts = [];
-		for (const [path, componentName] of paths) {
-			const blob = blobAt(root, planCommit, path);
-			if (!blob) continue;
-			const source = local(root, 'cat-file', 'blob', blob);
-			const text = new TextDecoder('utf-8', { fatal: true }).decode(source);
-			const reminder = reminderFacts(path, text, (file) => {
-				const id = blobAt(root, planCommit, file);
-				if (!id) invalid();
-				const data = local(root, 'cat-file', 'blob', id);
-				return ts.createSourceFile(
-					'types.ts',
-					new TextDecoder('utf-8', { fatal: true }).decode(data),
-					ts.ScriptTarget.Latest,
-					true,
-					ts.ScriptKind.TS
-				);
-			});
-			if (reminder) {
-				facts.push({ path, componentName, blob, ...reminder });
-				continue;
-			}
-			const props = uiProps(text);
-			facts.push({ path, componentName, blob, props });
-		}
-		if (JSON.stringify(facts).length > 65536) invalid();
-		return facts;
+		return readFacts(root, planCommit, prepared).facts;
 	} catch {
 		return invalid();
 	}
@@ -141,17 +177,17 @@ function compatible(original: ReturnType<typeof uiProps>, candidate: ReturnType<
 	}
 	return [...next.values()].every((prop) => prop.optional);
 }
-
 function checkGenerated(
 	root: string,
 	target: ReturnType<typeof readUiTargetApis>[number],
-	source: string
+	source: string,
+	resolve: ReturnType<typeof typeResolver>
 ) {
 	const prior = () => uiInstance(local(root, 'cat-file', 'blob', target.blob).toString());
 	if (sameReminderApi(target.path, prior, source)) return;
 	const reviewed = reviewedProps(target.path, source, target.blob);
 	if (reviewed && reviewed.length !== target.props.length) invalid();
-	const fields = reviewed ?? uiProps(source, true);
+	const fields = reviewed ?? uiProps(source, true, resolve, target.path);
 	if (!compatible(target.props, fields)) invalid();
 }
 /** Recompute the pinned declarations before rendering. Never trust model-supplied API claims. */
@@ -170,11 +206,11 @@ export function assertUiTargetApis(
 			candidate.set(file.path, file.content);
 		}
 		if (paths.size) invalid();
-		const facts = readUiTargetApis(root, planCommit, prepared);
+		const { facts, resolve } = readFacts(root, planCommit, prepared);
 		for (const target of facts) {
 			const source = candidate.get(target.path);
 			if (!source) invalid();
-			checkGenerated(root, target, source);
+			checkGenerated(root, target, source, resolve);
 		}
 		return facts;
 	} catch {
