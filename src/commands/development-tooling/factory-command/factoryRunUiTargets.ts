@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { proposal } from './uiWiringPlan';
 import { verifiedPageDependency } from './factoryUiPageDependencies';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +10,11 @@ import { z } from 'zod';
 
 const text = z.string().refine((value) => value.trim().length > 0);
 const names = z.array(text).refine((values) => new Set(values).size === values.length);
+const stateList = proposal.shape.states.refine(
+	(rows) => new Set(rows.map((r) => r.name)).size === rows.length && rows.some((r) => 'shows' in r)
+);
 const component = z.object({
+	states: stateList.optional(),
 	path: text.optional(),
 	componentName: text.optional(),
 	content: text.optional(),
@@ -18,16 +23,15 @@ const component = z.object({
 });
 const uiPlan = z.object({
 	schemaVersion: z.literal(1),
+	uiWiring: z.object({ states: stateList }).optional(),
 	item: text.optional(),
 	name: text,
 	parts: names,
 	sections: z.array(component.extend({ id: text })),
 	shared: z.array(component.extend({ name: text }))
 });
-const part = z.union([
-	text,
-	component.extend({ name: text, id: text, part: text, title: text }).partial()
-]);
+const identified = component.extend({ name: text, id: text, part: text, title: text });
+const part = z.union([text, identified.partial()]);
 const parts = z.array(part).min(1);
 const binding = z.object({
 	item: text.regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/),
@@ -99,9 +103,7 @@ function readPlan(bytes: Buffer, supplied: unknown) {
 	if (!result.success || !isDeepStrictEqual(value, supplied)) invalid('Committed UI plan mismatch');
 	return result.data;
 }
-
 const scope = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z][\w]*\.svelte$/;
-
 function checkPath(root: string, path: string, files: Map<string, string>) {
 	if (!scope.test(path)) invalid('Expected a scoped Svelte source path');
 	let current = '';
@@ -138,7 +140,6 @@ function catalog(plan: z.infer<typeof uiPlan>) {
 		invalid('Incomplete UI plan');
 	return { shared, entries };
 }
-
 function partName(value: z.infer<typeof part>) {
 	if (typeof value === 'string') return value;
 	return value.name ?? value.id ?? value.part ?? value.title ?? invalid('Unnamed UI part');
@@ -174,7 +175,6 @@ function settled(plan: z.infer<typeof binding>['plan'], allowed: string[]) {
 		invalid('Inconsistent planned parts');
 	return selected;
 }
-
 function checkBinding(value: z.infer<typeof part>, row: z.infer<typeof component>) {
 	if (typeof value === 'string') return;
 	for (const key of ['path', 'componentName', 'content', 'sharedDependencies'] as const) {
@@ -208,13 +208,13 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 			invalid('Unknown shared dependency');
 		const row = { part, target: path, path, componentName, content, sharedDependencies };
 		checkBinding(value, row);
-		return { ...row, planSha256: request.planSha256 };
+		const declared = entry.states ?? approved.uiWiring?.states;
+		const states = declared?.filter((s) => 'shows' in s).map((s) => s.name);
+		return { ...row, ...(states ? { states } : {}), planSha256: request.planSha256 };
 	});
 	const target = request.targets[0];
-	if (
-		!['page', 'component', 'feature'].includes(target) &&
-		prepared.some((row) => row.path !== target)
-	)
+	const grouped = ['page', 'component', 'feature'].includes(target);
+	if (!grouped && prepared.some((row) => row.path !== target))
 		invalid('Target is outside the settled build');
 	const judgeRows = prepared.map((row) => ({ ...row, status: 'pending-review' }));
 	return { ok: true, prepared, judgeRows };

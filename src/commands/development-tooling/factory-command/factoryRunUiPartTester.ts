@@ -18,7 +18,17 @@ const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).dige
 const text = z.string().regex(/\S/);
 const identity = { part: text, target: text, path: text, componentName: text, content: text };
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-const row = z.strictObject({ ...identity, sharedDependencies: z.array(text), planSha256: digest });
+const states = z
+	.array(text)
+	.min(1)
+	.max(80)
+	.refine((names) => new Set(names).size === names.length);
+const row = z.strictObject({
+	...identity,
+	states: states.optional(),
+	sharedDependencies: z.array(text),
+	planSha256: digest
+});
 const file = z.strictObject({ path: text, content: text });
 
 function requireProof(condition: unknown, reason: string): asserts condition {
@@ -51,7 +61,12 @@ function candidate(req: Record<string, unknown>) {
 	const { files } = z.strictObject({ files: z.array(file) }).parse(JSON.parse(code));
 	const { part, target, planSha256 } = selected;
 	const rowSha256 = hash(JSON.stringify(rows[prepared.indexOf(selected)]));
-	return { files, prepared, proof: { part, target, planSha256, codeSha256, rowSha256 } };
+	return {
+		files,
+		prepared,
+		states: selected.states,
+		proof: { part, target, planSha256, codeSha256, rowSha256 }
+	};
 }
 
 function checkPath(root: string, path: string) {
@@ -113,21 +128,7 @@ export async function runUiPartTester(
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');
-		const selected = input.files.find((file) => file.path === input.proof.target);
-		requireProof(selected, 'Missing component');
-		const styles = hubStyles(root, request, input.proof);
-		const mounted = await uiPartMount(
-			request,
-			input.proof.target,
-			selected.content,
-			!!styles?.slot
-		);
-		const imports = await uiRuntime(outDir, modules);
-		modules.set('/', documentHtml(imports, styles));
-		modules.set('/mount.js', mounted.entry);
-		const shots = await render(root, modules, input.proof.part, mounted);
-		const screenshots = saveUiPart(outDir, shots, input.proof);
-		return { ok: true, passed: true, ...input.proof, screenshots };
+		return await captureStates(root, request, outDir, input, modules);
 	} catch (error) {
 		forgetUiRuntime(outDir);
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
@@ -148,4 +149,35 @@ function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
 	const scope = styles.shared ? ' class="home-scheme"' : '';
 	const page = styles.shared ? ' class="home-page hh-home"' : '';
 	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
+}
+
+async function captureStates(
+	root: string,
+	request: Record<string, unknown>,
+	outDir: string,
+	input: ReturnType<typeof candidate>,
+	modules: Map<string, string>
+) {
+	const { proof } = input;
+	const selected = input.files.find((file) => file.path === proof.target);
+	requireProof(selected, 'Missing component');
+	const styles = hubStyles(root, request, proof);
+	const imports = await uiRuntime(outDir, modules);
+	modules.set('/', documentHtml(imports, styles));
+	const results = [];
+	for (const state of input.states ?? [undefined]) {
+		const mounted = await uiPartMount(
+			request,
+			proof.target,
+			selected.content,
+			!!styles?.slot,
+			state
+		);
+		modules.set('/mount.js', mounted.entry);
+		const shots = await render(root, modules, proof.part, mounted);
+		const evidence = { ...proof, state: state ?? (mounted.fixture ? 'populated' : 'default') };
+		results.push({ state: evidence.state, screenshots: saveUiPart(outDir, shots, evidence) });
+	}
+	const primary = results.find((r) => r.state === 'populated') ?? results[0];
+	return { ok: true, passed: true, ...proof, screenshots: primary.screenshots, states: results };
 }

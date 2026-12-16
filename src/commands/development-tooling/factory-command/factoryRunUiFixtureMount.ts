@@ -54,21 +54,32 @@ export async function uiPartMount(
 	request: Record<string, unknown>,
 	target: string,
 	source: string,
-	pageSlot = false
-) {
+	pageSlot = false,
+	state?: string
+): Promise<{
+	fixture: boolean;
+	state?: string;
+	entry: string;
+	mount?: { target: string; props: Record<string, unknown> };
+}> {
 	const mountTarget = pageSlot ? 'document.querySelector("[data-page-slot]")' : 'document.body';
 	const component = 'import App from "/' + target + '";';
 	if (request.visualFixture === undefined) {
 		return {
 			fixture: false,
-			entry:
-				'import {mount} from "svelte"; ' + component + ' mount(App,{target:' + mountTarget + '});'
+			state,
+			entry: `import {mount} from "svelte"; ${component}
+ mount(App,{target:${mountTarget},props:JSON.parse(${literal({ state })})});`
 		};
 	}
 	const verifier = './factoryRunUiVisualFixture';
 	const { uiVisualFixtureProps } = await import(verifier);
 	const selected: unknown = uiVisualFixtureProps(request);
 	const { props, snippets } = mountData(target, source, selected);
+	if (state !== undefined) {
+		if (snippets.includes('state')) throw Error('Cannot replace a snippet with a UI state');
+		props.state = state;
+	}
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
@@ -78,6 +89,7 @@ export async function uiPartMount(
  mount(App,{target:${mountTarget},props});`;
 	return {
 		fixture: true,
+		state,
 		entry,
 		mount:
 			pageSlot ||

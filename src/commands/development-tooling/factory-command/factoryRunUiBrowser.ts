@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { captureSizes } from './factoryRunUiPartCapture';
 import { renderPart } from './factoryRunUiRender';
 
 const shot = z.strictObject({
@@ -18,21 +19,11 @@ const response = z.union([
 	z.strictObject({ error: z.string().max(256), stage: z.string().optional() })
 ]);
 
-function checked(shots: z.infer<typeof shot>[], fixture: boolean) {
-	const sizes = fixture
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+function checked(shots: z.infer<typeof shot>[]) {
 	if (
 		!isDeepStrictEqual(
 			shots.map((s) => [s.width, s.height]),
-			sizes
+			captureSizes
 		)
 	)
 		throw Error('Incomplete capture');
@@ -68,7 +59,7 @@ export async function renderWorker(
 		root,
 		modules: [...modules],
 		part,
-		mounted: { fixture: mounted.fixture, mount: mounted.mount }
+		mounted: { fixture: mounted.fixture, mount: mounted.mount, state: mounted.state }
 	});
 	let result = await attempt(input);
 	if (
@@ -79,7 +70,7 @@ export async function renderWorker(
 		result = await attempt(input);
 	if ('error' in result)
 		throw Object.assign(Error(result.error), { stage: result.stage, code: 'PART_REVIEW_FAILED' });
-	return checked(result.shots, mounted.fixture);
+	return checked(result.shots);
 }
 
 export function render(...args: Parameters<typeof renderPart>) {
