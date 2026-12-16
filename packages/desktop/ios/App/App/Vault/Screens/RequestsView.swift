@@ -161,7 +161,10 @@ struct PrivateBrowserReviewView: View {
             Text("No saved card is available for this request.")
         }
     }
+}
 
+@available(iOS 17.0, *)
+extension PrivateBrowserReviewView {
     private var entry: some View {
         Section("Secure input") {
             ForEach(offer.fieldNames, id: \.self) { name in

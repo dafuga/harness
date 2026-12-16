@@ -122,7 +122,9 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
         )
         return try JSONEncoder().encode(Submission(offer: self, sealed: sealed))
     }
+}
 
+extension PrivateBrowserOffer {
     private struct Submission: Encodable {
         let offer: PrivateBrowserOffer
         let sealed: SecretEnvelope

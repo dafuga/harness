@@ -135,15 +135,15 @@ final class VaultClaimAttempts {
         return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }, send: send)
     }
 
-    func signature(_ input: Data, for id: String, until expiry: Int64,
+    func signature(_ input: Data, for request: (id: String, expiresAt: Int64),
                    sign: BrokerClient.Sign, validate: () throws -> Void) throws -> Data {
         try Task.checkCancellation()
-        guard !contains(id) else { throw BrokerError.expired }
+        guard !contains(request.id) else { throw BrokerError.expired }
         try validate()
         let signature = try sign(input)
         try Task.checkCancellation()
         try validate()
-        attempted[id] = expiry
+        attempted[request.id] = request.expiresAt
         return signature
     }
 }
