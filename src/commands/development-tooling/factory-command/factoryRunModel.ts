@@ -168,7 +168,6 @@ function diagnosisFact(key: string, value: unknown) {
 		? '[PNG omitted from diagnosis]'
 		: value;
 }
-
 function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<string, unknown>) {
 	const step = spec.id;
 	// UIPlanFactory infer-data asks only for the DOM inventory. Later steps still need the captures.
@@ -190,9 +189,11 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 
 function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
 	const rows = facts['judge-rows'];
-	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
-		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
-	return prompt;
+	if (name !== 'UIBuildFactory' || id !== 'code-part') return prompt;
+	if (Array.isArray(rows) && rows.length > 1)
+		prompt =
+			'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
+	return `${prompt} For rows with states, accept an optional string state prop. Render the corresponding UI for every named state and expose the active name as data-state on the visible data-part element. Preserve the default behavior when omitted.`;
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
