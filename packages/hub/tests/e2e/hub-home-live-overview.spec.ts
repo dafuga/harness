@@ -194,7 +194,7 @@ test('a linked Mac that is off is reported as not answering', async ({ page }) =
 	await openTasks(page);
 
 	await expect(page.getByRole('status', { name: 'System alerts' })).toContainText(
-		'No linked computer answered'
+		"Can't reach your Mac"
 	);
 	await expect(page.locator('.hb-card')).toHaveCount(0);
 	await expectNoSidewaysScroll(page, 390);

@@ -91,6 +91,12 @@
 	font-weight: var(--hx-style-weight-semibold);
 }
 
+/* The one tile that asks for action carries the brand tint while it waits. */
+.hs-tile[data-tile='needs-you']:has(.hs-tile-count[data-active='true']) {
+	border-color: var(--hx-color-primary-line);
+	background: color-mix(in srgb, var(--hx-color-primary) 12%, var(--hx-color-surface-raised));
+}
+
 .hs-dashboard-section {
 	display: flex;
 	flex-direction: column;

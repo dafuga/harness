@@ -17,8 +17,8 @@
 </script>
 
 <!-- Leaving the workspace is a document navigation: its history entries are its own. -->
-{#if session.actor}<hx-span class="account-name" title={session.actor.email}
-		>{session.actor.name}</hx-span
+{#if session.actor}<hx-span class="account-name">{session.actor.name}</hx-span><hx-span
+		class="account-email">{session.actor.email}</hx-span
 	><hx-a href={resolve('/projects')} data-sveltekit-reload>Projects</hx-a>
 	<hx-a href={resolve('/devices')}>Devices</hx-a>
 	<!-- A project's bar has no room for it on a phone; Settings stays one step away. -->

@@ -54,6 +54,24 @@
 	opacity: var(--hx-opacity-full);
 	border-color: var(--home-accent);
 }
+/* An empty thread sits in the middle of the chat, not in a corner. */
+.hh-home .hd-empty {
+	display: grid;
+	justify-items: center;
+	gap: var(--hx-space-6);
+	margin: auto;
+	padding: var(--hx-space-24);
+	text-align: center;
+}
+.hh-home .hd-empty-title {
+	margin: 0;
+	font-weight: var(--hx-style-weight-semibold);
+}
+.hh-home .hd-empty-text {
+	margin: 0;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+}
 .hh-home .hd-compose .hh-send {
 	width: auto;
 	min-width: var(--hx-space-48);

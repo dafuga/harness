@@ -75,7 +75,10 @@
 			(function () {
 				var theme = 'dark';
 				try {
-					if (localStorage.getItem('harness.theme') === 'light') theme = 'light';
+					var chosen = localStorage.getItem('harness.theme');
+					if (chosen === 'system')
+						chosen = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+					if (chosen === 'light') theme = 'light';
 				} catch (error) {
 					/* Storage can be unreadable; dark is the default. */
 				}

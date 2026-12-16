@@ -50,7 +50,11 @@ export function boardTime(value: string, now: number): string {
 	if (days === 0) return clock.format(at);
 	if (days === -1) return 'Yesterday';
 	if (days === 1) return `Tomorrow ${clock.format(at)}`;
-	return Math.abs(days) < 7 ? weekday.format(at) : date.format(at);
+	if (Math.abs(days) < 7) return weekday.format(at);
+	// The year is stated only when it is not the year being viewed.
+	return at.getFullYear() === new Date(now).getFullYear()
+		? date.format(at)
+		: `${date.format(at)} ${at.getFullYear()}`;
 }
 
 /** An unfinished, unblocked task's words: its queue place or launch hold, then its ETA. */
@@ -73,11 +77,28 @@ export function boardCardTime(card: View.BoardViewCard, now: number): string {
 	return openTime(card, now);
 }
 
+/** @pure A title without Tracker chrome: no "Original title:" label, no space before a colon. */
+export function tidyTitle(title: string): string {
+	return title.replace(/^\s*Original title:\s*/i, '').replace(/\s+:/g, ':');
+}
+
+/** @pure Internal noise an excerpt never needs: Tracker answer/message ids and long hashes. */
+export function scrubInternal(text: string): string {
+	return text
+		.replace(/\b\d{12,}(?:-\d+)*-[a-z0-9]{4,}\b/gi, '')
+		.replace(/^\s*[0-9a-f]{8,}\.\s*/, '')
+		.replace(/\b[0-9a-f]{32,}\b/gi, '')
+		.replace(/\s{2,}/g, ' ')
+		.trim();
+}
+
 /** @pure A title as a card reads it: a link is named by its site; the panel keeps the whole link. */
 export function boardTitle(title: string): string {
-	return linkSegments(title)
-		.map(({ href, text }) => (href ? new URL(href).hostname : text))
-		.join('');
+	return scrubInternal(
+		linkSegments(tidyTitle(title))
+			.map(({ href, text }) => (href ? new URL(href).hostname : text))
+			.join('')
+	);
 }
 
 /** @pure What an empty column says. */
@@ -105,7 +126,7 @@ function linkedNotice(view: HomeView): { text: string; connect?: string } {
 		};
 	if (reading.unlisted || (reading.linked && !reading.answered))
 		return {
-			text: 'No linked Mac answered, so only questions for you are listed. Open Harness on your Mac.'
+			text: "Can't reach your Mac, so only questions for you are listed. Open Harness on your Mac."
 		};
 	return { text: `${liveNotice(reading)} Only questions for you are listed.`, connect };
 }

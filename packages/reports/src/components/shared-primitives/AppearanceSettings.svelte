@@ -5,35 +5,49 @@
 	import { onMount } from 'svelte';
 	import {
 		applyAppTheme,
-		readAppTheme,
-		saveAppTheme
+		prefersLight,
+		resolveThemePreference,
+		readThemePreference,
+		saveThemePreference
 	} from '../../utils/shared-primitives/readAppTheme';
+	import type { ThemePreference } from '../../utils/shared-primitives/readAppTheme.types';
 	/** The theme of this device. It applies at once, to every page of the app. */
-	let light = $state(false);
+	let choice = $state<ThemePreference>('dark');
 	let saved = $state(true);
+	const options: { value: ThemePreference; label: string }[] = [
+		{ value: 'dark', label: 'Dark' },
+		{ value: 'light', label: 'Light' },
+		{ value: 'system', label: 'System' }
+	];
 	onMount(() => {
-		light = readAppTheme() === 'light';
+		choice = readThemePreference();
+		const query = globalThis.matchMedia?.('(prefers-color-scheme: light)');
+		const follow = () => {
+			if (choice === 'system') applyAppTheme(resolveThemePreference('system', prefersLight()));
+		};
+		query?.addEventListener?.('change', follow);
+		return () => query?.removeEventListener?.('change', follow);
 	});
-	function choose(checked: boolean) {
-		light = checked;
-		const theme = checked ? 'light' : 'dark';
-		applyAppTheme(theme);
-		saved = saveAppTheme(theme);
+	function choose(next: ThemePreference) {
+		choice = next;
+		applyAppTheme(resolveThemePreference(next, prefersLight()));
+		saved = saveThemePreference(next);
 	}
 </script>
 
 <hx-section class="appearance-settings" data-harness-component="appearance-settings">
 	<hx-h2>Appearance</hx-h2>
-	<hx-label class="appearance-setting">
-		<hx-span>Light mode</hx-span>
-		<hx-input
-			type="checkbox"
-			role="switch"
-			checked={light}
-			onchange={(event) => choose(event.currentTarget.checked)}
-		/>
-	</hx-label>
-	<hx-small>Harness uses dark mode unless you turn this on. Kept on this device.</hx-small>
+	<hx-div class="appearance-choice" role="group" aria-label="Theme">
+		{#each options as option (option.value)}
+			<hx-button
+				type="button"
+				class="appearance-option"
+				aria-pressed={choice === option.value}
+				onclick={() => choose(option.value)}>{option.label}</hx-button
+			>
+		{/each}
+	</hx-div>
+	<hx-small>Dark is the default. System follows this device's light or dark setting.</hx-small>
 	{#if !saved}<hx-p class="appearance-error" role="alert">
 			Not saved; this choice resets when the page reloads.
 		</hx-p>{/if}
@@ -55,47 +69,31 @@
 		border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 		font-size: var(--hx-type-size-base);
 	}
-	.appearance-setting {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--hx-space-16);
-		min-height: 44px;
-		cursor: pointer;
-		font-weight: var(--hx-style-weight-semibold);
-	}
-	input[role='switch'] {
-		position: relative;
-		flex: none;
-		appearance: none;
-		width: 48px;
-		height: 28px;
-		margin: 0;
-		padding: 0;
-		border: var(--hx-border-thin) solid var(--hx-color-text-muted);
-		border-radius: var(--hx-radius-pill);
+	.appearance-choice {
+		display: inline-flex;
+		gap: var(--hx-space-2);
+		width: fit-content;
+		max-width: 100%;
+		padding: var(--hx-space-3);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-large);
 		background: var(--hx-color-surface-raised);
+	}
+	.appearance-option {
+		min-height: 44px;
+		padding: 0 var(--hx-space-16);
+		border: 0;
+		border-radius: var(--hx-radius-small);
+		background: transparent;
+		color: var(--hx-color-text-supporting);
+		font: inherit;
+		font-weight: var(--hx-style-weight-semibold);
 		cursor: pointer;
-		transition: background var(--hx-motion-fast) var(--hx-motion-ease);
 	}
-	input[role='switch']::after {
-		content: '';
-		position: absolute;
-		top: 3px;
-		left: 3px;
-		width: 20px;
-		height: 20px;
-		border-radius: var(--hx-radius-round);
-		background: var(--hx-color-text-muted);
-		transition: translate var(--hx-motion-fast) var(--hx-motion-ease);
-	}
-	input[role='switch']:checked {
-		border-color: var(--hx-color-primary);
-		background: var(--hx-color-primary);
-	}
-	input[role='switch']:checked::after {
-		background: var(--hx-color-primary-contrast);
-		translate: 20px 0;
+	.appearance-option[aria-pressed='true'] {
+		background: var(--hx-color-selected);
+		color: var(--hx-color-text);
+		box-shadow: inset 0 0 0 var(--hx-border-thin) var(--hx-color-border-strong);
 	}
 	small {
 		color: var(--hx-color-text-muted);
@@ -104,11 +102,5 @@
 	.appearance-error {
 		margin: 0;
 		color: var(--hx-color-error);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		input[role='switch'],
-		input[role='switch']::after {
-			transition: none;
-		}
 	}
 </style>

@@ -59,7 +59,7 @@ async function shot(page: Page, name: string) {
 	await page.screenshot({ path: join(directory, `${name}.png`) });
 }
 
-test('dark is the default and the Settings switch keeps light on this device', async ({ page }) => {
+test('dark is the default and Settings keeps the chosen theme on this device', async ({ page }) => {
 	await signedIn(page, 'desktop');
 	await page.emulateMedia({ colorScheme: 'light' });
 	await recordFirstPaint(page);
@@ -71,23 +71,31 @@ test('dark is the default and the Settings switch keeps light on this device', a
 
 	await page.getByRole('button', { name: 'Account' }).click();
 	await page.getByRole('link', { name: 'Settings' }).click();
-	const toggle = page.getByRole('switch', { name: 'Light mode' });
-	await expect(toggle).not.toBeChecked();
-	await toggle.click();
-	await expect(toggle).toBeChecked();
+	const lightChoice = page.getByRole('button', { name: 'Light', exact: true });
+	const darkChoice = page.getByRole('button', { name: 'Dark', exact: true });
+	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
+	await lightChoice.click();
+	await expect(lightChoice).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.locator('html')).toHaveCSS('background-color', light);
 	await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
 	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f2efe3');
 
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.reload();
-	await expect(toggle).toBeChecked();
+	await expect(lightChoice).toHaveAttribute('aria-pressed', 'true');
 	expect(await firstPaint(page)).toEqual(['light', light]);
-	await toggle.click();
+	await darkChoice.click();
 	await expect(page.locator('html')).toHaveCSS('background-color', dark);
 	await page.reload();
-	await expect(toggle).not.toBeChecked();
+	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
+
+	// System follows the device scheme, before the first paint as well as after.
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.getByRole('button', { name: 'System', exact: true }).click();
+	await expect(page.locator('html')).toHaveCSS('background-color', light);
+	await page.reload();
+	expect(await firstPaint(page)).toEqual(['light', light]);
 });
 
 for (const theme of ['dark', 'light'] as const)

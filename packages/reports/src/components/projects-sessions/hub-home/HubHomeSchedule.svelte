@@ -8,6 +8,7 @@
 	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { runDay, runTime } from './hubHomePresentation';
 	import { scheduledChatItem } from './hubHomeMessages';
+	import { tidyTitle } from './hubHomeBoardText';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import HubHomeSkeleton from './HubHomeSkeleton.svelte';
 
@@ -58,7 +59,9 @@
 							<hx-div class="hh-row hh-row-target">
 								<hx-time class="hh-agenda-time" datetime={run.at}>{runTime(run.at)}</hx-time>
 								<hx-span class="po-item-text">
-									<hx-span class="po-item-title"><LinkifiedText text={run.title} /></hx-span>
+									<hx-span class="po-item-title"
+										><LinkifiedText text={tidyTitle(run.title)} /></hx-span
+									>
 									<hx-span class="po-item-meta"
 										>{[run.agent, run.machine].filter(Boolean).join(' · ')}</hx-span
 									>
@@ -76,7 +79,7 @@
 								<hx-button
 									type="button"
 									class="hh-open-row"
-									aria-label={run.title}
+									aria-label={tidyTitle(run.title)}
 									aria-haspopup="dialog"
 									onclick={(event) => chat?.open(event.currentTarget, scheduledChatItem(run))}
 								></hx-button>
