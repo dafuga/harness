@@ -2,7 +2,7 @@
 	"name": "k885-columns",
 	"goal": "Keep 18 wide glyphs visible on mobile across platform fonts without page overflow.",
 	"createdAt": "2026-12-16T14:17:50.099Z",
-	"updatedAt": "2026-12-16T14:20:07.065Z",
+	"updatedAt": "2026-12-16T14:20:09.760Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,7 +34,9 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T14:20:09.760Z",
+			"evidence": "Reduced horizontal row and cell padding by four pixels per side at widths up to 400px. Vertical spacing and type remain unchanged."
 		},
 		{
 			"id": "green",
