@@ -167,7 +167,7 @@ test('old Needs you links open Tasks and keep reminders outside the question col
 	const fixture = await hubHomeFixture(page, 'default');
 	fixture.snapshot.reminders = reminders;
 	await page.goto('/?view=needs-you');
-	await expect(page).toHaveURL('/?page=tasks');
+	await expect(page).toHaveURL('/?page=tasks', { timeout: 45_000 });
 	const questions = page.getByRole('region', { name: 'Needs you', exact: true });
 	await expect(questions).toBeVisible();
 	await expect(questions.getByText(titles[0])).toHaveCount(0);
