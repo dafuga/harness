@@ -38,7 +38,7 @@
 	let opener: HTMLElement | null = null;
 	const choose = (next: BoardColumnId) => (chosen = next);
 	const swipe = boardColumnSwipe(() => column, choose);
-	/** A confirmed answer leaves the board at once, before the next reading drops its question. */
+	/** Hide a submitted question while Tracker processes it. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
 	/** A phone shows one column: the one picked, else Needs you while a question is open. */
@@ -53,11 +53,14 @@
 			now: view.now
 		});
 	});
-	/** The open panel keeps its question, so an answer's confirmation stays beside it. */
+	/** Resolve the open panel independently of search and project filters. */
 	const everything = $derived(boardView(live, view.openAsks, { project: '', search: '' }));
 	const detail = $derived(
 		everything.columns.flatMap((entry) => entry.cards).find((card) => card.row.key === opened)
 	);
+	$effect(() => {
+		if (detail?.ask && chat?.answers.get(askKey(detail.ask))?.dismissed) close();
+	});
 	const notice = $derived(live ? null : boardNotice(view));
 	/** A filtered-to project that has no work left shows everything again. */
 	$effect(() => {

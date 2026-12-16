@@ -7,8 +7,6 @@
 	import Modal from '../../Modal.svelte';
 	import { browserViewerUrl } from '../../../lib/projects-sessions/hub-home/homeOpenAsks';
 	import { tick, type Snippet } from 'svelte';
-	import { MediaQuery } from 'svelte/reactivity';
-	import { slide } from 'svelte/transition';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import type {
 		HomeChatReceipt,
@@ -36,8 +34,7 @@
 	let detail = $state<{ key: string; content: Snippet } | null>(null);
 	let viewerKey = $state<string>();
 	let viewerOpener: HTMLButtonElement | undefined;
-	const viewerAsk = $derived(asks.find((ask) => askKey(ask) === viewerKey));
-	const reduceMotion = new MediaQuery('(prefers-reduced-motion: reduce)');
+	const viewerAsk = $derived(shown.find((ask) => askKey(ask) === viewerKey));
 	// Keep existing rows in place as snapshots arrive, including when a different ask is reflagged.
 	let order = new Map<string, number>();
 	const shown = $derived.by(() => {
@@ -58,7 +55,7 @@
 		}
 	});
 	const activeDetail = $derived(
-		asks.some((ask) => askKey(ask) === detail?.key) ? detail?.content : undefined
+		shown.some((ask) => askKey(ask) === detail?.key) ? detail?.content : undefined
 	);
 	async function closeViewer() {
 		viewerKey = undefined;
@@ -79,10 +76,7 @@
 	{#if shown.length}<hx-ul class="hh-needs-list">
 			{#each shown as ask (ask.itemId)}
 				{@const viewerUrl = browserViewerUrl(ask.question)}
-				<hx-li
-					class="hh-needs-item"
-					out:slide|global={{ duration: reduceMotion.current ? 0 : 320 }}
-				>
+				<hx-li class="hh-needs-item">
 					<hx-div class="hh-needs-row hh-needs-linked">
 						<hx-strong class="hh-needs-project">{ask.agentName}</hx-strong>
 						<hx-span class="hh-needs-question"

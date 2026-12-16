@@ -28,7 +28,7 @@
 		onpick: (number: number, confirmed: boolean) => void;
 		/** Called with the answer written in the Other modal and whether its confirm step was done. */
 		onother: (text: string, confirmed: boolean) => void;
-		/** When supplied, show compact chips and present their dialogs outside the list. */
+		/** When supplied, present choice dialogs outside the list. */
 		present?: (content: Snippet | null) => void;
 	} = $props();
 	let writing = $state(false);
@@ -85,15 +85,10 @@
 </script>
 
 {#if choices.length >= 2}
-	<hx-div
-		class="hh-choices"
-		class:hh-choices-compact={present}
-		role="group"
-		aria-label="Choose an answer"
-	>
+	<hx-div class="hh-choices" role="group" aria-label="Choose an answer">
 		{#each choices as { number, option } (number)}
 			{@const linkedLabel = hasWebLink(option.label)}
-			{@const linkedEffect = !present && option.effect && hasWebLink(option.effect)}
+			{@const linkedEffect = option.effect && hasWebLink(option.effect)}
 			{#if linkedLabel || linkedEffect}
 				<hx-div
 					class="hh-choice hh-choice-linked"
@@ -127,7 +122,7 @@
 			}}
 		>
 			<hx-strong>Other…</hx-strong>
-			{#if !present}<hx-span class="hh-choice-effect">Write a different answer.</hx-span>{/if}
+			<hx-span class="hh-choice-effect">Write a different answer.</hx-span>
 		</hx-button>
 		{#if writing}{@render otherDialog()}{/if}
 		{#if !present}{@render confirmation()}{/if}
@@ -155,10 +150,10 @@
 		onclick={(event) => tap(number, event.currentTarget)}
 	>
 		{#if linkedLabel}Choose{:else}
-			<hx-strong title={present ? option.label : undefined}>{option.label}</hx-strong>
+			<hx-strong>{option.label}</hx-strong>
 			{@render badge(option.recommended)}
 		{/if}
-		{#if !present && !linkedEffect && option.effect}
+		{#if !linkedEffect && option.effect}
 			<hx-span class="hh-choice-effect">{option.effect}</hx-span>
 		{/if}
 	</hx-button>
