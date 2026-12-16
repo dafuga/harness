@@ -10,11 +10,8 @@ export async function assertCatalogControls({
 	variant,
 	viewport
 }: CatalogCheckContext) {
-	if (unit.id === 'reports.component.shared-primitives-atoms-html-iframe') {
-		const body = component.frameLocator('iframe').locator('body');
-		await expect(body).toContainText('Order #1048');
-		await expect(body).toHaveCSS('color-scheme', 'dark');
-	}
+	if (unit.id === 'reports.component.shared-primitives-atoms-html-iframe')
+		await checkOrderFrame(component);
 	for (const field of await component
 		.locator(':is(.hx-revision, .hc-controls) .has-display select')
 		.all()) {
@@ -119,4 +116,10 @@ async function assertDesktopChoices(component: Locator, id: string) {
 		await group.getByRole('button', { name: /^Main/ }).press('ArrowDown');
 		await expect(group.getByRole('button', { name: /^Order history/ })).toBeFocused();
 	}
+}
+
+async function checkOrderFrame(component: Locator) {
+	const body = component.frameLocator('iframe').locator('body');
+	await expect(body).toContainText('Order #1048');
+	await expect(body).toHaveCSS('color-scheme', 'dark');
 }
