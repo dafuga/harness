@@ -81,18 +81,10 @@ test('raises one Chief of Staff alert for a sustained overload and closes it whe
 	};
 	const items = async () => (await call(nodes.hub, ['list', '--status', 'all'])).data;
 	try {
+		const label = 'claude in tmux:auto-a-r1';
 		nodes.readings[peerNode] = {
 			load: [30, 30, 30],
-			top_cpu: [
-				{
-					kind: 'claude',
-					pid: 7,
-					label: 'claude in tmux:auto-a-r1',
-					procs: 3,
-					cpu: 800,
-					rss_mb: 900
-				}
-			]
+			top_cpu: [{ kind: 'claude', pid: 7, label, procs: 3, cpu: 800, rss_mb: 900 }]
 		};
 		await advance(9);
 		expect(await items()).toEqual([]);
