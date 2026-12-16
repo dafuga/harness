@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-16T14:16:08.257Z","name":"rj8sjk","goal":"Restore populated catalog captures for Explorer, including Reminders, and identify all gaps","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-16T14:16:39.152Z","loop":"rj8sjk","step":"spec","evidence":"Packaged Live21 has 530 missing tiles. MB2 desktop catalog stops in beforeAll on 18 missing declarations."}
+{"event":"step.completed","timestamp":"2026-12-16T14:16:40.146Z","loop":"rj8sjk","step":"coverage","evidence":"The registry guard detects missing states but the release packager reads only factory receipts and archived images. Add Reminders examples and require populated registry pictures."}
