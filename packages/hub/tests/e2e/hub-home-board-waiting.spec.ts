@@ -186,3 +186,33 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(needCards(page)).toHaveCount(0);
 		await noSidewaysScroll(page, sizes[size].width);
 	});
+
+if (process.env.HUB_TASKS_VIDEO === '1') {
+	test.use({ video: { mode: 'on', size: { width: 1440, height: 1200 } } });
+	test('Tasks answer walkthrough', async ({ page }) => {
+		const directory = process.env.HEADLESS_RUN_ARTIFACTS;
+		if (!directory) throw new Error('The Tasks walkthrough requires a recording directory.');
+		const chats = await boardHome(page, 'desktop');
+		await page.setViewportSize({ width: 1440, height: 1200 });
+		await expect(page.getByText('MOCK', { exact: true })).toBeInViewport();
+		const card = needCards(page);
+		const grid = card.getByRole('button', { name: /Grid.*Recommended/s });
+		await expect(grid).toBeInViewport();
+		await grid.hover();
+		await new Promise((resolve) => setTimeout(resolve, 7000));
+		await card.getByRole('button', { name: /Other…/ }).click();
+		const field = page.getByRole('textbox', { name: 'Your answer' });
+		await field.fill('Group the seed packets by planting season.');
+		await new Promise((resolve) => setTimeout(resolve, 6000));
+		await page.keyboard.press('Escape');
+		await grid.hover();
+		await new Promise((resolve) => setTimeout(resolve, 4000));
+		await grid.click();
+		await expect.poll(() => chats).toMatchObject([{ kind: 'answer', option: 1, text: 'Grid' }]);
+		await expect(card).toHaveCount(0);
+		await new Promise((resolve) => setTimeout(resolve, 5000));
+		const video = page.video()!;
+		await page.close();
+		await video.saveAs(directory + '/feature-delivery.webm');
+	});
+}
