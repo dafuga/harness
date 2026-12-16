@@ -85,7 +85,12 @@ export async function assertHubRouteReady(page: Page, id: string) {
 	if (id === 'hub.page.projects-project-id-harness-path')
 		await expect(page.getByRole('heading', { name: 'Pages', exact: true })).toBeVisible();
 	if (id === 'hub.page.projects-project-id-members')
-		await expect(page.getByText('ada@example.invalid', { exact: true })).toBeVisible();
+		await expect(
+			page
+				.getByRole('listitem')
+				.filter({ has: page.getByText('Ada Morgan', { exact: true }) })
+				.getByText('ada@example.invalid', { exact: true })
+		).toBeVisible();
 	if (id === 'hub.page.projects')
 		await expect(
 			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
