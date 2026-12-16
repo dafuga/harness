@@ -103,7 +103,9 @@ const fs = require('fs');
 const [dir, program] = process.argv.slice(1);
 const looked = () => (fs.existsSync(dir + '/looked') ? fs.readFileSync(dir + '/looked', 'utf8') : '');
 const child = spawn(program, ['6', dir + '/journal'], { stdio: 'ignore' });
-const when = execFileSync('/bin/ps', ['-p', String(child.pid), '-o', 'lstart=']).toString().trim();
+const when = execFileSync('/bin/ps', ['-p', String(child.pid), '-o', 'lstart='], {
+	env: { ...process.env, LC_ALL: 'C' }
+}).toString().trim();
 fs.writeFileSync(dir + '/child.part', child.pid + ' ' + when);
 fs.renameSync(dir + '/child.part', dir + '/child');
 const before = looked();
