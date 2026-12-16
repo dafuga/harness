@@ -1,6 +1,13 @@
+import type { SpeechProviderName } from '../../src/routes/api/speech/speech.types';
+
 export interface SpeechHubOptions {
 	environment?: 'local' | 'staging' | 'production';
 	mock?: boolean;
+	provider?: SpeechProviderName;
+	sonioxApiKey?: string;
+	sonioxModel?: string;
+	groqApiKey?: string;
+	groqModel?: string;
 	apiKey?: string;
 	dailyLimitSeconds?: number;
 }

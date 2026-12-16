@@ -1,10 +1,9 @@
-import { createMockSpeechProvider } from './mockSpeechProvider';
-import { createOpenAiSpeechProvider } from './openAiSpeechProvider';
 import { SpeechProviderError } from './SpeechProviderError';
+import { DEFAULT_OPENAI_MODEL, resolveSpeechProvider } from './speechProviderResolver';
 import type {
+	ResolvedSpeechProvider,
 	SpeechPolicyDeps,
-	SpeechTranscribeInput,
-	SpeechTranscriptionProvider
+	SpeechTranscribeInput
 } from './speech.types';
 import {
 	readDailyUsage,
@@ -13,9 +12,10 @@ import {
 	usageDayKey
 } from './speechUsageStore';
 
-export const DEFAULT_SPEECH_MODEL = 'gpt-4o-mini-transcribe';
+export const DEFAULT_SPEECH_MODEL = DEFAULT_OPENAI_MODEL;
 export const DEFAULT_DAILY_LIMIT_SECONDS = 300;
 export const MAX_CLIP_SECONDS = 120;
+const SUPPORTED_LANGUAGES = ['en', 'fr', 'es'] as const;
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
 	'audio/webm',
@@ -32,19 +32,6 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 function dailyLimit(value: number | undefined): number {
 	if (!value || !Number.isFinite(value) || value < 1) return DEFAULT_DAILY_LIMIT_SECONDS;
 	return Math.min(Math.floor(value), 3600);
-}
-
-function resolveProvider(
-	deps: SpeechPolicyDeps,
-	model: string
-): { provider: SpeechTranscriptionProvider; mock: boolean } | null {
-	if (deps.mock) return { provider: createMockSpeechProvider(deps.log), mock: true };
-	const apiKey = deps.apiKey?.trim();
-	if (!apiKey) return null;
-	const createLive =
-		deps.createLiveProvider ??
-		((key, name) => createOpenAiSpeechProvider({ apiKey: key, model: name }));
-	return { provider: createLive(apiKey, model), mock: false };
 }
 
 function normalizeMime(raw: string): string {
@@ -91,13 +78,9 @@ async function resolveBrowserActor(
 	return session?.kind === 'browser' ? session.actor.id : null;
 }
 
-async function handleStatus(
-	request: Request,
-	deps: SpeechPolicyDeps,
-	model: string
-): Promise<Response> {
+async function handleStatus(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	const actorId = await resolveBrowserActor(request, deps);
-	const resolved = resolveProvider(deps, model);
+	const resolved = resolveSpeechProvider(deps);
 	if (!actorId || !deps.db || !resolved) return json({ available: false });
 	const limit = dailyLimit(deps.dailyLimitSeconds);
 	const usedSeconds = await readDailyUsage({
@@ -108,11 +91,13 @@ async function handleStatus(
 	return json({
 		available: true,
 		mock: resolved.mock,
+		provider: resolved.providerName,
+		languages: SUPPORTED_LANGUAGES,
 		dailyLimitSeconds: limit,
 		usedSeconds,
 		remainingSeconds: Math.max(0, limit - usedSeconds),
 		maxClipSeconds: MAX_CLIP_SECONDS,
-		model
+		model: resolved.model
 	});
 }
 
@@ -122,8 +107,7 @@ async function transcribeWithQuota(
 		actorId: string;
 		limit: number;
 		now: number;
-		provider: SpeechTranscriptionProvider;
-		mock: boolean;
+		resolved: ResolvedSpeechProvider;
 	},
 	input: SpeechTranscribeInput
 ): Promise<Response> {
@@ -148,13 +132,15 @@ async function transcribeWithQuota(
 		);
 	}
 	try {
-		const result = await context.provider.transcribe(input);
+		const result = await context.resolved.provider.transcribe(input);
 		return json({
 			text: result.text,
 			durationSeconds: input.durationSeconds,
 			usedSeconds: quota.usedSeconds,
 			remainingSeconds: Math.max(0, context.limit - quota.usedSeconds),
 			dailyLimitSeconds: context.limit,
+			provider: context.resolved.providerName,
+			model: context.resolved.model,
 			mock: result.mock
 		});
 	} catch (cause) {
@@ -167,20 +153,16 @@ async function transcribeWithQuota(
 		});
 		if (cause instanceof SpeechProviderError)
 			return json({ error: cause.code, mock: cause.mock }, cause.status);
-		return json({ error: 'provider-unavailable', mock: context.mock }, 503);
+		return json({ error: 'provider-unavailable', mock: context.resolved.mock }, 503);
 	}
 }
 
-async function handleTranscribe(
-	request: Request,
-	deps: SpeechPolicyDeps,
-	model: string
-): Promise<Response> {
+async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	if (!deps.origin || request.headers.get('origin') !== deps.origin)
 		return json({ error: 'origin-denied' }, 403);
 	const actorId = await resolveBrowserActor(request, deps);
 	if (!actorId) return json({ error: 'session-required' }, 401);
-	const resolved = resolveProvider(deps, model);
+	const resolved = resolveSpeechProvider(deps);
 	if (!deps.db || !resolved) return json({ error: 'speech-unavailable' }, 503);
 	const input = await parseTranscribeInput(request);
 	if (!input) return json({ error: 'invalid-input' }, 400);
@@ -190,8 +172,7 @@ async function handleTranscribe(
 			actorId,
 			limit: dailyLimit(deps.dailyLimitSeconds),
 			now: deps.now,
-			provider: resolved.provider,
-			mock: resolved.mock
+			resolved
 		},
 		input
 	);
@@ -200,8 +181,7 @@ async function handleTranscribe(
 export async function serveSpeech(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	if (deps.mock && deps.environment === 'production')
 		return json({ error: 'speech-mock-forbidden' }, 500);
-	const model = deps.model?.trim() || DEFAULT_SPEECH_MODEL;
-	if (request.method === 'GET') return await handleStatus(request, deps, model);
-	if (request.method === 'POST') return await handleTranscribe(request, deps, model);
+	if (request.method === 'GET') return await handleStatus(request, deps);
+	if (request.method === 'POST') return await handleTranscribe(request, deps);
 	return json({ error: 'not-found' }, 404);
 }

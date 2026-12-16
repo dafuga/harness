@@ -3,6 +3,8 @@
 <!-- @harness-uid u_f6xsfq2f7u -->
 <script lang="ts">
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
+	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import Modal from '../../Modal.svelte';
 
 	let {
@@ -24,6 +26,7 @@
 	} = $props();
 	let text = $state('');
 	let confirming = $state(false);
+	let dictationStatus = $state('');
 
 	function send() {
 		const answer = text.trim();
@@ -78,6 +81,14 @@
 				oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
 			></hx-textarea>
 			<hx-div class="other-answer-actions">
+				<SpeechMicButton
+					disabled={busy}
+					label="Dictate answer"
+					onTranscript={(spoken) => {
+						text = appendDictationText(text, spoken).slice(0, maxlength);
+					}}
+					onStatus={(message) => (dictationStatus = message)}
+				/>
 				<hx-button type="button" class="other-answer-cancel" onclick={onclose}>Cancel</hx-button>
 				<hx-button
 					type="button"
@@ -86,6 +97,8 @@
 					onclick={send}>Send answer</hx-button
 				>
 			</hx-div>
+			{#if dictationStatus}<hx-p class="other-answer-question" role="status">{dictationStatus}</hx-p
+				>{/if}
 		{/if}
 	</hx-div>
 </Modal>

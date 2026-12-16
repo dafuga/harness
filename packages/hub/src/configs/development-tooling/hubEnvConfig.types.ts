@@ -23,6 +23,16 @@ export interface HubEnv {
 	 * Not a secret. Unset hides browser notifications and refuses the sender.
 	 */
 	HARNESS_PUSH_PUBLIC_KEY?: string;
+	/** Speech-to-text engine override ("soniox" | "groq" | "openai"). Defaults by configured key priority: soniox -> groq -> openai. */
+	HARNESS_SPEECH_PROVIDER?: string;
+	/** Project-scoped Soniox API key provisioned via Credential Vault (primary STT engine, $0.10/hr async, EN/FR/ES). */
+	HARNESS_SPEECH_SONIOX_API_KEY?: string;
+	/** Soniox transcription model override (defaults to stt-async-v6). */
+	HARNESS_SPEECH_SONIOX_MODEL?: string;
+	/** Project-scoped Groq API key provisioned via Credential Vault (ultra-cheap clip STT, $0.04/hr). */
+	HARNESS_SPEECH_GROQ_API_KEY?: string;
+	/** Groq Whisper model override (defaults to whisper-large-v3-turbo). */
+	HARNESS_SPEECH_GROQ_MODEL?: string;
 	/** Project-scoped OpenAI API key provisioned via Credential Vault for paid speech fallback. */
 	HARNESS_SPEECH_OPENAI_API_KEY?: string;
 	/** OpenAI transcription model override (defaults to gpt-4o-mini-transcribe). */

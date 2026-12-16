@@ -103,6 +103,8 @@ export const harnessIcons = {
 	change: 'M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4',
 	'check-square':
 		'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12l3 3 5-6',
+	mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
+	stop: 'M6 6h12v12H6z',
 	// A place where something could be and nothing is.
 	empty:
 		'M4 8V5a1 1 0 0 1 1-1h3M11 4h2M16 4h3a1 1 0 0 1 1 1v3M20 11v2M20 16v3a1 1 0 0 1-1 1h-3' +
