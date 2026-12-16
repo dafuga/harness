@@ -1,11 +1,17 @@
 // @harness-uid u_kw7hf3onif
 import { toCamelCase, toKebabCase, toPascalCase } from '../../../core/case';
 import { resolveStepApiRequest } from './uiWiringApi';
-import { discoverCatalog } from './uiWiringDiscovery';
-import { collectComponents, STATE_TEMPLATES, SVELTE_PATH_RE, toSveltePath } from './uiWiringGuard';
+import { discoverCatalog, discoverComponents } from './uiWiringDiscovery';
+import type { z } from 'zod';
+import {
+	canonicalSelectorId,
+	STATE_TEMPLATES,
+	SVELTE_PATH_RE,
+	toSveltePath
+} from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
-import { uiStates } from './uiWiringPlan';
+import { type proposal, uiStates } from './uiWiringPlan';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
@@ -36,16 +42,29 @@ function uniqueProp(
 	return candidate;
 }
 
+function namedOwner(component: string, candidates: string[]) {
+	if (SVELTE_PATH_RE.test(component)) return component;
+	const path = toSveltePath(component, 'component');
+	const suffix = path.slice(path.lastIndexOf('/'));
+	const matches = candidates.filter((candidate) => candidate.endsWith(suffix));
+	return matches.length === 1 ? matches[0] : path;
+}
+
 function assignComponent(
-	item: { label: string; selector: string; component?: string },
+	item: { label: string; selector: string; component?: string; listOwner?: string },
 	defaultComponent: string,
 	candidates: string[],
 	kind: 'page' | 'component'
 ): string {
-	if (item.component && SVELTE_PATH_RE.test(item.component)) return item.component;
-	if (item.component) return toSveltePath(item.component, 'component');
+	if (item.component) return namedOwner(item.component, candidates);
 	if (kind === 'component' || !candidates.length) return defaultComponent;
+	if (item.listOwner) {
+		const matches = candidates.filter((path) => path.endsWith('/' + item.listOwner + '.svelte'));
+		if (matches.length === 1) return matches[0];
+	}
 	const itemTokens = new Set(wiringTokens(item.label + ' ' + item.selector));
+	for (const tag of ['button', 'input', 'select', 'textarea', 'form', 'output', 'span', 'div'])
+		itemTokens.delete(tag);
 	let best = defaultComponent;
 	let bestScore = 0;
 	for (const comp of candidates) {
@@ -88,10 +107,11 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const explicit = typeof input.componentPath === 'string' ? input.componentPath : '';
 	const defaultComp = toSveltePath(explicit || target, kind);
-	const candidates = kind === 'page' ? collectComponents(input) : [];
+	const items = inventoryItems(planningInventory(input));
+	const candidates = kind === 'page' ? discoverComponents(root, input, items) : [];
 	const discovered = discoverCatalog(root, input);
 	const usedProps = new Set<string>();
-	const bindings = inventoryItems(planningInventory(input)).map((item) => {
+	const bindings = items.map((item) => {
 		const component = assignComponent(item, defaultComp, candidates, kind);
 		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
 		const compName =
@@ -125,4 +145,48 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		return { ...item, component, prop, ...owner, apiRequest };
 	});
 	return { bindings, states: proposeStates(target, kind) };
+}
+
+function elementKey(b: { kind: string; selector: string }): string {
+	const id = canonicalSelectorId(b.selector);
+	const group = b.kind === 'field' ? 'field' : 'interactive';
+	return id ? `${group} ${id}` : `${b.kind} ${b.selector}`;
+}
+
+type Binding = z.infer<typeof proposal>['bindings'][number];
+
+function alignOwner(inferred: Binding, item?: Binding): Binding {
+	if (!item) return inferred;
+	if (item.list)
+		return {
+			...item,
+			factory: inferred.factory,
+			step: inferred.step,
+			port: inferred.port,
+			apiRequest: inferred.apiRequest
+		};
+	if (item.component.includes('/pages/')) return inferred;
+	return { ...inferred, component: item.component, selector: item.selector };
+}
+
+export function mergeBindings(fallback: Binding[], rawBindings: Binding[]) {
+	const fallbackRoutes = fallback.filter((b) => b.kind === 'route');
+	const fallbackOther = fallback.filter((b) => b.kind !== 'route');
+	const lists = fallback.filter((b) => b.list);
+	const required = new Map(fallback.map((b) => [elementKey(b), b]));
+	const usedKeys = new Set<string>();
+	const usedProps = new Set<string>();
+	const bindings = [];
+	for (const inferred of [...fallbackRoutes, ...rawBindings, ...fallbackOther]) {
+		const elKey = elementKey(inferred);
+		const item = required.get(elKey);
+		if (!item && lists.some((list) => inferred.selector.startsWith(list.selector + ' '))) continue;
+		const b = alignOwner(inferred, item);
+		const propKey = `${b.component} ${b.prop}`;
+		if (usedKeys.has(elKey) || usedProps.has(propKey)) continue;
+		usedKeys.add(elKey);
+		usedProps.add(propKey);
+		bindings.push(b);
+	}
+	return bindings;
 }

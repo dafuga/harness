@@ -197,10 +197,10 @@ function entryPath(item: unknown): string | undefined {
 export function collectComponents(input: Record<string, unknown>): string[] {
 	const found = new Set<string>();
 	const keys = [
-		'plan-shared output',
-		'plan-sections output',
 		'shared library index',
-		'repo modules index'
+		'repo modules index',
+		'plan-shared output',
+		'plan-sections output'
 	];
 	for (const key of keys) {
 		const raw = input[key];
@@ -210,7 +210,10 @@ export function collectComponents(input: Record<string, unknown>): string[] {
 		if (!Array.isArray(list)) continue;
 		for (const item of list) {
 			const p = entryPath(item);
-			if (p) found.add(p);
+			if (!p) continue;
+			const suffix = p.slice(p.lastIndexOf('/'));
+			if (key.startsWith('plan-') && [...found].some((path) => path.endsWith(suffix))) continue;
+			found.add(p);
 		}
 	}
 	return [...found];

@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { readdirSync, lstatSync } from 'node:fs';
+import { toKebabCase } from '../../../core/case';
+import { collectComponents, SVELTE_PATH_RE } from './uiWiringGuard';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
@@ -164,4 +167,46 @@ export function discoverCatalog(root: string, input?: Record<string, unknown>): 
 		discoverBuiltInDir(join(root, 'output/built-factories'))
 	]);
 	return { factories, endpoints: discoverEndpoints(root, input) };
+}
+
+function registeredSource(file: string) {
+	try {
+		const unit = record.parse(JSON.parse(safeRead(file) ?? 'null'));
+		if (unit.kind !== 'component' || unit.status !== 'active') return undefined;
+		const paths = z.array(z.string()).parse(record.parse(unit.owns).source);
+		return paths.find((path) => SVELTE_PATH_RE.test(path));
+	} catch {
+		return undefined;
+	}
+}
+
+function registeredComponents(root: string, names: Set<string>) {
+	const dir = join(root, 'specification/units');
+	if (!names.size || !lstatSync(dir, { throwIfNoEntry: false })?.isDirectory()) return [];
+	const suffixes = [...names].map((name) => toKebabCase(name) + '.json');
+	const found: string[] = [];
+	for (const file of readdirSync(dir).sort()) {
+		if (!file.includes('component.') || !suffixes.some((suffix) => file.endsWith(suffix))) continue;
+		const source = registeredSource(join(dir, file));
+		if (source && names.has(source.split('/').at(-1)!.slice(0, -7))) found.push(source);
+	}
+	return found;
+}
+
+export function discoverComponents(
+	root: string,
+	input: Record<string, unknown>,
+	items: { component?: string; listOwner?: string }[]
+) {
+	const supplied = collectComponents(input);
+	const names = new Set(supplied.map((path) => path.split('/').at(-1)!.slice(0, -7)));
+	for (const item of items) {
+		if (item.component) names.add(item.component);
+		else if (item.listOwner) names.add(item.listOwner);
+	}
+	const registered = registeredComponents(root, names);
+	const paths = supplied.filter(
+		(path) => !registered.some((p) => p.endsWith(path.slice(path.lastIndexOf('/'))))
+	);
+	return [...registered, ...paths];
 }

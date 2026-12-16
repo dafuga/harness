@@ -4,11 +4,16 @@ import type { z } from 'zod';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
+import { componentSheets } from './uiWiringCaptureComponents';
 import { bindingModule } from './uiWiringBinding';
 import { annotatedViewsHtml, CALLOUT_CSS, statesSectionHtml } from './uiWiringCalloutHtml';
-import { componentMappings, missingFactories, type wiring } from './uiWiringPlan';
+import { bindingProp, componentMappings, missingFactories, type wiring } from './uiWiringPlan';
 import { digest } from './uiWiringRegistry';
 
+function kindText(b: z.infer<typeof wiring>['bindings'][number]) {
+	if (b.list) return 'list';
+	return b.kind === 'field' ? 'data' : b.kind;
+}
 function escape(text: string) {
 	return text
 		.replaceAll('&', '&amp;')
@@ -45,7 +50,7 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 			const dest = b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : '';
 			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.route ?? b.step}${dest} (${api})${missing}`;
 		}
-		return `- ${b.component} -> ${b.kind}: ${b.label} (${b.prop}) -> ${b.factory}.${b.step} (${b.port}) [${api}]${missing}`;
+		return `- ${b.component} -> ${b.list ? 'list' : b.kind}: ${b.label} (${bindingProp(b)}) -> ${b.factory}.${b.step} (${b.port}) [${api}]${missing}`;
 	});
 	const rows = plan.bindings.map(
 		(b) =>
@@ -53,10 +58,7 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 	);
 	const states = plan.states.map(
 		(s) =>
-			'- ' +
-			s.name +
-			' • ' +
-			('when' in s ? s.when + ' → ' + s.shows : 'Excluded • ' + s.notApplicable)
+			`- ${s.name} • ${'when' in s ? s.when + ' → ' + s.shows : 'Excluded • ' + s.notApplicable}`
 	);
 	return [
 		'',
@@ -119,8 +121,9 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 						const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
 						return `<li><strong>route</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>route ${e(b.route ?? b.step)}${e(dest)}</code> <code>(${e(api)})</code>${badge}</li>`;
 					}
-					const kindLabel = b.kind === 'field' ? 'data' : b.kind;
-					return `<li><strong>${e(kindLabel)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span> <code>(${e(api)})</code>${badge}</li>`;
+					const kindLabel = kindText(b);
+					const prop = b.list ? b.prop + '[] · ' + b.list.itemFields.join(', ') : b.prop;
+					return `<li><strong>${e(kindLabel)}</strong> ${e(b.label)} (<code>${e(prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span> <code>(${e(api)})</code>${badge}</li>`;
 				})
 				.join('');
 			return `<div class="wiring-group"><h3>${e(comp)}</h3><ul>${items}</ul></div>`;
@@ -129,9 +132,12 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 	return compHtml + apiByFactoryHtml(plan);
 }
 
-export function wiringSheet(plan: z.infer<typeof wiring>) {
+export function wiringSheet(plan: z.infer<typeof wiring>, sheets = componentSheets(plan)) {
 	const e = escape;
 	const summary = reviewSummary(plan);
+	const links = sheets
+		.map(({ component, path }) => `<li><a href="${e(path)}">${e(component)}</a></li>`)
+		.join('');
 	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
 	const cards = plan.bindings.map((b) => {
 		const api = b.apiRequest ?? 'local only';
@@ -139,7 +145,7 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
 			const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
 			return `<article><small>route</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code><p>route ${e(b.route ?? b.step)}${e(dest)}</p><code>API: ${e(api)}</code></article>`;
 		}
-		return `<article><small>${e(b.kind === 'field' ? 'data' : b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
+		return `<article><small>${e(kindText(b))}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
  <p>${e(b.factory)} → ${e(b.step)} → ${e(b.port)}</p><code>API: ${e(api)} · ${e(b.module)}</code></article>`;
 	});
 	const statesHtml = statesSectionHtml(plan.states, plan.stateThumbnails);
@@ -147,6 +153,7 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
  <style>body{font:16px/1.45 system-ui;margin:24px auto;padding:0 28px;max-width:1440px;color:#182c3a;background:#f0f4f8}h1{font-size:2.3rem;margin:0 0 .25em}h2{margin:1.5em 0 .65em}h3,p{margin:.4em 0}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}article,.wiring-panel{background:white;border-radius:.75em;padding:1.15em;overflow-wrap:anywhere;border:1px solid #d4dfe6}code{font-size:.8rem;color:#425763}aside{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1rem;border-radius:.6rem;overflow-wrap:anywhere;margin:.5rem 0}.review-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;background:#e4eef4;padding:.75rem 1rem;border-radius:.6rem;margin:1rem 0;font-size:.9rem}.wiring-group ul{margin:.4rem 0 0;padding-left:1.2rem}.wiring-group li{margin:.35rem 0}mark{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem}${CALLOUT_CSS}</style>
  <main><small>UI plan · Factory ownership</small><h1>${e(plan.target)}</h1>
  ${reviewRow}
+ ${links ? '<nav class="wiring-panel" data-component-sheets><strong>Component sheets</strong><ul>' + links + '</ul></nav>' : ''}
  ${plan.issues.length ? '<aside><strong>Needs review</strong>' + plan.issues.map((i) => '<p>' + e(i) + '</p>').join('') + '</aside>' : ''}
  ${missingFactories(plan)
 		.map((f) => '<aside>Missing factory · ' + e(f) + ' · register before assembly</aside>')
@@ -193,7 +200,9 @@ export async function publishWiringArtifacts(
 	const files = runArtifacts(cfg.root, cfg.outDir);
 	const json = JSON.stringify(plan, null, 2) + '\n';
 	const { path } = files.write('ui-wiring.json', json);
-	const sheet = files.write('ui-wiring.html', wiringSheet(plan)).path;
+	const sheets = componentSheets(plan);
+	sheets.forEach((entry) => files.write(entry.path, wiringSheet(entry.sheet)));
+	const sheet = files.write('ui-wiring.html', wiringSheet(plan, sheets)).path;
 	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan);
 	const gaps = missingFactories(plan);
 	const canAdapt = build && !plan.issues.length && !gaps.length;
