@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -107,4 +108,16 @@ export function writeFixtureFactory(
 		`output/built-factories/${name}/steps/${step.id}/${step.id}.ts`,
 		`export async function ${fnName}(){return {}}`
 	);
+}
+
+export async function captureLegend(page: Page, width: number) {
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await page.locator(':root').evaluate(async (root) => {
+			const doc = root.ownerDocument;
+			await doc.fonts.ready;
+			await Promise.all(Array.from(doc.images, (image) => image.decode()));
+		});
+		await page.locator('[data-callout-legend]').first().scrollIntoViewIfNeeded();
+		await page.screenshot({ path: join(process.env.SCREENSHOT_DIR ?? '.', `legend-${width}.png`) });
+	}
 }

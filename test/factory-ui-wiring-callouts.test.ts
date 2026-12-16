@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import type { Browser, Page } from '@playwright/test';
 import { withTempRepo } from './support/temporary';
 import {
+	captureLegend,
 	emptyHtml,
 	fluoraArtboards,
 	fluoraDom,
@@ -29,16 +30,10 @@ async function measureDesignBoxes(browser: Browser) {
 			const view = doc.defaultView!;
 			return Object.fromEntries(
 				selectors.map((sel) => {
-					const r = doc.querySelector(sel)!.getBoundingClientRect();
-					return [
-						sel,
-						{
-							x: Math.round(r.left + view.scrollX),
-							y: Math.round(r.top + view.scrollY),
-							width: Math.round(r.width),
-							height: Math.round(r.height)
-						}
-					];
+					const { left, top, width, height } = doc.querySelector(sel)!.getBoundingClientRect();
+					const x = Math.round(left + view.scrollX);
+					const y = Math.round(top + view.scrollY);
+					return [sel, { x, y, width: Math.round(width), height: Math.round(height) }];
 				})
 			);
 		}, fluoraSelectors);
@@ -78,14 +73,7 @@ function assertCalloutGeometry(
 async function assertLegendWidths(page: Page, width: number) {
 	await page.setViewportSize({ width, height: 900 });
 	const legends = page.locator('[data-callout-legend]');
-	if (process.env.TAKE_SCREENSHOT === 'true') {
-		await page.evaluate(async () => {
-			await document.fonts.ready;
-			await Promise.all(Array.from(document.images, (image) => image.decode()));
-		});
-		await legends.first().scrollIntoViewIfNeeded();
-		await page.screenshot({ path: join(process.env.SCREENSHOT_DIR ?? '.', `legend-${width}.png`) });
-	}
+	await captureLegend(page, width);
 	const overflow = await legends.evaluateAll((tables) =>
 		tables.map((table) => table.scrollWidth - table.parentElement!.clientWidth)
 	);
@@ -98,9 +86,8 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 	try {
 		await page.goto(pathToFileURL(sheetPath).href);
-		expect(await page.locator('[data-plan-model]').innerText()).toContain(
-			'claude-sonnet-4-6:medium'
-		);
+		const model = await page.locator('[data-plan-model]').innerText();
+		expect(model).toContain('claude-sonnet-4-6:medium');
 		const desktopView = page.locator(
 			'[data-annotated-view][data-view-scope="page"][data-view-viewport="desktop"]'
 		);
