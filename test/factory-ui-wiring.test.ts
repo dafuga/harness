@@ -128,12 +128,20 @@ test('rechecks a committed plan and detects drift in a supplying module', () =>
 		const plan = ready(repo.root);
 		const wiringPath = 'output/build-plans/Cart/ui-wiring.json';
 		write(repo.root, wiringPath, JSON.stringify(plan));
+		const planPath = 'output/build-plans/Cart/plan.json';
+		const approvedPlan = { name: 'Cart', uiWiring: plan };
+		write(repo.root, planPath, JSON.stringify(approvedPlan));
 		repo.git('add', '-f', '.');
 		repo.git('commit', '-qm', 'pin');
 		const request = { name: 'Cart', planCommit: repo.git('rev-parse', 'HEAD'), wiringPath };
 		expect(readWiring(repo.root, request)).toEqual(plan);
+		expect(readWiring(repo.root, { name: 'Cart', planPath })).toEqual(plan);
+		expect(() =>
+			readWiring(repo.root, { name: 'Cart', planPath, planSha256: '0'.repeat(64) })
+		).toThrow();
 		write(repo.root, modulePath, readFileSync(join(repo.root, modulePath), 'utf8') + ' // changed');
 		expect(() => readWiring(repo.root, request)).toThrow();
+		expect(() => readWiring(repo.root, { name: 'Cart', planPath })).toThrow(/stale/);
 		expect(() => readWiring(repo.root, { ...request, name: 'Other' })).toThrow();
 	}));
 

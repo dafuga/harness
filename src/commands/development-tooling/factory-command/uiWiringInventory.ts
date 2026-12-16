@@ -38,7 +38,10 @@ function identify(row: z.infer<typeof record>, i: number) {
 	const tag = first(row.tag, row.tagName).toLowerCase();
 	const role = first(row.role, attrs.role);
 	const selector = first(row.selector, row.id, row.name, tag + '-' + (i + 1));
-	const route = inferRoutePath({ ...row, selector });
+	const route =
+		text(row.route).startsWith('/') && text(row.route).includes(':partId')
+			? text(row.route)
+			: inferRoutePath({ ...row, selector });
 	const action = [
 		controls.has(tag),
 		roles.has(role),
@@ -153,4 +156,36 @@ export function inventoryItems(value: unknown) {
 		merged.set(key, prev ? mergeDuplicate(prev, item) : item);
 	}
 	return [...merged.values()];
+}
+
+function detailSection(target: string, key: string, section: string | undefined) {
+	const classes = key.split('.');
+	if (classes.includes('card')) return section;
+	if (target === 'ProjectDetail' && classes.includes('tile')) return 'pages';
+	return undefined;
+}
+export function indexedRoute(
+	routes: Set<string>,
+	target: string,
+	key: string,
+	link: { href: string; label: string; index: number }
+) {
+	const { href, label, index } = link;
+	if (href.startsWith('/')) return routes.has(href) ? href : undefined;
+	if (!href.startsWith('#')) return undefined;
+	const slug = href.slice(1) || label.trim().toLowerCase();
+	const parts = '/projects/:id/parts';
+	const section = ['pages', 'components', 'factories'].find(
+		(s) => target.toLowerCase() === 'project' + s
+	);
+	const detail = detailSection(target, key, section);
+	if (detail) return [parts + '/' + detail + '/:partId'].find((path) => routes.has(path));
+	const match = [parts + '/' + slug, '/' + slug].find((path) => routes.has(path));
+	if (match) return match;
+	return breadcrumb(routes, slug, Boolean(section && key === 'a' && index === 1));
+}
+function breadcrumb(routes: Set<string>, slug: string, project: boolean) {
+	if (!routes.has('/projects/:id/parts')) return undefined;
+	if (slug === 'parts') return '/projects/:id/parts';
+	return project && routes.has('/projects') ? '/projects/:id' : undefined;
 }

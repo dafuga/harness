@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { readLocal } from './uiWiringEndpoints';
+import { readModels } from './uiWiringRegistry';
 import {
 	endpointToFactoryStep,
 	type DiscoveredEndpoint,
@@ -99,4 +101,97 @@ export function matchEndpoint(
 	)
 		return undefined;
 	return candidate;
+}
+
+// A project page's route parameters and data are not controls in the DOM.
+export function projectFields(
+	root: string,
+	target: string,
+	component: string,
+	requirements: unknown
+) {
+	if (typeof requirements !== 'string') return [];
+	const props = /\bProps\s+([^.]+)/i.exec(requirements)?.[1]?.split(/\W+/) ?? [];
+	const fields = [
+		{
+			kind: 'field',
+			component,
+			selector: 'main',
+			label: 'Project ID',
+			prop: 'projectId',
+			factory: 'route',
+			step: 'route-param',
+			port: 'projectId',
+			apiRequest: 'local only'
+		}
+	];
+	const models = readModels(root);
+	for (const [prop, factory, port, selector] of projectReads) {
+		if (!props.includes(prop)) continue;
+		const hit = models.find((row) => row.name === factory && row.outputs.includes(port));
+		if (!hit) throw Error('Unresolved project read: ' + factory + '.' + port);
+		fields.push({
+			kind: 'field',
+			component,
+			selector,
+			label: prop,
+			prop,
+			factory,
+			step: hit.step,
+			port,
+			apiRequest: factory
+		});
+	}
+	if (target === 'ProjectFactories')
+		fields.push({
+			kind: 'field',
+			component: 'packages/reports/src/built/components/PageHeading.svelte',
+			selector: 'h1',
+			label: 'Page heading',
+			prop: 'title',
+			factory: 'ui-local',
+			step: 'title',
+			port: 'title',
+			apiRequest: 'local only'
+		});
+	return fields;
+}
+
+const projectReads = [
+	['project', 'ReadProject', 'project', 'main h1'],
+	['counts', 'ReadPartsOverview', 'overview', 'main .stat'],
+	['pages', 'ReadPartsList', 'items', 'main .tile'],
+	['factories', 'ReadPartsList', 'items', 'main .card']
+];
+
+export function componentFields(root: string, target: string, component: string) {
+	if (
+		target !== 'HubQuotaRing' ||
+		component !== 'packages/reports/src/built/components/HubQuotaRing.svelte'
+	)
+		return [];
+	const script = readLocal(root, component).match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '';
+	if (
+		!/let\s*\{\s*view\s*\}\s*:\s*\{\s*view:\s*ReturnType<typeof quotaRing>\s*\}\s*=\s*\$props\(\)/.test(
+			script
+		)
+	)
+		return [];
+	const model = readModels(root).find(
+		(row) => row.name === 'ReadQuota' && row.outputs.includes('quota')
+	);
+	if (!model) throw Error('Unresolved quota read: ReadQuota.quota');
+	return [
+		{
+			kind: 'field',
+			component,
+			selector: 'div.big',
+			label: 'Quota remaining',
+			prop: 'view',
+			factory: model.name,
+			step: model.step,
+			port: 'quota',
+			apiRequest: 'GET /api/status/quota'
+		}
+	];
 }

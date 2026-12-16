@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import ts from 'typescript';
@@ -123,4 +124,52 @@ export function endpointToFactoryStep(
 	else if (endpoint.methods.includes('DELETE')) verb = 'delete';
 	const resource = parts.slice(-1)[0] ? toKebabCase(parts.slice(-1)[0]) : 'data';
 	return { factory, step: `${verb}-${resource}`, port: portName };
+}
+
+function optionalSource(root: string, path: string) {
+	try {
+		return readLocal(root, path);
+	} catch {
+		return '';
+	}
+}
+
+export function liveOwners(root: string, target: string) {
+	const rows: { kind: string; name: string; path: string }[] = [];
+	for (const file of ['explorerRoutes', 'hubShellRoutes']) {
+		const path = 'packages/hub/src/utils/projects-sessions/' + file + '.ts';
+		const source = optionalSource(root, path);
+		const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
+		function visit(node: ts.Node) {
+			if (
+				ts.isPropertyAssignment(node) &&
+				['pattern', 'href'].includes(node.name.getText(tree)) &&
+				ts.isStringLiteral(node.initializer) &&
+				/^\/[\w/:-]+$/.test(node.initializer.text)
+			)
+				rows.push({ kind: 'live-route', name: node.initializer.text, path });
+			ts.forEachChild(node, visit);
+		}
+		visit(tree);
+	}
+	if (!/^[A-Za-z][\w-]{0,95}$/.test(target)) return rows;
+	const path = 'packages/reports/src/built/components/' + target + '.svelte';
+	const source = optionalSource(root, path);
+	const script = source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/)?.[1] ?? '';
+	for (const node of ts.createSourceFile(path, script, ts.ScriptTarget.Latest).statements) {
+		if (ts.isFunctionDeclaration(node) && node.name && node.body && node.parameters.length === 0)
+			rows.push({ kind: 'live-action', name: node.name.text, path });
+	}
+	return rows;
+}
+
+export function readLocal(root: string, path: string) {
+	let current = root;
+	for (const part of path.split('/')) {
+		current = join(current, part);
+		const info = lstatSync(current);
+		if (info.isSymbolicLink() || info.size > 4 * 1024 * 1024) throw Error('Untrusted factory file');
+	}
+	if (!lstatSync(current).isFile()) throw Error('Expected regular factory file');
+	return readFileSync(current, 'utf8');
 }

@@ -64,7 +64,12 @@ export async function shootSheetPng(
 	size: number | ArtboardSize,
 	path: string
 ): Promise<void> {
-	const browser = await (await loadChromium(root)).launch();
+	const chromium = await loadChromium(root);
+	const launch = () => chromium.launch({ timeout: 30_000 });
+	const browser = await launch().catch((error: unknown) => {
+		if (!(error instanceof Error && error.name === 'TimeoutError')) throw error;
+		return launch();
+	});
 	try {
 		const context = await browser.newContext({
 			viewport: typeof size === 'number' ? { width: size, height: 844 } : size,

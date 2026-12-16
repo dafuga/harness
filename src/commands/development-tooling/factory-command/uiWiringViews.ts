@@ -126,3 +126,53 @@ export function unionClip(
 		? { x: Math.floor(minX), y: Math.floor(minY), width, height }
 		: null;
 }
+
+import { parse, type AST } from 'svelte/compiler';
+
+export function boardControls(html: string, stripTags: (value: string) => string) {
+	const rows = new Map<string, { label: string; href: string; selector: string }[]>();
+	function visit(nodes: AST.Fragment['nodes'], prefix: string) {
+		const counts = new Map<string, number>();
+		for (const node of nodes) {
+			if (node.type !== 'RegularElement') continue;
+			const tag = node.name;
+			const count = (counts.get(tag) ?? 0) + 1;
+			counts.set(tag, count);
+			const { key, attrs } = elementKey(node);
+			const selector = prefix + tag + ':nth-of-type(' + count + ')';
+			if (['a', 'button', 'summary'].includes(tag)) {
+				const label =
+					attrs.get('aria-label') ?? stripTags(html.slice(node.start, node.end)).slice(0, 100);
+				rows.set(key, [
+					...(rows.get(key) ?? []),
+					{ selector, label, href: attrs.get('href') ?? '' }
+				]);
+			}
+			visit(node.fragment.nodes, selector + ' > ');
+		}
+	}
+	visit(parse(html, { modern: true }).fragment.nodes, '');
+	return rows;
+}
+
+function elementKey(node: AST.RegularElement) {
+	const tag = node.name;
+	const attrs = new Map<string, string>();
+	for (const a of node.attributes) {
+		if (a.type === 'Attribute' && Array.isArray(a.value) && a.value[0]?.type === 'Text')
+			attrs.set(a.name, a.value[0].data);
+	}
+	const id = attrs.get('id');
+	const key =
+		tag +
+		(id ? '#' + id : '') +
+		(attrs.get('class') ?? '')
+			.split(/\s+/)
+			.filter(Boolean)
+			.map((c) => '.' + c)
+			.join('');
+	return { key, attrs };
+}
+export function stateKey(name: string): string {
+	return name.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}

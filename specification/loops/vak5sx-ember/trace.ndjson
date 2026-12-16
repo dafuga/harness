@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-15T17:41:27.743Z","name":"vak5sx-ember","goal":"Supply existing UI and read contracts, refuse incomplete plans and pin approved builds to current committed evidence","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-15T17:42:00.084Z","loop":"vak5sx-ember","step":"spec","evidence":"Reproduce missing library, heading-only selection and invalid ownership on approved plans. Resolve fresh pins from committed bytes."}
+{"event":"step.completed","timestamp":"2026-12-15T17:42:01.999Z","loop":"vak5sx-ember","step":"coverage","evidence":"Existing manifest fixtures supply library data. Ownership tests start with complete pins and omit plan-to-build selection."}

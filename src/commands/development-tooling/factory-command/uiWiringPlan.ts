@@ -31,11 +31,26 @@ const binding = z.object({
 	factory: label,
 	step: label,
 	port: label,
+	ownership: z.enum(['existing', 'new']).optional(),
 	route: label.optional(),
 	apiRequest: label.optional()
 });
 const state = z.union([
-	z.strictObject({ name: label, when: label, shows: label }),
+	z.strictObject({
+		name: label,
+		when: label,
+		shows: label,
+		sameViewAs: label.optional(),
+		reach: z
+			.strictObject({
+				clicks: z
+					.array(z.strictObject({ selector: label }))
+					.min(1)
+					.max(12)
+			})
+			.optional(),
+		fixtureProps: z.record(component, z.record(identifier, z.json())).optional()
+	}),
 	z.strictObject({ name: label, notApplicable: label })
 ]);
 export const proposal = z.object({
@@ -125,7 +140,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 			return [];
 		}
 		try {
-			return [{ ...row, ...resolveOwner(root, row) }];
+			return [{ ...row, ...resolveOwner(root, row, target) }];
 		} catch {
 			issues.push(
 				'Unverified ' +
@@ -171,8 +186,7 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 				: `${b.prop} -> ${b.factory}.${b.step}`;
 		if (b.kind === 'field') row.fields.push(entry);
 		else row.actions.push(entry);
-		if (b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
-			row.missingFactories.add(b.factory);
+		if (missingOwner(b)) row.missingFactories.add(b.factory);
 		map.set(b.component, row);
 	}
 	return [...map.values()].map((r) => ({
@@ -184,11 +198,14 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 }
 
 export function missingFactories(plan: z.infer<typeof wiring>) {
-	return [
-		...new Set(
-			plan.bindings
-				.filter((b) => b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
-				.map((b) => b.factory)
-		)
-	];
+	return [...new Set(plan.bindings.filter(missingOwner).map((b) => b.factory))];
+}
+
+function missingOwner(b: z.infer<typeof wiring>['bindings'][number]) {
+	return (
+		b.module !== 'ui-local.title' &&
+		b.module !== 'details.open' &&
+		b.factory !== 'route' &&
+		(!b.moduleSha256 || !b.definitionSha256)
+	);
 }

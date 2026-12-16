@@ -1,4 +1,7 @@
 // @harness-uid u_kw7hf3onif
+import { boardControls } from './uiWiringViews';
+import { z } from 'zod';
+import { indexedRoute } from './uiWiringInventory';
 import { resolveDesignArtboards } from './uiWiringArtboards';
 
 export interface ExtractedDataField {
@@ -157,4 +160,52 @@ export function withArtboardData(
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const fields = extractArtboardDataFields(root, input, target);
 	return fields.length ? { ...input, artboardDataFields: fields } : input;
+}
+
+export function recoverControls(
+	root: string,
+	board: Record<string, unknown>,
+	raw: unknown[],
+	owners: { kind: string; name: string }[]
+) {
+	const boards = resolveDesignArtboards(root, { manifest: board }, '');
+	const html = (boards.find((b) => b.viewport === 'desktop') ?? boards[0])?.html;
+	if (!html || !owners.length) return raw;
+	let controls;
+	try {
+		controls = boardControls(html, stripTags);
+	} catch {
+		return raw;
+	}
+	const routes = new Set(owners.filter((o) => o.kind === 'live-route').map((o) => o.name));
+	const target = String(board.page ?? '');
+	return raw.flatMap((item): unknown[] => {
+		const row = z.record(z.string(), z.unknown()).safeParse(item).data;
+		const key = String(row?.selector);
+		const matches = controls.get(key);
+		if (!row || !matches || row.action || row.route || row.href) return [item];
+		const expanded = matches.map((m, i) => {
+			const route =
+				row.tag === 'a' ? indexedRoute(routes, target, key, { ...m, index: i }) : undefined;
+			return {
+				...row,
+				label: m.label,
+				selector: matches.length === 1 ? key : m.selector,
+				...(route ? { route } : {})
+			};
+		});
+		const route = repeatedDetail(expanded);
+		if (route) {
+			const label = route.includes('/pages/') ? 'Open page' : 'Open factory';
+			return [{ ...row, label, route }];
+		}
+		return expanded;
+	});
+}
+
+function repeatedDetail(rows: { route?: string }[]) {
+	const route = rows[0]?.route;
+	return route?.endsWith('/:partId') && rows.every((row) => row.route === route)
+		? route
+		: undefined;
 }

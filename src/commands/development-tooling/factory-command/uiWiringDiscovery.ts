@@ -8,7 +8,8 @@ import {
 	safeRead,
 	type DiscoveredEndpoint
 } from './uiWiringEndpoints';
-import { catalog } from './uiWiringRegistry';
+import { execFileSync } from 'node:child_process';
+import { catalog, readModels, liveOwners, availableComponent } from './uiWiringRegistry';
 
 export { endpointToFactoryStep, type DiscoveredEndpoint };
 
@@ -164,4 +165,53 @@ export function discoverCatalog(root: string, input?: Record<string, unknown>): 
 		discoverBuiltInDir(join(root, 'output/built-factories'))
 	]);
 	return { factories, endpoints: discoverEndpoints(root, input) };
+}
+
+function sharedFiles(root: string) {
+	try {
+		const files = execFileSync('git', ['ls-files', '--stage', '-z', '--', '*.svelte'], {
+			cwd: root,
+			encoding: 'utf8',
+			timeout: 5000,
+			maxBuffer: 4 * 1024 * 1024,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
+		return files.split('\0').flatMap((entry) => {
+			const path =
+				/^100(?:644|755) [a-f0-9]+ 0\t((?:packages\/[\w-]+\/)?src\/(?:lib\/)?(?:built\/)?components\/(?:[\w-]+\/)*([A-Z]\w*)\.svelte)$/.exec(
+					entry
+				);
+			if (!path) return [];
+			const [, file, name] = path;
+			const icon = /icon/i.test(name);
+			if (!icon && !/\/(?:built\/components|shared(?:-[\w-]+)?)\//.test(file)) return [];
+			return [{ name, path: file, kind: icon ? 'icon' : 'component' }];
+		});
+	} catch {
+		return [];
+	}
+}
+
+import { recoverControls } from './uiWiringDataFields';
+export function planningIndexes(root: string, output: unknown, manifest?: unknown) {
+	const data = record.parse(output);
+	const board = record.safeParse(manifest).data;
+	const owners = liveOwners(root, String(board?.page ?? board?.name ?? ''));
+	const key = 'DOM element inventory';
+	if (board && Array.isArray(data[key]))
+		data[key] = recoverControls(root, board, data[key], owners);
+	const shared = 'shared library index',
+		modules = 'repo modules index';
+	const entries = z.array(z.looseObject({ name: z.string() }));
+	const files = sharedFiles(root);
+	const library = entries
+		.parse(data[shared] ?? [])
+		.filter((row) => availableComponent(root, row.path));
+	const existing = new Set(library.map((row) => row.name));
+	const additions = files.filter((row) => !existing.has(row.name));
+	return {
+		...data,
+		[shared]: [...library, ...additions].filter((row) => row.name !== board?.page),
+		[modules]: [...entries.parse(data[modules] ?? []), ...readModels(root), ...owners]
+	};
 }

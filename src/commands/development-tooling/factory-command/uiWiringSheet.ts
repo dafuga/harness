@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { planDocument } from './uiWiringBinding';
+export { planDocument };
 import { join } from 'node:path';
 import type { z } from 'zod';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
@@ -40,7 +42,9 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 	const wiringRows = plan.bindings.map((b) => {
 		const api = b.apiRequest ?? 'local only';
 		const missing =
-			b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256) ? ' [missing factory]' : '';
+			b.ownership !== 'new' && b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256)
+				? ' [missing factory]'
+				: '';
 		if (b.kind === 'route') {
 			const dest = b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : '';
 			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.route ?? b.step}${dest} (${api})${missing}`;
@@ -113,7 +117,10 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 			const items = list
 				.map((b) => {
 					const api = b.apiRequest ?? 'local only';
-					const missing = b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256);
+					const missing =
+						b.ownership !== 'new' &&
+						b.factory !== 'route' &&
+						(!b.moduleSha256 || !b.definitionSha256);
 					const badge = missing ? ' <mark>Missing factory</mark>' : '';
 					if (b.kind === 'route') {
 						const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
@@ -169,15 +176,10 @@ export async function renderWiringSheetPng(
 async function writePlanFiles(
 	cfg: FactoryRunConfig,
 	files: ReturnType<typeof runArtifacts>,
-	plan: z.infer<typeof wiring>
+	plan: z.infer<typeof wiring>,
+	input: Record<string, unknown>
 ): Promise<string | undefined> {
-	const planJson =
-		JSON.stringify(
-			{ name: plan.target, kind: plan.kind ?? 'page', model: plan.model, uiWiring: plan },
-			null,
-			2
-		) + '\n';
-	files.write('plan.json', planJson);
+	files.write('plan.json', planDocument(plan, input));
 	if (!plan.views?.length) return undefined;
 	const sheetPng = join(cfg.outDir, 'ui-wiring.png');
 	await renderWiringSheetPng(cfg.root, plan, sheetPng);
@@ -194,7 +196,7 @@ export async function publishWiringArtifacts(
 	const json = JSON.stringify(plan, null, 2) + '\n';
 	const { path } = files.write('ui-wiring.json', json);
 	const sheet = files.write('ui-wiring.html', wiringSheet(plan)).path;
-	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan);
+	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan, ctx.bag);
 	const gaps = missingFactories(plan);
 	const canAdapt = build && !plan.issues.length && !gaps.length;
 	const adapter = canAdapt ? files.write('ui-bindings.mjs', bindingModule(plan)).path : undefined;
