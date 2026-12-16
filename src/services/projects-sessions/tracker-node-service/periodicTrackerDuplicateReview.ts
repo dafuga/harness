@@ -1,11 +1,13 @@
 // @harness-uid u_gvqtr5mdwv
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { checkTrackerItem } from '../../../utils/projects-sessions/checkTrackerItem';
+import { trackerOverloadTitle } from '../tracker-machine-service/trackerOverloadAlerts';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 
 const reviewIntervalMs = 60 * 60 * 1000;
 const itemsPerTick = 20;
+const overloadPrefix = trackerOverloadTitle('');
 
 /** Review a bounded batch per tick. Only the hub installs this worker. */
 export function periodicTrackerDuplicateReview(
@@ -23,6 +25,11 @@ export function periodicTrackerDuplicateReview(
 			ranked = items
 				.candidates(at)
 				.filter(({ notes, status }) => status !== 'ignored' && !hasDuplicateOverride(notes))
+				// Each overload after recovery is a separate incident on the same computer.
+				.filter(
+					({ status, agent, title }) =>
+						!(status === 'done' && agent === 'tracker' && title?.startsWith(overloadPrefix))
+				)
 				.sort(completedThenOldest);
 			lastSweep = at;
 			cursor = 0;
