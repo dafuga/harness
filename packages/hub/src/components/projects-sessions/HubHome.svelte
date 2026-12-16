@@ -3,6 +3,7 @@
 <!-- @harness-uid u_mqkhzvyhou -->
 <!-- @harness-view overview -->
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
@@ -21,7 +22,6 @@
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
-	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
@@ -33,7 +33,6 @@
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	const { api, session, projects } = browserContext();
-	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
@@ -111,6 +110,14 @@
 		);
 	}
 	onMount(() => {
+		if (page.url.searchParams.get('view') === 'needs-you') {
+			const url = new URL(page.url);
+			url.searchParams.delete('view');
+			url.searchParams.set('page', 'tasks');
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- Preserve the current base and notification parameters.
+			replaceState(url, page.state);
+			workspace?.showWorkTasks();
+		}
 		void personal.load();
 		const stop = source.onRefresh(listProjects);
 		// A return to Home reads again; on first load that read is already under way.
@@ -170,7 +177,7 @@
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
 		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
+		<HubHomeHeader {view} {link} {open} board freshness={source.freshness} accountName={session.actor?.name}>
 			{#snippet accountMenu()}<AccountMenu />{/snippet}
 			{#snippet notifications()}<HubHomeNotifications />{/snippet}
 		</HubHomeHeader>
@@ -180,26 +187,19 @@
 			</hx-p>
 		{/if}
 		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
-			{#if needsOnly}<HubHomeCards
-					{view}
-					{open}
-					send={source.send}
-					receipt={source.receipt}
-					{needsOnly}
-				/>
-			{:else}<HubPersonalWorkspace
-					bind:this={workspace}
-					{view}
-					personal={personal.snapshot}
-					actions={personal.actions}
-					{open}
-					send={source.send}
-					receipt={source.receipt}
-					{initialPage}
-					pageOverrides={{ reminders: builtReminders }}
-				>
-					{#snippet accountPanel()}<AccountMenu />{/snippet}
-				</HubPersonalWorkspace>{/if}
+			<HubPersonalWorkspace
+				bind:this={workspace}
+				{view}
+				personal={personal.snapshot}
+				actions={personal.actions}
+				{open}
+				send={source.send}
+				receipt={source.receipt}
+				{initialPage}
+				pageOverrides={{ reminders: builtReminders }}
+			>
+				{#snippet accountPanel()}<AccountMenu />{/snippet}
+			</HubPersonalWorkspace>
 		</hx-main>
 		{#if selected}
 			<HubHomeDialogs

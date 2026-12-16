@@ -161,14 +161,17 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	}
 }
 
-test('the Needs you destination never lists personal reminders', async ({ page }) => {
+test('old Needs you links open Tasks and keep reminders outside the question column', async ({
+	page
+}) => {
 	const fixture = await hubHomeFixture(page, 'default');
 	fixture.snapshot.reminders = reminders;
 	await page.goto('/?view=needs-you');
-	await expect(page.getByRole('region', { name: /needs you/i }).first()).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Upcoming reminders', exact: true })).toHaveCount(
-		0
-	);
+	await expect(page).toHaveURL('/?page=tasks');
+	const questions = page.getByRole('region', { name: 'Needs you', exact: true });
+	await expect(questions).toBeVisible();
+	await expect(questions.getByText(titles[0])).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Upcoming reminders', exact: true })).toBeVisible();
 });
 
 for (const size of ['desktop', 'phone'] as const) {
