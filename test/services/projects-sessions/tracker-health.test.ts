@@ -190,3 +190,43 @@ inTemp('a host that cannot list processes still gets every other check', async (
 		detail: expect.stringContaining('not checked')
 	});
 });
+
+inTemp('a missing headless runner image fails host health before a run', async (root) => {
+	await fixture(root);
+	const missing = new TrackerHealthService(join(root, 'tracker.json'), {
+		now: () => noon,
+		host: {
+			...host,
+			headlessImage: () => ({
+				ok: false,
+				detail: 'tracker-headless:local missing in VM; run deploy/headless-run/setup.sh'
+			})
+		}
+	});
+	const failing = await missing.run({ alert: false });
+	expect(failing.ok).toBe(false);
+	expect(failing.failing).toEqual([
+		{
+			name: 'headless_image',
+			ok: false,
+			severity: 'fail',
+			detail: 'tracker-headless:local missing in VM; run deploy/headless-run/setup.sh'
+		}
+	]);
+
+	const ready = new TrackerHealthService(join(root, 'tracker.json'), {
+		now: () => noon,
+		host: {
+			...host,
+			headlessImage: () => ({ ok: true, detail: 'tracker-headless:local ready' })
+		}
+	});
+	const passing = await ready.run({ alert: false });
+	expect(passing.ok).toBe(true);
+	expect(passing.checks.find(({ name }) => name === 'headless_image')).toEqual({
+		name: 'headless_image',
+		ok: true,
+		severity: 'fail',
+		detail: 'tracker-headless:local ready'
+	});
+});
