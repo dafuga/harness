@@ -113,6 +113,22 @@
 	-webkit-line-clamp: 3;
 	line-clamp: 3;
 }
+/* Show the whole decision before the user answers. Keep controls above the title hit area. */
+.hh-home .hb-card .hb-line.hb-full-question {
+	display: block;
+	overflow: visible;
+}
+.hh-home .hb-answers {
+	position: relative;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.hh-home .hb-answers .hh-choices {
+	grid-template-columns: minmax(0, 1fr);
+}
+.hh-home .hb-answers .hh-choice {
+	white-space: normal;
+}
 .hh-home .hb-reason {
 	display: flex;
 	align-items: center;

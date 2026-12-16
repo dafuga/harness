@@ -4,12 +4,13 @@
 	"uid": "u_hyu4ymw66r",
 	"kind": "component",
 	"title": "HubHomeBoardCards",
-	"responsibility": "Renders a Home column’s task list and mounts only visible cards plus a buffer when the column is long.",
+	"responsibility": "Renders a windowed task column and presents shared question controls and their dialogs when answer actions are available.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
 		"uses": [
+			"hub.component.projects-sessions-hub-home-ask",
 			"reports.component.projects-sessions-hub-home-hub-home-board-card",
 			"reports.component.shared-primitives-atoms-html-li",
 			"reports.component.shared-primitives-atoms-html-ul"
@@ -19,7 +20,7 @@
 		"source": [
 			"packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte"
 		],
-		"symbols": ["HubHomeBoardCards"]
+		"symbols": ["HubHomeBoardCards", "HubHomeBoardCards.answer"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -43,6 +44,13 @@
 				"description": "Current time in milliseconds used by task summaries."
 			},
 			{
+				"name": "HubHomeBoardCards.answers",
+				"type": "Pick<HomeCardsProps, 'send' | 'receipt'>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Sends answers and checks delivery receipts for inline questions. Omit for summary-only cards."
+			},
+			{
 				"name": "HubHomeBoardCards.show",
 				"type": "(key: string, trigger: HTMLElement) => void",
 				"required": true,
@@ -53,15 +61,44 @@
 			{
 				"name": "HubHomeBoardCards",
 				"type": "markup",
-				"description": "Scrollable task list using measured rows and spacer elements for long columns."
+				"description": "Scrollable task list with measured rows, inline answers and any active answer dialog outside the list."
 			}
 		],
 		"errors": [],
 		"errorStatus": "none-found",
 		"operations": [],
-		"initialization": []
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "HubHomeBoardCards.answer",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "HubHomeBoardCards.answer",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
 	},
 	"dependencies": [
+		{
+			"unit": "hub.component.projects-sessions-hub-home-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-chat-context",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-view-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
 			"via": "import",

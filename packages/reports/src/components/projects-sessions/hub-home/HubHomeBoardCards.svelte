@@ -2,6 +2,10 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_hyu4ymw66r -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type { HomeCardsProps } from './hubHomeView.types';
+	import { askKey } from './hubHomeChatContext.svelte';
+	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
 	import { boardCardOffsets, boardCardWindow } from './boardCardWindow';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -10,11 +14,13 @@
 		cards,
 		label,
 		now,
+		answers,
 		show
 	}: {
 		cards: BoardViewCard[];
 		label: string;
 		now: number;
+		answers?: Pick<HomeCardsProps, 'send' | 'receipt'>;
 		show: (key: string, trigger: HTMLElement) => void;
 	} = $props();
 	const windowed = $derived(cards.length > 24);
@@ -34,6 +40,12 @@
 		windowed && viewport.visible ? Math.max(0, offsets[cards.length] - offsets[range.end] - gap) : 0
 	);
 	const visible = $derived(windowed ? cards.slice(range.start, range.end) : cards);
+
+	// Keep the confirmation and written answer dialogs outside the scrolling list.
+	let detail = $state<{ key: string; content: Snippet } | null>(null);
+	$effect(() => {
+		if (detail && !visible.some(({ ask }) => ask && askKey(ask) === detail?.key)) detail = null;
+	});
 
 	function updateHeights(entries: ResizeObserverEntry[]) {
 		let next: Map<string, number> | undefined;
@@ -109,7 +121,21 @@
 		<hx-li aria-hidden="true" style={`block-size: ${before}px`}></hx-li>
 	{/if}
 	{#each visible as card, index (card.row.key)}
+		{@const ask = card.ask}
+		{#snippet answer()}
+			{#if ask && answers}
+				{#key askKey(ask)}
+					<HubHomeAsk
+						{ask}
+						send={answers.send}
+						receipt={answers.receipt}
+						present={(content) => (detail = content ? { key: askKey(ask), content } : null)}
+					/>
+				{/key}
+			{/if}
+		{/snippet}
 		<HubHomeBoardCard
+			answers={answers && ask ? answer : undefined}
 			{card}
 			{now}
 			{show}
@@ -120,3 +146,4 @@
 		<hx-li aria-hidden="true" style={`block-size: ${after}px`}></hx-li>
 	{/if}
 </hx-ul>
+{@render detail?.content()}

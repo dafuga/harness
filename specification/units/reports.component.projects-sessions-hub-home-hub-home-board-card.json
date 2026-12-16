@@ -4,7 +4,7 @@
 	"uid": "u_ycw5bcmp23",
 	"kind": "component",
 	"title": "HubHomeBoardCard",
-	"responsibility": "Shows a compact task summary in a Home board column and opens its details from the title.",
+	"responsibility": "Shows a task summary, opens details from its title and presents supplied answer controls beside the full question.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -48,6 +48,13 @@
 				"description": "Opens the card by its row key and retains its trigger for focus restoration."
 			},
 			{
+				"name": "HubHomeBoardCard.answers",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Shared controls for answering this question directly on the card."
+			},
+			{
 				"name": "HubHomeBoardCard.position",
 				"type": "{ index: number; total: number }",
 				"required": false,
@@ -59,7 +66,7 @@
 			{
 				"name": "HubHomeBoardCard",
 				"type": "markup",
-				"description": "List item showing the task title, status and related context."
+				"description": "Task list item with its title, status, context and optional inline answers."
 			}
 		],
 		"errors": [],
