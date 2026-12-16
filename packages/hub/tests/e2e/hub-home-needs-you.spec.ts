@@ -75,7 +75,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			'**/api/hub-home/chat',
 			async (route) => {
 				await pending;
-				await route.fulfill({ json: { id: 'declined', status: 'refused' } });
+				await route.fulfill({ json: { id: route.request().postDataJSON().id, status: 'refused' } });
 			},
 			{ times: 1 }
 		);

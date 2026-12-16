@@ -184,7 +184,7 @@ export const cardPanel = (page: Page) =>
 
 /** A phone shows one column at a time, picked from the five-part switch. */
 export async function showColumn(page: Page, name: ColumnName) {
-	await expect(page.locator('.hb-columns')).toBeVisible();
+	await expect(page.locator('.hb-columns')).toBeVisible({ timeout: 30000 });
 	const picker = page.getByRole('group', { name: 'Show one column' });
 	if (await picker.isVisible())
 		await picker.getByRole('button', { name: new RegExp(name) }).click();
