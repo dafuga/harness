@@ -30,6 +30,7 @@ function queueFixture() {
 	});
 	let now = 1000;
 	return {
+		store,
 		port: trackerLandingAuthority(store, () => now),
 		advance: () => {
 			now += 130000;
@@ -214,4 +215,23 @@ test('slow check on one PR does not stall another ready PR in the landing queue 
 	expect(port({ ...firstTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
 	expect(port({ ...retryTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
 	expect(port({ ...firstTicket, action: 'renew' }, 'dcnuc3').allowed).toBe(false);
+});
+
+test('a sustained landing queue wait names the current holder and alerts both items once', () => {
+	const { store } = queueFixture();
+	let now = 0;
+	const port = trackerLandingAuthority(store, () => now);
+	const first = { id, pr, repo, ticket: randomUUID(), action: 'wait' };
+	const second = { ...first, ticket: randomUUID(), id: 'fixture456', pr: 44 };
+	for (; now <= 620000; now += 10000) {
+		expect(port(first, 'first').allowed).toBe(true);
+		expect(port(second, 'second').allowed).toBe(false);
+	}
+	expect(
+		store.database
+			.prepare(
+				"SELECT item_id FROM item_notes WHERE text LIKE '%landing queue wait%' ORDER BY item_id"
+			)
+			.all()
+	).toEqual([{ item_id: id }, { item_id: 'fixture456' }]);
 });

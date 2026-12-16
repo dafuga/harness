@@ -72,3 +72,30 @@ test('waiting clients stop orphaned clients and stop themselves when orphaned', 
 		other: 'kept'
 	});
 });
+
+test('a delayed check reports its own current stage once, even with other requests running', async () => {
+	const result = await runBun(`${setup}
+		import { watchCheckRequest, markChecking } from ${module('checkProgressAlert')};
+		let now = 0;
+		const watch = watchCheckRequest(home, {id:'waiting',item:'first1'}, alert, () => now);
+		const stop = markChecking(home, [{id:'other'}]);
+		await watch();
+		now = 10 * minute;
+		await watch();
+		const early = alerts.length;
+		now += 1000;
+		await watch();
+		await watch();
+		const finish = markChecking(home, [{id:'waiting'}]);
+		await watch();
+		await watch();
+		stop();
+		finish();
+		console.log(JSON.stringify({early, alerts}));
+	`);
+	expect(result.early).toBe(0);
+	expect(result.alerts.map((entry: { text: string }) => entry.text)).toEqual([
+		expect.stringContaining('queued'),
+		expect.stringContaining('check running')
+	]);
+});
