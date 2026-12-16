@@ -442,6 +442,7 @@
 		"reports.component.shared-primitives-detail-list",
 		"reports.component.shared-primitives-linkified-text",
 		"reports.component.shared-primitives-loading-state",
+		"reports.component.shared-primitives-speech-mic-button",
 		"reports.component.source-code-action",
 		"reports.component.source-content",
 		"reports.component.source-dialog",
@@ -8709,6 +8710,12 @@
 			"title": "Loading with the animated indicator",
 			"coverage": "required",
 			"units": ["reports.component.shared-primitives-loading-state"]
+		},
+		{
+			"id": "reports-component-shared-primitives-speech-mic-button",
+			"title": "SpeechMicButton",
+			"coverage": "required",
+			"units": ["reports.component.shared-primitives-speech-mic-button"]
 		},
 		{
 			"id": "reports-component-source-code-action",
