@@ -40,7 +40,7 @@ export async function appendCroppedComponents(
 	comps: string[],
 	views: AnnotatedView[]
 ): Promise<void> {
-	for (const comp of comps) {
+	for (const comp of comps.filter(isChildComponent)) {
 		if (ctx.compBoards.some((b) => b.component === comp)) continue;
 		const compIdx = new Set(
 			ctx.bindings.map((b, i) => (b.component === comp ? i : -1)).filter((i) => i >= 0)
@@ -126,10 +126,14 @@ export async function appendDedicatedComponents(
 	}
 }
 
+export function isChildComponent(path: string) {
+	return !path.includes('/pages/');
+}
+
 export function componentSheets(plan: z.infer<typeof wiring>) {
 	if (plan.kind !== 'page') return [];
 	return componentMappings(plan)
-		.filter(({ component }) => !component.includes('/pages/'))
+		.filter(({ component }) => isChildComponent(component))
 		.map((summary, index) => {
 			const component = summary.component;
 			const title = componentTitle(component);

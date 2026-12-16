@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
-import { componentSheets } from './uiWiringCaptureComponents';
+import { componentSheets, isChildComponent } from './uiWiringCaptureComponents';
 import { bindingModule } from './uiWiringBinding';
 import { annotatedViewsHtml, CALLOUT_CSS, statesSectionHtml } from './uiWiringCalloutHtml';
 import { bindingProp, componentMappings, missingFactories, type wiring } from './uiWiringPlan';
@@ -31,11 +31,10 @@ function reviewSummary(plan: z.infer<typeof wiring>) {
 	return {
 		kind: plan.kind ?? 'page',
 		model: plan.model ?? 'unknown',
-		components: components.length,
+		components: components.filter((c) => isChildComponent(c.component)).length,
 		bindings: plan.bindings.length,
 		views: plan.views?.length ?? 0,
 		missing: gaps.length,
-		issues: plan.issues.length,
 		status
 	};
 }
@@ -139,6 +138,10 @@ export function wiringSheet(
 ) {
 	const e = escape;
 	const summary = reviewSummary(plan);
+	const lists = plan.bindings
+		.filter((b) => b.list)
+		.map((b) => `<li><code>${e(bindingProp(b))}</code> · ${e(b.list!.itemFields.join(', '))}</li>`)
+		.join('');
 	const links = sheets
 		.map(({ component, path }) => `<li><a href="${e(path)}">${e(component)}</a></li>`)
 		.join('');
@@ -154,10 +157,11 @@ export function wiringSheet(
 	});
 	const statesHtml = statesSectionHtml(plan.states, plan.stateThumbnails);
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>${e(plan.target)} • UI plan</title>
- <style>main{overflow-wrap:anywhere}body{font:16px/1.45 system-ui;margin:24px auto;padding:0 28px;max-width:1440px;color:#182c3a;background:#f0f4f8}h1{font-size:2.3rem;margin:0 0 .25em}h2{margin:1.5em 0 .65em}h3,p{margin:.4em 0}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}article,.wiring-panel{background:white;border-radius:.75em;padding:1.15em;overflow-wrap:anywhere;border:1px solid #d4dfe6}code{font-size:.8rem;color:#425763}aside{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1rem;border-radius:.6rem;overflow-wrap:anywhere;margin:.5rem 0}.review-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;background:#e4eef4;padding:.75rem 1rem;border-radius:.6rem;margin:1rem 0;font-size:.9rem}.wiring-group ul{margin:.4rem 0 0;padding-left:1.2rem}.wiring-group li{margin:.35rem 0}mark{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem}${CALLOUT_CSS}</style>
+ <style>main{overflow-wrap:anywhere}.wiring-panel+.wiring-panel{margin-top:1rem}.wiring-panel ul{margin:.4rem 0 0;padding-left:1.2rem}body{font:16px/1.45 system-ui;margin:24px auto;padding:0 28px;max-width:1440px;color:#182c3a;background:#f0f4f8}h1{font-size:2.3rem;margin:0 0 .25em}h2{margin:1.5em 0 .65em}h3,p{margin:.4em 0}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}article,.wiring-panel{background:white;border-radius:.75em;padding:1.15em;overflow-wrap:anywhere;border:1px solid #d4dfe6}code{font-size:.8rem;color:#425763}aside{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1rem;border-radius:.6rem;overflow-wrap:anywhere;margin:.5rem 0}.review-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;background:#e4eef4;padding:.75rem 1rem;border-radius:.6rem;margin:1rem 0;font-size:.9rem}.wiring-group ul{margin:.4rem 0 0;padding-left:1.2rem}.wiring-group li{margin:.35rem 0}mark{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem}${CALLOUT_CSS}</style>
  <main><small>${mock ? '<mark>MOCK</mark> · ' : ''}UI plan · Factory ownership</small><h1>${e(plan.target)}</h1>
  ${reviewRow}
  ${links ? '<nav class="wiring-panel" data-component-sheets><strong>Component sheets</strong><ul>' + links + '</ul></nav>' : ''}
+ ${lists ? '<div class="wiring-panel" data-list-bindings><strong>List bindings</strong><ul>' + lists + '</ul></div>' : ''}
  ${plan.issues.length ? '<aside><strong>Needs review</strong>' + plan.issues.map((i) => '<p>' + e(i) + '</p>').join('') + '</aside>' : ''}
  ${missingFactories(plan)
 		.map((f) => '<aside>Missing factory · ' + e(f) + ' · register before assembly</aside>')

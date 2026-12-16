@@ -194,6 +194,9 @@ test(
 				});
 				await page.goto(pathToFileURL(run.uiWiring!.sheet).href);
 				expect(await page.locator('main > small mark').innerText()).toBe('MOCK');
+				expect(await page.locator('[data-wiring-review]').innerText()).toContain('Components: 1');
+				expect(await page.locator('[data-view-scope="component"]').count()).toBe(3);
+				expect(await page.locator('[data-list-bindings]').innerText()).toContain('tasks[]');
 				const links = page.locator('[data-component-sheets] a');
 				expect(await links.allTextContents()).toEqual([owner]);
 				await links.click();
