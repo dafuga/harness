@@ -1,3 +1,5 @@
 {"event":"loop.created","timestamp":"2026-12-16T10:30:15.262Z","name":"ayha01-nuc-temp","goal":"Prove NUC shards use private disk scratch and remove it after success, failure and cancellation while siblings survive.","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-16T10:30:56.975Z","loop":"ayha01-nuc-temp","step":"spec","evidence":"runShard inherits /tmp. Prove a child sees private scratch under worker state, removed after exit."}
 {"event":"step.completed","timestamp":"2026-12-16T10:30:58.635Z","loop":"ayha01-nuc-temp","step":"coverage","evidence":"Marker tests stubbed runShard. Exercise the real child boundary and keep a sibling sentinel."}
+{"event":"step.completed","timestamp":"2026-12-16T10:31:56.127Z","loop":"ayha01-nuc-temp","step":"red","evidence":"e4f12ea5ba failed both child exit cases on scratch belongs to worker state."}
+{"event":"step.completed","timestamp":"2026-12-16T10:31:58.938Z","loop":"ayha01-nuc-temp","step":"implement","evidence":"Create a private per-shard directory in shared check state. Override all three temp variables for the child and clean up in finally."}
