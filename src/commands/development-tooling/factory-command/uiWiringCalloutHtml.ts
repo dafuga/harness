@@ -32,6 +32,7 @@ export const CALLOUT_CSS = `
 .callout-legend{width:100%;border-collapse:collapse;font-size:.85rem}
 .callout-legend th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#526675;border-bottom:1px solid #d4dfe6;padding:.45rem .55rem}
 .callout-legend td{padding:.5rem .55rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere}
+.callout-legend td:last-child{white-space:nowrap}
 .callout-legend tr.is-missing{background:#fffbeb}
 .num-pill{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:999px;background:#00746f;color:#fff;font-weight:700;font-size:.76rem}
 .num-pill.data{background:#1d4ed8;color:#fff}
