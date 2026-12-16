@@ -7,6 +7,7 @@ import {
 import type { HubThreadMessage } from '../../../utils/projects-sessions/hubSessionMessages.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
 import type { Destination, HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
 import {
@@ -40,6 +41,7 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 					identity: `hub:${message.id}`,
 					session: session.name,
 					message: hubPaneMessage(message.id, message.text),
+					waitForIdle: session.expected.cli === 'codex',
 					expected: session.expected
 				},
 				signal
@@ -63,9 +65,13 @@ function failHubDelivery(
 ) {
 	const reason = `Tracker could not confirm this Hub message for item ${itemId} after retrying. Chief of Staff, check the composer in ${session}.`;
 	recordHubReceipt(store, itemId, formatHubRefusedNote(messageId, reason));
+	const key = `${itemId}:pane-delivery:${session}`;
+	const alerts = readWatchdogAlerts(store);
+	const previous = alerts[key] ?? alerts[`${itemId}:pane-delivery`];
+	if (previous?.session === session && at - previous.at < 60 * 60_000) return;
 	recordWatchdogAlert(
 		store,
-		{ itemId, kind: 'pane-delivery', session, identity: messageId, reason },
+		{ itemId, kind: 'pane-delivery', key, session, identity: messageId, reason },
 		at
 	);
 }

@@ -137,6 +137,7 @@ async function deliverToSession(
 		session,
 		message,
 		expected,
+		waitForIdle,
 		observeOnly
 	}: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
 	signal: AbortSignal
@@ -149,7 +150,7 @@ async function deliverToSession(
 	const cli = expected?.cli ?? panes.deliveryPrompt(pane);
 	if (!cli) return 'busy';
 	const delivery = expected && (observeOnly ? 'observe' : 'submit');
-	return tmux.submitNudge({ pane, cli, message, names, delivery }, signal);
+	return tmux.submitNudge({ pane, cli, message, names, delivery, waitForIdle }, signal);
 }
 
 function matchesAnswerPane(
