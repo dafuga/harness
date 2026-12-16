@@ -64,9 +64,19 @@ audience, identity and expiry before issuing a device code, serving the viewer,
 or opening a screen socket. Device approvals and Access sessions expire in
 15 minutes in this mode. The screen socket closes when either expires.
 
-On Hub Home, an open Needs You item that includes the canonical viewer
-address can open a detail dialog. The dialog opens the protected viewer as a
-top-level browser tab so that Cloudflare authentication works across devices.
+## Hub handoff
+
+Include `https://browser-viewer.novaylo.com/` as a separate word in the
+question of an open, visible Needs You ask. Keep the trailing slash. The Mac
+publishes the question through the linked open asks read. Hub recognizes the
+exact address in the question and offers **Continue to browser viewer** in
+the detail dialog. A different host, HTTP, a path, query or fragment does
+not enable that action. Never include session data or unlock material in an ask.
+
+The viewer opens in a separate top-level tab for Cloudflare authentication.
+Opening it or answering the ask grants no profile access. Each start still
+requires fresh approval through the phone listener. Closing the dialog leaves
+the browser running. Use the agent socket's `POST /close` to save and lock it.
 
 ## Commands
 
