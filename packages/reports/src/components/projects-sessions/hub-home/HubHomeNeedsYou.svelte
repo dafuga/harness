@@ -34,7 +34,6 @@
 	let detail = $state<{ key: string; content: Snippet } | null>(null);
 	let viewerKey = $state<string>();
 	let viewerOpener: HTMLButtonElement | undefined;
-	const viewerAsk = $derived(shown.find((ask) => askKey(ask) === viewerKey));
 	// Keep existing rows in place as snapshots arrive, including when a different ask is reflagged.
 	let order = new Map<string, number>();
 	const shown = $derived.by(() => {
@@ -54,6 +53,7 @@
 			if (current ? askKey(current) !== key : held.dismissed) chat.answers.delete(key);
 		}
 	});
+	const viewerAsk = $derived(shown.find((ask) => askKey(ask) === viewerKey));
 	const activeDetail = $derived(
 		shown.some((ask) => askKey(ask) === detail?.key) ? detail?.content : undefined
 	);
