@@ -22,7 +22,13 @@ const attributes: Record<string, Record<string, unknown>> = {
 	canvas: { width: 180, height: 90 },
 	embed: { width: 180, height: 90 },
 	object: { width: 180, height: 90 },
-	iframe: { width: 180, height: 90, title: 'Example frame', srcdoc: '<p>Embedded content</p>' },
+	iframe: {
+		width: 180,
+		height: 90,
+		title: 'Order status',
+		srcdoc:
+			'<!doctype html><html lang="en"><style>:root{color-scheme:dark}</style><title>Order status</title><body><strong>Order #1048</strong><p>Ready for pickup</p></body></html>'
+	},
 	audio: { controls: true, src: '/media/preview.wav' },
 	video: { controls: true, width: 180, height: 110 },
 	svg: { width: 180, height: 80, viewBox: '0 0 180 80', 'aria-label': 'Example graphic' },
