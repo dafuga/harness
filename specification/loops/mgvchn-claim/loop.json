@@ -1,0 +1,67 @@
+{
+	"name": "mgvchn-claim",
+	"goal": "Shrink active claims, compare every path and alert the correct waiting parties by stage",
+	"createdAt": "2026-12-16T10:33:25.024Z",
+	"updatedAt": "2026-12-16T10:46:33.587Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:34:38.506Z",
+			"evidence": "Issue 2034: named release and replacement must preserve the live owner, compare past 512, distinguish continued contention from queued and running checks."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:34:42.507Z",
+			"evidence": "Extend area authority, inventory, landing and shared check fixtures beyond small additive claims and global stalls with multi-owner timed retries and batch transitions."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:37:14.130Z",
+			"evidence": "Inventory lost the late overlap at ccb8b5b845. Authority rejected 1035 paths and both sustained waits produced zero alerts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:42:00.974Z",
+			"evidence": "Hub validates exact owner and whole proposed set before writing. Last release clears projection. Wait timers track observed blockers and live check batches."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:46:33.587Z",
+			"evidence": "Recorded identical inventory assertion failing at ccb8b5b845 and passing at 882d670841 under one environment."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

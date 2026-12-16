@@ -1,5 +1,6 @@
 // @harness-uid u_jkomno4o5u
 import type { LandingDecision, LandingRequest, Entry } from './trackerLandingQueue.types';
+import { observeTrackerWait } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerEmberLandingReview } from './trackerEmberLandingReview';
@@ -50,6 +51,7 @@ export const landingRequest = z.strictObject({
 });
 export const landingDecision = z.object({
 	allowed: z.boolean(),
+	holders: z.array(z.string()).optional(),
 	reason: z.string(),
 	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish(),
 	receipt: checkReceipt.nullish()
@@ -73,7 +75,23 @@ export function trackerLandingAuthority(
 		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node) || !validActionFields(parsed.data))
 			throw new TrackerHubInputError(400, 'invalid Tracker landing request');
 		const req = { ...parsed.data, repo: parsed.data.repo.toLowerCase() };
-		return store.commitLocal<LandingDecision>(() => advance(store.database, req, node, now()));
+		const time = now();
+		const decision = store.commitLocal<LandingDecision>(() =>
+			advance(store.database, req, node, time)
+		);
+		if (req.action === 'wait')
+			observeTrackerWait(
+				store,
+				{
+					id: req.id!,
+					stage: 'landing queue',
+					identity: req.ticket,
+					holders: decision.holders,
+					reason: decision.reason
+				},
+				time
+			);
+		return decision;
 	};
 }
 
@@ -132,7 +150,13 @@ function grantFirst(db: TrackerPersistenceService['database'], req: LandingReque
 		.prepare('SELECT * FROM tracker_landing_queue WHERE repo = ? ORDER BY position LIMIT 1')
 		.get(req.repo) as Entry;
 	if (first.ticket !== req.ticket)
-		return verdict(false, `queued behind ${first.repo}#${first.pr} (${first.id}, ${first.node})`);
+		return {
+			result: {
+				allowed: false,
+				holders: [first.id],
+				reason: `queued behind ${first.repo}#${first.pr} (${first.id}, ${first.node})`
+			}
+		};
 	if (req.action === 'wait' || req.action === 'renew')
 		return verdict(
 			first.phase !== 'merging',

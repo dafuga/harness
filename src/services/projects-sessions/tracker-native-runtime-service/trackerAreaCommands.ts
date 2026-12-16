@@ -22,6 +22,7 @@ import { trackerAreaInventory } from './trackerAreaInventory';
 const claimRequest = z.strictObject({
 	id: z.string(),
 	areas: areaClaim.shape.areas.min(1),
+	mode: areaClaim.shape.mode,
 	run: z.int().positive().optional(),
 	session: z.string().regex(/^[a-f0-9]{64}$/)
 });
@@ -70,7 +71,12 @@ function claimInspector(
 ) {
 	const routes = Object.entries(options.hostEffects?.launch?.repositories ?? {});
 
-	return async (item: Item, attempt: Attempt, extra: string[] = []) => {
+	return async (
+		item: Item,
+		attempt: Attempt,
+		extra: string[] = [],
+		mode?: 'release' | 'replace'
+	) => {
 		const project = item.project ?? item.agent ?? undefined;
 		const route = project
 			? routes.find(([key]) => key.toLowerCase() === project.toLowerCase())
@@ -85,7 +91,15 @@ function claimInspector(
 				{ project: route[0], extra }
 			);
 			found.push(...warnings);
-			const request = { repo, areas, inferred, project: route[0], id: item.id, ...attempt };
+			const request = {
+				repo,
+				areas: extra.length ? extra : areas,
+				mode,
+				inferred,
+				project: route[0],
+				id: item.id,
+				...attempt
+			};
 			const decision = await claim(request);
 			return { ...decision, warnings: [...found, ...decision.warnings] };
 		} catch {
@@ -136,7 +150,8 @@ export function trackerAreaCommands(
 				const decision = await inspect(
 					{ ...item, title: item.title ?? '' },
 					run ?? { token: 'manual:' + req.session, attempt: 1 },
-					req.areas
+					req.areas,
+					req.mode
 				);
 				// A claim command succeeds only when its paths are actually held.
 				return {

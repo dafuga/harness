@@ -19,7 +19,9 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 			return 0;
 		}
 		if (!id || !words.length)
-			throw new ExpectedCliError('Usage: tracker claim ITEM PATH... or tracker land ITEM PR');
+			throw new ExpectedCliError(
+				'Usage: tracker claim ITEM [--release | --replace] PATH... or tracker land ITEM PR'
+			);
 		if (action === 'claim') {
 			const reply = await claim(config, id, words);
 			console.log(reply.reason);
@@ -75,6 +77,10 @@ async function send(config: TrackerNodeConfig, command: string, body: Record<str
 }
 
 async function claim(config: TrackerNodeConfig, id: string, words: string[]) {
+	const mode = ['--release', '--replace'].includes(words[0]) ? words[0].slice(2) : undefined;
+	const paths = mode ? words.slice(1) : words;
+	if (!paths.length || paths.some((path) => path.startsWith('--')))
+		throw new ExpectedCliError('Usage: tracker claim ITEM [--release | --replace] PATH...');
 	const identity =
 		process.env.CODEX_THREAD_ID ??
 		process.env.CLAUDE_SESSION_ID ??
@@ -83,7 +89,8 @@ async function claim(config: TrackerNodeConfig, id: string, words: string[]) {
 	const run = process.env.TRACKER_RUN_ID;
 	return send(config, 'claim', {
 		id,
-		areas: words,
+		areas: paths,
+		mode,
 		session: createHash('sha256').update(identity).digest('hex'),
 		...(run && { run: Number(run) })
 	});

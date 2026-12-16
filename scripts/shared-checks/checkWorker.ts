@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { markChecking } from './checkProgressAlert';
 import { nucEnabled } from './checkPrimaryDispatch';
 import { hostname } from 'node:os';
 import {
@@ -53,6 +54,7 @@ async function finishBatch(
 			if (queue.interrupted(batch)) interruption.abort();
 		};
 		const watcher = setInterval(inspect, 250);
+		const done = markChecking(queue.home, batch);
 		try {
 			inspect();
 			const results = await runBatch(batch, { ...deps, signal });
@@ -65,6 +67,7 @@ async function finishBatch(
 			if (!interruption.signal.aborted && !stall.signal.aborted) throw error;
 		} finally {
 			clearInterval(watcher);
+			done();
 			stall.stop();
 		}
 		await reportCompleted(queue, deps);

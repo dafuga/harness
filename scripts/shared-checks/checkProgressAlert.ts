@@ -53,3 +53,61 @@ function stallText(pending: number, minutes: number): string {
 		'Cancelling a request does not stop its process.'
 	].join(' ');
 }
+
+/** Refresh a short-lived marker so a dead worker cannot report a running check indefinitely. */
+export function markChecking(home: string, batch: { id: string }[]) {
+	const db = new Database(join(home, 'queue.sqlite'));
+	db.exec('PRAGMA busy_timeout=5000');
+	const keys = batch.map(({ id }) => 'running:' + id);
+	const refresh = db.transaction(() => {
+		const update = db.query('INSERT OR REPLACE INTO queue_progress VALUES (?,?)');
+		for (const key of keys) update.run(key, Date.now());
+	});
+	const heartbeat = () => {
+		try {
+			refresh();
+		} catch {
+			/* A busy progress table must not interrupt checks. */
+		}
+	};
+	heartbeat();
+	const timer = setInterval(heartbeat, 15000);
+	return () => {
+		clearInterval(timer);
+		try {
+			for (const key of keys) db.query('DELETE FROM queue_progress WHERE key=?').run(key);
+		} catch {
+			/* Heartbeats expire even when cleanup fails. */
+		} finally {
+			db.close();
+		}
+	};
+}
+
+/** Report this request independently of the queue-wide no-progress alarm. */
+export function watchCheckRequest(
+	home: string,
+	request: { id: string; item?: string },
+	alert: QueueStallWatch['alert'],
+	now = Date.now
+) {
+	const start = now();
+	let last = '';
+	return async () => {
+		const { item, id } = request;
+		if (!item || now() - start <= 600000) return;
+		const db = new Database(join(home, 'queue.sqlite'));
+		try {
+			const at = progressAt(db, 'running:' + id);
+			const stage = at !== undefined && Date.now() - at < 60000 ? 'check running' : 'queued';
+			if (stage === last) return;
+			await alert(
+				item,
+				`Shared check ${id} on ${hostname()} after ${Math.floor((now() - start) / 60000)} minutes: ${stage}.`
+			);
+			last = stage;
+		} finally {
+			db.close();
+		}
+	};
+}

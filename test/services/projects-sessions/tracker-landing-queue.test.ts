@@ -14,22 +14,19 @@ const base = '1'.repeat(40),
 	squash = '3'.repeat(40),
 	tree = '4'.repeat(40),
 	otherTree = '5'.repeat(40);
-const repo = 'fixture/project',
-	id = 'fixture123',
-	pr = 123;
+const target = { repo: 'fixture/project', id: 'fixture123', pr: 123 };
+const { repo, id, pr } = target;
 const signal = new AbortController().signal;
 
 function queueFixture() {
 	const db = new DatabaseSync(':memory:');
 	onTestFinished(() => db.close());
 	const store = new TrackerPersistenceService(db, 'hub');
-	store.appendLocal({ itemId: id, fields: { title: 'First fixture PR', status: 'open' } });
-	store.appendLocal({
-		itemId: 'fixture456',
-		fields: { title: 'Second fixture PR', status: 'open' }
-	});
+	for (const itemId of [id, 'fixture456'])
+		store.appendLocal({ itemId, fields: { title: itemId, status: 'open' } });
 	let now = 1000;
 	return {
+		store,
 		port: trackerLandingAuthority(store, () => now),
 		advance: () => {
 			now += 130000;
@@ -73,7 +70,7 @@ function gitFixture(options: { headSha?: string; treeSha?: string; remote?: stri
 }
 test('the first ticket owns the repo across hosts and an uncertain merge never times out', () => {
 	const { port, advance } = queueFixture();
-	const a = { id, pr, repo, ticket: randomUUID() },
+	const a = { ...target, ticket: randomUUID() },
 		b = { ...a, pr: 44, ticket: randomUUID() };
 	expect(port({ ...a, action: 'wait' }, 'first').allowed).toBe(true);
 	expect(port({ ...b, action: 'wait' }, 'second').allowed).toBe(false);
@@ -103,9 +100,7 @@ test.each([2, 3])(
 		await expect(trackerLandPull({ id, pr }, queue, git, signal)).rejects.toThrow(/main moved/);
 		expect(git.check).toHaveBeenCalledWith(id, head, base);
 		expect(git.merge).not.toHaveBeenCalled();
-		expect(port({ id, pr, repo, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(
-			true
-		);
+		expect(port({ ...target, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(true);
 	}
 );
 test('merge pins the checked head and reconciliation checks its squash parent and tree', async () => {
@@ -117,29 +112,15 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 		'readback unavailable'
 	);
 	expect(git.merge).toHaveBeenCalledWith(repo, pr, head);
-	expect(port({ id, pr, repo, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(
-		false
-	);
+	expect(port({ ...target, ticket: randomUUID(), action: 'wait' }, 'second').allowed).toBe(false);
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
 	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
 });
 test('tracker land reuses a passing shared-check receipt for the same tree and base from any enrolled host', async () => {
 	const { port } = queueFixture();
-	const recorded = port(
-		{
-			action: 'record-receipt',
-			ticket: randomUUID(),
-			id,
-			pr,
-			repo,
-			base,
-			head,
-			tree,
-			mode: 'focused',
-			checkCount: 892
-		},
-		'harbor-mbp-2'
-	);
+	const candidate = { ticket: randomUUID(), id, pr, repo, base, head, tree };
+	const receipt = { ...candidate, action: 'record-receipt', mode: 'focused', checkCount: 892 };
+	const recorded = port(receipt, 'harbor-mbp-2');
 	expect(recorded.allowed).toBe(true);
 	const git = gitFixture({ headSha: '9'.repeat(40), treeSha: tree });
 	const primaryQueue = async (req: LandingRequest) => port(req, 'daniel-primary-mbp');
@@ -214,4 +195,23 @@ test('slow check on one PR does not stall another ready PR in the landing queue 
 	expect(port({ ...firstTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
 	expect(port({ ...retryTicket, action: 'wait' }, 'dcnuc3').allowed).toBe(true);
 	expect(port({ ...firstTicket, action: 'renew' }, 'dcnuc3').allowed).toBe(false);
+});
+
+test('a sustained landing queue wait names the current holder and alerts both items once', () => {
+	const { store } = queueFixture();
+	let now = 0;
+	const port = trackerLandingAuthority(store, () => now);
+	const first = { ...target, ticket: randomUUID(), action: 'wait' };
+	const second = { ...first, ticket: randomUUID(), id: 'fixture456', pr: 44 };
+	for (; now <= 620000; now += 10000) {
+		expect(port(first, 'first').allowed).toBe(true);
+		expect(port(second, 'second').allowed).toBe(false);
+	}
+	expect(
+		store.database
+			.prepare(
+				"SELECT item_id FROM item_notes WHERE text LIKE '%landing queue wait%' ORDER BY item_id"
+			)
+			.all()
+	).toEqual([{ item_id: id }, { item_id: 'fixture456' }]);
 });

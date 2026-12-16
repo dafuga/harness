@@ -6,6 +6,7 @@ import { trustedCheckRemote } from './checkCache';
 import { checkGit, checkMain, combineCandidates } from './checkGit';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan } from './checkPlanning';
+import { markChecking } from './checkProgressAlert';
 import { runNuc } from './checkPrimaryDispatch';
 import { nucSelection, nucKey, nucReceipt, candidateOutcome } from './checkScheduling';
 import { Database } from 'bun:sqlite';
@@ -177,6 +178,7 @@ async function dispatchNuc(
 		if (queue.interrupted(batch)) cancelled.abort();
 	};
 	const watch = setInterval(inspect, 250);
+	const finish = markChecking(queue.home, batch);
 	try {
 		inspect();
 		const bounded = AbortSignal.any([signal, cancelled.signal, AbortSignal.timeout(960_000)]);
@@ -213,5 +215,6 @@ async function dispatchNuc(
 		return true;
 	} finally {
 		clearInterval(watch);
+		finish();
 	}
 }

@@ -92,6 +92,7 @@ const peerProof = `
 	const [repo, home, first, second, mode] = process.argv.slice(1);
 	const queue = new CheckQueue(home);
 	const calls = [];
+	const peerStarted = Promise.withResolvers();
 	const receipts = [];
 	const request = (id, commit) => ({ repo, commit, id, priority: 'normal', exact: true, release: false });
 	const test = (id) => ({ id, cwd: '.', browser: false, timeoutMs: 600000,
@@ -120,6 +121,7 @@ const peerProof = `
 		nucEnabled: () => mode !== 'off',
 		runNuc: async (home, candidate, nonce, signal) => {
 			calls.push([candidate.commit, await queue.work(async () => {}), !!queue.result('primary')]);
+			peerStarted.resolve();
 			if (mode === 'disconnect') throw Error('lost connection');
 			if (mode === 'cancel') queue.cancel(repo, 'peer');
 			if (mode === 'stale') candidate = { ...candidate, base: first };
@@ -137,7 +139,9 @@ const peerProof = `
 		signal: new AbortController().signal, note: async () => {},
 		recordReceipt: async (request) => receipts.push(request.id),
 		run: async () => {
-			await Bun.sleep(100);
+			// Keep the primary busy until the peer actually starts. Serial dispatch still fails.
+			if (mode === 'valid') await Promise.race([peerStarted.promise, Bun.sleep(3000)]);
+			else await Bun.sleep(100);
 			return { status: 'passed', checks: [], elapsedMs: 100 };
 		}
 	});

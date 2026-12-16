@@ -91,3 +91,51 @@ test(
 		}),
 	30_000
 );
+
+test('the owner shrinks a large live claim atomically and releases its final path', () => {
+	const { claim, claimed, store } = hub('first00001', 'other00002');
+	const paths = Array.from({ length: 1035 }, (_, i) => 'src/' + i);
+	expect(claim('first00001', paths).recorded).toBe(true);
+	expect(claim('other00002', ['SRC/1034/file']).allowed).toBe(false);
+	expect(claim('other00002', [], { inferred: paths }).warnings.join()).toContain('first00001');
+	const release = { mode: 'release' };
+	expect(claim('first00001', ['src/0'], { ...release, attempt: 2 }).allowed).toBe(false);
+	expect(claim('first00001', ['src/0'], release).recorded).toBe(true);
+	expect(claim('other00002', ['src/0']).recorded).toBe(true);
+	expect(claim('other00002', ['src/1034']).allowed).toBe(false);
+	expect(claim('first00001', ['src/0'], { mode: 'replace' }).allowed).toBe(false);
+	expect(claim('first00001', ['src/1034'], { mode: 'replace' }).recorded).toBe(true);
+	expect(claimed()[0]).toMatchObject({ areas: '["src/1034"]' });
+	expect(claim('first00001', ['src/1034'], release).recorded).toBe(true);
+	expect(claimed()).toHaveLength(1);
+	expect(
+		store.database.prepare("SELECT * FROM tracker_item_areas WHERE area_item_id='first00001'").get()
+	).toBeUndefined();
+	expect(claim('other00002', ['src/1034']).recorded).toBe(true);
+});
+
+test('persistent claim conflict alerts both items once, and a grant clears the wait', () => {
+	const { store, claim } = hub('first00001', 'other00002');
+	let now = 1000;
+	const request = trackerAreaAuthority(store, () => now);
+	claim('first00001', ['src']);
+	const poll = () =>
+		request(
+			{ id: 'other00002', token: 'other00002', repo: 'fixture/project', areas: ['src/a'] },
+			'beta'
+		);
+	const alerts = () =>
+		store.database
+			.prepare("SELECT item_id FROM item_notes WHERE text LIKE '%claim wait%' ORDER BY item_id")
+			.all();
+	for (let i = 0; i < 11; i++) {
+		poll();
+		now += 60_000;
+	}
+	expect(alerts()).toEqual([]);
+	poll();
+	poll();
+	expect(alerts()).toEqual([{ item_id: 'first00001' }, { item_id: 'other00002' }]);
+	claim('first00001', ['src'], { mode: 'release' });
+	expect(poll().allowed).toBe(true);
+});
