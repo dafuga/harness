@@ -2,7 +2,7 @@
 	"name": "ayha01-nuc-temp",
 	"goal": "Prove NUC shards use private disk scratch and remove it after success, failure and cancellation while siblings survive.",
 	"createdAt": "2026-12-16T10:30:15.262Z",
-	"updatedAt": "2026-12-16T10:31:58.938Z",
+	"updatedAt": "2026-12-16T10:34:39.298Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:34:39.298Z",
+			"evidence": "Unchanged lifecycle regression passed at 0e3e1f44a1."
 		},
 		{
 			"id": "siblings",
