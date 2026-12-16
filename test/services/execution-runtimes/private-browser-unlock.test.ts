@@ -188,3 +188,33 @@ test('an unenrolled phone cannot have the browser started for it', async () => {
 	expect(await service.status()).toMatchObject({ phase: 'locked', reason: 'failed' });
 	expect(await browser.container.running()).toBe(false);
 });
+
+test('the signed app supplies the MB2 pin to the profile verifier', () => {
+	const plist = readFileSync(
+		new URL('../../../packages/desktop/ios/App/App/Info.plist', import.meta.url),
+		'utf8'
+	);
+	const verifier = readFileSync(
+		new URL(
+			'../../../packages/desktop/ios/App/App/Vault/Core/PrivateBrowserOfferSignature.swift',
+			import.meta.url
+		),
+		'utf8'
+	);
+	expect(plist).toMatch(
+		/<key>HarnessMB2BrowserPublicKey<\/key>\s*<string>\$\(HARNESS_MB2_BROWSER_PUBLIC_KEY\)<\/string>/u
+	);
+	expect(verifier).toContain('validated(Bundle.main.infoDictionary ?? [:])');
+	expect(verifier).toContain('info["HarnessMB2BrowserPublicKey"]');
+	expect(verifier).toContain('["https://pb-mb2.novaylo.com": pin]');
+});
+
+test('the protected Chrome probe waits for a baseline before opening its own window', () => {
+	const probe = readFileSync(
+		new URL('../../../deploy/container-browser/protected-chrome-health.py', import.meta.url),
+		'utf8'
+	);
+	expect(probe).toMatch(
+		/snapshot = browser_snapshot\(Atspi, pid\)\s+if snapshot is None:\s+return 'unknown'\s+with probe_window/u
+	);
+});
