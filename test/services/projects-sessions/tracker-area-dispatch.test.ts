@@ -16,8 +16,16 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 	onTestFinished(() => database.close());
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
 		type: 'session',
-		session: { id: run.item_id, key, state: 'live', startedAt: Date.now() }
+		session: {
+			id: run.item_id,
+			tmux: 'auto-first1-r' + run.id,
+			key,
+			state: 'live',
+			startedAt: Date.now()
+		}
 	}));
+	const confirmNeverStarted = vi.fn(async () => false);
+	const stop = vi.fn(async () => true);
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node,
 		role: transport ? 'spoke' : 'hub',
@@ -29,13 +37,13 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 		},
 		dispatch: {
 			policy: fixturePolicy(Date.now),
-			runner: { start, observe: async () => undefined, stop: async () => true }
+			runner: { start, observe: async () => undefined, stop, confirmNeverStarted }
 		},
 		...(transport
 			? { links: [{ secret: fixtureSecret, transport, pullWaitSeconds: 0 }] }
 			: { syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) } })
 	});
-	return { runtime, start };
+	return { runtime, start, stop, confirmNeverStarted };
 }
 test('two normal schedulers targeting the same checkout hold the sibling until the owner stops', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'harness-areas-'));
@@ -77,7 +85,7 @@ test('two normal schedulers targeting the same checkout hold the sibling until t
 	expect(a.start.mock.calls[0][2]).toContain('Overlapping siblings: none');
 	expect(b.start).not.toHaveBeenCalled();
 	expect(b.runtime.store.getMeta('watchdog_alerts')).toContain('first11111');
-	await a.runtime.scheduler!.stop('first11111', signal);
+	await stopMissingOwner(a, signal);
 	await link.pull();
 	await b.runtime.scheduler!.tick(signal);
 	expect(b.start).toHaveBeenCalledTimes(1);
@@ -116,3 +124,16 @@ test('duplicate offline adds converge on one CoS notice naming both live items',
 	expect(matches).toHaveLength(1);
 	for (const id of ids) expect((matches[0] as { reason: string }).reason).toContain(id);
 });
+
+async function stopMissingOwner(a: ReturnType<typeof computer>, signal: AbortSignal) {
+	const runId = a.start.mock.calls[0][0].run.id;
+	a.runtime.store.writeMeta({
+		['harness_tracker_session_item:' + runId + ':second2222']: 'second2222'
+	});
+	await expect(a.runtime.scheduler!.stop('first11111', signal)).rejects.toThrow(
+		/linked to another/
+	);
+	a.confirmNeverStarted.mockResolvedValue(true);
+	await a.runtime.scheduler!.stop('first11111', signal);
+	expect(a.stop).not.toHaveBeenCalled();
+}

@@ -34,19 +34,21 @@ function observationFixture() {
 		});
 	const start = vi.fn(async ({ key }: { key: string }) => ({
 		type: 'session' as const,
-		session: { key, id: 'live', startedAt: now(), state: 'live' as const }
+		session: { key, id: 'live', tmux: 'auto-aaa000-r1', startedAt: now(), state: 'live' as const }
 	}));
+	const confirmNeverStarted = vi.fn(async () => false);
 	const scheduler = new TrackerDispatchSchedulerService(repo, dispatcher, {
 		policy,
-		runner: { start, observe: async () => undefined }
+		runner: { start, confirmNeverStarted, observe: async () => undefined }
 	});
-	return { database, repo, dispatcher, scheduler, start };
+	return { database, repo, dispatcher, scheduler, start, confirmNeverStarted };
 }
 
 test('a hung observation times out per attempt at 40s, aborts its lifetime, and rolls back', async () => {
 	const host = Promise.withResolvers<undefined>();
 	let staleSignal: AbortSignal | undefined;
-	const { database, repo, dispatcher, scheduler, start } = observationFixture();
+	const { database, repo, dispatcher, scheduler, start, confirmNeverStarted } =
+		observationFixture();
 	try {
 		await scheduler.tick(signal);
 		expect(repo.readSnapshot(bad).runs).toMatchObject([{ state: 'running' }]);
@@ -80,6 +82,15 @@ test('a hung observation times out per attempt at 40s, aborts its lifetime, and 
 		expect(database.isTransaction).toBe(false);
 		expect(failures.isHung(bad)).toBe(true);
 		expect(waits.get(bad)?.reason).toMatch(/timed out/);
+		expect(confirmNeverStarted).not.toHaveBeenCalled();
+		await scheduler.tick(signal);
+		expect(repo.readSnapshot(bad).runs[0].state).toBe('running');
+		confirmNeverStarted.mockResolvedValue(true);
+		await scheduler.tick(signal);
+		expect(repo.readSnapshot(bad).runs[0]).toMatchObject({
+			state: 'finished',
+			outcome: 'abandoned'
+		});
 	} finally {
 		host.resolve(undefined);
 		database.close();
