@@ -2,7 +2,7 @@
 	"name": "iphone-check-impact",
 	"goal": "Swift and Xcode changes select the Vault E2Es without widening unrelated changes",
 	"createdAt": "2026-12-16T10:31:39.235Z",
-	"updatedAt": "2026-12-16T10:33:04.855Z",
+	"updatedAt": "2026-12-16T10:39:32.311Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:37:56.533Z",
+			"evidence": "61b588fd7d returned other for all three native inputs and expanded Vault Swift selection."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:38:02.147Z",
+			"evidence": "c8903b9f42 classifies iOS source and connects native runtime tests in each graph."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:39:32.311Z",
+			"evidence": "Unchanged classification and CLI impact assertions passed at c8903b9f42."
 		},
 		{
 			"id": "siblings",

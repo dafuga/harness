@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-16T10:31:39.235Z","name":"iphone-check-impact","goal":"Swift and Xcode changes select the Vault E2Es without widening unrelated changes","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-16T10:33:01.072Z","loop":"iphone-check-impact","step":"spec","evidence":"PR 682 widened for Swift and project.pbxproj. Require focused native and Vault checks."}
 {"event":"step.completed","timestamp":"2026-12-16T10:33:04.855Z","loop":"iphone-check-impact","step":"coverage","evidence":"Impact seeds omitted iPhone paths. CLI uncertainty fixture lacked native compiler inputs, Vault test selection and unrelated path controls."}
+{"event":"step.completed","timestamp":"2026-12-16T10:37:56.533Z","loop":"iphone-check-impact","step":"red","evidence":"61b588fd7d returned other for all three native inputs and expanded Vault Swift selection."}
+{"event":"step.completed","timestamp":"2026-12-16T10:38:02.147Z","loop":"iphone-check-impact","step":"implement","evidence":"c8903b9f42 classifies iOS source and connects native runtime tests in each graph."}
+{"event":"step.completed","timestamp":"2026-12-16T10:39:32.311Z","loop":"iphone-check-impact","step":"green","evidence":"Unchanged classification and CLI impact assertions passed at c8903b9f42."}
