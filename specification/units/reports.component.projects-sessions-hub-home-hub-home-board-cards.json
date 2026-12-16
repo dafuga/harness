@@ -45,7 +45,7 @@
 			},
 			{
 				"name": "HubHomeBoardCards.answers",
-				"type": "{ send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt>; present: (key: string, content: Snippet | null) => void }",
+				"type": "{\n\t\t\tsend: SendHomeChat;\n\t\t\treceipt: (id: string) => Promise<HomeChatReceipt>;\n\t\t\tpresent: (key: string, content: Snippet | null) => void;\n\t\t}",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Sends answers, checks receipts and presents dialogs outside the board columns. Omit for summary-only cards."

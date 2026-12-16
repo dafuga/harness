@@ -2,7 +2,7 @@
 	"name": "ggzes1-tasks",
 	"goal": "Web Needs you links show Tasks and open questions accept recommended, other and confirmed answers on the board using HubHomeAsk.",
 	"createdAt": "2026-12-16T11:29:50.072Z",
-	"updatedAt": "2026-12-16T11:31:19.331Z",
+	"updatedAt": "2026-12-16T11:49:31.625Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,12 +19,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T11:49:30.561Z",
+			"evidence": "Legacy web URL opens Tasks. Web question cards use HubHomeAsk and present dialogs beside the board. Native navigation unchanged."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T11:49:31.625Z",
+			"evidence": "Updated hub-home scenario and shared browser suite. 10 focused browser cases passed including desktop, tablet and phone, plus 143 focused unit tests."
 		},
 		{
 			"id": "verify",
