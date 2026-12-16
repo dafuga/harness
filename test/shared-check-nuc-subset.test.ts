@@ -71,3 +71,34 @@ test.each(['pass', 'changed', 'unsafe', 'fail'])(
 		}
 	}
 );
+
+test('routes the reviewed checks in a heavy plan and preserves the Mac launch smoke', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const cwd = 'packages/desktop';
+	const browser = (name: string) => ({
+		id: cwd + '/tests/e2e/' + name + '.spec.ts',
+		cwd,
+		command: ['/bin/sh', '-c', 'bun x playwright test tests/e2e/' + name + '.spec.ts'],
+		browser: true,
+		timeoutMs: 600000
+	});
+	const types = {
+		id: 'static:types:.',
+		cwd: '.',
+		command: ['tsc-files', 'scripts/shared-checks/checkWorker.ts']
+	};
+	const chromium = browser('agent-model-choices');
+	const mac = browser('project-overview-electron');
+	const plan = {
+		mode: 'focused' as const,
+		importsChecked: true as const,
+		checks: [types, mac, chromium]
+	};
+	expect(nucSelection(plan)?.checks).toEqual([types, chromium]);
+	expect(nucSelection({ ...plan, checks: [mac, chromium] })?.checks).toEqual([chromium]);
+	expect(nucSelection({ ...plan, checks: [mac] })).toBeUndefined();
+	expect(nucSelection({ ...plan, checks: [chromium, chromium] })).toBeUndefined();
+	expect(
+		nucSelection({ ...plan, checks: [{ ...chromium, command: [...chromium.command, 'extra'] }] })
+	).toBeUndefined();
+});
