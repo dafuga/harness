@@ -21,6 +21,8 @@ test('the launcher separates declared paths from tracked names and linked pull r
 		expect([...declared.inferred].sort()).toEqual(['existing.ts', 'new/file.ts', 'old/file.ts']);
 		expect(declared.siblings.map((p) => p.number)).toEqual([41]);
 		expect((await inspect('Areas: old')).siblings.map((p) => p.number)).toEqual([41]);
+		const many = Array.from({ length: 513 }, (_, i) => 'src/' + i);
+		expect((await inspect('Areas: ' + [...many, 'old'].join(','))).siblings).toHaveLength(1);
 		const unknown = await inspect('Unspecified maintenance');
 		expect(unknown).toMatchObject({ areas: [], inferred: [], siblings: [] });
 		expect(unknown.warnings.join(' ')).toContain('open pull requests were not compared');
