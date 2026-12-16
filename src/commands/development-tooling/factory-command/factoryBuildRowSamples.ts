@@ -15,7 +15,14 @@ function sampleInput(names: string[]): Record<string, unknown> {
 /** The build model's sample for the row when it wrote one; otherwise name placeholders. */
 export function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
 	const written = samples?.[row.id];
-	return withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
+	const sample = withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
+	if (!row.actionReplies || row.lane === 'failure' || row.scenario !== 'success') return sample;
+	const scripts = isRecord(sample.$actions) ? sample.$actions : {};
+	const defaults = Object.entries(row.actionReplies)
+		.filter(([name]) => !Object.hasOwn(scripts, name))
+		.map(([name, reply]) => [name, { reply }]);
+	if (!defaults.length) return sample;
+	return { ...sample, $actions: { ...Object.fromEntries(defaults), ...scripts } };
 }
 
 /** Split a row sample's reserved `$model` and `$actions` scripts (replies or error codes) from its inputs. */

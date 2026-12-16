@@ -47,6 +47,8 @@ export interface FactoryPartContract {
 }
 
 export interface FactoryJudgeRow {
+	/** Synthetic replies keyed by outside action for rows that should finish. */
+	actionReplies?: Record<string, Record<string, unknown>>;
 	id: string;
 	lane: FactoryJudgeLane;
 	description: string;
