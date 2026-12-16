@@ -1,0 +1,6198 @@
+{
+	"schemaVersion": 1,
+	"revision": "2026384ebaef513a5b12126db92ad0191636dc3e",
+	"bugClass": {
+		"id": "fifo-only-stdio-guard",
+		"title": "FIFO-only validation rejects socket-backed child stdio",
+		"cause": "A transport guard assumes captured child standard streams must have FIFO file modes. Process runtimes can implement those streams with unnamed socketpairs, causing legitimate credential transport to fail validation.",
+		"criteria": "A site qualifies when a child process or credential transport guard requires a captured descriptor to pass a FIFO-only mode check and rejects an unnamed socketpair supplied by its launcher. A check on any individual input, output, or auxiliary credential descriptor is sufficient. Exclude checks that explicitly accept the applicable socket-backed transport or intentionally require a named FIFO.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "not stat.S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISFIFO(os.fstat(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_IFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_IFMT(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "os.fstat(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stdin.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stdout.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stderr.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "fstatSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "fstat",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "S_IFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISSOCK(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "socket.socketpair(",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isSocket",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: 'pipe'",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: [",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdin: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdout: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Bun.spawn",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "execFile",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"stdio",
+			"stdin",
+			"stdout",
+			"stderr",
+			"fileno",
+			"fstat",
+			"st_mode",
+			"fifo",
+			"pipe",
+			"socketpair",
+			"socket",
+			"credential",
+			"transport",
+			"descriptor",
+			"child_process",
+			"python",
+			"spawn"
+		],
+		"pathHints": []
+	},
+	"model": "gpt-6.3-astra",
+	"scannedFiles": 12072,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "ddb62d558120222a6aac",
+			"path": "src/adapters/accounts-access/VaultBrowserDockerAdapter.ts",
+			"line": 114,
+			"lastLine": 116,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "src/adapters/accounts-access/VaultBrowserDockerAdapter.ts:105–124 launches Docker with piped stdin and stdout for a private CDP session. Neither a FIFO-only guard nor the descriptor validation inside pipe_client.py is shown."
+		},
+		{
+			"id": "24135c910e3795760eb5",
+			"path": "deploy/mythos/nordvpn-service-creds.mjs",
+			"line": 46,
+			"lastLine": 48,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "Lines 46–52 send credentials through piped stdin and reject a nonzero child status. The receiving command's descriptor validation is absent, so FIFO-only rejection cannot be established."
+		},
+		{
+			"id": "5f8dd62ba7b3ab27509e",
+			"path": "deploy/mythos/nordvpn-chrome-google.mjs",
+			"line": 22,
+			"lastLine": 24,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 3,
+			"evidence": "deploy/mythos/nordvpn-chrome-google.mjs:20–30 sends credentials through piped stdin to the Keychain helper with a 15-second timeout and rejects unsuccessful exit status. The helper's descriptor validation is absent from the excerpt, so socketpair rejection remains unproven."
+		},
+		{
+			"id": "87bf8d4235a6324a2a5f",
+			"path": "src/adapters/execution-runtimes/process-runtime-adapter/ProcessRuntimeAdapter.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "src/adapters/execution-runtimes/process-runtime-adapter/ProcessRuntimeAdapter.ts:55–76 uses piped stdio for one-shot execution when no session exists. The adapter exchanges data directly, and the configured child's descriptor checks are unknown."
+		},
+		{
+			"id": "9d40fd9198fa37625e63",
+			"path": "packages/desktop/src/utils/agents-providers/codex-rpc/codexRpc.ts",
+			"line": 15,
+			"lastLine": 18,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 14–27 launch an RPC child with piped stdio and write JSON to stdin. The launcher could supply socket-backed streams, but the excerpt contains no descriptor-mode validation or child-side rejection."
+		},
+		{
+			"id": "c731b88e82215df44caf",
+			"path": "scripts/native-install/runNativeInstallCommand.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "scripts/native-install/runNativeInstallCommand.ts:6–25 spawns an installation command with captured stdout and stderr and an optional inherited lock descriptor. No FIFO-only validation is shown, and the child implementation is absent."
+		},
+		{
+			"id": "58a23c020a42fd1d0bb2",
+			"path": "scripts/contract-tester/workerProcess.ts",
+			"line": 48,
+			"lastLine": 54,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 46–66 launch a tester worker with piped stdin and stdout and optionally piped stderr. The visible enforcement concerns a timeout. The worker entry implementation is absent, so FIFO-only rejection remains unestablished."
+		},
+		{
+			"id": "0b2bff5fa98a90ec9486",
+			"path": "packages/desktop/test/test-preview-refusal.test.ts",
+			"line": 71,
+			"lastLine": 74,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bd21a9cb7324bf39bf4c",
+			"path": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts",
+			"line": 57,
+			"lastLine": 59,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b7673044687ba5805bd8",
+			"path": "src/adapters/execution-runtimes/mythos-secret-store/keychainStore.ts",
+			"line": 49,
+			"lastLine": 52,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ea305b39e561bd9b370",
+			"path": "scripts/prepare-desktop-experiment.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0acc8b2cbabff5b61d9f",
+			"path": "scripts/prepare-desktop-experiment.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e4be74aea8ac0584b47c",
+			"path": "scripts/shared-checks/checkPrimaryDispatch.ts",
+			"line": 86,
+			"lastLine": 90,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c76a3991f6b02c662378",
+			"path": "scripts/shared-checks/checkTrackerCli.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "63d33f1842b6b70266d3",
+			"path": "src/utils/reports-media/run-isolated/isolatedChild.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "25d16f1a2cc46021fa19",
+			"path": "test/adapters/agents-providers/task-process-exit-close.test.ts",
+			"line": 52,
+			"lastLine": 53,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95a872fa3636f61053c6",
+			"path": "test/cli.e2e.test.ts",
+			"line": 66,
+			"lastLine": 68,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8967f10b41f402b31552",
+			"path": "test/kernel.e2e.test.ts",
+			"line": 121,
+			"lastLine": 125,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "461b108b9043a89ef9af",
+			"path": "test/run-gate-cleanup.test.ts",
+			"line": 79,
+			"lastLine": 80,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "57ff142c6e3e4c3c7a58",
+			"path": "test/run-gate-cleanup.test.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c1468628a279ece6cd40",
+			"path": "test/services/projects-sessions/tracker-finished-session-grace.test.ts",
+			"line": 68,
+			"lastLine": 69,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc6da0d567c6743ec15b",
+			"path": "test/services/projects-sessions/tracker-landing-remote-cleanup.test.ts",
+			"line": 94,
+			"lastLine": 96,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9916c622d32959fe156",
+			"path": "test/support/gatedRuns.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "42b2ecce82c174fdfa33",
+			"path": "test/support/playableGame.ts",
+			"line": 11,
+			"lastLine": 16,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f5d135dbab7ce3668a2",
+			"path": "test/support/protectedProfileContainer.ts",
+			"line": 74,
+			"lastLine": 75,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5430bcffb5f03793ca73",
+			"path": "test/support/proveTrackerRehearsal.ts",
+			"line": 16,
+			"lastLine": 19,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cccccfa333e79fcea4e4",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 184,
+			"lastLine": 188,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0228c62c82aae4f1a05f",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 194,
+			"lastLine": 194,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9704afb555596ff52dc0",
+			"path": "packages/desktop/scripts/ios-build-processes.ts",
+			"line": 161,
+			"lastLine": 163,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d1ac495f71e4be39daa",
+			"path": "packages/desktop/src/utils/agents-providers/cliProcess.ts",
+			"line": 23,
+			"lastLine": 27,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9c62bdbfc50fa2553118",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74ae16c3c433995d791e",
+			"path": "scripts/build-kernel/build-kernel.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "75f499a6bd18c3a39107",
+			"path": "scripts/build-kernel/pinnedToolchain.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "afa76dd5616b91ff9ed7",
+			"path": "scripts/contract-tester/workspaceFixture.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "989bf13368602335bded",
+			"path": "scripts/deliver-feature/deliveryProcess.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92eb2d908d61add09389",
+			"path": "scripts/hub-home-monitor.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5f772a25099e781ebecb",
+			"path": "scripts/prune-host-disk/runCommand.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a5b527b05e69f64eea07",
+			"path": "scripts/shared-checks/checkDrainer.ts",
+			"line": 61,
+			"lastLine": 64,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7c1457c8e26422af964d",
+			"path": "src/adapters/agents-providers/ManagedProviderDockerAdapter.ts",
+			"line": 144,
+			"lastLine": 146,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2186cfc3b5f27ae77042",
+			"path": "src/adapters/agents-providers/module-task-runner-adapter/taskProcess.ts",
+			"line": 107,
+			"lastLine": 110,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "91b653421426bcb5f496",
+			"path": "src/adapters/projects-sessions/tracker-job-process-adapter/runTrackerJobCommand.ts",
+			"line": 33,
+			"lastLine": 41,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "88c04cb6ca217887d6de",
+			"path": "src/cli/program/run-kernel-bench/kernel-benchmark-service/KernelBenchmarkService.ts",
+			"line": 185,
+			"lastLine": 185,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69afa9226fa3a326162f",
+			"path": "src/commands/development-tooling/factory-command/factoryRunHostTools.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "348e0083d77c3f4edee1",
+			"path": "src/commands/projects-sessions/TrackerServiceCommand.ts",
+			"line": 21,
+			"lastLine": 25,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "086494a01a5f87f9d83b",
+			"path": "src/utils/execution-runtimes/withMacHeavyTestLane.ts",
+			"line": 185,
+			"lastLine": 186,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1dd3dc0a76c562d3e87b",
+			"path": "test/claude-usage.test.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "101596bdf5bb119dd78d",
+			"path": "test/credential-vault-ios-move.e2e.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4a52ecdc6a8e600b0fe7",
+			"path": "test/credential-vault-recovery-backup.e2e.test.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48b2245b64eadded6498",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa3076a020a9ddaafcf3",
+			"path": "test/services/verification-evidence/native-video-recorder/recordingAssertions.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "abfae2258659ea76b3f0",
+			"path": "test/support/gatedRuns.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0445376e0c3a594b3d26",
+			"path": "test/support/jevCli.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8404e49089ad769eb941",
+			"path": "test/support/managedProviderProcessFixture.ts",
+			"line": 120,
+			"lastLine": 120,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5474ec5713627c0cab73",
+			"path": "test/support/servedFixture.ts",
+			"line": 81,
+			"lastLine": 81,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd788eecba184718cd24",
+			"path": "test/support/videoTrackedInputs.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b8384a2ede176fbee3ba",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 7,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "49f50022c38dacf1a0bd",
+			"path": "deploy/mythos/entrypoint.mjs",
+			"line": 79,
+			"lastLine": 79,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "949972c036332d4a141a",
+			"path": "deploy/mythos/entrypoint.mjs",
+			"line": 99,
+			"lastLine": 99,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb65ff0c3d8d10916424",
+			"path": "deploy/vault/harness_gmail_grant.py",
+			"line": 48,
+			"lastLine": 48,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "os.fstat(",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "67c561ef4203fed1187b",
+			"path": "packages/collaboration/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "37d91ae5eb3d9603b54a",
+			"path": "packages/desktop/scripts/check-ios-native.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "49e9e6c90b7150d10da5",
+			"path": "packages/desktop/scripts/check-ios-sealed-interop.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "93a1b090955164a73661",
+			"path": "packages/desktop/scripts/check-ios-sealed.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "08da485ec7c6fc2218d0",
+			"path": "packages/desktop/scripts/check-ios-vectors.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36f938cf0490862da7cc",
+			"path": "packages/desktop/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a1d57a64edbdb6fdaa07",
+			"path": "packages/desktop/scripts/ios-products.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bf683878e8f02af38ff",
+			"path": "packages/desktop/scripts/release-revision.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c05e0c1a98fcee210651",
+			"path": "packages/desktop/scripts/start-electron.ts",
+			"line": 4,
+			"lastLine": 4,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cdc18ac627a09d7ba1f8",
+			"path": "packages/desktop/src/services/projects-sessions/project-session-service/git-source-adapter/gitBlobs.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "94fc09b5e4a127637dd1",
+			"path": "packages/desktop/test/cli-process-fixture.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "799cc2e91529f2c2cf87",
+			"path": "packages/desktop/test/ios-build-shared-daemons.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9381b09c0f56cb59918",
+			"path": "packages/desktop/test/ios-build-shared-daemons.test.ts",
+			"line": 88,
+			"lastLine": 88,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fd384bad07a46f28160e",
+			"path": "packages/desktop/test/ios-cache-authority.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c78d486ab89012701de8",
+			"path": "packages/desktop/test/ios-cache-listing.test.ts",
+			"line": 108,
+			"lastLine": 112,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "adb40f67a60fe52989a8",
+			"path": "packages/desktop/test/ios-native-profile.test.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e009f98b079eac5344f8",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "46ca2abbb4a485618ddd",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be7280234a74a10fba0e",
+			"path": "packages/desktop/test/ios-simulator-build.test.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "73f0c243d73becfed88f",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7352410d262e2f06d0a9",
+			"path": "packages/desktop/test/utils/deployment-config.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2b3f02c389079a38c4f0",
+			"path": "packages/desktop/test/utils/deployment-config.test.ts",
+			"line": 89,
+			"lastLine": 89,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0e83d586a372a8a89598",
+			"path": "packages/factory-runtime/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "470f141df39181d3bfc4",
+			"path": "packages/game/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "20b778fab76d0eb9f5e8",
+			"path": "packages/hub/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "855a2403eba72d88bc11",
+			"path": "packages/planning/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e54efb7b301b6c91c65b",
+			"path": "packages/relay/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4181dd7bff3f8e873edd",
+			"path": "packages/remote/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4bd2b7663f72a2c43f8a",
+			"path": "packages/reports/scripts/harness-audit.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b888a350a3bf8fe629f",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b4c2f1f571e5f75274d4",
+			"path": "packages/reports/test/utils/site-processes.test.ts",
+			"line": 12,
+			"lastLine": 12,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "df4f64209a92f0dcfc5a",
+			"path": "packages/reports/test/utils/tooltip-place.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9cac53a8eb753f20d832",
+			"path": "packages/reports/tests/e2e/support/shellFixture.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f71f41ebbd8049c0be5",
+			"path": "packages/reports/tests/e2e/support/shellFixtureRevision.ts",
+			"line": 10,
+			"lastLine": 12,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ad289a1ae35f367f0928",
+			"path": "scripts/build-api.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4a83b51f70e06f6641e4",
+			"path": "scripts/build-kernel/build-kernel.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bae99d750b1c8f2002ed",
+			"path": "scripts/rust.ts",
+			"line": 14,
+			"lastLine": 16,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "97dcd909154db1d1ae77",
+			"path": "scripts/shared-checks/checkOrphans.ts",
+			"line": 14,
+			"lastLine": 14,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "74811872af7ca00cb105",
+			"path": "src/adapters/accounts-access/VaultCdpRelayAdapter.ts",
+			"line": 150,
+			"lastLine": 150,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dda34645d15191ed26c8",
+			"path": "src/cli/program/run-report/runReport.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ce8cc336ed53aff4543",
+			"path": "src/services/development-tooling/factory-pr-service/openFactoryPr.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c828d70c298c6f1152d6",
+			"path": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "72c0353f5b4c3d69295b",
+			"path": "src/services/projects-sessions/tracker-host-supervisor-service/appendingTrackerChild.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4b7737bbab7f8fc6ff3",
+			"path": "src/services/verification-evidence/frame-flag-service/flagMedia.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "29a51aa8b528009f09ee",
+			"path": "test/activity-agents.e2e.test.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd94ffe8dc47c9122441",
+			"path": "test/adapters/execution-runtimes/bounded-command.test.ts",
+			"line": 129,
+			"lastLine": 129,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ab9d6dfa1f6d3c0592c",
+			"path": "test/adapters/execution-runtimes/container-browser.test.ts",
+			"line": 194,
+			"lastLine": 194,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aae2995f3247473158e5",
+			"path": "test/claude-picker-start.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ee7e249dcb53edd670a2",
+			"path": "test/credential-vault-ios-decision-key.e2e.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a2d3b2dd69c214171a8f",
+			"path": "test/examples/repository.analytics.fixtures.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "13b81e1d76a35afd14cf",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7002e27a7723be552390",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 138,
+			"lastLine": 138,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "601faafbc8b2895f7e44",
+			"path": "test/model-metrics.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fffc62c87487b39e6151",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dc4df78856bf5e4a04c0",
+			"path": "test/pinned-toolchain-runtime.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "52723fd4cb2914dd5033",
+			"path": "test/prune-host-disk-safety.test.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0c14dccb578d1fa58fee",
+			"path": "test/prune-host-disk-safety.test.ts",
+			"line": 164,
+			"lastLine": 164,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "48740723246b56326dab",
+			"path": "test/regression-verification.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9d79e62fff42f7fcb3ee",
+			"path": "test/scaffold-format.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e6a6c74400c6425ecb6",
+			"path": "test/self-verify-config.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e2b9112e76093cc3acfd",
+			"path": "test/settle-guard.test.ts",
+			"line": 112,
+			"lastLine": 112,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c9986aad5d030a62abb",
+			"path": "test/shared-check-nuc-lifecycle.test.ts",
+			"line": 111,
+			"lastLine": 111,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ed2363e2aed1adbca3f",
+			"path": "test/shared-check-test-factory.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b78851cbff13759c1a4c",
+			"path": "test/support/containerBrowserFixtureEngine.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8dfe4c12b70b3e810f8f",
+			"path": "test/support/loop-repair/observedLoop.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "337000998122a8e7cdd6",
+			"path": "test/support/loop-repair/observedLoop.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f0f86032ee66923ab56e",
+			"path": "test/support/ownedTestProcesses.ts",
+			"line": 9,
+			"lastLine": 9,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d57810f91e7a903e4475",
+			"path": "test/support/playableGame.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "19ec60a0b8d04b6ac93d",
+			"path": "test/support/serviceMoveReviews.ts",
+			"line": 102,
+			"lastLine": 102,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a196a88a500079aab315",
+			"path": "test/support/syntheticServices.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3afe3c1fd60d1aad8f54",
+			"path": "test/support/trackerBackupFixture.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "35a5a3d9cb75429159bb",
+			"path": "test/support/trackerCosFixture.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d2dff36127b1c1ca8882",
+			"path": "test/support/trackerLandingCliFixture.ts",
+			"line": 191,
+			"lastLine": 191,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f71ea29820858e76de8a",
+			"path": "test/support/trackerLandingCliFixture.ts",
+			"line": 202,
+			"lastLine": 202,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a28b12a032a883ba1379",
+			"path": "test/support/trackerNativeInvocationAssertions.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9040e93b96f30ba28658",
+			"path": "test/support/verifyCosDryRun.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62eff21bc02d3e108e37",
+			"path": "test/utils/development-tooling/harborMcpFixture.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "56cb4e23ce02ecdbb588",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 189,
+			"lastLine": 196,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f895927e6ce8fd2ec6e3",
+			"path": "test/verification-output.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "59307cb4b2c14c5275f0",
+			"path": "deploy/mythos/anthropic-console-key.mjs",
+			"line": 24,
+			"lastLine": 24,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "75dc3c473ca02fb5caed",
+			"path": "deploy/mythos/chrome-pac.mjs",
+			"line": 53,
+			"lastLine": 53,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8cb47f87266e518a4605",
+			"path": "deploy/mythos/chrome-pac.mjs",
+			"line": 62,
+			"lastLine": 62,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "59b57189463d21cead9c",
+			"path": "deploy/mythos/entrypoint.mjs",
+			"line": 27,
+			"lastLine": 27,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "748dad8affb05ceae156",
+			"path": "deploy/mythos/google-phone-reauth.mjs",
+			"line": 30,
+			"lastLine": 30,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6733d0b4a2d75293b60",
+			"path": "deploy/vault/harness_gmail_consent.py",
+			"line": 105,
+			"lastLine": 105,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sys.stdin.fileno()",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "09184d823ed760e0ac8c",
+			"path": "packages/desktop/scripts/measure-ios-tracker-live.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9a4390745ecbaa903b18",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/macSafeStorage.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4b42fe3f0d53a1329386",
+			"path": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/claudeQuotaSource.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd3842f12f42581b0461",
+			"path": "packages/desktop/test/cli-integration.test.ts",
+			"line": 99,
+			"lastLine": 99,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a4ba1177a888e478ca5",
+			"path": "packages/desktop/test/examples/desktop.adapter.ios-account.cases.ts",
+			"line": 161,
+			"lastLine": 166,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c26b309565e6ca52eeb2",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "73c54595673bc70701bd",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 68,
+			"lastLine": 70,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1a1e35e9b97751b40527",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "be8e94cd5d0b9270a2a8",
+			"path": "packages/desktop/test/ios-build-processes.test.ts",
+			"line": 183,
+			"lastLine": 183,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3902968d7ca09b5940e",
+			"path": "packages/desktop/test/ios-build-shared-daemons.test.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "53b852f3cc77e50d7b9b",
+			"path": "packages/desktop/test/ios-simulator-entitlements.test.ts",
+			"line": 41,
+			"lastLine": 43,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d3d4697e115b0e1dce53",
+			"path": "packages/desktop/test/mac-signing.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c7bda0465bd0fbb3b5d6",
+			"path": "packages/desktop/test/mac-signing.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f13789d5934e4b477bca",
+			"path": "packages/desktop/test/package-mac-tracker.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5950826b4afd69f2719f",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d98f1ffb2b3361ddfa8",
+			"path": "packages/desktop/test/release-hub-origin.test.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e2764a5511da9fef061",
+			"path": "packages/desktop/test/test-preview-refusal.test.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "eb5b873d1c9affacc9d8",
+			"path": "packages/desktop/test/tracker-bundle-fixture.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "245a26c306b0c64575e0",
+			"path": "packages/desktop/test/tracker-bundle.test.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "14a77138ae92b408d334",
+			"path": "packages/desktop/test/utils/repository-lease.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03049bc4118ab35e3775",
+			"path": "packages/desktop/tests/e2e/ui-plan-mockups-fixture.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e27764404548df05a22",
+			"path": "packages/reports/scripts/seed-sites.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3f13371b8f01c1b3be05",
+			"path": "packages/reports/src/configs/development-tooling/shellViteConfig.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d565b172a0066c1812ca",
+			"path": "packages/reports/src/lib/development-tooling/preview-node/preview-worker-service/PreviewWorkerService.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "39e266a8854808869a8c",
+			"path": "packages/reports/src/routes/api/analytics-cpu/siteProcesses.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "feb41928e479317dc5b5",
+			"path": "packages/reports/src/services/reports-media/report-command-service/report-server-service/ReportServerService.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "325ce1d906025537013b",
+			"path": "packages/reports/src/utils/reports-media/reportSite.ts",
+			"line": 16,
+			"lastLine": 16,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4d3a0baabcce63b2010b",
+			"path": "packages/reports/test/examples/reports.script.install-screenshot-retention.test.ts",
+			"line": 70,
+			"lastLine": 70,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a4eb435241a710fdf223",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1df1b9ff9ea0b6477523",
+			"path": "packages/reports/test/utils/report-server-record.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bac90706a39c3e42e1ba",
+			"path": "packages/reports/tests/e2e/record-video-pilot.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9f3ec2718c8169f31336",
+			"path": "packages/reports/tests/e2e/support/activityFixture.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c74d86c5cab2deb76100",
+			"path": "packages/reports/tests/e2e/support/shellFixture.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2bb8d4bfa8b548441701",
+			"path": "scripts/module-relay/worker.ts",
+			"line": 37,
+			"lastLine": 37,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "339290cb60118c02e53d",
+			"path": "scripts/shared-checks.ts",
+			"line": 215,
+			"lastLine": 215,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3bacad7dacb74f4a79c5",
+			"path": "scripts/shared-checks/checkGit.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b373fa174a0c8bb139e7",
+			"path": "scripts/shared-checks/checkGitHub.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "95bf290a24154d88e172",
+			"path": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cf6e25d4a30a031a8811",
+			"path": "src/adapters/projects-sessions/tracker-cos-supervisor/cosHostCommand.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "757e8638a72fc280e22c",
+			"path": "src/commands/agents-providers/ProviderSignInCommand.ts",
+			"line": 117,
+			"lastLine": 117,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c4b67c96791acbfd586",
+			"path": "src/commands/development-tooling/factory-command/factoryBuildReceipt.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6e3d06fcb96e80ba8858",
+			"path": "src/commands/development-tooling/factory-command/factoryPlanApproval.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "097ab48feb7eb1b11d25",
+			"path": "src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "26a6387052c701e0d111",
+			"path": "src/commands/development-tooling/factory-command/factoryRunEffects.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d0254d0e5056c7a1a7a2",
+			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ef1e5a8398cdac8c430",
+			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargets.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9994eb6dd3fdd74ba39d",
+			"path": "src/commands/development-tooling/factory-command/factoryUiHubCss.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c9355b69c78636ee4bb",
+			"path": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"line": 19,
+			"lastLine": 19,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b298b7f51240b4ab30ba",
+			"path": "src/commands/development-tooling/factory-command/uiWiringProof.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3874a95b933a6b738d10",
+			"path": "src/commands/development-tooling/optimize-command/recordFactoryOptimization.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0a7634721b9f01dfeed8",
+			"path": "src/commands/projects-sessions/registerHarborAppTools.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0689861e7e18da57e8a0",
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
+			"line": 179,
+			"lastLine": 179,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa0a072357ebbe34abb3",
+			"path": "src/commands/projects-sessions/TrackerCommand.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2dedd19c79cd218d3c87",
+			"path": "src/core/execution-runtimes/scripted-deploy/runProcess.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5c925cde9ca28471f1db",
+			"path": "src/services/planning-collaboration/factory-review-service/recordApproval.ts",
+			"line": 18,
+			"lastLine": 22,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cb3ce1c70e1c21d01560",
+			"path": "src/services/verification-evidence/video-archive-service/media.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "37a772544d4a8457e573",
+			"path": "src/services/verification-evidence/video-evidence-service/clipGeneratedInputs.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a95f8423825001ad128",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5ee941253663b793fe76",
+			"path": "src/services/verification-evidence/video-evidence-service/clipInputFiles.ts",
+			"line": 85,
+			"lastLine": 91,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8bf0745b346748c78302",
+			"path": "src/utils/execution-runtimes/resourceCommand.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9021326f9d9e9fdcc0d3",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/captureLimits.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ab7118f8c89934be3e8",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoFacts.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1f6f211b34efd7e24aef",
+			"path": "test/adapters/projects-sessions/tracker-host-process.test.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "50430842dc9efa20cc12",
+			"path": "test/contract-tester.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fe9eeec3059cbec0dd4e",
+			"path": "test/debt-ratchet-base.test.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5998da413cd401c1bf37",
+			"path": "test/examples/script.check-debt-ratchets.test.ts",
+			"line": 193,
+			"lastLine": 193,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2acf546932acbf7982fe",
+			"path": "test/examples/script.debt-ratchet-base.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "55948f6aaf52638aee4c",
+			"path": "test/examples/script.package-website.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c1021c094fdeab88878b",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d461cde5c87e7971d1b0",
+			"path": "test/game-cli.e2e.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c17f718e8b0d04acc52d",
+			"path": "test/history-fresh-viewer.e2e.test.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b8b5cf097f5f377e840",
+			"path": "test/reports-frozen-build.e2e.test.ts",
+			"line": 36,
+			"lastLine": 36,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bed6e409ba6ad7e68522",
+			"path": "test/resource-scripts.test.ts",
+			"line": 26,
+			"lastLine": 26,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d15a2927286815a4702b",
+			"path": "test/self-verify-runtime-state.test.ts",
+			"line": 65,
+			"lastLine": 65,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92102ca6f78257dbc376",
+			"path": "test/services/projects-sessions/tracker-cos-supervisor.test.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7dc14e0cc3bc9715980b",
+			"path": "test/shared-check-batching.test.ts",
+			"line": 164,
+			"lastLine": 164,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "364f9fd8536919956165",
+			"path": "test/shared-check-nuc-activation.test.ts",
+			"line": 160,
+			"lastLine": 160,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8df735ea6f27b47471c9",
+			"path": "test/shared-check-test-factory.test.ts",
+			"line": 225,
+			"lastLine": 225,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c4600092dac68387c4e7",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f9c4b884002315c5b1ad",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 215,
+			"lastLine": 215,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "308bbd990382eca09e89",
+			"path": "test/shared-test-cases.test.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "031a4fa0d51327c15be1",
+			"path": "test/support/attachedFrameFixture.ts",
+			"line": 55,
+			"lastLine": 55,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "db41674ca1a1b6c20b1c",
+			"path": "test/support/coldEntries.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "28a2a9b200aea16907be",
+			"path": "test/support/coldEntries.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e7ab8d220f4d95e3fe1c",
+			"path": "test/support/jevCli.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c2824d51cc9a0c21777d",
+			"path": "test/support/managedProviderDockerFixtureState.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ffdd5494fdfaf44f49a3",
+			"path": "test/support/playableGame.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2eb922184391b62c3404",
+			"path": "test/support/scripted-deploy/fixture.ts",
+			"line": 183,
+			"lastLine": 183,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cb33aca0e9e1bd2440c6",
+			"path": "test/support/syntheticServices.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ecc1a5343d503189fcb4",
+			"path": "test/support/syntheticServices.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d96924191812870c297e",
+			"path": "test/support/syntheticServices.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a9ed3355dbf9beeeb55",
+			"path": "test/support/trackerHubReentryProbe.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8023875b547e658868cc",
+			"path": "test/support/trackerLandingCliFixture.ts",
+			"line": 64,
+			"lastLine": 64,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0595d4693565acff753f",
+			"path": "test/support/verificationObservation.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7716d4ce4ae442c2119c",
+			"path": "test/support/videoArchiveFixture.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "920dfebfbab769d349ee",
+			"path": "test/svelteKitConfigs.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9fa8f8b45a2b0658f65d",
+			"path": "test/task-pipeline-routing.test.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00f38ef0cf1f09f0aff3",
+			"path": "test/tracker-relay.test.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "675dc6f36c9ee5f4aced",
+			"path": "test/utils/pinned-toolchain.test.ts",
+			"line": 116,
+			"lastLine": 123,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "72fbc79a2969d3f7b2cf",
+			"path": "test/utils/platform-services.test.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0f8cd9423ccac25cff5a",
+			"path": "test/utils/repository-identity.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6ce18cc319dafd02afbc",
+			"path": "test/verify-snapshot.e2e.test.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "350914ceb7ac1e21d4be",
+			"path": "packages/collaboration/test/examples/collaboration.script.harness-audit.test.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9486350470bd6648e79",
+			"path": "packages/desktop/scripts/package-mac-tracker.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e5f0b3b414063b7bd29",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/startBundledTracker.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0eeb63d842cf1a2af963",
+			"path": "packages/desktop/test/ios-cache-authority.test.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "80ad7c6c8e5d2a94bc6f",
+			"path": "packages/desktop/test/tracker-bundle.test.ts",
+			"line": 177,
+			"lastLine": 177,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "228cbdbc3eeda3416b55",
+			"path": "packages/reports/src/utils/reports-media/reportServerRecord.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3719cb6cc2d4931078cb",
+			"path": "packages/reports/test/support/previewFixture.ts",
+			"line": 106,
+			"lastLine": 106,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "81962cbadea1bc24cb52",
+			"path": "scripts/shared-checks/checkNucActivation.ts",
+			"line": 118,
+			"lastLine": 118,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c578c7422e1b0243dc7d",
+			"path": "src/adapters/agents-providers/provider-session-adapter/codexRollout.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "03815ba6774ebdd321b9",
+			"path": "src/adapters/execution-runtimes/mythos-secret-store/privateFileStore.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6250abf95923492f2555",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt.ts",
+			"line": 125,
+			"lastLine": 125,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4824d14cab9258401e14",
+			"path": "src/adapters/projects-sessions/TrackerAdapterLeaseAdapter.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "af13ed88ecd3e4bd871e",
+			"path": "src/commands/projects-sessions/tracker-command/readTrackerJsonFile.ts",
+			"line": 8,
+			"lastLine": 8,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "911dbde16906aa5da9be",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/readCodexRateLimits.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "764e60f271c0d3beb7c9",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerLegacyExitReceipt.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "99e99bd92f0a63f55c57",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerQuotaReading.ts",
+			"line": 31,
+			"lastLine": 31,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69837e3af3aa763f6f12",
+			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeConfig.ts",
+			"line": 187,
+			"lastLine": 187,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "297e29f51e72f7308327",
+			"path": "src/services/verification-evidence/video-capture-service/captureFiles.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "cd99d2e39c37182709d3",
+			"path": "src/services/verification-evidence/video-capture-service/captureFiles.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7bcc3f43e2a8ab55e79f",
+			"path": "src/services/verification-evidence/video-capture-service/captureProtocol.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a5ad53e8aa42c0c5883",
+			"path": "src/workflows/verification-evidence/run-verify/verification-service/check-run-service/videoPoster.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9e3f8fcfc9982a642368",
+			"path": "test/clean-code-context.test.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b8b6c3f7fe55923cac7",
+			"path": "test/contract-tester-cli-exit.test.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "77ac69d044b48ef626bb",
+			"path": "test/examples/script.desktop-experiment-launcher.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "641d952ed9a3d2446b43",
+			"path": "test/kernel-closure-capture-guard.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8e536a298e23c5c43753",
+			"path": "test/preview-shells-runner.test.ts",
+			"line": 34,
+			"lastLine": 34,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c901499c82efbded7474",
+			"path": "test/preview-shells-runner.test.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d1d02608f04c092e54c",
+			"path": "test/services/commit-message-cleanup.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "558d35e61f943db3958f",
+			"path": "test/shared-check-batching.test.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e86c1609b7317d117f6e",
+			"path": "test/shared-check-unit-workers.test.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "55bf9b45b09c4e4602f0",
+			"path": "test/shared-checks.fixture.ts",
+			"line": 200,
+			"lastLine": 200,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "45caf7a0ec5b6e53f355",
+			"path": "test/support/frameFlagFixture.ts",
+			"line": 85,
+			"lastLine": 85,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "898ee50e94c2c0169eb4",
+			"path": "test/support/realProbes.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf487775da67d9e3671c",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04d042a6ffe12c717691",
+			"path": "test/support/release-copy/fixture.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa9f68ae256a6b964497",
+			"path": "test/support/sourceProfileRunners.ts",
+			"line": 165,
+			"lastLine": 165,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "80d9bd56795a73677fed",
+			"path": "test/support/trackerNativeInvocationAssertions.ts",
+			"line": 98,
+			"lastLine": 98,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "874c7a35774c547bb7fc",
+			"path": "test/support/videoCaptureNative.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1510edcd5b006ce80b85",
+			"path": "test/support/videoCaptureNative.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "21fe461c20c92035bf34",
+			"path": "test/utils/media-facts.test.ts",
+			"line": 87,
+			"lastLine": 87,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "54268a8a70213b398414",
+			"path": "test/utils/resource-database-concurrent-open.test.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "773a9b6e801b490c0b01",
+			"path": "test/verification-output.test.ts",
+			"line": 127,
+			"lastLine": 127,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "85717b63476a740c2dfd",
+			"path": "test/workspace-test-config.test.ts",
+			"line": 119,
+			"lastLine": 119,
+			"score": 4,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca7aba5d3472194093eb",
+			"path": "packages/desktop/scripts/ios-build-processes.ts",
+			"line": 45,
+			"lastLine": 45,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "71b9bd0887558cdb63a5",
+			"path": "packages/hub/test/test-preview-refusal.test.ts",
+			"line": 48,
+			"lastLine": 48,
+			"score": 3,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "325ad028705c2d69d48f",
+			"path": "packages/desktop/src/utils/projects-sessions/deploymentCommand.ts",
+			"line": 11,
+			"lastLine": 15,
+			"score": 11,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–21 launch deployment commands with piped stdout and stderr and consume stream events. No descriptor mode validation rejects socket-backed streams."
+		},
+		{
+			"id": "1db65e3ab1b95b02b1c7",
+			"path": "packages/reports/src/utils/reports-media/reportProcess.ts",
+			"line": 11,
+			"lastLine": 14,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 11–23 capture report process output through data listeners. The output length limit concerns buffered text, with no FIFO-only descriptor check."
+		},
+		{
+			"id": "57701b861de0eedc12a9",
+			"path": "packages/planning/src/lib/planning-collaboration/planning/planGit.ts",
+			"line": 13,
+			"lastLine": 16,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–25 launch Git with piped stdio, collect buffers and check the exit code. No stream mode restriction is visible."
+		},
+		{
+			"id": "b724b59b0b1d17b9a3ac",
+			"path": "test/resource-queue.e2e.test.ts",
+			"line": 91,
+			"lastLine": 93,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/resource-queue.e2e.test.ts:86–103 exercises interactive piped stdio through an echo fixture and asserts successful output and diagnostics. The visible test and fixture perform no FIFO-only mode validation."
+		},
+		{
+			"id": "66f0626519116c973543",
+			"path": "test/support/credential-vault/installedBroker.ts",
+			"line": 65,
+			"lastLine": 67,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "installedBroker.ts lines 63–77 spawn the credential CLI with piped stdout and stderr and consume data events. Startup waits for a listening message. No descriptor-mode validation rejects socket-backed streams."
+		},
+		{
+			"id": "43b8318053a966ee3645",
+			"path": "test/support/credential-vault/nativePhone.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 10,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "nativePhone.ts lines 31–44 launch the synthetic phone with piped stdin and stdout and exchange newline-delimited JSON. The visible failure condition is premature EOF, with no FIFO-only check."
+		},
+		{
+			"id": "25202248ff251bbb8838",
+			"path": "deploy/vault/harness_gmail_grant.py",
+			"line": 202,
+			"lastLine": 208,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sys.stdin.fileno()",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "sys.stdout.fileno()",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 190–193 explicitly accept AF_UNIX stream sockets when both endpoint names are empty. Lines 201–208 apply private_stream to enrollment stdin and refresh stdout, covering the applicable unnamed socketpair transport."
+		},
+		{
+			"id": "d9e0c16a6ebbbcb238dc",
+			"path": "src/adapters/agents-providers/managed-provider-docker-adapter/dockerWorkspace.ts",
+			"line": 95,
+			"lastLine": 97,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 95–101 connect archive source stdout to destination stdin and check process exit statuses. The transfer performs no FIFO-only descriptor validation."
+		},
+		{
+			"id": "3c560da9b2acbff4220e",
+			"path": "deploy/vault/pipe_client.py",
+			"line": 11,
+			"lastLine": 13,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "sys.stdin.fileno()",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "pipe_client.py lines 8–22 relay CDP frames using select, os.read and Unix socket operations. Readiness and EOF control forwarding. No file-mode check restricts stdin or stdout to FIFOs."
+		},
+		{
+			"id": "177bec15e99e66c6fad9",
+			"path": "src/adapters/execution-runtimes/BoundedCommandAdapter.ts",
+			"line": 157,
+			"lastLine": 160,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "BoundedCommandAdapter.ts lines 150–165 spawn commands with piped stdio after checking limits and cancellation. The launcher passes the child to collect without any visible FIFO-only descriptor validation."
+		},
+		{
+			"id": "619ca86d943e033bd87e",
+			"path": "src/adapters/execution-runtimes/container-browser-adapter/dockerHost.ts",
+			"line": 71,
+			"lastLine": 71,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "dockerHost.ts lines 65–83 wrap child stdin and stdout in a Duplex stream. Reads, writes and backpressure use stream operations without inspecting descriptor modes or rejecting socket-backed transports."
+		},
+		{
+			"id": "26fc0bc4c7b6e8be496a",
+			"path": "src/adapters/execution-runtimes/mythos-runner-adapter/mythosRunnerHost.ts",
+			"line": 45,
+			"lastLine": 47,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "mythosRunnerHost.ts lines 43–59 launch Docker commands with piped stdin. The interactive path writes and closes stdin and handles process errors and exit status. Neither visible launch requires FIFO file modes."
+		},
+		{
+			"id": "b9a905ff6d417a690fd9",
+			"path": "src/adapters/execution-runtimes/mythos-secret-store/keychainStore.ts",
+			"line": 26,
+			"lastLine": 27,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "keychainStore.ts lines 22–35 invoke swiftc only when the helper binary is absent. The captured descriptor is compiler stderr, and failure depends on compiler status. The 0700 mode applies to directory creation, with no FIFO validation."
+		},
+		{
+			"id": "19c27b1965d02b17690f",
+			"path": "src/adapters/execution-runtimes/process-runtime-adapter/lineProcess.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "lineProcess.ts lines 28–41 spawn a child with piped stdio and parse stdout through data events. Reply processing checks newline availability and child identity. No descriptor-mode guard rejects socket-backed streams."
+		},
+		{
+			"id": "80f775092eaea9a40f0d",
+			"path": "src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand.ts",
+			"line": 29,
+			"lastLine": 32,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 29–34 launch the tracker host with piped stdio and delegate output handling to settleHostCommand. Lines 42–44 impose a buffer limit. No FIFO-only descriptor validation is visible."
+		},
+		{
+			"id": "9eccf9a694352a7cbb96",
+			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedVerification.ts",
+			"line": 38,
+			"lastLine": 42,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 38–51 launch Bash with ignored stdin and piped stdout and stderr. Data handlers retain bounded output, and a timeout stops the process group. No descriptor mode check rejects socketpairs."
+		},
+		{
+			"id": "f20c1718ef18ef64bbb1",
+			"path": "src/services/verification-evidence/native-video-recorder-service/nativeFiles.ts",
+			"line": 20,
+			"lastLine": 24,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–17 validate a recording cache path as a regular file. Lines 19–30 launch the encoder with piped output and check process errors and exit status. The file validation applies only to the cache path, with no FIFO requirement on child streams."
+		},
+		{
+			"id": "d7b7a0c328c11f699434",
+			"path": "src/workflows/agents-providers/task-pipeline/claudeOneShot.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 30–41 launch Claude with ignored stdin and piped output, collect UTF-8 data and parse JSON on close. No descriptor mode validation is visible."
+		},
+		{
+			"id": "f7850728e8d2bae0dd00",
+			"path": "test/native-install.test.ts",
+			"line": 152,
+			"lastLine": 155,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 145–161 exercise a Darwin lock recovery scenario. The lock holder uses piped stdin and stdout, and the test validates the emitted worker PID. No FIFO-only transport check is present."
+		},
+		{
+			"id": "e82239c6d28270403997",
+			"path": "test/support/browserRun.ts",
+			"line": 76,
+			"lastLine": 80,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 75–85 launch a Playwright test through Bun with piped stdio, collect output chunks and observe process exit. The test helper performs no descriptor mode validation."
+		},
+		{
+			"id": "ffe34a3d9b8e34778770",
+			"path": "test/support/cli.ts",
+			"line": 51,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 51–65 launch a CLI command with piped stdio, collect output and wait for stream drainage with a grace period. This handles output completion without requiring FIFO file modes."
+		},
+		{
+			"id": "2148166daa463ee023c6",
+			"path": "test/support/credential-vault/crashFixture.ts",
+			"line": 34,
+			"lastLine": 35,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 33–47 launch the credential-vault crash fixture with piped stdout, ignored stdin and inherited stderr. The test validates an identifier read within 12 seconds and kills the guest during cleanup. No FIFO-only descriptor guard is visible."
+		},
+		{
+			"id": "4305dc84b3260dcda306",
+			"path": "test/support/rustModuleScenario.ts",
+			"line": 52,
+			"lastLine": 55,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/support/rustModuleScenario.ts:51–67 launches the Rust backend with piped output and waits up to 15 seconds for a listener announcement. It checks output content without requiring FIFO descriptor modes."
+		},
+		{
+			"id": "9f78df0bbde3e511f83a",
+			"path": "test/support/syntheticFixtureCleanup.ts",
+			"line": 43,
+			"lastLine": 45,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/support/syntheticFixtureCleanup.ts:40–57 launches a watchdog with piped stdin for EOF detection. The explicit instanceof Socket branch calls unref() and accepts socket-backed stdin."
+		},
+		{
+			"id": "bc94e044c8b26a65d066",
+			"path": "test/support/trackerNodeProcess.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/support/trackerNodeProcess.ts:105–119 launches the tracker shim and collects UTF-8 stdout and stderr until close. Neither captured stream undergoes descriptor-mode validation."
+		},
+		{
+			"id": "d5f7091803a03d3e7638",
+			"path": "test/support/workers.ts",
+			"line": 44,
+			"lastLine": 47,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/support/workers.ts:44–54 launches Wrangler and buffers both output streams. The visible implementation consumes data events without checking FIFO modes or rejecting sockets."
+		},
+		{
+			"id": "f8d98f77432c811368e3",
+			"path": "test/utils/development-tooling/harborMcpFixture.ts",
+			"line": 61,
+			"lastLine": 61,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: 'pipe'",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/utils/development-tooling/harborMcpFixture.ts:49–73 launches the MCP fixture with piped stdio, reads line-based replies and captures stderr. Its four-second timeout is independent of descriptor type. No FIFO-only guard appears."
+		},
+		{
+			"id": "e75306d4c79a9c3bc4ea",
+			"path": "test/utils/process-descendants.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "test/utils/process-descendants.test.ts:19–30 launches a parent with piped stdout to obtain a daemon PID. It parses the first data event, while the daemon itself ignores stdio. No descriptor-mode check appears."
+		},
+		{
+			"id": "2922b1b3898992d39930",
+			"path": "packages/desktop/test/test-preview-refusal.test.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "execFile",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 55–66 execute a test configuration reader and parse its stdout as JSON. Failure handling checks execution errors, with no descriptor mode validation."
+		},
+		{
+			"id": "580bdf43c71ef536fd15",
+			"path": "scripts/shared-checks/checkNucActivation.ts",
+			"line": 65,
+			"lastLine": 71,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "fstatSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 57–73 open a lock file, require a regular file with specific ownership, link count and size, and pass its descriptor to flock. This intentionally validates a lock file rather than captured child streams."
+		},
+		{
+			"id": "be51789e72e5b5a33e72",
+			"path": "packages/desktop/scripts/package-mac.ts",
+			"line": 56,
+			"lastLine": 64,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "packages/desktop/scripts/package-mac.ts:53–72 captures codesign output during artifact verification. Rejection depends on the designated requirement, command status and hardened-runtime flags. No FIFO-only transport validation appears."
+		},
+		{
+			"id": "18874b55e147ae1957dd",
+			"path": "packages/desktop/src/services/development-tooling/tracker-bundle/nativeActivationLock.ts",
+			"line": 9,
+			"lastLine": 10,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–14 spawn lockf with standard streams ignored and an existing lock descriptor passed as fd 3. Lock acquisition uses no captured transport or FIFO-only validation."
+		},
+		{
+			"id": "409cb63646bea04f825b",
+			"path": "packages/desktop/src/utils/projects-sessions/repositoryLease.ts",
+			"line": 21,
+			"lastLine": 22,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 18–34 launch an advisory lock helper whose shell command prints a readiness marker and reads until stdin closes. The visible lease mechanism depends on stream lifetime, with no FIFO-only check."
+		},
+		{
+			"id": "c903588b7b49092771de",
+			"path": "packages/desktop/test/ios-revision-stamp.test.ts",
+			"line": 45,
+			"lastLine": 47,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "spawnSync",
+					"weight": 1
+				},
+				{
+					"kind": "text",
+					"value": "stdio: [",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 44–50 capture PlistBuddy stdout during a revision test. The result depends on exit status and trimmed output. No descriptor-mode restriction appears."
+		},
+		{
+			"id": "c3b1e549620895a4fd76",
+			"path": "scripts/desktop-experiment-launcher.ts",
+			"line": 7,
+			"lastLine": 7,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 7–12 launch Electron with stdin, stdout and stderr all inherited. This launcher creates no captured stdio transport and performs no FIFO validation."
+		},
+		{
+			"id": "b55be5e8a4358d372a20",
+			"path": "scripts/prepare-desktop-experiment.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 15–20 capture ps output to check running applications. The visible rejection conditions are command failure and a matching process path. No file-mode check restricts the stream."
+		},
+		{
+			"id": "cca08cb88024f1e4cf24",
+			"path": "scripts/run-checks.ts",
+			"line": 116,
+			"lastLine": 116,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "Bun.spawn",
+					"weight": 1
+				},
+				{
+					"kind": "call",
+					"value": "spawn",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 109–121 restrict execution to a GitHub Actions invocation and launch check steps with all standard streams inherited. No captured descriptor or FIFO-only guard is present."
+		},
+		{
+			"id": "487b24d565e0642b2c03",
+			"path": "deploy/vault/harness_gmail_grant_test.py",
+			"line": 145,
+			"lastLine": 145,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "socket.socketpair(",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "deploy/vault/harness_gmail_grant_test.py:135–152 explicitly tests refresh with a socketpair-backed stdout and fails if GrantError is raised. The rejection cases cover a regular file and a network socket."
+		},
+		{
+			"id": "5e99e68f6231102389fb",
+			"path": "deploy/vault/slack_binding.py",
+			"line": 66,
+			"lastLine": 66,
+			"score": 6,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "os.fstat(",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "deploy/vault/slack_binding.py:62–71 uses os.fstat and S_ISREG when reading an owner-only file opened by path. The guard enforces file ownership and permissions, outside captured child stdio."
+		},
+		{
+			"id": "bc9fd289a8027a103026",
+			"path": "deploy/vault/browser.py",
+			"line": 87,
+			"lastLine": 87,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "stat.S_ISSOCK(",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "deploy/vault/browser.py:82–92 uses S_ISSOCK to detect the Xvfb display socket during startup. This is a filesystem socket readiness check with no FIFO requirement."
+		},
+		{
+			"id": "28e1ca8a9fe86c817266",
+			"path": "src/workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver.ts",
+			"line": 199,
+			"lastLine": 199,
+			"score": 5,
+			"matches": [
+				{
+					"kind": "call",
+					"value": "isSocket",
+					"weight": 1
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "src/workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver.ts:196–203 checks isSocket() and the owner UID before removing an existing socket path. The guard applies only to stale socket cleanup."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/fifo-only-stdio-guard.json"
+}

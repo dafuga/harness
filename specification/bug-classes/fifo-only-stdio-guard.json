@@ -1,0 +1,162 @@
+{
+	"schemaVersion": 1,
+	"revision": "2026384ebaef513a5b12126db92ad0191636dc3e",
+	"bugClass": {
+		"id": "fifo-only-stdio-guard",
+		"title": "FIFO-only validation rejects socket-backed child stdio",
+		"cause": "A transport guard assumes captured child standard streams must have FIFO file modes. Process runtimes can implement those streams with unnamed socketpairs, causing legitimate credential transport to fail validation.",
+		"criteria": "A site qualifies when a child process or credential transport guard requires a captured descriptor to pass a FIFO-only mode check and rejects an unnamed socketpair supplied by its launcher. A check on any individual input, output, or auxiliary credential descriptor is sufficient. Exclude checks that explicitly accept the applicable socket-backed transport or intentionally require a named FIFO.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "not stat.S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISFIFO(os.fstat(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "S_ISFIFO(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_IFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_IFMT(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "os.fstat(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stdin.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stdout.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "sys.stderr.fileno()",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "fstatSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "fstat",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "S_IFIFO",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stat.S_ISSOCK(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "socket.socketpair(",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isSocket",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: 'pipe'",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdio: [",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdin: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "stdout: \"pipe\"",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Bun.spawn",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawn",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "execFile",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"stdio",
+			"stdin",
+			"stdout",
+			"stderr",
+			"fileno",
+			"fstat",
+			"st_mode",
+			"fifo",
+			"pipe",
+			"socketpair",
+			"socket",
+			"credential",
+			"transport",
+			"descriptor",
+			"child_process",
+			"python",
+			"spawn"
+		],
+		"pathHints": []
+	}
+}

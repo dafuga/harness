@@ -1,4 +1,8 @@
-import { expect, test, vi } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { configuredOutgoingProvider } from '../../../src/services/projects-sessions/tracker-node-service/configuredOutgoingProvider';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { TrackerGmailSendAdapter } from '../../../src/adapters/projects-sessions/TrackerGmailSendAdapter';
 import type { TrackerOutgoingMessage } from '../../../src/repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
 
@@ -115,4 +119,73 @@ test('a live test binding refuses any other recipient, copy, thread or subject b
 	fetcher.mockResolvedValueOnce(Response.json({ id: 'sent-1', threadId: 'thread-1' }));
 	await expect(adapter.send(allowed, attempt)).resolves.toMatchObject({ kind: 'sent' });
 	expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+function pinnedFixture() {
+	const dir = mkdtempSync(join(tmpdir(), 'gmail-reply-'));
+	onTestFinished(() => {
+		vi.unstubAllGlobals();
+		rmSync(dir, { recursive: true, force: true });
+	});
+	const gmail = join(dir, 'binding');
+	const tokenDriver = join(dir, 'driver');
+	const replyTo = message.to[0];
+	const replyThread = 'a11b';
+	const config = {
+		version: 1 as const,
+		node: 'hub',
+		role: 'hub' as const,
+		database: ':memory:',
+		apiPort: 1,
+		syncPort: 2,
+		legacyFenceFile: 'unused',
+		syncSecretFile: 'unused'
+	};
+	const binding = { account, tokenDriver, replyTo, replyThread };
+	const writeDriver = (target: string) => {
+		const packet = { account, threadId: replyThread, replyTo: target, accessToken: 'synthetic' };
+		writeFileSync(tokenDriver, `#!/bin/sh\nprintf '%s' '${JSON.stringify(packet)}'\n`, {
+			mode: 0o700
+		});
+	};
+	writeDriver('other@example.test');
+	writeFileSync(gmail, JSON.stringify(binding), { mode: 0o600 });
+	return { config, gmail, binding, replyTo, replyThread, writeDriver };
+}
+
+test('MOCK pinned reply driver matches the reviewed thread and recipient before accessing Gmail', async () => {
+	const { config, gmail, binding, replyTo, replyThread, writeDriver } = pinnedFixture();
+	const provider = configuredOutgoingProvider(config, { gmail })!;
+	const allowed = { ...message, cc: [], thread: { id: replyThread, label: 'Chess' } };
+	const fetcher = vi.fn<typeof fetch>();
+	vi.stubGlobal('fetch', fetcher);
+	for (const changes of [
+		{ cc: [account] },
+		{ to: [account] },
+		{ to: [replyTo, account] },
+		{ thread: undefined },
+		{ thread: message.thread },
+		{ account: 'other@example.test' }
+	])
+		expect(provider({ ...allowed, ...changes })).toBeUndefined();
+	const send = provider(allowed)!;
+	await expect(send(allowed, attempt)).resolves.toEqual({ kind: 'failed' });
+	expect(fetcher).not.toHaveBeenCalled();
+	writeDriver(replyTo);
+	await expect(send({ ...allowed, to: [account] }, attempt)).resolves.toEqual({ kind: 'failed' });
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(
+		Response.json({ messages: [{ ...original.messages[0], threadId: replyThread }] })
+	);
+	fetcher.mockResolvedValueOnce(Response.json({ id: 'sent', threadId: replyThread }));
+	await expect(send(allowed, attempt)).resolves.toMatchObject({ kind: 'sent' });
+	expect(fetcher).toHaveBeenCalledTimes(2);
+	for (const invalid of [
+		{ replyTo: undefined },
+		{ replyThread: undefined },
+		{ selfTestThread: replyThread }
+	]) {
+		writeFileSync(gmail, JSON.stringify({ ...binding, ...invalid }));
+		expect(() => configuredOutgoingProvider(config, { gmail })).toThrow();
+	}
 });

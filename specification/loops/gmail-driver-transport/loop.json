@@ -1,0 +1,71 @@
+{
+	"name": "gmail-driver-transport",
+	"goal": "Verify private Gmail grant transport over captured Tracker child streams without accepting network or file output.",
+	"createdAt": "2026-12-15T16:01:50.284Z",
+	"updatedAt": "2026-12-15T16:06:06.831Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:02:13.213Z",
+			"evidence": "Node and Bun child_process capture uses unnamed Unix stream pairs. The refresh command rejects them before the private exchange."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:02:14.411Z",
+			"evidence": "harness_gmail_grant_test.py called refresh directly. Exercise main with socketpair stdout, denied network and file outputs, and fake provider."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:04:33.847Z",
+			"evidence": "0395f910b9a: Tracker private child stream refused, captured by loop record red."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:04:37.443Z",
+			"evidence": "2026384ebae accepts only FIFO or unnamed connected local stream pairs in grant and consent."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:04:42.408Z",
+			"evidence": "2026384ebae: unchanged seven tests passed, including denied file and network descriptors."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:06:00.910Z",
+			"evidence": "siblings-2bf6aa13-5c48-446a-9b4b-8908ccd66c7b.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-15T16:06:06.831Z",
+			"evidence": "Seven offline Vault tests and Node/Bun stdio probes passed. No UI code changed. Tracker sender 26 focused tests, lint and typecheck passed. Live release proof remains separate."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,3 +1,4 @@
+import { TrackerGmailSendAdapter } from '../../../src/adapters/projects-sessions/TrackerGmailSendAdapter';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
@@ -14,7 +15,9 @@ const draft = {
 	itemId,
 	message: {
 		channel: 'gmail',
-		account: 'fixture',
+		account: 'sender@example.test',
+		subject: 'Chess',
+		thread: { id: 'abc', label: 'Chess' },
 		to: ['recipient@example.test'],
 		cc: [],
 		body: 'Private fixture text'
@@ -30,16 +33,19 @@ function fixture() {
 	onTestFinished(() => database.close());
 	const fleet = new TrackerSyncAuthService('synthetic-fleet-key');
 	const owner = new TrackerSyncAuthService('synthetic-owner-key');
-	const send = vi.fn(async () => ({
-		kind: 'sent' as const,
-		receipt: { reference: 'fixture-delivery' }
-	}));
+	const fetcher = vi.fn<typeof fetch>();
+	const adapter = new TrackerGmailSendAdapter({
+		account: draft.message.account,
+		fetcher,
+		readAccessToken: async () => 'fixture'
+	});
+	const send = vi.fn(adapter.send.bind(adapter));
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node: 'hub',
 		role: 'hub',
 		now,
 		syncResponder: { auth: fleet, outgoingOwnerAuth: owner },
-		outgoingProvider: () => send
+		outgoingProvider: (message) => (adapter.matches(message) ? send : undefined)
 	});
 	runtime.store.appendLocal({ itemId, fields: { title: 'Fixture draft task' } });
 	const call = (pathAndQuery: string, input?: object, key?: TrackerSyncAuthService) => {
@@ -57,12 +63,10 @@ function fixture() {
 			headers
 		});
 	};
-	return { fleet, owner, call, send };
+	return { fleet, owner, call, send, fetcher };
 }
 
-test('fleet creation returns a redacted receipt and only the owner grant can authorize delivery', async () => {
-	const { call, fleet, owner, send } = fixture();
-
+async function verifyReview({ call, fleet, owner }: ReturnType<typeof fixture>) {
 	const created = await call(fleetPath, draft, fleet);
 	expect(created.status).toBe(201);
 	expect(await created.json()).toEqual({
@@ -92,19 +96,44 @@ test('fleet creation returns a redacted receipt and only the owner grant can aut
 			updatedAt: now()
 		}
 	]);
+}
+
+test('fleet creation returns a redacted receipt and only the owner grant can authorize delivery', async () => {
+	const context = fixture();
+	await verifyReview(context);
+	const { call, fleet, owner, send, fetcher } = context;
+
 	const action = { id, revision: 1, action: 'send' };
 	expect(await call(ownerPath, action, fleet)).toMatchObject({ status: 403 });
 	expect(await call(fleetPath, action, owner)).toMatchObject({ status: 401 });
 	expect(await call(ownerPath, { ...action, by: 'Daniel' }, owner)).toMatchObject({ status: 400 });
 	expect(send).not.toHaveBeenCalled();
-	const sent = await call(ownerPath, action, owner);
+	const edit = { to: draft.message.to, cc: [], subject: 'Chess', body: 'Reviewed body' };
+	const edited = await call(ownerPath, { ...action, action: 'edit', message: edit }, owner);
+	expect(edited.status).toBe(200);
+	expect((await call(ownerPath, action, owner)).status).toBe(409);
+	expect(fetcher).not.toHaveBeenCalled();
+	const headers = [
+		{ name: 'Subject', value: 'Chess' },
+		{ name: 'Message-ID', value: '<parent@example.test>' }
+	];
+	fetcher.mockResolvedValueOnce(
+		Response.json({ messages: [{ threadId: 'abc', payload: { headers } }] })
+	);
+	fetcher.mockResolvedValueOnce(Response.json({ id: 'fixture-delivery', threadId: 'abc' }));
+	const latest = { ...action, revision: 2 };
+	const sent = await call(ownerPath, latest, owner);
+	const payload = JSON.parse(String(fetcher.mock.calls[1][1]?.body));
+	expect(Buffer.from(payload.raw, 'base64url').toString()).toContain(
+		Buffer.from(edit.body).toString('base64')
+	);
 	expect(sent.status).toBe(200);
 	expect(await sent.json()).toMatchObject({
 		status: 'sent',
 		updatedBy: 'Daniel',
 		receipt: { reference: 'fixture-delivery' }
 	});
-	expect(await call(ownerPath, action, owner)).toMatchObject({ status: 409 });
+	expect(await call(ownerPath, latest, owner)).toMatchObject({ status: 409 });
 	expect(send).toHaveBeenCalledTimes(1);
 });
 

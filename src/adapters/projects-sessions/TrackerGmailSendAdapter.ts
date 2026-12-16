@@ -63,23 +63,11 @@ export class TrackerGmailSendAdapter {
 			message.channel === 'gmail' &&
 			message.account === this.config.account &&
 			(!message.thread || gmailNativeId(message.thread.id)) &&
-			this.matchesSelfTest(message) &&
+			matchesPolicy(this.config, message) &&
 			[message.account, ...message.to, ...message.cc].every(
 				(value) => z.email().safeParse(value).success
 			) &&
 			!/[\p{Cc}\u2028\u2029]/u.test(message.subject ?? '')
-		);
-	}
-
-	private matchesSelfTest({ to, cc, thread, subject }: TrackerOutgoingMessage) {
-		const { selfTestThread, account } = this.config;
-		return (
-			!selfTestThread ||
-			(thread?.id === selfTestThread &&
-				to.length === 1 &&
-				to[0] === account &&
-				cc.length === 0 &&
-				(subject ?? '').startsWith('[Harness test]'))
 		);
 	}
 
@@ -139,3 +127,30 @@ export class TrackerGmailSendAdapter {
 }
 
 export type { TrackerGmailSendAdapterConfig } from './TrackerGmailSendAdapter.types';
+
+function matchesPolicy(
+	{ selfTestThread, account, replyThread, replyTo }: TrackerGmailSendAdapterConfig,
+	message: TrackerOutgoingMessage
+) {
+	if (replyThread !== undefined || replyTo !== undefined)
+		return (
+			!selfTestThread &&
+			!!replyThread &&
+			!!replyTo &&
+			!!message.subject &&
+			singleRecipient(message, replyThread, replyTo)
+		);
+	return (
+		!selfTestThread ||
+		(singleRecipient(message, selfTestThread, account) &&
+			message.subject?.startsWith('[Harness test]') === true)
+	);
+}
+
+function singleRecipient(
+	{ to, cc, thread }: TrackerOutgoingMessage,
+	id: string,
+	recipient: string
+) {
+	return thread?.id === id && to.length === 1 && to[0] === recipient && cc.length === 0;
+}

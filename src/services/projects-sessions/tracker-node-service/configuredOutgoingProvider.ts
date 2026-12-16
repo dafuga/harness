@@ -23,15 +23,25 @@ import { readPrivateJson } from './trackerNodeConfig';
 
 const name = z.string().trim().min(1).max(256);
 const tokenDriver = z.string().min(1);
-const gmailBinding = z.strictObject({
-	account: z.email(),
-	tokenDriver,
-	selfTestThread: z.string().refine(gmailNativeId).optional()
-});
-const gmailTestToken = z.strictObject({
+const gmailBinding = z
+	.strictObject({
+		account: z.email(),
+		tokenDriver,
+		selfTestThread: z.string().refine(gmailNativeId).optional(),
+		replyThread: z
+			.string()
+			.regex(/^[0-9a-f]{1,128}$/)
+			.optional(),
+		replyTo: z.email().optional()
+	})
+	.refine(({ account, selfTestThread, replyThread, replyTo }) =>
+		replyThread ? !selfTestThread && !!replyTo && replyTo !== account : !replyTo
+	);
+const gmailPinnedToken = z.strictObject({
 	accessToken: z.string().regex(/^[A-Za-z0-9._~-]{1,4096}$/),
 	account: z.email(),
-	threadId: z.string().refine(gmailNativeId)
+	threadId: z.string().refine(gmailNativeId),
+	replyTo: z.email().optional()
 });
 const slackBinding = z.strictObject({
 	account: name,
@@ -137,14 +147,17 @@ function readToken(path: string) {
 
 function configuredGmail({ tokenDriver, ...binding }: z.infer<typeof gmailBinding>) {
 	const read = readToken(tokenDriver);
-	const readAccessToken = !binding.selfTestThread
+	const thread = binding.selfTestThread ?? binding.replyThread;
+	const readAccessToken = !thread
 		? read
 		: async (signal: AbortSignal) => {
-				const packet = gmailTestToken.parse(JSON.parse(await read(signal)));
-				if (packet.account !== binding.account || packet.threadId !== binding.selfTestThread)
-					throw new TrackerHostProcessError(
-						'Gmail test grant does not match the sender and thread'
-					);
+				const packet = gmailPinnedToken.parse(JSON.parse(await read(signal)));
+				if (
+					packet.account !== binding.account ||
+					packet.threadId !== thread ||
+					packet.replyTo !== binding.replyTo
+				)
+					throw new TrackerHostProcessError('Gmail grant does not match the pinned reply');
 				return packet.accessToken;
 			};
 	return matchedSender(new TrackerGmailSendAdapter({ ...binding, readAccessToken }));
