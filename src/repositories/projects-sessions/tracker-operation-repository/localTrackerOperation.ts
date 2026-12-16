@@ -57,7 +57,9 @@ function compactTitleFields(fields: TrackerOperation['fields']): TrackerOperatio
 }
 
 function shortTitle(title: string): string {
+	// Extract the subject before the generic clause split treats the staging dash as the end.
 	const clean = title
+		.replace(/^[^#\n]+ #\d+:\s*(_?)Staging\s+[-–—]\s+(.+?)\1$/i, '$2')
 		.replace(/^[\w.-]+\/[\w.-]+\s+#\d+:\s*/, '')
 		.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, ' ')
 		.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s]+/gi, ' ')
