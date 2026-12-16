@@ -1,0 +1,24 @@
+{
+	"name": "disk-keeper",
+	"goal": "Prove safe hourly cleanup and reporting across both Macs and NUC",
+	"createdAt": "2026-12-16T12:11:34.271Z",
+	"updatedAt": "2026-12-16T12:18:07.392Z",
+	"completion": {
+		"version": 1,
+		"kind": "coding"
+	},
+	"steps": [
+		{
+			"id": "safety",
+			"title": "Fake home and dry runs preserve siblings and Git work",
+			"status": "complete",
+			"completedAt": "2026-12-16T12:18:07.392Z",
+			"evidence": "Five fake-home tests passed. rsync -nic showed only disk_keeper.py transfers. All host plans empty except MB2 local snapshot thinning."
+		},
+		{
+			"id": "hosts",
+			"title": "Verify hourly schedules and tracker reports",
+			"status": "pending"
+		}
+	]
+}
