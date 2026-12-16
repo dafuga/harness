@@ -64,7 +64,7 @@ extension VaultModel {
                 try await attempts.claim(request.id) {
                     try await api.decideImport(decision,
                         challengeSign: signer(for: connection)) { input in
-                        try attempts.signature(input, for: request.id, until: request.expiresAt, sign: decisionSign) {
+                        try attempts.signature(input, for: (request.id, request.expiresAt), sign: decisionSign) {
                             guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
                         }
                     }

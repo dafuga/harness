@@ -111,7 +111,7 @@ extension VaultModel {
             try await attempts.claim(request.id) {
                 try await api.decideVaultAdd(.init(.approve, request: request),
                     challengeSign: signer(for: connection)) { input in
-                    try attempts.signature(input, for: request.id, until: request.expiresAt, sign: decisionSign) {
+                    try attempts.signature(input, for: (request.id, request.expiresAt), sign: decisionSign) {
                         guard review.isCurrent else { throw VaultAddError.reviewExpired }
                         guard isCurrent(connection), review.origin == connection.configuration.origin,
                         connection.live(request) else { throw BrokerError.expired }
