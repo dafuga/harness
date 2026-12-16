@@ -230,11 +230,8 @@ async function proveAlertWindow(
 	]) {
 		now = first + minute * 60_000 - 140_000;
 		const target = { item: itemId, node, run: runId };
-		const receipt = await request('/messages', {
-			id: uuid.replace('1a', String(minute)),
-			target,
-			text: draft
-		});
+		const id = uuid.replace('1a', String(minute));
+		const receipt = await request('/messages', { id, target, text: draft });
 		expect(receipt.status).toBe(201);
 		await poll(signal);
 		now += 120_000;
