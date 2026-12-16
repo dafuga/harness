@@ -29,7 +29,7 @@ const cards = agents
 	)
 	.join('');
 const full = heading + '<p>' + props.summary + '</p>' + cards;
-async function render(content: string) {
+async function render(content: string, state = 'populated') {
 	const page = await browser.newPage();
 	try {
 		await page.route('**/*', (route) =>
@@ -38,12 +38,12 @@ async function render(content: string) {
 				body:
 					'<body data-hub-page><main data-page-slot><section data-part="' +
 					part +
-					'">' +
+					'" data-state="populated">' +
 					content +
 					'</section></main></body>'
 			})
 		);
-		return await captureUiPart(page, part, true, { target, props });
+		return await captureUiPart(page, part, true, { target, props }, state);
 	} finally {
 		await page.close();
 	}
@@ -51,6 +51,9 @@ async function render(content: string) {
 
 test('accepts the full Agents page including all supplied rows', async () => {
 	expect((await render(full)).map((shot) => shot.width)).toEqual([1440, 768, 390]);
+});
+test('rejects a different rendered page state even if the content passes', async () => {
+	await expect(render(full, 'loading')).rejects.toMatchObject({ code: 'PART_REVIEW_FAILED' });
 });
 test.each([
 	['standalone heading', heading + 'Work Personal'],
