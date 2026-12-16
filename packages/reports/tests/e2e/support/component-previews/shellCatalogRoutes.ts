@@ -70,7 +70,7 @@ async function routeDeliveredFeatures(page: Page) {
 						at: '2026-10-20T10:00:00.000Z',
 						stage: 'dev',
 						sha256: 'a'.repeat(64),
-						durationSeconds: 1
+						durationSeconds: 24
 					}
 				],
 				cursor: null
