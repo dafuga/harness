@@ -6,16 +6,9 @@ import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
 import { bindingModule } from './uiWiringBinding';
 import { annotatedViewsHtml, CALLOUT_CSS, statesSectionHtml } from './uiWiringCalloutHtml';
-import { componentMappings, missingFactories, type wiring } from './uiWiringPlan';
+import { componentMappings, missingFactories, pageMappings, type wiring } from './uiWiringPlan';
+import { escapeHtml as escape, pageMappingHtml, pageTextRows } from './uiWiringPageSheet';
 import { digest } from './uiWiringRegistry';
-
-function escape(text: string) {
-	return text
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;');
-}
 
 function reviewSummary(plan: z.infer<typeof wiring>) {
 	const gaps = missingFactories(plan);
@@ -26,6 +19,7 @@ function reviewSummary(plan: z.infer<typeof wiring>) {
 	return {
 		kind: plan.kind ?? 'page',
 		model: plan.model ?? 'unknown',
+		pages: (plan.pages ?? pageMappings(plan)).length,
 		components: components.length,
 		bindings: plan.bindings.length,
 		views: plan.views?.length ?? 0,
@@ -61,7 +55,7 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 	return [
 		'',
 		'## Wiring',
-		`- Review • ${summary.status} • kind: ${summary.kind} • model: ${summary.model} • components: ${summary.components} • bindings: ${summary.bindings} • views: ${summary.views} • missing factories: ${summary.missing}`,
+		`- Review • ${summary.status} • kind: ${summary.kind} • model: ${summary.model} • pages: ${summary.pages} • components: ${summary.components} • bindings: ${summary.bindings} • views: ${summary.views} • missing factories: ${summary.missing}`,
 		...wiringRows,
 		'',
 		'## Factory ownership',
@@ -69,7 +63,7 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 		...missingFactories(plan).map(
 			(f) => '- Missing factory · ' + f + ' · register before assembly'
 		),
-		'',
+		...pageTextRows(plan.pages ?? pageMappings(plan)),
 		'## UI states',
 		...states,
 		'',
@@ -132,7 +126,7 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 export function wiringSheet(plan: z.infer<typeof wiring>) {
 	const e = escape;
 	const summary = reviewSummary(plan);
-	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
+	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Pages: ${summary.pages}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
 	const cards = plan.bindings.map((b) => {
 		const api = b.apiRequest ?? 'local only';
 		if (b.kind === 'route') {
@@ -153,6 +147,7 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
 		.join('')}
  ${annotatedViewsHtml(plan.views)}
  <h2>Wiring</h2><div class="wiring-panel" data-wiring-panel>${wiringPanelHtml(plan)}</div>
+ ${(plan.pages ?? pageMappings(plan)).length ? pageMappingHtml(plan.pages ?? pageMappings(plan)) : ''}
  <h2>Actions and data · ${cards.length}</h2><section>${cards.join('')}</section>
  <h2>UI states</h2><section data-ui-states>${statesHtml}</section></main></html>`;
 }

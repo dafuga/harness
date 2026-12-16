@@ -34,6 +34,25 @@ function writeFactory(
 	);
 }
 
+function expectGardenPageRollup(plan: ReturnType<typeof planUi>) {
+	const card = 'src/components/PlantCard.svelte';
+	const page = 'src/pages/PlantGarden.svelte';
+	expect(plan.pages).toHaveLength(1);
+	expect(plan.pages?.[0]).toMatchObject({
+		page: 'PlantGarden',
+		components: [card, page],
+		factories: ['PlantCareFactory', 'NotesFactory'],
+		missingFactories: ['NotesFactory']
+	});
+	expect(plan.pages?.[0].actions).toContain(`${card} waterPlant -> PlantCareFactory.water-plant`);
+	expect(plan.pages?.[0].actions).toContain(`${page} saveNote -> NotesFactory.submit-notes`);
+	expect(plan.pages?.[0].fields).toContain(`${card} moistureLevel -> PlantCareFactory.water-plant`);
+	expect(plan.pages?.[0].routes).toEqual([]);
+	expect(wiringText(plan)).toContain('## Page factory mapping');
+	expect(wiringText(plan)).toContain('PlantGarden');
+	expect(wiringSheet(plan)).toContain('data-page-mapping');
+}
+
 async function assertSheetLayout(sheetPath: string) {
 	const browser = await (await loadChromium(process.cwd())).launch();
 	try {
@@ -146,6 +165,7 @@ test('proposes per-component and per-page mappings for a UI page and marks missi
 		expect(plan.components?.find((c) => c.component === page)?.missingFactories).toEqual([
 			'NotesFactory'
 		]);
+		expectGardenPageRollup(plan);
 		expect(wiringText(plan)).toContain('PlantCareFactory.water-plant');
 		expect(wiringText(plan)).toContain('[missing factory]');
 		expect(wiringSheet(plan)).toContain('data-wiring-panel');
@@ -196,5 +216,7 @@ test('UIPlanFactory generates mapping without explicit uiWiring for a UI compone
 			factory: 'NudgeCardFactory',
 			moduleSha256: null
 		});
+		expect(planJson.uiWiring.pages ?? []).toEqual([]);
+		expect(readFileSync(run.uiWiring!.sheet, 'utf8')).not.toContain('data-page-mapping');
 		await assertSheetLayout(run.uiWiring!.sheet);
 	}));

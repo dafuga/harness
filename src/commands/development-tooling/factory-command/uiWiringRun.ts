@@ -90,9 +90,9 @@ async function resolvePlan(
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
+	const rec = record.safeParse(proposal).data;
 	const base = wiring.parse({
-		...planUi(ctx.root, target, planningInventory(input), proposal),
-		kind,
+		...planUi(ctx.root, target, planningInventory(input), rec ? { ...rec, kind } : proposal),
 		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
 	});
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
