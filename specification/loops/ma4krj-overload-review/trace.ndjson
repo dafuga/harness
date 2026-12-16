@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-16T10:33:51.919Z","name":"ma4krj-overload-review","goal":"A recurring overload raises one alert without asking Chief of Staff to merge it with a completed incident.","template":"bug-fix","templateLineage":["bug-fix"]}

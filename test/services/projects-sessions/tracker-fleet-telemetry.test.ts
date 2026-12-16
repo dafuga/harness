@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { trackerHubChiefDelivery } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubChiefMessages';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
 import { randomUUID } from 'node:crypto';
 import { fleetSwapPressure, fleetSwapRecovery } from '../../support/trackerMachineFixture';
@@ -107,10 +108,23 @@ test('raises one Chief of Staff alert for a sustained overload and closes it whe
 		expect(alert).toMatchObject({ kind: 'overload', host: peerNode });
 		expect(alert.reason).toContain('Heaviest: claude in tmux:auto-a-r1');
 		expect(alert.reason).toContain(`Suggested move: claude in tmux:auto-a-r1 to ${hubNode}`);
+		const overload = nodes.readings[peerNode];
 		nodes.readings[peerNode] = {};
 		await advance(13);
 		expect(await items()).toMatchObject([{ status: 'done' }]);
 		expect(nodes.hub.watchdog!.alerts()).toEqual([]);
+
+		nodes.readings[peerNode] = overload;
+		await advance(13);
+		await trackerHubChiefDelivery({
+			store: nodes.hub.store,
+			now: () => nodes.clock.at,
+			channel: () => undefined
+		})();
+		expect(await items()).toHaveLength(2);
+		expect(nodes.hub.watchdog!.alerts()).toEqual([
+			expect.objectContaining({ kind: 'overload', host: peerNode })
+		]);
 	} finally {
 		nodes.close();
 	}
