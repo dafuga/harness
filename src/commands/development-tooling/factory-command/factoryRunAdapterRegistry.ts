@@ -54,6 +54,8 @@ export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
 	const { dest, sha } = pushTarget(root, ref);
+	if (request.expectedCommit !== undefined && request.expectedCommit !== sha)
+		throw coded('E_GIT_PUSH_FAILED', 'Build branch changed before push');
 	checkRemote(root, remote);
 	const spec = sha + ':' + dest;
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];

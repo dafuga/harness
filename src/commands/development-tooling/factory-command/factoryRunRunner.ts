@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { buildStepAdapter } from './factoryRunUiBuildPush';
 import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
@@ -162,7 +163,12 @@ async function runFlowStep(
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
-			outsideAdapter: calls.outsideAdapter,
+			outsideAdapter: buildStepAdapter(
+				{ cfg, root: options.uiProjectRoot },
+				ctx,
+				step.id,
+				calls.outsideAdapter
+			),
 			testActions: options.testActions,
 			callFactory: calls.callFactory,
 			paidModel: paidStepModel(ctx.paid, step, first, sample),
