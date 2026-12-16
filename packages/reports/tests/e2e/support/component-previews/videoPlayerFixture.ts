@@ -101,12 +101,20 @@ export async function serveVideoPlayerFrameFixture(route: Route) {
 export async function routeDeliveryFrame(page: Page, render: (source: Page) => Promise<Locator>) {
 	const source = await page.context().newPage();
 	try {
-		await source.setViewportSize({ width: 1000, height: 700 });
+		await source.setViewportSize({ width: 960, height: 540 });
 		const root = await render(source);
 		await source.evaluate(async () => {
 			await document.fonts.ready;
 		});
-		const input = await root.screenshot({ animations: 'disabled', caret: 'hide' });
+		await root.scrollIntoViewIfNeeded();
+		const bounds = await root.boundingBox();
+		if (!bounds) throw new Error('Missing projects preview');
+		const frame = await source.screenshot({
+			fullPage: true,
+			clip: { ...bounds, height: Math.min(bounds.height, 540) },
+			animations: 'disabled',
+			caret: 'hide'
+		});
 		const bytes = execFileSync(
 			'ffmpeg',
 			[
@@ -133,7 +141,7 @@ export async function routeDeliveryFrame(page: Page, render: (source: Page) => P
 				'mp4',
 				'pipe:1'
 			],
-			{ input, timeout: 10000 }
+			{ input: frame, timeout: 10000 }
 		);
 		await page.route('**/api/tracker-overview/deliveries?item=*', (route) =>
 			serveMp4(route, bytes)

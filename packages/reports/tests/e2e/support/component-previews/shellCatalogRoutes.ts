@@ -66,7 +66,7 @@ async function routeDeliveredFeatures(page: Page) {
 					{
 						id: 'workspacereview',
 						project: 'Northstar Store',
-						title: 'Review the workspace summary',
+						title: 'Review shared projects',
 						at: '2026-10-20T10:00:00.000Z',
 						stage: 'dev',
 						sha256: 'a'.repeat(64),
@@ -94,7 +94,7 @@ export async function assertHubRouteReady(page: Page, id: string) {
 			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
 		).toBeVisible();
 	if (id === 'hub.component.projects-sessions-delivered-features')
-		await expect(page.getByText('Review the workspace summary', { exact: true })).toBeVisible();
+		await expect(page.getByText('Review shared projects', { exact: true })).toBeVisible();
 	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
 		await expect(page.getByRole('list', { name: 'Summary', exact: true })).toContainText(
 			'Needs you 1'

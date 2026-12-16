@@ -27,7 +27,7 @@ export async function assertCatalogBeforeCapture({
 		await expect(player).toBeVisible();
 		await expect
 			.poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState))
-			.toBeGreaterThanOrEqual(2);
+			.toBe(4);
 		await expect(player, 'Delivery preview must show the rendered Hub frame').toHaveJSProperty(
 			'videoWidth',
 			960
