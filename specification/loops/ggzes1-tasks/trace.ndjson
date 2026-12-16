@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-16T11:29:50.072Z","name":"ggzes1-tasks","goal":"Web Needs you links show Tasks and open questions accept recommended, other and confirmed answers on the board using HubHomeAsk.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-16T11:31:19.331Z","loop":"ggzes1-tasks","step":"spec","evidence":"Reviewed web-only navigation, shared HubHomeAsk and TasksDesktop and TasksPhone artboards. Verify recommended and alternative answers on Tasks and legacy links across viewports."}
