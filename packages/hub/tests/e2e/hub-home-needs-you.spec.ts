@@ -46,16 +46,48 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		const panel = await openAsk(page, 'harbor');
 		const choices = panel.getByRole('group', { name: 'Choose an answer' }).getByRole('button');
 		await expect(choices).toHaveText([/Ship harbor now.*Recommended/s, /Hold harbor/, /Other/]);
+		await expect(choices).toContainText([
+			'Merges and releases.',
+			'Waits a day.',
+			'Write a different answer.'
+		]);
 		await expectAnswerGrid(choices, size === 'phone');
 		await page.keyboard.press('Escape');
 		await expect(panel).toHaveCount(0);
 		await expect(rowOf(page, 'harbor').getByRole('button', { name: /^Answer / })).toBeFocused();
+		fixture.snapshot.agents[0].question = 'Approve the Nudge production window, Sat 09:00?';
 		await page.goto('/?view=needs-you');
 		await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
 		const listed = page.getByRole('region', { name: /^Blocked - needs you/ });
 		await expect(listed.getByRole('button', { name: 'Talk to Chief of Staff' })).toHaveCount(2);
 		await expect(page.getByRole('region', { name: 'Agents', exact: true })).toHaveCount(0);
 		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
+		for (const agent of fixture.snapshot.agents) {
+			for (const option of agent.options ?? []) {
+				await expect(listed.getByText(option.effect, { exact: true })).toBeVisible();
+			}
+		}
+		await expect(listed.getByText('Write a different answer.')).toHaveCount(2);
+		expect(await listed.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+		let resume = () => {};
+		const pending = new Promise<void>((resolve) => (resume = resolve));
+		await page.route(
+			'**/api/hub-home/chat',
+			async (route) => {
+				await pending;
+				await route.fulfill({ json: { id: 'declined', status: 'refused' } });
+			},
+			{ times: 1 }
+		);
+		const hold = listed.getByRole('button', { name: /Hold harbor/ });
+		await hold.click();
+		try {
+			await expect(listed.getByText('Ship harbor?')).toHaveCount(0);
+		} finally {
+			resume();
+		}
+		await expect(hold).toBeEnabled();
+		await expect(listed.getByRole('status')).toContainText('Answer not sent');
 		await page.getByRole('link', { name: 'Home', exact: true }).click();
 		await openTasks(page);
 		await showColumn(page, 'Needs you');
@@ -189,9 +221,12 @@ test('a choice tapped in a card panel answers that ask without opening the chat'
 	const harbor = await openAsk(page, 'harbor');
 	const hold = harbor.getByRole('button', { name: /Hold harbor/ });
 	await hold.click();
-	await expect(hold).toBeDisabled();
-	const whileSending = await harbor.getByRole('status').allTextContents();
-	release();
+	try {
+		await expect(harbor).toHaveCount(0);
+		await expect(rowOf(page, 'harbor')).toHaveCount(0);
+	} finally {
+		release();
+	}
 	await expect.poll(() => fixture.sent.length).toBe(1);
 	expect(fixture.sent[0]).toMatchObject({
 		itemId: 'item-harbor',
@@ -200,17 +235,17 @@ test('a choice tapped in a card panel answers that ask without opening the chat'
 		text: 'Hold harbor',
 		option: 2
 	});
+	await openAsk(page, 'harbor');
 	await harbor
 		.getByRole('status')
 		.filter({ hasText: /refused|not sent/i })
 		.waitFor();
 	await captureNeedsYou(page, 'hub-answer-refused-phone', harbor);
-	expect(whileSending.join(' ')).toContain('Sending answer');
 	await expect(harbor.getByRole('status')).toContainText('Check the latest question');
 	await expect(hold).toBeEnabled();
 	result = 'sent';
 	await hold.click();
-	await expect(harbor.getByRole('status')).toContainText('Answer sent');
+	await expect(harbor).toHaveCount(0);
 	await expect(rowOf(page, 'harbor')).toHaveCount(0);
 	await expect(widget(page)).toHaveCount(0);
 	await page.keyboard.press('Escape');
