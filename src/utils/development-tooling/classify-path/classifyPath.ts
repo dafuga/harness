@@ -11,6 +11,13 @@ import {
 } from '../../../core/development-tooling/unitsConfig';
 import { unitIdentity } from './unitIdentity';
 
+// These non-module inputs have direct file dependencies in the profile unlock tests.
+const protectedBrowserSources = new Set([
+	'deploy/container-browser/protected-chrome-health.py',
+	'packages/desktop/ios/App/App/Info.plist',
+	'packages/desktop/ios/App/App/Vault/Core/PrivateBrowserOfferSignature.swift'
+]);
+
 /** Decides how a repository-relative path participates in the unit graph. */
 export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	const workspace = owningWorkspace(path, config);
@@ -26,6 +33,7 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	}
 	const identity = unitIdentity(relative, workspace.name);
 	if (identity) return { ...base, classification: 'source', identity };
+	if (protectedBrowserSources.has(path)) return { ...base, classification: 'source' };
 	// Route-local modules participate in impact analysis without defining endpoints of their own.
 	if (/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative)) {
 		return { ...base, classification: 'source' };
