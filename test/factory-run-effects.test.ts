@@ -1,10 +1,13 @@
-import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
 import {
 	hostOutsideAdapter,
 	unwiredOutsideActions
 } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { prepareUiTargets } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
@@ -123,8 +126,6 @@ test.each([
 	'test:run-part-tester',
 	'part-tester:run',
 	'judge:prepare',
-	'target:prepare',
-	'module-tests:invoke',
 	'factory:run-module-unit-tests',
 	'test-factory:invoke',
 	'factory:run-test-factory'
@@ -151,5 +152,80 @@ test.each([
 		}
 		expect(unwiredOutsideActions([key])).toEqual([key]);
 		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('module-tests:invoke is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [{}, { part: 'card' }, { item, part: 'card', parts: ['card'] }]) {
+			await expect(host('module-tests', 'invoke', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['module-tests:invoke'])).toEqual([]);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+function targetPrepareRequest(repo: TemporaryRepo) {
+	const approvedPlan = {
+		schemaVersion: 1,
+		name: 'Card',
+		parts: ['card'],
+		sections: [{ id: 'card', content: 'Show card', path: 'src/Card.svelte' }],
+		shared: []
+	};
+	const bytes = JSON.stringify(approvedPlan, null, 2) + '\n';
+	mkdirSync(join(repo.root, 'src'), { recursive: true });
+	writeFileSync(join(repo.root, 'plan.json'), bytes);
+	writeFileSync(join(repo.root, 'src/Card.svelte'), '<p>Card</p>');
+	repo.git('add', '.');
+	repo.git('commit', '-qm', 'plan');
+	const planCommit = repo.git('rev-parse', 'HEAD');
+	const planSha256 = createHash('sha256').update(bytes).digest('hex');
+	const plan = { item, name: 'Card', branch, target: 'page', from: planCommit, parts: ['card'] };
+	const request = {
+		item,
+		buildName: 'Card',
+		planPath: 'plan.json',
+		planCommit,
+		planSha256,
+		approvedPlan,
+		plan,
+		targets: ['page']
+	};
+	return { request, planSha256 };
+}
+
+test('target:prepare is wired to the real adapter and rejects malformed requests', async () => {
+	await withTempRepo(async (repo) => {
+		const { request, planSha256 } = targetPrepareRequest(repo);
+		const host = outside(repo.root);
+		const plausible = {
+			item,
+			branch,
+			receipt,
+			part: 'card',
+			targets: ['dev'],
+			plan: { parts: ['card'] }
+		};
+		for (const malformed of [{}, plausible, { ...request, planSha256: '0'.repeat(64) }]) {
+			await expect(host('target', 'prepare', malformed)).rejects.toMatchObject({
+				code: 'INVALID_BUILD_REQUEST'
+			});
+		}
+		expect(unwiredOutsideActions(['target:prepare'])).toEqual([]);
+		const handler = EXTENDED_HANDLERS['target:prepare'];
+		expect(handler, 'target:prepare must be registered').toBeTypeOf('function');
+		const direct = prepareUiTargets(repo.root, request);
+		expect(direct).toMatchObject({
+			ok: true,
+			prepared: [{ part: 'card', path: 'src/Card.svelte', content: 'Show card', planSha256 }],
+			judgeRows: [{ part: 'card', status: 'pending-review' }]
+		});
+		expect(handler(repo.root, request)).toEqual(direct);
+		await expect(host('target', 'prepare', request)).resolves.toEqual(direct);
+		expect(repo.git('status', '--porcelain')).toBe('');
 	});
 });

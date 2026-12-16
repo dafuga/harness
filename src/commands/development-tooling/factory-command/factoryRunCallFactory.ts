@@ -12,7 +12,9 @@ import type {
 	FactoryRunStepSpec
 } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
-import { bindUiTestChild, uiTestChild } from './factoryRunUiModuleTests';
+import { stepOutsideAdapter } from './factoryRunCallFactoryStep';
+import type { StepCallDeps, StepCallState } from './factoryRunCallFactoryStep.types';
+import { uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 import type { runFactory } from './factoryRunRunner';
 import type { runFactoryRunStep } from './factoryRunStep';
@@ -167,34 +169,28 @@ export function createSubFactoryCaller(
 /** Keep child evidence local to one step, outside the JSON request and model facts. */
 export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCaller>) {
 	const [cfg, ctx, options] = args;
-	const ui = cfg.spec.name === 'UIBuildFactory';
 	const caller = options.callFactory ?? createSubFactoryCaller(...args);
-	let called = false;
-	let child: Record<string, unknown> | undefined;
-	let verified: Record<string, unknown> | undefined;
+	const state: StepCallState = { called: false };
+	const ui = cfg.spec.name === 'UIBuildFactory';
 	const callFactory: FactoryCallFactoryCaller = async (request) => {
-		called = true;
+		state.called = true;
 		const result = await caller(request);
 		if (ui && request.factory === 'TestFactory') {
 			if (options.callFactory)
 				throw coded('E_SUB_FACTORY_FAILED', 'Expected runner-owned TestFactory receipts');
-			child = result;
+			state.child = result;
 		}
 		return result;
 	};
-	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
-		if (!ui || family + ':' + action !== 'test-factory:invoke')
-			return ctx.outsideAdapter(family, action, request);
-		if (cfg.mock && !called) {
-			const declared = cfg.spec.steps.find((step) => step.id === 'run-test-factory')?.callFactory;
-			if (declared?.factory === 'TestFactory') await callFactory({ ...declared, inputs: ctx.bag });
-		}
-		if (!child || verified)
-			throw coded('E_SUB_FACTORY_FAILED', 'Expected fresh TestFactory receipts');
-		verified = await ctx.outsideAdapter(family, action, bindUiTestChild(request, child, ctx.bag));
-		return verified;
+	const deps: StepCallDeps = { cfg, ctx, options, ui, state, caller, callFactory };
+	const outsideAdapter: FactoryOutsideAdapter = (family, action, request) =>
+		stepOutsideAdapter(deps, family, action, request);
+	return {
+		callFactory,
+		outsideAdapter,
+		called: () => state.called,
+		verified: () => state.verified
 	};
-	return { callFactory, outsideAdapter, called: () => called, verified: () => verified };
 }
 
 export async function finishFactoryCalls(
