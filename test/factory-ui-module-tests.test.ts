@@ -31,6 +31,7 @@ const files = [
 const code = ' ' + JSON.stringify({ files }) + '\n';
 const codeSha256 = createHash('sha256').update(code).digest('hex');
 const inputs = {
+	planSha256,
 	'ui-part-code': code,
 	'prepared-targets': prepared,
 	'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
@@ -135,7 +136,6 @@ test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied 
 });
 
 async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
-	const { runUiModuleTests, runUiTestFactory } = await adapters();
 	const outDir = join(root, 'out');
 	const outputs: Record<string, unknown> = {};
 	const trace: string[] = [];
@@ -147,14 +147,6 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 		onStepOutput(id, result) {
 			trace.push(id);
 			Object.assign(outputs, result);
-		},
-		outsideAdapter: async (family, action, request) => {
-			const enriched = { ...request, ...inputs, ...outputs, planSha256 };
-			if (family === 'module-tests' && action === 'invoke')
-				return runUiModuleTests(root, enriched, outDir);
-			if (family === 'test-factory' && action === 'invoke')
-				return runUiTestFactory(root, enriched, outDir);
-			throw Error('unexpected host action ' + family);
 		},
 		modelCaller: async ({ prompt, model }) => {
 			expect(prompt).toContain('childChecks');
