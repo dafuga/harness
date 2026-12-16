@@ -1,6 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import type { BatchDescriptor, CheckGroup } from './checkBatching.types';
-import { checkKey, type SharedCheckCache } from './checkCache';
+import * as keys from './checkCache';
+import type { SharedCheckCache } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
@@ -106,13 +107,7 @@ async function executeGroup(
 ): Promise<string | undefined> {
 	if (group.checks.length === 1 || !group.descriptor)
 		return executeSingle(group.checks[0], snapshot, cache, observed);
-	const batchCheck: SharedCheck = {
-		id: `batch:${group.descriptor.key}:${group.checks.length}`,
-		cwd: group.descriptor.cwd,
-		command: [...group.descriptor.prefix, ...group.targets],
-		timeoutMs: Math.max(...group.checks.map((c) => c.timeoutMs ?? 600_000)),
-		browser: group.descriptor.browser
-	};
+	const batchCheck = combinedCheck(group);
 	const result = await runCheck(snapshot, batchCheck);
 	snapshot.signal.throwIfAborted();
 	if (result.status === 'passed') {
@@ -121,7 +116,7 @@ async function executeGroup(
 		for (const check of group.checks) {
 			observed.push({
 				id: check.id,
-				key: checkKey(check),
+				key: keys.checkKey(check),
 				source: 'executed',
 				ms: perCheckMs,
 				log: result.log.path
@@ -157,7 +152,7 @@ async function executeSingle(
 	snapshot.signal.throwIfAborted();
 	observed.push({
 		id: check.id,
-		key: checkKey(check),
+		key: keys.checkKey(check),
 		source: 'executed',
 		ms: result.durationMs,
 		log: result.log.path,
@@ -167,4 +162,18 @@ async function executeSingle(
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	cache.save(check);
 	return undefined;
+}
+
+function combinedCheck(group: CheckGroup): SharedCheck {
+	if (group.checks.length === 1 || !group.descriptor) return group.checks[0];
+	return {
+		id: `batch:${group.descriptor.key}:${group.checks.length}`,
+		cwd: group.descriptor.cwd,
+		command: [...group.descriptor.prefix, ...group.targets],
+		timeoutMs: Math.max(...group.checks.map((c) => c.timeoutMs ?? 600_000)),
+		browser: group.descriptor.browser
+	};
+}
+export function nucBatches(checks: SharedCheck[]) {
+	return groupChecks(checks).map(combinedCheck);
 }
