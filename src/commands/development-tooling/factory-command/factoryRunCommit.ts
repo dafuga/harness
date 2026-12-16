@@ -25,7 +25,7 @@ function contained(base: string, path: string) {
 	return rel.length > 0 && rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel);
 }
 
-function outputPath(root: string, files: string, raw: unknown) {
+function outputPath(root: string, files: string, raw: unknown, run: string = dirname(files)) {
 	if (
 		typeof raw !== 'string' ||
 		!raw.trim() ||
@@ -35,7 +35,8 @@ function outputPath(root: string, files: string, raw: unknown) {
 	const path = resolve(files, raw);
 	if (!contained(files, path)) refuse('Path leaves the run folder', 'E_PATH_OUTSIDE');
 	// Check the run directory itself and every component below the trusted checkout.
-	const base = contained(root, files) ? root : dirname(dirname(files));
+	// Outside the checkout, start at the run folder's parent: system folders above it may be links.
+	const base = contained(root, files) ? root : dirname(run);
 	checkComponents(base, path);
 	return path;
 }
@@ -56,12 +57,15 @@ function digest(bytes: string | Buffer) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
-/** One host adapter owns one run. A leftover file, even at the same path, is not a write. */
-export function runArtifacts(root: string, files: string) {
+/**
+ * One host adapter owns one run. A leftover file, even at the same path, is not a write.
+ * `files` defaults to `<run>/files`; a caller writing straight into the run folder names it.
+ */
+export function runArtifacts(root: string, files: string, run: string = dirname(files)) {
 	const writes = new Map<string, string>();
 	return {
 		write(raw: unknown, bytes: string | Buffer) {
-			const path = outputPath(root, files, raw);
+			const path = outputPath(root, files, raw, run);
 			mkdirSync(dirname(path), { recursive: true });
 			writeFileSync(path, bytes);
 			writes.set(path, digest(bytes));
@@ -72,7 +76,7 @@ export function runArtifacts(root: string, files: string) {
 				refuse('Missing factory commit paths');
 			const entries = new Map<string, Buffer>();
 			for (const raw of request.paths) {
-				const path = outputPath(root, files, raw);
+				const path = outputPath(root, files, raw, run);
 				if (!contained(root, path) || !writes.has(path)) refuse('Not an output of this run');
 				const name = relative(root, path);
 				if (entries.has(name)) refuse('Duplicate factory commit path');

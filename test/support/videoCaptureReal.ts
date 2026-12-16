@@ -22,6 +22,7 @@ export async function assertRealVideoCapture(repo: TemporaryRepo) {
 		]
 	});
 	const service = new VideoCaptureService(repo.root);
+	const rendered = renderedRateProbe();
 	const result = await service.record({
 		...f.options(),
 		declaration,
@@ -32,14 +33,17 @@ export async function assertRealVideoCapture(repo: TemporaryRepo) {
 				await page.setContent(
 					"<style>body{margin:0;background:white}button{width:120px;height:80px;background:red}i{display:block;width:20px;height:10px;background:blue;animation:m 300ms linear infinite alternate}@keyframes m{to{transform:translateX(100px)}}</style><button onclick=\"this.textContent='done';this.style.background='green'\">ready</button><i></i>"
 				);
+				await rendered.install(page);
 			},
 			perform: async ({ page, mark }) => {
+				await rendered.start(page);
 				await mark('state', 'ready');
 				await page.getByRole('button').click();
 				expect(await page.getByRole('button').textContent()).toBe('done');
 				await mark('edge', 'finish');
 				await mark('state', 'done');
 				await page.waitForTimeout(600);
+				await rendered.finish(page);
 			},
 			checkpoint: async ({ page }: NativeRecordingSession) => {
 				const actual = await page.getByRole('button').textContent();
@@ -57,7 +61,45 @@ export async function assertRealVideoCapture(repo: TemporaryRepo) {
 			{ id: 'done', atSeconds: expect.any(Number) }
 		]
 	});
-	expect(result.captures[0].video!.sourceFrameRate).toBeGreaterThan(20);
+	expect(result.captures[0].video!.sourceFrameRate).toBeGreaterThan(rendered.bar());
 	expect(result.raw).toHaveLength(1);
 	videoCaptureDiagnostics(result);
+}
+
+/**
+ * Frames per second Chromium actually rendered while the script ran. The recorder must reach a
+ * real 20 fps when Chromium renders that fast; on a busy host, most of the frames it rendered.
+ */
+function renderedRateProbe() {
+	type Page = NativeRecordingSession['page'];
+	type Scope = typeof globalThis & { __renderedFrames?: number };
+	const read = (page: Page) =>
+		page.evaluate(() => ({
+			count: (globalThis as Scope).__renderedFrames!,
+			at: performance.now()
+		}));
+	let first = { count: 0, at: 0 },
+		rate = 0;
+	return {
+		install: (page: Page) =>
+			page.evaluate(() => {
+				(globalThis as Scope).__renderedFrames = 0;
+				const count = () => {
+					(globalThis as Scope).__renderedFrames!++;
+					globalThis.requestAnimationFrame(count);
+				};
+				globalThis.requestAnimationFrame(count);
+			}),
+		start: async (page: Page) => {
+			first = await read(page);
+		},
+		finish: async (page: Page) => {
+			const last = await read(page);
+			rate = ((last.count - first.count) * 1000) / (last.at - first.at);
+		},
+		bar: () => {
+			expect(rate, 'Chromium rendered frames while the script ran').toBeGreaterThan(0);
+			return Math.min(20, rate * 0.75);
+		}
+	};
 }
