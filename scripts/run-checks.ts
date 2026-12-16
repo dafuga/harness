@@ -155,7 +155,8 @@ export function isMacSpot({ id, cwd, command }: SharedCheck) {
 // Scenario IDs are not filenames. Only accept the installed scenario's exact runner and target.
 export function linuxScenario({ id, cwd, command, timeoutMs, browser }: SharedCheck) {
 	const [scenario, name, ...rest] = id.split(':');
-	if (!name || rest.length || !/^[a-zA-Z0-9_-]+$/.test(scenario)) return false;
+	if (!name || rest.length || !/^[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*$/.test(scenario))
+		return false;
 	try {
 		const path = new URL('../specification/scenarios/' + scenario + '.json', import.meta.url);
 		const installed = JSON.parse(readFileSync(path, 'utf8'));
