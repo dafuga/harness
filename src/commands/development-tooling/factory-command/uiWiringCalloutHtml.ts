@@ -43,6 +43,16 @@ export const CALLOUT_CSS = `
 .step-code.route{color:#334155;font-weight:600}
 .step-code.amber{color:#92400e;font-weight:700}
 .amber-tag{display:inline-block;margin-left:.4rem;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:.3rem;padding:.05rem .35rem;font-size:.72rem;font-weight:700}
+@media(max-width:640px){
+.callout-legend,.callout-legend tbody{display:block}
+.callout-legend thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.callout-legend tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .5rem;padding:.75rem .25rem;border-bottom:1px solid #eef2f6}
+.callout-legend td{padding:0;border:0}
+.callout-legend td:first-child{grid-row:1/4}
+.callout-legend td:last-child{grid-area:1/3;color:#526675}
+.callout-legend td:nth-child(3),.callout-legend td:nth-child(4){grid-column:2/-1}
+.callout-legend td:nth-child(4)::before{content:"API request · ";color:#526675}
+}
 .state-card{background:#fff;border:1px solid #d4dfe6;border-radius:.75em;padding:1em;display:flex;flex-direction:column;gap:.45rem}
 .state-thumb{width:100%;height:auto;border-radius:.45rem;border:1px solid #d4dfe6;display:block}
 `;
