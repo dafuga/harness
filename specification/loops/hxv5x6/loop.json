@@ -1,0 +1,71 @@
+{
+	"name": "hxv5x6",
+	"goal": "Keep distinct issue subjects in short Tracker titles for staged GitHub imports",
+	"createdAt": "2026-12-16T10:46:11.657Z",
+	"updatedAt": "2026-12-16T11:11:47.817Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:46:26.910Z",
+			"evidence": "Long GitHub #N: _Staging - subject_ imports lose the subject. Keep a useful short title and the complete journal note."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:47:25.720Z",
+			"evidence": "tracker-short-title-intake only used a repo prefix and a plain subject. Exercise configured GitHub and repo prefixes with staged subjects through poll and journal."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:49:30.147Z",
+			"evidence": "0fd4dbdf69 recorded three failing cases including GitHub : _Staging instead of the PDF scale subject."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:51:30.966Z",
+			"evidence": "Extract the staged issue subject before generic clause shortening, leaving full journal input unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:54:28.155Z",
+			"evidence": "1d4f49be27 passed all six unchanged intake tests after three failures at 0fd4dbdf69."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:56:40.708Z",
+			"evidence": "siblings-94ce475d-c5b2-4569-b700-6325cd8e5414.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:11:47.817Z",
+			"evidence": "17 tests passed across intake, adapter poll, duplicate review and local API. Scoped TypeScript, ESLint and Prettier passed. Read back eight corrected Tracker titles. No UI change. Host check pending separately."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
