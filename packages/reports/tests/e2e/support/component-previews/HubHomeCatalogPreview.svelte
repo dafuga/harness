@@ -177,6 +177,7 @@
 			tiles: [{ id: 'work', label: 'Open tasks', work: 3, personal: 1 }]
 		},
 		'scope-switch': { scope: 'both', onChange: noop },
+		'reminders-page': { reminders: catalogReminders, now: view.now, send, receipt },
 		'home-reminders': { reminders: catalogReminders, now: view.now, send, receipt },
 		'home-row': { title: 'Review the export columns', meta: 'Atlas · 2h ago' },
 		'home-schedule': { runs: view.schedule, now: view.now, connected: true },
