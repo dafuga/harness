@@ -13,6 +13,7 @@
 	import { provideHubHomeSource } from '../components/projects-sessions/hubHomeSource.svelte';
 	import { homeOutgoing } from '../components/projects-sessions/hubHomeClient';
 	import HubAgentDock from '../components/projects-sessions/HubAgentDock.svelte';
+	import HubShellHost from '../components/projects-sessions/HubShellHost.svelte';
 	import { hubDockPage } from '../utils/networking-security/hubDockPage';
 	let { children }: { children: Snippet } = $props();
 	const browser = provideBrowser();
@@ -28,7 +29,7 @@
 	onMount(() => void session.refresh());
 </script>
 
-{@render children()}
+<HubShellHost pathname={page.url.pathname}>{@render children()}</HubShellHost>
 {#if session.actor && docked}
 	{#key session.actor.id}<HubAgentDock />{/key}
 {/if}

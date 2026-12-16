@@ -1,0 +1,767 @@
+{
+  "schemaVersion": 1,
+  "name": "HubScheduledPageFactory",
+  "summary": "Nonvisual runtime factory for HubScheduledPage bindings only, using real API contracts, with no UI and no fake data.",
+  "context": {
+    "app": "hub-home",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "all",
+      "tracker",
+      "claude",
+      "openChat",
+      "openChat2",
+      "openChat3",
+      "openChat4",
+      "reviewWork",
+      "afternoonCheck",
+      "weeklyNotes",
+      "count4",
+      "OwnerHomeSnapshot"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "api:post:/api/hub-home/chat",
+      "scope": "hub-home",
+      "limits": {
+        "maxPerRun": 4
+      }
+    },
+    {
+      "action": "api:get:/api/hub-home",
+      "scope": "hub-home",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "local:transform",
+      "scope": "hub-scheduled-page",
+      "limits": {
+        "maxPerRun": 6
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-all",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the all port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-all.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "all-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "all"
+      ],
+      "outputs": [
+        "all"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-tracker",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the tracker port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-tracker.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "tracker-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "tracker"
+      ],
+      "outputs": [
+        "tracker"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-claude",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the claude port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-claude.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "claude-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "claude"
+      ],
+      "outputs": [
+        "claude"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-open-chat",
+      "summary": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-open-chat.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "home-chat-receipt-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "openChat",
+        "HomeChatInput"
+      ],
+      "outputs": [
+        "HomeChatReceipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-open-chat2",
+      "summary": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat2 port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-open-chat2.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "home-chat-receipt-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "openChat2",
+        "HomeChatInput"
+      ],
+      "outputs": [
+        "HomeChatReceipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-open-chat3",
+      "summary": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat3 port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-open-chat3.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "home-chat-receipt-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "openChat3",
+        "HomeChatInput"
+      ],
+      "outputs": [
+        "HomeChatReceipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-open-chat4",
+      "summary": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat4 port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-open-chat4.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "home-chat-receipt-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "openChat4",
+        "HomeChatInput"
+      ],
+      "outputs": [
+        "HomeChatReceipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-review-work",
+      "summary": "GET /api/hub-home returning OwnerHomeSnapshot; select the reviewWork scheduled field from the real snapshot, with no invented rows.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-review-work.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "review-work-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "OwnerHomeSnapshot"
+      ],
+      "outputs": [
+        "reviewWork"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-afternoon-check",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the afternoonCheck port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-afternoon-check.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "afternoon-check-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "afternoonCheck"
+      ],
+      "outputs": [
+        "afternoonCheck"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-weekly-notes",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the weeklyNotes port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-weekly-notes.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "weekly-notes-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "weeklyNotes"
+      ],
+      "outputs": [
+        "weeklyNotes"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-count4",
+      "summary": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the count4 port.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-count4.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "count4-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "count4"
+      ],
+      "outputs": [
+        "count4"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "all",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the all port, transformed locally only."
+      },
+      {
+        "name": "tracker",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the tracker port, transformed locally only."
+      },
+      {
+        "name": "claude",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the claude port, transformed locally only."
+      },
+      {
+        "name": "openChat",
+        "type": "HomeChatInput",
+        "description": "HomeChatInput for POST /api/hub-home/chat via the openChat port."
+      },
+      {
+        "name": "openChat2",
+        "type": "HomeChatInput",
+        "description": "HomeChatInput for POST /api/hub-home/chat via the openChat2 port."
+      },
+      {
+        "name": "openChat3",
+        "type": "HomeChatInput",
+        "description": "HomeChatInput for POST /api/hub-home/chat via the openChat3 port."
+      },
+      {
+        "name": "openChat4",
+        "type": "HomeChatInput",
+        "description": "HomeChatInput for POST /api/hub-home/chat via the openChat4 port."
+      },
+      {
+        "name": "OwnerHomeSnapshot",
+        "type": "OwnerHomeSnapshot",
+        "description": "Real snapshot returned by GET /api/hub-home, used to select reviewWork."
+      },
+      {
+        "name": "afternoonCheck",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the afternoonCheck port, transformed locally only."
+      },
+      {
+        "name": "weeklyNotes",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the weeklyNotes port, transformed locally only."
+      },
+      {
+        "name": "count4",
+        "type": "object",
+        "description": "Caller-supplied snapshot/input for the count4 port, transformed locally only."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "all",
+        "type": "object",
+        "description": "Transformed result for the all port from caller-supplied input only."
+      },
+      {
+        "name": "tracker",
+        "type": "object",
+        "description": "Transformed result for the tracker port from caller-supplied input only."
+      },
+      {
+        "name": "claude",
+        "type": "object",
+        "description": "Transformed result for the claude port from caller-supplied input only."
+      },
+      {
+        "name": "HomeChatReceipt",
+        "type": "HomeChatReceipt",
+        "description": "HomeChatReceipt returned from POST /api/hub-home/chat."
+      },
+      {
+        "name": "reviewWork",
+        "type": "object",
+        "description": "Scheduled reviewWork field selected from the real OwnerHomeSnapshot, with no invented rows."
+      },
+      {
+        "name": "afternoonCheck",
+        "type": "object",
+        "description": "Transformed result for the afternoonCheck port from caller-supplied input only."
+      },
+      {
+        "name": "weeklyNotes",
+        "type": "object",
+        "description": "Transformed result for the weeklyNotes port from caller-supplied input only."
+      },
+      {
+        "name": "count4",
+        "type": "object",
+        "description": "Transformed result for the count4 port from caller-supplied input only."
+      }
+    ],
+    "errors": [
+      {
+        "code": "CHAT_REQUEST_FAILED",
+        "when": "POST /api/hub-home/chat fails or does not return a HomeChatReceipt."
+      },
+      {
+        "code": "SNAPSHOT_UNAVAILABLE",
+        "when": "GET /api/hub-home fails or does not return an OwnerHomeSnapshot."
+      },
+      {
+        "code": "MISSING_FIELD",
+        "when": "The reviewWork scheduled field is missing from the real OwnerHomeSnapshot."
+      },
+      {
+        "code": "INVALID_INPUT",
+        "when": "A caller-supplied snapshot or input for a local-only port is missing or malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a HubScheduledPage binding call."
+      },
+      {
+        "id": "handling",
+        "description": "Handling a local-only port or calling a real hub-home API contract."
+      },
+      {
+        "id": "done",
+        "description": "Returned the transformed result or HomeChatReceipt or selected reviewWork field."
+      },
+      {
+        "id": "failed",
+        "description": "Failed because the API call failed, a field was missing, or input was invalid."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "handling",
+        "on": "binding-invoked"
+      },
+      {
+        "from": "handling",
+        "to": "done",
+        "on": "result-returned"
+      },
+      {
+        "from": "handling",
+        "to": "failed",
+        "on": "error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "handle-all",
+      "steps": [
+        "handle-all"
+      ],
+      "description": "Transform caller-supplied input for the all port locally only, with no network call and no fake data."
+    },
+    {
+      "name": "handle-tracker",
+      "steps": [
+        "handle-tracker"
+      ],
+      "description": "Transform caller-supplied input for the tracker port locally only, with no network call and no fake data."
+    },
+    {
+      "name": "handle-claude",
+      "steps": [
+        "handle-claude"
+      ],
+      "description": "Transform caller-supplied input for the claude port locally only, with no network call and no fake data."
+    },
+    {
+      "name": "handle-open-chat",
+      "steps": [
+        "handle-open-chat"
+      ],
+      "description": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for openChat."
+    },
+    {
+      "name": "handle-open-chat2",
+      "steps": [
+        "handle-open-chat2"
+      ],
+      "description": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for openChat2."
+    },
+    {
+      "name": "handle-open-chat3",
+      "steps": [
+        "handle-open-chat3"
+      ],
+      "description": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for openChat3."
+    },
+    {
+      "name": "handle-open-chat4",
+      "steps": [
+        "handle-open-chat4"
+      ],
+      "description": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for openChat4."
+    },
+    {
+      "name": "load-review-work",
+      "steps": [
+        "load-review-work"
+      ],
+      "description": "GET /api/hub-home for OwnerHomeSnapshot and select the reviewWork scheduled field, with no invented rows."
+    },
+    {
+      "name": "load-afternoon-check",
+      "steps": [
+        "load-afternoon-check"
+      ],
+      "description": "Transform caller-supplied input for afternoonCheck locally only, with no network call and no fake data."
+    },
+    {
+      "name": "load-weekly-notes",
+      "steps": [
+        "load-weekly-notes"
+      ],
+      "description": "Transform caller-supplied input for weeklyNotes locally only, with no network call and no fake data."
+    },
+    {
+      "name": "load-count4",
+      "steps": [
+        "load-count4"
+      ],
+      "description": "Transform caller-supplied input for count4 locally only, with no network call and no fake data."
+    }
+  ],
+  "failures": [
+    {
+      "action": "handle-open-chat",
+      "failure": "POST /api/hub-home/chat fails or returns no HomeChatReceipt.",
+      "handling": "Stop and report CHAT_REQUEST_FAILED; do not invent a receipt or use fake data."
+    },
+    {
+      "action": "handle-open-chat2",
+      "failure": "POST /api/hub-home/chat fails or returns no HomeChatReceipt.",
+      "handling": "Stop and report CHAT_REQUEST_FAILED; do not invent a receipt or use fake data."
+    },
+    {
+      "action": "handle-open-chat3",
+      "failure": "POST /api/hub-home/chat fails or returns no HomeChatReceipt.",
+      "handling": "Stop and report CHAT_REQUEST_FAILED; do not invent a receipt or use fake data."
+    },
+    {
+      "action": "handle-open-chat4",
+      "failure": "POST /api/hub-home/chat fails or returns no HomeChatReceipt.",
+      "handling": "Stop and report CHAT_REQUEST_FAILED; do not invent a receipt or use fake data."
+    },
+    {
+      "action": "load-review-work",
+      "failure": "GET /api/hub-home fails, returns no OwnerHomeSnapshot, or the reviewWork field is missing.",
+      "handling": "Stop and report SNAPSHOT_UNAVAILABLE or MISSING_FIELD; do not invent rows."
+    },
+    {
+      "action": "handle-all",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    },
+    {
+      "action": "handle-tracker",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    },
+    {
+      "action": "handle-claude",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    },
+    {
+      "action": "load-afternoon-check",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    },
+    {
+      "action": "load-weekly-notes",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    },
+    {
+      "action": "load-count4",
+      "failure": "Caller-supplied snapshot/input is missing or malformed.",
+      "handling": "Stop and report INVALID_INPUT; transform only caller-supplied input with no network call and no fake data."
+    }
+  ],
+  "data": [
+    {
+      "name": "OwnerHomeSnapshot",
+      "owner": "owner",
+      "fields": [
+        "reviewWork",
+        "afternoonCheck",
+        "weeklyNotes",
+        "count4"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "HomeChatInput",
+      "owner": "owner",
+      "fields": [
+        "openChat",
+        "openChat2",
+        "openChat3",
+        "openChat4"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "HomeChatReceipt",
+      "owner": "owner",
+      "fields": [
+        "receipt"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "HubScheduledPageBinding",
+      "owner": "owner",
+      "fields": [
+        "all",
+        "tracker",
+        "claude",
+        "openChat",
+        "openChat2",
+        "openChat3",
+        "openChat4",
+        "reviewWork",
+        "afternoonCheck",
+        "weeklyNotes",
+        "count4"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
