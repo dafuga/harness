@@ -984,13 +984,24 @@ batches compatible waiting commits on a refreshed `main`, checks the combined tr
 disposable worktree, and splits a failed batch to identify the failing candidates. Each failing
 tree is executed at most once during the split. The normal
 plan runs dependency-selected tests and scenarios, smoke and type/lint checks on touched files.
-Unknown impact requires broad proof from the combined release or matching CI. Automated E2E on Daniel's Macs runs on harbor-mbp-2.
-Submit the combined release with `bun run check --release`, through the same queue.
+Unknown impact requires broad proof from the combined release or matching CI. Submit the combined release with
+`bun run check --release` through the same queue.
 
-The release unit step reserves up to four test workers using current CPU and memory headroom.
-For an exact published `main` tree, MB2 can give half of that step to the primary Mac when
-Tracker reports capacity and the primary check worker is idle. If it becomes unavailable,
-MB2 runs that partition in its own worker.
+**Linux checks and Mac spot tests.** Harbor-mbp-2 owns the queue. Start the reviewed MB2
+publisher from a live Tracker run with `bun scripts/shared-checks/checkNucPublisher.ts --publish`.
+It serves the existing queue under its normal latch. The registered dcnuc3 worker pulls one
+leased offer at a time. Both hosts must have the same reviewed runner and configuration.
+The NUC recomputes the exact tree and plan before executing installed Vitest, Node scenario,
+lint, type, and headless Chromium checks. Linux browser commands prefer `headless-run` when
+available without a display. The release path requires the complete installed command order.
+
+The focused Mac list in [the checks configuration](scripts/run-checks.ts) covers Electron
+launch, native desktop, Tracker inbox, Tracker realtime and project publishing. Keep native
+Safari and iOS device checks on MB2 when adding platform coverage. A new runner or changed
+scenario stays with the authority until its command is reviewed. Static commands stay intact.
+MB2 verifies the receipt and completes remaining checks before recording success. If the peer
+is disabled or returns no proof, the ordinary queue can run the checks locally. A local pass
+does not establish Linux execution. Check the result detail for the dcnuc3 count and receipt.
 
 Each check's deadline grows with host load up to twice its configured value. A command deadline
 or a Vitest run with only test and hook timeouts gets one retry with a single worker. The receipt

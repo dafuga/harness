@@ -27,7 +27,8 @@ function write(base: string, rel: string, content: string, executable = false) {
 function batchFixture() {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-shared-check-batch-'));
 	const repo = join(folder, 'repo');
-	const bin = join(folder, 'bin');
+	// Bun prepends the checkout binaries to PATH before resolving bun x.
+	const bin = join(repo, 'node_modules/.bin');
 	const vitestLog = join(folder, 'vitest-invocations.log');
 	const playwrightLog = join(folder, 'playwright-invocations.log');
 	const client = join(folder, 'check-client.ts');

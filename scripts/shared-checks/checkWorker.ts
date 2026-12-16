@@ -32,7 +32,7 @@ export async function workCheckQueue(
 			if (first) {
 				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
 				const local = () => finishBatch(queue, batch, deps);
-				if (first.exact && nucEnabled(queue.home)) {
+				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
 					await alongsideNuc(queue, first, deps, local);
 				} else await local();
