@@ -178,11 +178,21 @@ export function linuxScenario({ id, cwd, command, timeoutMs, browser }: SharedCh
 }
 
 function scenarioCommand(runner: string, target: string) {
+	if (
+		runner === 'command' &&
+		[
+			'bun run check:kernel',
+			'bun run src/index.ts kernel bench --boundary',
+			'bun packages/reports/tests/e2e/record-video-pilot.ts platform-search-video-pilot --focused-platform-check',
+			'bun packages/reports/tests/e2e/record-video-pilot.ts platform-interaction-video-pilot --focused-platform-check'
+		].includes(target)
+	)
+		return target;
 	if (runner === 'vitest') return 'bun x vitest run ' + target;
 	if (runner === 'playwright') return 'bun x playwright test ' + target;
 	if (
 		runner === 'command' &&
-		/^(?:bun (?:x |(?:[.][.]\/){0,2}test\/verification-output.ts )(?:vitest|playwright) |node |ENTITY_PREVIEW_HOME=output\/entity-preview bun x playwright )/.test(
+		/^(?:bun (?:x |(?:[.][.]\/){0,2}test\/verification-output\.ts )(?:vitest|playwright) |node |ENTITY_PREVIEW_HOME=output\/entity-preview bun x playwright )/.test(
 			target
 		)
 	)

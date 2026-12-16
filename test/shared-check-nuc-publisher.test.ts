@@ -110,3 +110,50 @@ test('admits only the installed ordered release commands', async () => {
 	checks.reverse();
 	expect(nucSelection(plan)).toBeUndefined();
 });
+
+test('routes nested browser, video and kernel checks from a shared plan', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const checks = [
+		{
+			id: 'component-catalog-previews:previews',
+			cwd: 'packages/reports/tests/e2e',
+			browser: true,
+			timeoutMs: 5400000,
+			command: ['/bin/sh', '-c', 'bun x playwright test explorer-shell-component-catalog.spec.ts']
+		},
+		{
+			id: 'kernel-build:cargo',
+			cwd: '.',
+			browser: false,
+			timeoutMs: 600000,
+			command: ['/bin/sh', '-c', 'bun run check:kernel']
+		},
+		{
+			id: 'invocation-boundary:boundary',
+			cwd: '.',
+			browser: false,
+			timeoutMs: 600000,
+			command: ['/bin/sh', '-c', 'bun run src/index.ts kernel bench --boundary']
+		},
+		...['interaction', 'search'].map((feature) => {
+			const name = 'platform-' + feature + '-video-pilot';
+			return {
+				id: name + ':record-video-pilot',
+				cwd: '.',
+				browser: true,
+				timeoutMs: feature === 'search' ? 900000 : 600000,
+				command: [
+					'/bin/sh',
+					'-c',
+					'bun packages/reports/tests/e2e/record-video-pilot.ts ' +
+						name +
+						' --focused-platform-check'
+				]
+			};
+		})
+	];
+	const plan = { mode: 'focused' as const, importsChecked: true as const, checks };
+	expect(nucSelection(plan)).toBe(plan);
+	checks[0].cwd = '../outside';
+	expect(nucSelection(plan)?.checks).toEqual(checks.slice(1));
+});

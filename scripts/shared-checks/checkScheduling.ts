@@ -101,10 +101,11 @@ function linuxCheck(check: SharedCheck): boolean {
 			!browser &&
 			JSON.stringify(command) === JSON.stringify(['bun', 'x', '--no-install', 'vitest', 'run', id])
 		);
+	if (id.includes(':') && !id.startsWith('static:')) return linuxScenario(check);
 	if (cwd !== '.' && !/^packages\/[\w-]+$/.test(cwd)) return false;
 	if (id.startsWith('static:'))
 		return !browser && timeoutMs === undefined && linuxStatic(id, command, cwd);
-	if (id.includes(':')) return linuxScenario(check);
+
 	if (!installed(id) || !id.startsWith(cwd === '.' ? '' : cwd + '/')) return false;
 	const target = cwd === '.' ? id : id.slice(cwd.length + 1);
 	const spec = /\.spec\./.test(target);
@@ -175,8 +176,7 @@ export function nucSelection(plan: CheckPlan): CheckPlan | undefined {
 	if (allowsNuc(plan)) return plan;
 	if (new Set(plan.checks.map((c) => c.id)).size !== plan.checks.length) return undefined;
 	const checks = plan.checks.filter(linuxCheck);
-	if (!plan.checks.some((c) => c.id.startsWith('static:') || isMacSpot(c) || c.id.includes(':')))
-		return undefined;
+	if (!plan.checks.some((c) => isMacSpot(c) || c.id.includes(':'))) return undefined;
 	const selected = { ...plan, checks };
 	return allowsNuc(selected) ? selected : undefined;
 }
