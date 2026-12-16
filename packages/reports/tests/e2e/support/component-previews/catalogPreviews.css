@@ -38,6 +38,10 @@ h1 {
 	max-width: 100%;
 }
 .flow-host {
+	--xy-background-color: var(--hx-color-surface);
+	--xy-controls-button-background-color: var(--hx-color-surface);
+	--xy-controls-button-color: var(--hx-color-text-muted);
+	--xy-controls-button-color-hover: var(--hx-color-primary);
 	height: 380px;
 }
 .preview-child {
