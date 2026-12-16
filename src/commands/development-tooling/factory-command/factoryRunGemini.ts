@@ -59,11 +59,19 @@ function parseJsonCandidate(text: string): unknown {
 	}
 }
 
-function fillKey(rec: Record<string, unknown>, key: string, propType?: string): unknown {
-	if (key in rec) return rec[key];
+function fillKey(rec: Record<string, unknown>, propType?: string): unknown {
 	if (propType === 'object') return rec;
 	if (propType === 'array') return [rec];
 	return JSON.stringify(rec);
+}
+
+function decodeContainer(value: unknown, type?: string): unknown {
+	if (typeof value !== 'string' || (type !== 'object' && type !== 'array')) return value;
+	try {
+		return JSON.parse(value);
+	} catch {
+		return value;
+	}
 }
 
 function coerceTopLevelKeys(request: FactoryRunModelRequest, candidate: unknown): unknown {
@@ -74,10 +82,15 @@ function coerceTopLevelKeys(request: FactoryRunModelRequest, candidate: unknown)
 	};
 	const reqKeys = schemaObj.required ?? [];
 	const rec = candidate as Record<string, unknown>;
-	if (!reqKeys.length || reqKeys.every((k) => k in rec)) return rec;
-	return Object.fromEntries(
-		reqKeys.map((k) => [k, fillKey(rec, k, schemaObj.properties?.[k]?.type)])
-	);
+	if (!reqKeys.length) return rec;
+	const complete = reqKeys.every((key) => Object.hasOwn(rec, key));
+	const entries = reqKeys.map((key) => {
+		const type = schemaObj.properties?.[key]?.type;
+		const value = Object.hasOwn(rec, key) ? decodeContainer(rec[key], type) : fillKey(rec, type);
+		return [key, value];
+	});
+	const fields = Object.fromEntries(entries);
+	return complete ? { ...rec, ...fields } : fields;
 }
 
 export function decodeGeminiReply(request: FactoryRunModelRequest, stdout: string): unknown {
