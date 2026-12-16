@@ -208,6 +208,14 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 	expect(alerts).toContain('pane-delivery');
 	expect(alerts).toContain(itemId);
 	expect(alerts).not.toContain(draft);
+	await proveAlertWindow(itemId, draft, poll);
+});
+
+async function proveAlertWindow(
+	itemId: string,
+	draft: string,
+	poll: ReturnType<typeof trackerHubMessageDelivery>
+) {
 	const first = now;
 	const count = () =>
 		items
@@ -236,4 +244,4 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 		expect(thread(itemId).at(-1)?.status).toBe('refused');
 		expect(count()).toBe(total);
 	}
-});
+}
