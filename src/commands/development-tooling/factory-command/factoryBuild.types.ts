@@ -109,6 +109,8 @@ export interface FactoryBuiltStepResult {
 	failedLane?: FactoryJudgeLane;
 	workload: FactoryWorkloadEvidence;
 	modulePath: string;
+	/** SHA-256 of the generated step bytes, absent on historical receipts. */
+	codeSha256?: string;
 	judgeRowsPath: string;
 	/** samples.json: the input values the build model wrote per row, kept for review. */
 	samplesPath: string;

@@ -37,6 +37,19 @@ test.each([
 					(await runHarness(['build', 'status', 'testitem', '--mock'], root)).stdout
 				);
 				expect(status).toMatchObject(receipt);
+				const cache = join(
+					root,
+					'.cache',
+					'harness',
+					'factory-builds',
+					'mock',
+					'testitem',
+					'receipt.json'
+				);
+				await writeFile(cache, JSON.stringify({ ...receipt, status: 'smoke' }));
+				const smoke = await runHarness(['build', 'status', 'testitem', '--mock'], root, false);
+				expect(smoke.exitCode).not.toBe(0);
+				expect(smoke.stderr).toContain('Smoke report is not a build receipt');
 			}
 		});
 	},
