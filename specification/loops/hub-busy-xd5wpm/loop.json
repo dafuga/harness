@@ -2,7 +2,7 @@
 	"name": "hub-busy-xd5wpm",
 	"goal": "Wait for idle Codex Hub delivery and alert at most once per session per hour",
 	"createdAt": "2026-12-16T11:27:40.789Z",
-	"updatedAt": "2026-12-16T11:30:48.098Z",
+	"updatedAt": "2026-12-16T11:34:33.710Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T11:34:33.710Z",
+			"evidence": "Matched red 39237ce3dc and green df812a3654: unchanged SQLite and fake tmux tests pass, including independent sessions and hour boundary."
 		},
 		{
 			"id": "siblings",
