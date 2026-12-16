@@ -40,3 +40,27 @@ test('decodeGeminiReply extracts fenced JSON from agy output and coerces short k
 		'union crops': { sections: { header: ['#nav'] } }
 	});
 });
+
+test('decodeGeminiReply decodes required containers without changing string fields', () => {
+	const request = {
+		stepId: 'assemble',
+		model: 'gemini-4-hydrogen',
+		effort: 'medium',
+		prompt: '',
+		maxBudgetUsd: 0,
+		schema: z.strictObject({
+			plan: z.strictObject({ count: z.number() }),
+			rows: z.array(z.string()),
+			label: z.string()
+		})
+	} as const;
+	const reply = (plan: string) =>
+		JSON.stringify({ result: JSON.stringify({ plan, rows: '["step"]', label: '123' }) });
+	expect(decodeGeminiReply(request, reply('{"count":1}'))).toEqual({
+		plan: { count: 1 },
+		rows: ['step'],
+		label: '123'
+	});
+	for (const value of ['{', '{"count":"wrong"}', '{"count":1,"extra":true}'])
+		expect(() => decodeGeminiReply(request, reply(value))).toThrow('Invalid Gemini factory response');
+});
