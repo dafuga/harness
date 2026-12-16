@@ -4,60 +4,80 @@
 	"uid": "u_azpn7vgv3q",
 	"kind": "command",
 	"title": "factoryRunUiPartCapture",
-	"responsibility": "Owns the factoryRunUiPartCapture command registration.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Check the visible UI state and save verified desktop, tablet and phone screenshots with their build evidence.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"],
-		"symbols": ["captureUiPart", "saveUiPart"]
+		"source": [
+			"src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"
+		],
+		"symbols": [
+			"captureSizes",
+			"captureUiPart",
+			"saveUiPart"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "captureUiPart.page",
 				"type": "Page",
-				"required": true
+				"required": true,
+				"description": "Isolated browser page with the candidate and trusted runtime routes installed."
 			},
 			{
 				"name": "captureUiPart.part",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Expected data-part value identifying the rendered target."
 			},
 			{
 				"name": "captureUiPart.fixture",
 				"type": "boolean",
-				"required": true
+				"required": true,
+				"description": "Apply the stricter content checks for a verified visual fixture."
 			},
 			{
 				"name": "captureUiPart.mount",
 				"type": "Parameters<typeof verifyPageContent>[3]",
-				"required": false
+				"required": false,
+				"description": "Target and props with an optional state that must match the visible data-state marker."
 			},
 			{
 				"name": "saveUiPart.outDir",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Run directory receiving a fresh subdirectory for this state."
 			},
 			{
 				"name": "saveUiPart.shots",
 				"type": "Awaited<ReturnType<typeof captureUiPart>>",
-				"required": true
+				"required": true,
+				"description": "Checked PNG bytes, viewport dimensions and SHA-256 digests in capture order."
 			},
 			{
 				"name": "saveUiPart.proof",
 				"type": "{ target: string; part: string }",
-				"required": true
+				"required": true,
+				"description": "Target and part identity with the state and build digests supplied by the tester."
 			}
 		],
 		"outputs": [
 			{
+				"name": "captureSizes",
+				"type": "readonly [readonly [1440, 900], readonly [768, 1024], readonly [390, 844]]",
+				"description": "Desktop, tablet and phone dimensions in pixels, in the order required by the browser worker."
+			},
+			{
 				"name": "captureUiPart",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Three verified PNGs for the selected state with their dimensions and digests."
 			},
 			{
 				"name": "saveUiPart",
-				"type": "unknown"
+				"type": "unknown",
+				"description": "Saved image paths, dimensions and verified hashes recorded in the target manifest."
 			}
 		],
 		"errors": [],
@@ -69,28 +89,33 @@
 					{
 						"name": "captureUiPart.page",
 						"type": "Page",
-						"required": true
+						"required": true,
+						"description": "Isolated browser page with the candidate and trusted runtime routes installed."
 					},
 					{
 						"name": "captureUiPart.part",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Expected data-part value identifying the rendered target."
 					},
 					{
 						"name": "captureUiPart.fixture",
 						"type": "boolean",
-						"required": true
+						"required": true,
+						"description": "Apply the stricter content checks for a verified visual fixture."
 					},
 					{
 						"name": "captureUiPart.mount",
 						"type": "Parameters<typeof verifyPageContent>[3]",
-						"required": false
+						"required": false,
+						"description": "Target and props with an optional state that must match the visible data-state marker."
 					}
 				],
 				"outputs": [
 					{
 						"name": "captureUiPart",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Three verified PNGs for the selected state with their dimensions and digests."
 					}
 				],
 				"errors": [],
@@ -102,23 +127,27 @@
 					{
 						"name": "saveUiPart.outDir",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Run directory receiving a fresh subdirectory for this state."
 					},
 					{
 						"name": "saveUiPart.shots",
 						"type": "Awaited<ReturnType<typeof captureUiPart>>",
-						"required": true
+						"required": true,
+						"description": "Checked PNG bytes, viewport dimensions and SHA-256 digests in capture order."
 					},
 					{
 						"name": "saveUiPart.proof",
 						"type": "{ target: string; part: string }",
-						"required": true
+						"required": true,
+						"description": "Target and part identity with the state and build digests supplied by the tester."
 					}
 				],
 				"outputs": [
 					{
 						"name": "saveUiPart",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Saved image paths, dimensions and verified hashes recorded in the target manifest."
 					}
 				],
 				"errors": [],

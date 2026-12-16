@@ -4,12 +4,16 @@
 	"uid": "u_2usnqjibfm",
 	"kind": "command",
 	"title": "factoryRunUiFixtureMount",
-	"responsibility": "Owns the factoryRunUiFixtureMount command registration.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Mount an isolated Svelte target with the planned state and verified fixture props.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/development-tooling/factory-command/factoryRunUiFixtureMount.ts"],
-		"symbols": ["uiPartMount"]
+		"source": [
+			"src/commands/development-tooling/factory-command/factoryRunUiFixtureMount.ts"
+		],
+		"symbols": [
+			"uiPartMount"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -18,29 +22,34 @@
 				"name": "uiPartMount.request",
 				"type": "Record<string, unknown>",
 				"required": true,
-				"unknownReason": "A build step request. Only visualFixture is read here; the separate fixture verifier checks its content."
+				"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture.",
+				"description": "Build request containing the selected captureState and any separately verified visualFixture."
 			},
 			{
 				"name": "uiPartMount.target",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Prepared Svelte path to import in the offline browser."
 			},
 			{
 				"name": "uiPartMount.source",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Candidate source used to validate fixture fields and snippet props."
 			},
 			{
 				"name": "uiPartMount.pageSlot",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Mount inside the verified page slot instead of the document body."
 			}
 		],
 		"outputs": [
 			{
 				"name": "uiPartMount",
-				"type": "unknown"
+				"type": "Promise<{ fixture: boolean; entry: string; mount?: { target: string; state?: string; props: Record<string, unknown> }; }>",
+				"description": "Offline mount entry, fixture flag and optional target, props and expected state for browser checks."
 			}
 		],
 		"errors": [],
@@ -53,29 +62,34 @@
 						"name": "uiPartMount.request",
 						"type": "Record<string, unknown>",
 						"required": true,
-						"unknownReason": "A build step request. Only visualFixture is read here; the separate fixture verifier checks its content."
+						"unknownReason": "Build request containing the selected captureState and any separately verified visualFixture.",
+						"description": "Build request containing the selected captureState and any separately verified visualFixture."
 					},
 					{
 						"name": "uiPartMount.target",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Prepared Svelte path to import in the offline browser."
 					},
 					{
 						"name": "uiPartMount.source",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Candidate source used to validate fixture fields and snippet props."
 					},
 					{
 						"name": "uiPartMount.pageSlot",
 						"type": "boolean",
 						"required": false,
-						"default": false
+						"default": false,
+						"description": "Mount inside the verified page slot instead of the document body."
 					}
 				],
 				"outputs": [
 					{
 						"name": "uiPartMount",
-						"type": "unknown"
+						"type": "Promise<{ fixture: boolean; entry: string; mount?: { target: string; state?: string; props: Record<string, unknown> }; }>",
+						"description": "Offline mount entry, fixture flag and optional target, props and expected state for browser checks."
 					}
 				],
 				"errors": [],
