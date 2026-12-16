@@ -65,6 +65,31 @@ function summarise(result: ImpactSeeds) {
 test('Classifies changed paths into seeds and expansions', () => {
 	const sides = sidesFor([OWNED], [LEGACY]);
 	const mixed = impactSeeds(MIXED, sides);
+	const ios = 'packages/desktop/ios';
+	const native = impactSeeds(
+		[
+			{ path: `${ios}/App/App/Vault/Core/Key.swift`, status: 'added' },
+			{ path: `${ios}/App/App.xcodeproj/project.pbxproj`, status: 'modified' },
+			{ path: `${ios}/Checks/Native/Bench.swift`, status: 'removed' }
+		],
+		sides
+	);
+	expect(native.changed.map((change) => change.classification)).toEqual([
+		'source',
+		'source',
+		'source'
+	]);
+	expect(native.expansions).toEqual([]);
+	expect(native.seeds).toEqual(native.changed.map((change) => `file:${change.path}`));
+	for (const path of [
+		'other/App.swift',
+		'packages/desktop/ios-extra/File.swift',
+		`${ios}/data.pbxproj`
+	]) {
+		expect(impactSeeds([{ path, status: 'added' }], sides).expansions).toMatchObject([
+			{ reason: 'unclassified-change' }
+		]);
+	}
 	const ignoredOnly = impactSeeds(IGNORED, sides);
 
 	expect(mixed.seeds).toEqual([`file:${OWNED}`, 'file:package.json', 'file:notes/plan.txt']);

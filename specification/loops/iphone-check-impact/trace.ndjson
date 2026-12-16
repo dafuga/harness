@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-16T10:31:39.235Z","name":"iphone-check-impact","goal":"Swift and Xcode changes select the Vault E2Es without widening unrelated changes","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-16T10:33:01.072Z","loop":"iphone-check-impact","step":"spec","evidence":"PR 682 widened for Swift and project.pbxproj. Require focused native and Vault checks."}
+{"event":"step.completed","timestamp":"2026-12-16T10:33:04.855Z","loop":"iphone-check-impact","step":"coverage","evidence":"Impact seeds omitted iPhone paths. CLI uncertainty fixture lacked native compiler inputs, Vault test selection and unrelated path controls."}
