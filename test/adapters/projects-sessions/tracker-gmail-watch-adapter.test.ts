@@ -12,7 +12,7 @@ function gmailWatch(overrides: Partial<TrackerWatch> = {}): TrackerWatch {
 		itemId: 'xbzn1r0000',
 		channel: 'gmail',
 		account: 'daniel@example.com',
-		criteria: { threadId: '1a248b8112a2e0c4' },
+		criteria: { sender: 'support@anthropic.com', threadId: '1a248b8112a2e0c4' },
 		unblockOnReply: true,
 		oneShot: true,
 		cursor: null,
@@ -77,9 +77,10 @@ function threadFixturePayload() {
 	};
 }
 
-it('TrackerGmailWatchAdapter matches thread replies, ignores self-sent/drafts, strips quotes/HTML, and redacts secrets', async () => {
+it('TrackerGmailWatchAdapter matches thread replies, ignores self-sent/drafts, discards unsolicited content and enforces the thread metadata projection', async () => {
 	const calls: string[] = [];
-	const fetcher = (async (input: string | URL) => {
+	const fetcher = (async (input: string | URL, init: RequestInit) => {
+		expect(init).toMatchObject({ method: 'GET', redirect: 'error' });
 		calls.push(String(input));
 		return new Response(JSON.stringify(threadFixturePayload()), {
 			status: 200,
@@ -89,27 +90,41 @@ it('TrackerGmailWatchAdapter matches thread replies, ignores self-sent/drafts, s
 
 	const adapter = new TrackerGmailWatchAdapter({
 		account: 'daniel@example.com',
+		isActive: () => true,
 		readAccessToken: async () => 'ya29.fake-access-token',
 		fetcher
 	});
 
-	const result = await adapter.poll([gmailWatch()]);
-	expect(calls).toHaveLength(1);
-	expect(calls[0]).toContain('/threads/1a248b8112a2e0c4');
-	expect(result.error).toBeUndefined();
+	const baseline = await adapter.poll([gmailWatch()]);
+	expect(baseline.events).toEqual([]);
+	expect(baseline.cursors.w_xbzn1r).toContain('msg-reply');
+	expect((await adapter.poll([gmailWatch({ cursor: baseline.cursors.w_xbzn1r })])).events).toEqual(
+		[]
+	);
+	const result = await adapter.poll([gmailWatch({ cursor: 'ids:[]' })]);
+	expect(calls).toHaveLength(3);
+	const url = new URL(calls[0]);
+	expect(url.origin + url.pathname).toBe(
+		'https://gmail.googleapis.com/gmail/v1/users/daniel%40example.com/threads/1a248b8112a2e0c4'
+	);
+	expect([...url.searchParams]).toEqual([
+		['format', 'metadata'],
+		['metadataHeaders', 'From'],
+		['fields', 'messages(id,threadId,labelIds,internalDate,payload/headers)']
+	]);
 	expect(result.events).toHaveLength(1);
-	const matched = result.events[0];
-	expect(matched.event.externalEventId).toBe('msg-reply');
-	expect(matched.redacted.summary).toContain('Greymass CVP Defense Access covers members');
-	expect(matched.redacted.summary).not.toContain('Original quoted text');
-	expect(matched.redacted.summary).not.toContain('551199');
-	expect(matched.redacted.summary).not.toContain('sk-ant-');
-	expect(result.cursors.w_xbzn1r).toBe('msg-reply');
+	expect(result.events[0].event).toMatchObject({
+		externalEventId: 'msg-reply',
+		sender: 'support@anthropic.com',
+		body: ''
+	});
+	expect(JSON.stringify(result)).not.toMatch(/Subject|CVP|551199|sk-ant-|quoted text/i);
 });
 
 it('TrackerGmailWatchAdapter handles 401 as non-retryable and 429 as retryable with Retry-After backoff', async () => {
 	const adapter401 = new TrackerGmailWatchAdapter({
 		account: 'daniel@example.com',
+		isActive: () => true,
 		readAccessToken: async () => 'ya29.expired',
 		fetcher: (async () => new Response('unauthorized', { status: 401 })) as unknown as typeof fetch
 	});
@@ -118,6 +133,7 @@ it('TrackerGmailWatchAdapter handles 401 as non-retryable and 429 as retryable w
 
 	const adapter429 = new TrackerGmailWatchAdapter({
 		account: 'daniel@example.com',
+		isActive: () => true,
 		readAccessToken: async () => 'ya29.valid',
 		fetcher: (async () =>
 			new Response('rate limited', {
@@ -130,40 +146,67 @@ it('TrackerGmailWatchAdapter handles 401 as non-retryable and 429 as retryable w
 	expect(res429.retryAfterMs).toBe(45_000);
 });
 
-it('TrackerGmailWatchAdapter matches sender and subject watches via Gmail messages.list query', async () => {
-	const fetcher = (async (input: string | URL) => {
-		const url = String(input);
-		if (url.includes('/messages?')) {
-			return new Response(JSON.stringify({ messages: [{ id: 'm-subj-1', threadId: 't-99' }] }), {
-				status: 200
-			});
-		}
-		return new Response(
-			JSON.stringify({
-				id: 'm-subj-1',
-				threadId: 't-99',
-				labelIds: ['INBOX'],
-				internalDate: String(Date.UTC(2026, 11, 6, 13, 0, 0)),
-				payload: {
-					headers: [
-						{ name: 'From', value: 'billing@vendor.com' },
-						{ name: 'Subject', value: 'Invoice Approved' }
-					],
-					body: { data: b64url('Your invoice is approved.') }
-				}
-			}),
-			{ status: 200 }
-		);
-	}) as unknown as typeof fetch;
-
+it('skips searches, invalid IDs, unpinned mailboxes and cancelled watches before reading credentials and rechecks at dispatch', async () => {
+	let reads = 0;
+	let active = true;
+	let requests = 0;
 	const adapter = new TrackerGmailWatchAdapter({
 		account: 'daniel@example.com',
-		readAccessToken: async () => 'ya29.valid',
-		fetcher
+		isActive: () => active,
+		readAccessToken: async () => {
+			reads++;
+			active = false;
+			return 'mock';
+		},
+		fetcher: (async () => {
+			requests++;
+			throw new Error('no requests');
+		}) as unknown as typeof fetch
 	});
-	const result = await adapter.poll([
-		gmailWatch({ id: 'w_subj', criteria: { sender: 'vendor.com', subject: 'Approved' } })
+	const watch = gmailWatch();
+	await adapter.poll([
+		gmailWatch({ state: 'cancelled' }),
+		gmailWatch({ account: '' }),
+		gmailWatch({ account: 'other@example.com' }),
+		gmailWatch({ criteria: { sender: 'vendor.com', subject: 'Approved' } }),
+		gmailWatch({ criteria: { ...watch.criteria, subject: 'anything' } }),
+		gmailWatch({ criteria: { ...watch.criteria, threadId: '../messages' } })
 	]);
-	expect(result.events).toHaveLength(1);
-	expect(result.events[0]?.event.externalEventId).toBe('m-subj-1');
+	expect(reads).toBe(0);
+	await adapter.poll([watch]);
+	expect(reads).toBe(1);
+	expect(requests).toBe(0);
+});
+
+it('rejects own Gmail aliases even without SENT, mismatched thread responses and private provider errors', async () => {
+	const account = 'me@gmail.com';
+	const sender = 'm.e+inbox@googlemail.com';
+	const watch = gmailWatch({
+		account,
+		criteria: { ...gmailWatch().criteria, sender },
+		cursor: 'ids:[]'
+	});
+	const row = {
+		id: 'new',
+		threadId: watch.criteria.threadId,
+		internalDate: '1764000000000',
+		payload: { headers: [{ name: 'From', value: sender }] }
+	};
+	const adapter = new TrackerGmailWatchAdapter({
+		account,
+		isActive: () => true,
+		readAccessToken: async () => 'MOCK',
+		fetcher: (async () => Response.json({ messages: [row] })) as unknown as typeof fetch
+	});
+	expect((await adapter.poll([watch])).events).toEqual([]);
+	row.threadId = 'elsewhere';
+	expect((await adapter.poll([watch])).error).toBeDefined();
+	const failed = new TrackerGmailWatchAdapter({
+		account,
+		isActive: () => true,
+		readAccessToken: async () => {
+			throw Object.assign(new Error('private driver diagnostic'), { status: 401 });
+		}
+	});
+	expect(JSON.stringify(await failed.poll([watch]))).not.toContain('private driver diagnostic');
 });

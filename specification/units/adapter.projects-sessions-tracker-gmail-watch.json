@@ -17,8 +17,6 @@
 			"TrackerGmailWatchAdapter.constructor",
 			"TrackerGmailWatchAdapter.poll",
 			"TrackerGmailWatchAdapterConfig",
-			"GmailPayloadPart",
-			"GmailMessagePayload",
 			"GmailHttpFailure",
 			"GmailMessageRecord"
 		]

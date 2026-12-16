@@ -41,11 +41,13 @@ import {
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
-import { composeTrackerWatches } from './tracker-native-runtime-service/composeTrackerWatches';
+import {
+	composeTrackerWatches,
+	composeGmailWorker
+} from './tracker-native-runtime-service/composeTrackerWatches';
 import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
 import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
-
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
 	readonly role: 'hub' | 'spoke';
@@ -59,6 +61,7 @@ export class TrackerNativeRuntimeService {
 	readonly items: TrackerLocalApiService;
 	readonly notifications?: TrackerNotificationService;
 	readonly webPush?: ReturnType<typeof composeTrackerWebPush>;
+	readonly gmailWorker?: (signal: AbortSignal) => Promise<void>;
 	readonly adapter?: TrackerAdapterPollService;
 	readonly watchdog?: ReturnType<typeof trackerHostWatchdog>;
 	readonly hostEffectsHeld: boolean;
@@ -100,20 +103,19 @@ export class TrackerNativeRuntimeService {
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
 		this.watchdog = configuredHostWatchdog(this, hostEffects, options.automaticEnabled);
 		this.items = composeItemApi(this, runs, fleet.apiOptions(options), { recurring, dispatch });
+		this.gmailWorker = composeGmailWorker(this, hostEffects?.gmailWatch);
 		this.backups = composeTrackerBackups(this, options);
 		this.sync = composeTrackerResponder(this, runs, fleet.syncOptions, composed);
 	}
 	get admin() {
 		return trackerAutolaunchAdmin(this.store, this);
 	}
-
 	spokeStatus() {
 		return trackerSpokeStatus(this.links);
 	}
 	kickLinks(): void {
 		for (const link of this.links) link.kick();
 	}
-
 	/** The service owner awaits shutdown before closing the SQLite handle. */
 	async runLinks(signal: AbortSignal): Promise<void> {
 		const controller = new AbortController();

@@ -28,7 +28,6 @@ import type { TrackerNodeConfig } from './trackerNodeConfig.types';
 import { configuredOutgoingProvider } from './configuredOutgoingProvider';
 import { trackerNodeNotifications } from './trackerNodeNotifications';
 import { trackerUpstreamLink } from './trackerUpstreamLink';
-
 export function trackerNodeRuntime(
 	config: TrackerNodeConfig,
 	writeGuestAuth?: TrackerGuestAuthWriter
@@ -68,7 +67,6 @@ export function trackerNodeRuntime(
 		planLaunch: (fields, current, source) => planNativeLaunch(fields, current, config.node, source)
 	};
 }
-
 // Only the hub reads model-status.md; its table reaches the other computers through sync.
 function trackerNodeRouting({ role, routing }: TrackerNodeConfig) {
 	const file = routing?.modelStatusFile ?? join(homedir(), 'coding', 'model-status.md');
@@ -143,6 +141,10 @@ function configuredHostEffects(
 	return {
 		launch,
 		watchdog,
+		gmailWatch: effects.gmailWatch && {
+			...effects.gmailWatch,
+			leaseFile: join(dirname(config.database), 'gmail-watch.lock')
+		},
 		workerClient: {
 			node: config.node,
 			role: config.role,

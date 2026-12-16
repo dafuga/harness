@@ -188,6 +188,7 @@
 			"composeOutgoingDrafts",
 			"composeTrackerResponder",
 			"composeTrackerWatches",
+			"composeGmailWorker",
 			"configuredTrackerDestinations",
 			"configuredTrackerReminderHost",
 			"migrateTrackerChiefReviews",
@@ -198,6 +199,7 @@
 			"liveTrackerDuePolicy",
 			"observeTrackerDuePolicy",
 			"TrackerHostEffectsMode",
+			"TrackerGmailPin",
 			"TrackerHostEffects",
 			"TrackerHostLaunchConfig",
 			"TrackerManagedLaunchConfig",
@@ -621,6 +623,16 @@
 			{
 				"name": "composeTrackerWatches.now",
 				"type": "() => number",
+				"required": true
+			},
+			{
+				"name": "composeGmailWorker.runtime",
+				"type": "TrackerNativeRuntimeService",
+				"required": true
+			},
+			{
+				"name": "composeGmailWorker.pin",
+				"type": "TrackerHostEffects['gmailWatch']",
 				"required": true
 			},
 			{
@@ -4032,6 +4044,29 @@
 					{
 						"name": "composeTrackerWatches",
 						"type": "TrackerWatchService"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "composeGmailWorker",
+				"inputs": [
+					{
+						"name": "composeGmailWorker.runtime",
+						"type": "TrackerNativeRuntimeService",
+						"required": true
+					},
+					{
+						"name": "composeGmailWorker.pin",
+						"type": "TrackerHostEffects['gmailWatch']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeGmailWorker",
+						"type": "TrackerNativeRuntimeService['gmailWorker']"
 					}
 				],
 				"errors": [],
@@ -10039,6 +10074,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "adapter.projects-sessions-tracker-gmail-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "adapter.projects-sessions-tracker-host-process",
 			"via": "import",
 			"origin": "derived"
@@ -10430,6 +10470,11 @@
 		},
 		{
 			"unit": "service.projects-sessions-tracker-watch",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-watch-poll",
 			"via": "import",
 			"origin": "derived"
 		},

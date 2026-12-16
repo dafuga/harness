@@ -95,7 +95,7 @@ function validateHostEffectOwner(config: TrackerNodeConfig): void {
 	if (
 		effects?.mode === 'active' &&
 		config.node !== 'daniel-primary-mbp' &&
-		(effects.adapter || effects.watchdog?.chiefOfStaff)
+		(effects.gmailWatch || effects.adapter || effects.watchdog?.chiefOfStaff)
 	)
 		throw new TypeError(
 			'Tracker adapter polling and watchdog CoS delivery require the designated primary Mac'

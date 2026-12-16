@@ -1,6 +1,7 @@
 // @harness-uid u_46eur7qage
 export type TrackerSupervisorWorker =
 	| 'adapter'
+	| 'gmail'
 	| 'backup'
 	| 'chief-review'
 	| 'dispatch'

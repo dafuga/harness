@@ -78,7 +78,7 @@ export class TrackerWatchService {
 		private readonly store: TrackerPersistenceService,
 		private readonly items: TrackerItemReadRepository,
 		private readonly watches: TrackerWatchRepository,
-		options: TrackerWatchServiceOptions = {}
+		private readonly options: TrackerWatchServiceOptions = {}
 	) {
 		this.now = options.now ?? Date.now;
 		this.createId = options.createId ?? defaultWatchId;
@@ -138,16 +138,8 @@ export class TrackerWatchService {
 				watch,
 				reason: 'event did not match watch criteria'
 			};
-		const redacted = redactInboundWatchSummary({
-			channel: event.channel,
-			account: event.account ?? (watch.account || undefined),
-			sender: event.sender,
-			receivedAt: event.receivedAt,
-			subject: event.subject,
-			body: event.body
-		});
-		const at = this.now();
-		return this.commitMatchedEvent(watch, event, redacted.summary, at);
+		const summary = watchSummary(watch, event, this.options);
+		return this.commitMatchedEvent(watch, event, summary, this.now());
 	}
 
 	private commitMatchedEvent(
@@ -167,9 +159,9 @@ export class TrackerWatchService {
 			});
 			if (!inserted)
 				return { result: { matched: true, duplicate: true, unblocked: false, summary, watch } };
-			const shouldUnblock =
-				watch.unblockOnReply && this.items.get(watch.itemId).status === 'blocked';
-			const fields: Record<string, string | null> = shouldUnblock
+			this.options.queueReply?.(watch, event.externalEventId);
+			const unblocked = watch.unblockOnReply && this.items.get(watch.itemId).status === 'blocked';
+			const fields: Record<string, string | null> = unblocked
 				? { 'note+': summary, status: 'open', blocked_reason: null }
 				: { 'note+': summary };
 			const updated = watch.oneShot ? (this.watches.markTriggered(watch.id, at) ?? watch) : watch;
@@ -178,11 +170,23 @@ export class TrackerWatchService {
 				result: {
 					matched: true,
 					duplicate: false,
-					unblocked: shouldUnblock,
+					unblocked,
 					summary,
 					watch: updated
 				}
 			};
 		});
 	}
+}
+
+function watchSummary(
+	watch: TrackerWatch,
+	event: InboundWatchEvent,
+	options: TrackerWatchServiceOptions
+) {
+	if (options.queueReply) return 'A watched Gmail thread received a reply.';
+	return redactInboundWatchSummary({
+		...event,
+		account: event.account ?? (watch.account || undefined)
+	}).summary;
 }

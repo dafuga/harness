@@ -67,7 +67,9 @@ export class TrackerSupervisorService {
 			} catch (error) {
 				if (!signal.aborted) this.options.onError?.(name, error);
 			}
-			await delay(this.options.intervalMs ?? 5_000, undefined, { signal }).catch(() => {});
+			await delay(name === 'gmail' ? 60_000 : (this.options.intervalMs ?? 5_000), undefined, {
+				signal
+			}).catch(() => {});
 		}
 	}
 
@@ -77,6 +79,7 @@ export class TrackerSupervisorService {
 		const chiefMessages = chiefMessageWorker(this.runtime);
 		const ticks = {
 			...ignoreExpiryWorker(this.runtime),
+			...gmailWorker(this.runtime),
 			...chiefReviewWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
@@ -119,4 +122,8 @@ function chiefMessageWorker(runtime: TrackerNativeRuntimeService) {
 	if (runtime.role !== 'hub') return undefined;
 	const { store, now, notifications } = runtime;
 	return trackerHubChiefDelivery({ store, now, channel: () => notifications?.chiefChannel() });
+}
+
+function gmailWorker({ gmailWorker }: TrackerNativeRuntimeService) {
+	return gmailWorker && { gmail: gmailWorker };
 }
