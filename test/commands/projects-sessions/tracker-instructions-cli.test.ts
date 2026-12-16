@@ -1,4 +1,7 @@
-import { isTrackerCoordinationCommand } from '../../../src/commands/projects-sessions/tracker-command/runTrackerCoordination';
+import {
+	isTrackerCoordinationCommand,
+	runTrackerCoordination
+} from '../../../src/commands/projects-sessions/tracker-command/runTrackerCoordination';
 import { chmodSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest';
@@ -110,3 +113,32 @@ test('instructions rejects unknown options', async () => {
 	const { run } = await instructionsFixture();
 	expect(await run('--force')).toMatchObject({ code: 1, out: '' });
 });
+
+test.each(['release', 'replace'])(
+	'claim --%s sends only the named paths and requires a list',
+	async (mode) => {
+		const config = {
+			version: 1,
+			role: 'hub',
+			node: 'fixture',
+			apiPort: 1,
+			syncPort: 2,
+			database: '',
+			legacyFenceFile: '',
+			syncSecretFile: ''
+		} as const;
+		const send = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ allowed: true, reason: 'recorded' }));
+		vi.spyOn(console, 'log').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const args = ['claim', 'first00001', '--' + mode];
+		expect(await runTrackerCoordination(args, config)).toBe(1);
+		expect(send).not.toHaveBeenCalled();
+		expect(await runTrackerCoordination([...args, 'a', 'b'], config)).toBe(0);
+		expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toMatchObject({
+			mode,
+			areas: ['a', 'b']
+		});
+	}
+);
