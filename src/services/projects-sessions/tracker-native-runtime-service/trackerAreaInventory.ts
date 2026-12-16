@@ -8,7 +8,6 @@ import { openAreaPulls, openPullWarning } from './trackerAreaPulls';
 import type { AreaPull, OpenPulls } from './trackerAreaPulls.types';
 import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
 
-const maxAreas = 512;
 const links = /https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)\b/gi;
 const shortLink = /\bPR\s*#(\d+)\b/gi;
 
@@ -37,18 +36,14 @@ export function intendedAreas(
 		...linked.flatMap((pr) => pr.files.map((f) => f.path)),
 		...mentioned
 	]);
-	const declared = stated.paths.slice(0, maxAreas);
+	const declared = stated.paths;
 	const inferred = guessed.paths.filter((path) => !declared.includes(path));
 	const warnings = [
 		stated.invalid.length &&
 			'Ignored invalid declared areas: ' +
-				stated.invalid.slice(0, 5).map((path) => JSON.stringify(path.slice(0, 80))),
-		stated.paths.length > maxAreas &&
-			`More than ${maxAreas} areas are declared; only the first ${maxAreas} are claimed`,
-		inferred.length > maxAreas &&
-			`The item mentions ${inferred.length} paths; only the first ${maxAreas} were compared`
+				stated.invalid.slice(0, 5).map((path) => JSON.stringify(path.slice(0, 80)))
 	].filter((warning) => typeof warning === 'string');
-	return { declared, inferred: inferred.slice(0, maxAreas), warnings };
+	return { declared, inferred, warnings };
 }
 
 function usablePaths(candidates: string[]) {

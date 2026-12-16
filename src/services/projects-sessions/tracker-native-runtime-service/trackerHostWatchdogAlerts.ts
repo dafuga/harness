@@ -167,3 +167,47 @@ export function blockMissingItem(
 		};
 	});
 }
+
+/** Count only consecutive observations of the same blocker. A stale poll cannot keep a wait alive. */
+export function observeTrackerWait(
+	store: TrackerPersistenceService,
+	wait: {
+		id: string;
+		stage: 'claim' | 'landing queue';
+		identity: string;
+		holders?: string[];
+		reason: string;
+	},
+	now: number
+) {
+	const { id, stage, identity, holders, reason } = wait;
+	const key = 'coordination-wait:' + stage + ':' + id;
+	const raw = store.getMeta(key);
+	if (!holders) {
+		if (raw !== null) store.writeMeta({ [key]: '{}' });
+		return;
+	}
+	const prior = JSON.parse(raw ?? '{}');
+	const current =
+		prior.identity === identity && prior.reason === reason && now - prior.last < 120000
+			? prior
+			: { identity, reason, since: now };
+	current.last = now;
+	if (!current.sent && now - current.since > 600000) {
+		for (const itemId of new Set([id, ...holders])) {
+			recordWatchdogAlert(
+				store,
+				{
+					itemId,
+					kind: 'cos-message',
+					key: itemId + ':wait:' + id + ':' + stage,
+					identity: identity + ':' + current.since,
+					reason: `${id} ${stage} wait over 10 minutes: ${reason}`
+				},
+				now
+			);
+		}
+		current.sent = true;
+	}
+	store.writeMeta({ [key]: JSON.stringify(current) });
+}

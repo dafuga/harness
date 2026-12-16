@@ -521,15 +521,17 @@ A session declares the repository-relative paths it intends to edit in two ways:
 
 Every other doubt starts the session and is listed under area warnings in its brief:
 
-- paths guessed from mentioned file names or linked pull requests that fall in another session's declared area. These guesses are compared and never stored, and only the first 512 are compared;
+- paths guessed from mentioned file names or linked pull requests that fall in another session's declared area. All valid guesses are compared and none are stored;
 - open pull requests that touch the declared or guessed paths, or a note that none were compared because the item names no path;
 - a GitHub checkout with no read binding, a failed pull request read, or an origin that is not a recognised GitHub remote;
-- invalid declared paths, and declarations beyond the first 512;
+- invalid declared paths;
 - live runs on the project that declared no areas;
 - a claim the hub could not record, because it does not show the current launch or an earlier session of the item still holds a claim (the same declared area still holds);
 - an unreadable checkout or an unreachable hub. Declared areas are then neither checked nor recorded.
 
-Until sessions declare their areas, the guard warns about overlaps and does not prevent them. `tracker claim` exits non-zero unless its paths are held, and prints the warnings either way.
+The owning session can use `tracker claim ITEM --release PATH...` to drop exact entries or `tracker claim ITEM --replace PATH...` to set the whole claim atomically. Releasing the final entry clears the claim and leaves the session active. Replacement checks all proposed paths before dropping any old ones. Launch declarations apply again on a fresh start. The command prints warnings and returns non-zero if the hub cannot record the change.
+
+After more than ten minutes of consecutive polls against the same blocker, Tracker alerts both items once and identifies the claim or landing queue hold. A gap of two minutes resets the wait. The shared check client reports its own queued or running stage after ten minutes and again when that stage changes.
 
 For pull request warnings, give each GitHub checkout in `hostEffects.launch.repositories` a `github` object with an absolute `executable` path and a private `configDirectory` for that repository's read identity. Launches work without it. Non-Git workspaces and checkouts without a recognised GitHub origin use the configured project name as their claim namespace.
 

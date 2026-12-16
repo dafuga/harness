@@ -2,7 +2,7 @@
 	"name": "mgvchn-claim",
 	"goal": "Shrink active claims, compare every path and alert the correct waiting parties by stage",
 	"createdAt": "2026-12-16T10:33:25.024Z",
-	"updatedAt": "2026-12-16T10:34:42.507Z",
+	"updatedAt": "2026-12-16T10:42:00.974Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:37:14.130Z",
+			"evidence": "Inventory lost the late overlap at ccb8b5b845. Authority rejected 1035 paths and both sustained waits produced zero alerts."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:42:00.974Z",
+			"evidence": "Hub validates exact owner and whole proposed set before writing. Last release clears projection. Wait timers track observed blockers and live check batches."
 		},
 		{
 			"id": "green",

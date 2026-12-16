@@ -13,6 +13,7 @@ import {
 } from './shared-checks/checkGit';
 import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
+import { watchCheckRequest } from './shared-checks/checkProgressAlert';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
 import { trackerAlert, trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
@@ -85,7 +86,6 @@ export async function runSharedChecks(
 	}
 }
 
-/** Wait for the request's result; a detached worker runs the batch, so stopping this client stops only the wait. */
 async function awaitResult(
 	queue: CheckQueue,
 	request: CheckRequest,
@@ -94,6 +94,7 @@ async function awaitResult(
 ): Promise<number> {
 	let probed = 0;
 	const housekeeping = deps.housekeeping?.(request.item);
+	const progress = watchCheckRequest(deps.home, request, trackerAlert);
 	while (!signal.aborted) {
 		const result = queue.result(request.id);
 		if (result) {
@@ -102,6 +103,7 @@ async function awaitResult(
 			else console.log(JSON.stringify(result, null, 2));
 			return result.status === 'passed' ? 0 : 1;
 		}
+		await progress().catch(() => {});
 		if ((await housekeeping?.()) === 'orphaned') {
 			console.error(
 				'This shared check client lost its caller; stopping. Its request stays queued.'
@@ -215,9 +217,7 @@ function runCiPart(args: string[]): number {
 		spawnSync(
 			'bun',
 			['scripts/with-resources.ts', 'agent-test', '--', 'bun', 'scripts/run-checks.ts', ...args],
-			{
-				stdio: 'inherit'
-			}
+			{ stdio: 'inherit' }
 		).status ?? 1
 	);
 }
