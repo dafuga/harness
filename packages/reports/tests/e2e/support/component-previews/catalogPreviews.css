@@ -37,6 +37,9 @@ h1 {
 .preview-content :global(img) {
 	max-width: 100%;
 }
+.flow-host :global(.svelte-flow) {
+	background-color: var(--hx-color-surface);
+}
 .flow-host {
 	--xy-background-color: var(--hx-color-surface);
 	--xy-controls-button-background-color: var(--hx-color-surface);
