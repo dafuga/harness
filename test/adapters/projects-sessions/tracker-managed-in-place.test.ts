@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { trackerManagedToken } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { inPlaceLaunch, inPlaceRun } from '../../support/trackerInPlaceFixture';
@@ -13,6 +14,24 @@ test('runs a non-git project in place and verifies it there', () =>
 		const check = await launcher.verify!(inPlaceRun(input), 'pwd -P', AbortSignal.timeout(20_000));
 		expect(check).toEqual({ code: 0, output: `${realpathSync(source)}\n` });
 		expect(existsSync(join(state(), 'worktree'))).toBe(false);
+		const run = {
+			...inPlaceRun(input),
+			node: 'harbor-mbp-2',
+			state: 'running' as const,
+			tmux: 'auto-abc123-r1',
+			session_id: trackerManagedToken('harbor-mbp-2', input.key)
+		};
+		const signal = new AbortController().signal;
+		writeFileSync(join(root, 'tmux-reads'), '');
+		expect(await launcher.confirmNeverStarted!(run, signal)).toBe(true);
+		expect(readFileSync(join(root, 'tmux-reads'), 'utf8').trim().split('\n')).toEqual([
+			'show-environment claude',
+			'show-environment tracker-claude-aqua',
+			'show-environment default'
+		]);
+		expect(await launcher.confirmNeverStarted!({ ...run, session_id: 'different' }, signal)).toBe(
+			false
+		);
 	}));
 
 test('honors a worktree opt-out for a git checkout and keeps worktrees by default', () =>

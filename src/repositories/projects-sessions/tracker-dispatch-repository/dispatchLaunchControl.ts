@@ -78,12 +78,21 @@ function trackerStopControl(
 	now: () => number
 ) {
 	return {
-		stopTarget(reference: string) {
+		async stopTarget(reference: string, absent: (run: TrackerRunReceipt) => Promise<boolean>) {
 			const items = new TrackerItemReadRepository(store.database, now);
 			const runId = localRunId(reference);
 			const itemId = stopItemId(store, items, { reference, runId });
 			const item = items.getStored(itemId);
 			const run = selectStopRun(snapshot(itemId).runs, { node, runId, token: item.auto });
+			const missing = !!run && linkedRun(store, itemId, run);
+			if (missing) {
+				if (!(await absent(run)))
+					throw trackerItemError('this session is linked to another active Tracker item', 409);
+				const token = items.getStored(itemId).auto;
+				const current = selectStopRun(snapshot(itemId).runs, { node, runId, token });
+				if (token !== item.auto || !sameAttempt(run, current))
+					throw trackerItemError('run changed during stop', 409);
+			}
 			guardStopTarget(store, itemId, run);
 			store.appendLocal({
 				itemId,
@@ -100,7 +109,7 @@ function trackerStopControl(
 						: 'launch stopped; automatic launch paused for 24 hours'
 				}
 			});
-			return { item: items.getStored(itemId), run };
+			return { item: items.getStored(itemId), run, missing };
 		},
 		finishStoppedRun(run: TrackerRunReceipt) {
 			return finishStoppedDispatch(store, () => snapshot(run.item_id), run, { node, now });
@@ -193,14 +202,19 @@ function guardStopTarget(
 			.get(itemId)
 	)
 		throw trackerItemError('this hand-launched session is outside the managed runner', 409);
-	if (
-		run &&
+}
+
+function linkedRun(store: TrackerPersistenceService, itemId: string, run: TrackerRunReceipt) {
+	return Boolean(
 		store.database
 			.prepare(
 				`SELECT 1 FROM meta m JOIN items i ON i.id = m.v
 		WHERE m.k GLOB ? AND i.id <> ? AND i.deleted = 0 AND i.status IN ('open', 'in_progress', 'blocked') LIMIT 1`
 			)
 			.get(`harness_tracker_session_item:${run.id}:*`, itemId)
-	)
-		throw trackerItemError('this session is linked to another active Tracker item', 409);
+	);
+}
+
+function sameAttempt(run: TrackerRunReceipt, current?: TrackerRunReceipt) {
+	return current?.id === run.id && current.revision === run.revision;
 }

@@ -18,6 +18,7 @@ import {
 	managedSessionName,
 	trackerManagedToken
 } from './trackerManagedLaunchReceipt';
+import { trackerTmuxSockets } from './trackerTmuxPane';
 import { managedTmuxEnvironment, missingTmuxSession } from './trackerTmuxClose';
 import { trackerManagedProviderEnvironment } from './trackerManagedProviderCommands';
 import { trackerCpuBudgetEnvironment } from '../../../utils/projects-sessions/trackerCpuBudget';
@@ -131,6 +132,17 @@ export function managedBrief(input: TrackerHostStartRequest, checkout?: string):
 	return header + pointer + finalInstructions;
 }
 
+function matchesAttempt(
+	run: TrackerRunReceipt,
+	record: TrackerManagedReceipt | undefined,
+	name: string,
+	token: string
+) {
+	if (record && (record.itemId !== run.item_id || record.runId !== run.id || record.tmux !== name))
+		return false;
+	return run.state !== 'running' || (run.session_id === token && run.tmux === name);
+}
+
 export async function confirmManagedStartupAbsent(
 	{ directory, tmux }: { directory: string; tmux: string },
 	run: TrackerRunReceipt,
@@ -138,14 +150,19 @@ export async function confirmManagedStartupAbsent(
 ) {
 	const { node, item_id: itemId, id: runId } = run;
 	const key = attemptKey(run);
-	const path = join(directory, trackerManagedToken(node, key));
+	const token = trackerManagedToken(node, key);
+	const path = join(directory, token);
 	const name = managedSessionName(itemId, runId);
 	const record = checkTrackerManagedReceipt(path, node, key);
-	if (record && (record.itemId !== itemId || record.runId !== runId || record.tmux !== name))
-		return false;
-	const socket = trackerSocket(node, record?.socket);
-	const presence = await probeManagedTmuxSession({ tmux, socket }, name, record?.token, signal);
-	return presence === 'absent' && !hasManagedStartupEvidence(path);
+	if (!matchesAttempt(run, record, name, token)) return false;
+	if (hasManagedStartupEvidence(path)) return false;
+	// Cleanup may have removed the only record of the socket chosen at launch.
+	const sockets = record ? [trackerSocket(node, record.socket)] : trackerTmuxSockets(node);
+	for (const socket of sockets) {
+		const presence = await probeManagedTmuxSession({ tmux, socket }, name, record?.token, signal);
+		if (presence !== 'absent') return false;
+	}
+	return !hasManagedStartupEvidence(path);
 }
 
 export async function probeManagedTmuxSession(
