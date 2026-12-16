@@ -185,6 +185,7 @@ test(
 					if (msg.type() === 'error') errors.push(msg.text());
 				});
 				await page.goto(pathToFileURL(run.uiWiring!.sheet).href);
+				expect(await page.locator('main > small mark').innerText()).toBe('MOCK');
 				const links = page.locator('[data-component-sheets] a');
 				expect(await links.allTextContents()).toEqual([owner]);
 				await links.click();

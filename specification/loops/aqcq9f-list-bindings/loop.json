@@ -2,7 +2,7 @@
 	"name": "aqcq9f-list-bindings",
 	"goal": "Prove repeated rows bind once, distinct controls remain, catalog owners and component sheets survive plan publication",
 	"createdAt": "2026-12-16T10:36:52.366Z",
-	"updatedAt": "2026-12-16T10:37:50.966Z",
+	"updatedAt": "2026-12-16T10:45:43.250Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,12 +19,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:45:39.725Z",
+			"evidence": "524547ff7e adds record collection props, catalog resolution and scoped linked HTML plans."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-16T10:45:43.250Z",
+			"evidence": "factory-ui-wiring-data exercises repeating and distinct rows and opens a linked component at all three widths."
 		},
 		{
 			"id": "verify",

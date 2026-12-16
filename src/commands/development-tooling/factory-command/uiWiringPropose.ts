@@ -57,7 +57,7 @@ function assignComponent(
 	kind: 'page' | 'component'
 ): string {
 	if (item.component) return namedOwner(item.component, candidates);
-	if (kind === 'component' || !candidates.length) return defaultComponent;
+	if (kind === 'component') return defaultComponent;
 	if (item.listOwner) {
 		const matches = candidates.filter((path) => path.endsWith('/' + item.listOwner + '.svelte'));
 		if (matches.length === 1) return matches[0];
