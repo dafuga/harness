@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import type { Browser } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 import { withTempRepo } from './support/temporary';
 import {
 	emptyHtml,
@@ -75,6 +75,24 @@ function assertCalloutGeometry(
 	});
 }
 
+async function assertLegendWidths(page: Page, width: number) {
+	await page.setViewportSize({ width, height: 900 });
+	const legends = page.locator('[data-callout-legend]');
+	if (process.env.TAKE_SCREENSHOT === 'true') {
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			await Promise.all(Array.from(document.images, (image) => image.decode()));
+		});
+		await legends.first().scrollIntoViewIfNeeded();
+		await page.screenshot({ path: join(process.env.SCREENSHOT_DIR ?? '.', `legend-${width}.png`) });
+	}
+	const overflow = await legends.evaluateAll((tables) =>
+		tables.map((table) => table.scrollWidth - table.parentElement!.clientWidth)
+	);
+	expect(Math.max(...overflow)).toBeLessThanOrEqual(0);
+	expect(await page.locator('html').evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
+}
+
 async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 	const realBoxes = await measureDesignBoxes(browser);
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -117,10 +135,7 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 		expect(legendText).toContain('Missing');
 		expect(await page.locator('[data-state-thumb="empty"]').count()).toBe(1);
 		expect(await page.locator('[data-state-thumb="loading"]').count()).toBe(0);
-		for (const w of [1440, 768, 390]) {
-			await page.setViewportSize({ width: w, height: 900 });
-			expect(await page.locator('html').evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(w);
-		}
+		for (const width of [1440, 768, 390]) await assertLegendWidths(page, width);
 	} finally {
 		await page.close();
 	}
