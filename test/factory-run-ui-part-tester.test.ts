@@ -87,7 +87,10 @@ beforeEach(async () => {
 	});
 	inspect.mockResolvedValue([seen]);
 	screenshot.mockImplementation(() =>
-		syntheticPng(page.setViewportSize.mock.lastCall![0].width, 844)
+		syntheticPng(
+			page.setViewportSize.mock.lastCall![0].width,
+			page.setViewportSize.mock.lastCall![0].height
+		)
 	);
 });
 afterEach(() => {
@@ -126,7 +129,7 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 	const url = () => 'https://external.invalid/';
 	await route.mock.calls[0][1]({ request: () => ({ url }), abort });
 	expect(abort).toHaveBeenCalledOnce();
-	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
+	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 768, 390]);
 	for (const shot of result.screenshots) {
 		const folder = basename(dirname(shot.path));
 		expect(folder).toMatch(/^part-[a-zA-Z0-9]{6}$/);
@@ -137,7 +140,7 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 			codeSha256: result.codeSha256,
 			screenshots: result.screenshots
 		});
-		const png = syntheticPng(shot.width, 844);
+		const png = syntheticPng(shot.width, shot.height);
 		expect(shot.sha256).toBe(digest(png));
 		expect(readFileSync(shot.path)).toEqual(png);
 	}
@@ -209,7 +212,7 @@ test.each([
 	[{ ...seen, visible: false }],
 	[{ ...seen, meaningful: false }],
 	[{ ...seen, fits: false }]
-])('requires both viewports to pass %#', async (...bad) => {
+])('requires all viewports to pass %#', async (...bad) => {
 	inspect.mockResolvedValueOnce([seen]).mockResolvedValueOnce(bad);
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(close).toHaveBeenCalledOnce();
@@ -227,4 +230,37 @@ test('rejects absent PNGs, failed browser tests and compile errors despite prior
 	build.mockResolvedValueOnce({ success: false, outputs: [] });
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(browser.close).toHaveBeenCalledTimes(3);
+});
+
+test('renders each planned state independently and rejects a stale marker before capture', async () => {
+	const states = ['empty', 'pending approval'];
+	const row = { ...header, states };
+	const input = request(JSON.stringify({ files }), [row, footer]);
+	const entries: string[] = [];
+	inspect.mockImplementation(async () => {
+		const entry = modules.get(origin + '/mount.js')!;
+		entries.push(entry);
+		const state = states.find((name) => entry.includes(name));
+		return [{ ...seen, state }];
+	});
+	const result = await invoke(input);
+	expect(result.states.map((r: { state: string }) => r.state)).toEqual(states);
+	const paths = new Set<string>();
+	for (const [i, r] of result.states.entries()) {
+		expect(r.screenshots.map((s: { width: number }) => s.width)).toEqual([1440, 768, 390]);
+		for (const shot of r.screenshots) {
+			paths.add(shot.path);
+			const index = JSON.parse(readFileSync(join(dirname(shot.path), 'Header.json'), 'utf8'));
+			expect(index).toMatchObject({
+				state: states[i],
+				codeSha256: result.codeSha256,
+				screenshots: r.screenshots
+			});
+		}
+	}
+	expect(paths.size).toBe(6);
+	expect(entries).toHaveLength(6);
+	inspect.mockResolvedValue([{ ...seen, state: 'empty' }]);
+	await expect(invoke(input)).rejects.toMatchObject(failure);
+	expect(screenshot).toHaveBeenCalledTimes(9);
 });

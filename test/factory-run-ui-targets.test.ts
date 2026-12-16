@@ -82,9 +82,14 @@ function fixture(repo: TemporaryRepo, overrides: Record<string, unknown> = {}) {
 
 test('prepares declared new and uniquely resolved existing files from the exact committed bytes', async () => {
 	await withTempRepo(async (repo) => {
-		const req = fixture(repo);
+		const states = [
+			{ name: 'empty', when: 'no mail', shows: 'Empty inbox' },
+			{ name: 'disabled', notApplicable: 'read only' },
+			{ name: 'populated', when: 'mail arrives', shows: 'Subjects' }
+		];
+		const req = fixture(repo, { uiWiring: { states } });
 		write(repo.root, planPath, 'uncommitted edit');
-		const common = { planSha256: req.planSha256 };
+		const common = { planSha256: req.planSha256, states: ['empty', 'populated'] };
 		const expected = [
 			{
 				...common,

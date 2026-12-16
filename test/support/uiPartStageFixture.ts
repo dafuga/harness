@@ -43,13 +43,15 @@ function requests(root: string) {
 }
 
 function fakeBrowser(step: <T>(name: string, value: T) => Promise<T>, mounts: string[]) {
-	let width = 0;
+	let width = 0,
+		height = 0;
 	const contextClose = vi.fn(() => step('context-close', undefined));
 	const browserClose = vi.fn(() => step('browser-close', undefined));
 	const page = {
 		on: () => {},
-		setViewportSize: (size: { width: number }) => {
+		setViewportSize: (size: { width: number; height: number }) => {
 			width = size.width;
+			height = size.height;
 			return step('viewport-' + width, undefined);
 		},
 		goto: () => step('navigate-' + width, undefined),
@@ -57,7 +59,7 @@ function fakeBrowser(step: <T>(name: string, value: T) => Promise<T>, mounts: st
 			evaluateAll: (_: unknown, part: string) =>
 				step('inspect-' + width, [{ part, visible: true, meaningful: true, fits: true }])
 		}),
-		screenshot: () => step('screenshot-' + width, syntheticPng(width, 844))
+		screenshot: () => step('screenshot-' + width, syntheticPng(width, height))
 	};
 	const context = {
 		route: async (_pattern: string, handler: (route: unknown) => Promise<unknown>) => {
