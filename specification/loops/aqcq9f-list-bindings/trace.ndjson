@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-16T10:36:52.366Z","name":"aqcq9f-list-bindings","goal":"Prove repeated rows bind once, distinct controls remain, catalog owners and component sheets survive plan publication","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-16T10:37:50.966Z","loop":"aqcq9f-list-bindings","step":"spec","evidence":"One collection field per repeating list with row controls retained, catalog paths reused, isolated sheets from mock factory."}

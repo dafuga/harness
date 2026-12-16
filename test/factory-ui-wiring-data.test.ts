@@ -94,3 +94,37 @@ test('placeBadge avoids text obstacle boxes above a card button', () => {
 	const ny = Math.min(Math.max(badge.cy, headingAbove.y), headingAbove.y + headingAbove.height);
 	expect(Math.hypot(badge.cx - nx, badge.cy - ny)).toBeGreaterThanOrEqual(badge.r);
 });
+
+const tasksHtml = `<main><button id="add">New task</button>
+<ul class="ny-grid" data-list="tasks" data-component="TaskList">
+<li><h2 class="ny-q">First title</h2><div class="ny-state">Ready</div><button id="open-1">Open</button></li>
+<li><h2 class="ny-q">Second title</h2><div class="ny-state">Done</div><button id="open-2">Open</button></li>
+</ul></main>`;
+const owner = 'packages/hub/src/components/TaskList.svelte';
+const tasks = {
+	kind: 'page',
+	'target name': 'Tasks',
+	'shared library index': [{ name: 'TaskList', path: owner }],
+	'plan-shared output': [{ name: 'TaskList' }],
+	domElements: ['add', 'open-1', 'open-2'].map(id => ({ tag: 'button', selector: 'button#' + id })),
+	artboardDataFields: extractHtmlDataFields(tasksHtml)
+};
+
+test('repeated records use a collection prop and one action per row operation', () =>
+	withTempRepo(({root}) => {
+		const plan = planUi(root, 'Tasks', planningInventory(tasks), proposeUiWiring(root,tasks));
+		expect(plan.issues).toEqual([]);
+		expect(plan.bindings).toHaveLength(3);
+		expect(plan.bindings.filter(b => b.component === owner)).toEqual(expect.arrayContaining([
+			expect.objectContaining({kind:'field',prop:'tasks',list:{itemFields:['title','state']}}),
+			expect.objectContaining({kind:'action',label:'Open'})
+		]));
+		expect(wiringSheet(plan)).not.toContain('Second title');
+		expect(wiringSheet(plan)).toContain('tasks[]');
+	}));
+
+test('implicit repeated grids group records without merging distinct overview destinations', () => {
+	const grid = tasksHtml.replace(' data-list="tasks" data-component="TaskList"', '');
+	expect(extractHtmlDataFields(grid)).toMatchObject([{selector:'main .ny-grid',list:{itemFields:['title','state']}}]);
+	expect(extractHtmlDataFields(homeHtml)).toHaveLength(5);
+});
