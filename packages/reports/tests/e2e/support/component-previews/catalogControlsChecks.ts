@@ -10,6 +10,11 @@ export async function assertCatalogControls({
 	variant,
 	viewport
 }: CatalogCheckContext) {
+	if (unit.id === 'reports.component.shared-primitives-atoms-html-iframe') {
+		const body = component.frameLocator('iframe').locator('body');
+		await expect(body).toContainText('Order #1048');
+		await expect(body).toHaveCSS('color-scheme', 'dark');
+	}
 	for (const field of await component
 		.locator(':is(.hx-revision, .hc-controls) .has-display select')
 		.all()) {
