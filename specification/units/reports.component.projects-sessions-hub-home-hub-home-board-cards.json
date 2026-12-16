@@ -95,11 +95,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "hub.function.projects-sessions-hub-home-view-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-board-card",
 			"via": "import",
 			"origin": "derived"
