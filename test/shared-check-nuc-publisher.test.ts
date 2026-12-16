@@ -65,3 +65,48 @@ test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 		}
 	}
 );
+
+test('admits installed scenarios and rejects shell changes and native spot tests', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const name = 'adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage';
+	const portable = {
+		id: 'examples-' + name + ':examples',
+		cwd: '.',
+		timeoutMs: 180000,
+		command: [
+			'/bin/sh',
+			'-c',
+			'bun test/verification-output.ts vitest test/examples/' + name + '.test.ts'
+		]
+	};
+	const mac = {
+		id: 'mac-tracker-inbox:mac-tracker-inbox',
+		cwd: 'packages/desktop',
+		timeoutMs: 180000,
+		browser: true,
+		command: [
+			'/bin/sh',
+			'-c',
+			'bun ../../test/verification-output.ts playwright tests/e2e/mac-tracker-inbox.spec.ts'
+		]
+	};
+	const plan = { mode: 'focused' as const, importsChecked: true as const, checks: [mac, portable] };
+	expect(nucSelection(plan)?.checks).toEqual([portable]);
+	portable.command[2] += ' && false';
+	expect(nucSelection(plan)).toBeUndefined();
+});
+
+test('admits only the installed ordered release commands', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const { planCheck, unitTestCommand } = await import('../scripts/run-checks');
+	const release = planCheck([]);
+	const checks = release.steps.map((id) => ({
+		id,
+		command: id === 'test:unit' ? unitTestCommand : ['bun', ...release.command(id)],
+		timeoutMs: 3600000
+	}));
+	const plan = { mode: 'release' as const, checks };
+	expect(nucSelection(plan)).toBe(plan);
+	checks.reverse();
+	expect(nucSelection(plan)).toBeUndefined();
+});

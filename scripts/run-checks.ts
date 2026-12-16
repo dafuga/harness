@@ -1,4 +1,16 @@
 // @harness-uid u_sbz3zzk4fx
+import { readFileSync } from 'node:fs';
+import type { CheckPlan, SharedCheck } from './shared-checks/sharedCheck.types';
+export const unitTestCommand = [
+	'bun',
+	'x',
+	'--no-install',
+	'vitest',
+	'run',
+	'--exclude',
+	'test/**/*.e2e.test.ts'
+];
+
 import type { CheckPart } from './run-checks.types';
 
 /** The release check order. The shared service runs these steps one at a time. */
@@ -119,4 +131,75 @@ if (import.meta.main) {
 			stderr: 'inherit'
 		}).exited;
 	});
+}
+
+// The installed runner defines the trusted commands, never the candidate's shell templates.
+const macSpotChecks = new Set(
+	[
+		'project-overview-electron',
+		'native-desktop',
+		'mac-tracker-inbox',
+		'mac-tracker-realtime',
+		'project-overview-publisher'
+	].map((name) => 'packages/desktop/tests/e2e/' + name + '.spec.ts')
+);
+
+export function isMacSpot({ id, cwd, command }: SharedCheck) {
+	return (
+		macSpotChecks.has(id) ||
+		(cwd === 'packages/desktop' &&
+			command.some((arg) => arg.split(' ').some((word) => macSpotChecks.has(cwd + '/' + word))))
+	);
+}
+
+// Scenario IDs are not filenames. Only accept the installed scenario's exact runner and target.
+export function linuxScenario({ id, cwd, command, timeoutMs, browser }: SharedCheck) {
+	const [scenario, name, ...rest] = id.split(':');
+	if (!name || rest.length || !/^[a-zA-Z0-9_-]+$/.test(scenario)) return false;
+	try {
+		const path = new URL('../specification/scenarios/' + scenario + '.json', import.meta.url);
+		const installed = JSON.parse(readFileSync(path, 'utf8'));
+		if (installed.id !== scenario) return false;
+		const test = installed.tests.find((step: { id: string }) => step.id === name);
+		if (!test || (test.cwd ?? '.') !== cwd || (test.timeoutMs ?? 600000) !== timeoutMs)
+			return false;
+		const expected = scenarioCommand(test.runner, test.target);
+		if (
+			!expected ||
+			Boolean(browser) !==
+				(test.kind === 'e2e' || test.fullOnly === true || expected.includes('playwright'))
+		)
+			return false;
+		return JSON.stringify(command) === JSON.stringify(['/bin/sh', '-c', expected]);
+	} catch {
+		return false;
+	}
+}
+
+function scenarioCommand(runner: string, target: string) {
+	if (runner === 'vitest') return 'bun x vitest run ' + target;
+	if (runner === 'playwright') return 'bun x playwright test ' + target;
+	if (
+		runner === 'command' &&
+		/^(?:bun (?:x |(?:[.][.]\/){0,2}test\/verification-output.ts )(?:vitest|playwright) |node |ENTITY_PREVIEW_HOME=output\/entity-preview bun x playwright )/.test(
+			target
+		)
+	)
+		return target;
+}
+
+// Only the installed release matrix may select aggregate commands.
+export function releaseSelection(plan: CheckPlan) {
+	const release = planCheck([]);
+	if (plan.setup?.length || plan.checks.length !== release.steps.length) return;
+	const valid = plan.checks.every(({ id, command, cwd, timeoutMs }, index) => {
+		const expected = id === 'test:unit' ? unitTestCommand : ['bun', ...release.command(id)];
+		return (
+			id === release.steps[index] &&
+			cwd === undefined &&
+			timeoutMs === 3600000 &&
+			JSON.stringify(command) === JSON.stringify(expected)
+		);
+	});
+	return valid ? plan : undefined;
 }

@@ -9,15 +9,7 @@ import { memoryReserve } from '../../src/services/execution-runtimes/resource-qu
 import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfig';
 import type { SharedCheck } from './sharedCheck.types';
 
-export const unitTestCommand = [
-	'bun',
-	'x',
-	'--no-install',
-	'vitest',
-	'run',
-	'--exclude',
-	'test/**/*.e2e.test.ts'
-];
+export { unitTestCommand } from '../run-checks';
 
 export function isRootUnitCheck(check: SharedCheck): boolean {
 	return check.id === 'test:unit' && check.command[3] === 'vitest';

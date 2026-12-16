@@ -201,3 +201,18 @@ test.each(['split', 'split-omit', 'split-fail'])(
 	},
 	15000
 );
+
+test('MOCK routes a lone non-exact request through the candidate lease', async () => {
+	const home = await createTempDirectory('single-nuc-');
+	try {
+		const proof = isolatedTransport(home, 'single');
+		expect(proof.status, JSON.stringify(proof.result)).toBe('passed');
+		expect(proof.offered).toBe(true);
+		expect(proof.refs).toBe('');
+		expect(proof.local).toContain('packages/desktop/tests/e2e/project-overview-electron.spec.ts');
+		expect(proof.local).not.toContain('test/resource-scripts.test.ts');
+		expect(proof.result.checks).toHaveLength(2);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 15000);
