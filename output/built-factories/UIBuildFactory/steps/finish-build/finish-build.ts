@@ -89,7 +89,6 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 		trackerItem: trackerItem ?? item,
 		branch,
 		requestedBranch: branch,
-		pushedBranch: branch,
 		name: text(initial.name) ?? 'ui-build-factory',
 		file: text(initial.file) ?? 'build.json',
 		from: text(initial.from) ?? 'main',
@@ -125,14 +124,16 @@ export async function executeFinishBuild(
 	const result = await deps.git('push-branch', { branch: build.branch, remote });
 	if (result?.ok !== true || (result.branch !== undefined && result.branch !== build.branch))
 		fail('BUILD_CANCELLED', 'Build branch push refused');
+	const pushed = result.pushed !== false;
+	const publication = pushed ? { pushed, pushedBranch: build.branch } : { pushed };
 	return {
-		receipt: { ...initial, ...build, pushed: true, receiptStatus: 'completed', resumable: false },
+		receipt: { ...initial, ...build, ...publication, receiptStatus: 'completed', resumable: false },
 		'build-sheet': {
 			...build,
 			remote,
 			buildBranch: build.branch,
 			passed: true,
-			pushed: true,
+			...publication,
 			waves: input['dependency-waves'],
 			'test-results': {
 				module: input['module-test-result'],

@@ -95,7 +95,7 @@ export async function executeWriteInitialReceipt(input: Record<string, unknown>,
     receiptStatus: receiptStatus || 'continue',
     resumable: typeof validated['resumable'] === 'boolean' ? validated['resumable'] : true,
     trackerItem,
-    pushed: true,
+    pushed: pushResult.pushed !== false,
   };
   return { 'initial-receipt': initialReceipt };
 }

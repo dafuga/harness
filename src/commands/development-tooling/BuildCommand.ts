@@ -93,7 +93,7 @@ export class BuildCommand {
 			.option('--goal <text>', 'Brief.')
 			.option('--from <item>', 'Use an existing request.')
 			.option('--canvas <name>', 'Design canvas.')
-			.option('--no-publish', 'Skip publishing the design.')
+			.option('--no-publish', 'Keep UI factory Git changes local.')
 			.option('--manifest <path>', 'Path to the approved design manifest.')
 			.option('--shared-only', 'Plan only shared parts.')
 			.option('--parts <part...>', 'Named parts to build.')
