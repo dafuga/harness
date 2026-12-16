@@ -2693,12 +2693,7 @@
 			"coverage": "required",
 			"units": ["hub.page.reminders"]
 		},
-		{
-			"id": "hub-page-root",
-			"title": "/",
-			"coverage": "required",
-			"units": ["hub.page.root"]
-		},
+		{ "id": "hub-page-root", "title": "/", "coverage": "required", "units": ["hub.page.root"] },
 		{
 			"id": "hub-page-settings",
 			"title": "/settings",
@@ -6258,6 +6253,18 @@
 			"coverage": "required"
 		},
 		{
+			"id": "reports-component-harness-harness-icon-icon-mic",
+			"title": "Explorer icon: icon-mic",
+			"units": ["reports.component.harness-harness-icon"],
+			"coverage": "required"
+		},
+		{
+			"id": "reports-component-harness-harness-icon-icon-stop",
+			"title": "Explorer icon: icon-stop",
+			"units": ["reports.component.harness-harness-icon"],
+			"coverage": "required"
+		},
+		{
 			"id": "reports-component-harness-harness-icon-icon-empty",
 			"title": "Explorer icon: icon-empty",
 			"units": ["reports.component.harness-harness-icon"],
@@ -9337,21 +9344,9 @@
 		}
 	],
 	"viewports": [
-		{
-			"id": "desktop",
-			"width": 920,
-			"height": 700
-		},
-		{
-			"id": "tablet",
-			"width": 768,
-			"height": 900
-		},
-		{
-			"id": "mobile",
-			"width": 390,
-			"height": 844
-		}
+		{ "id": "desktop", "width": 920, "height": 700 },
+		{ "id": "tablet", "width": 768, "height": 900 },
+		{ "id": "mobile", "width": 390, "height": 844 }
 	],
 	"tests": [
 		{
