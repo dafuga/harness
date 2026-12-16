@@ -27,7 +27,7 @@ const attributes: Record<string, Record<string, unknown>> = {
 		height: 90,
 		title: 'Order status',
 		srcdoc:
-			'<!doctype html><html lang="en"><meta name="color-scheme" content="dark"><title>Order status</title><body><strong>Order #1048</strong><p>Ready for pickup</p></body></html>'
+			'<!doctype html><html lang="en"><style>:root{color-scheme:dark}</style><title>Order status</title><body><strong>Order #1048</strong><p>Ready for pickup</p></body></html>'
 	},
 	audio: { controls: true, src: '/media/preview.wav' },
 	video: { controls: true, width: 180, height: 110 },
