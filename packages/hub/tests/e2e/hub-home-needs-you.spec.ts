@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { openTasks } from './hub-workspace-fixture';
 import { needsYouHome } from './hub-home-fixture';
 import { liveNeedsYouHome, recordAnswerMotion } from './hub-home-answer-motion';
 import { captureNeedsYou } from './hub-home-capture';
@@ -28,10 +27,10 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			).toHaveText(/^\s*2\s*Needs you\s*$/);
 		else await expect(needsYou(page).locator('.hb-column-head .hb-count')).toHaveText('2');
 		await expect(rowOf(page, 'harbor')).toContainText(/waiting \d+[mhd].*Ship harbor\?/s);
-		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
+		await expect(needsYou(page).getByRole('group', { name: 'Choose an answer' })).toHaveCount(2);
 		await expect(needsYou(page).locator('input, textarea, select, form')).toHaveCount(0);
-		await expect(rowOf(page, 'harbor').getByText('Merges and releases.')).toHaveCount(0);
-		await expect(rowOf(page, 'harbor').getByText('Waits a day.')).toHaveCount(0);
+		await expect(rowOf(page, 'harbor').getByText('Merges and releases.')).toBeVisible();
+		await expect(rowOf(page, 'harbor').getByText('Waits a day.')).toBeVisible();
 		const widths = await page.evaluate(() => [
 			document.documentElement.scrollWidth,
 			window.innerWidth
@@ -57,11 +56,12 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(rowOf(page, 'harbor').getByRole('button', { name: /^Answer / })).toBeFocused();
 		fixture.snapshot.agents[0].question = 'Approve the Nudge production window, Sat 09:00?';
 		await page.goto('/?view=needs-you');
-		await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
-		const listed = page.getByRole('region', { name: /^Blocked - needs you/ });
-		await expect(listed.getByRole('button', { name: 'Talk to Chief of Staff' })).toHaveCount(2);
-		await expect(page.getByRole('region', { name: 'Agents', exact: true })).toHaveCount(0);
-		await captureNeedsYou(page, `hub-needs-you-page-${size}`);
+		await expect(page).toHaveURL('/?page=tasks', { timeout: 45_000 });
+		const listed = needsYou(page);
+		await expect(rows).toHaveCount(2);
+		await expect(page.getByRole('region', { name: /^Blocked - needs you/ })).toHaveCount(0);
+		await expect(listed.getByText('Recommended', { exact: true })).toHaveCount(2);
+		await captureNeedsYou(page, `hub-tasks-questions-${size}`);
 		for (const agent of fixture.snapshot.agents) {
 			for (const option of agent.options ?? []) {
 				await expect(listed.getByText(option.effect, { exact: true })).toBeVisible();
@@ -88,9 +88,8 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		}
 		await expect(hold).toBeEnabled();
 		await expect(listed.getByRole('status')).toContainText('Answer not sent');
-		await page.getByRole('link', { name: 'Home', exact: true }).click();
-		await openTasks(page);
-		await showColumn(page, 'Needs you');
+		await expect(cardPanel(page)).toHaveCount(0);
+		await expect(widget(page)).toHaveCount(0);
 		await expect(rows).toHaveCount(2);
 
 		await talk(page, 'harbor');
@@ -148,6 +147,51 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	});
 }
 
+for (const size of ['desktop', 'tablet', 'phone'] as const)
+	test(`Tasks questions accept direct answers and protect sensitive choices (${size})`, async ({
+		page
+	}) => {
+		const fixture = await needsYouHome(page, size, 'two-asks');
+		const chief = rowOf(page, 'Chief of Staff');
+		const approve = chief.getByRole('button', { name: /Approve Saturday/ });
+		await approve.click();
+		const confirm = page.getByRole('dialog', { name: 'Confirm answer' });
+		await expect(confirm).toContainText('Approve Saturday 09:00');
+		await captureNeedsYou(page, `tasks-confirm-${size}`);
+		await confirm.getByRole('button', { name: 'Cancel' }).click();
+		await expect(approve).toBeFocused();
+		await chief.getByRole('button', { name: /Other…/ }).click();
+		const other = page.getByRole('dialog', { name: 'Other answer' });
+		await expect(other.getByRole('textbox', { name: 'Your answer' })).toBeFocused();
+		await expect(needsYou(page).locator('textarea, form')).toHaveCount(0);
+		await captureNeedsYou(page, `tasks-other-${size}`);
+		await page.keyboard.press('Escape');
+		await expect(other).toBeHidden();
+		expect(fixture.sent).toHaveLength(0);
+		const harbor = rowOf(page, 'harbor');
+		await harbor.getByRole('button', { name: /Ship harbor now.*Recommended/s }).click();
+		await expect.poll(() => fixture.sent.length).toBe(1);
+		expect(fixture.sent[0]).toMatchObject({
+			kind: 'answer',
+			itemId: 'item-harbor',
+			question: 'Ship harbor?',
+			option: 1,
+			text: 'Ship harbor now'
+		});
+		await expect(harbor).toHaveCount(0);
+		await expect(cardPanel(page)).toHaveCount(0);
+		await expect(widget(page)).toHaveCount(0);
+		await approve.click();
+		await confirm.getByRole('button', { name: 'Confirm answer' }).click();
+		await expect.poll(() => fixture.sent.length).toBe(2);
+		expect(fixture.sent[1]).toMatchObject({
+			kind: 'answer',
+			confirmed: true,
+			text: 'Approve Saturday 09:00'
+		});
+		await expect(chief).toHaveCount(0);
+	});
+
 test('closing the chat returns focus to the card that asked', async ({ page }) => {
 	await needsYouHome(page, 'desktop', 'two-asks');
 	await talk(page, 'harbor');
@@ -184,7 +228,7 @@ test('a written answer to a deploy question is sent only after its confirm step'
 	page
 }) => {
 	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
-	const panel = await openAsk(page, 'Chief of Staff');
+	const panel = rowOf(page, 'Chief of Staff');
 	await panel.getByRole('button', { name: /^Other…/ }).click();
 	const modal = page.getByRole('dialog', { name: 'Other answer' });
 	await modal.getByRole('textbox', { name: 'Your answer' }).fill('Sunday instead.');

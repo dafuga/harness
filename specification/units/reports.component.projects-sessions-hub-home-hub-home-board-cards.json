@@ -45,7 +45,7 @@
 			},
 			{
 				"name": "HubHomeBoardCards.answers",
-				"type": "Pick<HomeCardsProps, 'send' | 'receipt'>",
+				"type": "{ send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt> }",
 				"required": false,
 				"default": "undefined (omitted)",
 				"description": "Sends answers and checks delivery receipts for inline questions. Omit for summary-only cards."

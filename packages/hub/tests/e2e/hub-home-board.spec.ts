@@ -72,9 +72,14 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(titles(page, 'Needs you')).toHaveText([title]);
 		const card = needCards(page);
 		await expect(card).toContainText('Which layout should the catalogue open with?');
-		await expect(card.getByRole('group', { name: 'Choose an answer' })).toHaveCount(0);
+		const inline = card.getByRole('group', { name: 'Choose an answer' });
+		await expect(inline.getByRole('button')).toHaveText([
+			/Grid.*Recommended.*Shows every packet/s,
+			/List.*One packet per row/s,
+			/Other/
+		]);
 		await captureNeedsYou(page, `board-${size}`);
-		await expect(card.getByRole('button'), 'One answer target per card').toHaveCount(1);
+		await expect(card.getByRole('button', { name: /^Answer / })).toHaveCount(1);
 		const trigger = card.getByRole('button', { name: 'Answer ' + title });
 		const panel = cardPanel(page);
 		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });

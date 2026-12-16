@@ -177,6 +177,7 @@
 				{#if entry.cards.length}
 					<HubHomeBoardCards
 						cards={entry.cards}
+						answers={entry.id === 'needs' && !view.native ? { send, receipt } : undefined}
 						label={`${entry.label} tasks`}
 						now={view.now}
 						{show}

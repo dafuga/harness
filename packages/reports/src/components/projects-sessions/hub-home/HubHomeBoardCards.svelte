@@ -3,7 +3,10 @@
 <!-- @harness-uid u_hyu4ymw66r -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { HomeCardsProps } from './hubHomeView.types';
+	import type {
+		HomeChatReceipt,
+		SendHomeChat
+	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { askKey } from './hubHomeChatContext.svelte';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
@@ -20,7 +23,7 @@
 		cards: BoardViewCard[];
 		label: string;
 		now: number;
-		answers?: Pick<HomeCardsProps, 'send' | 'receipt'>;
+		answers?: { send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt> };
 		show: (key: string, trigger: HTMLElement) => void;
 	} = $props();
 	const windowed = $derived(cards.length > 24);
