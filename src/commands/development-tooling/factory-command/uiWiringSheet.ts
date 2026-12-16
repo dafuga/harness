@@ -172,16 +172,16 @@ export async function renderWiringSheetPng(
 	root: string,
 	plan: z.infer<typeof wiring>,
 	outPath: string,
-	width = 1440,
-	mock = false
+	width = 1440
 ): Promise<void> {
-	await shootSheetPng(root, wiringSheet(plan, mock), width, outPath);
+	await shootSheetPng(root, wiringSheet(plan), width, outPath);
 }
 
 async function writePlanFiles(
 	cfg: FactoryRunConfig,
 	files: ReturnType<typeof runArtifacts>,
-	plan: z.infer<typeof wiring>
+	plan: z.infer<typeof wiring>,
+	html: string
 ): Promise<string | undefined> {
 	const planJson =
 		JSON.stringify(
@@ -192,7 +192,7 @@ async function writePlanFiles(
 	files.write('plan.json', planJson);
 	if (!plan.views?.length) return undefined;
 	const sheetPng = join(cfg.outDir, 'ui-wiring.png');
-	await renderWiringSheetPng(cfg.root, plan, sheetPng, 1440, cfg.mock);
+	await shootSheetPng(cfg.root, html, 1440, sheetPng);
 	return sheetPng;
 }
 
@@ -207,8 +207,9 @@ export async function publishWiringArtifacts(
 	const { path } = files.write('ui-wiring.json', json);
 	const sheets = componentSheets(plan);
 	sheets.forEach((entry) => files.write(entry.path, wiringSheet(entry.sheet, cfg.mock)));
-	const sheet = files.write('ui-wiring.html', wiringSheet(plan, cfg.mock, sheets)).path;
-	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan);
+	const html = wiringSheet(plan, cfg.mock, sheets);
+	const sheet = files.write('ui-wiring.html', html).path;
+	const sheetPng = build ? undefined : await writePlanFiles(cfg, files, plan, html);
 	const gaps = missingFactories(plan);
 	const canAdapt = build && !plan.issues.length && !gaps.length;
 	const adapter = canAdapt ? files.write('ui-bindings.mjs', bindingModule(plan)).path : undefined;

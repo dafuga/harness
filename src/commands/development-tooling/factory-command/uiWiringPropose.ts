@@ -9,7 +9,7 @@ import {
 	SVELTE_PATH_RE,
 	toSveltePath
 } from './uiWiringGuard';
-import { inventoryItems, planningInventory } from './uiWiringInventory';
+import { inventoryItems, planningInventory, rowOperations } from './uiWiringInventory';
 import { matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
 import { type proposal, uiStates } from './uiWiringPlan';
 
@@ -169,7 +169,17 @@ function alignOwner(inferred: Binding, item?: Binding): Binding {
 	return { ...inferred, component: item.component, selector: item.selector };
 }
 
-export function mergeBindings(fallback: Binding[], rawBindings: Binding[]) {
+function canonicalActions(rawBindings: Binding[], input: Record<string, unknown>) {
+	const operations = rowOperations(planningInventory(input));
+	return rawBindings.map((binding) => {
+		if (binding.kind !== 'action') return binding;
+		const op = operations.get(canonicalSelectorId(binding.selector) ?? binding.selector);
+		return op ? { ...binding, selector: op.selector, label: op.label } : binding;
+	});
+}
+
+export function mergeBindings(fallback: Binding[], raw: Binding[], input: Record<string, unknown>) {
+	const rawBindings = canonicalActions(raw, input);
 	const fallbackRoutes = fallback.filter((b) => b.kind === 'route');
 	const fallbackOther = fallback.filter((b) => b.kind !== 'route');
 	const lists = fallback.filter((b) => b.list);

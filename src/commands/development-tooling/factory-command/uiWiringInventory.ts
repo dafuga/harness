@@ -156,7 +156,7 @@ function listOwner(name: string) {
 	return toPascalCase(name.replace(/s$/i, '')) + 'List';
 }
 
-function rowOperations(value: unknown[]) {
+export function rowOperations(value: unknown[]) {
 	const aliases = new Map<
 		string,
 		{ selector: string; label: string; component?: string; listOwner: string }

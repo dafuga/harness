@@ -9,6 +9,7 @@ import {
 	extractHtmlDataFields,
 	extractShellDataFields
 } from '../src/commands/development-tooling/factory-command/uiWiringDataFields';
+import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
 import { planningInventory } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { placeBadge } from '../src/commands/development-tooling/factory-command/uiWiringPlacement';
 import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
@@ -134,6 +135,13 @@ test('repeated records use a collection prop and one action per row operation', 
 			])
 		);
 		expect(wiringSheet(plan)).not.toContain('Second title');
+		const open = plan.bindings.find((b) => b.label === 'Open');
+		const merged = mergeInferredProposal(root, tasks, {
+			bindings: [{ ...open, selector: '#open-2', prop: 'openSecond' }]
+		});
+		expect(merged.bindings.map((b) => b.selector).sort()).toEqual(
+			plan.bindings.map((b) => b.selector).sort()
+		);
 		expect(wiringSheet(plan)).toContain('tasks[]');
 	}));
 

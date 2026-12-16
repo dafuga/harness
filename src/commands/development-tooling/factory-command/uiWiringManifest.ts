@@ -216,7 +216,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 					apiRequest: b.apiRequest ?? resolveStepApiRequest(b, catalog)
 				}))
 		: [];
-	const bindings = mergeBindings(fallback.bindings, rawBindings);
+	const bindings = mergeBindings(fallback.bindings, rawBindings, input);
 	const candidate = { bindings, states: mergeStates(rec.states, fallback.states) };
 	return proposal.safeParse(candidate).success ? candidate : fallback;
 }
