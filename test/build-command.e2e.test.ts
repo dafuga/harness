@@ -101,6 +101,45 @@ test(
 	30_000
 );
 
+test(
+	'build judge replays saved code without starting a build',
+	() =>
+		withTempDir('replay-cli-', async (root) => {
+			const plan = {
+				name: 'Example',
+				parts: [
+					{
+						name: 'Check',
+						stepId: 'check',
+						unitId: 'check',
+						unitKind: 'function',
+						designRowsCovered: [],
+						contract: { inputs: [], outputs: ['ready'], errors: [] },
+						judgeRows: [{ id: 'ready', lane: 'unit', scenario: 'success', checkMode: 'contract' }]
+					}
+				]
+			};
+			await writeFile(join(root, 'plan.json'), JSON.stringify(plan));
+			const dir = join(root, 'built', 'steps', 'check');
+			await mkdir(dir, { recursive: true });
+			const file = join(dir, 'check.ts');
+			const args = ['build', 'judge', 'Example', '--out', 'built', '--plan', 'plan.json', '--json'];
+			const env = { HARNESS_LEGACY_COMMANDS: '1' };
+			await writeFile(file, 'export async function executeCheck(){return {ready:true}}');
+			const result = await runHarness(args, root, false, env);
+			expect(result.exitCode).toBe(0);
+			expect(JSON.parse(result.stdout)).toMatchObject({
+				passed: true,
+				parts: [{ stepId: 'check', passed: true }]
+			});
+			await writeFile(file, 'export function (');
+			const failed = await runHarness(args, root, false, env);
+			expect(failed.exitCode).toBe(1);
+			expect(JSON.parse(failed.stdout)).toMatchObject({ passed: false });
+		}),
+	30000
+);
+
 async function cardManifest() {
 	return JSON.parse(
 		await readFile(
