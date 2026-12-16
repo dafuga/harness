@@ -61,6 +61,9 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		await expect(rows).toHaveCount(2);
 		await expect(page.getByRole('region', { name: /^Blocked - needs you/ })).toHaveCount(0);
 		await expect(listed.getByText('Recommended', { exact: true })).toHaveCount(2);
+		const question = rowOf(page, 'harbor');
+		await question.evaluate((card) => card.scrollIntoView({ block: 'center' }));
+		await expect(question.getByText('Recommended', { exact: true })).toBeInViewport();
 		await captureNeedsYou(page, `hub-tasks-questions-${size}`);
 		for (const agent of fixture.snapshot.agents) {
 			for (const option of agent.options ?? []) {

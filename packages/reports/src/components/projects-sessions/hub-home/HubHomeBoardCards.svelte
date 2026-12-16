@@ -23,7 +23,11 @@
 		cards: BoardViewCard[];
 		label: string;
 		now: number;
-		answers?: { send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt> };
+		answers?: {
+			send: SendHomeChat;
+			receipt: (id: string) => Promise<HomeChatReceipt>;
+			present: (key: string, content: Snippet | null) => void;
+		};
 		show: (key: string, trigger: HTMLElement) => void;
 	} = $props();
 	const windowed = $derived(cards.length > 24);
@@ -43,12 +47,6 @@
 		windowed && viewport.visible ? Math.max(0, offsets[cards.length] - offsets[range.end] - gap) : 0
 	);
 	const visible = $derived(windowed ? cards.slice(range.start, range.end) : cards);
-
-	// Keep the confirmation and written answer dialogs outside the scrolling list.
-	let detail = $state<{ key: string; content: Snippet } | null>(null);
-	$effect(() => {
-		if (detail && !visible.some(({ ask }) => ask && askKey(ask) === detail?.key)) detail = null;
-	});
 
 	function updateHeights(entries: ResizeObserverEntry[]) {
 		let next: Map<string, number> | undefined;
@@ -132,7 +130,7 @@
 						{ask}
 						send={answers.send}
 						receipt={answers.receipt}
-						present={(content) => (detail = content ? { key: askKey(ask), content } : null)}
+						present={(content) => answers?.present(askKey(ask), content)}
 					/>
 				{/key}
 			{/if}
@@ -149,4 +147,3 @@
 		<hx-li aria-hidden="true" style={`block-size: ${after}px`}></hx-li>
 	{/if}
 </hx-ul>
-{@render detail?.content()}

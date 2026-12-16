@@ -45,10 +45,10 @@
 			},
 			{
 				"name": "HubHomeBoardCards.answers",
-				"type": "{ send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt> }",
+				"type": "{ send: SendHomeChat; receipt: (id: string) => Promise<HomeChatReceipt>; present: (key: string, content: Snippet | null) => void }",
 				"required": false,
 				"default": "undefined (omitted)",
-				"description": "Sends answers and checks delivery receipts for inline questions. Omit for summary-only cards."
+				"description": "Sends answers, checks receipts and presents dialogs outside the board columns. Omit for summary-only cards."
 			},
 			{
 				"name": "HubHomeBoardCards.show",
@@ -61,7 +61,7 @@
 			{
 				"name": "HubHomeBoardCards",
 				"type": "markup",
-				"description": "Scrollable task list with measured rows, inline answers and any active answer dialog outside the list."
+				"description": "Scrollable task list with measured rows, inline answers and dialog requests for the parent board."
 			}
 		],
 		"errors": [],

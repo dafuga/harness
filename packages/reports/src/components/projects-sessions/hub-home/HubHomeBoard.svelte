@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bbrd23 -->
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { startColumn } from './hubColumnStart';
 	import type { BoardColumnId } from './hubHomeBoardView.types';
@@ -41,6 +41,13 @@
 	/** Hide a submitted question while Tracker processes it. */
 	const asks = $derived(view.openAsks.filter((ask) => !chat?.answers.get(askKey(ask))?.dismissed));
 	const board = $derived(boardView(live, asks, { project, search }));
+	let dialog = $state<{ key: string; content: Snippet } | null>(null);
+	function present(key: string, content: Snippet | null) {
+		dialog = content ? { key, content } : null;
+	}
+	$effect(() => {
+		if (dialog && !asks.some((ask) => askKey(ask) === dialog?.key)) dialog = null;
+	});
 	/** A phone shows one column: the one picked, else Needs you while a question is open. */
 	const column = $derived.by(() => {
 		if (chosen) return chosen;
@@ -177,7 +184,7 @@
 				{#if entry.cards.length}
 					<HubHomeBoardCards
 						cards={entry.cards}
-						answers={entry.id === 'needs' && !view.native ? { send, receipt } : undefined}
+						answers={entry.id === 'needs' && !view.native ? { send, receipt, present } : undefined}
 						label={`${entry.label} tasks`}
 						now={view.now}
 						{show}
@@ -199,6 +206,7 @@
 			{receipt}
 		/>{/if}
 	{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
+	{@render dialog?.content()}
 	{#if detail}<HubHomeBoardDetail
 			card={detail}
 			now={view.now}
