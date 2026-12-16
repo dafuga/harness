@@ -55,6 +55,11 @@ export class BuildCommand {
 	registerMode(command: Command, mode: 'design' | 'plan' | 'build') {
 		for (const kind of ['ui', 'component', 'page', 'feature'] as const) {
 			const target = this.uiTarget(command, kind, mode);
+			if (mode === 'design' || mode === 'build')
+				target.option(
+					'--hub-build <commit>',
+					'Require a Hub design snapshot from this build commit.'
+				);
 			if (mode === 'build')
 				target
 					.option('--verbose')

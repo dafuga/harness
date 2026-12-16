@@ -148,7 +148,12 @@ async function runFlowStep(
 	options: FactoryRunOptions
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step).then(wireStep(cfg, ctx, options, step.id));
-	const sample = prepareDesignStep(cfg.spec.name, cfg.root, step.id, loaded);
+	const sample = prepareDesignStep(
+		cfg.spec.name,
+		options.uiProjectRoot ?? cfg.root,
+		step.id,
+		loaded
+	);
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];

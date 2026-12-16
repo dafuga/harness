@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { loadSharedShell } from '../build-command/designSharedShell';
 import { factoryCommandModel } from './registerFactoryRun';
 import { join, resolve } from 'node:path';
 import { builtinFactoryRoot } from './factoryRunLoad';
@@ -57,6 +58,7 @@ function modeInputs(
 	const { name, kind, budget, item, mock } = info;
 	if (options.design)
 		return {
+			...(options.hubBuild !== undefined ? { 'hub-build': options.hubBuild } : {}),
 			'page-name': name,
 			'canvas-name': options.canvas ?? supplied['canvas-name'] ?? name,
 			'budget-usd': budget,
@@ -115,6 +117,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const mode = uiMode(options);
 	const factory = factories[mode];
 	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
+	checkHubDesign(mode, options, inputs);
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
@@ -134,6 +137,12 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	return mode === 'build'
 		? recordBuild(String(inputs.item ?? randomUUID()), mock, receipt)
 		: receipt;
+}
+
+function checkHubDesign(mode: string, options: BuildOptions, inputs: Record<string, unknown>) {
+	if (options.hubBuild !== undefined && mode !== 'design')
+		throw new ExpectedCliError('--hub-build requires design mode.');
+	if (mode === 'design') loadSharedShell(process.cwd(), inputs);
 }
 
 function selectFlow(options: BuildOptions, mock: boolean) {

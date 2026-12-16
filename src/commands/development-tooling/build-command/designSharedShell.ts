@@ -7,6 +7,7 @@ import {
 } from '../../../../packages/reports/src/utils/development-tooling/brandMark';
 import { ExpectedCliError } from '../../../core/errors';
 
+import { hubSnapshot, frameSnapshot, snapshotInstructions } from './designHubSnapshot';
 const reports = 'packages/reports/src';
 const hub = 'components/projects-sessions/hub-home';
 const kit = 'components/explorer-ui/explorer-kit';
@@ -82,8 +83,19 @@ function hubLayout(root: string, needsOnly: boolean) {
 
 /** Read the project's reviewed inputs. Standalone overlays and other projects never inherit Hub navigation. */
 export function loadSharedShell(root: string, input: Record<string, unknown>) {
-	if (!existsSync(join(root, reports, 'lib/styles/app-tokens.css'))) return undefined;
+	const project = existsSync(join(root, reports, 'lib/styles/app-tokens.css'));
+	if (!project && input['hub-build'] === undefined && input['hub-slot'] === undefined)
+		return undefined;
 	const target = [input['page-name'], input['canvas-name']].join(' ');
+	const snapshot = hubSnapshot(root, target, input);
+	if (snapshot)
+		return {
+			snapshot,
+			tokens: snapshot.tokens,
+			layout: undefined,
+			components: [],
+			palette: undefined
+		};
 	const useHub =
 		/\b(?:Hub|Needs[-_ ]?You|Tracker|Reminders|Tasks|Plans|Scheduled|Vault|Private|Lists|ConnectDevice|NewDevice|Xfeed|Projects|Agents|Settings)/i.test(
 			target
@@ -99,32 +111,47 @@ export function loadSharedShell(root: string, input: Record<string, unknown>) {
 			return variants ? name + ' (' + variants.join(', ') + ')' : name;
 		}
 	);
+
 	const layout = useHub ? hubLayout(root, /needs[-_ ]?you/i.test(target)) : undefined;
 	const palette = tokens.match(/--hx-color-[\w-]+:\s*#[a-f\d]+;/gi)?.join(' ');
-	return { tokens, layout, components, palette };
+	return { tokens, layout, components, palette, snapshot };
 }
 
 export function designInstructions(shell: NonNullable<ReturnType<typeof loadSharedShell>>) {
+	if (shell.snapshot) return snapshotInstructions(shell.snapshot);
 	const header = shell.layout
 		? `The command supplies the actual Hub header, modular logo and responsive navigation (${shell.layout.labels.join(', ')}). Draw only page content inside one main. No app header, navigation, sidebar or account controls. Available content widths desktop 1144, tablet 648, phone 358. Keep fixed controls clear of the mobile bottom tabs.`
 		: '';
 	return `Use the shared project design system. Use {{HARNESS_MARK}} for the Harness logo, never a letter. Components: ${shell.components.join(', ')}. Use CSS variables from the shared tokens, supplied by the command (dark then light): ${shell.palette}. ${header} Return a full HTML document, including title, charset and viewport. Put page styles in head and scope them to main and its descendants. No scripts or external resources.`;
 }
 
-export function frameDesign(shell: NonNullable<ReturnType<typeof loadSharedShell>>, html: string) {
+export function frameDesign(
+	shell: NonNullable<ReturnType<typeof loadSharedShell>>,
+	html: string,
+	size = '1440x900'
+) {
 	const { layout, tokens } = shell;
 	const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
 	const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1];
 	if (!head || !body || !/^\s*<!doctype html>/i.test(html))
 		throw new ExpectedCliError('Expected a complete design document.');
+	const css = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+	const meta = head.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+	if (shell.snapshot) {
+		const tags = meta.replace(/<meta\b[^>]*\bname=["']?artboard-size\b[^>]*>/gi, '');
+		return frameSnapshot(
+			shell.snapshot,
+			tags + '<meta name="artboard-size" content="' + size + '">',
+			body,
+			css
+		);
+	}
 	if (!layout)
 		return html
 			.replaceAll('{{HARNESS_MARK}}', mark())
 			.replace(/<\/head>/i, () => '<style>' + tokens + '</style></head>');
 	if (/<nav\b|class=["'](?:hh-topbar|hs-sidebar|hs-tabbar)/i.test(body))
 		throw new ExpectedCliError('Duplicate Hub navigation in page content.');
-	const css = [...head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
-	const meta = head.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
 	const content = body.replaceAll('{{HARNESS_MARK}}', layout.logo);
 	const frame = layout.frame.replace('<!-- PAGE_CONTENT -->', () => content);
 	return `<!doctype html><html lang="en" data-theme="light"><head>${meta}<style>${tokens}\n${layout.css}\nbody{margin:0}.design-page{background:var(--hx-color-background);flex:1;min-width:0}@scope (.design-page){${css}}</style></head><body>${frame}</body></html>`;

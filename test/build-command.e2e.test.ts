@@ -25,6 +25,7 @@ test.each([
 				'--out',
 				'result'
 			];
+			if (verb === 'design') await checkBuildPin(root, env);
 			const result = await runHarness(args, root, false, env);
 			const receipt = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
 			expect(receipt).toMatchObject({ name, mode: 'mock', paidCalls: 0, costUsd: 0 });
@@ -97,4 +98,38 @@ async function cardManifest() {
 			'utf8'
 		)
 	);
+}
+
+async function checkBuildPin(root: string, env: Record<string, string>) {
+	const dir = join(root, '.cache/harness/hub-design');
+	await mkdir(dir, { recursive: true });
+	await writeFile(
+		join(dir, 'home.json'),
+		JSON.stringify({
+			revision: 'a'.repeat(40),
+			tokens: ':root{}',
+			css: 'body{}',
+			frame: 'account-btn sidebar tabbar chief-btn fb-trigger <!-- COMPONENT -->'
+		})
+	);
+	const stale = await runHarness(
+		[
+			'design',
+			'component',
+			'HubQuotaRing',
+			'--hub-build',
+			'b'.repeat(40),
+			'--item',
+			'testitem',
+			'--mock',
+			'--no-publish',
+			'--out',
+			'stale'
+		],
+		root,
+		false,
+		env
+	);
+	expect(stale.exitCode).not.toBe(0);
+	expect(stale.stdout + stale.stderr).toContain('does not match the requested build');
 }

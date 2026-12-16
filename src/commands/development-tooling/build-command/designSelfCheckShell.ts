@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { FactoryLoadedStep } from '../factory-command/factoryRunLoad.types';
 import { designInstructions, frameDesign, loadSharedShell } from './designSharedShell';
 
+import { checkSnapshot } from './designHubSnapshot';
 const devices = [
 	['desktop', 1440, 900],
 	['tablet', 768, 1024],
@@ -45,13 +46,14 @@ function checkHub(body: string, device: string) {
 			fail('SELF_CHECK_NOT_CLEAN', device + ' lacks shared Hub shell ' + marker);
 }
 
-function checkDesign(input: Record<string, unknown>, hub: boolean) {
+function checkDesign(input: Record<string, unknown>, shell: ReturnType<typeof loadSharedShell>) {
 	const rendered = devices.flatMap(([device, width, height]) => {
 		const html = input[device + '-html'],
 			artboard = input[device + '-artboard'];
 		if (typeof html !== 'string' || typeof artboard !== 'string' || !artboard.trim())
 			fail('INVALID_REQUEST', 'Missing ' + device + ' artboard');
-		const title = checkDocument(html, device, hub);
+		const title = checkDocument(html, device, !!shell?.layout);
+		if (shell?.snapshot) checkSnapshot(shell.snapshot, html);
 		return ['light', 'dark'].map((theme) => {
 			const themed = html.replace(
 				/<html\b([^>]*)>/i,
@@ -101,12 +103,23 @@ function drawStep(root: string, loaded: FactoryLoadedStep, device: string) {
 		>;
 		const key = device + '-html';
 		if (typeof result[key] !== 'string') fail('INVALID_REQUEST', 'Missing ' + key);
-		return { ...result, [key]: frameDesign(shell, result[key]) };
+		const dimensions = devices.find(([name]) => name === device)!;
+		return {
+			...result,
+			[key]: frameDesign(shell, result[key], dimensions[1] + 'x' + dimensions[2])
+		};
 	};
 }
 
 // Keep the shared CSS in the saved document, out of repeated text-model context.
 function pageContent(html: string) {
+	if (html.includes('<style data-hub=')) {
+		const style = html.match(/<style>@scope \(\.design-component\)\{([\s\S]*?)\}<\/style>/)?.[1];
+		const body = html.match(
+			/<div class="design-component">([\s\S]*?)<\/div><!-- END COMPONENT -->/
+		)?.[1];
+		return '<style>' + style + '</style>' + body;
+	}
 	return html.replace(
 		/<style>\/\* @harness-uid[\s\S]*?@scope \(\.design-page\)\{/,
 		'<style>@scope (.design-page){'
@@ -125,6 +138,35 @@ function prepareReview(loaded: FactoryLoadedStep) {
 	};
 }
 
+function hasReviewIssues(report: Record<string, unknown>) {
+	return (
+		[report.issues, report['structural-problems']].some(
+			(list) => Array.isArray(list) && list.length > 0
+		) ||
+		(report.status !== undefined && report.status !== 'clean')
+	);
+}
+
+// A clean review must save the checked document, never a fresh model copy of the shell.
+function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
+	const execute = loaded.fn;
+	loaded.fn = async (input, deps) => {
+		const shell = loadSharedShell(root, input);
+		if (!shell?.snapshot) return execute(input, deps);
+		const report = input['self-check-report'] as Record<string, unknown> | undefined;
+		if (
+			!report ||
+			!(report.clean === true || report.passed === true || report.status === 'clean') ||
+			report.clean === false ||
+			report.passed === false ||
+			hasReviewIssues(report)
+		)
+			fail('SELF_CHECK_NOT_CLEAN', 'Resolve the Hub review findings before saving.');
+		checkDesign(input, shell);
+		return { 'revised-artboards': [], 'revised-html': input['desktop-html'] };
+	};
+}
+
 export function prepareDesignStep(
 	name: string,
 	root: string,
@@ -139,9 +181,10 @@ export function prepareDesignStep(
 		loaded.fn = async (input, deps) => {
 			// Keep the built step's admission, budget, mock and browser checks. The command owns page structure.
 			await execute({ ...input, continueOnError: true }, deps);
-			return checkDesign(input, !!loadSharedShell(root, input)?.layout);
+			return checkDesign(input, loadSharedShell(root, input));
 		};
 	}
+	if (id === 'redraw-problem-layouts') preserveReviewedSnapshot(root, loaded);
 	if (id === 'ai-vision-review') prepareReview(loaded);
 	return device ? { [device + '-html']: '', [device + '-artboard']: '' } : loaded.model?.reply;
 }

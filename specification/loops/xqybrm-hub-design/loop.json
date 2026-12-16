@@ -1,0 +1,67 @@
+{
+	"name": "xqybrm-hub-design",
+	"goal": "Ember components render inside Hub with token-only colors and type.",
+	"createdAt": "2026-12-15T17:03:04.120Z",
+	"updatedAt": "2026-12-15T17:15:15.534Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-15T17:05:04.233Z",
+			"evidence": "Quota Desktop at 3ab52554c4b defines #0d7a6f and its own header. TaskDraftCard has no frame. Require the live shell and token-bound component styles."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-15T17:05:07.433Z",
+			"evidence": "The existing draw fixture checks shell substrings for NeedsYou only. Exercise component insertion, bad colors and type through the same factory."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-15T17:06:46.168Z",
+			"evidence": "Recorded 896d514eb5f. Both snapshots missing. All five bad declarations passed."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-15T17:12:37.658Z",
+			"evidence": "Load trusted staged Hub snapshots, scope component output, enforce tokens and keep reviewed HTML through save."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-15T17:15:15.534Z",
+			"evidence": "Same regression, isolated environment and runtime. Recorded failure at 896d514eb5f and pass at a336d4bee94. Moved the unchanged assertions to the visual fixture suite afterward."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
