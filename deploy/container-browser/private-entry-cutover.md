@@ -39,9 +39,17 @@ harness credential executor-key --state <executor state directory>
 ```
 
 It makes `executor-key.pem` there (mode 0600) unless one exists, and prints only
-the public key. The broker does not start a private browser without it. Add that
-public key to `PrivateBrowserExecutorPins` in the iPhone app, keyed by the
-broker’s exact origin, before building the app. The app refuses private entry
+the public key. The broker does not start a private browser without it.
+
+For the MB2 broker at `https://pb-mb2.novaylo.com`, verify the public
+key independently with the executor operator. Supply its unpadded base64url
+X9.63 value as the Xcode build setting `HARNESS_MB2_BROWSER_PUBLIC_KEY`.
+Before installing in place, verify the app signature and compare the signed
+Info.plist field `HarnessMB2BrowserPublicKey` to that approved value without
+logging it. Stop on any mismatch. An unset or malformed value leaves protected
+browsing disabled. Never use a key from the offer or a runtime override.
+
+The app refuses private entry
 offers from an origin without a pin, and offers the pinned key did not sign.
 A tunnel or proxy change therefore cannot swap the key the phone encrypts to.
 Replacing the key means a new pin and a new app build.
