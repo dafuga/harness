@@ -1,7 +1,7 @@
 import { digest } from '../src/commands/development-tooling/factory-command/uiWiringRegistry';
 import { test, expect, vi } from 'vitest';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { withTempRepo } from './support/temporary';
 import { planUi, uiStates } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
@@ -11,63 +11,20 @@ import {
 	bindingModule
 } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
 import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
+import {
+	bindings,
+	factory,
+	inventory,
+	modulePath,
+	path,
+	ready,
+	source,
+	states,
+	step,
+	wave,
+	write
+} from './support/factories/factoryUiWiringFixture';
 
-const path = 'src/Cart.svelte';
-const step = 'open-cart';
-const factory = 'CartFactory';
-const modulePath = 'output/built-factories/CartFactory/steps/open-cart/open-cart.ts';
-const inventory = [
-	{ tag: 'button', selector: '#open' },
-	{ tag: 'span', selector: '#total', field: 'total' }
-];
-const bindings = [
-	{
-		kind: 'action',
-		label: 'Open cart',
-		selector: '#open',
-		prop: 'openCart',
-		component: path,
-		factory,
-		step,
-		port: 'open'
-	},
-	{
-		kind: 'field',
-		label: 'Cart total',
-		selector: '#total',
-		prop: 'total',
-		component: path,
-		factory,
-		step,
-		port: 'balance'
-	}
-];
-const states = uiStates.map((name) => ({
-	name,
-	when: 'Cart is ' + name,
-	shows: 'Show ' + name + ' <cart>'
-}));
-const source =
-	'<script lang="ts">let {openCart,total}=$props();</script><button data-action="openCart" onclick={openCart}>Open</button><span data-field="total">{total}</span>';
-const wave = (content: string) => JSON.stringify({ files: [{ path, content }] });
-function write(root: string, file: string, text: string) {
-	const dest = join(root, file);
-	mkdirSync(dirname(dest), { recursive: true });
-	writeFileSync(dest, text);
-}
-function ready(root: string) {
-	write(
-		root,
-		'designs/factories/CartFactory/factory.json',
-		JSON.stringify({ name: factory, steps: [{ id: step, inputs: ['open'], outputs: ['balance'] }] })
-	);
-	write(
-		root,
-		modulePath,
-		'export async function executeOpenCart(input){return {balance:input.open}}'
-	);
-	return planUi(root, 'Cart', inventory, { bindings, states });
-}
 test('plan sheet, generated bindings and verification use real steps and published ports', () =>
 	withTempRepo((repo) => {
 		const plan = ready(repo.root);

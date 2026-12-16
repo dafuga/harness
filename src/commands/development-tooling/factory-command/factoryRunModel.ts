@@ -6,6 +6,12 @@ import { geminiSubscription, isGeminiModel } from './factoryRunGemini';
 import { isMuseModel, museSubscription } from './factoryRunMuse';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
+import {
+	partMarkers,
+	stepPrompt,
+	uiBoundary,
+	validatedPreparedTargets
+} from './factoryRunUiPrompt';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -188,13 +194,6 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
 }
 
-function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
-	const rows = facts['judge-rows'];
-	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
-		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
-	return prompt;
-}
-
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -218,12 +217,11 @@ export function paidStepModel(
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
 		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
-		const boundary =
-			ctx.spec.name === 'UIBuildFactory' &&
-			['code-part', 'test-part-and-eye-review'].includes(step.id)
-				? 'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. '
-				: '';
-		const basePrompt = `${boundary}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const prepared =
+			ctx.spec.name === 'UIBuildFactory' ? validatedPreparedTargets(request.facts) : undefined;
+		const boundary = ctx.spec.name === 'UIBuildFactory' ? uiBoundary(step.id, prepared) : '';
+		const markers = ctx.spec.name === 'UIBuildFactory' ? partMarkers(step.id, prepared) : '';
+		const basePrompt = `${boundary}${markers}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,

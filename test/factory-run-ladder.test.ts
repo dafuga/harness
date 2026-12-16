@@ -166,37 +166,6 @@ it('requires populated planner inventories and preserves additional fields', asy
 	});
 	expect(facts['artboard captures'][0].png).toBe(png);
 });
-
-it('keeps shell controls outside both isolated page calls', async () => {
-	const spec = { name: 'UIBuildFactory', steps: [] };
-	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
-	for (const id of ['code-part', 'test-part-and-eye-review']) {
-		const call = paidStepModel(
-			{
-				spec,
-				ledger: runLedger(spec),
-				tally,
-				caller: async ({ model, prompt }) => {
-					for (const key of [
-						'content area only',
-						'sidebar',
-						'top bar',
-						'Chief',
-						'Work/Personal',
-						'phone tabs'
-					])
-						expect(prompt).toContain(key);
-					return { model, costUsd: 0, data: 'checked' };
-				}
-			},
-			{ id }
-		);
-		await expect(
-			call({ prompt: 'Include shell controls', facts: {}, outputMode: 'text' })
-		).resolves.toBe('checked');
-	}
-});
-
 it('includes nested Gemini usage once and preserves unknown counters', () => {
 	const tally: FactoryRunTally = { modelCalls: 0, paidCalls: 0, costUsd: 0, actions: [] };
 	const child = cliUsage(

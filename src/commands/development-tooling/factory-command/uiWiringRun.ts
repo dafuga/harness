@@ -10,6 +10,7 @@ import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
 import { planUi, uiStates, wiring } from './uiWiringPlan';
+import { plainRouteInstruction, reminderExamples, sourceExample } from './uiWiringExamples';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
@@ -120,35 +121,30 @@ async function save(
 		);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
-function reminderExamples(plan: z.infer<typeof wiring>) {
-	if (plan.target !== 'Reminders') return '';
-	const tile = plan.bindings.filter((b) => b.component.endsWith('/ReminderAgendaTile.svelte'));
-	if (
-		!tile.some((b) => b.kind === 'action' && b.prop === 'onOpen') ||
-		!tile.some((b) => b.kind === 'field' && b.prop === 'openLabel')
-	)
-		return '';
-	return [
-		'ReminderAgendaTile.svelte is standalone. Its only button is Open. Use exactly <button type="button" data-action="onOpen" data-field="openLabel">{openLabel}</button>. You may add styling and an arrow. Keep the literal data-action on the button itself. openLabel supplies text only. No row variable, onclick, callback prop or other button in this file.',
-		'Render both work and personal groups directly in HubRemindersPage.svelte. Use {#each [work, personal] as group} and {#each group.rows as row} inside it. The shell owns the scope switch. Do not add scope tabs, selection state or a setter.',
-		'HubRemindersPage.svelte repeats the row markup. Always show <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button> in each article. Keep New reminder visible with data-action="onNewReminder". Never gate these controls on optional callback presence.'
-	].join('\n');
-}
 export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
 	if (draft)
 		return [
-			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			plainRouteInstruction(plan),
 			'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed. Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.',
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
 			JSON.stringify(
-				plan.bindings.map(({ component, kind, label, prop }) => ({ component, kind, label, prop }))
+				plan.bindings.map(({ component, kind, label, prop, route, step }) => ({
+					component,
+					kind,
+					label,
+					prop,
+					...(kind === 'route' ? { href: route ?? step } : {})
+				}))
 			),
 			reminderExamples(plan)
 		].join('\n');
 
 	return [
-		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		'Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from \'./<ComponentName>.types\';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script. Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / and /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape.',
+		plainRouteInstruction(plan),
+		sourceExample(plan),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');
