@@ -80,7 +80,22 @@ async function observeReservedRun(
 ) {
 	const event = await options.runner.observe(run, attemptKey(run), signal);
 	signal.throwIfAborted();
-	return event ?? (await expiredStartEvent(run, options, signal));
+	if (event) return event;
+	if (await confirmedMissingRun(run, options.runner, signal))
+		return { type: 'monitor', session: 'lost' } as const;
+	return expiredStartEvent(run, options, signal);
+}
+
+/** A running attempt can lose its entire directory. Missing inventory alone proves nothing. */
+export async function confirmedMissingRun(
+	run: TrackerRunReceipt,
+	runner: TrackerDispatchRunner,
+	signal: AbortSignal
+) {
+	if (run.state !== 'running' || run.host_session_id || !run.tmux || !run.session_id) return false;
+	const absent = await runner.confirmNeverStarted?.(run, signal);
+	signal.throwIfAborted();
+	return absent === true;
 }
 
 async function expiredStartEvent(

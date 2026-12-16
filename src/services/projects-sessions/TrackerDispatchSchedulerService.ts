@@ -1,9 +1,11 @@
 // @harness-uid u_4rnjtzp6cn
 import { trackerItemError } from '../../utils/projects-sessions/trackerItemError';
 import type { TrackerDispatchRepository } from '../../repositories/projects-sessions/TrackerDispatchRepository';
+import type { TrackerRunReceipt } from '../agents-providers/TrackerDispatcherService.types';
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import { automaticEnabled } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import {
+	confirmedMissingRun,
 	reconcileManagedRuns,
 	reconcileLegacyRuns,
 	schedulerWaits
@@ -61,10 +63,12 @@ export class TrackerDispatchSchedulerService {
 		try {
 			await this.currentTick?.catch(() => undefined);
 			signal.throwIfAborted();
-			const { item, run } = this.repository.launches.stopTarget(reference);
+			const { item, run, missing } = await this.repository.launches.stopTarget(reference, (run) =>
+				confirmedMissingRun(run, this.options.runner, signal)
+			);
 			if (run && (run.state !== 'finished' || run.outcome === 'blocked')) {
-				const reserved = run.dispatch_at !== undefined || run.started_at !== null;
-				if (reserved && !(await this.options.runner.stop?.(run, signal)))
+				const reserved = hasReservation(run);
+				if (reserved && !missing && !(await this.options.runner.stop?.(run, signal)))
 					throw trackerItemError(
 						`Run #${run.id} is opted out; Tracker could not confirm its session stopped`,
 						409
@@ -162,4 +166,8 @@ function dispatchWatchdog(signal: AbortSignal, poll: (signal: AbortSignal) => Pr
 		lifetime.removeEventListener('abort', cancel);
 	});
 	return { poll: completed, timedOut: () => deadline.signal.aborted };
+}
+
+function hasReservation(run: TrackerRunReceipt) {
+	return run.dispatch_at !== undefined || run.started_at !== null;
 }

@@ -1,5 +1,6 @@
 // @harness-uid u_34r2rrehaa
-import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import * as childProcess from 'node:child_process';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { basename } from 'node:path';
 import {
 	type BoundedCommandOptions,
@@ -130,6 +131,25 @@ function isDirectProbe(command: string, args: string[]): boolean {
 	);
 }
 
+/** Asynchronous entry for runtimes that exclude synchronous probes. */
+export function runBoundedCommand(
+	command: string,
+	args: string[] = [],
+	options: BoundedCommandOptions = {}
+): Promise<BoundedCommandResult> {
+	limits(options);
+	options.signal?.throwIfAborted();
+	const child = childProcess.spawn(command, args, {
+		cwd: options.cwd,
+		env: commandEnvironment(options.env),
+		stdio: 'pipe',
+		detached: process.platform !== 'win32'
+	});
+	const result = collect(child, options);
+	options.onSpawn?.(child);
+	return result;
+}
+
 /** Runs a directly named executable, with a deadline and combined output bound. */
 export class BoundedCommandAdapter {
 	async checked(
@@ -152,17 +172,7 @@ export class BoundedCommandAdapter {
 		args: string[] = [],
 		options: BoundedCommandOptions = {}
 	): Promise<BoundedCommandResult> {
-		limits(options);
-		options.signal?.throwIfAborted();
-		const child = spawn(command, args, {
-			cwd: options.cwd,
-			env: commandEnvironment(options.env),
-			stdio: 'pipe',
-			detached: process.platform !== 'win32'
-		});
-		const result = collect(child, options);
-		options.onSpawn?.(child);
-		return result;
+		return runBoundedCommand(command, args, options);
 	}
 	runSync(
 		command: string,
@@ -177,7 +187,7 @@ export class BoundedCommandAdapter {
 			throw new DirectProbeRestrictionError(
 				'Synchronous execution is restricted to direct probes; use run for workloads.'
 			);
-		const result = spawnSync(command, args, {
+		const result = childProcess.spawnSync(command, args, {
 			cwd: options.cwd,
 			env: commandEnvironment(options.env),
 			input: options.input,

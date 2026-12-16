@@ -6,7 +6,7 @@ import type {
 	ProcessTable,
 	Descendants
 } from './processDescendants.types';
-import { BoundedCommandAdapter } from '../../adapters/execution-runtimes/BoundedCommandAdapter';
+import { runBoundedCommand } from '../../adapters/execution-runtimes/BoundedCommandAdapter';
 
 /** How long one read of the processes may take before it is ended and counts as unreadable. */
 const readMs = 5000;
@@ -17,12 +17,13 @@ const readMs = 5000;
  */
 export async function processTable(): Promise<Row[] | null> {
 	try {
-		const out = await new BoundedCommandAdapter().checked(
-			'ps',
-			['-A', '-o', 'pid=,ppid=,pgid=,lstart='],
-			{ maxBuffer: 16_000_000, timeoutMs: readMs, env: { LC_ALL: 'C' } }
-		);
-		const rows = out.toString('utf8').split('\n').flatMap(parsed);
+		const result = await runBoundedCommand('ps', ['-A', '-o', 'pid=,ppid=,pgid=,lstart='], {
+			maxBuffer: 16_000_000,
+			timeoutMs: readMs,
+			env: { LC_ALL: 'C' }
+		});
+		if (result.code !== 0) return null;
+		const rows = result.stdout.toString('utf8').split('\n').flatMap(parsed);
 		return rows.some((row) => row.pid === process.pid) ? rows : null;
 	} catch {
 		return null;
