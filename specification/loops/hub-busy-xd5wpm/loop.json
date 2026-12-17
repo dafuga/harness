@@ -1,0 +1,67 @@
+{
+	"name": "hub-busy-xd5wpm",
+	"goal": "Wait for idle Codex Hub delivery and alert at most once per session per hour",
+	"createdAt": "2026-12-16T11:27:40.789Z",
+	"updatedAt": "2026-12-16T11:34:33.710Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:28:05.603Z",
+			"evidence": "Hold a Codex pane busy past retry and grace, then release. Fail distinct drafts within and across an hour."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:29:32.988Z",
+			"evidence": "tracker-hub-messages covers only one busy poll and one failed draft. tracker-tmux lacks an empty working Codex prompt. Extend both fixtures."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:30:09.339Z",
+			"evidence": "77015a6243 failed: expected 2 to be 1, busy Codex alerted and attempted input."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:30:48.098Z",
+			"evidence": "1a91ded550 restores busy reservations for idle-only Hub submissions and keys alerts by session."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T11:34:33.710Z",
+			"evidence": "Matched red 39237ce3dc and green df812a3654: unchanged SQLite and fake tmux tests pass, including independent sessions and hour boundary."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

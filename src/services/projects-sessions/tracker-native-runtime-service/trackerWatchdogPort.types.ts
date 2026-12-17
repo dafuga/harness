@@ -37,6 +37,7 @@ export interface TrackerWatchdogPort {
 			session: string;
 			message: string;
 			observeOnly?: boolean;
+			waitForIdle?: boolean;
 			expected?: { startedAt: number; cli: TrackerAddressedCli; key?: string };
 		},
 		signal: AbortSignal

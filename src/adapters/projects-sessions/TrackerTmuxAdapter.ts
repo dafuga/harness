@@ -60,6 +60,7 @@ function nudgeAction(input: TrackerTmuxNudge, pane: WatchdogPane) {
 	const idle = decisions.deliveryPrompt(pane) === input.cli;
 	if (!input.delivery) return idle ? input : 'busy';
 	const mode = trackerMessageMode(pane, input, idle);
+	if (input.waitForIdle && !idle && mode === 'type') return 'busy';
 	if (mode === 'delivered' || mode === 'busy') return mode;
 	return { ...input, strictReceipt: !idle, resumeDraft: mode === 'resume' };
 }

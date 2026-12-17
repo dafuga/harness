@@ -60,12 +60,26 @@ export async function trackerPaneDeliveryAttempt(
 	const result = await deliver({ ...target, observeOnly }, signal).catch(() => undefined);
 	signal.throwIfAborted();
 	if (result === 'delivered') {
-		// Re-read: another delivery can have saved its own budget while we watched the pane.
-		const current = deliveryAttempts(store);
-		delete current[identity];
-		store.writeMeta({ [metaKey]: JSON.stringify(current) });
+		restoreAttempt(store, identity);
 		return 'delivered';
 	}
+	if (target.waitForIdle && !observeOnly && result === 'busy') {
+		// No keys were sent. An observation alone must never refund an earlier send.
+		restoreAttempt(store, identity, attempt);
+		return 'pending';
+	}
+	return pendingResult(attempt, at, exhausted);
+}
+
+function restoreAttempt(store: TrackerPersistenceService, identity: string, previous?: Attempt) {
+	// Other deliveries can save their budgets while we watch the pane.
+	const current = deliveryAttempts(store);
+	if (previous) current[identity] = previous;
+	else delete current[identity];
+	store.writeMeta({ [metaKey]: JSON.stringify(current) });
+}
+
+function pendingResult(attempt: Attempt | undefined, at: number, exhausted?: boolean) {
 	if (exhausted) return 'failed';
 	if (attempt?.retriedAt === undefined) return 'pending';
 	return at - attempt.retriedAt >= recoveryGraceMs ? 'failed' : 'pending';

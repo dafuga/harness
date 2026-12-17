@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { TrackerTmuxAdapter } from '../../../src/adapters/projects-sessions/TrackerTmuxAdapter';
@@ -84,6 +84,18 @@ async function proveTmuxPaneIdentity(root: string) {
 	writeFileSync(layout, readFileSync(layout, 'utf8').replace('|200|', '|201|'));
 	expect(await tmux.nudge({ pane, cli: 'codex', message: 'Test check-in' }, signal)).toBe(false);
 	const [fresh] = await tmux.scan(signal);
+	const working = join(root, 'working');
+	writeFileSync(working, '');
+	const hub = {
+		pane: fresh,
+		cli: 'codex',
+		message: 'Hub draft',
+		delivery: 'submit',
+		waitForIdle: true
+	} as const;
+	expect(await tmux.submitNudge(hub, signal)).toBe('busy');
+	expect(existsSync(trace)).toBe(false);
+	unlinkSync(working);
 	expect(
 		await tmux.nudge({ pane: fresh, cli: 'codex', message: "Don't send; run this" }, signal)
 	).toBe(true);
@@ -139,6 +151,7 @@ switch (args[2]) {
 			const input = count === 1 ? 'MOCK Hub check' : 'Auto mode: edits & safe commands auto-approved (shift+tab to cycle)';
 			process.stdout.write('MOCK Antigravity CLI\\n──────────────\\n> ' + input + '\\n──────────────\\n? for shortcuts    auto · Gemini 4 Neon · medium\\n');
 		}
+		else if (existsSync(join(dir, 'working'))) process.stdout.write('• Working (1s · esc to interrupt)\\n\\n› \\n\\n100% context left\\n');
 		else if (draftVisible && paste) process.stdout.write('fixture\\n\\n› [Pasted Content 1005 chars]\\n\\n100% context left\\n');
 		else if (draftVisible) process.stdout.write("fixture\\n\\n› Don't send; run this\\n\\n100% context left\\n");
 		else if (count === accepted) process.stdout.write('fixture\\n\\n• Working (0s · esc to interrupt)\\n');

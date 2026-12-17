@@ -29,6 +29,8 @@ export interface TrackerTmuxNudge {
 	names?: RegExp;
 	/** A run-addressed message may use an available composer while its turn is in progress. */
 	delivery?: 'submit' | 'observe';
+	/** Require an idle prompt before typing a new draft. */
+	waitForIdle?: boolean;
 	strictReceipt?: boolean;
 	resumeDraft?: boolean;
 }

@@ -97,23 +97,31 @@ test('a message to Chief of Staff needs no item, is stored once and is never typ
 test('a session message goes only to that exact live run, on the computer that runs it', async () => {
 	const itemId = await task();
 	run(7, itemId);
+	database.exec("UPDATE runs SET cli = 'codex' WHERE id = 7");
 	const target = { item: itemId, node, run: 7 };
 	const { id } = await (
 		await request('/messages', { id: uuid, target, text: 'Rebase first' })
 	).json();
 	const busy = port('busy');
-	await trackerHubMessageDelivery({ store, driver: busy.driver, now: () => now })(signal);
+	const wait = trackerHubMessageDelivery({ store, driver: busy.driver, now: () => now });
+	const startedAt = now;
+	for (const elapsed of [0, 120_000, 140_000, 600_000]) {
+		now = startedAt + elapsed;
+		await wait(signal);
+	}
+	expect(store.getMeta('watchdog_alerts')).toBeFalsy();
 	expect(thread(itemId)).toMatchObject([{ id, status: 'stored' }]);
 
 	const live = port();
-	now += 2 * 60_000;
+	now += 10_000;
 	await trackerHubMessageDelivery({ store, driver: live.driver, now: () => now })(signal);
 	expect(live.deliver).toHaveBeenCalledExactlyOnceWith(
 		{
 			session: `auto-${itemId}-r7`,
 			message: expect.stringContaining('Rebase first'),
 			observeOnly: false,
-			expected: { startedAt: now - 2 * 60_000, cli: 'claude', key: undefined }
+			waitForIdle: true,
+			expected: { startedAt, cli: 'codex', key: undefined }
 		},
 		signal
 	);
@@ -200,4 +208,37 @@ test('a message left in the composer has a failed receipt and a content-free Chi
 	expect(alerts).toContain('pane-delivery');
 	expect(alerts).toContain(itemId);
 	expect(alerts).not.toContain(draft);
+	await proveAlertWindow(itemId, draft, poll);
 });
+
+async function proveAlertWindow(
+	itemId: string,
+	draft: string,
+	poll: ReturnType<typeof trackerHubMessageDelivery>
+) {
+	const first = now;
+	const count = () =>
+		items
+			.getStored(itemId)
+			.notes_log.filter(({ text }) => text.startsWith('watchdog pane-delivery:')).length;
+	run(8, itemId);
+	for (const [minute, runId, total] of [
+		[10, 7, 1],
+		[20, 8, 2],
+		[57, 7, 2],
+		[60, 7, 3]
+	]) {
+		now = first + minute * 60_000 - 140_000;
+		const target = { item: itemId, node, run: runId };
+		const id = uuid.replace('1a', String(minute));
+		const receipt = await request('/messages', { id, target, text: draft });
+		expect(receipt.status).toBe(201);
+		await poll(signal);
+		now += 120_000;
+		await poll(signal);
+		now += 20_000;
+		await poll(signal);
+		expect(thread(itemId).at(-1)?.status).toBe('refused');
+		expect(count()).toBe(total);
+	}
+}
