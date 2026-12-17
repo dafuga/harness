@@ -6,7 +6,7 @@
 	import type {
 		HomeChatReceipt,
 		SendHomeChat
-	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	} from '../../../lib/projects-sessions/hub-home/hubHome.types';
 	import { askKey } from './hubHomeChatContext.svelte';
 	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
