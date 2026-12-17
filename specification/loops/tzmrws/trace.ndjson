@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-17T21:04:39.884Z","name":"tzmrws","goal":"Signed claims and single-writer landing survive restarts, stale requests and ownership changes","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-17T21:05:49.884Z","loop":"tzmrws","step":"spec","evidence":"Issue #2163 signed clients, mock repository and B1 job fence. Deployment gated by 043pkp."}
