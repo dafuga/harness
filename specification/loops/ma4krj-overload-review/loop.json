@@ -1,0 +1,67 @@
+{
+	"name": "ma4krj-overload-review",
+	"goal": "A recurring overload raises one alert without asking Chief of Staff to merge it with a completed incident.",
+	"createdAt": "2026-12-16T10:33:51.919Z",
+	"updatedAt": "2026-12-16T10:38:32.782Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:36:58.329Z",
+			"evidence": "After recovery, the next sustained overload should raise one new alert without a merge proposal."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:38:11.729Z",
+			"evidence": "The fleet telemetry test ended after recovery. It now repeats the load and runs hub Chief of Staff delivery before checking alerts."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:38:25.463Z",
+			"evidence": "654fb14d27 produced a second alert, a cos-message recommending a merge with the closed incident."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:38:28.258Z",
+			"evidence": "4ae092a598 excludes completed Tracker overloads before ranking periodic review candidates."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:38:32.782Z",
+			"evidence": "4ae092a598 passed the unchanged fleet telemetry test, 9/9."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
