@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "title": "Hub Tasks: one look on iPhone and Mac",
+  "artboards": [
+    {
+      "file": "TasksPhone.html",
+      "title": "Tasks list (iPhone)",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "file": "TasksPhoneSections.html",
+      "title": "Tasks list, scrolled to the lower sections (iPhone)",
+      "x": 454,
+      "y": 0
+    },
+    {
+      "file": "TasksPhoneOneList.html",
+      "title": "Tasks list with the Work / Personal split turned off (iPhone)",
+      "x": 908,
+      "y": 0
+    },
+    {
+      "file": "TasksPhoneEmpty.html",
+      "title": "Personal tasks with nothing open (iPhone)",
+      "x": 1362,
+      "y": 0
+    },
+    {
+      "file": "TaskDetailPhone.html",
+      "title": "Task page, working (iPhone)",
+      "x": 1816,
+      "y": 0
+    },
+    {
+      "file": "TaskTalkPhone.html",
+      "title": "Task page, scrolled to the conversation (iPhone)",
+      "x": 2270,
+      "y": 0
+    },
+    {
+      "file": "TaskDecisionPhone.html",
+      "title": "Task page, needs an answer (iPhone)",
+      "x": 2724,
+      "y": 0
+    },
+    {
+      "file": "TasksSettingPhone.html",
+      "title": "Settings: turn the split off (iPhone)",
+      "x": 3178,
+      "y": 0
+    },
+    {
+      "file": "TasksDesktop.html",
+      "title": "Tasks list and a working task (Mac)",
+      "x": 0,
+      "y": 964
+    },
+    {
+      "file": "TaskDetailDesktop.html",
+      "title": "Work tasks and a task that needs an answer (Mac)",
+      "x": 1504,
+      "y": 964
+    },
+    {
+      "file": "TasksDesktopOneList.html",
+      "title": "Split turned off, a task just marked done (Mac)",
+      "x": 3008,
+      "y": 964
+    },
+    {
+      "file": "TasksSettingDesktop.html",
+      "title": "Settings: turn the split off (Mac)",
+      "x": 4512,
+      "y": 964
+    }
+  ]
+}
