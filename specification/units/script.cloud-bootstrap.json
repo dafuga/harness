@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "script.cloud-bootstrap",
+	"uid": "u_cldbtstrpa",
+	"kind": "script",
+	"title": "cloud-bootstrap",
+	"responsibility": "Bootstraps Bun, locked dependencies, and harness/tracker CLI shims on a fresh cloud machine without secrets.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/cloud-bootstrap.sh"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/cloud-bootstrap.sh",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/cloud-bootstrap.sh"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
