@@ -4,6 +4,7 @@ import type {
 	TrackerHubStore
 } from '../../../models/projects-sessions/TrackerHub.types';
 import { rawPathAndQuery, readTrackerHubBody, trackerHubResponse } from './hubHttp';
+import { handleAdminImport } from './hubAdminRoutes';
 import {
 	grantDuePermission,
 	readJournalPage,
@@ -34,10 +35,7 @@ export class TrackerHubRouter {
 			return trackerHubResponse(200, { ok: true, service: 'tracker-hub' });
 		}
 		try {
-			request.signal?.throwIfAborted();
-			const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
-			request.signal?.throwIfAborted();
-			return await this.authenticateAndRoute(request, pathAndQuery, body);
+			return await this.dispatch(request, pathAndQuery);
 		} catch (error) {
 			request.signal?.throwIfAborted();
 			if (error instanceof TrackerHubInputError) {
@@ -45,6 +43,18 @@ export class TrackerHubRouter {
 			}
 			return trackerHubResponse(500, { error: 'internal server error' });
 		}
+	}
+
+	private async dispatch(request: Request, pathAndQuery: string): Promise<Response> {
+		request.signal?.throwIfAborted();
+		const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
+		request.signal?.throwIfAborted();
+		const queryStart = pathAndQuery.indexOf('?');
+		const path = queryStart < 0 ? pathAndQuery : pathAndQuery.slice(0, queryStart);
+		if (path.startsWith('/admin/import')) {
+			return handleAdminImport({ env: this.#env, store: this.#store }, request, path, body);
+		}
+		return this.authenticateAndRoute(request, pathAndQuery, body);
 	}
 
 	peers(): Readonly<Record<string, string>> {

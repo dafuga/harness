@@ -1,9 +1,13 @@
 import type {
+	TrackerHubImportOp,
+	TrackerHubImportStatus,
 	TrackerHubJournalEntry,
+	TrackerHubMetaEntry,
 	TrackerHubOperation,
 	TrackerHubStore
 } from '../../../models/projects-sessions/TrackerHub.types';
 import { applyItemProjection } from './applyItemProjection';
+import { importJournalOps, importMetaRows, readImportStatus } from './trackerHubImport';
 import { trackerHubSchemaSql } from './trackerHubSchema';
 import type { StoredOpRow } from './TrackerHubSqlStore.types';
 import {
@@ -16,7 +20,7 @@ import {
 /** SQLite-backed Durable Object store for the authoritative Tracker journal and state. */
 export class TrackerHubSqlStore implements TrackerHubStore {
 	readonly node: string;
-	readonly dbId: string;
+	#dbId: string;
 	readonly #storage: DurableObjectStorage;
 	readonly #sql: SqlStorage;
 	readonly #listeners = new Set<() => void>();
@@ -30,7 +34,11 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 		this.#sql = storage.sql;
 		this.#now = options.now ?? Date.now;
 		this.node = options.node || 'cloudflare-hub';
-		this.dbId = this.initialize(options.dbId);
+		this.#dbId = this.initialize(options.dbId);
+	}
+
+	get dbId(): string {
+		return this.#dbId;
 	}
 
 	maxSeq(): number {
@@ -63,12 +71,28 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 		const applied = this.#storage.transactionSync(() => {
 			let count = 0;
 			for (const operation of operations) {
-				if (this.insertOperation(operation)) count++;
+				if (insertJournalOperation(this.#sql, operation, this.#now())) count++;
 			}
 			return count;
 		});
 		if (applied > 0) for (const listener of [...this.#listeners]) listener();
 		return applied;
+	}
+
+	importMeta(rows: readonly TrackerHubMetaEntry[]): number {
+		const result = importMetaRows(this.#storage, this.#sql, rows);
+		if (result.dbId) this.#dbId = result.dbId;
+		return result.imported;
+	}
+
+	importOps(operations: readonly TrackerHubImportOp[]): number {
+		const applied = importJournalOps(this.#storage, this.#sql, operations, this.#now());
+		if (applied > 0) for (const listener of [...this.#listeners]) listener();
+		return applied;
+	}
+
+	importStatus(): TrackerHubImportStatus {
+		return readImportStatus(this.#sql, this.#dbId);
 	}
 
 	subscribe(listener: () => void): () => void {
@@ -110,25 +134,27 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 			return dbId;
 		});
 	}
+}
 
-	private insertOperation(operation: TrackerHubOperation): boolean {
-		const exists = this.#sql
-			.exec('SELECT 1 FROM ops WHERE op_id = ?', operation.op_id)
-			.toArray().length;
-		if (exists > 0) return false;
-		const actor = operation.actor && operation.actor.trim() ? operation.actor.trim() : null;
-		this.#sql.exec(
-			`INSERT INTO ops(op_id, item_id, fields, hlc, node, received_at, actor)
-			 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			operation.op_id,
-			operation.item_id,
-			JSON.stringify(operation.fields),
-			operation.hlc,
-			String(operation.node),
-			this.#now(),
-			actor
-		);
-		applyItemProjection(this.#sql, operation);
-		return true;
-	}
+function insertJournalOperation(
+	sql: SqlStorage,
+	operation: TrackerHubOperation,
+	now: number
+): boolean {
+	const exists = sql.exec('SELECT 1 FROM ops WHERE op_id = ?', operation.op_id).toArray().length;
+	if (exists > 0) return false;
+	const actor = operation.actor && operation.actor.trim() ? operation.actor.trim() : null;
+	sql.exec(
+		`INSERT INTO ops(op_id, item_id, fields, hlc, node, received_at, actor)
+		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		operation.op_id,
+		operation.item_id,
+		JSON.stringify(operation.fields),
+		operation.hlc,
+		String(operation.node),
+		now,
+		actor
+	);
+	applyItemProjection(sql, operation);
+	return true;
 }

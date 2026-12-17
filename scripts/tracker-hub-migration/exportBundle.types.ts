@@ -76,3 +76,21 @@ export interface ImportTrackerHubResult {
 	importedMeta: number;
 	verification: ImportTrackerHubVerification;
 }
+
+export interface UploadTrackerHubOptions {
+	url: string;
+	token: string;
+	maxBatchOps?: number;
+	maxBatchBytes?: number;
+	fetchImpl?: typeof fetch;
+}
+
+export interface UploadTrackerHubResult {
+	url: string;
+	manifest: TrackerHubBundleManifest;
+	uploadedMeta: number;
+	uploadedOps: number;
+	batches: number;
+	durationMs: number;
+	verification: ImportTrackerHubVerification;
+}

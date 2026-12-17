@@ -2,6 +2,8 @@ export interface HubWorkerOptions {
 	node?: string;
 	dbId?: string;
 	syncSecret?: string;
+	importToken?: string;
+	persistPath?: string;
 	nodeSecrets?: Readonly<Record<string, string>>;
 }
 

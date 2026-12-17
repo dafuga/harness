@@ -9,6 +9,7 @@ import {
 	importTrackerHubBundle,
 	verifyTrackerHubBundle
 } from '../../scripts/tracker-hub-migration/importBundle';
+import { uploadTrackerHubBundle } from '../../scripts/tracker-hub-migration/uploadBundle';
 
 const tempDirs: string[] = [];
 
@@ -137,4 +138,62 @@ test('rejects a bundle if any chunk file is tampered with', () => {
 	const original = readFileSync(chunkPath, 'utf8');
 	writeFileSync(chunkPath, original.replace('Original', 'Tampered'), { mode: 0o600 });
 	expect(() => verifyTrackerHubBundle(bundleDir)).toThrow(/Checksum mismatch/);
+});
+
+test('uploads a verified bundle in bounded batches and checks remote parity', async () => {
+	const root = makeTempDir('tracker-hub-upload-');
+	const sourcePath = join(root, 'source.db');
+	const bundleDir = join(root, 'bundle');
+
+	const db = openSqlite(sourcePath, false);
+	const store = new TrackerPersistenceService(db, 'dcnuc3', {
+		databaseId: () => 'db-upload-check'
+	});
+	store.appendLocal({ itemId: 'item1', fields: { title: 'First', 'note+': 'small' } });
+	store.appendLocal({ itemId: 'item2', fields: { title: 'Second', 'note+': 'x'.repeat(2048) } });
+	db.close();
+
+	exportTrackerHubBundle({ sourceDbPath: sourcePath, outputDir: bundleDir });
+
+	const calls: string[] = [];
+	let receivedOps = 0;
+	let receivedMeta = 0;
+	const mockFetch = (async (input: string | URL, init?: RequestInit) => {
+		const url = String(input);
+		expect((init?.headers as Record<string, string>)?.authorization).toBe('Bearer test-token');
+		if (url.endsWith('/admin/import/meta')) {
+			const payload = JSON.parse(String(init?.body)) as { rows: unknown[] };
+			receivedMeta += payload.rows.length;
+			calls.push('meta');
+			return new Response(JSON.stringify({ ok: true, imported: payload.rows.length }));
+		}
+		if (url.endsWith('/admin/import/ops')) {
+			const payload = JSON.parse(String(init?.body)) as { ops: unknown[] };
+			receivedOps += payload.ops.length;
+			calls.push(`ops:${payload.ops.length}`);
+			return new Response(JSON.stringify({ ok: true, applied: payload.ops.length }));
+		}
+		if (url.endsWith('/admin/import/status')) {
+			calls.push('status');
+			return new Response(
+				JSON.stringify({
+					ok: true,
+					db_id: 'db-upload-check',
+					max: 2,
+					counts: { ops: receivedOps, items: 2, item_notes: 2, meta: receivedMeta }
+				})
+			);
+		}
+		return new Response('not found', { status: 404 });
+	}) as typeof fetch;
+
+	const result = await uploadTrackerHubBundle(bundleDir, {
+		url: 'http://127.0.0.1:18787/',
+		token: 'test-token',
+		maxBatchBytes: 1024,
+		fetchImpl: mockFetch
+	});
+	expect(result.verification.ok).toBe(true);
+	expect(result.uploadedOps).toBe(2);
+	expect(calls).toEqual(['meta', 'ops:1', 'ops:1', 'status']);
 });

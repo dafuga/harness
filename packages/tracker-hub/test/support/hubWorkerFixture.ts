@@ -29,24 +29,33 @@ function bundleWorker(): Promise<string> {
 	}).then((result) => result.outputFiles[0].text));
 }
 
-export async function startHubWorker(options: HubWorkerOptions = {}): Promise<HubWorkerFixture> {
-	const script = await bundleWorker();
-	const defaultSecret = options.syncSecret ?? 'synthetic-shared-hub-secret-for-tests-32b';
+function buildWorkerEnv(options: HubWorkerOptions, defaultSecret: string): Record<string, unknown> {
 	const env: Record<string, unknown> = {
 		TRACKER_HUB: { type: 'durable-object' as const, worker: 'tracker-hub', exportName: className },
 		TRACKER_HUB_NODE: { type: 'text' as const, value: options.node ?? 'cloudflare-hub' },
 		TRACKER_HUB_DO_NAME: { type: 'text' as const, value: 'authoritative' }
 	};
 	if (options.dbId) env.TRACKER_HUB_DB_ID = { type: 'text' as const, value: options.dbId };
+	if (options.importToken) {
+		env.TRACKER_HUB_IMPORT_TOKEN = { type: 'text' as const, value: options.importToken };
+	}
 	if (options.syncSecret !== '') {
 		env.TRACKER_SYNC_SECRET = { type: 'text' as const, value: defaultSecret };
 	}
 	for (const [key, value] of Object.entries(options.nodeSecrets ?? {})) {
 		env[key] = { type: 'text' as const, value };
 	}
+	return env;
+}
+
+export async function startHubWorker(options: HubWorkerOptions = {}): Promise<HubWorkerFixture> {
+	const script = await bundleWorker();
+	const defaultSecret = options.syncSecret ?? 'synthetic-shared-hub-secret-for-tests-32b';
+	const env = buildWorkerEnv(options, defaultSecret);
 	const miniflare = new Miniflare({
 		cf: false,
 		host: '127.0.0.1',
+		...(options.persistPath ? { resourcePersistencePath: options.persistPath } : {}),
 		unsafeInspectDurableObjects: true,
 		workers: [
 			{
