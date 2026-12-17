@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"title": "Hub Tasks redesign (Duet patterns): same list on iPhone and Mac",
+	"artboards": [
+		{
+			"file": "TasksPhone.html",
+			"title": "Tasks: one list (iPhone)",
+			"x": 0,
+			"y": 0
+		},
+		{
+			"file": "TasksDesktop.html",
+			"title": "Tasks: the same list (Mac)",
+			"x": 470,
+			"y": 0
+		},
+		{
+			"file": "TaskDetailPhone.html",
+			"title": "Task detail: sheet (iPhone)",
+			"x": 0,
+			"y": 1000
+		},
+		{
+			"file": "TaskDetailDesktop.html",
+			"title": "Task detail: pane (Mac)",
+			"x": 470,
+			"y": 1000
+		}
+	]
+}
