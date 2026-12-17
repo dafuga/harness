@@ -134,7 +134,7 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 export function wiringSheet(
 	plan: z.infer<typeof wiring>,
 	mock = false,
-	sheets = componentSheets(plan)
+	sheets: ReturnType<typeof componentSheets> = componentSheets(plan)
 ) {
 	const e = escape;
 	const summary = reviewSummary(plan);
