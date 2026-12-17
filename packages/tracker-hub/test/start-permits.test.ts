@@ -104,3 +104,78 @@ test('MOCK pins, held and offline nodes, stale intent and revoked credentials fa
 		await hub.stop();
 	}
 });
+
+test('MOCK placement journal excludes a held peer and stale decisions cannot cross handoff', async () => {
+	const hub = await startHubWorker(options);
+	try {
+		const select = (owner: string, generation: number) =>
+			admin(hub, 'job-owner', { job: 'starts', owner, generation });
+		await select('worker', 0);
+		await sample(hub, 'a', { runner: { enabled: true, capacity: { freeSlots: 0 } } });
+		await sample(hub, 'b', { runner: { enabled: true, capacity: { freeSlots: 1 } } });
+		await queue(hub, 'held', { launch_source: 'due', due: '2020-01-01T00:00:00Z' });
+		const data = await hub.send({
+			method: 'GET',
+			path: '/sync/pull?since=0',
+			node: 'b',
+			secret: 'mock-b'
+		});
+		expect(await data.json()).toMatchObject({
+			ops: [{ item_id: 'held' }, { item_id: 'held', fields: { launch_target: 'b' } }]
+		});
+		expect(await permit(hub, 'b', 'held', 'due')).toEqual({ allowed: true });
+		await select('off', 1);
+		await select('worker', 2);
+		expect(await permit(hub, 'b', 'held')).toEqual({ allowed: false });
+		await queue(hub, 'future', { launch_source: 'due', due: '2099-01-01T00:00:00Z' });
+		expect(await permit(hub, 'b', 'future', 'due')).toEqual({ allowed: false });
+		await queue(hub, 'stopped', { schedule_never: 1 });
+		expect(await permit(hub, 'b', 'stopped')).toEqual({ allowed: false });
+	} finally {
+		await hub.stop();
+	}
+});
+
+test('MOCK a signed Mac result and a Worker grant share one start receipt in either direction', async () => {
+	const hub = await startHubWorker({
+		...options,
+		dbId: 'snapshot',
+		nodeSecrets: { ...options.nodeSecrets, TRACKER_JOBS_NODE: 'a' }
+	});
+	try {
+		const select = (owner: string, generation: number) =>
+			admin(hub, 'job-owner', { job: 'starts', owner, generation });
+		const owner = crypto.randomUUID();
+		const lease = async (action: string, generation: number, operation: string) =>
+			(
+				await signed(hub, 'a', 'job-fence', {
+					job: 'starts',
+					owner,
+					action,
+					generation,
+					operation,
+					db_id: 'snapshot',
+					cursor: 2,
+					result: 'mock-mac'
+				})
+			).json();
+		await queue(hub, 'mac', { computer: 'b' });
+		await queue(hub, 'worker', { computer: 'b' });
+		await select('mac', 0);
+		expect(await lease('acquire', 1, 'first')).toMatchObject({ allowed: true });
+		const macKey = JSON.stringify(['start', 'mac', 'mac']);
+		const workerKey = JSON.stringify(['start', 'worker', 'worker']);
+		expect(await lease('record', 2, macKey)).toMatchObject({ allowed: true });
+		expect(await lease('release', 2, 'stop')).toMatchObject({ allowed: true });
+		await select('worker', 2);
+		await sample(hub, 'b');
+		expect(await permit(hub, 'b', 'mac')).toEqual({ allowed: false });
+		expect(await permit(hub, 'b', 'worker')).toEqual({ allowed: true });
+		await select('mac', 3);
+		expect(await lease('acquire', 4, 'reverse')).toMatchObject({ allowed: true });
+		expect(await lease('record', 5, workerKey)).toMatchObject({ allowed: false, result: 'b' });
+		expect(await permit(hub, 'b', 'worker')).toEqual({ allowed: false });
+	} finally {
+		await hub.stop();
+	}
+});

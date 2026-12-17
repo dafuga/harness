@@ -2,7 +2,7 @@
 	"name": "aa13pd",
 	"goal": "Prove per-job exclusive ownership and one eligible due or automatic start through signed Worker requests, restart and handoff.",
 	"createdAt": "2026-12-17T21:05:52.781Z",
-	"updatedAt": "2026-12-17T21:07:08.670Z",
+	"updatedAt": "2026-12-17T21:14:16.952Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,12 +19,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-17T21:14:04.406Z",
+			"evidence": "Durable Object composition, transaction-scoped Worker authority, caught-up Mac lease and journal placement. Job names agreed with A and 043pkp."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-17T21:14:16.952Z",
+			"evidence": "bun run test:unit test/job-fence.test.ts test/start-permits.test.ts inside tracker-hub. Initial three failed at 514e190dfe. All seven now pass, including signed reverse handoff, lease expiry, restart, placement and revoked peer."
 		},
 		{
 			"id": "verify",
