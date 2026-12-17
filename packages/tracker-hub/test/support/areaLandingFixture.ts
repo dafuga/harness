@@ -1,3 +1,5 @@
+import process from 'node:process';
+import type { Peer } from './areaLandingFixture.types';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,9 +13,17 @@ const peers = {
 	alpha: 'synthetic-alpha-claims-and-landing',
 	beta: 'synthetic-beta-claims-and-landing'
 };
-export type Peer = keyof typeof peers;
 
 function disposable(root: string) {
+	const date = '2024-01-01T00:00:00Z';
+	const env = {
+		PATH: process.env.PATH,
+		HOME: root,
+		GIT_CONFIG_NOSYSTEM: '1',
+		GIT_ALLOW_PROTOCOL: '',
+		GIT_COMMITTER_DATE: date,
+		GIT_AUTHOR_DATE: date
+	};
 	const git = (...args: string[]) =>
 		execFileSync(
 			'git',
@@ -28,7 +38,7 @@ function disposable(root: string) {
 				'core.hooksPath=/dev/null',
 				...args
 			],
-			{ cwd: root, encoding: 'utf8' }
+			{ cwd: root, env, encoding: 'utf8' }
 		).trim();
 	git('init', '-q', '-b', 'main');
 	git('commit', '-qm', 'base', '--allow-empty');
@@ -49,16 +59,7 @@ export async function areaLandingFixture(options: { mock: true }) {
 	phaseFiveFixture(options);
 	const root = mkdtempSync(join(tmpdir(), 'tracker-landing-'));
 	const cleanup = () => rmSync(root, { force: true, recursive: true });
-	const start = () =>
-		startHubWorker({
-			persistPath: join(root, 'hub'),
-			importToken: admin,
-			nodeSecrets: {
-				TRACKER_NODE_SECRET_ALPHA: peers.alpha,
-				TRACKER_NODE_SECRET_BETA: peers.beta,
-				TRACKER_JOBS_NODE: 'alpha'
-			}
-		});
+	const start = () => startFixture(root);
 	try {
 		const git = disposable(root);
 		let hub = await start();
@@ -76,19 +77,21 @@ export async function areaLandingFixture(options: { mock: true }) {
 			const hlc = '001700000000000-' + String(++clock).padStart(6, '0') + '-' + node;
 			return send(node, '/sync/push', { node, ops: [{ node, item_id, fields, op_id: hlc, hlc }] });
 		}
-		function owner(job: string, owner: string, generation = 0) {
-			return hub.fetch('/admin/job-owner', {
+		function manage(path: string, data: unknown) {
+			return hub.fetch(path, {
 				method: 'POST',
 				headers: { authorization: 'Bearer ' + admin },
-				body: JSON.stringify({ job, owner, generation })
+				body: JSON.stringify(data)
 			});
 		}
 		return {
 			git,
 			send,
 			push,
-			owner,
 			worker: () => hub,
+			owner: (job: string, owner: string, generation = 0) =>
+				manage('/admin/job-owner', { job, owner, generation }),
+			revoke: (node: Peer) => manage('/admin/revoke', { node }),
 			async restart() {
 				await hub.stop();
 				hub = await start();
@@ -105,4 +108,17 @@ export async function areaLandingFixture(options: { mock: true }) {
 		cleanup();
 		throw error;
 	}
+}
+
+function startFixture(root: string) {
+	return startHubWorker({
+		dbId: 'mock-coordination',
+		persistPath: join(root, 'hub'),
+		importToken: admin,
+		nodeSecrets: {
+			TRACKER_NODE_SECRET_ALPHA: peers.alpha,
+			TRACKER_NODE_SECRET_BETA: peers.beta,
+			TRACKER_JOBS_NODE: 'alpha'
+		}
+	});
 }

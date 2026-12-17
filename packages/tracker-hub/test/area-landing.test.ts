@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { areaLandingFixture, repo, type Peer } from './support/areaLandingFixture';
+import { areaLandingFixture, repo } from './support/areaLandingFixture';
 
-type Fixture = Awaited<ReturnType<typeof areaLandingFixture>>;
+import type { Fixture, Peer } from './support/areaLandingFixture.types';
 async function result(response: Promise<Response>) {
 	const res = await response;
 	expect(res.status).toBe(200);
@@ -94,9 +94,73 @@ test('MOCK two signed writers pin one checked Git candidate across restart and r
 		expect((await first.request('release')).allowed).toBe(true);
 		expect((await next.request('wait')).allowed).toBe(true);
 		expect((await next.authorize()).allowed).toBe(false);
+		expect((await next.request('record-receipt', next.checked)).allowed).toBe(false);
+		expect((await next.authorize()).allowed).toBe(false);
 		expect((await first.request('wait')).allowed).toBe(false);
 		expect(f.git.read()).toBe(base);
 		expect(f.git.remotes()).toBe('');
+	} finally {
+		await f.stop();
+	}
+});
+
+test('MOCK stale attempts and peer stop operations cannot release a launch', async () => {
+	const f = await setup('claims');
+	const path = '/sync/area-claim';
+	const data = { repo, id: 'alpha', token: 'manual:fixture', areas: ['test'], attempt: 2 };
+	try {
+		expect((await f.send('alpha', path, { ...data, areas: ['test/../lib'] })).status).toBe(400);
+		expect((await result(f.send('alpha', path, data))).allowed).toBe(true);
+		await result(f.push('beta', 'alpha', { area_release: data.token, area_attempt: 2 }));
+		await result(f.push('alpha', 'alpha', { area_release: data.token, area_attempt: 1 }));
+		const rival = () => result(f.send('beta', path, { ...data, id: 'beta' }));
+		expect((await rival()).allowed).toBe(false);
+		await result(f.push('alpha', 'alpha', { area_release: data.token, area_attempt: 2 }));
+		expect((await rival()).allowed).toBe(true);
+	} finally {
+		await f.stop();
+	}
+});
+
+test('MOCK expired waiters lose their tickets and only an exact receipt can authorize', async () => {
+	const f = await setup('landing');
+	try {
+		const a = landing(f, 'alpha', 1);
+		const b = landing(f, 'beta', 2);
+		expect((await a.request('record-receipt', a.checked)).allowed).toBe(true);
+		expect((await a.request('wait', {}, 'beta')).allowed).toBe(false);
+		expect((await a.request('wait')).allowed).toBe(true);
+		expect((await a.request('renew')).allowed).toBe(true);
+		expect((await a.request('authorize', { ...a.checked, tree: b.checked.tree })).allowed).toBe(
+			false
+		);
+		await f.worker().query("UPDATE landing_queue SET touched=0 WHERE phase='waiting'");
+		expect((await a.request('renew')).allowed).toBe(false);
+		expect((await b.request('wait')).allowed).toBe(true);
+		expect((await b.authorize()).allowed).toBe(false);
+		expect(
+			(await b.request('lookup-receipt', { ...a.checked, head: b.checked.head })).allowed
+		).toBe(false);
+		expect((await b.request('lookup-receipt', a.checked)).allowed).toBe(true);
+		expect((await b.authorize()).allowed).toBe(false);
+	} finally {
+		await f.stop();
+	}
+});
+
+test('MOCK shared callers and revoked peers cannot coordinate', async () => {
+	const f = await setup('claims');
+	try {
+		const data = { repo, id: 'alpha', token: 'manual:fixture', areas: ['test'] };
+		const path = '/sync/area-claim';
+		const shared = await f
+			.worker()
+			.send({ method: 'POST', node: 'shared', path, text: JSON.stringify(data) });
+		expect([401, 403, 404]).toContain(shared.status);
+		expect((await f.revoke('alpha')).status).toBe(200);
+		expect((await f.send('alpha', path, data)).status).toBe(401);
+		expect((await f.send('alpha', '/sync/landing', {})).status).toBe(401);
+		expect((await result(f.send('beta', path, { ...data, id: 'beta' }))).allowed).toBe(true);
 	} finally {
 		await f.stop();
 	}
