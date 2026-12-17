@@ -63,6 +63,7 @@ export type TrackerHubPayload =
 	  }
 	| { ok: true; hub: string; db_id: string; max: number }
 	| { allowed: boolean }
+	| { ok: true; revoked: true }
 	| { ok: true; machines: readonly unknown[]; run_history?: readonly unknown[] }
 	| { ok: true; imported: number; db_id: string }
 	| { ok: true; applied: number; db_id: string; max: number }
@@ -77,6 +78,9 @@ export interface TrackerHubStore {
 	importMeta(rows: readonly TrackerHubMetaEntry[]): number;
 	importOps(operations: readonly TrackerHubImportOp[]): number;
 	importStatus(): TrackerHubImportStatus;
+	/** Refuse a secret from now on, named by its fingerprint. */
+	revokeKey(fingerprint: string): void;
+	isRevoked(fingerprint: string): boolean;
 	subscribe(listener: () => void): () => void;
 	recordMachine(sample: Readonly<Record<string, unknown>> & { node: string }): void;
 	latestMachines(): readonly unknown[];

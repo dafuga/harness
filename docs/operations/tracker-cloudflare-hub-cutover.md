@@ -94,7 +94,8 @@ Nothing below may be executed autonomously without Daniel's action or explicit g
          --json > "$SNAP_DIR/upload-summary.json"
      ```
    - Confirm `verification.ok === true` (`dbIdMatch`, `maxSeqMatch`, `opsMatch`, `itemsMatch`, `itemNotesMatch` all `true`) in `upload-summary.json`.
-   - **Immediately remove the one-time import token** (`wrangler secret delete TRACKER_HUB_IMPORT_TOKEN`) and verify `GET /admin/import/status` returns `404`.
+   - **Revoke the one-time import token first** (`POST /admin/revoke` with `{"token":true}`, then expect `401` from `GET /admin/import/status`). Deleting the secret alone can take about a minute to reach every Cloudflare machine.
+   - **Then remove the token** (`wrangler secret delete TRACKER_HUB_IMPORT_TOKEN`) and verify `GET /admin/import/status` returns `404`.
    - The deployed Worker must check credentials in its entrypoint (`hubGate.ts`). Earlier builds checked them inside the Durable Object, where a removed token or node key kept working while spokes were polling.
    - **Local `wrangler dev` rehearsal baseline (`dcnuc3` DB copy, 2026-12-17)**: exported `132,574` ops (`5,048` items, `99,091` item_notes, `28` chunks) in `1.0 s`; uploaded in `271` batches in `44.2 s` with 100% parity; restarted `wrangler dev` without `TRACKER_HUB_IMPORT_TOKEN` (`404` on `/admin/import/status`, persisted `db_id` + `max=132574` on `/sync/health`); switched an isolated `dcnuc3` spoke via `scripts/tracker-spoke-switch.ts` and verified live bidirectional sync (`132574 -> 132575`, `pending_push: 0`, zero cursor reset).
 4. **Verify counts and identity on the Cloudflare hub**:

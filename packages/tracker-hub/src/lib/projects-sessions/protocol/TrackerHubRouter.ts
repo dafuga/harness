@@ -1,6 +1,7 @@
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
 import { routeAdminImport } from './hubAdminRoutes';
-import { isAdminPath, readVerification } from './hubGate';
+import { isAdminPath, readCaller } from './hubGate';
+import type { HubCaller } from './hubGate.types';
 import {
 	hubErrorResponse,
 	rawPathAndQuery,
@@ -41,20 +42,30 @@ export class TrackerHubRouter {
 	}
 
 	private async dispatch(request: Request, pathAndQuery: string): Promise<Response> {
-		const verified = readVerification(request);
+		const caller = readCaller(request);
 		const admin = isAdminPath(pathAndQuery);
-		if (!verified || admin !== (verified === 'admin')) {
-			return trackerHubResponse(401, { error: 'unauthorized' });
-		}
+		if (!caller || admin !== (caller.verified === 'admin')) return unauthorized();
 		const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
 		request.signal?.throwIfAborted();
+		if (this.#store.isRevoked(caller.key)) return unauthorized();
 		if (admin) {
 			const path = pathAndQuery.split('?', 1)[0];
+			if (path === '/admin/revoke') return this.revoke(request, caller);
 			return routeAdminImport(this.#store, request.method, path, body);
 		}
 		const peer = request.headers.get('x-tracker-node') || '?';
 		this.#seen.set(peer, new Date(this.#now()).toISOString());
-		return this.route(request, pathAndQuery, body, { peer, scoped: verified === 'node' });
+		const sender = { peer, scoped: caller.verified === 'node' };
+		const response = await this.route(request, pathAndQuery, body, sender);
+		// A long poll can outlive its key, so check again before its answer leaves.
+		return this.#store.isRevoked(caller.key) ? unauthorized() : response;
+	}
+
+	private revoke(request: Request, { revoke }: HubCaller): Response {
+		if (request.method !== 'POST' || !revoke)
+			return trackerHubResponse(404, { error: 'not found' });
+		this.#store.revokeKey(revoke);
+		return trackerHubResponse(200, { ok: true, revoked: true });
 	}
 
 	private route(
@@ -91,4 +102,8 @@ export class TrackerHubRouter {
 				return trackerHubResponse(404, { error: 'not found' });
 		}
 	}
+}
+
+function unauthorized(): Response {
+	return trackerHubResponse(401, { error: 'unauthorized' });
 }

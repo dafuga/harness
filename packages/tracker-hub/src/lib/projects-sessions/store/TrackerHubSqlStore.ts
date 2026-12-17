@@ -8,7 +8,7 @@ import type {
 } from '../../../models/projects-sessions/TrackerHub.types';
 import { applyItemProjection } from './applyItemProjection';
 import { importJournalOps, importMetaRows, readImportStatus } from './trackerHubImport';
-import { trackerHubSchemaSql } from './trackerHubSchema';
+import { initializeTrackerHub } from './trackerHubSchema';
 import type { StoredOpRow } from './TrackerHubSqlStore.types';
 import {
 	importRemoteRuns,
@@ -34,7 +34,7 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 		this.#sql = storage.sql;
 		this.#now = options.now ?? Date.now;
 		this.node = options.node || 'cloudflare-hub';
-		this.#dbId = this.initialize(options.dbId);
+		this.#dbId = initializeTrackerHub(storage, options.dbId, this.#now());
 	}
 
 	get dbId(): string {
@@ -95,6 +95,19 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 		return readImportStatus(this.#sql, this.#dbId);
 	}
 
+	revokeKey(fingerprint: string): void {
+		this.#sql.exec(
+			'INSERT OR IGNORE INTO revoked_keys(fingerprint, revoked_at) VALUES (?, ?)',
+			fingerprint,
+			this.#now()
+		);
+	}
+
+	isRevoked(fingerprint: string): boolean {
+		const found = this.#sql.exec('SELECT 1 FROM revoked_keys WHERE fingerprint = ?', fingerprint);
+		return found.toArray().length > 0;
+	}
+
 	subscribe(listener: () => void): () => void {
 		this.#listeners.add(listener);
 		return () => {
@@ -116,23 +129,6 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 
 	runHistoryFor(node: string): readonly unknown[] {
 		return readRunHistoryFor(this.#sql, node);
-	}
-
-	private initialize(configuredDbId?: string): string {
-		return this.#storage.transactionSync(() => {
-			this.#sql.exec(trackerHubSchemaSql);
-			const existing = this.#sql
-				.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'db_id'")
-				.toArray()[0]?.v;
-			if (existing) return existing;
-			const dbId = configuredDbId || crypto.randomUUID();
-			this.#sql.exec("INSERT INTO meta(k, v) VALUES ('db_id', ?)", dbId);
-			this.#sql.exec(
-				"INSERT OR IGNORE INTO meta(k, v) VALUES ('created_at', ?)",
-				String(this.#now())
-			);
-			return dbId;
-		});
 	}
 }
 
