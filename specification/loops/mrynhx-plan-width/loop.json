@@ -2,7 +2,7 @@
 	"name": "mrynhx-plan-width",
 	"goal": "Keep every generated callout legend inside its card at desktop, tablet and phone widths",
 	"createdAt": "2026-12-16T10:36:33.596Z",
-	"updatedAt": "2026-12-16T10:43:31.719Z",
+	"updatedAt": "2026-12-17T22:43:19.745Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-17T22:43:19.745Z",
+			"evidence": "siblings-d6119559-e0f8-4080-b860-7eb45723ac4a.json"
 		},
 		{
 			"id": "verify",
