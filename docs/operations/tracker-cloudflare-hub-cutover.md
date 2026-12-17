@@ -16,13 +16,13 @@ This runbook covers migrating the authoritative Harness Tracker hub from `daniel
 
 Nothing below may be executed autonomously without Daniel's action or explicit go:
 
-| # | Step | Why Daniel Is Needed | Secret / Infra Handling |
-|---|------|----------------------|-------------------------|
-| 1 | **Cloudflare API token / Wrangler sign-in** | Provision scoped Cloudflare credential (Workers Scripts Edit, Durable Objects, DNS Edit for `novaylo.com`, Zero Trust Access Apps & Service Tokens) | Store only in Credential Vault / local private `0600` file; never in chat or notes |
-| 2 | **Production Worker + DO deploy approval** | Explicit production deploy approval for `packages/tracker-hub` (`wrangler deploy`) and uploading per-node HMAC Worker secrets (`wrangler secret put`) | Run from a trusted machine with Vault access (`daniel-primary-mbp`) |
-| 3 | **DNS route + Cloudflare Access app & service tokens** | Point `tracker-sync.novaylo.com` to the Cloudflare Worker route (retiring the primary Mac tunnel route), configure the Cloudflare Access application, and issue/renew per-node service tokens (`daniel-primary-mbp`, `harbor-mbp-2`, `dcnuc3`, `claude-cloud`; see also `cmze47`) | Deliver each node's Access JSON file (`0600`) out-of-band (Vault / sealed grant for `claude-cloud`) |
-| 4 | **Cutover window "go"** | Authorize the brief freeze window while both Macs (`daniel-primary-mbp` and `harbor-mbp-2`) are online so the Mac hub can be frozen, exported, imported, and fenced cleanly | Confirm active agent runs are paused or checkpointed before freeze |
-| 5 | **`claude-cloud` egress allowlist** (`xndgbf`) | Add `tracker-sync.novaylo.com`, `dafuga-harness.pages.dev` (and optional `dafuga.cloudflareaccess.com`, plus `github.com` / `api.github.com`) to Claude Duet's egress allowlist | Hostnames only; zero secrets |
+| #   | Step                                                   | Why Daniel Is Needed                                                                                                                                                                                                                                                              | Secret / Infra Handling                                                                             |
+| --- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1   | **Cloudflare API token / Wrangler sign-in**            | Provision scoped Cloudflare credential (Workers Scripts Edit, Durable Objects, DNS Edit for `novaylo.com`, Zero Trust Access Apps & Service Tokens)                                                                                                                               | Store only in Credential Vault / local private `0600` file; never in chat or notes                  |
+| 2   | **Production Worker + DO deploy approval**             | Explicit production deploy approval for `packages/tracker-hub` (`wrangler deploy`) and uploading per-node HMAC Worker secrets (`wrangler secret put`)                                                                                                                             | Run from a trusted machine with Vault access (`daniel-primary-mbp`)                                 |
+| 3   | **DNS route + Cloudflare Access app & service tokens** | Point `tracker-sync.novaylo.com` to the Cloudflare Worker route (retiring the primary Mac tunnel route), configure the Cloudflare Access application, and issue/renew per-node service tokens (`daniel-primary-mbp`, `harbor-mbp-2`, `dcnuc3`, `claude-cloud`; see also `cmze47`) | Deliver each node's Access JSON file (`0600`) out-of-band (Vault / sealed grant for `claude-cloud`) |
+| 4   | **Cutover window "go"**                                | Authorize the brief freeze window while both Macs (`daniel-primary-mbp` and `harbor-mbp-2`) are online so the Mac hub can be frozen, exported, imported, and fenced cleanly                                                                                                       | Confirm active agent runs are paused or checkpointed before freeze                                  |
+| 5   | **`claude-cloud` egress allowlist** (`xndgbf`)         | Add `tracker-sync.novaylo.com`, `dafuga-harness.pages.dev` (and optional `dafuga.cloudflareaccess.com`, plus `github.com` / `api.github.com`) to Claude Duet's egress allowlist                                                                                                   | Hostnames only; zero secrets                                                                        |
 
 ---
 
@@ -85,7 +85,17 @@ Nothing below may be executed autonomously without Daniel's action or explicit g
    Record from `manifest.json`: `dbId`, `createdAt`, `maxSeq`, `counts.ops`, `counts.items`, `counts.item_notes`, `counts.exportedMeta`, and `chunks.length`.
    - **Dry-run sizing baseline (`dcnuc3` DB copy, 2026-12-17)**: `132,442` ops, `5,042` items, `98,994` item_notes, `1,077` exported meta rows (`3` spoke cursor keys stripped) -> `28` chunks (`102.15 MiB` total, ~3.9 MiB/chunk), full export + SHA-256 verification + SQLite replay completed in ~26 s with 100% exact count & `db_id` parity.
 3. **Import chunks into the Cloudflare Durable Object**:
-   - Upload `chunks/meta.ndjson`, then `chunks/ops-0001.ndjson` ... `chunks/ops-NNNN.ndjson` in order (plus any non-empty `chunks/table-*.ndjson`) to the Worker's admin import endpoint (authenticated with the one-time admin import token, then revoke/remove the admin import token immediately after verification).
+   - Stage the one-time `TRACKER_HUB_IMPORT_TOKEN` secret on the Worker (`wrangler secret put TRACKER_HUB_IMPORT_TOKEN`), then upload the verified bundle (`chunks/meta.ndjson` and `chunks/ops-0001.ndjson` ... `chunks/ops-NNNN.ndjson`, automatically sub-batched into `<= 500` ops / `<= 1.5 MiB` requests) with the token passed via environment variable (never on the command line):
+     ```bash
+     TRACKER_HUB_IMPORT_TOKEN="<one-time-token>" \
+       bun scripts/tracker-hub-export.ts \
+         --out "$BUNDLE_DIR" \
+         --upload-url "https://tracker-sync.novaylo.com" \
+         --json > "$SNAP_DIR/upload-summary.json"
+     ```
+   - Confirm `verification.ok === true` (`dbIdMatch`, `maxSeqMatch`, `opsMatch`, `itemsMatch`, `itemNotesMatch` all `true`) in `upload-summary.json`.
+   - **Immediately remove the one-time import token** (`wrangler secret delete TRACKER_HUB_IMPORT_TOKEN`) and verify `GET /admin/import/status` returns `404`.
+   - **Local `wrangler dev` rehearsal baseline (`dcnuc3` DB copy, 2026-12-17)**: exported `132,574` ops (`5,048` items, `99,091` item_notes, `28` chunks) in `1.0 s`; uploaded in `271` batches in `44.2 s` with 100% parity; restarted `wrangler dev` without `TRACKER_HUB_IMPORT_TOKEN` (`404` on `/admin/import/status`, persisted `db_id` + `max=132574` on `/sync/health`); switched an isolated `dcnuc3` spoke via `scripts/tracker-spoke-switch.ts` and verified live bidirectional sync (`132574 -> 132575`, `pending_push: 0`, zero cursor reset).
 4. **Verify counts and identity on the Cloudflare hub**:
    - Call `GET https://tracker-sync.novaylo.com/sync/health` (with Access + HMAC headers).
    - Confirm:
@@ -125,6 +135,7 @@ Switch one spoke at a time and verify push/pull before moving to the next. Alway
 ### 1. `dcnuc3` (Always-On Canary Spoke)
 
 1. Dry-run and apply switch:
+
    ```bash
    bun scripts/tracker-spoke-switch.ts \
      --config "$HOME/.config/harness/tracker.json" \
@@ -141,6 +152,7 @@ Switch one spoke at a time and verify push/pull before moving to the next. Alway
      --node-scoped true \
      --tag pre-cf-hub
    ```
+
 2. Restart systemd service and verify:
    ```bash
    systemctl --user restart harness-tracker.service
@@ -185,16 +197,16 @@ Switch one spoke at a time and verify push/pull before moving to the next. Alway
 
 In the native hub (`src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts` and `TrackerSupervisorService.ts`), several background jobs were previously gated on `role === 'hub'`. When the hub moves to a Cloudflare Worker + Durable Object, assign each job as follows:
 
-| Hub-Only Job | Code Reference | Target Home | Rationale |
-|--------------|----------------|-------------|-----------|
-| **Database backups** | `TrackerBackupService` (`configuredTrackerBackups`) | **Worker Cron Trigger -> R2** (primary) + optional periodic pull on `dcnuc3` (`~/backups/tracker`) | Always-on, zero Mac dependency; DO exports periodic snapshot/bundle to R2 |
-| **HTTP webhooks & Web Push** | `TrackerNotificationService` (URL targets), `TrackerWebPushService` | **Worker Cron Trigger / DO Alarm** | Stateless outbound HTTPS + VAPID web push fits Workers natively and works while both Macs are off |
-| **Local tmux / CLI notifications & CoS messages** | `TrackerNotificationService` (`tmux` targets), `chiefMessageWorker` | **Designated spoke** (`daniel-primary-mbp` primary, `dcnuc3` fallback) | Requires local OS `tmux` socket access; cannot run in Cloudflare Workers |
-| **Digest sessions** | `trackerDigestSession.ts` | **Designated always-on spoke (`dcnuc3`)** (or `daniel-primary-mbp` when online) | Spawns local CLI/session tooling |
-| **Recurring / Box jobs** | `TrackerRecurringService`, `TrackerJobProcessAdapter` (`box_jobs`) | **Designated always-on spoke (`dcnuc3`)** | Spawns local OS child processes; cannot run in Cloudflare Workers |
-| **Chief review publication** | `chiefReviewWorker` (`publishApprovedReviews`) | **Worker Cron Trigger / DO Alarm** | Pure SQLite/journal transition on the hub DB |
-| **Model status table** | `trackerNodeRouting` (`~/coding/model-status.md`) | **Designated spoke** (`daniel-primary-mbp` or `dcnuc3`) | Reads local file and replicates table via normal spoke op sync |
-| **Adapter polling & Watchdog CoS** | `hostEffects` (`validateHostEffectOwner`) | **Stays on `daniel-primary-mbp`** | Already gated on `config.node === 'daniel-primary-mbp'`, not `role === 'hub'` |
+| Hub-Only Job                                      | Code Reference                                                      | Target Home                                                                                        | Rationale                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Database backups**                              | `TrackerBackupService` (`configuredTrackerBackups`)                 | **Worker Cron Trigger -> R2** (primary) + optional periodic pull on `dcnuc3` (`~/backups/tracker`) | Always-on, zero Mac dependency; DO exports periodic snapshot/bundle to R2                         |
+| **HTTP webhooks & Web Push**                      | `TrackerNotificationService` (URL targets), `TrackerWebPushService` | **Worker Cron Trigger / DO Alarm**                                                                 | Stateless outbound HTTPS + VAPID web push fits Workers natively and works while both Macs are off |
+| **Local tmux / CLI notifications & CoS messages** | `TrackerNotificationService` (`tmux` targets), `chiefMessageWorker` | **Designated spoke** (`daniel-primary-mbp` primary, `dcnuc3` fallback)                             | Requires local OS `tmux` socket access; cannot run in Cloudflare Workers                          |
+| **Digest sessions**                               | `trackerDigestSession.ts`                                           | **Designated always-on spoke (`dcnuc3`)** (or `daniel-primary-mbp` when online)                    | Spawns local CLI/session tooling                                                                  |
+| **Recurring / Box jobs**                          | `TrackerRecurringService`, `TrackerJobProcessAdapter` (`box_jobs`)  | **Designated always-on spoke (`dcnuc3`)**                                                          | Spawns local OS child processes; cannot run in Cloudflare Workers                                 |
+| **Chief review publication**                      | `chiefReviewWorker` (`publishApprovedReviews`)                      | **Worker Cron Trigger / DO Alarm**                                                                 | Pure SQLite/journal transition on the hub DB                                                      |
+| **Model status table**                            | `trackerNodeRouting` (`~/coding/model-status.md`)                   | **Designated spoke** (`daniel-primary-mbp` or `dcnuc3`)                                            | Reads local file and replicates table via normal spoke op sync                                    |
+| **Adapter polling & Watchdog CoS**                | `hostEffects` (`validateHostEffectOwner`)                           | **Stays on `daniel-primary-mbp`**                                                                  | Already gated on `config.node === 'daniel-primary-mbp'`, not `role === 'hub'`                     |
 
 ---
 
@@ -203,6 +215,7 @@ In the native hub (`src/services/projects-sessions/tracker-node-service/trackerN
 ### Rollback Triggers
 
 Trigger rollback immediately if any of the following occurs during or shortly after cutover:
+
 - Imported DO `db_id`, `maxSeq`, `ops`, `items`, or `item_notes` counts do not match `manifest.json`.
 - Canary spoke (`dcnuc3`) fails HMAC/Access auth or triggers an unexpected cursor reset loop.
 - Sync latency, 5xx errors, or DO SQLite errors persist beyond the cutover window.
