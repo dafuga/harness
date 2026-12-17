@@ -2,6 +2,7 @@
 import type {
 	GraphEdge,
 	GraphNode,
+	SourceFile,
 	ResolvedReference,
 	SourceGraph,
 	UncertainNode
@@ -35,12 +36,38 @@ export class SourceGraphService {
 			...scenarios.map((scenario) => ({ id: scenarioNode(scenario.id), kind: 'scenario' as const }))
 		];
 		const edges = [
+			...iosTestEdges(files),
 			...files.flatMap((file) => referenceEdges(file.path, file.references)),
 			...active.flatMap((unit) => unitEdges(unit, index)),
 			...scenarios.flatMap((scenario) => scenarioEdges(scenario, index))
 		];
 		return { nodes: nodes.sort(byId), edges: unique(edges), uncertain: uncertain(index) };
 	}
+}
+
+// Swift compiler inputs and Xcode membership are invisible to the JS import scanner.
+function iosTestEdges(files: SourceFile[]): GraphEdge[] {
+	const native = files.filter(
+		(file) => file.classification === 'source' && file.path.startsWith('packages/desktop/ios/')
+	);
+	if (!native.length) return [];
+	const profile = 'packages/desktop/test/ios-native-profile.test.ts';
+	const tests = files.filter((file) => file.classification === 'test');
+	const checks = tests.filter((file) => file.path === profile);
+	const vault = tests.filter((file) =>
+		/^test\/credential-vault-[^/]+\.e2e\.test\.ts$/.test(file.path)
+	);
+	return native.flatMap(({ path }) => {
+		const affectsVault =
+			path.includes('/Vault/') ||
+			path.endsWith('/Remote/RemoteCoding.swift') ||
+			path.endsWith('.xcodeproj/project.pbxproj');
+		return (affectsVault ? [...checks, ...vault] : checks).map((test) => ({
+			from: fileNode(test.path),
+			to: fileNode(path),
+			via: 'process'
+		}));
+	});
 }
 
 function node(id: string, kind: string, unit: string | undefined): GraphNode {
