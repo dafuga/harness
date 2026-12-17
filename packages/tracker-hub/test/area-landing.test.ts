@@ -189,7 +189,12 @@ test('MOCK Ember work needs a completed independent review for the checked head'
 		};
 		await result(f.send('beta', '/sync/machine', { runs: [review] }));
 		expect((await a.authorize()).allowed).toBe(false);
-		await result(f.push('beta', 'review', { title: title + a.checked.head }));
+		await result(
+			f.push('beta', 'review', {
+				title: 'Sol review for fixture…',
+				'note+': 'Original title: ' + title + a.checked.head + '\n\nMOCK'
+			})
+		);
 		expect((await a.authorize()).allowed).toBe(true);
 	} finally {
 		await f.stop();

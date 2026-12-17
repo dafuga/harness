@@ -62,7 +62,10 @@ function reviewMissing(sql: SqlStorage, r: Landing) {
 	const review = sql
 		.exec<{ payload: string }>(
 			`SELECT payload FROM runs JOIN items i ON json_extract(payload,'$.item_id')=i.id
- WHERE json_extract(i.state,'$.title')=? COLLATE NOCASE AND json_extract(i.state,'$.status')='done'
+ LEFT JOIN item_notes n ON n.item_id=i.id AND n.hlc=json_extract(i.clocks,'$.title')
+ AND substr(n.text,1,16)='Original title: '
+ WHERE coalesce(substr(n.text,17,instr(n.text || char(10) || char(10),char(10) || char(10))-17),
+ json_extract(i.state,'$.title'))=? COLLATE NOCASE AND json_extract(i.state,'$.status')='done'
  AND NOT coalesce(json_extract(i.state,'$.deleted'),0)
  ORDER BY json_extract(payload,'$.started_at') DESC LIMIT 1`,
 			title
