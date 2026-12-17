@@ -1,2 +1,4 @@
 {"event":"loop.created","timestamp":"2026-12-17T21:04:39.884Z","name":"tzmrws","goal":"Signed claims and single-writer landing survive restarts, stale requests and ownership changes","template":"feature","templateLineage":["feature"]}
 {"event":"step.completed","timestamp":"2026-12-17T21:05:49.884Z","loop":"tzmrws","step":"spec","evidence":"Issue #2163 signed clients, mock repository and B1 job fence. Deployment gated by 043pkp."}
+{"event":"step.completed","timestamp":"2026-12-17T21:22:50.788Z","loop":"tzmrws","step":"implement","evidence":"0cff60460d wires scoped claims and landing through B1 6b509a4f28. Pending landing and test hub proof."}
+{"event":"step.completed","timestamp":"2026-12-17T21:22:56.681Z","loop":"tzmrws","step":"test","evidence":"0cff60460d on dcnuc3, 32/32 in eight Vitest suites including signed Miniflare SQLite restarts, two synthetic peers, exact Git checks and reverse handoff."}

@@ -2,7 +2,7 @@
 	"name": "tzmrws",
 	"goal": "Signed claims and single-writer landing survive restarts, stale requests and ownership changes",
 	"createdAt": "2026-12-17T21:04:39.884Z",
-	"updatedAt": "2026-12-17T21:05:49.884Z",
+	"updatedAt": "2026-12-17T21:22:56.681Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -19,12 +19,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest complete feature slice.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-17T21:22:50.788Z",
+			"evidence": "0cff60460d wires scoped claims and landing through B1 6b509a4f28. Pending landing and test hub proof."
 		},
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-17T21:22:56.681Z",
+			"evidence": "0cff60460d on dcnuc3, 32/32 in eight Vitest suites including signed Miniflare SQLite restarts, two synthetic peers, exact Git checks and reverse handoff."
 		},
 		{
 			"id": "verify",
