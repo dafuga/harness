@@ -1,0 +1,77 @@
+{
+	"schemaVersion": 1,
+	"revision": "1d4f49be2714479e000ca6ec95ee3408991443ef",
+	"bugClass": {
+		"id": "title-delimiter-truncation",
+		"title": "Issue title parsing truncates subjects at spaced dashes",
+		"cause": "A title parser splits on a spaced dash before identifying the issue subject, so a delimiter that belongs to the title causes the extracted subject to be truncated or replaced by a preceding label.",
+		"criteria": "A site exhibits this cause if its runtime code parses issue or task titles by splitting on a spaced dash before extracting the subject. Also include implementations that use a regex or substring boundary for the same delimiter and thereby discard the subject after it. The delimiter must be treated as a structural separator even when it occurs within the title.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "split(' - ')",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "split(\" - \")",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "/\\s-\\s/",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "indexOf(' - ')",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "lastIndexOf(' - ')",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "split",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "match",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "slice",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"title",
+			"subject",
+			"issue",
+			"label",
+			"delimiter"
+		],
+		"pathHints": [
+			{
+				"contains": "src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			}
+		]
+	}
+}

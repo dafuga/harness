@@ -7,24 +7,46 @@ import { adapterFixture, adapterIssue, adapterSourceId } from '../../support/tra
 const longTitle =
 	'Replace the leaking fixture valve (GH-17), then run the full overnight bench test';
 
-test('intake stores a short issue title and keeps the full one in the journal', async () => {
-	const { database, feed, service, store } = adapterFixture();
-	try {
-		feed.issues = [adapterIssue({ title: longTitle })];
-		await service.poll(adapterSourceId);
-		expect(store.opsSince(0, 1)).toMatchObject([
-			{
-				fields: {
-					title: 'Replace the leaking fixture valve',
-					notes: expect.stringContaining('https://github.com/example/widgets/issues/17'),
-					'note+': `Original title: example/widgets #17: ${longTitle}`
+test.each([
+	[undefined, longTitle, 'Replace the leaking fixture valve'],
+	[
+		'GitHub',
+		'_Staging - PDF drawing scale resets when switching pages and back_',
+		'PDF drawing scale resets when switching pages and back'
+	],
+	[
+		'Fixture Widgets',
+		'Staging - External users disappear from the company invitation list',
+		'External users disappear from the company invitation list'
+	],
+	[
+		undefined,
+		'_Staging - Takeoffs disappear after reopening the plan viewer_',
+		'Takeoffs disappear after reopening the plan viewer'
+	]
+])(
+	'intake stores a short issue title and keeps the full one in the journal (%s, %s)',
+	async (titlePrefix, title, expected) => {
+		const { database, feed, service, store } = adapterFixture({
+			intakePolicy: () => ({ titlePrefix })
+		});
+		try {
+			feed.issues = [adapterIssue({ title })];
+			await service.poll(adapterSourceId);
+			expect(store.opsSince(0, 1)).toMatchObject([
+				{
+					fields: {
+						title: expected,
+						notes: expect.stringContaining('https://github.com/example/widgets/issues/17'),
+						'note+': `Original title: ${titlePrefix ?? 'example/widgets'} #17: ${title}`
+					}
 				}
-			}
-		]);
-	} finally {
-		database.close();
+			]);
+		} finally {
+			database.close();
+		}
 	}
-});
+);
 
 test('intake still links an item whose issue reference was shortened away', async () => {
 	const { database, feed, service, store } = adapterFixture();
