@@ -165,3 +165,33 @@ test('MOCK shared callers and revoked peers cannot coordinate', async () => {
 		await f.stop();
 	}
 });
+
+test('MOCK Ember work needs a completed independent review for the checked head', async () => {
+	const f = await setup('landing');
+	const a = landing(f, 'alpha', 1);
+	try {
+		const run = { id: 'author', item_id: 'alpha', started_at: 1, model: 'muse-ember-1.1' };
+		await result(f.send('alpha', '/sync/machine', { runs: [run] }));
+		await a.request('record-receipt', a.checked);
+		expect((await a.request('wait')).allowed).toBe(true);
+		expect((await a.authorize()).allowed).toBe(false);
+		const title = 'Sol review for ' + repo + '#1 at ';
+		await result(f.push('beta', 'review', { title: title + a.checked.base, status: 'done' }));
+		const review = {
+			id: 'review-run',
+			item_id: 'review',
+			started_at: 2,
+			model: 'gpt-6.2-sol',
+			cli: 'codex',
+			effort: 'medium',
+			state: 'finished',
+			outcome: 'done'
+		};
+		await result(f.send('beta', '/sync/machine', { runs: [review] }));
+		expect((await a.authorize()).allowed).toBe(false);
+		await result(f.push('beta', 'review', { title: title + a.checked.head }));
+		expect((await a.authorize()).allowed).toBe(true);
+	} finally {
+		await f.stop();
+	}
+});
