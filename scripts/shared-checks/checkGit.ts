@@ -68,6 +68,56 @@ function defaultLocalBase(repo: string): string {
 	return checkCommit(repo, 'refs/heads/main');
 }
 
+export function requireCleanCandidate(cwd: string): void {
+	if (checkGit(cwd, ['status', '--porcelain', '--untracked-files=normal']))
+		throw new ExpectedCliError(
+			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
+		);
+}
+
+export function maybeAutoRebase(
+	cwd: string,
+	values: { commit?: string; exact?: boolean },
+	result: { status: string; base?: string; detail?: string }
+): boolean {
+	if (
+		values.commit ||
+		!values.exact ||
+		result.status !== 'blocked' ||
+		!result.base ||
+		!result.detail?.includes('behind the default branch')
+	)
+		return false;
+	const branch = rebaseCurrentBranch(cwd, result.base);
+	if (!branch) return false;
+	console.error(
+		`Rebased ${branch} onto ${result.base.slice(0, 12)}; resubmitting exact shared check.`
+	);
+	return true;
+}
+
+export function rebaseCurrentBranch(cwd: string, base: string): string | undefined {
+	let branch: string;
+	try {
+		branch = checkGit(cwd, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
+	} catch {
+		return undefined;
+	}
+	if (!branch || checkGit(cwd, ['status', '--porcelain', '--untracked-files=normal']))
+		return undefined;
+	try {
+		checkGit(cwd, ['rebase', base]);
+		return branch;
+	} catch {
+		try {
+			checkGit(cwd, ['rebase', '--abort']);
+		} catch {
+			/* Rebase may not have entered an in-progress state before failing. */
+		}
+		return undefined;
+	}
+}
+
 export function pinCandidate(request: CheckRequest): void {
 	checkGit(request.repo, ['update-ref', candidateRef(request.id), request.commit]);
 }

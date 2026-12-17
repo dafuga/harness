@@ -6,9 +6,10 @@ import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
 import {
 	checkCommit,
-	checkGit,
 	checkRepository,
+	maybeAutoRebase,
 	pinCandidate,
+	requireCleanCandidate,
 	unpinCandidate
 } from './shared-checks/checkGit';
 import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
@@ -58,7 +59,7 @@ export async function runSharedChecks(
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
 		if (!values.serve && !values.drain)
-			return await awaitResult(queue, submit(queue, values), deps, {
+			return await submitAndAwait(queue, values, deps, {
 				json: values.json,
 				signal: abort.signal
 			});
@@ -86,23 +87,36 @@ export async function runSharedChecks(
 	}
 }
 
-async function awaitResult(
+async function submitAndAwait(
 	queue: CheckQueue,
-	request: CheckRequest,
+	values: ReturnType<typeof checkArguments>,
 	deps: CheckCliDependencies,
 	{ json, signal }: { json?: boolean; signal: AbortSignal }
 ): Promise<number> {
+	for (let attempt = 0; attempt < 3; attempt++) {
+		const request = submit(queue, values);
+		const result = await waitForResult(queue, request, deps, signal);
+		if (typeof result === 'number') return result;
+		if (attempt < 2 && maybeAutoRebase(process.cwd(), values, result)) continue;
+		const payload = json ? { schemaVersion: 1, ...result, commit: request.commit } : result;
+		console.log(JSON.stringify(payload, null, json ? undefined : 2));
+		return result.status === 'passed' ? 0 : 1;
+	}
+	return 1;
+}
+
+async function waitForResult(
+	queue: CheckQueue,
+	request: CheckRequest,
+	deps: CheckCliDependencies,
+	signal: AbortSignal
+) {
 	let probed = 0;
 	const housekeeping = deps.housekeeping?.(request.item);
 	const progress = watchCheckRequest(deps.home, request, trackerAlert);
 	while (!signal.aborted) {
 		const result = queue.result(request.id);
-		if (result) {
-			if (json)
-				console.log(JSON.stringify({ schemaVersion: 1, ...result, commit: request.commit }));
-			else console.log(JSON.stringify(result, null, 2));
-			return result.status === 'passed' ? 0 : 1;
-		}
+		if (result) return result;
 		await progress().catch(() => {});
 		if ((await housekeeping?.()) === 'orphaned') {
 			console.error(
@@ -176,7 +190,7 @@ function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequ
 	const item = values.item ?? process.env.TRACKER_ITEM_ID;
 	if (item && !/^[a-z0-9]{6,12}$/.test(item))
 		throw new ExpectedCliError('Expected a Tracker item ID.');
-	if (!values.commit) requireCleanCandidate();
+	if (!values.commit) requireCleanCandidate(process.cwd());
 	return {
 		id: randomUUID(),
 		repo,
@@ -190,22 +204,10 @@ function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequ
 }
 
 function requestPriority(values: ReturnType<typeof checkArguments>) {
-	return {
-		priority: checkPriority(values.priority ?? (values.release ? 'urgent' : 'normal')),
-		...(values.priority !== undefined ? { explicitPriority: true } : {})
-	};
-}
-
-function checkPriority(value: string): CheckRequest['priority'] {
-	if (value === 'urgent' || value === 'normal' || value === 'low') return value;
-	throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
-}
-
-function requireCleanCandidate(): void {
-	if (checkGit(process.cwd(), ['status', '--porcelain', '--untracked-files=normal']))
-		throw new ExpectedCliError(
-			'Commit the changes before submitting, or use --commit to select a committed snapshot.'
-		);
+	const value = values.priority ?? (values.release ? 'urgent' : 'normal');
+	if (value !== 'urgent' && value !== 'normal' && value !== 'low')
+		throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
+	return { priority: value, ...(values.priority !== undefined ? { explicitPriority: true } : {}) };
 }
 
 function runCiPart(args: string[]): number {
@@ -213,13 +215,8 @@ function runCiPart(args: string[]): number {
 		throw new ExpectedCliError(
 			'Check partitions run in GitHub Actions. Submit a combined release with bun run check --release.'
 		);
-	return (
-		spawnSync(
-			'bun',
-			['scripts/with-resources.ts', 'agent-test', '--', 'bun', 'scripts/run-checks.ts', ...args],
-			{ stdio: 'inherit' }
-		).status ?? 1
-	);
+	const cmd = ['scripts/with-resources.ts', 'agent-test', '--', 'bun', 'scripts/run-checks.ts'];
+	return spawnSync('bun', [...cmd, ...args], { stdio: 'inherit' }).status ?? 1;
 }
 
 if (import.meta.main) {
