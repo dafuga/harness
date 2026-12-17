@@ -1,0 +1,762 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-cloud-fallback-queue",
+	"uid": "u_cldfllbqta",
+	"kind": "service",
+	"title": "CloudFallbackQueueService",
+	"responsibility": "Coordinates the cloud-reachable Tracker fallback queue, split-brain epoch fence, and primary hub reconciliation for offline Macs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/projects-sessions/CloudFallbackQueueService.ts",
+			"src/services/projects-sessions/CloudFallbackQueueService.types.ts",
+			"src/services/projects-sessions/cloud-fallback-queue/CloudFallbackFenceError.ts",
+			"src/services/projects-sessions/cloud-fallback-queue/InMemoryCloudFallbackStore.ts",
+			"src/services/projects-sessions/cloud-fallback-queue/assertFallbackRules.ts",
+			"src/services/projects-sessions/cloud-fallback-queue/validateSpokeOps.ts"
+		],
+		"symbols": [
+			"CloudFallbackQueueService",
+			"CloudFallbackQueueService.constructor",
+			"CloudFallbackQueueService.state",
+			"CloudFallbackQueueService.activateFallback",
+			"CloudFallbackQueueService.assertPrimaryCanWrite",
+			"CloudFallbackQueueService.pullForSpoke",
+			"CloudFallbackQueueService.pushFromSpoke",
+			"CloudFallbackQueueService.reconcilePrimary",
+			"CloudFallbackMode",
+			"CloudFallbackErrorCode",
+			"CloudFallbackState",
+			"CloudFallbackActivationInput",
+			"CloudFallbackLease",
+			"CloudFallbackPullResult",
+			"CloudFallbackPushResult",
+			"CloudFallbackReconcileResult",
+			"CloudFallbackStore",
+			"CloudFallbackQueueOptions",
+			"ReconcilablePrimaryStore",
+			"CloudFallbackFenceError",
+			"CloudFallbackFenceError.constructor",
+			"InMemoryCloudFallbackStore",
+			"InMemoryCloudFallbackStore.constructor",
+			"InMemoryCloudFallbackStore.readState",
+			"InMemoryCloudFallbackStore.writeState",
+			"InMemoryCloudFallbackStore.mirrorPrimaryOps",
+			"InMemoryCloudFallbackStore.readMirrorAndQueue",
+			"InMemoryCloudFallbackStore.maxSeq",
+			"InMemoryCloudFallbackStore.appendFallbackOps",
+			"InMemoryCloudFallbackStore.queuedFallbackOps",
+			"InMemoryCloudFallbackStore.clearFallbackQueue",
+			"assertCanActivateFallback",
+			"assertActiveCloudLease",
+			"assertCanReconcilePrimary",
+			"validateSpokeOps"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "CloudFallbackQueueService.constructor.options",
+				"type": "CloudFallbackQueueOptions",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.activateFallback.input",
+				"type": "CloudFallbackActivationInput",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.assertPrimaryCanWrite.epoch",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.pullForSpoke.lease",
+				"type": "CloudFallbackLease",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.pullForSpoke.since",
+				"type": "number",
+				"required": false,
+				"default": 0
+			},
+			{
+				"name": "CloudFallbackQueueService.pullForSpoke.limit",
+				"type": "number",
+				"required": false,
+				"default": 1000
+			},
+			{
+				"name": "CloudFallbackQueueService.pushFromSpoke.lease",
+				"type": "CloudFallbackLease",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.pushFromSpoke.operations",
+				"type": "readonly TrackerHubOperation[]",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.reconcilePrimary.primaryStore",
+				"type": "ReconcilablePrimaryStore",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackQueueService.reconcilePrimary.expectedEpoch",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackFenceError.constructor.status",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackFenceError.constructor.code",
+				"type": "CloudFallbackErrorCode",
+				"required": true
+			},
+			{
+				"name": "CloudFallbackFenceError.constructor.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.constructor.initial",
+				"type": "{ primaryNode: string; dbId: string; baseSeq?: number }",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.writeState.next",
+				"type": "CloudFallbackState",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.mirrorPrimaryOps.entries",
+				"type": "readonly TrackerHubJournalEntry[]",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readMirrorAndQueue.since",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readMirrorAndQueue.limit",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.appendFallbackOps.operations",
+				"type": "readonly TrackerHubOperation[]",
+				"required": true
+			},
+			{
+				"name": "assertCanActivateFallback.current",
+				"type": "CloudFallbackState",
+				"required": true
+			},
+			{
+				"name": "assertCanActivateFallback.input",
+				"type": "CloudFallbackActivationInput",
+				"required": true
+			},
+			{
+				"name": "assertCanActivateFallback.offlineGraceMs",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "assertActiveCloudLease.lease",
+				"type": "CloudFallbackLease",
+				"required": true
+			},
+			{
+				"name": "assertActiveCloudLease.now",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "assertCanReconcilePrimary.current",
+				"type": "CloudFallbackState",
+				"required": true
+			},
+			{
+				"name": "assertCanReconcilePrimary.primaryDbId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertCanReconcilePrimary.expectedEpoch",
+				"type": "number",
+				"required": true
+			},
+			{
+				"name": "validateSpokeOps.operations",
+				"type": "readonly TrackerHubOperation[]",
+				"required": true
+			},
+			{
+				"name": "validateSpokeOps.scopedNode",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "CloudFallbackQueueService.state",
+				"type": "CloudFallbackState"
+			},
+			{
+				"name": "CloudFallbackQueueService.activateFallback",
+				"type": "CloudFallbackState"
+			},
+			{
+				"name": "CloudFallbackQueueService.assertPrimaryCanWrite",
+				"type": "void"
+			},
+			{
+				"name": "CloudFallbackQueueService.pullForSpoke",
+				"type": "CloudFallbackPullResult"
+			},
+			{
+				"name": "CloudFallbackQueueService.pushFromSpoke",
+				"type": "CloudFallbackPushResult"
+			},
+			{
+				"name": "CloudFallbackQueueService.reconcilePrimary",
+				"type": "CloudFallbackReconcileResult"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readState",
+				"type": "CloudFallbackState"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.writeState",
+				"type": "void"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.mirrorPrimaryOps",
+				"type": "void"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readMirrorAndQueue",
+				"type": "readonly TrackerHubJournalEntry[]"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.maxSeq",
+				"type": "number"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.appendFallbackOps",
+				"type": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.queuedFallbackOps",
+				"type": "readonly TrackerHubOperation[]"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.clearFallbackQueue",
+				"type": "void"
+			},
+			{
+				"name": "assertCanActivateFallback",
+				"type": "void"
+			},
+			{
+				"name": "assertActiveCloudLease",
+				"type": "void"
+			},
+			{
+				"name": "assertCanReconcilePrimary",
+				"type": "void"
+			},
+			{
+				"name": "validateSpokeOps",
+				"type": "void"
+			}
+		],
+		"errors": [
+			{
+				"name": "CloudFallbackFenceError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "CloudFallbackQueueService.state",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.state",
+						"type": "CloudFallbackState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CloudFallbackQueueService.activateFallback",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.activateFallback.input",
+						"type": "CloudFallbackActivationInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.activateFallback",
+						"type": "CloudFallbackState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CloudFallbackQueueService.assertPrimaryCanWrite",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.assertPrimaryCanWrite.epoch",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.assertPrimaryCanWrite",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CloudFallbackQueueService.pullForSpoke",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.pullForSpoke.lease",
+						"type": "CloudFallbackLease",
+						"required": true
+					},
+					{
+						"name": "CloudFallbackQueueService.pullForSpoke.since",
+						"type": "number",
+						"required": false,
+						"default": 0
+					},
+					{
+						"name": "CloudFallbackQueueService.pullForSpoke.limit",
+						"type": "number",
+						"required": false,
+						"default": 1000
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.pullForSpoke",
+						"type": "CloudFallbackPullResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CloudFallbackQueueService.pushFromSpoke",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.pushFromSpoke.lease",
+						"type": "CloudFallbackLease",
+						"required": true
+					},
+					{
+						"name": "CloudFallbackQueueService.pushFromSpoke.operations",
+						"type": "readonly TrackerHubOperation[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.pushFromSpoke",
+						"type": "CloudFallbackPushResult"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "CloudFallbackQueueService.reconcilePrimary",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.reconcilePrimary.primaryStore",
+						"type": "ReconcilablePrimaryStore",
+						"required": true
+					},
+					{
+						"name": "CloudFallbackQueueService.reconcilePrimary.expectedEpoch",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.reconcilePrimary",
+						"type": "CloudFallbackReconcileResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readState",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.readState",
+						"type": "CloudFallbackState"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.writeState",
+				"inputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.writeState.next",
+						"type": "CloudFallbackState",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.writeState",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.mirrorPrimaryOps",
+				"inputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.mirrorPrimaryOps.entries",
+						"type": "readonly TrackerHubJournalEntry[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.mirrorPrimaryOps",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.readMirrorAndQueue",
+				"inputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.readMirrorAndQueue.since",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "InMemoryCloudFallbackStore.readMirrorAndQueue.limit",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.readMirrorAndQueue",
+						"type": "readonly TrackerHubJournalEntry[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.maxSeq",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.maxSeq",
+						"type": "number"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.appendFallbackOps",
+				"inputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.appendFallbackOps.operations",
+						"type": "readonly TrackerHubOperation[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.appendFallbackOps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.queuedFallbackOps",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.queuedFallbackOps",
+						"type": "readonly TrackerHubOperation[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.clearFallbackQueue",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.clearFallbackQueue",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertCanActivateFallback",
+				"inputs": [
+					{
+						"name": "assertCanActivateFallback.current",
+						"type": "CloudFallbackState",
+						"required": true
+					},
+					{
+						"name": "assertCanActivateFallback.input",
+						"type": "CloudFallbackActivationInput",
+						"required": true
+					},
+					{
+						"name": "assertCanActivateFallback.offlineGraceMs",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertCanActivateFallback",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "assertActiveCloudLease",
+				"inputs": [
+					{
+						"name": "assertActiveCloudLease.lease",
+						"type": "CloudFallbackLease",
+						"required": true
+					},
+					{
+						"name": "assertActiveCloudLease.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertActiveCloudLease",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "assertCanReconcilePrimary",
+				"inputs": [
+					{
+						"name": "assertCanReconcilePrimary.current",
+						"type": "CloudFallbackState",
+						"required": true
+					},
+					{
+						"name": "assertCanReconcilePrimary.primaryDbId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "assertCanReconcilePrimary.expectedEpoch",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertCanReconcilePrimary",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "validateSpokeOps",
+				"inputs": [
+					{
+						"name": "validateSpokeOps.operations",
+						"type": "readonly TrackerHubOperation[]",
+						"required": true
+					},
+					{
+						"name": "validateSpokeOps.scopedNode",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateSpokeOps",
+						"type": "void"
+					}
+				],
+				"errors": [
+					{
+						"name": "CloudFallbackFenceError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "CloudFallbackQueueService.constructor",
+				"inputs": [
+					{
+						"name": "CloudFallbackQueueService.constructor.options",
+						"type": "CloudFallbackQueueOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackQueueService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "CloudFallbackFenceError.constructor",
+				"inputs": [
+					{
+						"name": "CloudFallbackFenceError.constructor.status",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "CloudFallbackFenceError.constructor.code",
+						"type": "CloudFallbackErrorCode",
+						"required": true
+					},
+					{
+						"name": "CloudFallbackFenceError.constructor.message",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "CloudFallbackFenceError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "InMemoryCloudFallbackStore.constructor",
+				"inputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.constructor.initial",
+						"type": "{ primaryNode: string; dbId: string; baseSeq?: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "InMemoryCloudFallbackStore.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-hub-sync",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/CloudFallbackQueueService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/CloudFallbackQueueService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
