@@ -1,0 +1,5 @@
+{"event":"loop.created","timestamp":"2026-12-17T20:47:15.086Z","name":"mpzhhb-offline","goal":"Prove deterministic offline retry and restart with no real effects","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-17T20:47:28.930Z","loop":"mpzhhb-offline","step":"spec","evidence":"Issue 2144 offline only, deterministic retries across service restart and zero provider calls."}
+{"event":"step.completed","timestamp":"2026-12-17T20:49:20.351Z","loop":"mpzhhb-offline","step":"implement","evidence":"Test-only notification ports with injected clock, HTTP 503 and ambiguous delivery receipts."}
+{"event":"step.completed","timestamp":"2026-12-17T20:49:23.084Z","loop":"mpzhhb-offline","step":"test","evidence":"Protocol conformance checks startup rejection, retries after 30s and one effect per delivery ID."}
+{"event":"step.completed","timestamp":"2026-12-17T20:49:49.546Z","loop":"mpzhhb-offline","step":"verify","evidence":"9 protocol and SQLite restart tests, 3 native webhook tests, workspace typecheck and focused ESLint passed offline."}
