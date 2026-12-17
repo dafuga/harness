@@ -272,9 +272,6 @@
     "packages/tracker-hub": {
       "name": "tracker-hub",
       "version": "0.1.0",
-      "dependencies": {
-        "zod": "^4.6.5",
-      },
       "devDependencies": {
         "@cloudflare/workers-types": "4.20260702.1",
         "@eslint/js": "^9.25.1",

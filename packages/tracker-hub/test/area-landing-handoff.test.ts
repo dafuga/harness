@@ -115,3 +115,46 @@ test('MOCK checks from a prior Worker generation cannot authorize after handoff'
 		await f.stop();
 	}
 });
+
+test('MOCK malformed or peer-spoofed input fails before a slot can be reserved', async () => {
+	const f = await areaLandingFixture({ mock: true });
+	try {
+		await reply(f.owner('landing', 'worker'));
+		const data = {
+			repo,
+			id: 'beta',
+			pr: 1,
+			ticket: '00000000-0000-4000-8000-000000000002',
+			action: 'wait'
+		};
+		for (const bad of [
+			{ ticket: 'invalid' },
+			{ node: 'alpha' },
+			{ pr: -1 },
+			{ action: 'bad' },
+			{ head: 'main' },
+			{ base: null },
+			{ tree: 1 },
+			{ id: '' },
+			{ mode: 'skip' },
+			{ checkCount: 0 }
+		]) {
+			expect((await f.send('beta', '/sync/landing', { ...data, ...bad })).status).toBe(400);
+		}
+		await reply(f.owner('claims', 'worker'));
+		const claim = { repo, id: 'beta', token: 'manual:fixture', areas: ['a'] };
+		for (const bad of [
+			{ attempt: 0 },
+			{ node: 'alpha' },
+			{ areas: ['/root'] },
+			{ areas: [1] },
+			{ areas: null },
+			{ inferred: ['..'] },
+			{ mode: 'take' }
+		]) {
+			expect((await f.send('beta', '/sync/area-claim', { ...claim, ...bad })).status).toBe(400);
+		}
+	} finally {
+		await f.stop();
+	}
+});
