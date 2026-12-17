@@ -103,46 +103,18 @@ it('keeps Ember off a deploy when the active policy file is absent', () => {
 	expect(redirectTrackerRung({ ...item, model: undefined }, ember, {})?.rung).toMatchObject(opus);
 });
 
-it('starts the next attempt on Opus after Ember fails', () => {
+it('starts the next attempt on Opus after Ember fails, honors explicit --model, and ignores abandoned runs', () => {
 	const item = { title: 'Fix the README typo' };
-	const run = { ...ember, rung: 'ember' };
+	const run = { ...ember, rung: 'ember', outcome: 'failed' };
 	expect(retryTrackerModel(item, run, options)).toMatchObject(opus);
-	expect(
-		pickTrackerModel(item, { ...options, evidence: { failed: [run], incidents: [] } }).rung
-	).toMatchObject(opus);
-});
-
-it('honors explicit --model ember and ignores CoS-killed or abandoned runs for Ember escalation', () => {
-	const explicit = { title: 'Fix the README typo', model: 'ember', explicit_model: 'ember' };
-	const failedRun = { ...ember, rung: 'ember', outcome: 'failed' };
-	expect(
-		pickTrackerModel(explicit, { ...options, evidence: { failed: [failedRun], incidents: [] } })
-			.rung
-	).toMatchObject(ember);
-	expect(
-		retryTrackerModel(explicit, failedRun, {
-			...options,
-			evidence: { failed: [failedRun], incidents: [] }
-		})
-	).toMatchObject(ember);
-	const abandonedRun = {
-		...ember,
-		outcome: 'abandoned',
-		lost: true,
-		reason: 'Managed tmux session disappeared'
-	};
-	expect(
-		pickTrackerModel(
-			{ title: 'Fix the README typo' },
-			{ ...options, evidence: { failed: [abandonedRun], incidents: [] } }
-		).rung
-	).toMatchObject(ember);
-	expect(
-		pickTrackerModel(
-			{ title: 'harness#1503: Fix the README typo' },
-			{ ...mapOptions, evidence: { failed: [abandonedRun], incidents: [] } }
-		).rung
-	).toMatchObject(ember);
+	expect(pickTrackerModel(item, { ...options, evidence: { failed: [run], incidents: [] } }).rung).toMatchObject(opus);
+	const explicit = { ...item, model: 'ember', explicit_model: 'ember' };
+	const failedEvidence = { ...options, evidence: { failed: [run], incidents: [] } };
+	expect(pickTrackerModel(explicit, failedEvidence).rung).toMatchObject(ember);
+	expect(retryTrackerModel(explicit, run, failedEvidence)).toMatchObject(ember);
+	const abandoned = { ...ember, outcome: 'abandoned', lost: true, reason: 'Managed tmux session disappeared' };
+	expect(pickTrackerModel(item, { ...options, evidence: { failed: [abandoned], incidents: [] } }).rung).toMatchObject(ember);
+	expect(pickTrackerModel({ title: 'harness#1503: Fix typo' }, { ...mapOptions, evidence: { failed: [abandoned], incidents: [] } }).rung).toMatchObject(ember);
 });
 
 it('parses Ember as a native provider with max reasoning', () => {

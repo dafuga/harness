@@ -101,7 +101,7 @@ export function trackerMapEmberRoute(
 	const failed = options.evidence?.failed
 		.slice()
 		.reverse()
-		.find(({ model }) => model === ember);
+		.find(({ model, lost, outcome }) => !lost && outcome !== 'abandoned' && model === ember);
 	if (failed) return fallbackSelection(item, ladder, options, failed);
 
 	return defaultMapSelection(item, ladder, escapeRule(item, keywords, deploying));

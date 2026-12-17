@@ -13,7 +13,12 @@ import { trackerSocket } from './trackerManagedWorkerProcess';
 import { watchdogManualPrefix } from '../../../services/projects-sessions/WatchdogPaneService';
 import { snapshotPaneTree, terminateTrackedTree } from './trackerFinishedRunProcesses';
 import type { TrackerTmuxClose, TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
-import { matchesTrackerTmuxPane, trackerPaneFormat, trackerSessionName } from './trackerTmuxPane';
+import {
+	matchesTrackerTmuxPane,
+	trackerPaneFormat,
+	trackerSessionName,
+	trackerTmuxSockets
+} from './trackerTmuxPane';
 
 const managedName = /^auto-[a-z0-9]{6,10}-r[1-9][0-9]*$/;
 
@@ -73,10 +78,38 @@ export async function stopManagedRun(
 	const name = managedSessionName(itemId, runId);
 	const path = join(directory, token);
 	const record = checkTrackerManagedReceipt(path, node, key);
-	const socket = trackerSocket(node, record?.socket);
+	const sockets = record ? [trackerSocket(node, record.socket)] : trackerTmuxSockets(node);
+	for (const socket of sockets) {
+		const stopped = await stopManagedSocketSession(
+			{ tmux, socket, name, token, run, record },
+			signal
+		);
+		if (!stopped) return false;
+	}
+	return true;
+}
+
+async function stopManagedSocketSession(
+	{
+		tmux,
+		socket,
+		name,
+		token,
+		run,
+		record
+	}: {
+		tmux: string;
+		socket: string;
+		name: string;
+		token: string;
+		run: TrackerRunReceipt;
+		record: TrackerManagedReceipt | undefined;
+	},
+	signal: AbortSignal
+): Promise<boolean> {
 	const probe = await managedTmuxEnvironment(tmux, socket, name, signal);
 	if (probe.code === 1 && missingTmuxSession(probe.stderr, name)) return true;
-	if (!matchesManagedStop(record, { itemId, runId, name }, probe)) return false;
+	if (!matchesManagedStop(record, run, { name, token }, probe)) return false;
 	// Recheck ownership inside the tmux server before terminating the exact session.
 	const panes = await managedSessionPanes(tmux, socket, name, signal);
 	if (!panes.length) return false;
@@ -126,15 +159,23 @@ async function managedSessionPanes(
 
 function matchesManagedStop(
 	record: TrackerManagedReceipt | undefined,
-	{ itemId, runId, name }: { itemId: string; runId: number; name: string },
+	run: TrackerRunReceipt,
+	{ name, token }: { name: string; token: string },
 	probe: { code: number; stdout: string }
 ) {
+	if (probe.code !== 0) return false;
+	if (record) {
+		return (
+			record.itemId === run.item_id &&
+			record.runId === run.id &&
+			record.tmux === name &&
+			probe.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${record.token}`
+		);
+	}
 	return (
-		record?.itemId === itemId &&
-		record.runId === runId &&
-		record.tmux === name &&
-		probe.code === 0 &&
-		probe.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${record.token}`
+		run.tmux === name &&
+		run.session_id === token &&
+		probe.stdout.trim() === `HARNESS_TRACKER_ATTEMPT=${token}`
 	);
 }
 export function managedTmuxEnvironment(

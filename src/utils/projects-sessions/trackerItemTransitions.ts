@@ -19,6 +19,7 @@ import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
 import { trackerOpenDecision } from './trackerOpenDecision';
 import {
+	duplicateOverride,
 	guardTrackerDuplicate,
 	trackerMoveOn,
 	trackerNextStepFields,
@@ -99,11 +100,12 @@ function flagItem(
 ): TrackerItemChange {
 	if (body.question && isTrackerCosMessage(String(body.question)))
 		return { fields: {}, appendNote: `for Chief of Staff: ${body.question}` };
+	const override = duplicateOverride(body.new);
 	guardTrackerDuplicate(context, {
 		text: `${item.title} ${trackerItemValueOr(body.question, item.question) ?? ''}`,
 		agent: item.agent,
 		excludeId: item.id,
-		force: body.force,
+		force: Boolean(override ?? body.force),
 		askingDaniel: true
 	});
 	return {
@@ -112,7 +114,8 @@ function flagItem(
 			resolved: 0,
 			...(body.question ? { question: body.question } : {}),
 			...trackerAskTransitions.choiceFields(item, body)
-		}
+		},
+		...(override && { appendNote: `Tracker duplicate override: ${override}` })
 	};
 }
 

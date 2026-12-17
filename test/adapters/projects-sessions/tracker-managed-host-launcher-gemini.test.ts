@@ -65,11 +65,7 @@ test(
 				'gemini-4-hydrogen-low',
 				'--settings'
 			]);
-			expect(JSON.parse(result.args[4])).toEqual({
-				useG1Credits: false,
-				modelProvider: '',
-				trustedWorkspaces: [result.cwd]
-			});
+			expect(JSON.parse(result.args[4])).toEqual({ useG1Credits: false, modelProvider: '', trustedWorkspaces: [result.cwd] });
 			expect(result.args[5]).toBe('--prompt-interactive');
 			expect(result.args[6]).toContain('Your tracker item is gemini0001.');
 			await expectPartnerModelStarted(launcher, input, proof, signal);

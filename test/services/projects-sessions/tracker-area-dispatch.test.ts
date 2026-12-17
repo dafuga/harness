@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { expect, test, vi, onTestFinished } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
+import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
+import { persistDispatchRun } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
 import type { TrackerSpokeTransport } from '../../../src/services/projects-sessions/TrackerSpokeSyncService.types';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
@@ -178,16 +180,15 @@ test('launch --force replaces an existing ghost run token and linked stop settle
 	expect(forcedItem.auto).toMatch(/#force-/);
 	expect(forcedItem.auto).not.toBe('ghost-token-1');
 
-	const runId = a.start.mock.calls[0][0].run.id;
+	const dispatchRepo = new TrackerDispatchRepository(a.runtime.store);
+	const run = dispatchRepo.readSnapshot('ghost11111').runs[0];
 	a.runtime.store.writeMeta({
-		['harness_tracker_session_item:' + runId + ':other22222']: 'other22222'
+		['harness_tracker_session_item:' + run.id + ':other22222']: 'other22222'
 	});
-	a.runtime.store.database
-		.prepare("UPDATE runs SET state = 'verifying' WHERE id = ?")
-		.run(runId);
+	persistDispatchRun(a.runtime.store, { ...run, state: 'verifying', revision: run.revision + 1 }, primary);
 	a.confirmNeverStarted.mockResolvedValue(true);
 	await a.runtime.scheduler!.stop('ghost11111', signal);
-	expect(a.runtime.dispatch.readSnapshot('ghost11111').runs[0]).toMatchObject({
+	expect(dispatchRepo.readSnapshot('ghost11111').runs[0]).toMatchObject({
 		state: 'finished',
 		outcome: 'abandoned'
 	});

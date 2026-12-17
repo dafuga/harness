@@ -49,56 +49,76 @@ test('stopManagedRun and confirmManagedStartupAbsent handle missing receipts acr
 		const signal = new AbortController().signal;
 		const directory = join(root, 'managed');
 		mkdirSync(directory, { mode: 0o700 });
-		const makeRun = (node: string, itemId: string, id: number): TrackerRunReceipt => {
-			const base = {
-				id,
-				item_id: itemId,
-				node,
-				auto_token: `tok-${id}`,
-				attempt: 1,
-				rung: 'sol',
-				cli: 'codex',
-				model: 'gpt-6.2-sol',
-				effort: 'medium',
-				pinned: false,
-				state: 'running' as const,
-				queued_at: 1,
-				started_at: 2,
-				ended_at: null,
-				outcome: null,
-				failure_reason: null,
-				revision: 1,
-				tmux: `auto-${itemId.slice(0, 6)}-r${id}`
-			};
-			const token = trackerManagedToken(node, attemptKey(base));
-			return { ...base, session_id: token };
-		};
-
-		const mb2Run = makeRun('harbor-mbp-2', 'mb2run0001', 1);
-		const primaryRun = makeRun('daniel-primary-mbp', 'primrun001', 2);
-		const deadPaneRun = makeRun('daniel-primary-mbp', 'deadpane01', 3);
+		const mb2Run = makeSocketRun('harbor-mbp-2', 'mb2run0001', 1);
+		const primaryRun = makeSocketRun('daniel-primary-mbp', 'primrun001', 2);
+		const deadPaneRun = makeSocketRun('daniel-primary-mbp', 'deadpane01', 3);
 		const partialDir = join(directory, deadPaneRun.session_id!);
 		mkdirSync(partialDir, { mode: 0o700 });
 		writeFileSync(join(partialDir, 'started'), deadPaneRun.session_id! + '\n', { mode: 0o600 });
-
-		const stateFile = join(root, 'tmux-state.json');
-		writeFileSync(
-			stateFile,
-			JSON.stringify({
-				live: {
-					[`tracker-claude-aqua:${mb2Run.tmux}`]: mb2Run.session_id,
-					[`default:${primaryRun.tmux}`]: primaryRun.session_id
-				},
-				dead: {
-					[`default:${deadPaneRun.tmux}`]: deadPaneRun.session_id
-				},
-				killed: []
-			})
+		const { fakeTmux, stateFile } = createFakeTmux(root, { mb2Run, primaryRun, deadPaneRun });
+		await expect(stopManagedRun({ directory, tmux: fakeTmux }, mb2Run, signal)).resolves.toBe(true);
+		await expect(stopManagedRun({ directory, tmux: fakeTmux }, primaryRun, signal)).resolves.toBe(
+			true
 		);
-		const fakeTmux = join(root, 'fake-tmux');
-		writeFileSync(
-			fakeTmux,
-			`#!${process.execPath}
+		expect(JSON.parse(readFileSync(stateFile, 'utf8')).killed).toEqual([
+			`tracker-claude-aqua:${mb2Run.tmux}`,
+			`default:${primaryRun.tmux}`
+		]);
+		await expect(
+			confirmManagedStartupAbsent({ directory, tmux: fakeTmux }, deadPaneRun, signal)
+		).resolves.toBe(true);
+	}));
+
+function makeSocketRun(node: string, itemId: string, id: number): TrackerRunReceipt {
+	const base: TrackerRunReceipt = {
+		id,
+		item_id: itemId,
+		node,
+		auto_token: `tok-${id}`,
+		launch_source: 'manual',
+		attempt: 1,
+		escalated_from: null,
+		rung: 'sol',
+		cli: 'codex',
+		model: 'gpt-6.2-sol',
+		effort: 'medium',
+		pinned: false,
+		kind: 'task',
+		project: 'Harness',
+		reason: null,
+		state: 'running',
+		queued_at: 1,
+		started_at: 2,
+		ended_at: null,
+		eta_at: null,
+		outcome: null,
+		failure_reason: null,
+		revision: 1,
+		tmux: `auto-${itemId.slice(0, 6)}-r${id}`
+	};
+	return { ...base, session_id: trackerManagedToken(node, attemptKey(base)) };
+}
+
+function createFakeTmux(
+	root: string,
+	runs: { mb2Run: TrackerRunReceipt; primaryRun: TrackerRunReceipt; deadPaneRun: TrackerRunReceipt }
+) {
+	const stateFile = join(root, 'tmux-state.json');
+	writeFileSync(
+		stateFile,
+		JSON.stringify({
+			live: {
+				[`tracker-claude-aqua:${runs.mb2Run.tmux}`]: runs.mb2Run.session_id,
+				[`default:${runs.primaryRun.tmux}`]: runs.primaryRun.session_id
+			},
+			dead: { [`default:${runs.deadPaneRun.tmux}`]: runs.deadPaneRun.session_id },
+			killed: []
+		})
+	);
+	const fakeTmux = join(root, 'fake-tmux');
+	writeFileSync(
+		fakeTmux,
+		`#!${process.execPath}
 const fs = require('node:fs');
 const state = JSON.parse(fs.readFileSync(${JSON.stringify(stateFile)}, 'utf8'));
 const args = process.argv.slice(2);
@@ -109,39 +129,20 @@ const key = socket + ':' + target;
 if (cmd === 'show-environment') {
   const token = state.live[key] || state.dead[key];
   if (!token) { process.stderr.write('can\\'t find session: =' + target + '\\n'); process.exit(1); }
-  process.stdout.write('HARNESS_TRACKER_ATTEMPT=' + token + '\\n');
-  process.exit(0);
+  process.stdout.write('HARNESS_TRACKER_ATTEMPT=' + token + '\\n'); process.exit(0);
 }
 if (cmd === 'list-panes') {
-  if (args.includes('#{pane_id}')) { process.stdout.write('%1\\n'); process.exit(0); }
-  process.stdout.write(state.dead[key] ? '1\\n' : '0\\n');
-  process.exit(0);
+  process.stdout.write(args.some((a) => a.includes('#{pane_id}')) ? '%1 0\\n' : state.dead[key] ? '1\\n' : '0\\n'); process.exit(0);
 }
 if (cmd === 'if-shell') {
-  const match = args.find((a) => a.includes('kill-session'));
-  const session = match.split('kill-session -t =')[1];
-  const full = socket + ':' + session;
-  delete state.live[full];
-  state.killed.push(full);
+  const full = socket + ':' + args.find((a) => a.includes('kill-session')).split('kill-session -t =')[1];
+  delete state.live[full]; state.killed.push(full);
   fs.writeFileSync(${JSON.stringify(stateFile)}, JSON.stringify(state));
-  process.stdout.write('tracker-session-stopped\\n');
-  process.exit(0);
+  process.stdout.write('tracker-session-stopped\\n'); process.exit(0);
 }
 process.exit(1);
 `,
-			{ mode: 0o700 }
-		);
-
-		await expect(stopManagedRun({ directory, tmux: fakeTmux }, mb2Run, signal)).resolves.toBe(true);
-		await expect(stopManagedRun({ directory, tmux: fakeTmux }, primaryRun, signal)).resolves.toBe(
-			true
-		);
-		const afterStop = JSON.parse(readFileSync(stateFile, 'utf8'));
-		expect(afterStop.killed).toEqual([
-			`tracker-claude-aqua:${mb2Run.tmux}`,
-			`default:${primaryRun.tmux}`
-		]);
-		await expect(
-			confirmManagedStartupAbsent({ directory, tmux: fakeTmux }, deadPaneRun, signal)
-		).resolves.toBe(true);
-	}));
+		{ mode: 0o700 }
+	);
+	return { fakeTmux, stateFile };
+}

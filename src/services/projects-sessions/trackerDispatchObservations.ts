@@ -90,12 +90,20 @@ async function observeReservedRun(
 export async function confirmedMissingRun(
 	run: TrackerRunReceipt,
 	runner: TrackerDispatchRunner,
-	signal: AbortSignal
+	signal: AbortSignal,
+	{ forStop = false }: { forStop?: boolean } = {}
 ) {
-	if (run.state !== 'running' || run.host_session_id || !run.tmux || !run.session_id) return false;
+	if (!canConfirmMissingRun(run, forStop)) return false;
 	const absent = await runner.confirmNeverStarted?.(run, signal);
 	signal.throwIfAborted();
 	return absent === true;
+}
+
+function canConfirmMissingRun(run: TrackerRunReceipt, forStop: boolean) {
+	if (!run.tmux) return false;
+	if (!forStop) return run.state === 'running' && !run.host_session_id && Boolean(run.session_id);
+	const stoppable = run.state !== 'queued' && (run.state !== 'finished' || run.outcome === 'blocked');
+	return stoppable && Boolean(run.session_id ?? run.host_session_id);
 }
 
 async function expiredStartEvent(

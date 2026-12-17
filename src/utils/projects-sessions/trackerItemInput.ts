@@ -54,7 +54,7 @@ function checkItemInput(
 	for (const probe of probes) guardTrackerDuplicate(context, probe);
 }
 
-function duplicateOverride(reason: TrackerItemValue): string | undefined {
+export function duplicateOverride(reason: TrackerItemValue): string | undefined {
 	if (reason === undefined) return undefined;
 	if (typeof reason !== 'string' || !reason.trim()) {
 		throw trackerItemError('--new needs a reason explaining why the item is different');

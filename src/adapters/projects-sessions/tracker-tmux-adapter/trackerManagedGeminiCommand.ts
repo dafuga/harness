@@ -1,4 +1,5 @@
 // @harness-uid u_gfe5ygxpac
+import { realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
@@ -33,6 +34,28 @@ export function trackerGeminiCommand(
 			prompt
 		]
 	};
+}
+
+/** Pre-trust the attempt checkout in Antigravity's session-only settings so launches never stall on the trust dialog. */
+export function withGeminiTrustedWorkspace(
+	command: TrackerManagedCommand,
+	worktree: string
+): TrackerManagedCommand {
+	const index = command.argv.indexOf('--settings') + 1;
+	if (!index || index >= command.argv.length) return command;
+	const settings = JSON.parse(command.argv[index]) as Record<string, unknown>;
+	const trusted = new Set<string>(
+		Array.isArray(settings.trustedWorkspaces) ? (settings.trustedWorkspaces as string[]) : []
+	);
+	trusted.add(worktree);
+	try {
+		trusted.add(realpathSync(worktree));
+	} catch {
+		// Keep the logical checkout path when the directory cannot be resolved yet.
+	}
+	const argv = command.argv.slice();
+	argv[index] = JSON.stringify({ ...settings, trustedWorkspaces: [...trusted] });
+	return { ...command, argv };
 }
 
 export async function trackerGeminiModelAvailable(
