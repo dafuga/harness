@@ -5,6 +5,12 @@ export interface TrackerHubEnv {
 	TRACKER_HUB_DB_ID?: string;
 	TRACKER_HUB_IMPORT_TOKEN?: string;
 	TRACKER_SYNC_SECRET?: string;
+	TRACKER_JOBS_NODE?: string;
+	TRACKER_CHIEF_WEBHOOK_URL?: string;
+	TRACKER_CHIEF_WEBHOOK_BEARER?: string;
+	TRACKER_CHIEF_DIGEST_INTERVAL_MS?: string;
+	TRACKER_CHIEF_RETRY_MS?: string;
+	TRACKER_CHIEF_TIMEOUT_MS?: string;
 	[key: string]: unknown;
 }
 

@@ -46,6 +46,9 @@ function buildWorkerEnv(options: HubWorkerOptions, defaultSecret: string): Recor
 	for (const [key, value] of Object.entries(options.nodeSecrets ?? {})) {
 		env[key] = { type: 'text' as const, value };
 	}
+	for (const [key, value] of Object.entries(options.vars ?? {})) {
+		env[key] = { type: 'text' as const, value };
+	}
 	return env;
 }
 

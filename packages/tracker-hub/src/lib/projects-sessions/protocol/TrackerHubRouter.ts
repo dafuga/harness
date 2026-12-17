@@ -1,4 +1,6 @@
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
+import { routeChiefSync } from '../chief/chiefRoutes';
+import type { ChiefAlertsService } from '../chief/ChiefAlertsService';
 import { routeAdminImport } from './hubAdminRoutes';
 import { isAdminPath, readCaller } from './hubGate';
 import type { HubCaller } from './hubGate.types';
@@ -22,11 +24,13 @@ export class TrackerHubRouter {
 	readonly #polls: TrackerHubPolls;
 	readonly #seen = new Map<string, string>();
 	readonly #now: () => number;
+	readonly #chief?: ChiefAlertsService;
 
-	constructor(store: TrackerHubStore, now: () => number = Date.now) {
+	constructor(store: TrackerHubStore, now: () => number = Date.now, chief?: ChiefAlertsService) {
 		this.#store = store;
 		this.#polls = new TrackerHubPolls((wake) => store.subscribe(wake));
 		this.#now = now;
+		this.#chief = chief;
 	}
 
 	async handle(request: Request): Promise<Response> {
@@ -68,39 +72,60 @@ export class TrackerHubRouter {
 		return trackerHubResponse(200, { ok: true, revoked: true });
 	}
 
-	private route(
+	private async route(
 		request: Request,
 		pathAndQuery: string,
 		body: string,
 		sender: { peer: string; scoped: boolean }
-	): Response | Promise<Response> {
+	): Promise<Response> {
 		const queryStart = pathAndQuery.indexOf('?');
 		const path = queryStart < 0 ? pathAndQuery : pathAndQuery.slice(0, queryStart);
-		switch (`${request.method} ${path}`) {
-			case 'POST /sync/push':
-				return receiveJournalPush(this.#store, body, sender.scoped ? sender.peer : undefined);
-			case 'GET /sync/pull':
-				return readJournalPage(
-					this.#store,
-					this.#polls,
-					new URLSearchParams(queryStart < 0 ? '' : pathAndQuery.slice(queryStart)),
-					request.signal
-				);
-			case 'GET /sync/health':
-				return trackerHubResponse(200, {
-					ok: true,
-					hub: this.#store.node,
-					db_id: this.#store.dbId,
-					max: this.#store.maxSeq()
-				});
-			case 'POST /sync/permit-automatic':
-			case 'POST /sync/permit-due':
-				return grantDuePermission(body, path.endsWith('automatic'));
-			case 'POST /sync/machine':
-				return recordFleetTelemetry(this.#store, body, sender.peer);
-			default:
-				return trackerHubResponse(404, { error: 'not found' });
+		const query = new URLSearchParams(queryStart < 0 ? '' : pathAndQuery.slice(queryStart));
+		if (this.#chief && path.startsWith('/sync/chief/')) {
+			const chiefResponse = await routeChiefSync({
+				chief: this.#chief,
+				method: request.method,
+				path,
+				query,
+				body,
+				peer: sender.peer
+			});
+			if (chiefResponse) return chiefResponse;
 		}
+		return routeSync(this.#store, this.#polls, { request, path, query, body, sender });
+	}
+}
+
+function routeSync(
+	store: TrackerHubStore,
+	polls: TrackerHubPolls,
+	ctx: {
+		request: Request;
+		path: string;
+		query: URLSearchParams;
+		body: string;
+		sender: { peer: string; scoped: boolean };
+	}
+): Response | Promise<Response> {
+	switch (`${ctx.request.method} ${ctx.path}`) {
+		case 'POST /sync/push':
+			return receiveJournalPush(store, ctx.body, ctx.sender.scoped ? ctx.sender.peer : undefined);
+		case 'GET /sync/pull':
+			return readJournalPage(store, polls, ctx.query, ctx.request.signal);
+		case 'GET /sync/health':
+			return trackerHubResponse(200, {
+				ok: true,
+				hub: store.node,
+				db_id: store.dbId,
+				max: store.maxSeq()
+			});
+		case 'POST /sync/permit-automatic':
+		case 'POST /sync/permit-due':
+			return grantDuePermission(ctx.body, ctx.path.endsWith('automatic'));
+		case 'POST /sync/machine':
+			return recordFleetTelemetry(store, ctx.body, ctx.sender.peer);
+		default:
+			return trackerHubResponse(404, { error: 'not found' });
 	}
 }
 

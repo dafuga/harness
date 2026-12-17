@@ -1,11 +1,16 @@
+import { DurableObject } from 'cloudflare:workers';
+import {
+	ChiefAlertsService,
+	readChiefConfig
+} from './lib/projects-sessions/chief/ChiefAlertsService';
+import { SqlChiefJobFence } from './lib/projects-sessions/chief/SqlChiefJobFence';
+import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
+import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
+import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
 import { workerJobs } from './lib/projects-sessions/protocol/workerJobs';
 import { rehearsal, scheduledJobs } from './lib/projects-sessions/protocol/workerSchedule';
-import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
 import { JobFence } from './lib/projects-sessions/store/jobFence';
 import type { JobStore } from './lib/projects-sessions/store/jobFence.types';
-import { DurableObject } from 'cloudflare:workers';
-import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
-import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
 import { TrackerHubSqlStore } from './lib/projects-sessions/store/TrackerHubSqlStore';
 import type { TrackerHubEnv } from './models/projects-sessions/TrackerHub.types';
 
@@ -13,6 +18,7 @@ import type { TrackerHubEnv } from './models/projects-sessions/TrackerHub.types'
 export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 	readonly #store: JobStore;
 	readonly #router: TrackerHubRouter;
+	readonly #chief: ChiefAlertsService;
 
 	constructor(state: DurableObjectState, env: TrackerHubEnv) {
 		super(state, env);
@@ -20,29 +26,47 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 			node: env.TRACKER_HUB_NODE,
 			dbId: env.TRACKER_HUB_DB_ID
 		});
-		this.#store = Object.assign(store, {
-			jobs: new JobFence(
-				state.storage,
-				Date.now,
-				typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : undefined
-			)
+		const jobs = new JobFence(
+			state.storage,
+			Date.now,
+			typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : undefined
+		);
+		this.#store = Object.assign(store, { jobs });
+		this.#chief = new ChiefAlertsService({
+			storage: state.storage,
+			node: store.node,
+			config: readChiefConfig(env),
+			fence: new SqlChiefJobFence(state.storage, jobs, Date.now)
 		});
-		this.#router = new TrackerHubRouter(store);
+		this.#router = new TrackerHubRouter(store, Date.now, this.#chief);
 	}
 
-	fetch(request: Request): Promise<Response> {
-		return workerJobs(request, { state: this.ctx, store: this.#store, env: this.env }, () =>
-			jobRoutes(this.#store, request, () => this.#router.handle(request))
+	async fetch(request: Request): Promise<Response> {
+		const response = await workerJobs(
+			request,
+			{ state: this.ctx, store: this.#store, env: this.env },
+			() => jobRoutes(this.#store, request, () => this.#router.handle(request))
 		);
+		if (request.method === 'POST' && response.ok && isJobOwnerPath(request.url)) {
+			await this.#chief.scheduleIfWorkerOwned();
+		}
+		return response;
 	}
-	async tick() {
+
+	async tick(): Promise<void> {
 		await this.ctx.blockConcurrencyWhile(() =>
 			scheduledJobs(this.ctx.storage, this.#store, this.env)
 		);
 	}
-	async alarm() {
+
+	async alarm(): Promise<void> {
 		await this.tick();
+		await this.#chief.onAlarm();
 	}
+}
+
+function isJobOwnerPath(url: string): boolean {
+	return new URL(url).pathname === '/admin/job-owner';
 }
 
 /** Public Worker entrypoint: verifies callers with current secrets, then uses the hub object. */
