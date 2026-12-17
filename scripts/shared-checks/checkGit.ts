@@ -14,7 +14,7 @@ export function checkGit(repo: string, args: string[], input?: string): string {
 		{
 			encoding: 'utf8',
 			input,
-			timeout: 30_000,
+			timeout: 60_000,
 			maxBuffer: 8 * 1024 * 1024,
 			env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
 		}
