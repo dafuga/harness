@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import { phaseFiveFixture } from './support/phaseFiveFixture';
+import { expect, test, vi } from 'vitest';
 import { startHubWorker } from './support/hubWorkerFixture';
 
 const operation = {
@@ -154,3 +155,59 @@ test('long-poll pull wakes immediately when a concurrent push commits', async ()
 		await hub.stop();
 	}
 });
+
+const providers = vi.hoisted(() =>
+	vi.fn(() => {
+		throw new Error('Real notification provider');
+	})
+);
+vi.mock(
+	'../../../src/services/projects-sessions/tracker-node-service/trackerNodeNotifications',
+	() => ({
+		trackerNodeNotifications: providers
+	})
+);
+
+test('production refuses the Phase 5 mock switch before setup', () => {
+	vi.stubEnv('NODE_ENV', 'production');
+	try {
+		expect(() => phaseFiveFixture({ mock: true })).toThrow('requires Vitest');
+	} finally {
+		vi.unstubAllEnvs();
+	}
+});
+
+test.each(['online', 'outage', 'lost-ack'] as const)(
+	'MOCK delivery across restart with %s',
+	async (outcome) => {
+		const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('External delivery'));
+		try {
+			const f = phaseFiveFixture({ mock: true });
+			f.setOutcome(outcome);
+			f.service.enqueue({ kind: 'autolaunch', key: 'fixture-summary', payload: {} });
+			await f.service.tick();
+			expect(f.calls).toHaveLength(1);
+			expect(f.effects).toHaveLength(outcome === 'outage' ? 0 : 1);
+			const due = f.now() + 30_000;
+			f.setOutcome('online');
+			f.at(due - 1);
+			await f.restart().tick();
+			expect(f.calls).toHaveLength(1);
+			f.at(due);
+			await f.restart().tick();
+			expect(f.calls.map((call) => call.id)).toEqual(
+				Array(outcome === 'online' ? 1 : 2).fill(f.calls[0].id)
+			);
+			expect(f.queue.read().outbox.get('fixture-summary')?.status).toBe('sent');
+			await f.restart().tick();
+			expect(f.calls).toHaveLength(outcome === 'online' ? 1 : 2);
+			expect(f.effects).toHaveLength(1);
+			expect(f.logs).toContain('[MOCK] Tracker http ' + outcome);
+			expect(f.logs.every((line) => line.startsWith('[MOCK]'))).toBe(true);
+			expect(network).not.toHaveBeenCalled();
+			expect(providers).not.toHaveBeenCalled();
+		} finally {
+			network.mockRestore();
+		}
+	}
+);

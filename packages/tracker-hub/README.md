@@ -49,3 +49,24 @@ wrangler deploy \
 Set test secrets with `wrangler secret bulk` from stdin and delete them afterwards. With no secrets set, every sync route returns 401 and the import routes return 404.
 
 Roll back with `wrangler rollback <version-id>`, or remove the test hub and its data with `wrangler delete --name harness-tracker-hub`.
+
+## Phase 5 offline parity
+
+Run `bun run test:unit test/protocol-conformance.test.ts` here. The Phase 5 cases
+use `phaseFiveFixture({ mock: true })` by default. Only Vitest in test mode can
+start it. The deployed Worker imports no fixture and has no mock binding.
+
+Pass `now` and `destinations` to the code under test. Use `at(milliseconds)` to
+move the clock and `setOutcome` to select `online`, `outage` (503 before delivery)
+or `lost-ack` (timeout after delivery). Compare `calls` with deduplicated `effects`.
+`restart()` reconstructs the native notification service over the same memory
+queue and receipts. The separate persistence test restarts a local SQLite Worker.
+All fixture logs begin with `[MOCK]`. No external delivery or paid calls are needed.
+
+When a delivery contract changes, its owner updates the synthetic cases in
+`test/support/phaseFiveFixture.ts` and the expected receipts and timing in
+`test/protocol-conformance.test.ts`. Compare with the native webhook delivery
+tests and rerun both suites. Never copy live payloads or credentials.
+For release, the combined rehearsal owner can explicitly opt into one signed
+health request to the approved test Worker with a zero-dollar spend limit.
+These offline checks provide no live delivery evidence.
