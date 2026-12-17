@@ -1,0 +1,15 @@
+{
+	"name": "harness-tracker-hub",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-10-12",
+	// Placeholder route for production deployment (uncomment and replace domain before deploying):
+	// "routes": [{ "pattern": "tracker-hub.example.com/*", "custom_domain": true }],
+	"vars": {
+		"TRACKER_HUB_NODE": "cloudflare-hub",
+		"TRACKER_HUB_DO_NAME": "authoritative"
+	},
+	"durable_objects": {
+		"bindings": [{ "name": "TRACKER_HUB", "class_name": "TrackerHubObject" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TrackerHubObject"] }]
+}

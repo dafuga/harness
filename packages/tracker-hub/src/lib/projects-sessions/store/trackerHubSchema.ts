@@ -1,0 +1,39 @@
+export const trackerHubSchemaSql = `
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS ops(
+	seq INTEGER PRIMARY KEY AUTOINCREMENT,
+	op_id TEXT NOT NULL UNIQUE,
+	item_id TEXT NOT NULL,
+	fields TEXT NOT NULL,
+	hlc TEXT NOT NULL,
+	node TEXT NOT NULL,
+	received_at INTEGER,
+	actor TEXT
+);
+CREATE INDEX IF NOT EXISTS ops_node ON ops(node, seq);
+CREATE INDEX IF NOT EXISTS ops_hlc ON ops(hlc);
+CREATE TABLE IF NOT EXISTS items(
+	id TEXT PRIMARY KEY,
+	state TEXT NOT NULL DEFAULT '{}',
+	clocks TEXT NOT NULL DEFAULT '{}',
+	updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS item_notes(
+	item_id TEXT NOT NULL,
+	hlc TEXT NOT NULL,
+	node TEXT,
+	text TEXT NOT NULL,
+	PRIMARY KEY(item_id, hlc)
+);
+CREATE TABLE IF NOT EXISTS machines(
+	node TEXT PRIMARY KEY,
+	sample TEXT NOT NULL,
+	updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runs(
+	id TEXT PRIMARY KEY,
+	node TEXT NOT NULL,
+	payload TEXT NOT NULL,
+	updated_at INTEGER NOT NULL
+);
+`;
