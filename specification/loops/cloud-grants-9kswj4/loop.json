@@ -1,0 +1,15 @@
+{
+	"name": "cloud-grants-9kswj4",
+	"goal": "Prove signed one-time pairing and immediate lease invalidation",
+	"createdAt": "2026-12-17T16:22:37.252Z",
+	"updatedAt": "2026-12-17T16:26:53.569Z",
+	"steps": [
+		{
+			"id": "verify",
+			"title": "Verify one-time pairing, scope, expiry, revocation and CLI cleanup",
+			"status": "complete",
+			"completedAt": "2026-12-17T16:26:53.569Z",
+			"evidence": "packages/hub/test/cloud-grants.test.ts passed 6 SQLite, Web Crypto and subprocess cases. No live rollout."
+		}
+	]
+}

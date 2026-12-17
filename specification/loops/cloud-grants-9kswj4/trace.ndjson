@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-17T16:22:37.252Z","name":"cloud-grants-9kswj4","goal":"Prove signed one-time pairing and immediate lease invalidation"}
+{"event":"step.added","timestamp":"2026-12-17T16:22:59.847Z","loop":"cloud-grants-9kswj4","step":"verify","title":"Verify one-time pairing, scope, expiry, revocation and CLI cleanup"}
+{"event":"step.completed","timestamp":"2026-12-17T16:26:53.569Z","loop":"cloud-grants-9kswj4","step":"verify","evidence":"packages/hub/test/cloud-grants.test.ts passed 6 SQLite, Web Crypto and subprocess cases. No live rollout."}
