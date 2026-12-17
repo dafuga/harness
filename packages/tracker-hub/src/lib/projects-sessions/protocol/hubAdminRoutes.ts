@@ -3,30 +3,12 @@ import type {
 	TrackerHubMetaEntry,
 	TrackerHubStore
 } from '../../../models/projects-sessions/TrackerHub.types';
-import type { AdminImportContext } from './hubAdminRoutes.types';
 import { trackerHubResponse } from './hubHttp';
 import { parseBody } from './hubRoutes';
 import { TrackerHubInputError } from './TrackerHubInputError';
 
-const encoder = new TextEncoder();
-
-/** Handle one-time admin bundle import routes when TRACKER_HUB_IMPORT_TOKEN is configured. */
-export async function handleAdminImport(
-	context: AdminImportContext,
-	request: Request,
-	path: string,
-	body: string
-): Promise<Response> {
-	const rawToken = context.env.TRACKER_HUB_IMPORT_TOKEN;
-	const token = typeof rawToken === 'string' ? rawToken.trim() : '';
-	if (!token) return trackerHubResponse(404, { error: 'not found' });
-	if (!(await verifyBearerToken(request.headers.get('authorization'), token))) {
-		return trackerHubResponse(401, { error: 'unauthorized' });
-	}
-	return routeAdminImport(context.store, request.method, path, body);
-}
-
-function routeAdminImport(
+/** Serve one-time bundle import routes after the Worker verified the import token. */
+export function routeAdminImport(
 	store: TrackerHubStore,
 	method: string,
 	path: string,
@@ -48,20 +30,6 @@ function routeAdminImport(
 		return trackerHubResponse(200, { ok: true, applied, db_id: store.dbId, max: store.maxSeq() });
 	}
 	return trackerHubResponse(404, { error: 'not found' });
-}
-
-async function verifyBearerToken(header: string | null, expected: string): Promise<boolean> {
-	if (!header || !header.startsWith('Bearer ')) return false;
-	const provided = header.slice('Bearer '.length).trim();
-	const [actualDigest, expectedDigest] = await Promise.all([
-		crypto.subtle.digest('SHA-256', encoder.encode(provided)),
-		crypto.subtle.digest('SHA-256', encoder.encode(expected))
-	]);
-	const a = new Uint8Array(actualDigest);
-	const b = new Uint8Array(expectedDigest);
-	let diff = 0;
-	for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-	return diff === 0;
 }
 
 function parseMetaRow(entry: unknown): TrackerHubMetaEntry {

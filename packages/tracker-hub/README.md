@@ -21,3 +21,19 @@ Configure per-node HMAC secrets as Worker secrets named `TRACKER_NODE_SECRET_<UP
 - `TRACKER_NODE_SECRET_CLAUDE_CLOUD`
 
 An optional shared fallback `TRACKER_SYNC_SECRET` is also supported for non-scoped peers.
+
+The Worker entrypoint checks every credential, then forwards the request to the Durable Object. A running object keeps the secrets it started with for as long as it has traffic, so it never checks them itself. This is what makes removing or rotating a secret take effect without waiting for the object to restart.
+
+## Test address
+
+The test hub runs on Cloudflare's default domain with no DNS route and no Cloudflare Access. Use synthetic data only. It uses its own object name, so the `authoritative` object stays empty for the cutover:
+
+```bash
+wrangler deploy \
+  --var TRACKER_HUB_NODE:cloudflare-hub-test \
+  --var TRACKER_HUB_DO_NAME:workers-dev-test
+```
+
+Set test secrets with `wrangler secret bulk` from stdin and delete them afterwards. With no secrets set, every sync route returns 401 and the import routes return 404.
+
+Roll back with `wrangler rollback <version-id>`, or remove the test hub and its data with `wrangler delete --name harness-tracker-hub`.

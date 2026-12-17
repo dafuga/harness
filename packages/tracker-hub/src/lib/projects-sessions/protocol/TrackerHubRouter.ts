@@ -1,88 +1,60 @@
-import { resolveHubAuth } from '../auth/trackerSyncAuth';
-import type {
-	TrackerHubEnv,
-	TrackerHubStore
-} from '../../../models/projects-sessions/TrackerHub.types';
-import { rawPathAndQuery, readTrackerHubBody, trackerHubResponse } from './hubHttp';
-import { handleAdminImport } from './hubAdminRoutes';
+import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
+import { routeAdminImport } from './hubAdminRoutes';
+import { isAdminPath, readVerification } from './hubGate';
+import {
+	hubErrorResponse,
+	rawPathAndQuery,
+	readTrackerHubBody,
+	trackerHubResponse
+} from './hubHttp';
 import {
 	grantDuePermission,
 	readJournalPage,
 	receiveJournalPush,
 	recordFleetTelemetry
 } from './hubRoutes';
-import { TrackerHubInputError } from './TrackerHubInputError';
 import { TrackerHubPolls } from './TrackerHubPolls';
 
-/** Serves the Tracker sync protocol inside the authoritative Durable Object. */
+/** Serves the Tracker sync protocol inside the Durable Object, for callers the Worker verified. */
 export class TrackerHubRouter {
-	readonly #env: TrackerHubEnv;
 	readonly #store: TrackerHubStore;
 	readonly #polls: TrackerHubPolls;
 	readonly #seen = new Map<string, string>();
 	readonly #now: () => number;
 
-	constructor(env: TrackerHubEnv, store: TrackerHubStore, now: () => number = Date.now) {
-		this.#env = env;
+	constructor(store: TrackerHubStore, now: () => number = Date.now) {
 		this.#store = store;
 		this.#polls = new TrackerHubPolls((wake) => store.subscribe(wake));
 		this.#now = now;
 	}
 
 	async handle(request: Request): Promise<Response> {
-		const pathAndQuery = rawPathAndQuery(request.url);
-		if (request.method === 'GET' && pathAndQuery === '/health') {
-			return trackerHubResponse(200, { ok: true, service: 'tracker-hub' });
-		}
 		try {
-			return await this.dispatch(request, pathAndQuery);
+			return await this.dispatch(request, rawPathAndQuery(request.url));
 		} catch (error) {
-			request.signal?.throwIfAborted();
-			if (error instanceof TrackerHubInputError) {
-				return trackerHubResponse(error.status, { error: error.message });
-			}
-			return trackerHubResponse(500, { error: 'internal server error' });
+			return hubErrorResponse(request, error);
 		}
-	}
-
-	private async dispatch(request: Request, pathAndQuery: string): Promise<Response> {
-		request.signal?.throwIfAborted();
-		const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
-		request.signal?.throwIfAborted();
-		const queryStart = pathAndQuery.indexOf('?');
-		const path = queryStart < 0 ? pathAndQuery : pathAndQuery.slice(0, queryStart);
-		if (path.startsWith('/admin/import')) {
-			return handleAdminImport({ env: this.#env, store: this.#store }, request, path, body);
-		}
-		return this.authenticateAndRoute(request, pathAndQuery, body);
 	}
 
 	peers(): Readonly<Record<string, string>> {
 		return Object.fromEntries(this.#seen);
 	}
 
-	private async authenticateAndRoute(
-		request: Request,
-		pathAndQuery: string,
-		body: string
-	): Promise<Response> {
-		const now = this.#now();
-		const authorization = request.headers.get('authorization') ?? undefined;
-		const label = request.headers.get('x-tracker-node') ?? '';
-		const peer = label === '' ? '?' : label;
-		const resolved = resolveHubAuth(this.#env, peer);
-		if (
-			!resolved ||
-			!(await resolved.auth.verify(
-				{ method: request.method, pathAndQuery, body },
-				authorization,
-				now
-			))
-		) {
+	private async dispatch(request: Request, pathAndQuery: string): Promise<Response> {
+		const verified = readVerification(request);
+		const admin = isAdminPath(pathAndQuery);
+		if (!verified || admin !== (verified === 'admin')) {
 			return trackerHubResponse(401, { error: 'unauthorized' });
 		}
-		this.#seen.set(peer, new Date(now).toISOString());
-		return this.route(request, pathAndQuery, body, { peer, scoped: resolved.scoped });
+		const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
+		request.signal?.throwIfAborted();
+		if (admin) {
+			const path = pathAndQuery.split('?', 1)[0];
+			return routeAdminImport(this.#store, request.method, path, body);
+		}
+		const peer = request.headers.get('x-tracker-node') || '?';
+		this.#seen.set(peer, new Date(this.#now()).toISOString());
+		return this.route(request, pathAndQuery, body, { peer, scoped: verified === 'node' });
 	}
 
 	private route(
