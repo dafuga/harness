@@ -3,8 +3,31 @@ export interface TrackerHubEnv {
 	TRACKER_HUB_NODE?: string;
 	TRACKER_HUB_DO_NAME?: string;
 	TRACKER_HUB_DB_ID?: string;
+	TRACKER_HUB_IMPORT_TOKEN?: string;
 	TRACKER_SYNC_SECRET?: string;
 	[key: string]: unknown;
+}
+
+export interface TrackerHubMetaEntry {
+	k: string;
+	v: string;
+}
+
+export interface TrackerHubImportOp extends TrackerHubOperation {
+	seq: number;
+	received_at?: number | null;
+}
+
+export interface TrackerHubImportStatus {
+	ok: true;
+	db_id: string;
+	max: number;
+	counts: {
+		ops: number;
+		items: number;
+		item_notes: number;
+		meta: number;
+	};
 }
 
 export interface TrackerSyncRequest {
@@ -40,7 +63,11 @@ export type TrackerHubPayload =
 	  }
 	| { ok: true; hub: string; db_id: string; max: number }
 	| { allowed: boolean }
-	| { ok: true; machines: readonly unknown[]; run_history?: readonly unknown[] };
+	| { ok: true; revoked: true }
+	| { ok: true; machines: readonly unknown[]; run_history?: readonly unknown[] }
+	| { ok: true; imported: number; db_id: string }
+	| { ok: true; applied: number; db_id: string; max: number }
+	| TrackerHubImportStatus;
 
 export interface TrackerHubStore {
 	readonly node: string;
@@ -48,6 +75,12 @@ export interface TrackerHubStore {
 	maxSeq(): number;
 	opsSince(since: number, limit: number): readonly TrackerHubJournalEntry[];
 	applyOps(operations: readonly TrackerHubOperation[]): number;
+	importMeta(rows: readonly TrackerHubMetaEntry[]): number;
+	importOps(operations: readonly TrackerHubImportOp[]): number;
+	importStatus(): TrackerHubImportStatus;
+	/** Refuse a secret from now on, named by its fingerprint. */
+	revokeKey(fingerprint: string): void;
+	isRevoked(fingerprint: string): boolean;
 	subscribe(listener: () => void): () => void;
 	recordMachine(sample: Readonly<Record<string, unknown>> & { node: string }): void;
 	latestMachines(): readonly unknown[];

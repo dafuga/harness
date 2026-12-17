@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
 import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
 import { TrackerHubSqlStore } from './lib/projects-sessions/store/TrackerHubSqlStore';
 import type { TrackerHubEnv } from './models/projects-sessions/TrackerHub.types';
@@ -13,7 +14,7 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 			node: env.TRACKER_HUB_NODE,
 			dbId: env.TRACKER_HUB_DB_ID
 		});
-		this.#router = new TrackerHubRouter(env, store);
+		this.#router = new TrackerHubRouter(store);
 	}
 
 	fetch(request: Request): Promise<Response> {
@@ -21,11 +22,12 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 	}
 }
 
-/** Public Worker entrypoint forwarding requests to the authoritative TrackerHubObject. */
+/** Public Worker entrypoint: verifies callers with current secrets, then uses the hub object. */
 export default {
 	fetch(request: Request, env: TrackerHubEnv): Promise<Response> {
 		const name = env.TRACKER_HUB_DO_NAME || 'authoritative';
-		const id = env.TRACKER_HUB.idFromName(name);
-		return env.TRACKER_HUB.get(id).fetch(request);
+		return forwardVerified(request, env, () =>
+			env.TRACKER_HUB.get(env.TRACKER_HUB.idFromName(name))
+		);
 	}
 } satisfies ExportedHandler<TrackerHubEnv>;

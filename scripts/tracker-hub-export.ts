@@ -5,8 +5,9 @@ import {
 	importTrackerHubBundle,
 	verifyTrackerHubBundle
 } from './tracker-hub-migration/importBundle';
+import { uploadTrackerHubBundle } from './tracker-hub-migration/uploadBundle';
 
-function main(): void {
+async function main(): Promise<void> {
 	const { values } = parseArgs({
 		options: {
 			db: { type: 'string' },
@@ -15,6 +16,8 @@ function main(): void {
 			'include-spoke-cursors': { type: 'boolean', default: false },
 			'verify-only': { type: 'boolean', default: false },
 			'import-into': { type: 'string' },
+			'upload-url': { type: 'string' },
+			'import-token': { type: 'string' },
 			json: { type: 'boolean', default: false }
 		},
 		strict: true
@@ -24,6 +27,21 @@ function main(): void {
 		if (!values.out) throw new Error('--out <bundle-dir> is required with --verify-only');
 		const manifest = verifyTrackerHubBundle(values.out);
 		printOutput(values.json, { verified: true, manifest });
+		return;
+	}
+
+	const importToken = values['import-token'] ?? process.env.TRACKER_HUB_IMPORT_TOKEN ?? '';
+	if (values['upload-url'] && !values.db) {
+		if (!values.out) throw new Error('--out <bundle-dir> is required with --upload-url');
+		if (!importToken) {
+			throw new Error('--import-token or TRACKER_HUB_IMPORT_TOKEN is required with --upload-url');
+		}
+		const uploaded = await uploadTrackerHubBundle(values.out, {
+			url: values['upload-url'],
+			token: importToken
+		});
+		printOutput(values.json, uploaded);
+		if (!uploaded.verification.ok) process.exitCode = 1;
 		return;
 	}
 
@@ -40,6 +58,9 @@ function main(): void {
 			'Usage: bun scripts/tracker-hub-export.ts --db <tracker.db> --out <bundle-dir>'
 		);
 	}
+	if (values['upload-url'] && !importToken) {
+		throw new Error('--import-token or TRACKER_HUB_IMPORT_TOKEN is required with --upload-url');
+	}
 
 	const chunkSize = values['chunk-size'] ? Number(values['chunk-size']) : undefined;
 	const exported = exportTrackerHubBundle({
@@ -52,9 +73,23 @@ function main(): void {
 	const imported = values['import-into']
 		? importTrackerHubBundle(values.out, values['import-into'])
 		: undefined;
+	const uploaded = values['upload-url']
+		? await uploadTrackerHubBundle(values.out, { url: values['upload-url'], token: importToken })
+		: undefined;
 
-	printOutput(values.json, imported ? { exported, imported } : exported);
-	if (imported && !imported.verification.ok) process.exitCode = 1;
+	printOutput(
+		values.json,
+		imported || uploaded
+			? {
+					exported,
+					...(imported ? { imported } : {}),
+					...(uploaded ? { uploaded } : {})
+				}
+			: exported
+	);
+	if ((imported && !imported.verification.ok) || (uploaded && !uploaded.verification.ok)) {
+		process.exitCode = 1;
+	}
 }
 
 function printOutput(asJson: boolean, payload: unknown): void {
@@ -65,4 +100,7 @@ function printOutput(asJson: boolean, payload: unknown): void {
 	console.log(JSON.stringify(payload, null, 2));
 }
 
-main();
+main().catch((error) => {
+	console.error(error instanceof Error ? error.message : String(error));
+	process.exit(1);
+});

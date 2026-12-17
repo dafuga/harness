@@ -1,0 +1,108 @@
+import type { TrackerHubEnv } from '../../../models/projects-sessions/TrackerHub.types';
+import { findNodeSecret, resolveHubAuth, secretFingerprint } from '../auth/trackerSyncAuth';
+import { verifyBearerToken } from '../auth/verifyBearerToken';
+import type { HubCaller, HubGateDecision } from './hubGate.types';
+import {
+	hubErrorResponse,
+	rawPathAndQuery,
+	readTrackerHubBody,
+	trackerHubResponse
+} from './hubHttp';
+import { parseBody } from './hubRoutes';
+
+const verifiedHeader = 'x-tracker-hub-verified';
+const keyHeader = 'x-tracker-hub-key';
+const revokeHeader = 'x-tracker-hub-revoke';
+
+/**
+ * Check credentials in the Worker, then forward the request to the hub object.
+ * A running object keeps the secrets it started with, so it must never check them itself.
+ */
+export async function forwardVerified(
+	request: Request,
+	env: TrackerHubEnv,
+	object: () => Pick<DurableObjectStub, 'fetch'>
+): Promise<Response> {
+	const pathAndQuery = rawPathAndQuery(request.url);
+	if (request.method === 'GET' && pathAndQuery === '/health') {
+		return trackerHubResponse(200, { ok: true, service: 'tracker-hub' });
+	}
+	try {
+		const body = request.method === 'POST' ? await readTrackerHubBody(request) : undefined;
+		const decision = await verifyCaller(request, env, pathAndQuery, body ?? '');
+		if ('refused' in decision) return decision.refused;
+		const headers = forwardedHeaders(request, decision);
+		return await object().fetch(new Request(request, { headers, body }));
+	} catch (error) {
+		return hubErrorResponse(request, error);
+	}
+}
+
+/** Read the Worker's decision inside the object, which only the Worker can reach. */
+export function readCaller(request: Request): HubCaller | undefined {
+	const verified = request.headers.get(verifiedHeader);
+	const key = request.headers.get(keyHeader);
+	if (!key || (verified !== 'node' && verified !== 'shared' && verified !== 'admin')) {
+		return undefined;
+	}
+	return { verified, key, revoke: request.headers.get(revokeHeader) ?? undefined };
+}
+
+export function isAdminPath(pathAndQuery: string): boolean {
+	return pathAndQuery.startsWith('/admin/');
+}
+
+/** Replace anything the caller sent under the Worker's own header names. */
+function forwardedHeaders(request: Request, caller: HubCaller): Headers {
+	const headers = new Headers(request.headers);
+	headers.delete('authorization');
+	headers.delete(revokeHeader);
+	headers.set(verifiedHeader, caller.verified);
+	headers.set(keyHeader, caller.key);
+	if (caller.revoke) headers.set(revokeHeader, caller.revoke);
+	return headers;
+}
+
+async function verifyCaller(
+	request: Request,
+	env: TrackerHubEnv,
+	pathAndQuery: string,
+	body: string
+): Promise<HubGateDecision> {
+	const authorization = request.headers.get('authorization') ?? undefined;
+	if (isAdminPath(pathAndQuery)) {
+		const revocation = pathAndQuery === '/admin/revoke' ? body : undefined;
+		return verifyAdmin(env, authorization, revocation);
+	}
+	const resolved = resolveHubAuth(env, request.headers.get('x-tracker-node') || '?');
+	const signed = { method: request.method, pathAndQuery, body };
+	if (!resolved || !(await resolved.auth.verify(signed, authorization))) return unauthorized();
+	const key = await secretFingerprint(resolved.secret);
+	return { verified: resolved.scoped ? 'node' : 'shared', key };
+}
+
+async function verifyAdmin(
+	env: TrackerHubEnv,
+	authorization: string | undefined,
+	revocation: string | undefined
+): Promise<HubGateDecision> {
+	const token = env.TRACKER_HUB_IMPORT_TOKEN?.trim();
+	if (!token) return { refused: trackerHubResponse(404, { error: 'not found' }) };
+	if (!(await verifyBearerToken(authorization, token))) return unauthorized();
+	const caller: HubCaller = { verified: 'admin', key: await secretFingerprint(token) };
+	if (revocation === undefined) return caller;
+	const secret = secretToRevoke(env, token, revocation);
+	if (!secret) return { refused: trackerHubResponse(404, { error: 'no key to revoke' }) };
+	return { ...caller, revoke: await secretFingerprint(secret) };
+}
+
+/** `{"node": "<name>"}` names that node's key; `{"token": true}` names the admin token itself. */
+function secretToRevoke(env: TrackerHubEnv, token: string, body: string): string | undefined {
+	const { node, token: self } = parseBody(body);
+	if (self === true && node === undefined) return token;
+	return typeof node === 'string' && self === undefined ? findNodeSecret(env, node) : undefined;
+}
+
+function unauthorized(): HubGateDecision {
+	return { refused: trackerHubResponse(401, { error: 'unauthorized' }) };
+}

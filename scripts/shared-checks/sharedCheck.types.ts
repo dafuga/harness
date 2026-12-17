@@ -31,6 +31,14 @@ export interface SharedCheck {
 	browser?: boolean;
 }
 
+export interface PackageCheck {
+	/** The package directory. Its own check covers format, types, lint, tests, build and audit. */
+	root: string;
+	/** Root scripts the package check must also run for; their own tests are still selected. */
+	scripts: readonly string[];
+	script: string;
+}
+
 export interface CheckPlan {
 	mode: 'focused' | 'release' | 'unknown' | 'invalid';
 	checks: SharedCheck[];

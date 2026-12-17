@@ -30,6 +30,7 @@
 			"scripts/shared-checks/checkNucPull.ts",
 			"scripts/shared-checks/checkNucQueue.ts",
 			"scripts/shared-checks/checkOrphans.ts",
+			"scripts/shared-checks/checkPackages.ts",
 			"scripts/shared-checks/checkPlanning.ts",
 			"scripts/shared-checks/checkPorts.ts",
 			"scripts/shared-checks/checkPrimaryDispatch.ts",
@@ -41,6 +42,7 @@
 			"scripts/shared-checks/checkQueue.ts",
 			"scripts/shared-checks/checkScheduling.ts",
 			"scripts/shared-checks/checkStall.ts",
+			"scripts/shared-checks/checkStaticFiles.ts",
 			"scripts/shared-checks/checkTestFactory.ts",
 			"scripts/shared-checks/checkTestFactory.types.ts",
 			"scripts/shared-checks/checkTrackerCli.ts",
@@ -109,6 +111,10 @@
 			"listCheckProcesses",
 			"parseCheckProcesses",
 			"orphanedCheckClients",
+			"packageChecks",
+			"inCheckedPackage",
+			"withoutCheckedPackages",
+			"packageChecksFor",
 			"installCheckDependencies",
 			"installCheckChromium",
 			"checkPlan",
@@ -127,6 +133,8 @@
 			"PendingEntry",
 			"queueStallAlertMs",
 			"alertStalledQueue",
+			"markChecking",
+			"watchCheckRequest",
 			"existingProof",
 			"refreshSharedProof",
 			"sharedCheckHome",
@@ -163,6 +171,7 @@
 			"trackCheckStep",
 			"watchWorkerStall",
 			"stalledResults",
+			"changedStaticFiles",
 			"DEFAULT_TEST_FACTORY_MAX_MODEL",
 			"DEFAULT_TEST_FACTORY_BUDGET_USD",
 			"configuredTestFactoryModel",
@@ -198,6 +207,7 @@
 			"CheckRequest",
 			"CandidateTree",
 			"SharedCheck",
+			"PackageCheck",
 			"CheckPlan",
 			"CheckObservation",
 			"CheckResult",
@@ -693,6 +703,21 @@
 				"required": true
 			},
 			{
+				"name": "inCheckedPackage.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "withoutCheckedPackages.side",
+				"type": "RevisionSide",
+				"required": true
+			},
+			{
+				"name": "packageChecksFor.paths",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
 				"name": "checkPlan.candidate",
 				"type": "CandidateTree",
 				"required": true
@@ -798,6 +823,36 @@
 				"name": "alertStalledQueue.watch",
 				"type": "QueueStallWatch",
 				"required": true
+			},
+			{
+				"name": "markChecking.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "markChecking.batch",
+				"type": "{ id: string }[]",
+				"required": true
+			},
+			{
+				"name": "watchCheckRequest.home",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "watchCheckRequest.request",
+				"type": "{ id: string; item?: string }",
+				"required": true
+			},
+			{
+				"name": "watchCheckRequest.alert",
+				"type": "QueueStallWatch['alert']",
+				"required": true
+			},
+			{
+				"name": "watchCheckRequest.now",
+				"type": "unknown",
+				"required": false
 			},
 			{
 				"name": "existingProof.cache",
@@ -1032,6 +1087,16 @@
 			{
 				"name": "stalledResults.batch",
 				"type": "CheckRequest[]",
+				"required": true
+			},
+			{
+				"name": "changedStaticFiles.paths",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "changedStaticFiles.config",
+				"type": "Parameters<typeof classifyPath>[1]",
 				"required": true
 			},
 			{
@@ -2424,6 +2489,60 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "inCheckedPackage",
+				"inputs": [
+					{
+						"name": "inCheckedPackage.path",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "inCheckedPackage",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withoutCheckedPackages",
+				"inputs": [
+					{
+						"name": "withoutCheckedPackages.side",
+						"type": "RevisionSide",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withoutCheckedPackages",
+						"type": "RevisionSide"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "packageChecksFor",
+				"inputs": [
+					{
+						"name": "packageChecksFor.paths",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "packageChecksFor",
+						"type": "SharedCheck[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "checkPlan",
 				"inputs": [
 					{
@@ -2680,6 +2799,62 @@
 					{
 						"name": "alertStalledQueue",
 						"type": "Promise<boolean>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "markChecking",
+				"inputs": [
+					{
+						"name": "markChecking.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "markChecking.batch",
+						"type": "{ id: string }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "markChecking",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "watchCheckRequest",
+				"inputs": [
+					{
+						"name": "watchCheckRequest.home",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "watchCheckRequest.request",
+						"type": "{ id: string; item?: string }",
+						"required": true
+					},
+					{
+						"name": "watchCheckRequest.alert",
+						"type": "QueueStallWatch['alert']",
+						"required": true
+					},
+					{
+						"name": "watchCheckRequest.now",
+						"type": "unknown",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "watchCheckRequest",
+						"type": "unknown"
 					}
 				],
 				"errors": [],
@@ -3309,6 +3484,29 @@
 					{
 						"name": "stalledResults",
 						"type": "Map<string, CheckResult>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "changedStaticFiles",
+				"inputs": [
+					{
+						"name": "changedStaticFiles.paths",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "changedStaticFiles.config",
+						"type": "Parameters<typeof classifyPath>[1]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "changedStaticFiles",
+						"type": "SharedCheck[]"
 					}
 				],
 				"errors": [],

@@ -1,4 +1,4 @@
-export const trackerHubSchemaSql = `
+const trackerHubSchemaSql = `
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ops(
 	seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS item_notes(
 	text TEXT NOT NULL,
 	PRIMARY KEY(item_id, hlc)
 );
+CREATE TABLE IF NOT EXISTS revoked_keys(
+	fingerprint TEXT PRIMARY KEY,
+	revoked_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS machines(
 	node TEXT PRIMARY KEY,
 	sample TEXT NOT NULL,
@@ -37,3 +41,23 @@ CREATE TABLE IF NOT EXISTS runs(
 	updated_at INTEGER NOT NULL
 );
 `;
+
+/** Create missing tables and return the hub's lasting database id. */
+export function initializeTrackerHub(
+	storage: DurableObjectStorage,
+	configuredDbId: string | undefined,
+	now: number
+): string {
+	return storage.transactionSync(() => {
+		const { sql } = storage;
+		sql.exec(trackerHubSchemaSql);
+		const existing = sql
+			.exec<{ v: string }>("SELECT v FROM meta WHERE k = 'db_id'")
+			.toArray()[0]?.v;
+		if (existing) return existing;
+		const dbId = configuredDbId || crypto.randomUUID();
+		sql.exec("INSERT INTO meta(k, v) VALUES ('db_id', ?)", dbId);
+		sql.exec("INSERT OR IGNORE INTO meta(k, v) VALUES ('created_at', ?)", String(now));
+		return dbId;
+	});
+}

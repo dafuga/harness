@@ -1,49 +1,39 @@
-import { resolveHubAuth } from '../auth/trackerSyncAuth';
-import type {
-	TrackerHubEnv,
-	TrackerHubStore
-} from '../../../models/projects-sessions/TrackerHub.types';
-import { rawPathAndQuery, readTrackerHubBody, trackerHubResponse } from './hubHttp';
+import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
+import { routeAdminImport } from './hubAdminRoutes';
+import { isAdminPath, readCaller } from './hubGate';
+import type { HubCaller } from './hubGate.types';
+import {
+	hubErrorResponse,
+	rawPathAndQuery,
+	readTrackerHubBody,
+	trackerHubResponse
+} from './hubHttp';
 import {
 	grantDuePermission,
 	readJournalPage,
 	receiveJournalPush,
 	recordFleetTelemetry
 } from './hubRoutes';
-import { TrackerHubInputError } from './TrackerHubInputError';
 import { TrackerHubPolls } from './TrackerHubPolls';
 
-/** Serves the Tracker sync protocol inside the authoritative Durable Object. */
+/** Serves the Tracker sync protocol inside the Durable Object, for callers the Worker verified. */
 export class TrackerHubRouter {
-	readonly #env: TrackerHubEnv;
 	readonly #store: TrackerHubStore;
 	readonly #polls: TrackerHubPolls;
 	readonly #seen = new Map<string, string>();
 	readonly #now: () => number;
 
-	constructor(env: TrackerHubEnv, store: TrackerHubStore, now: () => number = Date.now) {
-		this.#env = env;
+	constructor(store: TrackerHubStore, now: () => number = Date.now) {
 		this.#store = store;
 		this.#polls = new TrackerHubPolls((wake) => store.subscribe(wake));
 		this.#now = now;
 	}
 
 	async handle(request: Request): Promise<Response> {
-		const pathAndQuery = rawPathAndQuery(request.url);
-		if (request.method === 'GET' && pathAndQuery === '/health') {
-			return trackerHubResponse(200, { ok: true, service: 'tracker-hub' });
-		}
 		try {
-			request.signal?.throwIfAborted();
-			const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
-			request.signal?.throwIfAborted();
-			return await this.authenticateAndRoute(request, pathAndQuery, body);
+			return await this.dispatch(request, rawPathAndQuery(request.url));
 		} catch (error) {
-			request.signal?.throwIfAborted();
-			if (error instanceof TrackerHubInputError) {
-				return trackerHubResponse(error.status, { error: error.message });
-			}
-			return trackerHubResponse(500, { error: 'internal server error' });
+			return hubErrorResponse(request, error);
 		}
 	}
 
@@ -51,28 +41,31 @@ export class TrackerHubRouter {
 		return Object.fromEntries(this.#seen);
 	}
 
-	private async authenticateAndRoute(
-		request: Request,
-		pathAndQuery: string,
-		body: string
-	): Promise<Response> {
-		const now = this.#now();
-		const authorization = request.headers.get('authorization') ?? undefined;
-		const label = request.headers.get('x-tracker-node') ?? '';
-		const peer = label === '' ? '?' : label;
-		const resolved = resolveHubAuth(this.#env, peer);
-		if (
-			!resolved ||
-			!(await resolved.auth.verify(
-				{ method: request.method, pathAndQuery, body },
-				authorization,
-				now
-			))
-		) {
-			return trackerHubResponse(401, { error: 'unauthorized' });
+	private async dispatch(request: Request, pathAndQuery: string): Promise<Response> {
+		const caller = readCaller(request);
+		const admin = isAdminPath(pathAndQuery);
+		if (!caller || admin !== (caller.verified === 'admin')) return unauthorized();
+		const body = request.method === 'POST' ? await readTrackerHubBody(request) : '';
+		request.signal?.throwIfAborted();
+		if (this.#store.isRevoked(caller.key)) return unauthorized();
+		if (admin) {
+			const path = pathAndQuery.split('?', 1)[0];
+			if (path === '/admin/revoke') return this.revoke(request, caller);
+			return routeAdminImport(this.#store, request.method, path, body);
 		}
-		this.#seen.set(peer, new Date(now).toISOString());
-		return this.route(request, pathAndQuery, body, { peer, scoped: resolved.scoped });
+		const peer = request.headers.get('x-tracker-node') || '?';
+		this.#seen.set(peer, new Date(this.#now()).toISOString());
+		const sender = { peer, scoped: caller.verified === 'node' };
+		const response = await this.route(request, pathAndQuery, body, sender);
+		// A long poll can outlive its key, so check again before its answer leaves.
+		return this.#store.isRevoked(caller.key) ? unauthorized() : response;
+	}
+
+	private revoke(request: Request, { revoke }: HubCaller): Response {
+		if (request.method !== 'POST' || !revoke)
+			return trackerHubResponse(404, { error: 'not found' });
+		this.#store.revokeKey(revoke);
+		return trackerHubResponse(200, { ok: true, revoked: true });
 	}
 
 	private route(
@@ -109,4 +102,8 @@ export class TrackerHubRouter {
 				return trackerHubResponse(404, { error: 'not found' });
 		}
 	}
+}
+
+function unauthorized(): Response {
+	return trackerHubResponse(401, { error: 'unauthorized' });
 }

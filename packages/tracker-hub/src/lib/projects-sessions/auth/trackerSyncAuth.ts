@@ -63,13 +63,20 @@ export function nodeSecretEnvKey(node: string): string {
 /** Resolve per-node or fallback HMAC auth from Worker environment bindings. */
 export function resolveHubAuth(env: TrackerHubEnv, peer: string): ResolvedNodeAuth | undefined {
 	const nodeSecret = findNodeSecret(env, peer);
-	if (nodeSecret) return { auth: new TrackerSyncAuth(nodeSecret), scoped: true };
+	if (nodeSecret)
+		return { auth: new TrackerSyncAuth(nodeSecret), scoped: true, secret: nodeSecret };
 	const fallback = nonEmptySecret(env.TRACKER_SYNC_SECRET);
-	if (fallback) return { auth: new TrackerSyncAuth(fallback), scoped: false };
+	if (fallback) return { auth: new TrackerSyncAuth(fallback), scoped: false, secret: fallback };
 	return undefined;
 }
 
-function findNodeSecret(env: TrackerHubEnv, peer: string): string | undefined {
+/** Name a secret without revealing it, so the hub object can remember that it was revoked. */
+export async function secretFingerprint(secret: string): Promise<string> {
+	const digest = await crypto.subtle.digest('SHA-256', encoder.encode(`tracker-hub-key:${secret}`));
+	return bytesToHex(new Uint8Array(digest));
+}
+
+export function findNodeSecret(env: TrackerHubEnv, peer: string): string | undefined {
 	if (!nodeNamePattern.test(peer)) return undefined;
 	return (
 		nonEmptySecret(env[nodeSecretPrefix + peer]) ?? nonEmptySecret(env[nodeSecretEnvKey(peer)])

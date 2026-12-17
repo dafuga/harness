@@ -9,6 +9,7 @@ Cloudflare Worker + SQLite-backed Durable Object implementing the authoritative 
 - `POST /sync/push` — HMAC-authenticated atomic journal push with deduplication and per-node scoping
 - `GET /sync/pull` — HMAC-authenticated journal pull with `since`, `limit`, and long-poll `wait`
 - `POST /sync/permit-due` / `POST /sync/permit-automatic` — HMAC-authenticated due permission check
+- `POST /admin/revoke` — refuse a node key or the one-time token at once (404 unless the token is set)
 - `POST /sync/machine` — HMAC-authenticated fleet telemetry and run-history exchange
 
 ## Secrets
@@ -21,3 +22,30 @@ Configure per-node HMAC secrets as Worker secrets named `TRACKER_NODE_SECRET_<UP
 - `TRACKER_NODE_SECRET_CLAUDE_CLOUD`
 
 An optional shared fallback `TRACKER_SYNC_SECRET` is also supported for non-scoped peers.
+
+The Worker entrypoint checks every credential, then forwards the request to the Durable Object. A running object keeps the secrets it started with for as long as it has traffic, so it never checks them itself. This is what makes removing or rotating a secret take effect without waiting for the object to restart.
+
+## Revoking a key
+
+Deleting a Worker secret is not immediate: Cloudflare can serve the previous version for about a minute. Revoke the key first, which the hub object enforces on the next request, then delete the secret:
+
+1. Set a one-time `TRACKER_HUB_IMPORT_TOKEN`.
+2. `POST /admin/revoke` with `Authorization: Bearer <token>` and `{"node":"<name>"}`. The answer is `{"ok":true,"revoked":true}`.
+3. `POST /admin/revoke` with `{"token":true}` to revoke the one-time token itself.
+4. Delete both Worker secrets.
+
+A revoked key stays refused, so give the node a new key rather than setting the old one again.
+
+## Test address
+
+The test hub runs on Cloudflare's default domain with no DNS route and no Cloudflare Access. Use synthetic data only. It uses its own object name, so the `authoritative` object stays empty for the cutover:
+
+```bash
+wrangler deploy \
+  --var TRACKER_HUB_NODE:cloudflare-hub-test \
+  --var TRACKER_HUB_DO_NAME:workers-dev-test
+```
+
+Set test secrets with `wrangler secret bulk` from stdin and delete them afterwards. With no secrets set, every sync route returns 401 and the import routes return 404.
+
+Roll back with `wrangler rollback <version-id>`, or remove the test hub and its data with `wrangler delete --name harness-tracker-hub`.

@@ -11,6 +11,7 @@ import type {
 const entry = fileURLToPath(new URL('../../src/index.ts', import.meta.url));
 const className = 'TrackerHubObject';
 const compatibilityDate = '2026-10-12';
+const objectWorker = 'tracker-hub';
 
 export type { HubWorkerFixture, HubWorkerOptions, SignedRequestOptions };
 
@@ -29,41 +30,66 @@ function bundleWorker(): Promise<string> {
 	}).then((result) => result.outputFiles[0].text));
 }
 
-export async function startHubWorker(options: HubWorkerOptions = {}): Promise<HubWorkerFixture> {
-	const script = await bundleWorker();
-	const defaultSecret = options.syncSecret ?? 'synthetic-shared-hub-secret-for-tests-32b';
+function buildWorkerEnv(options: HubWorkerOptions, defaultSecret: string): Record<string, unknown> {
 	const env: Record<string, unknown> = {
-		TRACKER_HUB: { type: 'durable-object' as const, worker: 'tracker-hub', exportName: className },
+		TRACKER_HUB: { type: 'durable-object' as const, worker: objectWorker, exportName: className },
 		TRACKER_HUB_NODE: { type: 'text' as const, value: options.node ?? 'cloudflare-hub' },
 		TRACKER_HUB_DO_NAME: { type: 'text' as const, value: 'authoritative' }
 	};
 	if (options.dbId) env.TRACKER_HUB_DB_ID = { type: 'text' as const, value: options.dbId };
+	if (options.importToken) {
+		env.TRACKER_HUB_IMPORT_TOKEN = { type: 'text' as const, value: options.importToken };
+	}
 	if (options.syncSecret !== '') {
 		env.TRACKER_SYNC_SECRET = { type: 'text' as const, value: defaultSecret };
 	}
 	for (const [key, value] of Object.entries(options.nodeSecrets ?? {})) {
 		env[key] = { type: 'text' as const, value };
 	}
+	return env;
+}
+
+/** A live object keeps the secrets it started with, so a stale object runs as its own worker. */
+function hubWorkers(script: string, env: Record<string, unknown>, options: HubWorkerOptions) {
+	const object = workerDefinition(script, objectWorker, env);
+	if (!options.staleObjectSecrets) return [object];
+	const stale = buildWorkerEnv({ ...options, importToken: undefined, nodeSecrets: {} }, '');
+	for (const [key, value] of Object.entries(options.staleObjectSecrets)) {
+		stale[key] = { type: 'text' as const, value };
+	}
+	return [
+		workerDefinition(script, 'tracker-hub-entry', env),
+		workerDefinition(script, objectWorker, stale)
+	];
+}
+
+function workerDefinition(script: string, name: string, env: Record<string, unknown>) {
+	return {
+		config: {
+			name,
+			compatibilityDate,
+			manifest: {
+				mainModule: 'index.js',
+				modules: { 'index.js': { type: 'esm' as const, contents: script } }
+			},
+			env: env as never,
+			exports: {
+				[className]: { type: 'durable-object' as const, storage: 'sqlite' as const }
+			}
+		}
+	};
+}
+
+export async function startHubWorker(options: HubWorkerOptions = {}): Promise<HubWorkerFixture> {
+	const script = await bundleWorker();
+	const defaultSecret = options.syncSecret ?? 'synthetic-shared-hub-secret-for-tests-32b';
+	const env = buildWorkerEnv(options, defaultSecret);
 	const miniflare = new Miniflare({
 		cf: false,
 		host: '127.0.0.1',
+		...(options.persistPath ? { resourcePersistencePath: options.persistPath } : {}),
 		unsafeInspectDurableObjects: true,
-		workers: [
-			{
-				config: {
-					name: 'tracker-hub',
-					compatibilityDate,
-					manifest: {
-						mainModule: 'index.js',
-						modules: { 'index.js': { type: 'esm' as const, contents: script } }
-					},
-					env: env as never,
-					exports: {
-						[className]: { type: 'durable-object' as const, storage: 'sqlite' as const }
-					}
-				}
-			}
-		]
+		workers: hubWorkers(script, env, options)
 	});
 	const origin = (await miniflare.ready).origin;
 	return {

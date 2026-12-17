@@ -55,6 +55,15 @@ export function trackerHubResponse(status: number, payload: TrackerHubPayload): 
 	});
 }
 
+/** Map a thrown error to a JSON response; an aborted request stays aborted. */
+export function hubErrorResponse(request: Request, error: unknown): Response {
+	request.signal?.throwIfAborted();
+	if (error instanceof TrackerHubInputError) {
+		return trackerHubResponse(error.status, { error: error.message });
+	}
+	return trackerHubResponse(500, { error: 'internal server error' });
+}
+
 function concatBytes(chunks: readonly Uint8Array[], totalSize: number): Uint8Array {
 	const merged = new Uint8Array(totalSize);
 	let offset = 0;
