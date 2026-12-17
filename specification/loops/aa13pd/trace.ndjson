@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-17T21:05:52.781Z","name":"aa13pd","goal":"Prove per-job exclusive ownership and one eligible due or automatic start through signed Worker requests, restart and handoff.","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-17T21:07:08.670Z","loop":"aa13pd","step":"spec","evidence":"GitHub #2162 and 043pkp agreement with yhr4j6. Signed fake peers, SQLite transactions, expiry, replay and reverse handoff. Deploy only via primary coordinator."}
