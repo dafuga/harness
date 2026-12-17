@@ -9,7 +9,6 @@ import { SourceIndexService } from '../../src/services/development-tooling/sourc
 import { UnitRuntimeService } from '../../src/services/execution-runtimes/UnitRuntimeService';
 import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
 import type { ImpactReport } from '../../src/core/development-tooling/impactTypes';
-import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import { loadSide, type RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import {
 	neededBuilds,
@@ -20,6 +19,8 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { packageChecksFor, withoutCheckedPackages } from './checkPackages';
+import { changedStaticFiles } from './checkStaticFiles';
 import { candidateTestFactoryChecks } from './checkTestFactory';
 import { unitTestCommand } from './checkUnitWorkers';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
@@ -110,7 +111,7 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const impact = await new ImpactService(runtime)
-		.compute(base, head)
+		.compute(withoutCheckedPackages(base), withoutCheckedPackages(head))
 		.finally(() => runtime.close());
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
@@ -177,6 +178,7 @@ async function selectedPlan(
 							command: ['git', 'diff', '--check', candidate.base, 'HEAD']
 						}
 					]),
+			...packageChecksFor(impact.changed.map(({ path }) => path)),
 			...changedStaticFiles(changedPaths, head.config),
 			...candidateTestFactoryChecks(candidate, headPaths),
 			...planned.map((check) => ({
@@ -196,25 +198,5 @@ function checkSetup(steps: typeof defaultVerifyConfig.setup) {
 		return [
 			{ id: `setup:${index}`, command: ['/bin/sh', '-c', command], timeoutMs, browser: fullOnly }
 		];
-	});
-}
-
-function changedStaticFiles(paths: string[], config: Parameters<typeof classifyPath>[1]) {
-	const byWorkspace = new Map<string, string[]>();
-	for (const path of paths.filter((path) => /\.[cm]?[jt]sx?$/.test(path))) {
-		const { workspaceRoot, relative } = classifyPath(path, config);
-		const files = byWorkspace.get(workspaceRoot) ?? [];
-		files.push(relative);
-		byWorkspace.set(workspaceRoot, files);
-	}
-	return [...byWorkspace].flatMap(([cwd, files]) => {
-		const lint = {
-			id: `static:lint:${cwd}`,
-			cwd,
-			command: ['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--', ...files]
-		};
-		const typed = files.filter((path) => /\.[cm]?tsx?$/.test(path));
-		const types = { id: `static:types:${cwd}`, cwd, command: ['tsc-files', ...typed] };
-		return typed.length ? [lint, types] : [lint];
 	});
 }
