@@ -11,7 +11,7 @@ const cli = fileURLToPath(new URL('../../scripts/tracker-hub-export.ts', import.
 let root: string;
 
 function run(...args: string[]) {
-	const { TRACKER_HUB_IMPORT_TOKEN: _token, ...env } = process.env;
+	const env = { ...process.env, TRACKER_HUB_IMPORT_TOKEN: '' };
 	return spawnSync('bun', [cli, ...args], { encoding: 'utf8', env });
 }
 
