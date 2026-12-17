@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-17T19:12:07.130Z","name":"tracker-hub-secret-removal","goal":"Removing or rotating a Tracker hub secret takes effect at once, even while its Durable Object is running","template":"bug-fix","templateLineage":["bug-fix"]}
