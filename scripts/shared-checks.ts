@@ -207,7 +207,8 @@ function requestPriority(values: ReturnType<typeof checkArguments>) {
 	const value = values.priority ?? (values.release ? 'urgent' : 'normal');
 	if (value !== 'urgent' && value !== 'normal' && value !== 'low')
 		throw new ExpectedCliError('Expected urgent, normal, or low check priority.');
-	return { priority: value, ...(values.priority !== undefined ? { explicitPriority: true } : {}) };
+	const priority: CheckRequest['priority'] = value;
+	return { priority, ...(values.priority !== undefined ? { explicitPriority: true } : {}) };
 }
 
 function runCiPart(args: string[]): number {
