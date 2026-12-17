@@ -112,6 +112,39 @@ it('starts the next attempt on Opus after Ember fails', () => {
 	).toMatchObject(opus);
 });
 
+it('honors explicit --model ember and ignores CoS-killed or abandoned runs for Ember escalation', () => {
+	const explicit = { title: 'Fix the README typo', model: 'ember', explicit_model: 'ember' };
+	const failedRun = { ...ember, rung: 'ember', outcome: 'failed' };
+	expect(
+		pickTrackerModel(explicit, { ...options, evidence: { failed: [failedRun], incidents: [] } })
+			.rung
+	).toMatchObject(ember);
+	expect(
+		retryTrackerModel(explicit, failedRun, {
+			...options,
+			evidence: { failed: [failedRun], incidents: [] }
+		})
+	).toMatchObject(ember);
+	const abandonedRun = {
+		...ember,
+		outcome: 'abandoned',
+		lost: true,
+		reason: 'Managed tmux session disappeared'
+	};
+	expect(
+		pickTrackerModel(
+			{ title: 'Fix the README typo' },
+			{ ...options, evidence: { failed: [abandonedRun], incidents: [] } }
+		).rung
+	).toMatchObject(ember);
+	expect(
+		pickTrackerModel(
+			{ title: 'harness#1503: Fix the README typo' },
+			{ ...mapOptions, evidence: { failed: [abandonedRun], incidents: [] } }
+		).rung
+	).toMatchObject(ember);
+});
+
 it('parses Ember as a native provider with max reasoning', () => {
 	expect(
 		pickTrackerModel({ title: 'Update the README', model: 'muse-ember-1.1:max' }).rung

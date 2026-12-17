@@ -59,14 +59,18 @@ test(
 			const result = JSON.parse(readFileSync(proof, 'utf8'));
 			expect(result).toMatchObject({ itemId, runId: '1', inheritedSecret: false });
 			expect(result.cwd).toMatch(/\/effects\/[a-f\d]{64}\/worktree$/);
-			expect(result.args.slice(0, 6)).toEqual([
+			expect(result.args.slice(0, 4)).toEqual([
 				'--dangerously-skip-permissions',
 				'--model',
 				'gemini-4-hydrogen-low',
-				'--settings',
-				'{"useG1Credits":false,"modelProvider":""}',
-				'--prompt-interactive'
+				'--settings'
 			]);
+			expect(JSON.parse(result.args[4])).toEqual({
+				useG1Credits: false,
+				modelProvider: '',
+				trustedWorkspaces: [result.cwd]
+			});
+			expect(result.args[5]).toBe('--prompt-interactive');
 			expect(result.args[6]).toContain('Your tracker item is gemini0001.');
 			await expectPartnerModelStarted(launcher, input, proof, signal);
 			await expectUnavailableModelRejected(launcher, input, signal);
@@ -95,12 +99,12 @@ async function expectPartnerModelStarted(
 		{ key, state: 'exited', exitCode: 0 }
 	]);
 	const result = JSON.parse(readFileSync(proof, 'utf8'));
-	expect(result.args.slice(1, 5)).toEqual([
-		'--model',
-		'claude-sonnet-5-5-low',
-		'--settings',
-		'{"useG1Credits":false,"modelProvider":""}'
-	]);
+	expect(result.args.slice(1, 4)).toEqual(['--model', 'claude-sonnet-5-5-low', '--settings']);
+	expect(JSON.parse(result.args[4])).toEqual({
+		useG1Credits: false,
+		modelProvider: '',
+		trustedWorkspaces: [result.cwd]
+	});
 }
 
 async function expectUnavailableModelRejected(
