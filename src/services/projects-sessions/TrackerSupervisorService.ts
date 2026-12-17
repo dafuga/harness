@@ -23,6 +23,12 @@ export class TrackerSupervisorService {
 		this.startedAt = new Date((options.now ?? Date.now)()).toISOString();
 	}
 
+	jobRuntime(path: string) {
+		const { jobs } = this.options;
+		if (jobs === undefined) return this.runtime;
+		return jobs ? jobs.current(path) : undefined;
+	}
+
 	status() {
 		return trackerSupervisorStatus(this.runtime, this.startedAt, this.options.views?.());
 	}
@@ -44,6 +50,7 @@ export class TrackerSupervisorService {
 		const lifetime = AbortSignal.any([signal, controller.signal]);
 		const workers = [
 			this.runtime.runLinks(lifetime),
+			...(this.options.jobs ? [this.options.jobs.run(lifetime)] : []),
 			...this.workers().map(([name, tick]) => this.poll(name, tick, lifetime))
 		];
 		try {
@@ -63,6 +70,7 @@ export class TrackerSupervisorService {
 	): Promise<void> {
 		while (!signal.aborted) {
 			try {
+				if (this.options.admitted && !this.options.admitted()) return;
 				await tick(signal);
 			} catch (error) {
 				if (!signal.aborted) this.options.onError?.(name, error);
@@ -74,10 +82,9 @@ export class TrackerSupervisorService {
 	private workers() {
 		const { scheduler, notifications, recurring, adapter, telemetry, watchdog, backups } =
 			this.runtime;
-		const chiefMessages = chiefMessageWorker(this.runtime);
+
 		const ticks = {
-			...ignoreExpiryWorker(this.runtime),
-			...chiefReviewWorker(this.runtime),
+			...jobWorkers(this.runtime, this.options),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -86,12 +93,11 @@ export class TrackerSupervisorService {
 			...(recurring && { recurring: (signal: AbortSignal) => recurring.tick(signal) }),
 			...((scheduler ?? notifications) && {
 				notifications: async () => {
-					batchTrackerLaunchEvents(this.runtime);
+					if (this.options.ownsJob?.('chief') !== false) batchTrackerLaunchEvents(this.runtime);
 					await notifications?.tick();
 				}
 			}),
 			...(adapter && { adapter: (signal: AbortSignal) => adapter.tick(signal) }),
-			...(chiefMessages && { messages: chiefMessages }),
 			...this.options.ticks
 		};
 		return Object.entries(ticks) as [
@@ -119,4 +125,13 @@ function chiefMessageWorker(runtime: TrackerNativeRuntimeService) {
 	if (runtime.role !== 'hub') return undefined;
 	const { store, now, notifications } = runtime;
 	return trackerHubChiefDelivery({ store, now, channel: () => notifications?.chiefChannel() });
+}
+
+function jobWorkers(runtime: TrackerNativeRuntimeService, { ownsJob }: TrackerSupervisorOptions) {
+	const messages = ownsJob?.('chief') !== false && chiefMessageWorker(runtime);
+	return {
+		...(ownsJob?.('ignore-expiry') !== false && ignoreExpiryWorker(runtime)),
+		...(ownsJob?.('reviews') !== false && chiefReviewWorker(runtime)),
+		...(messages && { messages })
+	};
 }

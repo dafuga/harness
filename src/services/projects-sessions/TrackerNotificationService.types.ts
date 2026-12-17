@@ -152,6 +152,7 @@ export interface TrackerNotificationOptions {
 	chiefOfStaff?: TrackerDestination;
 	scheduledReminders?: TrackerDestination;
 	scheduledOnly?: boolean;
+	ownsJob?: (job: string) => boolean;
 	webhook?: TrackerWebhookOptions;
 	reminderIntervalMinutes?: number;
 	retryMinutes?: number;
