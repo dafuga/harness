@@ -1,0 +1,119 @@
+import type {
+	TrackerHubOperation,
+	TrackerHubStore
+} from '../../../models/projects-sessions/TrackerHub.types';
+import { trackerHubResponse } from './hubHttp';
+import { TrackerHubInputError } from './TrackerHubInputError';
+import type { TrackerHubPolls } from './TrackerHubPolls';
+
+export function receiveJournalPush(
+	store: TrackerHubStore,
+	body: string,
+	scopedNode?: string
+): Response {
+	const { node, ops } = parseBody(body);
+	const operations = Array.isArray(ops) ? ops.map(parseOperation) : [];
+	if (
+		scopedNode &&
+		(node !== scopedNode || operations.some((op) => !belongsToNode(op, scopedNode)))
+	) {
+		return trackerHubResponse(403, { error: 'operation belongs to another node' });
+	}
+	const applied = store.applyOps(operations);
+	return trackerHubResponse(200, { ok: true, applied, db_id: store.dbId, last: store.maxSeq() });
+}
+
+export async function readJournalPage(
+	store: TrackerHubStore,
+	polls: TrackerHubPolls,
+	query: URLSearchParams,
+	signal: AbortSignal | undefined
+): Promise<Response> {
+	const since = nonnegativeInteger(query, 'since', 0);
+	const limit = Math.min(nonnegativeInteger(query, 'limit', 1000), 5000);
+	const wait = Math.min(nonnegativeNumber(query, 'wait', 0), 60) * 1000;
+	let ops = store.opsSince(since, limit);
+	if (ops.length === 0 && wait > 0 && store.maxSeq() >= since) {
+		await polls.wait(wait, signal);
+		signal?.throwIfAborted();
+		ops = store.opsSince(since, limit);
+	}
+	const max = store.maxSeq();
+	return trackerHubResponse(200, {
+		ops,
+		last: ops.at(-1)?.seq ?? Math.min(since, max),
+		max,
+		db_id: store.dbId,
+		hub: store.node
+	});
+}
+
+export function grantDuePermission(body: string, automatic: boolean): Response {
+	if (!automatic) parseBody(body);
+	return trackerHubResponse(200, { allowed: false });
+}
+
+export function recordFleetTelemetry(store: TrackerHubStore, body: string, peer: string): Response {
+	const { sample, runs } = parseBody(body);
+	if (sample !== undefined && sample !== null) {
+		if (!isRecord(sample)) throw new TrackerHubInputError(400, 'malformed machine sample');
+		store.recordMachine({ ...sample, node: peer });
+	}
+	if (Array.isArray(runs)) store.importRuns(peer, runs);
+	return trackerHubResponse(200, {
+		ok: true,
+		machines: store.latestMachines(),
+		run_history: store.runHistoryFor(peer)
+	});
+}
+
+export function parseBody(body: string): Record<string, unknown> {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(body);
+	} catch {
+		throw new TrackerHubInputError(400, 'invalid JSON body');
+	}
+	if (!isRecord(parsed)) throw new TrackerHubInputError(400, 'expected a JSON object');
+	return parsed;
+}
+
+function belongsToNode({ node, op_id, hlc }: TrackerHubOperation, scopedNode: string): boolean {
+	return (
+		node === scopedNode && op_id === hlc && /^\d{15}-\d{6}-(.+)$/.exec(hlc)?.[1] === scopedNode
+	);
+}
+
+function parseOperation(operation: unknown): TrackerHubOperation {
+	if (
+		!isRecord(operation) ||
+		typeof operation.op_id !== 'string' ||
+		typeof operation.item_id !== 'string' ||
+		typeof operation.hlc !== 'string' ||
+		typeof operation.node !== 'string'
+	) {
+		throw new TrackerHubInputError(400, 'malformed op');
+	}
+	if (!isRecord(operation.fields)) throw new TrackerHubInputError(400, 'malformed op fields');
+	if (operation.actor != null && typeof operation.actor !== 'string') {
+		throw new TrackerHubInputError(400, 'malformed op actor');
+	}
+	return operation as unknown as TrackerHubOperation;
+}
+
+function nonnegativeNumber(query: URLSearchParams, key: string, fallback: number): number {
+	const parameter = query.get(key);
+	const value = parameter === null || parameter === '' ? fallback : Number(parameter);
+	if (!Number.isFinite(value) || value < 0) throw new TrackerHubInputError(400, `invalid ${key}`);
+	return value;
+}
+
+function nonnegativeInteger(query: URLSearchParams, key: string, fallback: number): number {
+	const value = nonnegativeNumber(query, key, fallback);
+	if (!Number.isSafeInteger(value)) throw new TrackerHubInputError(400, `invalid ${key}`);
+	return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

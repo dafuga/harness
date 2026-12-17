@@ -1,0 +1,26 @@
+export interface HubWorkerOptions {
+	node?: string;
+	dbId?: string;
+	syncSecret?: string;
+	nodeSecrets?: Readonly<Record<string, string>>;
+}
+
+export interface SignedRequestOptions {
+	method: 'GET' | 'POST';
+	path: string;
+	text?: string;
+	node?: string | null;
+	secret?: string;
+	now?: number;
+}
+
+export interface HubWorkerFixture {
+	origin: string;
+	fetch(path: string, init?: RequestInit): Promise<Response>;
+	send(options: SignedRequestOptions): Promise<Response>;
+	query<T extends Record<string, SqlStorageValue>>(
+		sql: string,
+		...bindings: unknown[]
+	): Promise<T[]>;
+	stop(): Promise<void>;
+}

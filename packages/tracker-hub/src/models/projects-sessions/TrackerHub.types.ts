@@ -1,0 +1,56 @@
+export interface TrackerHubEnv {
+	TRACKER_HUB: DurableObjectNamespace;
+	TRACKER_HUB_NODE?: string;
+	TRACKER_HUB_DO_NAME?: string;
+	TRACKER_HUB_DB_ID?: string;
+	TRACKER_SYNC_SECRET?: string;
+	[key: string]: unknown;
+}
+
+export interface TrackerSyncRequest {
+	method: string;
+	pathAndQuery: string;
+	body?: string;
+}
+
+export interface TrackerHubOperation {
+	op_id: string;
+	item_id: string;
+	fields: Readonly<Record<string, unknown>>;
+	hlc: string;
+	node: string;
+	actor?: string | null;
+}
+
+export interface TrackerHubJournalEntry extends TrackerHubOperation {
+	seq: number;
+}
+
+export type TrackerHubPayload =
+	| { error: string }
+	| { ok: true; service: string }
+	| { ok: true; applied: number; db_id: string; last: number }
+	| {
+			ops: readonly TrackerHubJournalEntry[];
+			last: number;
+			max: number;
+			db_id: string;
+			hub: string;
+			due_policy?: unknown;
+	  }
+	| { ok: true; hub: string; db_id: string; max: number }
+	| { allowed: boolean }
+	| { ok: true; machines: readonly unknown[]; run_history?: readonly unknown[] };
+
+export interface TrackerHubStore {
+	readonly node: string;
+	readonly dbId: string;
+	maxSeq(): number;
+	opsSince(since: number, limit: number): readonly TrackerHubJournalEntry[];
+	applyOps(operations: readonly TrackerHubOperation[]): number;
+	subscribe(listener: () => void): () => void;
+	recordMachine(sample: Readonly<Record<string, unknown>> & { node: string }): void;
+	latestMachines(): readonly unknown[];
+	importRuns(node: string, runs: readonly unknown[]): void;
+	runHistoryFor(node: string): readonly unknown[];
+}
