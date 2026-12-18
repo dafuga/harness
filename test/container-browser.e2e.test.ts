@@ -1,7 +1,13 @@
+import {
+	restoreEmptyVolume,
+	pullFixture,
+	chromeSessionFixture,
+	waitForChrome,
+	requireEmptyEngine
+} from './support/protectedChromeRecovery';
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
@@ -107,74 +113,15 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 	}
 );
 
-// Only a random, network-disabled fixture volume may be replaced. The backup
-// sees the stopped profile read-only and carries just the sealed archive.
-async function restoreEmptyVolume(docker: ReturnType<typeof dockerHost>['docker'], name: string) {
-	expect(name).toMatch(/^harness-browser-chrome-test-[a-f0-9]{12}$/u);
-	const volume = name + '-profile';
-	const backup = name + '-backup';
-	const copy = (source: string, target: string) =>
-		docker([
-			'run',
-			'--rm',
-			'--network=none',
-			'--read-only',
-			'--cap-drop=ALL',
-			'--security-opt=no-new-privileges',
-			'--pull=never',
-			'-v',
-			source + ':/source:ro',
-			'-v',
-			target + ':/profile',
-			'--entrypoint',
-			'/bin/sh',
-			'harness-protected-chrome:test',
-			'-ec',
-			'test "$(ls -A /source)" = profile.enc && test ! -L /source/profile.enc && ' +
-				'test -s /source/profile.enc && test -z "$(ls -A /profile)" && ' +
-				'umask 077 && cp /source/profile.enc /profile/ && cmp /source/profile.enc /profile/profile.enc'
-		]);
-	try {
-		await copy(volume, backup);
-		await docker(['volume', 'rm', volume]);
-		await copy(backup, volume);
-	} finally {
-		await docker(['volume', 'rm', backup]);
-	}
-}
+async function protectedContainer(
+	socket: string,
+	config: string,
+	phone = syntheticPhone(),
+	profile = 'chrome-test-' + randomBytes(6).toString('hex')
+) {
+	const host = dockerHost({ socket, config });
+	const { docker } = host;
 
-async function chromeSessionFixture(
-	docker: ReturnType<typeof dockerHost>['docker'],
-	name: string,
-	phase: 'enroll' | 'restart' | 'read'
-): Promise<string> {
-	const fixture = resolve(import.meta.dirname, 'support/protectedChromeSession.py');
-	// The image is read-only. Only the fixed synthetic test program goes in argv.
-	const script = await readFile(fixture, 'utf8');
-	return docker(['exec', name, 'python3', '-c', script, phase], 65_000);
-}
-
-async function waitForChrome(inside: (...command: string[]) => Promise<string>): Promise<string> {
-	const readScreen =
-		'lock=$(readlink /tmp/protected/home/google-chrome/SingletonLock) && ' +
-		'test "$(cat "/proc/${lock##*-}/comm")" = chrome && ' +
-		'xprop -root _NET_CLIENT_LIST | grep -q "window id # 0x" || exit 1';
-	for (let attempt = 0; attempt < 40; attempt++) {
-		const version = await inside(
-			'bash',
-			'-c',
-			`${readScreen}; socat -T1 -u TCP:127.0.0.1:5900 STDOUT | head -c 12`
-		).catch(() => '');
-		if (version) return version;
-		await new Promise((done) => setTimeout(done, 500));
-	}
-	throw new Error('Stock Chrome did not start on the virtual display.');
-}
-
-async function protectedContainer(socket: string, config: string) {
-	const { docker } = dockerHost({ socket, config });
-	const phone = syntheticPhone();
-	const profile = `chrome-test-${randomBytes(6).toString('hex')}`;
 	const name = containerBrowserName(profile);
 	const container = new ProtectedBrowserAdapter({
 		profile,
@@ -199,5 +146,73 @@ async function protectedContainer(socket: string, config: string) {
 		return answer();
 	};
 	const lock = async () => (await broker.agent('/close'))[1];
-	return { docker, inside, open, lock, name, broker };
+	return { host, docker, inside, open, lock, name, broker };
+}
+
+const recoverySocket = process.env.HARNESS_TEST_RECOVERY_SOCKET;
+test.skipIf(!recoverySocket)(
+	'MOCK isolated Chrome restore on a fresh Linux VM',
+	{ timeout: 180_000 },
+	async () => {
+		const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET;
+		if (!socket || !recoverySocket) throw new Error('Two dedicated engine sockets required');
+		await withTempDir('from-', (a) =>
+			withTempDir('to-', (b) => roundTrip(socket, a, recoverySocket, b))
+		);
+	}
+);
+
+async function roundTrip(socket: string, a: string, second: string, b: string) {
+	const profile = 'chrome-test-' + randomBytes(6).toString('hex');
+	const phone = syntheticPhone();
+	await requireEmptyEngine(
+		dockerHost({ socket, config: a }),
+		dockerHost({ socket: second, config: b }),
+		containerBrowserName(profile)
+	);
+	const source = await protectedContainer(socket, a, phone, profile);
+	try {
+		const target = await protectedContainer(second, b, phone, profile);
+		try {
+			const volume = source.name + '-profile';
+			expect(await source.open()).toEqual({ status: 'completed' });
+			await waitForChrome(source.inside);
+			expect(await chromeSessionFixture(source.docker, source.name, 'enroll')).toBe(
+				'reauth-required\nready'
+			);
+			expect(await source.lock()).toMatchObject({ saved: true });
+			await pullFixture(volume, source.host, target.host);
+			expect((await target.broker.agent('/read'))[0]).toBe(409);
+			expect(await target.open('deny')).toEqual({ status: 'refused' });
+			expect(await target.open()).toEqual({ status: 'completed' });
+			await waitForChrome(target.inside);
+			expect(await target.broker.agent('/read')).toEqual([200, { result: 'ready' }]);
+			expect(await chromeSessionFixture(target.docker, target.name, 'restart')).toBe(
+				'ready\nreauth-required\nunknown'
+			);
+			expect(await target.lock()).toMatchObject({ saved: true });
+			await source.docker(['volume', 'rm', volume]);
+			await pullFixture(volume, target.host, source.host);
+			expect(await source.open()).toEqual({ status: 'completed' });
+			await waitForChrome(source.inside);
+			expect(await source.broker.agent('/read')).toEqual([200, { result: 'reauth-required' }]);
+			expect(await source.lock()).toMatchObject({ saved: true });
+		} finally {
+			await disposeFixture(target);
+		}
+	} finally {
+		await disposeFixture(source);
+	}
+}
+
+async function disposeFixture(host: Awaited<ReturnType<typeof protectedContainer>>) {
+	const volume = host.name + '-profile';
+	try {
+		await host.broker.close();
+	} finally {
+		await host.docker(['rm', '-f', host.name]).catch(() => undefined);
+		const filter = ['volume', 'ls', '--format', '{{.Name}}', '--filter', 'name=^' + volume + '$'];
+		if ((await host.docker(filter)) === volume) await host.docker(['volume', 'rm', volume]);
+		expect(await host.docker(filter)).toBe('');
+	}
 }
