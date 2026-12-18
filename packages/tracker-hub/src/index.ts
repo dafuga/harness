@@ -1,3 +1,5 @@
+import { workerJobs } from './lib/projects-sessions/protocol/workerJobs';
+import { rehearsal, scheduledJobs } from './lib/projects-sessions/protocol/workerSchedule';
 import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
 import { JobFence } from './lib/projects-sessions/store/jobFence';
 import type { JobStore } from './lib/projects-sessions/store/jobFence.types';
@@ -29,12 +31,27 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 	}
 
 	fetch(request: Request): Promise<Response> {
-		return jobRoutes(this.#store, request, () => this.#router.handle(request));
+		return workerJobs(request, { state: this.ctx, store: this.#store, env: this.env }, () =>
+			jobRoutes(this.#store, request, () => this.#router.handle(request))
+		);
+	}
+	async tick() {
+		await this.ctx.blockConcurrencyWhile(() =>
+			scheduledJobs(this.ctx.storage, this.#store, this.env)
+		);
+	}
+	async alarm() {
+		await this.tick();
 	}
 }
 
 /** Public Worker entrypoint: verifies callers with current secrets, then uses the hub object. */
 export default {
+	async scheduled(_controller, env) {
+		if (!rehearsal(env)) return;
+		const hub = env.TRACKER_HUB as unknown as DurableObjectNamespace<TrackerHubObject>;
+		await hub.get(hub.idFromName(env.TRACKER_HUB_DO_NAME!)).tick();
+	},
 	fetch(request: Request, env: TrackerHubEnv): Promise<Response> {
 		const name = env.TRACKER_HUB_DO_NAME || 'authoritative';
 		return forwardVerified(request, env, () =>

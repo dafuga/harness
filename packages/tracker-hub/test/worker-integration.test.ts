@@ -9,7 +9,7 @@ const draft = '/sync/outgoing-drafts';
 const model = '/sync/model-status';
 const phone = '/phone-replica/v1?scope=' + 'a'.repeat(64);
 
-async function fixture(environment = 'test') {
+async function createWorker(environment: string) {
 	const result = await build({
 		entryPoints: ['src/index.ts'],
 		bundle: true,
@@ -18,7 +18,7 @@ async function fixture(environment = 'test') {
 		external: ['cloudflare:workers'],
 		write: false
 	});
-	const mf = new Miniflare({
+	return new Miniflare({
 		cf: false,
 		host: '127.0.0.1',
 		workers: [
@@ -44,6 +44,9 @@ async function fixture(environment = 'test') {
 			}
 		]
 	});
+}
+async function fixture(environment = 'test') {
+	const mf = await createWorker(environment);
 	const call = async (path: string, input?: unknown) => {
 		const body = JSON.stringify(input);
 		const method = body ? 'POST' : 'GET';
@@ -77,17 +80,18 @@ test('MOCK real entry enforces ownership and scoped authentication across merged
 		expect((await call('/sync/owner/outgoing-drafts')).status).toBe(403);
 		expect((await call(phone)).status).toBe(200);
 		expect((await call(model)).status).toBe(200);
-		expect(
-			(
-				await call(model, {
-					markdown: syntheticModelStatusMarkdowns.neonWithRules,
-					operation: 'mock-publish',
-					expected_version: 0,
-					set_at: Date.now()
-				})
-			).status
-		).toBe(200);
+		const update = {
+			markdown: syntheticModelStatusMarkdowns.neonWithRules,
+			operation: 'mock-publish',
+			expected_version: 0,
+			set_at: Date.now()
+		};
+		expect((await call(model, { ...update, generation: 0 })).status).toBe(409);
+		expect((await call(model, { ...update, expected_version: 1 })).status).toBe(409);
+		expect(await (await call(model, update)).json()).toMatchObject({ replayed: false });
+		expect(await (await call(model, update)).json()).toMatchObject({ replayed: true });
 		expect((await call(model + '/route', { task_type: 'simple' })).status).toBe(200);
+		expect(await (await call('/sync/pull?since=0')).json()).toHaveProperty('due_policy.task_table');
 		await call('/admin/job-owner', { job: 'drafts', generation: 1, owner: 'mac' });
 		expect((await call(draft)).status).toBe(503);
 		await call('/admin/revoke', { node: 'primary' });
@@ -100,11 +104,25 @@ test('MOCK real entry enforces ownership and scoped authentication across merged
 test('MOCK scheduled trigger dispatches jobs and writes a verified local R2 backup only after selection', async () => {
 	const { mf, call, enable } = await fixture();
 	try {
+		const hlc = '001700000000000-000001-primary';
+		const op = {
+			hlc,
+			op_id: hlc,
+			item_id: 'expired',
+			node: 'primary',
+			fields: { status: 'ignored', ignored_until: '2020-01-01' }
+		};
+		expect((await call('/sync/push', { node: 'primary', ops: [op] })).status).toBe(200);
+		const journal = async () => (await call('/sync/pull?since=0')).json();
 		const worker = await mf.getWorker();
 		await worker.scheduled();
+		expect(await journal()).toMatchObject({ max: 1 });
 		expect((await call('/admin/backup/status')).status).toBe(503);
 		for (const job of ['backup', 'reviews', 'ignore-expiry']) await enable(job);
 		await worker.scheduled();
+		expect(await journal()).toMatchObject({ max: 2, ops: [{}, { fields: { status: 'open' } }] });
+		await worker.scheduled();
+		expect(await journal()).toMatchObject({ max: 2 });
 		const verify = () => call('/admin/backup/verify', { cadence: 'hourly' });
 		expect(await (await verify()).json()).toMatchObject({ ok: true });
 		expect(await (await call('/admin/backup/run', { cadence: 'hourly' })).json()).toMatchObject({

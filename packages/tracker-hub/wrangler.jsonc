@@ -11,5 +11,23 @@
 	"durable_objects": {
 		"bindings": [{ "name": "TRACKER_HUB", "class_name": "TrackerHubObject" }]
 	},
+	"env": {
+		"rehearsal": {
+			"name": "harness-tracker-hub-rehearsal",
+			"vars": {
+				"TRACKER_HUB_NODE": "cloudflare-hub",
+				"TRACKER_HUB_DO_NAME": "workers-dev-test",
+				"TRACKER_ENV": "test",
+				"TRACKER_JOBS_NODE": "daniel-primary-mbp"
+			},
+			"durable_objects": {
+				"bindings": [{ "name": "TRACKER_HUB", "class_name": "TrackerHubObject" }]
+			},
+			"r2_buckets": [
+				{ "binding": "TRACKER_BACKUPS", "bucket_name": "harness-tracker-hub-rehearsal" }
+			],
+			"triggers": { "crons": ["* * * * *"] }
+		}
+	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["TrackerHubObject"] }]
 }
