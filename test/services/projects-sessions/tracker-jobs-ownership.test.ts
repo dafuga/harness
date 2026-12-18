@@ -1,3 +1,4 @@
+import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
@@ -66,6 +67,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
 	hub.disabled.add('landing');
+	hub.disabled.add('claims');
 	const data = await synced(f.now);
 	const stop = new AbortController();
 	const errors = vi.fn();
@@ -94,6 +96,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	try {
 		await expect.poll(() => f.effects.length).toBe(1);
 		expect(errors).not.toHaveBeenCalled();
+		expect(jobs.current('/coordination/claim')).toBeDefined();
 		expect((await api('/coordination/landing')).status).toBe(503);
 		expect((await api('/health')).status).toBe(200);
 		expect(await (await api('/status')).json()).toMatchObject({
@@ -142,7 +145,11 @@ test('only explicit active primary spoke configuration can construct job ports',
 		expect(() => load({ node: 'dcnuc3' })).toThrow(/primary Mac/);
 		expect(() => load({ upstream: { url: 'https://fixture.invalid' } })).toThrow(/node-scoped/);
 		expect(load().jobs).toBe(false);
-		const active = load({ hostEffects: { mode: 'active', checkpoint: 'fixture' } });
+		const launch = {
+			driver: '/fixture',
+			repositories: { Harness: { repo: root, platform: 'macos' } }
+		};
+		const active = load({ hostEffects: { mode: 'active', checkpoint: 'fixture', launch } });
 		expect(active.role).toBe('spoke');
 		expect(active.syncResponder).toBeUndefined();
 		expect(active.links).toHaveLength(1);
@@ -151,4 +158,41 @@ test('only explicit active primary spoke configuration can construct job ports',
 		if (!active.jobs) throw new Error('Missing jobs');
 		expect(active.jobs(() => false).backup).toBeUndefined();
 		expect(active.jobs(() => true).backup).toBeDefined();
+		expect(active.jobs((job) => job === 'claims').hostEffects?.launch).toBeUndefined();
+		expect(active.jobs((job) => job === 'starts').hostEffects?.launch).toMatchObject(launch);
+	}));
+
+test('MOCK fenced starts consult the remote claim owner and hold on loss of authority', () =>
+	withTempDir('split-', async (root) => {
+		const data = await synced(Date.now);
+		try {
+			const transport = vi.fn(async () => ({
+				allowed: false,
+				recorded: false,
+				reason: 'waiting for nuc',
+				warnings: []
+			}));
+			const { inspect } = trackerAreaCommands(data.runtime.store, {
+				node,
+				role: 'hub',
+				ownsJob: (job) => job === 'starts',
+				fleetLinks: [{ secret, nodeScoped: true, transport }],
+				hostEffects: {
+					launch: {
+						driver: '/fixture',
+						repositories: { Harness: { repo: root, platform: 'macos' } }
+					}
+				}
+			});
+			const ask = () =>
+				inspect(
+					{ id: 'mac', project: 'Harness', title: 'work', notes: 'Areas: src/a' },
+					{ token: 'manual:fixture', attempt: 1 }
+				);
+			expect(await ask()).toMatchObject({ allowed: false, reason: 'waiting for nuc' });
+			transport.mockRejectedValueOnce(new Error('offline'));
+			expect(await ask()).toMatchObject({ allowed: false, recorded: false });
+		} finally {
+			await data.close();
+		}
 	}));

@@ -1,3 +1,4 @@
+import { areaClaimsSchema } from '../protocol/areaLandingClaims';
 import type { Row } from './importSnapshot.types';
 import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
 import { canonicalDraftBytes, sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
@@ -64,7 +65,8 @@ export function projectRows(
 	rows: Row[],
 	{ source, hashes }: { source: string; hashes: string[] }
 ) {
-	if (table === 'outgoing_drafts') initializeOutgoingDrafts(sql);
+	if (table === 'tracker_area_claims') return projectClaims(sql, rows);
+	initializeProjection(sql, table);
 	for (const [i, r] of rows.entries()) {
 		switch (table) {
 			case 'items':
@@ -125,4 +127,20 @@ function projectRun(sql: SqlStorage, r: Row, source: string) {
 		JSON.stringify({ ...r, node: source }),
 		r.ended_at ?? r.started_at ?? r.queued_at
 	);
+}
+function projectClaims(sql: SqlStorage, rows: Row[]) {
+	sql.exec(areaClaimsSchema);
+	for (const r of rows)
+		sql.exec(
+			'INSERT INTO area_claims(id,repo,node,token,attempt,areas) VALUES(?,?,?,?,?,?)',
+			r.id,
+			r.repo,
+			r.node,
+			r.token,
+			r.attempt,
+			r.areas
+		);
+}
+function initializeProjection(sql: SqlStorage, table: string) {
+	if (table === 'outgoing_drafts') initializeOutgoingDrafts(sql);
 }

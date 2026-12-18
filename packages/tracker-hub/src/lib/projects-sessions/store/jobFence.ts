@@ -89,15 +89,13 @@ export class JobFence {
 		const reply = this.change(input, (row, job) => {
 			const { owner } = input;
 			if (owner !== 'mac' && owner !== 'worker' && owner !== 'off') return decision(row);
-			if (canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
+			// Imported claims already belong to this Worker before the first owner selection.
+			const adopting = adoptsClaims(job, owner, row);
+			if (!adopting && canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
 			if (row.expires > this.now() || (job === 'mac-supervisor' && owner === 'worker'))
 				return decision(row);
-			return write(this.storage.sql, job, {
-				owner,
-				generation: row.generation + 1,
-				expires: 0,
-				holder: ''
-			});
+			const generation = row.generation + 1;
+			return write(this.storage.sql, job, { owner, generation, expires: 0, holder: '' });
 		});
 		if (reply.allowed && typeof input.job === 'string') this.onChange?.(input.job);
 		return reply;
@@ -214,4 +212,7 @@ function readReceipt(sql: SqlStorage, job: string, key: string) {
 			result: string;
 		}>('SELECT result FROM job_receipts WHERE job=? AND operation=?', job, key)
 		.toArray()[0]?.result;
+}
+function adoptsClaims(job: string, owner: string, row: JobState) {
+	return job === 'claims' && owner === 'worker' && row.generation === 0;
 }
