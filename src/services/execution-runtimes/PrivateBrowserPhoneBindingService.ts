@@ -49,11 +49,15 @@ export class PrivateBrowserPhoneBindingService {
 		if (!checked.success) throw new VaultBrokerError(400, 'The phone binding request is invalid.');
 		const request = checked.data;
 		const expected = request.deviceId === this.config.deviceId;
-		if (!expected || !this.holdsKey(request) || !(await this.signedIn(request))) {
+		const owner = expected && this.holdsKey(request) && (await this.signedIn(request));
+		if (!owner) {
 			throw new VaultBrokerError(401, 'The phone sign-in could not be verified.');
 		}
 		const { deviceId: id, signingKey, decisionKey } = request;
-		const held = this.config.repository.save({ id, role: 'approver', signingKey, decisionKey });
+		const held = this.config.repository.save(
+			{ id, role: 'approver', signingKey, decisionKey },
+			typeof owner === 'string' ? owner : undefined
+		);
 		if (held.id !== id || held.signingKey !== signingKey || held.decisionKey !== decisionKey) {
 			throw new VaultBrokerError(409, 'Another phone is already bound to this browser.');
 		}
@@ -84,18 +88,31 @@ export class PrivateBrowserPhoneBindingService {
 		}
 	}
 
-	private async signedIn(request: PrivateBrowserPhoneBindingRequest): Promise<boolean> {
+	private async signedIn(request: PrivateBrowserPhoneBindingRequest): Promise<boolean | string> {
+		const subject = this.config.subject;
 		try {
 			const { payload } = await jwtVerify(request.idToken, this.config.keys, {
 				issuer: issuers,
 				audience: this.config.clientId,
-				subject: this.config.subject,
+				subject: typeof subject === 'string' ? subject : undefined,
 				algorithms: ['RS256'],
 				requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
 				maxTokenAge: '10m'
 			});
+			if (payload.nonce !== this.nonce(request.deviceId, request.signingKey, request.decisionKey))
+				return false;
+			if (typeof subject === 'string') return payload.sub === subject;
+			if (
+				!subject.verifiedEmail ||
+				payload.email !== subject.verifiedEmail ||
+				payload.email_verified !== true
+			)
+				return false;
 			return (
-				payload.nonce === this.nonce(request.deviceId, request.signingKey, request.decisionKey)
+				z
+					.string()
+					.regex(/^\d{10,32}$/u)
+					.safeParse(payload.sub).data ?? false
 			);
 		} catch {
 			return false;

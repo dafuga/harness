@@ -10,6 +10,8 @@ export interface Phone {
 }
 
 export interface Claims {
+	email?: string;
+	verified?: boolean;
 	aud?: string;
 	iss?: string;
 	sub?: string;

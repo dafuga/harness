@@ -118,6 +118,13 @@ extension BrokerClient {
         request.httpBody = try JSONEncoder().encode(body)
         // The Vault opens on iOS 17 only; the app itself still installs on older versions.
         guard #available(iOS 15.0, macOS 12.0, *) else { throw BrokerError.transport }
+        #if os(iOS)
+        if #available(iOS 17.0, *), origin == "https://pb-mac.novaylo.com" {
+            guard url.host == "pb-mac.novaylo.com", let header = await PrimaryBrowserAccess.shared.header()
+            else { throw BrokerError.routeProtected }
+            request.setValue(header, forHTTPHeaderField: "Cookie")
+        }
+        #endif
         let (bytes, response) = try await transport.bytes(for: request)
         guard let http = response as? HTTPURLResponse, http.url == url else { throw BrokerError.transport }
         if Self.isAccessGate(http) { throw BrokerError.routeProtected }

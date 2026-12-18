@@ -38,6 +38,9 @@ extension VaultModel {
             let connection = BrokerConnection(
                 machine: .paired(title: title, origin: origin), stored: .init(configuration: configuration)
             )
+            if origin == PrimaryBrowserAccess.origin {
+                guard await PrimaryBrowserAccess.shared.authorize() else { return }
+            }
             let context = try await authenticate("Connect Harness to \(title)")
             defer { context.invalidate() }
             let key = try keys.signingKey(for: connection, create: true)
@@ -53,6 +56,9 @@ extension VaultModel {
                 tokenReply: reply, sign: { try key.signature(for: $0).rawRepresentation },
                 decisionSign: { try decision.signature(for: $0).rawRepresentation }
             )
+            if origin == PrimaryBrowserAccess.origin {
+                guard try await PrimaryBrowserAccess.shared.confirm(binding) else { return }
+            }
             try await configuration.client().bindPhone(binding)
             try keys.confirmDecisionKey(for: connection)
             try storePairedConnection(connection)

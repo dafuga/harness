@@ -9,8 +9,8 @@ export interface PrivateBrowserPhoneBindingConfig {
 	deviceId: string;
 	/** Google OAuth client of the Harness iPhone app; web client tokens are refused. */
 	clientId: string;
-	/** Google's stable account id for the one person allowed to bind a phone. */
-	subject: string;
+	/** Pinned Google account ID, or the verified owner email used to pin it on first binding. */
+	subject: string | { verifiedEmail: string };
 	/** Google's signing keys. */
 	keys: JWTVerifyGetKey;
 	repository: VaultPhoneBindingRepository;
