@@ -60,7 +60,8 @@ export const appStyleTokensConfig = {
 					'--hx-color-primary-wash',
 					'--hx-color-primary-light',
 					'--hx-color-primary-contrast',
-					'--hx-color-direct'
+					'--hx-color-direct',
+					'--hx-color-direct-text'
 				]
 			},
 			{
@@ -125,6 +126,10 @@ export const appStyleTokensConfig = {
 					'--hx-color-surface-raised',
 					'--hx-color-surface-card',
 					'--hx-color-surface-card-line',
+					'--hx-color-bubble',
+					'--hx-color-inset',
+					'--hx-color-inverse',
+					'--hx-color-inverse-text',
 					'--hx-color-hover',
 					'--hx-color-selected'
 				]
