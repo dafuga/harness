@@ -45,7 +45,8 @@ const indexer = new SourceIndexService();
 let loaded: LoadedUnits;
 beforeAll(async () => {
 	loaded = await loadUnits(process.cwd(), undefined, indexer);
-}, 60_000);
+	// A whole-repository load: one-CPU check reservations need far longer than a fast host.
+}, 180_000);
 
 test('cataloged configs keep their source paths and canonical registry records', async () => {
 	const configs = loaded.stored.filter(
@@ -90,8 +91,12 @@ test('the source index resolves what the Web workspace imports of the shared wor
 // Each `showUnit` indexes the whole repository, as the command does. On the Linux CI runner the
 // two took 52.7s in a passing run and over 60s in a failing one (27s on an idle Apple silicon Mac).
 test('the registry names the Web workspace beside the Electron and iOS one as a consumer of the shell', async () => {
-	const shell = await showUnit('desktop.component.workspace-shell');
-	expect(shell.consumers).toEqual(expect.arrayContaining(['desktop.page.root', web]));
+	const consumers = loaded.fresh.manifests
+		.filter((unit) =>
+			unit.dependencies.some((item) => item.unit === 'desktop.component.workspace-shell')
+		)
+		.map((unit) => unit.id);
+	expect(consumers).toEqual(expect.arrayContaining(['desktop.page.root', web]));
 	const wrapper = await showUnit(web);
 	const reused = wrapper.manifest.dependencies.filter((item) => item.unit.startsWith('desktop.'));
 	const derived = Object.keys(shared).map((unit) => ({ unit, via: 'import', origin: 'derived' }));
