@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "name": "PushNotificationsFactory",
+  "summary": "Handles Web Push endpoints, verifies owner sessions and origins, and stores subscriptions and sender proofs in Hub D1.",
+  "context": {
+    "app": "Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "VAPID public key",
+      "sender proofs",
+      "device subscriptions"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "push:read",
+      "scope": "Hub D1 push data",
+      "limits": {
+        "maxPerRun": 100
+      }
+    },
+    {
+      "action": "push:write",
+      "scope": "Hub D1 push subscriptions and sender proofs",
+      "limits": {
+        "maxPerRun": 100
+      }
+    },
+    {
+      "action": "Hub D1 read",
+      "scope": "Hub D1 push data",
+      "limits": {
+        "maxPerRun": 100
+      }
+    },
+    {
+      "action": "Hub D1 write",
+      "scope": "Hub D1 push subscriptions and sender proofs",
+      "limits": {
+        "maxPerRun": 100
+      }
+    },
+    {
+      "action": "Hub D1 delete",
+      "scope": "Hub D1 push subscriptions and sender proofs",
+      "limits": {
+        "maxPerRun": 100
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-push-http",
+      "summary": "Handle push endpoint requests, verify owner session and origin, validate payloads, and return structured JSON responses.",
+      "kind": "code",
+      "inputs": [
+        "HTTP request",
+        "owner session",
+        "HARNESS_PUBLIC_ORIGIN"
+      ],
+      "outputs": [
+        "structured JSON response",
+        "subscription and sender proof changes"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": [
+        "Hub D1 read",
+        "Hub D1 write",
+        "Hub D1 delete"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "GET, POST, or DELETE request to /api/push, /api/push/sender, or /api/push/subscription."
+      },
+      {
+        "name": "ownerSession",
+        "type": "session",
+        "description": "Owner session used to authorize the request."
+      },
+      {
+        "name": "HARNESS_PUBLIC_ORIGIN",
+        "type": "string",
+        "description": "Configured public origin used for origin checks."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "JSON",
+        "description": "Structured JSON response for the push endpoint request."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The owner session is invalid or missing."
+      },
+      {
+        "code": "ORIGIN_REJECTED",
+        "when": "The request origin fails checks against HARNESS_PUBLIC_ORIGIN."
+      },
+      {
+        "code": "MALFORMED_SUBSCRIPTION",
+        "when": "The subscription payload is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Push endpoint request received."
+      },
+      {
+        "id": "authorized",
+        "description": "Owner session and request origin verified."
+      },
+      {
+        "id": "completed",
+        "description": "Request handled and structured JSON response returned."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected with a structured JSON error response."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "authorized",
+        "on": "owner session and origin checks pass"
+      },
+      {
+        "from": "received",
+        "to": "rejected",
+        "on": "authorization, origin, or payload validation fails"
+      },
+      {
+        "from": "authorized",
+        "to": "completed",
+        "on": "request handled and any requested database changes completed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "push-endpoint-request",
+      "steps": [
+        "handle-push-http"
+      ],
+      "description": "Handle GET, POST, or DELETE requests for VAPID public keys, sender proofs, and device subscriptions."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify owner session",
+      "failure": "Owner session is missing or invalid.",
+      "handling": "Reject the request with a structured unauthorized JSON response."
+    },
+    {
+      "action": "check origin",
+      "failure": "Origin does not match the configured public origin.",
+      "handling": "Reject the request."
+    },
+    {
+      "action": "validate subscription",
+      "failure": "Subscription payload is malformed.",
+      "handling": "Reject the request with a structured JSON error response."
+    },
+    {
+      "action": "persist or remove push data",
+      "failure": "Hub D1 database operation fails.",
+      "handling": "Return a structured JSON error response."
+    },
+    {
+      "action": "Hub D1 read",
+      "failure": "Hub D1 read operation fails.",
+      "handling": "Return a structured JSON error response."
+    },
+    {
+      "action": "Hub D1 write",
+      "failure": "Hub D1 write operation fails.",
+      "handling": "Return a structured JSON error response."
+    },
+    {
+      "action": "Hub D1 delete",
+      "failure": "Hub D1 delete operation fails.",
+      "handling": "Return a structured JSON error response."
+    }
+  ],
+  "data": [
+    {
+      "name": "push subscriptions",
+      "owner": "Hub",
+      "fields": [
+        "device subscriptions"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "sender proofs",
+      "owner": "Hub",
+      "fields": [
+        "sender proofs"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
