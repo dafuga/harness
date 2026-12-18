@@ -1,0 +1,67 @@
+{
+	"name": "a554x1",
+	"goal": "Restore validated UI factory actions and initial receipts with synthetic tests",
+	"createdAt": "2026-12-15T20:01:55.697Z",
+	"updatedAt": "2026-12-15T20:09:15.873Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-15T20:03:06.389Z",
+			"evidence": "Pinned live UI builds lack an initial receipt and five declared actions reject valid requests."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-15T20:03:08.740Z",
+			"evidence": "Target tests selected a direct import before the registry and effects tests required unwired actions."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-15T20:07:50.982Z",
+			"evidence": "375f4d9dfe6 failed on absent target handler and unchecked pin."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-15T20:08:01.287Z",
+			"evidence": "532f4455493 validates targets and creates initial receipts for pinned live UI builds."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-15T20:09:15.873Z",
+			"evidence": "Runner receipts, host effects and target validation passed on 532f4455493."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

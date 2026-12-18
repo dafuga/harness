@@ -19,6 +19,8 @@ test.each([
 				'Fixture',
 				'--mock',
 				'--json',
+				// Mock builds must skip live branch preparation even with an incomplete pin.
+				...(verb === 'build' ? ['--input', 'planCommit=invalid'] : []),
 				...(verb === 'plan' ? [] : ['--goal', 'Exercise command dispatch']),
 				'--item',
 				'testitem',

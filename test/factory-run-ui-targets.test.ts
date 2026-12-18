@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { createHash } from 'node:crypto';
 import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,15 +6,7 @@ import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-c
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
-// Exercise the original registry handler before extraction and the independent host
-// implementation while registration lands in the coordinated CLI change.
-const [candidate] = Object.values(
-	import.meta.glob<(typeof EXTENDED_HANDLERS)[string]>(
-		'../src/commands/development-tooling/factory-command/factoryRunUiTargets.ts',
-		{ eager: true, import: 'prepareUiTargets' }
-	)
-);
-const prepare = candidate ?? EXTENDED_HANDLERS['target:prepare'];
+const prepare = EXTENDED_HANDLERS['target:prepare'];
 const item = 'ui42';
 const name = 'Inbox';
 const dir = 'output/build-plans/Inbox/run-1';
