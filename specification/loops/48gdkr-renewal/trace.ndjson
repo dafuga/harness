@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T19:45:23.835Z","name":"48gdkr-renewal","goal":"Keep commands available across concurrent journal writes without relaxing the Mac job fence","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T19:46:12.660Z","loop":"48gdkr-renewal","step":"spec","evidence":"A push between cursor sampling and supervisor or child renewal must not end an active term if sync catches up before expiry."}
+{"event":"step.completed","timestamp":"2026-12-18T19:46:14.806Z","loop":"48gdkr-renewal","step":"coverage","evidence":"Ownership fixture varied the cursor only on acquisition. Advance it during both renewal stages and check term identity and a signed start receipt."}

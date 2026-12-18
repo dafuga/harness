@@ -32,7 +32,25 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		expect(await record('task', 'attempt', data.signal)).toBe(true);
 		expect(await record('task', 'attempt', data.signal)).toBe(false);
 		f.at(f.now() + 10000);
+		// A primary push races the supervisor, then two spoke pushes race the jobs.
+		const send = hub.link.transport.getMockImplementation()!;
+		hub.state.max = 1;
+		hub.link.transport.mockImplementationOnce(async (request) => {
+			const reply = await send(request);
+			data.runtime.store.writeMeta({ pull_cursor: '1' });
+			return reply;
+		});
 		expect(await refresh(a)).toBe(first);
+		hub.link.transport.mockImplementationOnce(async (request) => {
+			const reply = await send(request);
+			hub.state.max = 3;
+			setTimeout(() => data.runtime.store.writeMeta({ pull_cursor: '3' }), 20);
+			return reply;
+		});
+		f.at(f.now() + 10000);
+		expect(await refresh(a)).toBe(first);
+		expect(first.valid()).toBe(true);
+		expect(await record('task', 'after-push', data.signal)).toBe(true);
 		hub.disabled.add('starts');
 		const partial = (await refresh(a))!;
 		expect(first.valid()).toBe(false);
@@ -45,9 +63,9 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		hub.state.loseReply = false;
 		expect(await refresh(b)).toBeUndefined();
 		f.at(f.now() + 30001);
-		hub.state.max = 1;
+		hub.state.max = 4;
 		expect(await refresh(b)).toBeUndefined();
-		data.runtime.store.writeMeta({ pull_cursor: '1' });
+		data.runtime.store.writeMeta({ pull_cursor: '4' });
 		hub.disabled.clear();
 		const restart = process();
 		expect(await refresh(restart)).toBeUndefined();
