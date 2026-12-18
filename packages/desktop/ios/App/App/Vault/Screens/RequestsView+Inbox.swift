@@ -5,6 +5,7 @@ extension RequestsView {
     func inbox(_ connections: [BrokerConnection]) -> some View {
         let pending = pendingItems(connections)
         return List {
+            CloudGrantSection(model: model, connections: connections)
             ProtectedBrowserSection(model: model)
             Section("Brokers") {
                 ForEach(connections) { connection in
