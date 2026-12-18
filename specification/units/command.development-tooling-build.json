@@ -121,6 +121,8 @@
 			"src/commands/development-tooling/factory-command/uiWiringManifest.ts",
 			"src/commands/development-tooling/factory-command/uiWiringMatch.ts",
 			"src/commands/development-tooling/factory-command/uiWiringMeasure.ts",
+			"src/commands/development-tooling/factory-command/uiWiringPageMappings.ts",
+			"src/commands/development-tooling/factory-command/uiWiringPageSheet.ts",
 			"src/commands/development-tooling/factory-command/uiWiringPlacement.ts",
 			"src/commands/development-tooling/factory-command/uiWiringPlan.ts",
 			"src/commands/development-tooling/factory-command/uiWiringProof.ts",
@@ -523,9 +525,15 @@
 			"captureStateThumbnails",
 			"measureBindings",
 			"buildCalloutLists",
+			"pageMappings",
+			"PageSummary",
+			"escapeHtml",
+			"pageTextRows",
+			"pageMappingHtml",
 			"placeBadge",
 			"measureTextObstacles",
 			"cropObstacles",
+			"pageMappings",
 			"uiStates",
 			"proposal",
 			"wiring",
@@ -3165,6 +3173,26 @@
 					"x": 0,
 					"y": 0
 				}
+			},
+			{
+				"name": "pageMappings.plan",
+				"type": "PagePlan",
+				"required": true
+			},
+			{
+				"name": "escapeHtml.text",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pageTextRows.pages",
+				"type": "PageSummary[]",
+				"required": true
+			},
+			{
+				"name": "pageMappingHtml.pages",
+				"type": "PageSummary[]",
+				"required": true
 			},
 			{
 				"name": "placeBadge.box",
@@ -9496,6 +9524,78 @@
 					{
 						"name": "buildCalloutLists",
 						"type": "{ callouts: AnnotatedCallout[]; unmatched: UnmatchedCallout[] }"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageMappings",
+				"inputs": [
+					{
+						"name": "pageMappings.plan",
+						"type": "PagePlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageMappings",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "escapeHtml",
+				"inputs": [
+					{
+						"name": "escapeHtml.text",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "escapeHtml",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageTextRows",
+				"inputs": [
+					{
+						"name": "pageTextRows.pages",
+						"type": "PageSummary[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageTextRows",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageMappingHtml",
+				"inputs": [
+					{
+						"name": "pageMappingHtml.pages",
+						"type": "PageSummary[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageMappingHtml",
+						"type": "string"
 					}
 				],
 				"errors": [],

@@ -4,6 +4,9 @@ import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
 import { resolveOwner } from './uiWiringRegistry';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
+import { pageMappings } from './uiWiringPageMappings';
+
+export { pageMappings };
 
 export const uiStates = [
 	'loading',
@@ -49,6 +52,15 @@ const componentSummary = z.strictObject({
 	fields: z.array(z.string()).max(250),
 	missingFactories: z.array(label).max(100)
 });
+const pageSummary = z.strictObject({
+	page: label,
+	components: z.array(component).max(200),
+	actions: z.array(z.string()).max(500),
+	fields: z.array(z.string()).max(500),
+	routes: z.array(z.string()).max(500),
+	factories: z.array(label).max(100),
+	missingFactories: z.array(label).max(100)
+});
 export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
@@ -67,6 +79,7 @@ export const wiring = z.strictObject({
 		)
 		.max(500),
 	components: z.array(componentSummary).max(200).optional(),
+	pages: z.array(pageSummary).max(200).optional(),
 	views: z.array(annotatedViewSchema).max(60).optional(),
 	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(),
 	states: z.array(state).max(80),
@@ -142,12 +155,16 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 			return [];
 		}
 	});
+	const rawKind = z.record(z.string(), z.unknown()).safeParse(input).data?.kind;
+	const kind = rawKind === 'page' || rawKind === 'component' ? rawKind : undefined;
 	return wiring.parse({
 		version: 1,
 		target,
+		kind,
 		inventory: items,
 		bindings,
 		components: componentMappings({ bindings }),
+		pages: pageMappings({ target, kind, bindings }),
 		states: data.states,
 		issues
 	});
