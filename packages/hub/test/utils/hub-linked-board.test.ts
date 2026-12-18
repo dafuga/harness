@@ -163,3 +163,44 @@ test.each([1, 2])('a page retries once when its selected card moves %i time(s)',
 		});
 	else expect(page).toEqual({ version: 1, status: 'unavailable' });
 });
+
+test('the final page of a column keeps the true total, shows the last row once, and past-end is empty', async () => {
+	const todo = Array.from({ length: 51 }, (_, index) =>
+		task(`todo-${index}`, { updated_at: new Date(now - index * 1000).toISOString() })
+	);
+	const done = Array.from({ length: 3 }, (_, index) =>
+		task(`done-${index}`, {
+			status: 'done',
+			updated_at: new Date(now - index * 1000).toISOString()
+		})
+	);
+	const { ask } = mac([...todo, ...done]);
+	const first = payload.parseTasksBoard(
+		await ask('homeTasksBoard', { column: 'todo', offset: 0, limit: 50 })
+	);
+	const final = payload.parseTasksBoard(
+		await ask('homeTasksBoard', { column: 'todo', offset: 50, limit: 50 })
+	);
+	const pastEnd = payload.parseTasksBoard(
+		await ask('homeTasksBoard', { column: 'todo', offset: 51, limit: 50 })
+	);
+	const expected = todo.map(({ id }) => id as string);
+	const lastId = expected[expected.length - 1];
+	expect(first?.unreadable).toBe(0);
+	expect(first?.columns).toHaveLength(1);
+	expect(first?.columns[0]).toMatchObject({ column: 'todo', offset: 0, total: 51 });
+	expect(final?.unreadable).toBe(0);
+	expect(final?.columns).toHaveLength(1);
+	expect(final?.columns[0]).toMatchObject({ column: 'todo', offset: 50, total: 51 });
+	expect(pastEnd?.unreadable).toBe(0);
+	expect(pastEnd?.columns).toEqual([{ column: 'todo', offset: 51, total: 51, cards: [] }]);
+	const firstIds = cardsOf(first).map(({ row }) => row.itemId);
+	const finalIds = cardsOf(final).map(({ row }) => row.itemId);
+	const pastEndIds = cardsOf(pastEnd).map(({ row }) => row.itemId);
+	expect(firstIds).toEqual(expected.slice(0, 50));
+	expect(finalIds).toEqual([lastId]);
+	expect(pastEndIds).toEqual([]);
+	const allIds = [...firstIds, ...finalIds, ...pastEndIds];
+	expect(allIds).toEqual(expected);
+	expect(allIds.filter((id) => id === lastId)).toHaveLength(1);
+});
