@@ -4,6 +4,10 @@ import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
+import { runUiModuleTests, runUiTestFactory } from './factoryRunUiModuleTests';
+import { runUiPartTester } from './factoryRunUiPartTester';
+import { updateUiRegistry } from './factoryRunUiRegistry';
+import { prepareUiTargets } from './factoryRunUiTargets';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -135,6 +139,11 @@ export const EXTENDED_HANDLERS: Record<
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
+	'target:prepare': (root, req) => prepareUiTargets(root, req),
+	'module-tests:invoke': (root, req, outDir) => runUiModuleTests(root, req, outDir),
+	'part-tester:run': (root, req, outDir) => runUiPartTester(root, req, outDir),
+	'registry:update': (root, req, outDir) => updateUiRegistry(root, req, outDir),
+	'test-factory:invoke': (root, req, outDir) => runUiTestFactory(root, req, outDir),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
 	'receipt:read': readBuildReceipt,
