@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-18T17:52:57.020Z","name":"3q84dr","goal":"Enforce Worker area claims during fenced Mac starts and after snapshot migration","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-18T17:54:25.547Z","loop":"3q84dr","step":"spec","evidence":"4590 reproduction: starts require claims and Worker archival leaves active paths unguarded."}
 {"event":"step.completed","timestamp":"2026-12-18T17:54:26.654Z","loop":"3q84dr","step":"coverage","evidence":"Jobs ownership missed a starts-only lease and remote claim loss. Import lacked signed overlapping request after retry."}
+{"event":"step.completed","timestamp":"2026-12-18T18:00:50.194Z","loop":"3q84dr","step":"red","evidence":"41acb53eefa recorded. Missing grant route and launcher, remote denial bypass. Signed import test lacked expected holder."}
+{"event":"step.completed","timestamp":"2026-12-18T18:00:52.635Z","loop":"3q84dr","step":"implement","evidence":"082c99fea33 decoupled starts, forwarded checks, projected claims and enabled first adoption."}
+{"event":"step.completed","timestamp":"2026-12-18T18:00:57.182Z","loop":"3q84dr","step":"green","evidence":"082c99fea33 recorded green against unchanged native tests. Separate Worker import rerun passed."}

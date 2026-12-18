@@ -65,21 +65,10 @@ export function projectRows(
 	rows: Row[],
 	{ source, hashes }: { source: string; hashes: string[] }
 ) {
-	if (table === 'tracker_area_claims') sql.exec(areaClaimsSchema);
-	if (table === 'outgoing_drafts') initializeOutgoingDrafts(sql);
+	if (table === 'tracker_area_claims') return projectClaims(sql, rows);
+	initializeProjection(sql, table);
 	for (const [i, r] of rows.entries()) {
 		switch (table) {
-			case 'tracker_area_claims':
-				sql.exec(
-					'INSERT INTO area_claims(id,repo,node,token,attempt,areas) VALUES(?,?,?,?,?,?)',
-					r.id,
-					r.repo,
-					r.node,
-					r.token,
-					r.attempt,
-					r.areas
-				);
-				break;
 			case 'items':
 				projectItem(sql, r);
 				break;
@@ -138,4 +127,20 @@ function projectRun(sql: SqlStorage, r: Row, source: string) {
 		JSON.stringify({ ...r, node: source }),
 		r.ended_at ?? r.started_at ?? r.queued_at
 	);
+}
+function projectClaims(sql: SqlStorage, rows: Row[]) {
+	sql.exec(areaClaimsSchema);
+	for (const r of rows)
+		sql.exec(
+			'INSERT INTO area_claims(id,repo,node,token,attempt,areas) VALUES(?,?,?,?,?,?)',
+			r.id,
+			r.repo,
+			r.node,
+			r.token,
+			r.attempt,
+			r.areas
+		);
+}
+function initializeProjection(sql: SqlStorage, table: string) {
+	if (table === 'outgoing_drafts') initializeOutgoingDrafts(sql);
 }

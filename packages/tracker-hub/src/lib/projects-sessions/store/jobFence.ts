@@ -90,7 +90,7 @@ export class JobFence {
 			const { owner } = input;
 			if (owner !== 'mac' && owner !== 'worker' && owner !== 'off') return decision(row);
 			// Imported claims already belong to this Worker before the first owner selection.
-			const adopting = job === 'claims' && owner === 'worker' && row.generation === 0;
+			const adopting = adoptsClaims(job, owner, row);
 			if (!adopting && canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
 			if (row.expires > this.now() || (job === 'mac-supervisor' && owner === 'worker'))
 				return decision(row);
@@ -216,4 +216,7 @@ function readReceipt(sql: SqlStorage, job: string, key: string) {
 			result: string;
 		}>('SELECT result FROM job_receipts WHERE job=? AND operation=?', job, key)
 		.toArray()[0]?.result;
+}
+function adoptsClaims(job: string, owner: string, row: JobState) {
+	return job === 'claims' && owner === 'worker' && row.generation === 0;
 }

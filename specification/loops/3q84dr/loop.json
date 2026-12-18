@@ -2,7 +2,7 @@
 	"name": "3q84dr",
 	"goal": "Enforce Worker area claims during fenced Mac starts and after snapshot migration",
 	"createdAt": "2026-12-18T17:52:57.020Z",
-	"updatedAt": "2026-12-18T17:54:26.654Z",
+	"updatedAt": "2026-12-18T18:00:57.182Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T18:00:50.194Z",
+			"evidence": "41acb53eefa recorded. Missing grant route and launcher, remote denial bypass. Signed import test lacked expected holder."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T18:00:52.635Z",
+			"evidence": "082c99fea33 decoupled starts, forwarded checks, projected claims and enabled first adoption."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T18:00:57.182Z",
+			"evidence": "082c99fea33 recorded green against unchanged native tests. Separate Worker import rerun passed."
 		},
 		{
 			"id": "siblings",
