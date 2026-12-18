@@ -53,6 +53,15 @@ function unavailableSnapshot(error: unknown): ResourceSnapshot {
 		memoryAvailableBytes: 0,
 		memoryPressure: 'unknown',
 		reason: error instanceof Error ? error.message : 'Resource probe failed',
-		retryable: platform() !== 'linux' || error instanceof CpuIntervalError
+		retryable: error instanceof CpuIntervalError || !onLinux()
 	};
+}
+
+/** A platform probe that itself failed is not known to be Linux, so the sample stays retryable. */
+function onLinux(): boolean {
+	try {
+		return platform() === 'linux';
+	} catch {
+		return false;
+	}
 }

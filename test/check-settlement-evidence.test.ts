@@ -17,8 +17,14 @@ test('a failed check says which processes it stopped, which outlasted a signal, 
 	vi.doMock('../src/utils/reports-media/run-isolated/runIsolated', () => ({
 		runIsolated: async () => left
 	}));
+	// Admission samples live host load; this case is about the failure wording, not the queue.
+	vi.doMock('../src/utils/execution-runtimes/resourceWork', () => ({
+		resourceWork: (_request: unknown, action: (context: object) => Promise<unknown>) =>
+			action({ env: {}, track: () => undefined })
+	}));
 	const { CheckRunService } = await import('../src/services/CheckRunService');
 	vi.doUnmock('../src/utils/reports-media/run-isolated/runIsolated');
+	vi.doUnmock('../src/utils/execution-runtimes/resourceWork');
 	const context = { commit: 'made-up', tree: 'made-up', profile: 'made-up', env: {} };
 	const service = new CheckRunService({ ...context, snapshot: '/made/up', directory: '/made/up' });
 	const check = { id: 'page', name: 'page', target: 'page', cwd: '.', command: 'true' };

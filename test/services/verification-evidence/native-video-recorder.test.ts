@@ -25,6 +25,11 @@ beforeAll(async () => {
 afterAll(async () => {
 	await browser?.close();
 });
+/**
+ * The hover fades red to blue over a fixed count of rendered frames, not a fixed duration: a busy
+ * host renders fewer frames per second, yet the recording still holds every intermediate paint.
+ */
+const hoverSteps = `const b=document.querySelector('button');b.addEventListener('mouseenter',()=>{let n=0;const s=()=>{n++;b.style.backgroundColor='rgb('+Math.round(255*(1-n/16))+',0,'+Math.round(255*n/16)+')';if(n<16)requestAnimationFrame(s);else b.dataset.settled='1'};requestAnimationFrame(s)},{once:true})`;
 function options(slotKey: string) {
 	return {
 		browser,
@@ -35,7 +40,7 @@ function options(slotKey: string) {
 		diagnostics: browserErrorCollector('chromium'),
 		prepare: async ({ page }: { page: Page }) => {
 			await page.setContent(
-				'<style>body{margin:0;background:white}button{width:100px;height:80px;margin:50px;background:rgb(255,0,0);transition:background-color 150ms linear}button:hover{background:rgb(0,0,255)}</style><button>Move</button>'
+				`<style>body{margin:0;background:white}button{width:100px;height:80px;margin:50px;background:rgb(255,0,0)}</style><button>Move</button><script>${hoverSteps}</script>`
 			);
 		},
 		perform: async ({
@@ -47,7 +52,9 @@ function options(slotKey: string) {
 		}) => {
 			await mark('state', 'rest');
 			await page.getByRole('button').hover();
-			await page.waitForTimeout(180);
+			await page.waitForFunction(
+				() => globalThis.document.querySelector('button')!.dataset.settled
+			);
 			expect(
 				await page
 					.getByRole('button')

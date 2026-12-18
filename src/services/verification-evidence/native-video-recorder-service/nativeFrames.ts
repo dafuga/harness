@@ -23,7 +23,7 @@ export function nativeFrameWriter(
 			viewportWidth: number;
 			viewportHeight: number;
 		}) {
-			if (failure) return;
+			if (failure || staleNativeFrame(frame.timestamp, frames.at(-1))) return;
 			try {
 				validateNativeFrame(frame, frames.at(-1), { frameCount: frames.length, bytes }, viewport);
 				const file = `raw/${String(frames.length).padStart(6, '0')}.jpg`;
@@ -38,6 +38,15 @@ export function nativeFrameWriter(
 			if (failure) recordingFailure(failure);
 		}
 	};
+}
+
+/**
+ * Chromium can deliver a screencast frame whose swap time trails the previous one by under a
+ * millisecond. It cannot extend an increasing timeline, so it is dropped; a larger regression fails.
+ */
+function staleNativeFrame(timestamp: number, previous: NativeAcquisitionFrame | undefined) {
+	if (!previous || !Number.isFinite(timestamp)) return false;
+	return timestamp <= previous.timestamp && previous.timestamp - timestamp < 1000 / 60;
 }
 
 function validateNativeFrame(

@@ -2093,6 +2093,11 @@
 				"required": true
 			},
 			{
+				"name": "runArtifacts.run",
+				"type": "string",
+				"required": false
+			},
+			{
 				"name": "factoryRunDeps.ctx",
 				"type": "FactoryStepDepsContext",
 				"required": true
@@ -7105,6 +7110,11 @@
 						"name": "runArtifacts.files",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "runArtifacts.run",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [

@@ -206,7 +206,7 @@ export async function publishWiringArtifacts(
 	plan: z.infer<typeof wiring>,
 	build = false
 ) {
-	const files = runArtifacts(cfg.root, cfg.outDir);
+	const files = runArtifacts(cfg.root, cfg.outDir, cfg.outDir);
 	const json = JSON.stringify(plan, null, 2) + '\n';
 	const { path } = files.write('ui-wiring.json', json);
 	const sheets = componentSheets(plan);

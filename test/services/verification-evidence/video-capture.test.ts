@@ -148,7 +148,8 @@ test('capture orchestration cleans owned raw only after an attached matching rec
 		addressedFlags: [expect.stringMatching(/^[a-f0-9-]{36}$/)],
 		record: expect.stringMatching(/^[a-f0-9]{64}$/)
 	});
-}, 30_000);
+	// Two recordings, two attachments and their ffmpeg and Git children: a busy host needs longer.
+}, 60_000);
 
 test('capture orchestration re-records a corrupt sibling and bypasses old native cache for uncertain inputs', async () => {
 	expect(typeof new VideoCaptureService().record).toBe('function');

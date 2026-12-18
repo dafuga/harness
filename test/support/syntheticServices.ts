@@ -30,6 +30,7 @@ const daemonSource = `
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 static const char *journal;
 static void note(const char *text) {
@@ -43,7 +44,15 @@ int main(int count, char **arguments) {
 	int every[] = { SIGTERM, SIGINT, SIGHUP, SIGQUIT, SIGUSR1, SIGUSR2 };
 	for (unsigned index = 0; index < sizeof every / sizeof *every; index++) signal(every[index], signalled);
 	if (count > 3) close(open(arguments[3], O_WRONLY | O_CREAT, 0600));
-	for (int left = atoi(arguments[1]) * 10; left > 0; left--) usleep(100000);
+	/* A deadline, not a count of naps: a niced process's timers are coalesced and each nap runs long. */
+	struct timespec now, until;
+	clock_gettime(CLOCK_MONOTONIC, &until);
+	until.tv_sec += atoi(arguments[1]);
+	for (;;) {
+		clock_gettime(CLOCK_MONOTONIC, &now);
+		if (now.tv_sec > until.tv_sec || (now.tv_sec == until.tv_sec && now.tv_nsec >= until.tv_nsec)) break;
+		usleep(100000);
+	}
 	note("retired\\n");
 	return 0;
 }
