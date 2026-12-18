@@ -33,6 +33,41 @@ test('a task is read with its newest notes and its open question', async () => {
 	expect(plain?.task).toMatchObject({ ask: null, notes: [] });
 });
 
+test('task detail keeps newest-first human notes across 19, 20 and 21 without automated displacement', async () => {
+	const automatedTexts = [
+		'watchdog: nothing new',
+		'auto-launch requested',
+		'launch started',
+		'due scheduler: ticked'
+	];
+	for (const count of [19, 20, 21]) {
+		const notesLog: { at: string; text: string }[] = [];
+		const humanNotes: { at: string; text: string }[] = [];
+		const totalEntries = count * 2 + 1;
+		let step = 0;
+		const nextAt = () => new Date(now - (totalEntries - step++) * 60_000).toISOString();
+		notesLog.push({ at: nextAt(), text: automatedTexts[0] });
+		for (let index = 0; index < count; index++) {
+			const entry = { at: nextAt(), text: `Human note ${index}` };
+			humanNotes.push(entry);
+			notesLog.push(entry);
+			notesLog.push({
+				at: nextAt(),
+				text: `${automatedTexts[(index + 1) % automatedTexts.length]} #${index}`
+			});
+		}
+		const { ask } = mac([task('seen', { ...question, notes_log: notesLog }), task('other')]);
+		const read = payload.parseTaskDetail(await ask('homeTaskDetail', detail));
+		const expected = humanNotes.slice(-20).reverse();
+		expect(read?.task).toMatchObject({
+			card: { column: 'needs-you', row: { itemId: 'seen', title: 'Invented seen' } },
+			ask: { itemId: 'seen', question: 'Invented question?' }
+		});
+		expect(read?.task?.notes).toHaveLength(Math.min(count, 20));
+		expect(read?.task?.notes).toEqual(expected);
+	}
+});
+
 test('the Chief of Staff chat holds messages with their replies, not progress notes', async () => {
 	const id = 'chatcos234-1a2b3c4d';
 	const chat = task('chatcos234', {
