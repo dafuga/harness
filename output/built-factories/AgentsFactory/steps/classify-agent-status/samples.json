@@ -1,0 +1,61 @@
+{
+	"classify-agent-status:call": {
+		"agent-cards": [
+			{
+				"id": "ses-1",
+				"sessionId": "ses-1",
+				"desktopDisplayName": "Implement adapter unit",
+				"phoneDisplayName": "Implement adapter unit",
+				"displayName": "Implement adapter unit",
+				"title": "Implement adapter unit",
+				"currentTask": "Implement adapter unit",
+				"model": "muse-ember-1.1",
+				"status": "active",
+				"openChatTarget": "chat/ses-1",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-1",
+					"sessionId": "ses-1",
+					"id": "ses-1"
+				},
+				"desktop": {
+					"displayName": "Implement adapter unit"
+				},
+				"phone": {
+					"displayName": "Implement adapter unit"
+				}
+			},
+			{
+				"id": "ses-2",
+				"sessionId": "ses-2",
+				"displayName": "Review plan",
+				"title": "Review plan",
+				"currentTask": "Review plan",
+				"model": "muse-ember-1.1",
+				"status": "waiting",
+				"openChatTarget": "chat/ses-2"
+			},
+			{
+				"id": "ses-3",
+				"sessionId": "ses-3",
+				"displayName": "Fix build",
+				"title": "Fix build",
+				"currentTask": "Fix build",
+				"model": "muse-ember-1.1",
+				"status": "blocked",
+				"openChatTarget": "chat/ses-3"
+			},
+			{
+				"id": "ses-4",
+				"sessionId": "ses-4",
+				"displayName": "Write docs",
+				"title": "Write docs",
+				"currentTask": "Write docs",
+				"model": "muse-ember-1.1",
+				"status": "idle",
+				"openChatTarget": "chat/ses-4"
+			}
+		]
+	},
+	"classify-agent-status:failure": {}
+}

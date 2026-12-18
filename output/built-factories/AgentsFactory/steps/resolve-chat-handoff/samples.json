@@ -1,0 +1,171 @@
+{
+	"resolve-chat-handoff:call:desktop-overlay": {
+		"classified-agents": [
+			{
+				"id": "ses-1",
+				"sessionId": "ses-1",
+				"desktopDisplayName": "Implement adapter unit",
+				"phoneDisplayName": "Implement adapter unit",
+				"displayName": "Implement adapter unit",
+				"title": "Implement adapter unit",
+				"currentTask": "Implement adapter unit",
+				"model": "muse-ember-1.1",
+				"status": "active",
+				"authorized": true,
+				"openChatTarget": "chat/ses-1",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-1",
+					"sessionId": "ses-1",
+					"id": "ses-1"
+				},
+				"desktop": {
+					"displayName": "Implement adapter unit"
+				},
+				"phone": {
+					"displayName": "Implement adapter unit"
+				}
+			}
+		]
+	},
+	"resolve-chat-handoff:call:phone-sheet": {
+		"classified-agents": [
+			{
+				"id": "ses-2",
+				"sessionId": "ses-2",
+				"desktopDisplayName": "Review phone sheet handoff",
+				"phoneDisplayName": "Review phone sheet handoff",
+				"displayName": "Review phone sheet handoff",
+				"title": "Review phone sheet handoff",
+				"currentTask": "Review phone sheet handoff",
+				"model": "muse-ember-1.1",
+				"status": "idle",
+				"authorized": true,
+				"openChatTarget": "chat/ses-2",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-2",
+					"sessionId": "ses-2",
+					"id": "ses-2"
+				},
+				"desktop": {
+					"displayName": "Review phone sheet handoff"
+				},
+				"phone": {
+					"displayName": "Review phone sheet handoff"
+				}
+			}
+		]
+	},
+	"resolve-chat-handoff:failure:no-authorized-sessions": {
+		"classified-agents": [
+			{
+				"id": "ses-9",
+				"sessionId": "ses-9",
+				"desktopDisplayName": "Locked session",
+				"phoneDisplayName": "Locked session",
+				"displayName": "Locked session",
+				"title": "Locked session",
+				"currentTask": "Locked session",
+				"model": "muse-ember-1.1",
+				"status": "active",
+				"authorized": false,
+				"openChatTarget": "",
+				"openChat": {},
+				"desktop": {
+					"displayName": "Locked session"
+				},
+				"phone": {
+					"displayName": "Locked session"
+				}
+			}
+		]
+	},
+	"resolve-chat-handoff:failure:unknown-status": {
+		"classified-agents": [
+			{
+				"id": "ses-10",
+				"sessionId": "ses-10",
+				"desktopDisplayName": "Odd status session",
+				"phoneDisplayName": "Odd status session",
+				"displayName": "Odd status session",
+				"title": "Odd status session",
+				"currentTask": "Odd status session",
+				"model": "muse-ember-1.1",
+				"status": "mystery-status",
+				"authorized": true,
+				"openChatTarget": "chat/ses-10",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-10",
+					"sessionId": "ses-10",
+					"id": "ses-10"
+				},
+				"desktop": {
+					"displayName": "Odd status session"
+				},
+				"phone": {
+					"displayName": "Odd status session"
+				}
+			}
+		]
+	},
+	"resolve-chat-handoff:transition": {
+		"classified-agents": [
+			{
+				"id": "ses-3",
+				"sessionId": "ses-3",
+				"desktopDisplayName": "Transition check session",
+				"phoneDisplayName": "Transition check session",
+				"displayName": "Transition check session",
+				"title": "Transition check session",
+				"currentTask": "Transition check session",
+				"model": "muse-ember-1.1",
+				"status": "active",
+				"authorized": true,
+				"openChatTarget": "chat/ses-3",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-3",
+					"sessionId": "ses-3",
+					"id": "ses-3"
+				},
+				"desktop": {
+					"displayName": "Transition check session"
+				},
+				"phone": {
+					"displayName": "Transition check session"
+				}
+			}
+		]
+	},
+	"resolve-chat-handoff:flow-replay": {
+		"classified-agents": [
+			{
+				"id": "ses-1",
+				"sessionId": "ses-1",
+				"desktopDisplayName": "Implement adapter unit",
+				"phoneDisplayName": "Implement adapter unit",
+				"displayName": "Implement adapter unit",
+				"title": "Implement adapter unit",
+				"currentTask": "Implement adapter unit",
+				"model": "muse-ember-1.1",
+				"status": "active",
+				"authorized": true,
+				"openChatTarget": "chat/ses-1",
+				"openChat": {
+					"label": "Open chat",
+					"target": "chat/ses-1",
+					"sessionId": "ses-1",
+					"id": "ses-1"
+				},
+				"desktop": {
+					"displayName": "Implement adapter unit"
+				},
+				"phone": {
+					"displayName": "Implement adapter unit"
+				}
+			}
+		]
+	}
+}

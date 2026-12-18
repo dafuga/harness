@@ -1,0 +1,21 @@
+[
+	{
+		"id": "read-agent-sessions:call",
+		"lane": "call",
+		"description": "Verify read-agent-sessions returns declared outputs [agent-sessions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"agent-sessions"
+		]
+	},
+	{
+		"id": "read-agent-sessions:failure",
+		"lane": "failure",
+		"description": "Verify read-agent-sessions honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

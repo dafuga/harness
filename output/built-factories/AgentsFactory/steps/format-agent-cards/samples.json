@@ -1,0 +1,31 @@
+{
+	"format-agent-cards:call": {
+		"agent-sessions": [
+			{
+				"id": "ses-1",
+				"currentTask": "Implement adapter unit",
+				"model": "muse-ember-1.1",
+				"status": "active"
+			},
+			{
+				"id": "ses-2",
+				"currentTask": null,
+				"model": "muse-ember-1.1",
+				"status": "idle"
+			}
+		]
+	},
+	"format-agent-cards:failure-no-authorized-sessions": {
+		"agent-sessions": []
+	},
+	"format-agent-cards:failure-unknown-status": {
+		"agent-sessions": [
+			{
+				"id": "ses-1",
+				"currentTask": "Implement adapter unit",
+				"model": "muse-ember-1.1",
+				"status": "mystery-status"
+			}
+		]
+	}
+}
