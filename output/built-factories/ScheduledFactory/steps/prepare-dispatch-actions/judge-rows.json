@@ -1,0 +1,45 @@
+[
+	{
+		"id": "prepare-dispatch-actions:call",
+		"lane": "call",
+		"description": "Verify prepare-dispatch-actions returns declared outputs [dispatch-actions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"grouped-schedules"
+		],
+		"expectedOutputFields": [
+			"dispatch-actions"
+		]
+	},
+	{
+		"id": "prepare-dispatch-actions:failure",
+		"lane": "failure",
+		"description": "Verify prepare-dispatch-actions honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"grouped-schedules"
+		]
+	},
+	{
+		"id": "prepare-dispatch-actions:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"grouped-schedules"
+		]
+	},
+	{
+		"id": "prepare-dispatch-actions:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ScheduledFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"grouped-schedules"
+		]
+	}
+]

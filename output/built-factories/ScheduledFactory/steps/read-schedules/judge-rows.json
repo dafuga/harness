@@ -1,0 +1,25 @@
+[
+	{
+		"id": "read-schedules:call",
+		"lane": "call",
+		"description": "Verify read-schedules returns declared outputs [scheduled-tasks] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scope"
+		],
+		"expectedOutputFields": [
+			"scheduled-tasks"
+		]
+	},
+	{
+		"id": "read-schedules:failure",
+		"lane": "failure",
+		"description": "Verify read-schedules honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scope"
+		]
+	}
+]
