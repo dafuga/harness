@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "name": "CloudGrantsFactory",
+  "summary": "Serve cloud authorization grant requests for devices and phones, validating bindings and keys and failing closed with 503 unavailable when configuration or storage fails.",
+  "context": {
+    "app": "cloud-grants",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "CLOUD_GRANTS binding",
+      "phone key",
+      "device key",
+      "CLOUD_GRANT_SEED",
+      "KV/D1 store"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "cloudGrant:request",
+      "scope": "cloud-grants",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "cloudGrant:approve",
+      "scope": "cloud-grants",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "cloudGrant:poll",
+      "scope": "cloud-grants",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "cloudGrant:revoke",
+      "scope": "cloud-grants",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-configuration",
+      "summary": "Validate the CLOUD_GRANTS binding, distinct phone and device keys, and the minimum seed length.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "validated-request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "dispatch-cloud-grant",
+      "summary": "Dispatch the grant action to cloudGrant using the configured KV/D1 store.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "grant-response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-configuration"
+      ],
+      "outsideActions": [
+        "cloudGrant:request",
+        "cloudGrant:approve",
+        "cloudGrant:poll",
+        "cloudGrant:revoke"
+      ]
+    },
+    {
+      "id": "handle-grant-failure",
+      "summary": "Return RFC-7807 syncProblem 503 unavailable for invalid configuration or unexpected storage errors.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "grant-error"
+      ],
+      "outputs": [
+        "unavailable-response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-configuration",
+        "dispatch-cloud-grant"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "action",
+        "type": "string",
+        "description": "POST /api/cloud-grants/[action] action: request, approve, poll, or revoke."
+      },
+      {
+        "name": "phoneKey",
+        "type": "string",
+        "description": "Phone authorization key."
+      },
+      {
+        "name": "deviceKey",
+        "type": "string",
+        "description": "Device authorization key, distinct from the phone key."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "HTTP response",
+        "description": "Cloud grant action response, or RFC-7807 503 unavailable response."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAVAILABLE",
+        "when": "Bindings or keys are missing or misconfigured, or storage raises an unexpected error."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "completed",
+      "unavailable"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "A POST cloud grant action request has been received."
+      },
+      {
+        "id": "validated",
+        "description": "Required binding, distinct keys, and seed length are valid."
+      },
+      {
+        "id": "completed",
+        "description": "The grant action has been dispatched and a response returned."
+      },
+      {
+        "id": "unavailable",
+        "description": "An RFC-7807 syncProblem 503 unavailable response has been returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "validated",
+        "on": "configuration and keys validate"
+      },
+      {
+        "from": "received",
+        "to": "unavailable",
+        "on": "binding or keys are missing or misconfigured"
+      },
+      {
+        "from": "validated",
+        "to": "completed",
+        "on": "grant action succeeds"
+      },
+      {
+        "from": "validated",
+        "to": "unavailable",
+        "on": "unexpected storage error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "cloud-grant-action",
+      "steps": [
+        "validate-configuration",
+        "dispatch-cloud-grant"
+      ],
+      "description": "Validate the request configuration and dispatch request, approve, poll, or revoke using the configured KV/D1 store."
+    },
+    {
+      "name": "fail-closed",
+      "steps": [
+        "validate-configuration",
+        "handle-grant-failure"
+      ],
+      "description": "Return RFC-7807 syncProblem 503 unavailable when bindings or keys are invalid."
+    },
+    {
+      "name": "storage-failure",
+      "steps": [
+        "dispatch-cloud-grant",
+        "handle-grant-failure"
+      ],
+      "description": "Catch unexpected storage errors and return RFC-7807 syncProblem 503 unavailable."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate configuration",
+      "failure": "CLOUD_GRANTS binding or required keys are missing or misconfigured.",
+      "handling": "Return RFC-7807 syncProblem 503 unavailable."
+    },
+    {
+      "action": "dispatch grant action",
+      "failure": "Unexpected KV/D1 storage error.",
+      "handling": "Catch the error and fail closed with RFC-7807 syncProblem 503 unavailable."
+    },
+    {
+      "action": "cloudGrant:request",
+      "failure": "The cloud grant request action fails or encounters an unexpected storage error.",
+      "handling": "Fail closed with RFC-7807 syncProblem 503 unavailable."
+    },
+    {
+      "action": "cloudGrant:approve",
+      "failure": "The cloud grant approval action fails or encounters an unexpected storage error.",
+      "handling": "Fail closed with RFC-7807 syncProblem 503 unavailable."
+    },
+    {
+      "action": "cloudGrant:poll",
+      "failure": "The cloud grant polling action fails or encounters an unexpected storage error.",
+      "handling": "Fail closed with RFC-7807 syncProblem 503 unavailable."
+    },
+    {
+      "action": "cloudGrant:revoke",
+      "failure": "The cloud grant revocation action fails or encounters an unexpected storage error.",
+      "handling": "Fail closed with RFC-7807 syncProblem 503 unavailable."
+    }
+  ],
+  "data": [
+    {
+      "name": "cloud-grant-state",
+      "owner": "cloudGrant",
+      "fields": [
+        "phone key",
+        "device key",
+        "grant action",
+        "configured KV/D1 store"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
