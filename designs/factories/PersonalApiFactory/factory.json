@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "name": "PersonalApiFactory",
+  "summary": "Serves personal workspace GET and POST requests after verifying the owner session.",
+  "context": {
+    "app": "Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "personal tasks",
+      "reminders",
+      "agents"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "personal:read",
+      "scope": "owner personal workspace",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "personal:mutate",
+      "scope": "owner personal workspace",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "load-config-and-verify-session",
+      "summary": "Load Hub environment configuration and verify the owner session via overviewSessions.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "owner-session"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "resolve-personal-store",
+      "summary": "Resolve the personal store for the current hostname, supporting local mock mode and live fallback.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "owner-session"
+      ],
+      "outputs": [
+        "personal-store"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "load-config-and-verify-session"
+      ]
+    },
+    {
+      "id": "handle-personal-request",
+      "summary": "Read personal tasks, reminders, and agents on GET and apply personal mutations on POST.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "owner-session",
+        "personal-store"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "resolve-personal-store"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "GET or POST request to /api/hub-personal."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "HTTP response",
+        "description": "Personal workspace data or mutation result."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Owner session verification fails with an unauthenticated session; return 401."
+      },
+      {
+        "code": "FORBIDDEN",
+        "when": "Owner session verification fails with a non-owner session; return 403."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request-received",
+    "terminal": [
+      "response-returned",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "request-received",
+        "description": "A personal workspace HTTP request was received."
+      },
+      {
+        "id": "session-verified",
+        "description": "The owner session was verified."
+      },
+      {
+        "id": "response-returned",
+        "description": "The personal workspace response was returned."
+      },
+      {
+        "id": "refused",
+        "description": "The request was refused with 401 or 403."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request-received",
+        "to": "session-verified",
+        "on": "owner session verified"
+      },
+      {
+        "from": "request-received",
+        "to": "refused",
+        "on": "owner session verification failed"
+      },
+      {
+        "from": "session-verified",
+        "to": "response-returned",
+        "on": "GET data read or POST mutation applied"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "personal-workspace-request",
+      "steps": [
+        "load-config-and-verify-session",
+        "resolve-personal-store",
+        "handle-personal-request"
+      ],
+      "description": "Verify the owner session, resolve the personal store, then serve GET data or apply a POST mutation."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify owner session",
+      "failure": "Owner session verification fails.",
+      "handling": "Return a strict 401 or 403 refusal."
+    }
+  ],
+  "data": [
+    {
+      "name": "personal workspace",
+      "owner": "owner",
+      "fields": [
+        "tasks",
+        "reminders",
+        "agents",
+        "mutations"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
