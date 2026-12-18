@@ -1,0 +1,163 @@
+{
+	"schemaVersion": 1,
+	"id": "script.cloud-auth-client",
+	"uid": "u_ogkpmqxf6r",
+	"kind": "script",
+	"title": "client",
+	"responsibility": "Pairs a cloud computer and writes private spoke configuration for the selected Tracker environment.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/cloud-auth/client.ts"],
+		"symbols": ["pair", "configure"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "pair.display",
+				"type": "(code: string) => void",
+				"required": true,
+				"description": "Shows the comparison digits on the requesting computer."
+			},
+			{
+				"name": "pair.test",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Selects the isolated test Worker instead of the live endpoint."
+			},
+			{
+				"name": "configure.directory",
+				"type": "string",
+				"required": true,
+				"description": "Names the private temporary directory for this spoke."
+			},
+			{
+				"name": "configure.lease",
+				"type": "z.infer<typeof leaseSchema>",
+				"required": true,
+				"description": "Provides the decrypted sync key, expiry and optional Access credentials."
+			},
+			{
+				"name": "configure.test",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Selects the isolated test Worker instead of the live endpoint."
+			}
+		],
+		"outputs": [
+			{
+				"name": "pair",
+				"type": "Promise<z.infer<typeof leaseSchema>>",
+				"description": "Resolves with the authenticated grant for this computer."
+			},
+			{
+				"name": "configure",
+				"type": "string",
+				"description": "Returns the absolute path of the private native configuration."
+			}
+		],
+		"errors": [
+			{
+				"name": "enrollment-failed",
+				"type": "thrown",
+				"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "pair",
+				"inputs": [
+					{
+						"name": "pair.display",
+						"type": "(code: string) => void",
+						"required": true,
+						"description": "Shows the comparison digits on the requesting computer."
+					},
+					{
+						"name": "pair.test",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Selects the isolated test Worker instead of the live endpoint."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pair",
+						"type": "Promise<z.infer<typeof leaseSchema>>",
+						"description": "Resolves with the authenticated grant for this computer."
+					}
+				],
+				"errors": [
+					{
+						"name": "pairing-failed",
+						"type": "thrown",
+						"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "configure",
+				"inputs": [
+					{
+						"name": "configure.directory",
+						"type": "string",
+						"required": true,
+						"description": "Names the private temporary directory for this spoke."
+					},
+					{
+						"name": "configure.lease",
+						"type": "z.infer<typeof leaseSchema>",
+						"required": true,
+						"description": "Provides the decrypted sync key, expiry and optional Access credentials."
+					},
+					{
+						"name": "configure.test",
+						"type": "boolean",
+						"required": false,
+						"default": false,
+						"description": "Selects the isolated test Worker instead of the live endpoint."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configure",
+						"type": "string",
+						"description": "Returns the absolute path of the private native configuration."
+					}
+				],
+				"errors": [
+					{
+						"name": "private-configuration-failed",
+						"type": "thrown",
+						"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/cloud-auth/client.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/cloud-auth/client.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
