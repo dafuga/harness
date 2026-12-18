@@ -2,9 +2,10 @@ import { test, expect } from 'vitest';
 import { join } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import type { Browser } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 import { withTempRepo } from './support/temporary';
 import {
+	captureLegend,
 	emptyHtml,
 	fluoraArtboards,
 	fluoraDom,
@@ -29,16 +30,10 @@ async function measureDesignBoxes(browser: Browser) {
 			const view = doc.defaultView!;
 			return Object.fromEntries(
 				selectors.map((sel) => {
-					const r = doc.querySelector(sel)!.getBoundingClientRect();
-					return [
-						sel,
-						{
-							x: Math.round(r.left + view.scrollX),
-							y: Math.round(r.top + view.scrollY),
-							width: Math.round(r.width),
-							height: Math.round(r.height)
-						}
-					];
+					const { left, top, width, height } = doc.querySelector(sel)!.getBoundingClientRect();
+					const x = Math.round(left + view.scrollX);
+					const y = Math.round(top + view.scrollY);
+					return [sel, { x, y, width: Math.round(width), height: Math.round(height) }];
 				})
 			);
 		}, fluoraSelectors);
@@ -75,14 +70,24 @@ function assertCalloutGeometry(
 	});
 }
 
+async function assertLegendWidths(page: Page, width: number) {
+	await page.setViewportSize({ width, height: 900 });
+	const legends = page.locator('[data-callout-legend]');
+	await captureLegend(page, width);
+	const overflow = await legends.evaluateAll((tables) =>
+		tables.map((table) => table.scrollWidth - table.parentElement!.clientWidth)
+	);
+	expect(Math.max(...overflow)).toBeLessThanOrEqual(0);
+	expect(await page.locator('html').evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(width);
+}
+
 async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 	const realBoxes = await measureDesignBoxes(browser);
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 	try {
 		await page.goto(pathToFileURL(sheetPath).href);
-		expect(await page.locator('[data-plan-model]').innerText()).toContain(
-			'claude-sonnet-4-6:medium'
-		);
+		const model = await page.locator('[data-plan-model]').innerText();
+		expect(model).toContain('claude-sonnet-4-6:medium');
 		const desktopView = page.locator(
 			'[data-annotated-view][data-view-scope="page"][data-view-viewport="desktop"]'
 		);
@@ -117,10 +122,7 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 		expect(legendText).toContain('Missing');
 		expect(await page.locator('[data-state-thumb="empty"]').count()).toBe(1);
 		expect(await page.locator('[data-state-thumb="loading"]').count()).toBe(0);
-		for (const w of [1440, 768, 390]) {
-			await page.setViewportSize({ width: w, height: 900 });
-			expect(await page.locator('html').evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(w);
-		}
+		for (const width of [1440, 768, 390]) await assertLegendWidths(page, width);
 	} finally {
 		await page.close();
 	}

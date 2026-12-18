@@ -1,0 +1,71 @@
+{
+	"name": "mrynhx-plan-width",
+	"goal": "Keep every generated callout legend inside its card at desktop, tablet and phone widths",
+	"createdAt": "2026-12-16T10:36:33.596Z",
+	"updatedAt": "2026-12-17T22:53:30.169Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:37:07.720Z",
+			"evidence": "At 390px the Fluora mock plan legend reaches 401.39px. Every legend must fit inside its own card."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:37:49.120Z",
+			"evidence": "factory-ui-wiring-callouts.test.ts caught document overflow on Linux. Its document check misses legends escaping into page padding. Check every legend against its parent at all three widths."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:39:27.324Z",
+			"evidence": "Harness red a7ea4c7247: expected 59 to be less than or equal to 0 in assertLegendWidths at 390px."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:39:37.318Z",
+			"evidence": "938167a1ee stacks factory and API details below each numbered element at phone widths."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:43:31.719Z",
+			"evidence": "Paired Harness proof at 051ea784a1 passed unchanged against 3b7fe63d22 after an earlier run timed out. The 390px legend now fits."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-17T22:43:19.745Z",
+			"evidence": "siblings-d6119559-e0f8-4080-b860-7eb45723ac4a.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "complete",
+			"completedAt": "2026-12-17T22:53:30.169Z",
+			"evidence": "Verified on 63847e3b68 and rebased against origin/main 1c893d5c2a: 7 UI wiring test files (26 tests), eslint, prettier, tsc --noEmit, and fresh 1440px/768px/390px legend screenshots with zero overflow."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"revision": "403305d8e66b29c17e98615d2f791a141b57c9e2",
+	"bugClass": {
+		"id": "responsive-table-overflow",
+		"title": "Fixed-width table overflows its narrow viewport",
+		"cause": "A generated multi-column table uses fixed or intrinsically wide cells without a narrow-screen layout or horizontal overflow handling, so its minimum content width exceeds the card or viewport.",
+		"criteria": "Apply when a rendered table or table-like grid can remain wider than its containing card at narrow viewport widths because columns or cells retain fixed, minimum, or intrinsic widths and the view does not responsively stack, wrap, scroll, or constrain them. Separate fixed-width and intrinsic-content-width mechanisms each qualify independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "<table",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "<th",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<td",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:window",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "@media",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "min-width:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "white-space: nowrap",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "grid-template-columns:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "overflow-x:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<svelte:component",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "minmax",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "table",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "getBoundingClientRect",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"table",
+			"column",
+			"cell",
+			"viewport",
+			"overflow",
+			"width",
+			"min-width",
+			"responsive",
+			"svelte"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": ".svelte",
+				"weight": 4
+			},
+			{
+				"contains": ".css",
+				"weight": 3
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			}
+		]
+	}
+}
