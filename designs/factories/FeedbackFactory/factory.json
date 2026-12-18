@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "name": "FeedbackFactory",
+  "summary": "Handles the Harness Feedback widget state, validation, and submission payload.",
+  "context": {
+    "app": "harness",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "page-context",
+      "feedback-text",
+      "category"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "feedback:submit",
+      "scope": "submission-payload",
+      "limits": {
+        "maxPerRun": 1,
+        "maxSpendUsd": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "capture-page-context",
+      "summary": "Capture current page route, viewport width, theme, and active revision metadata.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "page-context"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "validate-feedback",
+      "summary": "Validate non-empty feedback text and optional category (bug, design, idea) with clear inline errors.",
+      "kind": "code",
+      "inputs": [
+        "feedback-text",
+        "category",
+        "page-context"
+      ],
+      "outputs": [
+        "validated-feedback"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "capture-page-context"
+      ]
+    },
+    {
+      "id": "build-submission-payload",
+      "summary": "Build the sanitized submission payload excluding any private tokens or credentials.",
+      "kind": "code",
+      "inputs": [
+        "validated-feedback",
+        "page-context"
+      ],
+      "outputs": [
+        "submission-payload"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "validate-feedback"
+      ]
+    },
+    {
+      "id": "track-widget-state-and-submit",
+      "summary": "Track open, submitting, submitted, and retry states while coordinating floating-button clearance on 390px phones.",
+      "kind": "code",
+      "inputs": [
+        "submission-payload"
+      ],
+      "outputs": [
+        "widget-state"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "build-submission-payload"
+      ],
+      "outsideActions": [
+        "feedback:submit"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "feedback-text",
+        "type": "string",
+        "description": "Feedback text entered in the widget; must be non-empty."
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "description": "Optional category: bug, design, or idea."
+      },
+      {
+        "name": "page-context",
+        "type": "object",
+        "description": "Current page route, viewport width, theme, and active revision metadata."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "submission-payload",
+        "type": "object",
+        "description": "Sanitized submission payload excluding any private tokens or credentials."
+      },
+      {
+        "name": "widget-state",
+        "type": "string",
+        "description": "Widget state: open, submitting, submitted, or retry."
+      }
+    ],
+    "errors": [
+      {
+        "code": "EMPTY_FEEDBACK",
+        "when": "The feedback text is empty."
+      },
+      {
+        "code": "INVALID_CATEGORY",
+        "when": "The category is not bug, design, or idea."
+      }
+    ]
+  },
+  "states": {
+    "initial": "closed",
+    "terminal": [
+      "submitted"
+    ],
+    "nodes": [
+      {
+        "id": "closed",
+        "description": "Feedback widget is closed."
+      },
+      {
+        "id": "open",
+        "description": "Feedback widget is open for editing."
+      },
+      {
+        "id": "submitting",
+        "description": "Submission payload is being submitted."
+      },
+      {
+        "id": "submitted",
+        "description": "Feedback has been submitted."
+      },
+      {
+        "id": "retry",
+        "description": "Submission failed and is awaiting retry."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "closed",
+        "to": "open",
+        "on": "open-widget"
+      },
+      {
+        "from": "open",
+        "to": "submitting",
+        "on": "submit-valid-feedback"
+      },
+      {
+        "from": "submitting",
+        "to": "submitted",
+        "on": "submission-accepted"
+      },
+      {
+        "from": "submitting",
+        "to": "retry",
+        "on": "submission-failed"
+      },
+      {
+        "from": "retry",
+        "to": "submitting",
+        "on": "retry-submission"
+      },
+      {
+        "from": "open",
+        "to": "closed",
+        "on": "close-widget"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "submit-feedback",
+      "steps": [
+        "capture-page-context",
+        "validate-feedback",
+        "build-submission-payload",
+        "track-widget-state-and-submit"
+      ],
+      "description": "Capture context, validate feedback, build the sanitized payload, and track widget state through submission."
+    },
+    {
+      "name": "retry-feedback",
+      "steps": [
+        "validate-feedback",
+        "track-widget-state-and-submit"
+      ],
+      "description": "Re-validate feedback and resubmit from the retry state."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-feedback",
+      "failure": "Feedback text is empty or category is invalid.",
+      "handling": "Show a clear inline error and keep the widget open without submitting."
+    },
+    {
+      "action": "build-submission-payload",
+      "failure": "Payload would contain private tokens or credentials.",
+      "handling": "Exclude any private tokens or credentials from the sanitized submission payload."
+    },
+    {
+      "action": "track-widget-state-and-submit",
+      "failure": "Submission fails.",
+      "handling": "Move to the retry state so submission can be retried."
+    },
+    {
+      "action": "feedback:submit",
+      "failure": "Submitted feedback is rejected or submission fails.",
+      "handling": "Move to the retry state so submission can be retried."
+    }
+  ],
+  "data": [
+    {
+      "name": "page-context",
+      "owner": "FeedbackFactory",
+      "fields": [
+        "route",
+        "viewport-width",
+        "theme",
+        "active-revision"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "submission-payload",
+      "owner": "FeedbackFactory",
+      "fields": [
+        "feedback-text",
+        "category",
+        "route",
+        "viewport-width",
+        "theme",
+        "active-revision"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

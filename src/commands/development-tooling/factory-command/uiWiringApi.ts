@@ -33,6 +33,26 @@ const ROUTE_HINTS: Record<string, { factory: string; step: string; apiPath: stri
 		step: 'select-project',
 		apiPath: '/api/project-overview'
 	},
+	'/projects/:id/factories': {
+		factory: 'ExplorerFactory',
+		step: 'read-registered-units-and-factories',
+		apiPath: '/api/project-overview'
+	},
+	'/explore': {
+		factory: 'ExplorerFactory',
+		step: 'read-registered-units-and-factories',
+		apiPath: '/api/project-overview'
+	},
+	'/feedback': {
+		factory: 'FeedbackFactory',
+		step: 'capture-page-context',
+		apiPath: '/api/hub-home'
+	},
+	'/devices': {
+		factory: 'AuthDevicesFactory',
+		step: 'determine-gate-state',
+		apiPath: '/api/hub-home'
+	},
 	'/scheduled': {
 		factory: 'ScheduledFactory',
 		step: 'load-scheduled',

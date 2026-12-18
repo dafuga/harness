@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "name": "SettingsFactory",
+  "summary": "Supplies Hub Settings including account, devices, notifications, and Tasks display preferences.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "account-profile",
+      "linked-computers",
+      "theme-preference",
+      "tasks-split-toggle",
+      "notification-status"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "account:read",
+      "scope": "hub-settings",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "notifications:read",
+      "scope": "hub-settings",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "settings:update",
+      "scope": "tasks-preferences",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-account-and-preferences",
+      "summary": "Read authorized account profile, linked computers, theme preference, and Tasks split-list toggle.",
+      "kind": "code",
+      "inputs": [
+        "account-session"
+      ],
+      "outputs": [
+        "account-profile",
+        "linked-computers",
+        "theme-preference",
+        "tasks-split-toggle"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "read-notification-status",
+      "summary": "Read push notification subscription status and expose unavailable or permission-needed states.",
+      "kind": "code",
+      "inputs": [
+        "account-profile"
+      ],
+      "outputs": [
+        "notification-status"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-account-and-preferences"
+      ]
+    },
+    {
+      "id": "validate-preference-updates",
+      "summary": "Validate preference updates including turning the Work/Personal Tasks split on or off.",
+      "kind": "code",
+      "inputs": [
+        "preference-updates",
+        "theme-preference",
+        "tasks-split-toggle"
+      ],
+      "outputs": [
+        "validated-preferences"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-notification-status"
+      ]
+    },
+    {
+      "id": "format-settings-display",
+      "summary": "Format quiet status lines and dialog actions for notifications, devices, and sign-out.",
+      "kind": "code",
+      "inputs": [
+        "account-profile",
+        "linked-computers",
+        "notification-status",
+        "validated-preferences"
+      ],
+      "outputs": [
+        "settings-status-lines",
+        "dialog-actions"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "validate-preference-updates"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "account-session",
+        "type": "string",
+        "description": "Authorized account session for reading Hub Settings."
+      },
+      {
+        "name": "preference-updates",
+        "type": "object",
+        "description": "Requested preference changes, including the Tasks Work/Personal split toggle."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "settings-status-lines",
+        "type": "string",
+        "description": "Quiet status lines for notifications, devices, and sign-out."
+      },
+      {
+        "name": "dialog-actions",
+        "type": "string",
+        "description": "Dialog actions for notifications, devices, and sign-out."
+      },
+      {
+        "name": "validated-preferences",
+        "type": "object",
+        "description": "Validated preferences including theme and Tasks split-list setting."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NOTIFICATIONS_UNAVAILABLE",
+        "when": "Push notification subscription status is unavailable."
+      },
+      {
+        "code": "NOTIFICATION_PERMISSION_NEEDED",
+        "when": "Push notification permission is needed."
+      },
+      {
+        "code": "INVALID_PREFERENCE_UPDATE",
+        "when": "A preference update fails validation."
+      },
+      {
+        "code": "UNAUTHORIZED_ACCOUNT",
+        "when": "The account session is not authorized to read settings."
+      }
+    ]
+  },
+  "states": {
+    "initial": "loading",
+    "terminal": [
+      "ready",
+      "unavailable"
+    ],
+    "nodes": [
+      {
+        "id": "loading",
+        "description": "Reading account, devices, notification status, and preferences."
+      },
+      {
+        "id": "ready",
+        "description": "Validated settings are formatted for display."
+      },
+      {
+        "id": "unavailable",
+        "description": "Settings are unavailable, permission is needed, or an update is invalid."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "loading",
+        "to": "ready",
+        "on": "settings formatted"
+      },
+      {
+        "from": "loading",
+        "to": "unavailable",
+        "on": "notifications unavailable, permission needed, or validation failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "hub-settings",
+      "steps": [
+        "read-account-and-preferences",
+        "read-notification-status",
+        "validate-preference-updates",
+        "format-settings-display"
+      ],
+      "description": "Read Hub account, devices, notification status, and preferences, validate updates, and format quiet status lines and dialog actions."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-notification-status",
+      "failure": "Push subscription status is unavailable or permission is needed.",
+      "handling": "Expose a clear unavailable or permission-needed state instead of formatted notification status."
+    },
+    {
+      "action": "validate-preference-updates",
+      "failure": "A preference update, including the Tasks split toggle, is invalid.",
+      "handling": "Reject the update and surface an invalid preference error without applying it."
+    },
+    {
+      "action": "read-account-and-preferences",
+      "failure": "The account session is not authorized.",
+      "handling": "Stop and surface an unauthorized account error."
+    }
+  ],
+  "data": [
+    {
+      "name": "account-settings",
+      "owner": "owner",
+      "fields": [
+        "account-profile",
+        "linked-computers",
+        "theme-preference",
+        "tasks-split-toggle",
+        "notification-status"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "formatted-settings",
+      "owner": "owner",
+      "fields": [
+        "settings-status-lines",
+        "dialog-actions",
+        "validated-preferences"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

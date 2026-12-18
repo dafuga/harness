@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "name": "HomeFactory",
+  "summary": "Supplies the Hub Home overview status summary and primary navigation cards from authorized live overview counts.",
+  "context": {
+    "app": "hub-home",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "overview-counts"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "hub:read-overview",
+      "scope": "overview-counts",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-overview-counts",
+      "summary": "Reads authorized live overview counts for Needs you, active Tasks, Reminders, Projects, and Agents.",
+      "kind": "code",
+      "inputs": [
+        "live-overview-counts"
+      ],
+      "outputs": [
+        "overview-counts"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "hub:read-overview"
+      ]
+    },
+    {
+      "id": "derive-status-chips",
+      "summary": "Derives quiet connection, sync, and quota status chips without stacking full status panels.",
+      "kind": "code",
+      "inputs": [
+        "overview-counts"
+      ],
+      "outputs": [
+        "status-chips"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-overview-counts"
+      ]
+    },
+    {
+      "id": "format-summary-tiles",
+      "summary": "Formats linked summary tiles and primary action destinations for desktop, tablet, and phone.",
+      "kind": "code",
+      "inputs": [
+        "overview-counts",
+        "status-chips"
+      ],
+      "outputs": [
+        "summary-tiles"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "derive-status-chips"
+      ]
+    },
+    {
+      "id": "preserve-empty-offline-states",
+      "summary": "Preserves empty and offline states cleanly in the Hub Home overview.",
+      "kind": "code",
+      "inputs": [
+        "summary-tiles"
+      ],
+      "outputs": [
+        "home-overview"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "format-summary-tiles"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "live-overview-counts",
+        "type": "object",
+        "description": "Authorized live overview counts for Needs you, active Tasks, Reminders, Projects, and Agents."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "home-overview",
+        "type": "object",
+        "description": "Hub Home overview status summary and primary navigation cards with linked summary tiles, status chips, and primary action destinations."
+      }
+    ],
+    "errors": [
+      {
+        "code": "OFFLINE",
+        "when": "Live overview counts are unavailable because the connection is offline."
+      },
+      {
+        "code": "EMPTY_OVERVIEW",
+        "when": "Live overview counts are present but empty."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "empty",
+      "offline"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for live overview counts."
+      },
+      {
+        "id": "ready",
+        "description": "Home overview summary and navigation cards are ready."
+      },
+      {
+        "id": "empty",
+        "description": "Empty overview state is preserved cleanly."
+      },
+      {
+        "id": "offline",
+        "description": "Offline overview state is preserved cleanly."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "counts-loaded"
+      },
+      {
+        "from": "waiting",
+        "to": "empty",
+        "on": "counts-empty"
+      },
+      {
+        "from": "waiting",
+        "to": "offline",
+        "on": "connection-offline"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "home-overview",
+      "steps": [
+        "read-overview-counts",
+        "derive-status-chips",
+        "format-summary-tiles",
+        "preserve-empty-offline-states"
+      ],
+      "description": "Reads live overview counts, derives quiet status chips, formats summary tiles and primary actions, and preserves empty and offline states."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-overview-counts",
+      "failure": "Live overview counts are unavailable while offline.",
+      "handling": "Preserve the offline state cleanly and show the offline home overview without full status panels."
+    },
+    {
+      "action": "preserve-empty-offline-states",
+      "failure": "Overview counts are empty.",
+      "handling": "Preserve the empty state cleanly in the Hub Home overview."
+    },
+    {
+      "action": "hub:read-overview",
+      "failure": "Reading live overview counts via hub:read-overview fails or is unavailable while offline.",
+      "handling": "Preserve the offline state cleanly and show the offline home overview without full status panels."
+    }
+  ],
+  "data": [
+    {
+      "name": "overview-counts",
+      "owner": "hub-home",
+      "fields": [
+        "needs-you",
+        "active-tasks",
+        "reminders",
+        "projects",
+        "agents"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "home-overview",
+      "owner": "hub-home",
+      "fields": [
+        "summary-tiles",
+        "status-chips",
+        "primary-action-destinations"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
