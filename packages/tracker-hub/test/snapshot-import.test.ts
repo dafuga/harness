@@ -122,11 +122,10 @@ test('MOCK signed NUC claim holds only the overlapping Mac launch during a start
 		}
 	}));
 
-type SplitFixture = Awaited<ReturnType<typeof splitClaimsFixture>>;
 function splitRuntime(
 	db: DatabaseSync,
 	root: string,
-	{ hub, mac, signed }: SplitFixture,
+	{ hub, mac, signed }: Awaited<ReturnType<typeof splitClaimsFixture>>,
 	{ lease, launched }: { lease: { job: string; owner: string }; launched: string[] }
 ) {
 	return new TrackerNativeRuntimeService(db, {
