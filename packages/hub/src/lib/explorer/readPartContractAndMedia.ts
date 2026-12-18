@@ -32,7 +32,10 @@ function extractPropNames(source: string): string[] {
 	if (!match) return [];
 	const names: string[] = [];
 	for (const raw of match[1].split(',')) {
-		const token = raw.trim().replace(/^\/\/.*$/gm, '').trim();
+		const token = raw
+			.trim()
+			.replace(/^\/\/.*$/gm, '')
+			.trim();
 		if (!token) continue;
 		const idMatch = token.match(/^([A-Za-z_]\w*)/);
 		if (idMatch) names.push(idMatch[1]);

@@ -1,6 +1,8 @@
 // @harness-uid u_h2dfcusvfl
 // @harness-uid u_3b7k2m9qxe
-import { handleHome } from '../handleHome';
+import { createFactoryRouteHandler } from '../../../../lib/factories/hubApiFactoryDispatch';
 
-export const POST = handleHome;
-export const DELETE = handleHome;
+const handler = createFactoryRouteHandler('AgentsFactory');
+
+export const POST = handler;
+export const DELETE = handler;

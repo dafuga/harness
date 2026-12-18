@@ -1,5 +1,7 @@
 // @harness-uid u_ilmf6jcere
-import { handlePush } from '../handlePush';
+import { createFactoryRouteHandler } from '../../../../lib/factories/hubApiFactoryDispatch';
 
-export const POST = handlePush;
-export const DELETE = handlePush;
+const handler = createFactoryRouteHandler('PushNotificationsFactory');
+
+export const POST = handler;
+export const DELETE = handler;

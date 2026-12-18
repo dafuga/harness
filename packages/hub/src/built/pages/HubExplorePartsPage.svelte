@@ -135,6 +135,16 @@
 				Status: {selectedFactory.status} · Steps: {selectedFactory.stepCount} · Used by:
 				{selectedFactory.usedBy.join(', ') || 'Not recorded'}
 			</p>
+			{#if selectedFactory.contract}
+				<p class="exp-meta">
+					Inputs: {selectedFactory.contract.inputs.join(', ') || 'None'} · Outputs:
+					{selectedFactory.contract.outputs.join(', ') || 'None'}
+				</p>
+				<p class="exp-meta">
+					States: {selectedFactory.contract.states.join(', ') || 'Default'} · Errors:
+					{selectedFactory.contract.errors.join(', ') || 'None declared'}
+				</p>
+			{/if}
 		</aside>
 	{:else if selectedUiPart}
 		<ExplorePartDetail part={selectedUiPart} />

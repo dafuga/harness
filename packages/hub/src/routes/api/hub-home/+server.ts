@@ -1,5 +1,7 @@
 // @harness-uid u_azvaimhkrl
-import { handleHome } from './handleHome';
+import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-export const GET = handleHome;
-export const PUT = handleHome;
+const handler = createFactoryRouteHandler('HomeFactory');
+
+export const GET = handler;
+export const PUT = handler;

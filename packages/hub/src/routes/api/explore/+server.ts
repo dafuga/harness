@@ -1,10 +1,4 @@
-import { json } from '@sveltejs/kit';
-import { readLiveProjectParts } from '../../../lib/explorer/readLiveProjectParts';
+import { serveExploreParts } from '../../../lib/factories/serveExploreApi';
 
 /** Thin bare-bones SvelteKit route delegating Explore live project parts to ExplorerFactory. */
-export function GET(): Response {
-	const snapshot = readLiveProjectParts();
-	return json(snapshot, {
-		headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }
-	});
-}
+export const GET = serveExploreParts;
