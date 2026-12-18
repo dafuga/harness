@@ -38,7 +38,7 @@ async function refusedHub() {
 const answering = (status: number, body: string) =>
 	listener((_request, response) => response.writeHead(status).end(body));
 
-function spoke(hubUrl: string, cachedPolicy?: object) {
+function spoke(hubUrl: string, cachedPolicy?: object, nodeScoped = false) {
 	const database = new DatabaseSync(':memory:');
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
 		type: 'session',
@@ -48,7 +48,7 @@ function spoke(hubUrl: string, cachedPolicy?: object) {
 		node: secondary,
 		role: 'spoke',
 		now,
-		links: [trackerUpstreamLink({ url: hubUrl }, fixtureSecret, 'hub', false)],
+		links: [trackerUpstreamLink({ url: hubUrl, nodeScoped }, fixtureSecret, 'hub', false)],
 		dispatch: {
 			policy: fixturePolicy(now, { node: secondary }),
 			scheduleDue: true,
@@ -92,6 +92,14 @@ for (const [name, open] of outages) {
 			peer.add('offline001');
 			await peer.runtime.scheduler!.tick(signal);
 			expect(peer.started()).toEqual(['offline001']);
+			const scoped = spoke(hub.url, undefined, true);
+			try {
+				scoped.add('offline002');
+				await scoped.runtime.scheduler!.tick(signal);
+				expect(scoped.started()).toEqual([]);
+			} finally {
+				scoped.database.close();
+			}
 		} finally {
 			peer.database.close();
 			await hub.close();

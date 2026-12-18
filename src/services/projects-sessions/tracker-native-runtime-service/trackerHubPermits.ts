@@ -16,7 +16,7 @@ export function spokeGrant(
 		const decision = await permit(itemId, token, signal).then(
 			(allowed) => (allowed ? ('granted' as const) : ('denied' as const)),
 			(error: unknown) =>
-				hubUnavailable(error) && mayStartAlone(itemId)
+				!scopedHub(options) && hubUnavailable(error) && mayStartAlone(itemId)
 					? ('unreachable' as const)
 					: ('denied' as const)
 		);
@@ -39,8 +39,13 @@ export function spokeAutomaticPermit(
 		source: TrackerLaunchIntent['source']
 	) =>
 		permit(id, token, signal, 'automatic').catch(
-			(error: unknown) => source === 'due' && hubUnavailable(error) && localPermit()
+			(error: unknown) =>
+				source === 'due' && !scopedHub(options) && hubUnavailable(error) && localPermit()
 		);
+}
+
+function scopedHub(options: TrackerNativeRuntimeOptions) {
+	return options.links?.some((link) => (link.link ?? 'hub') === 'hub' && link.nodeScoped);
 }
 
 function hubPermit(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {

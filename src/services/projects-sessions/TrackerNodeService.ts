@@ -20,6 +20,7 @@ import {
 	unavailable
 } from './tracker-node-service/trackerNodeListeners';
 import { trackerNodeOwnership } from './tracker-node-service/trackerNodeOwnership';
+import { trackerJobsRuntime } from './tracker-node-service/trackerJobsRuntime';
 import { trackerNodeRuntime } from './tracker-node-service/trackerNodeRuntime';
 import { TrackerNodeStartupError } from './tracker-node-service/TrackerNodeStartupError';
 import { holdLegacySupervisorSocket } from './tracker-node-service/holdLegacySupervisorSocket';
@@ -42,6 +43,7 @@ export class TrackerNodeService {
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
 			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
+				jobs: trackerJobsRuntime(owner.runtime, options, logTickFailure),
 				ticks: trackerSealedTicks(owner.database, config.node, enrolledScopes),
 				onError: logTickFailure
 			});

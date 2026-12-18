@@ -3,17 +3,11 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TrackerJobProcessAdapter } from '../../../adapters/projects-sessions/TrackerJobProcessAdapter';
 import { TrackerMachineSamplerAdapter } from '../../../adapters/projects-sessions/TrackerMachineSamplerAdapter';
-import {
-	canonicalNode,
-	trackerFleetNodes
-} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import { planNativeLaunch } from './planNativeLaunch';
 import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../utils/agents-providers/parseTrackerModelSpec';
-import type { TrackerItemInput } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
-import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
-import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import { localTrackerQuotaUsage } from '../tracker-native-runtime-service/localTrackerQuotaUsage';
 import { trackerFleetMachineStore } from '../tracker-native-runtime-service/nativeTrackerLinks';
 import type { TrackerGuestAuthWriter } from '../tracker-native-runtime-service/nativeTrackerHostEffects.types';
@@ -35,33 +29,63 @@ export function trackerNodeRuntime(
 ): TrackerNativeRuntimeOptions {
 	const secret = readPrivateText(config.syncSecretFile).trim();
 	if (secret.length < 16) throw new TypeError('Tracker sync key is too short');
+	if (config.role === 'spoke' && config.jobs) {
+		if (config.node !== 'daniel-primary-mbp' || !config.upstream.nodeScoped || config.peer)
+			throw new TypeError('Tracker jobs require the node-scoped primary Mac spoke');
+		// Keep the data plane independent of job credentials and ownership.
+		const links = spokeLinks(config, secret);
+		return {
+			node: config.node,
+			role: 'spoke',
+			links,
+			hostEffectsHeld: true,
+			requestedJobs: config.jobs === true ? undefined : config.jobs,
+			jobs:
+				config.hostEffects?.mode === 'active'
+					? (owns) => jobOptions(config, secret, owns, writeGuestAuth)
+					: false
+		};
+	}
+	return nativeOptions(config, secret, writeGuestAuth);
+}
+
+function jobOptions(
+	config: TrackerNodeConfig,
+	secret: string,
+	owns: (job: string) => boolean,
+	writer?: TrackerGuestAuthWriter
+) {
+	const options = nativeOptions(config, secret, writer, owns);
+	return {
+		...options,
+		ownsJob: owns,
+		role: 'hub' as const,
+		fleetLinks: options.links,
+		links: undefined,
+		syncResponder: undefined
+	};
+}
+
+function nativeOptions(
+	config: TrackerNodeConfig,
+	secret: string,
+	writeGuestAuth?: TrackerGuestAuthWriter,
+	owns?: (job: string) => boolean
+): TrackerNativeRuntimeOptions {
 	const hostEffectsHeld = config.hostEffects?.mode === 'held';
-	const notification = hostEffectsHeld ? undefined : trackerNodeNotifications(config);
-	const ladderConfig = { autolaunch: trackerNodeRouting(config) };
+	const ladderConfig = { autolaunch: trackerNodeRouting(config, owns?.('model-status') ?? false) };
 	const ladder = ladderFrom(ladderConfig);
 	return {
 		node: config.node,
 		role: config.role,
-		phoneWrite: configuredPhoneWrite(),
-		backupDirectory: config.backupDirectory,
-		backup: configuredTrackerBackups(config),
-		notification,
-		hostEffects: configuredHostEffects(config, writeGuestAuth),
-		hostEffectsHeld,
-		// Held and effect-free rehearsal nodes never notify anyone.
-		webPush: config.hostEffects?.mode === 'active' ? { database: config.database } : undefined,
+		...nativeEffects(config, hostEffectsHeld, writeGuestAuth, owns),
 		manualLaunch: true,
 		ladderConfig,
 		automaticEnabled: trackerAutomaticSetting(config),
 		machineSampler: new TrackerMachineSamplerAdapter(config.node, configuredTmux(config)),
 		quotaUsage: localTrackerQuotaUsage,
 		syncResponder: configuredSyncResponder(config, secret),
-		outgoingProvider: configuredOutgoingProvider(config, {
-			gmail: process.env.HARNESS_TRACKER_OUTGOING_GMAIL_BINDING,
-			providers: process.env.HARNESS_TRACKER_OUTGOING_BINDINGS
-		}),
 		...(config.role === 'spoke' && { links: spokeLinks(config, secret) }),
-		...(config.role === 'hub' && notification?.webhook && { recurring: boxJobs(config) }),
 		validateModel(model) {
 			parseTrackerModelSpec(String(model), ladder);
 		},
@@ -69,10 +93,10 @@ export function trackerNodeRuntime(
 	};
 }
 
-// Only the hub reads model-status.md; its table reaches the other computers through sync.
-function trackerNodeRouting({ role, routing }: TrackerNodeConfig) {
+// Only the owner reads model-status.md.
+function trackerNodeRouting({ role, routing }: TrackerNodeConfig, jobs: boolean) {
 	const file = routing?.modelStatusFile ?? join(homedir(), 'coding', 'model-status.md');
-	return { ...routing, modelStatusFile: role === 'hub' ? file : undefined };
+	return { ...routing, modelStatusFile: jobs || role === 'hub' ? file : undefined };
 }
 
 /** The sampler labels agent sessions with their tmux names when it knows the executable. */
@@ -89,8 +113,8 @@ function boxJobs({ database }: TrackerNodeConfig) {
 }
 
 /** A live hub backs itself up. Held and effect-free rehearsal nodes never write backups. */
-function configuredTrackerBackups(config: TrackerNodeConfig) {
-	if (config.role !== 'hub' || config.hostEffects?.mode !== 'active') return undefined;
+function configuredTrackerBackups(config: TrackerNodeConfig, jobs: boolean) {
+	if ((!jobs && config.role !== 'hub') || config.hostEffects?.mode !== 'active') return undefined;
 	const shared = join(homedir(), 'backups', 'tracker');
 	return {
 		directory: config.backupDirectory ?? join(shared, 'native'),
@@ -135,14 +159,15 @@ function configuredPhoneWrite(): TrackerNativeRuntimeOptions['phoneWrite'] {
 
 function configuredHostEffects(
 	config: TrackerNodeConfig,
-	writeGuestAuth?: TrackerGuestAuthWriter
+	writeGuestAuth?: TrackerGuestAuthWriter,
+	owns?: (job: string) => boolean
 ): TrackerNativeRuntimeOptions['hostEffects'] {
 	const effects = config.hostEffects;
 	if (effects?.mode !== 'active') return undefined;
 	const { launch, watchdog, adapter } = effects;
 	return {
-		launch,
-		watchdog,
+		launch: owns && (!owns('starts') || !owns('claims')) ? undefined : launch,
+		watchdog: owns && !owns('chief') ? undefined : watchdog,
 		workerClient: {
 			node: config.node,
 			role: config.role,
@@ -163,56 +188,39 @@ function spokeLinks(config: Extract<TrackerNodeConfig, { role: 'spoke' }>, secre
 	return links;
 }
 
-function planNativeLaunch(
-	fields: TrackerItemInput,
-	current: TrackerItemSnapshot | undefined,
-	node: string,
-	source: 'manual' | 'automatic'
+function nativeEffects(
+	config: TrackerNodeConfig,
+	hostEffectsHeld: boolean,
+	writeGuestAuth?: TrackerGuestAuthWriter,
+	owns?: (job: string) => boolean
 ) {
-	const desired = String(fields.computer ?? current?.computer ?? 'auto');
-	const target = launchTarget(desired, node);
-	if (current?.auto && (current.status === 'open' || current.status === 'in_progress')) {
-		return existingNativeLaunch(fields, current, target);
-	}
-	return {
-		...fields,
-		computer: target,
-		launch_target: target,
-		launch_source: source,
-		launch_pick: null
-	};
-}
+	const notification = hostEffectsHeld
+		? undefined
+		: trackerNodeNotifications(config, Boolean(owns));
 
-function existingNativeLaunch(
-	fields: TrackerItemInput,
-	current: TrackerItemSnapshot,
-	target: string
-) {
-	const previousTarget = current.launch_target ?? current.computer ?? target;
-	const optionsMatch = (['project', 'repo', 'model'] as const).every(
-		(key) => (fields[key] ?? current[key]) === current[key]
-	);
-	const sensitiveMatches =
-		Boolean(fields.sensitive ?? current.sensitive) === Boolean(current.sensitive);
-	if (target !== previousTarget || !optionsMatch || !sensitiveMatches) {
-		throw trackerItemError(
-			'launch already queued; cancel it before changing its target or options',
-			409
-		);
-	}
+	const enabled = (job: string) => (owns ? owns(job) : config.role === 'hub');
 	return {
-		...fields,
-		auto: current.auto,
-		computer: current.computer,
-		launch_target: previousTarget,
-		launch_source: current.launch_source
+		phoneWrite: configuredPhoneWrite(),
+		backupDirectory: config.backupDirectory,
+		backup: configuredTrackerBackups(config, enabled('backup')),
+		notification,
+		hostEffects: configuredHostEffects(config, writeGuestAuth, owns),
+		hostEffectsHeld,
+		// Held and effect-free rehearsal nodes never notify anyone.
+		webPush:
+			(!owns || owns('web-push')) && config.hostEffects?.mode === 'active'
+				? { database: config.database }
+				: undefined,
+		outgoingProvider: !enabled('drafts')
+			? undefined
+			: configuredOutgoingProvider(
+					config,
+					{
+						gmail: process.env.HARNESS_TRACKER_OUTGOING_GMAIL_BINDING,
+						providers: process.env.HARNESS_TRACKER_OUTGOING_BINDINGS
+					},
+					Boolean(owns)
+				),
+		...(enabled('recurring') && notification?.webhook && { recurring: boxJobs(config) })
 	};
-}
-
-function launchTarget(input: string, node: string) {
-	const wanted = input.trim().toLowerCase();
-	if (wanted === 'auto' || !wanted) return node;
-	const target = canonicalNode(wanted, {});
-	if (target === node || trackerFleetNodes.includes(target)) return target;
-	throw trackerItemError('computer must be mac, mb2, box, auto, or this Tracker node');
 }

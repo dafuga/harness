@@ -1,0 +1,47 @@
+{
+	"name": "yhr4j6",
+	"goal": "Prove only one caught-up primary spoke runs jobs and sync survives lease loss",
+	"createdAt": "2026-12-17T20:58:25.402Z",
+	"updatedAt": "2026-12-17T21:19:39.095Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-17T21:01:28.879Z",
+			"evidence": "Revised #2145 and 043pkp. Scoped primary only, signed atomic lease, expiry and catch-up, independent sync, offline proof."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-17T21:18:33.250Z",
+			"evidence": "Node-scoped primary data runtime, fenced job supervisor and stable automatic start receipts with B1. Runbook supplement covers unavailable routes and handoff."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-17T21:19:39.095Z",
+			"evidence": "MOCK authority and native supervisor exercise contention, recovery, late writes, per-job gating and shared receipts. Existing outage matrix now exercises scoped and legacy spokes."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

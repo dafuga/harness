@@ -1,0 +1,154 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, vi } from 'vitest';
+import { phaseFiveFixture } from '../../../packages/tracker-hub/test/support/phaseFiveFixture';
+import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
+import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
+import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
+import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
+import {
+	trackerJobsLease,
+	recordTrackerStart
+} from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
+import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
+import { withTempDir } from '../../support/temporary';
+
+import { authority, synced, node, secret } from '../../support/trackerJobsAuthority';
+test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
+	const f = phaseFiveFixture({ mock: true });
+	const hub = authority(f.now);
+	const data = await synced(f.now);
+	const process = () => trackerJobsLease(data.runtime, hub.link, f.now);
+	const a = process(),
+		b = process();
+	const refresh = (client: ReturnType<typeof process>) => client.refresh(data.signal);
+	try {
+		const results = await Promise.all([refresh(a), refresh(b)]);
+		expect(results.filter(Boolean)).toHaveLength(1);
+		const first = results[0]!;
+		expect(first.grants.get('starts')).toBe(1);
+		const record = recordTrackerStart(data.runtime, hub.link, a.owner, first);
+		expect(await record('task', 'attempt', data.signal)).toBe(true);
+		expect(await record('task', 'attempt', data.signal)).toBe(false);
+		f.at(f.now() + 10000);
+		expect(await refresh(a)).toBe(first);
+		hub.disabled.add('starts');
+		const partial = (await refresh(a))!;
+		expect(first.valid()).toBe(false);
+		expect(await record('task', 'stale', data.signal)).toBe(false);
+		expect(partial.grants.has('starts')).toBe(false);
+		expect(partial.grants.has('backup')).toBe(true);
+		hub.state.loseReply = true;
+		expect(await refresh(a)).toBeUndefined();
+		expect(partial.valid()).toBe(false);
+		hub.state.loseReply = false;
+		expect(await refresh(b)).toBeUndefined();
+		f.at(f.now() + 30001);
+		hub.state.max = 1;
+		expect(await refresh(b)).toBeUndefined();
+		data.runtime.store.writeMeta({ pull_cursor: '1' });
+		hub.disabled.clear();
+		const restart = process();
+		expect(await refresh(restart)).toBeUndefined();
+		await refresh(restart);
+		const resumed = (await refresh(restart))!;
+		expect(resumed.grants.get('starts')).toBe(2);
+		hub.state.online = false;
+		expect(await refresh(restart)).toBeUndefined();
+		expect(resumed.valid()).toBe(false);
+		expect(data.runtime.spokeStatus()).toMatchObject({ connected: true });
+	} finally {
+		await data.close();
+	}
+});
+
+test('MOCK the native supervisor fences late writes and API requests without stopping sync', async () => {
+	const f = phaseFiveFixture({ mock: true });
+	const hub = authority(f.now);
+	hub.disabled.add('landing');
+	const data = await synced(f.now);
+	const stop = new AbortController();
+	const errors = vi.fn();
+	const jobs = trackerJobsRuntime(
+		data.runtime,
+		{
+			node,
+			role: 'spoke',
+			links: [hub.link],
+			jobs: (ownsJob) => ({
+				node,
+				role: 'hub',
+				now: f.now,
+				ownsJob,
+				notification: { ...f.options, queue: f.queue }
+			})
+		},
+		errors
+	)!;
+	if (!jobs) throw new Error('Missing jobs');
+	const service = new TrackerSupervisorService(data.runtime, { jobs });
+	const api = (path: string) =>
+		trackerNodeApi(new Request('http://fixture.invalid' + path), data.runtime, service, 'fixture');
+	f.service.enqueue({ kind: 'autolaunch', key: 'summary', payload: {} });
+	const running = jobs.run(stop.signal);
+	try {
+		await expect.poll(() => f.effects.length).toBe(1);
+		expect(errors).not.toHaveBeenCalled();
+		expect((await api('/coordination/landing')).status).toBe(503);
+		expect((await api('/health')).status).toBe(200);
+		expect(await (await api('/status')).json()).toMatchObject({
+			role: 'spoke',
+			native: { notification_tick: true }
+		});
+		const old = jobs.current('/items')!.store;
+		const write = old.database.prepare('INSERT INTO meta(k,v) VALUES (?,?)');
+		f.at(f.now() + 30000);
+		expect(() => write.run('stale', '1')).toThrow(/lease lost/);
+		expect((await api('/backup/now')).status).toBe(503);
+		expect(data.runtime.store.getMeta('stale')).toBeNull();
+		expect(data.runtime.spokeStatus()).toMatchObject({ connected: true });
+	} finally {
+		stop.abort();
+		await running;
+		await data.close();
+	}
+});
+
+test('only explicit active primary spoke configuration can construct job ports', () =>
+	withTempDir('jobs-', (root) => {
+		const path = join(root, 'node.json');
+		const syncSecretFile = join(root, 'key');
+		writeFileSync(syncSecretFile, secret, { mode: 0o600 });
+		const load = (overrides: object = {}) => {
+			writeFileSync(
+				path,
+				JSON.stringify({
+					version: 1,
+					node,
+					role: 'spoke',
+					jobs: true,
+					syncSecretFile,
+					database: join(root, 'db'),
+					legacyFenceFile: join(root, 'fence'),
+					apiPort: 41234,
+					upstream: { url: 'https://fixture.invalid', nodeScoped: true },
+					hostEffects: { mode: 'held' },
+					...overrides
+				}),
+				{ mode: 0o600 }
+			);
+			return trackerNodeRuntime(loadTrackerNodeConfig(path));
+		};
+		expect(() => load({ node: 'dcnuc3' })).toThrow(/primary Mac/);
+		expect(() => load({ upstream: { url: 'https://fixture.invalid' } })).toThrow(/node-scoped/);
+		expect(load().jobs).toBe(false);
+		const active = load({ hostEffects: { mode: 'active', checkpoint: 'fixture' } });
+		expect(active.role).toBe('spoke');
+		expect(active.syncResponder).toBeUndefined();
+		expect(active.links).toHaveLength(1);
+		expect(load({ jobs: ['backup'] }).requestedJobs).toEqual(['backup']);
+		expect(() => load({ jobs: ['unknown'] })).toThrow();
+		if (!active.jobs) throw new Error('Missing jobs');
+		expect(active.jobs(() => false).backup).toBeUndefined();
+		expect(active.jobs(() => true).backup).toBeDefined();
+	}));

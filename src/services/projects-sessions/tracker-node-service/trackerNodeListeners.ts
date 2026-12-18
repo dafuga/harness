@@ -99,6 +99,20 @@ function trackerCompatibleApi(
 	checkpoint: string
 ) {
 	const path = new URL(request.url).pathname;
+	const selected = ['/health', '/status', '/changes', '/sync'].includes(path)
+		? runtime
+		: supervisor.jobRuntime(path);
+	if (!selected) return unavailable();
+	return route(request, selected, supervisor, checkpoint);
+}
+
+function route(
+	request: Request,
+	runtime: TrackerNativeRuntimeService,
+	supervisor: TrackerSupervisorService,
+	checkpoint: string
+) {
+	const path = new URL(request.url).pathname;
 	switch (`${request.method} ${path}`) {
 		case 'POST /items':
 			return reportDuplicateAdd(runtime.items.handle(request), runtime.store, runtime.now);
@@ -161,6 +175,7 @@ function trackerNodeStatus(
 	supervisor: TrackerSupervisorService,
 	checkpoint: string
 ) {
+	runtime = supervisor.jobRuntime('/status') ?? runtime;
 	return Response.json({
 		...supervisor.status(),
 		muse_quota: trackerMuseBudget(runtime.now()),

@@ -19,6 +19,6 @@ export function openTrackerReviewStore(
 	});
 	if (store.getMeta(chiefReviewSinceKey) === null)
 		store.writeMeta({ [chiefReviewSinceKey]: String(now()) });
-	if (role === 'hub') migrateTrackerChiefReviews(store);
+	if (role === 'hub' && options.ownsJob?.('reviews') !== false) migrateTrackerChiefReviews(store);
 	return store;
 }

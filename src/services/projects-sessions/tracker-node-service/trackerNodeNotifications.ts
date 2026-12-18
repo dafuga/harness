@@ -12,11 +12,12 @@ import { allowedTrackerTransport } from './trackerUpstreamLink';
 import { TrackerNodeTransportError } from './TrackerNodeTransportError';
 
 export function trackerNodeNotifications(
-	config: TrackerNodeConfig
+	config: TrackerNodeConfig,
+	jobs = false
 ): TrackerNativeNotificationOptions | undefined {
 	const { notifications, node, role } = config;
 	if (!notifications) return undefined;
-	if (role === 'spoke' && notifications.webhook) {
+	if (!jobs && role === 'spoke' && notifications.webhook) {
 		throw new TypeError('Tracker webhook requires a hub');
 	}
 	const targets = new Map(
