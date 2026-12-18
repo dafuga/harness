@@ -1,0 +1,29 @@
+[Unit]
+Description=Harness protected browser broker
+Requires=docker.service
+After=docker.service
+ConditionPathExists=/etc/harness-browser/operator.json
+ConditionPathExists=/var/lib/harness-browser/executor-key.pem
+
+[Service]
+Type=simple
+User=harness-browser-executor
+Group=harness-browser-api
+SupplementaryGroups=harness-browser-executor docker
+WorkingDirectory=/opt/harness-browser
+Environment=HOME=/var/lib/harness-browser
+Environment=PATH=/usr/bin:/bin
+ExecStart=/opt/harness-browser/node /opt/harness-browser/linux-browser.mjs
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/harness-browser /var/lib/harness-browser-api
+LimitCORE=0
+TimeoutStopSec=100
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
