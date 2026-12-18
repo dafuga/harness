@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { z } from 'zod';
+import { componentMappings, type wiring } from './uiWiringPlan';
 import type { Browser } from '@playwright/test';
 import { pickArtboardForViewport } from './uiWiringArtboards';
 import { buildCalloutLists, measureBindings, openArtboard } from './uiWiringMeasure';
@@ -38,7 +40,7 @@ export async function appendCroppedComponents(
 	comps: string[],
 	views: AnnotatedView[]
 ): Promise<void> {
-	for (const comp of comps) {
+	for (const comp of comps.filter(isChildComponent)) {
 		if (ctx.compBoards.some((b) => b.component === comp)) continue;
 		const compIdx = new Set(
 			ctx.bindings.map((b, i) => (b.component === comp ? i : -1)).filter((i) => i >= 0)
@@ -122,4 +124,40 @@ export async function appendDedicatedComponents(
 			}
 		}
 	}
+}
+
+export function isChildComponent(path: string) {
+	return !path.includes('/pages/');
+}
+
+export function componentSheets(plan: z.infer<typeof wiring>) {
+	if (plan.kind !== 'page') return [];
+	return componentMappings(plan)
+		.filter(({ component }) => isChildComponent(component))
+		.map((summary, index) => {
+			const component = summary.component;
+			const title = componentTitle(component);
+			const bindings = plan.bindings.filter((b) => b.component === component);
+			const views = plan.views?.filter(
+				(view) => view.scope === 'component' && view.component === component
+			);
+			const sheet: z.infer<typeof wiring> = {
+				version: 1,
+				kind: 'component',
+				target: title,
+				model: plan.model,
+				components: [summary],
+				bindings,
+				views,
+				inventory: plan.inventory.filter((item) =>
+					bindings.some((b) => b.kind === item.kind && b.selector === item.selector)
+				),
+				states: plan.states,
+				issues: [
+					'Review this component separately. States describe the parent page ' + plan.target + '.',
+					...(!views?.length ? ['No component preview available.'] : [])
+				]
+			};
+			return { component, path: `components/${index + 1}-${title}.html`, sheet };
+		});
 }

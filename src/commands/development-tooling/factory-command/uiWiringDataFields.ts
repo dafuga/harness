@@ -5,6 +5,9 @@ export interface ExtractedDataField {
 	tag: string;
 	selector: string;
 	field: string;
+	component?: string;
+	list?: { itemFields: string[] };
+	operations?: { label: string; selectors: string[] }[];
 	label: string;
 }
 
@@ -29,33 +32,89 @@ function pageContentSlice(html: string): string {
 	return mainMatch ? mainMatch[1] : '';
 }
 
-function extractGridFields(content: string, out: ExtractedDataField[], seen: Set<string>): void {
-	const liRe = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
-	let match: RegExpExecArray | null;
-	let idx = 0;
-	while ((match = liRe.exec(content)) !== null) {
-		idx += 1;
-		const item = match[1];
-		const qMatch = /<h2\b[^>]*class="[^"]*\bny-q\b[^"]*"[^>]*>([\s\S]*?)<\/h2>/i.exec(item);
-		if (qMatch) {
-			const label = stripTags(qMatch[1]);
-			const selector = `main .ny-grid > li:nth-of-type(${idx}) .ny-q`;
-			if (label && !seen.has(selector)) {
-				seen.add(selector);
-				out.push({ tag: 'h2', selector, field: label, label });
-			}
+function attribute(tag: string, key: string) {
+	return new RegExp(`\\s${key}=["']([\\w-]+)["']`, 'i').exec(tag)?.[1];
+}
+
+function buttonSelector(tag: string) {
+	const id = attribute(tag, 'id');
+	const cls = attribute(tag, 'class');
+	if (id) return '#' + id;
+	return cls ? 'button.' + cls : '';
+}
+
+function rowData(html: string) {
+	const fields = new Map<string, string>();
+	for (const [, key, text] of html.matchAll(
+		/<(?:h2|p|div)\b[^>]*class=["'][^"']*\bny-(q|state|project|kind)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:h2|p|div)>/gi
+	))
+		fields.set(key === 'q' ? 'title' : key, stripTags(text));
+	for (const [, key] of html.matchAll(/\sdata-field=["']([\w-]+)["']/gi)) fields.set(key, key);
+	const buttons = [...html.matchAll(/(<button\b[^>]*>)([\s\S]*?)<\/button>/gi)].map(
+		([, tag, body]) => ({
+			label: stripTags(body),
+			selector: buttonSelector(tag),
+			action: attribute(tag, 'data-action')
+		})
+	);
+	const signature = JSON.stringify([
+		Array.from(fields.keys()),
+		buttons.map((b) => [b.label, b.action]),
+		[...html.matchAll(/\shref=["']([^"']*)/gi)].map((m) => m[1])
+	]);
+	return { fields, buttons, signature };
+}
+
+function sameRows(rows: ReturnType<typeof rowData>[]) {
+	return (
+		rows.length > 1 &&
+		rows[0].fields.size > 0 &&
+		rows.every((row) => row.signature === rows[0].signature)
+	);
+}
+
+function extractGridFields(content: string, out: ExtractedDataField[]) {
+	for (const [, tag, body] of content.matchAll(/(<[uo]l\b[^>]*>)([\s\S]*?)<\/[uo]l>/gi)) {
+		const name = attribute(tag, 'data-list');
+		if (!name && !/class=["'][^"']*\bny-grid\b/.test(tag)) continue;
+		const rows = [...body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => rowData(m[1]));
+		const first = rows[0];
+		const repeated = sameRows(rows);
+		const selector = name ? `[data-list="${name}"]` : 'main .ny-grid';
+		if (name || repeated) {
+			const field = name ?? attribute(tag, 'id') ?? 'items';
+			const itemFields = [...new Set(rows.flatMap((row) => Array.from(row.fields.keys())))];
+			const operations = repeated
+				? first.buttons.flatMap(({ label }, i) => {
+						const selectors = rows.flatMap((row) =>
+							row.buttons[i].selector ? [row.buttons[i].selector] : []
+						);
+						return label && selectors.length === rows.length ? [{ label, selectors }] : [];
+					})
+				: [];
+			out.push({
+				tag: tag.slice(1, 3),
+				selector,
+				field,
+				label: field,
+				list: { itemFields },
+				component: attribute(tag, 'data-component'),
+				operations
+			});
+			continue;
 		}
-		const stateMatch = /<div\b[^>]*class="[^"]*\bny-state\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(
-			item
-		);
-		if (stateMatch) {
-			const label = stripTags(stateMatch[1]);
-			const selector = `main .ny-grid > li:nth-of-type(${idx}) .ny-state`;
-			if (label && !seen.has(selector)) {
-				seen.add(selector);
-				out.push({ tag: 'div', selector, field: label, label });
+		rows.forEach(({ fields }, i) => {
+			for (const [key, label] of fields) {
+				if (!label || !['title', 'state'].includes(key)) continue;
+				const title = key === 'title';
+				out.push({
+					tag: title ? 'h2' : 'div',
+					selector: `${selector} > li:nth-of-type(${i + 1}) .ny-${title ? 'q' : 'state'}`,
+					field: label,
+					label
+				});
 			}
-		}
+		});
 	}
 }
 
@@ -109,7 +168,7 @@ export function extractHtmlDataFields(html: string): ExtractedDataField[] {
 	if (!content) return [];
 	const out: ExtractedDataField[] = [];
 	const seen = new Set<string>();
-	extractGridFields(content, out, seen);
+	extractGridFields(content, out);
 	extractSingleFields(content, out, seen);
 	return out;
 }
@@ -145,8 +204,14 @@ export function extractArtboardDataFields(
 	);
 	const preferred = boards.find((b) => b.viewport === 'desktop') ?? boards[0];
 	if (!preferred) return [];
-	if (input.kind === 'component') return extractShellDataFields(preferred.html);
-	return extractHtmlDataFields(preferred.html);
+	if (input.kind === 'component')
+		return [...extractShellDataFields(preferred.html), ...extractHtmlDataFields(preferred.html)];
+	const fields = extractHtmlDataFields(preferred.html);
+	for (const row of fields) {
+		if (row.list && row.selector === 'main .ny-grid' && row.field === 'items')
+			row.field = row.label = target.replace(/^Hub|Page$/g, '') || 'items';
+	}
+	return fields;
 }
 
 export function withArtboardData(

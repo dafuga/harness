@@ -1,8 +1,10 @@
 // @harness-uid u_kw7hf3onif
+import { toPascalCase } from '../../../core/case';
 import { z } from 'zod';
 import { canonicalSelectorId, inferRoutePath, isShellChromeSelector } from './uiWiringGuard';
 
 const record = z.record(z.string(), z.unknown());
+export const listShape = z.object({ itemFields: z.array(z.string().min(1).max(80)).max(100) });
 const controls = new Set(['button', 'input', 'select', 'textarea', 'a', 'form', 'summary']);
 const roles = new Set([
 	'button',
@@ -55,6 +57,8 @@ function identify(row: z.infer<typeof record>, i: number) {
 		selector: string;
 		label: string;
 		component?: string;
+		list?: z.infer<typeof listShape>;
+		listOwner?: string;
 		route?: string;
 	}> = [];
 	if (route) {
@@ -73,8 +77,16 @@ function identify(row: z.infer<typeof record>, i: number) {
 			label: first(row.label, row.text, attrs['aria-label'], attrs.title, row.action, selector)
 		});
 	}
-	if (field || ['input', 'select', 'textarea', 'output'].includes(tag))
-		items.push({ ...base, kind: 'field', selector, label: first(field, row.name, selector) });
+	if (field || ['input', 'select', 'textarea', 'output'].includes(tag)) {
+		const list = listShape.safeParse(row.list).data;
+		items.push({
+			...base,
+			kind: 'field',
+			selector,
+			label: first(field, row.name, selector),
+			...(list ? { list } : {})
+		});
+	}
 	return items;
 }
 
@@ -131,6 +143,7 @@ function mergeDuplicate(
 		!isDerivedLabel(item.label, item.selector, item.route);
 	return {
 		...prev,
+		...(item.list ? { list: item.list, listOwner: item.listOwner } : {}),
 		kind: prev.kind === 'route' || item.kind === 'route' ? ('route' as const) : prev.kind,
 		route: prev.route ?? item.route,
 		component: prev.component ?? item.component,
@@ -139,13 +152,53 @@ function mergeDuplicate(
 	};
 }
 
+function listOwner(name: string) {
+	return toPascalCase(name.replace(/s$/i, '')) + 'List';
+}
+
+export function rowOperations(value: unknown[]) {
+	const aliases = new Map<
+		string,
+		{ selector: string; label: string; component?: string; listOwner: string }
+	>();
+	const collection = z.object({
+		list: listShape,
+		field: z.string(),
+		component: z.string().optional(),
+		operations: z.array(z.object({ label: z.string(), selectors: z.array(z.string()).nonempty() }))
+	});
+	for (const raw of value) {
+		const row = collection.safeParse(raw).data;
+		if (!row) continue;
+		for (const { label, selectors } of row.operations) {
+			for (const id of selectors)
+				aliases.set(id, {
+					selector: selectors[0],
+					label,
+					component: row.component,
+					listOwner: listOwner(row.field)
+				});
+		}
+	}
+	return aliases;
+}
+
 export function inventoryItems(value: unknown) {
-	const items = rows(value).flatMap((row, i) => {
+	const source = rows(value);
+	const aliases = rowOperations(source);
+	const items = source.flatMap((row, i) => {
 		const result = record.safeParse(row);
 		return result.success ? identify(result.data, i) : [];
 	});
 	const merged = new Map<string, (typeof items)[number]>();
-	for (const item of items) {
+	for (const original of items) {
+		const operation =
+			original.kind === 'action' &&
+			aliases.get(canonicalSelectorId(original.selector) ?? original.selector);
+		const item = operation
+			? { ...original, ...operation, component: original.component ?? operation.component }
+			: original;
+		if (item.list) item.listOwner = listOwner(item.label);
 		const id = canonicalSelectorId(item.selector);
 		const group = item.kind === 'field' ? 'field' : 'interactive';
 		const key = id ? `${group} ${id}` : `${item.kind} ${item.selector}`;

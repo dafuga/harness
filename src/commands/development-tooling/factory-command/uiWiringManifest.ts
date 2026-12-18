@@ -2,10 +2,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
-import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
+import { isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog } from './uiWiringDiscovery';
-import { proposeUiWiring } from './uiWiringPropose';
+import { mergeBindings, proposeUiWiring } from './uiWiringPropose';
 import { proposal, uiStates } from './uiWiringPlan';
 import { VIEWPORT_SIZES } from './uiWiringViews';
 
@@ -200,20 +200,12 @@ function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>[
 	return states;
 }
 
-function elementKey(b: { kind: string; selector: string }): string {
-	const id = canonicalSelectorId(b.selector);
-	const group = b.kind === 'field' ? 'field' : 'interactive';
-	return id ? `${group} ${id}` : `${b.kind} ${b.selector}`;
-}
-
 export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
 	const fallback = proposeUiWiring(root, input);
 	const rec = record.safeParse(raw).data;
 	if (!rec) return fallback;
 	const target =
 		str(input['validated target name']) || str(input['target name']) || str(input.name);
-	const fallbackRoutes = fallback.bindings.filter((b) => b.kind === 'route');
-	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route');
 	const catalog = discoverCatalog(root, input);
 	const rawBindings = Array.isArray(rec.bindings)
 		? rec.bindings
@@ -224,17 +216,7 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 					apiRequest: b.apiRequest ?? resolveStepApiRequest(b, catalog)
 				}))
 		: [];
-	const usedKeys = new Set<string>();
-	const usedProps = new Set<string>();
-	const bindings = [];
-	for (const b of [...fallbackRoutes, ...rawBindings, ...fallbackOther]) {
-		const elKey = elementKey(b);
-		const propKey = `${b.component} ${b.prop}`;
-		if (usedKeys.has(elKey) || usedProps.has(propKey)) continue;
-		usedKeys.add(elKey);
-		usedProps.add(propKey);
-		bindings.push(b);
-	}
+	const bindings = mergeBindings(fallback.bindings, rawBindings, input);
 	const candidate = { bindings, states: mergeStates(rec.states, fallback.states) };
 	return proposal.safeParse(candidate).success ? candidate : fallback;
 }

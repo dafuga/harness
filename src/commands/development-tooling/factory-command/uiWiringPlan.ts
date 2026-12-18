@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
-import { inventoryItems } from './uiWiringInventory';
+import { inventoryItems, listShape } from './uiWiringInventory';
 import { resolveOwner } from './uiWiringRegistry';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
@@ -25,6 +25,7 @@ const component = z
 const binding = z.object({
 	kind: z.enum(['action', 'field', 'route']),
 	selector: label,
+	list: listShape.optional(),
 	label,
 	component,
 	prop: identifier,
@@ -55,7 +56,14 @@ export const wiring = z.strictObject({
 	kind: z.enum(['page', 'component']).optional(),
 	model: z.string().trim().min(1).max(160).optional(),
 	inventory: z
-		.array(z.object({ kind: z.enum(['action', 'field', 'route']), selector: label, label }))
+		.array(
+			z.object({
+				kind: z.enum(['action', 'field', 'route']),
+				selector: label,
+				label,
+				list: listShape.optional()
+			})
+		)
 		.max(1000),
 	bindings: z
 		.array(
@@ -153,6 +161,10 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	});
 }
 
+export function bindingProp(b: z.infer<typeof binding>) {
+	return b.list ? b.prop + '[]' : b.prop;
+}
+
 export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>) {
 	const map = new Map<
 		string,
@@ -165,10 +177,11 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 			fields: [],
 			missingFactories: new Set<string>()
 		};
+		const prop = bindingProp(b);
 		const entry =
 			b.kind === 'route'
-				? `${b.prop} -> route ${b.route ?? b.step}${b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : ''}`
-				: `${b.prop} -> ${b.factory}.${b.step}`;
+				? `${prop} -> route ${b.route ?? b.step}${b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : ''}`
+				: `${prop} -> ${b.factory}.${b.step}`;
 		if (b.kind === 'field') row.fields.push(entry);
 		else row.actions.push(entry);
 		if (b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
