@@ -82,3 +82,17 @@ extension HubAccountSession {
         }
     }
 }
+
+extension HubAccountSession {
+    /// Kept outside the page allowlist. A broker rejection must never erase the Hub session.
+    func protectedRequest(_ path: String, body: Data, done: @escaping Answer) {
+        queue.async {
+            guard let origin = self.origin, let credential = self.live() else {
+                return done(.failure(.signedOut))
+            }
+            let call = HubAccountCall(method: "POST", path: "/api/protected-browser",
+                                      query: ["path": path], body: body)
+            self.send(call, origin, credential.token, done)
+        }
+    }
+}

@@ -8,7 +8,7 @@ enum PhoneSignInError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .google: "Google sign-in didn’t finish. Try again."
-        case .refused: "The protected browser didn’t accept this sign-in. Use the Google account it was set up with."
+        case .refused: "The protected browser didn’t accept this sign-in. Check the connected account."
         case .anotherPhone: "Another phone is already connected to this browser. An administrator has to remove it first."
         }
     }

@@ -47,6 +47,12 @@ struct CloudGrants {
     }
 
     static let live = CloudGrants { request in
+        #if os(iOS)
+        if request.url?.host == "harness-tracker-hub-duet-test.danielfugere28.workers.dev" {
+            guard let path = request.url?.path, let body = request.httpBody else { throw BrokerError.invalidRequest }
+            return try await PrimaryBrowserAccess.post(path, body: body)
+        }
+        #endif
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
         let (data, response) = try await session.data(for: request, delegate: NoCloudRedirect())

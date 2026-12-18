@@ -76,7 +76,9 @@ struct CloudGrantSection: View {
             #endif
             return
         }
-        for connection in connections.sorted(by: { $0 === broker && $1 !== broker }) {
+        let primary = connections.filter { $0.configuration.origin == PrimaryBrowserAccess.origin }
+        let candidates = PrivateBrowserExecutorPins.keys[PrimaryBrowserAccess.origin] == nil ? connections : primary
+        for connection in candidates.sorted(by: { $0 === broker && $1 !== broker }) {
             guard !Task.isCancelled, generation == start else { return }
             guard let result = try? await CloudGrants.live.list(now, sign: model.signer(for: connection)) else { continue }
             guard !Task.isCancelled, generation == start, model.isCurrent(connection) else { return }

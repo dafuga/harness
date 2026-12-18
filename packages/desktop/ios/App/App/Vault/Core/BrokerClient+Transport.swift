@@ -119,10 +119,10 @@ extension BrokerClient {
         // The Vault opens on iOS 17 only; the app itself still installs on older versions.
         guard #available(iOS 15.0, macOS 12.0, *) else { throw BrokerError.transport }
         #if os(iOS)
-        if #available(iOS 17.0, *), origin == "https://pb-mac.novaylo.com" {
-            guard url.host == "pb-mac.novaylo.com", let header = await PrimaryBrowserAccess.shared.header()
-            else { throw BrokerError.routeProtected }
-            request.setValue(header, forHTTPHeaderField: "Cookie")
+        if origin == "https://pb-mac.novaylo.com" {
+            guard #available(iOS 17.0, *), let body = request.httpBody else { throw BrokerError.transport }
+            let data = try await PrimaryBrowserAccess.post(path, body: body)
+            return try JSONDecoder().decode(Response.self, from: data)
         }
         #endif
         let (bytes, response) = try await transport.bytes(for: request)

@@ -8,28 +8,16 @@ struct ProtectedBrowserSection: View {
     @State private var browser = PhoneSignInBrowser()
 
     var body: some View {
-        if PrivateBrowserExecutorPins.keys[PrimaryBrowserAccess.origin] != nil,
-           !model.browsersToConnect.contains(PrimaryBrowserAccess.origin) {
-            Button("Renew private browser access", systemImage: "lock.open") {
-                Task {
-                    if await PrimaryBrowserAccess.shared.authorize() {
-                        for connection in model.connections where connection.configuration.origin == PrimaryBrowserAccess.origin {
-                            connection.retryPoll()
-                        }
-                    }
-                }
-            }
-            .disabled(model.workInProgress)
-        }
         ForEach(model.browsersToConnect, id: \.self) { origin in
+            let primary = origin == PrimaryBrowserAccess.origin
             Section("Protected browser") {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(URL(string: origin)?.host ?? origin).font(.headline)
-                    Text("Sign in once so this iPhone can enter private details in this browser.")
+                    Text(primary ? "Use your Harness account and Face ID to connect this iPhone." : "Sign in once so this iPhone can enter private details in this browser.")
                         .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
-                Button("Sign in with Google", systemImage: "person.badge.key") {
+                Button(primary ? "Connect with Face ID" : "Sign in with Google", systemImage: primary ? "faceid" : "person.badge.key") {
                     Task { await model.connectProtectedBrowser(origin, browse: browser.open) }
                 }
                 .disabled(model.workInProgress)

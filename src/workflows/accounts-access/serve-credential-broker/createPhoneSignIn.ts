@@ -18,6 +18,7 @@ export function createPhoneSignIn(setup: PhoneSignInSetup): PhoneSignInHandler {
 		origin,
 		deviceId,
 		clientId: harnessIphoneClientId,
+		harnessPublicKey: process.env.HARNESS_BROWSER_ASSERTION_PUBLIC_KEY,
 		subject: signIn.subject,
 		keys: signIn.keys ?? createRemoteJWKSet(new URL(googleKeys)),
 		repository: new VaultPhoneBindingRepository(join(state, 'private-phone.json'))

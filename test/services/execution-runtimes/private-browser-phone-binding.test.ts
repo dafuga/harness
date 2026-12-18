@@ -1,14 +1,15 @@
-import { createHash, generateKeyPairSync, sign, type KeyObject } from 'node:crypto';
+import { phone } from './private-browser-phone-binding.fixture';
+import { createHash, sign, type KeyObject } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { generateKeyPair, SignJWT, type CryptoKey } from 'jose';
+import { exportSPKI, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { VaultPhoneBindingRepository } from '../../../src/repositories/accounts-access/VaultPhoneBindingRepository';
 import { PrivateBrowserPhoneBindingService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneBindingService';
 import type { Claims, Phone } from './private-browser-phone-binding.test.types';
 
-const origin = 'https://browser.example.test';
+let origin = 'https://browser.example.test';
 const clientId = 'ios-client.apps.googleusercontent.com';
 const subject = 'google-subject-1';
 let google: { publicKey: CryptoKey; privateKey: CryptoKey };
@@ -18,6 +19,7 @@ beforeAll(async () => {
 	google = await generateKeyPair('RS256');
 });
 beforeEach(() => {
+	origin = 'https://browser.example.test';
 	directory = mkdtempSync(join(tmpdir(), 'phone-bind-service-'));
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
@@ -33,39 +35,25 @@ function service(owner: string | { verifiedEmail: string } = subject) {
 	});
 }
 
-function phone(deviceId = 'iphone'): Phone {
-	const decision = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-	const { x, y } = decision.publicKey.export({ format: 'jwk' });
-	const decisionKey = Buffer.concat([
-		Buffer.from([4]),
-		Buffer.from(x!, 'base64url'),
-		Buffer.from(y!, 'base64url')
-	]).toString('base64url');
-	const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-	const jwk = pair.publicKey.export({ format: 'jwk' });
-	const point = [jwk.x!, jwk.y!].map((part) => Buffer.from(part, 'base64url'));
-	const signingKey = Buffer.concat([Buffer.from([4]), ...point]).toString('base64url');
-	return {
-		deviceId,
-		signingKey,
-		privateKey: pair.privateKey,
-		decisionKey,
-		decisionPrivateKey: decision.privateKey
-	};
-}
-
-async function request(device: Phone, claims: Claims = {}, prover: KeyObject = device.privateKey) {
+async function request(
+	device: Phone,
+	claims: Claims = {},
+	prover: KeyObject = device.privateKey,
+	proof?: string
+) {
 	const issued = Math.floor(Date.now() / 1000) - (claims.age ?? 0);
 	const nonce =
 		claims.nonce ?? service().nonce(device.deviceId, device.signingKey, device.decisionKey);
-	const idToken = await new SignJWT({ nonce, email: claims.email, email_verified: claims.verified })
-		.setProtectedHeader({ alg: 'RS256' })
-		.setIssuer(claims.iss ?? 'https://accounts.google.com')
-		.setAudience(claims.aud ?? clientId)
-		.setSubject(claims.sub ?? subject)
-		.setIssuedAt(issued)
-		.setExpirationTime(issued + 3600)
-		.sign(claims.signer ?? google.privateKey);
+	const idToken =
+		proof ??
+		(await new SignJWT({ nonce, email: claims.email, email_verified: claims.verified })
+			.setProtectedHeader({ alg: 'RS256' })
+			.setIssuer(claims.iss ?? 'https://accounts.google.com')
+			.setAudience(claims.aud ?? clientId)
+			.setSubject(claims.sub ?? subject)
+			.setIssuedAt(issued)
+			.setExpirationTime(issued + 3600)
+			.sign(claims.signer ?? google.privateKey));
 	const tokenDigest = createHash('sha256').update(idToken).digest('base64url');
 	const fields = [
 		'CB-PHONE-BIND-V2',
@@ -202,4 +190,38 @@ test('verified owner email pins the first Google subject with both phone keys ac
 	await expect(bind(valid)).resolves.toMatchObject({ id: 'iphone' });
 	await expect(bind({ ...valid, sub: '123456789012346' })).rejects.toThrow();
 	await expect(bind(valid)).resolves.toMatchObject({ id: 'iphone' });
+});
+
+test('primary requires a fresh Harness assertion for this owner and both keys', async () => {
+	origin = 'https://pb-mac.novaylo.com';
+	const keys = await generateKeyPair('ES256', { extractable: true });
+	const broker = new PrivateBrowserPhoneBindingService({
+		origin,
+		deviceId: 'iphone',
+		clientId,
+		subject,
+		keys: async () => google.publicKey,
+		harnessPublicKey: await exportSPKI(keys.publicKey),
+		repository: new VaultPhoneBindingRepository(join(directory, 'phone.json'))
+	});
+	const device = phone();
+	const nonce = broker.nonce('iphone', device.signingKey, device.decisionKey);
+	const issue = (sub: string, age = 0) =>
+		new SignJWT({ nonce })
+			.setProtectedHeader({ alg: 'ES256' })
+			.setSubject(sub)
+			.setIssuer('harness-phone-v1')
+			.setAudience(origin)
+			.setIssuedAt(Math.floor(Date.now() / 1000) - age)
+			.setExpirationTime('60s')
+			.sign(keys.privateKey);
+	const bind = async (d: Phone, token: string) =>
+		broker.bind(await request(d, {}, d.privateKey, token));
+	const valid = await issue(subject);
+	await expect(broker.bind(await request(device))).rejects.toThrow();
+	await expect(bind(device, await issue('other'))).rejects.toThrow();
+	await expect(bind(device, await issue(subject, 90))).rejects.toThrow();
+	await expect(bind(phone(), valid)).rejects.toThrow();
+	expect(broker.bound()).toBeUndefined();
+	await expect(bind(device, valid)).resolves.toMatchObject({ id: 'iphone' });
 });

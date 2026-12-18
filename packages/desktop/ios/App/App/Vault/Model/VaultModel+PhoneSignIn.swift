@@ -1,6 +1,6 @@
 import Foundation
 
-/// Connects this iPhone to a protected browser with Daniel's own Google sign-in: no pairing
+/// Connects this iPhone to a protected browser with the Harness session on the primary Mac: no pairing
 /// code and no typed address. The browser's address and signing key come with the app build.
 @available(iOS 17.0, *)
 extension VaultModel {
@@ -38,9 +38,6 @@ extension VaultModel {
             let connection = BrokerConnection(
                 machine: .paired(title: title, origin: origin), stored: .init(configuration: configuration)
             )
-            if origin == PrimaryBrowserAccess.origin {
-                guard await PrimaryBrowserAccess.shared.authorize() else { return }
-            }
             let context = try await authenticate("Connect Harness to \(title)")
             defer { context.invalidate() }
             let key = try keys.signingKey(for: connection, create: true)
@@ -49,16 +46,19 @@ extension VaultModel {
                 origin: origin, deviceID: configuration.deviceID, publicKey: key.publicKey.x963Representation,
                 decisionPublicKey: decision.publicKey.x963Representation
             )
-            let page = try signIn.authorizationURL()
-            guard let returned = try await browse(page, PhoneSignIn.callbackScheme) else { return }
-            let reply = try await Self.googleReply(to: signIn.tokenRequest(returned: returned))
+            let reply: Data
+            if origin == PrimaryBrowserAccess.origin {
+                let body = try JSONEncoder().encode(["nonce": signIn.nonce])
+                reply = try await PrimaryBrowserAccess.post("assert", body: body)
+            } else {
+                let page = try signIn.authorizationURL()
+                guard let returned = try await browse(page, PhoneSignIn.callbackScheme) else { return }
+                reply = try await Self.googleReply(to: signIn.tokenRequest(returned: returned))
+            }
             let binding = try signIn.binding(
                 tokenReply: reply, sign: { try key.signature(for: $0).rawRepresentation },
                 decisionSign: { try decision.signature(for: $0).rawRepresentation }
             )
-            if origin == PrimaryBrowserAccess.origin {
-                guard try await PrimaryBrowserAccess.shared.confirm(binding) else { return }
-            }
             try await configuration.client().bindPhone(binding)
             try keys.confirmDecisionKey(for: connection)
             try storePairedConnection(connection)

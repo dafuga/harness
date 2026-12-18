@@ -1,6 +1,6 @@
 // @harness-uid u_bernpjfupk
 import { createHash } from 'node:crypto';
-import { jwtVerify } from 'jose';
+import { importSPKI, jwtVerify } from 'jose';
 import { z } from 'zod';
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
@@ -24,7 +24,7 @@ const bindingRequest = z.strictObject({
 });
 
 /**
- * Trusts a phone through Daniel's Google sign-in, with no pairing code. The phone puts its
+ * Trusts a phone through Daniel's Harness session on the primary browser or Google elsewhere, with no pairing code. The phone puts its
  * two public keys into the sign-in nonce, so a token cannot be moved to another key, and signs the
  * token to prove it holds both keys. The first phone to bind keeps the binding.
  */
@@ -88,17 +88,30 @@ export class PrivateBrowserPhoneBindingService {
 		}
 	}
 
+	private async verify(request: PrivateBrowserPhoneBindingRequest) {
+		if (this.config.origin === 'https://pb-mac.novaylo.com') {
+			const key = await importSPKI(this.config.harnessPublicKey ?? '', 'ES256');
+			return jwtVerify(request.idToken, key, {
+				issuer: 'harness-phone-v1',
+				audience: this.config.origin,
+				algorithms: ['ES256'],
+				requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
+				maxTokenAge: '60s'
+			});
+		}
+		return jwtVerify(request.idToken, this.config.keys, {
+			issuer: issuers,
+			audience: this.config.clientId,
+			subject: typeof this.config.subject === 'string' ? this.config.subject : undefined,
+			algorithms: ['RS256'],
+			requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
+			maxTokenAge: '10m'
+		});
+	}
 	private async signedIn(request: PrivateBrowserPhoneBindingRequest): Promise<boolean | string> {
 		const subject = this.config.subject;
 		try {
-			const { payload } = await jwtVerify(request.idToken, this.config.keys, {
-				issuer: issuers,
-				audience: this.config.clientId,
-				subject: typeof subject === 'string' ? subject : undefined,
-				algorithms: ['RS256'],
-				requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
-				maxTokenAge: '10m'
-			});
+			const { payload } = await this.verify(request);
 			if (payload.nonce !== this.nonce(request.deviceId, request.signingKey, request.decisionKey))
 				return false;
 			if (typeof subject === 'string') return payload.sub === subject;

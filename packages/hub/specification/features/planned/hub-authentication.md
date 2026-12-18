@@ -36,3 +36,11 @@ The code is reached through `src/lib/server/auth.ts`: `createHubAuth(env, store)
 
 - Sign out every session of a person at once.
 - A loopback redirect for the desktop handoff, which would bind approval to the same machine.
+
+## Protected browser and cloud approvals
+
+Only the configured owner's native projects session may request a phone assertion
+or relay a fixed phone operation. Keep Access credentials server-side. Reject
+redirects, arbitrary destinations, browser sessions and revoked sessions. Preserve
+signed challenges and decision signatures. TEST cloud requests use only the isolated
+Duet worker. Verify denials offline before the physical phone check.
