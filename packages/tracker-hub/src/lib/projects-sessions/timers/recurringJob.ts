@@ -7,7 +7,10 @@ import { defaultTrackerTimeZone, formatHubHlc, trackerIsoTime } from './timerTim
 const maxCatchUp = 1000;
 
 /** Advance recurring schedules and emit one collapsed run intent after missed ticks. */
-export async function runRecurringJob(deps: RecurringJobDeps): Promise<TimerJobOutcome> {
+export async function runRecurringJob(
+	deps: RecurringJobDeps,
+	firstCounter = 0
+): Promise<TimerJobOutcome> {
 	const { sql, store, fence, sink, now } = deps;
 	const generation = fence.workerGeneration('recurring', now);
 	if (generation === undefined) {
@@ -15,7 +18,8 @@ export async function runRecurringJob(deps: RecurringJobDeps): Promise<TimerJobO
 	}
 	let effects = 0;
 	let nextAt: number | null = null;
-	let counter = 0;
+	// Expiry edits already used the first counters at this tick's timestamp.
+	let counter = firstCounter;
 	for (const item of store.listItems()) {
 		const schedule = activeRecurring(item);
 		if (!schedule) continue;

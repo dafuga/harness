@@ -72,7 +72,10 @@ export class TrackerHubTimerDispatcher {
 	private async runJobs(now: number): Promise<Record<TimerJobName, TimerJobOutcome>> {
 		const deps = { sql: this.#sql, store: this.#store, fence: this.#fence, now };
 		const ignoreExpiry = runIgnoreExpiryJob({ ...deps, timeZone: this.#timeZone });
-		const recurring = await runRecurringJob({ ...deps, sink: this.#sinks.process });
+		const recurring = await runRecurringJob(
+			{ ...deps, sink: this.#sinks.process },
+			ignoreExpiry.effects
+		);
 		const reminders = await runRemindersJob({ ...deps, sink: this.#sinks.reminders });
 		const webPush = await runWebPushJob({ ...deps, sink: this.#sinks.webPush });
 		return {

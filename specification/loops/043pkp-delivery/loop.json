@@ -1,0 +1,49 @@
+{
+	"name": "043pkp-delivery",
+	"goal": "Verify scheduled Tracker test deliveries and isolated handoff without real outbound effects",
+	"createdAt": "2026-12-18T11:48:41.726Z",
+	"updatedAt": "2026-12-18T12:14:40.341Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-18T11:49:02.566Z",
+			"evidence": "CoS answer on 043pkp: synthetic webhook, subscription and due timers, replay, isolated stop and rollback."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-18T12:13:03.587Z",
+			"evidence": "Shift recurring counters past expiry edits and route fake effects via an optional test-only service binding."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-18T12:13:05.688Z",
+			"evidence": "Worker entry test reproduces lost recurring edit and absent receipts on afc5eac2390 and verifies replay and production refusal."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-18T12:14:40.341Z",
+			"evidence": "79/79 Miniflare and unit tests, typecheck, lint, audit, format and build passed. Native foreground on main stopped and resumed. Loop recorder blocked by unrelated catalog evidence. Remote test proof tracked on 043pkp."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,3 +1,4 @@
+import { rehearsalReceiver } from '../protocol/workerSchedule';
 import { JobFence } from '../store/jobFence';
 import type { TrackerHubEnv } from '../../../models/projects-sessions/TrackerHub.types';
 import type {
@@ -26,9 +27,13 @@ const defaultTimeoutMs = 15_000;
 
 /** Read Chief of Staff alert/digest/webhook settings from Worker env vars. */
 export function readChiefConfig(env: TrackerHubEnv): ChiefWebhookConfig {
+	const receiver = rehearsalReceiver(env);
 	return {
-		url: nonEmptyString(env.TRACKER_CHIEF_WEBHOOK_URL),
-		bearer: nonEmptyString(env.TRACKER_CHIEF_WEBHOOK_BEARER),
+		rehearsalFetch: receiver ? (url, init) => receiver.fetch(url, init) : undefined,
+		url: receiver
+			? 'https://tracker-sink.invalid/chief'
+			: nonEmptyString(env.TRACKER_CHIEF_WEBHOOK_URL),
+		bearer: receiver ? undefined : nonEmptyString(env.TRACKER_CHIEF_WEBHOOK_BEARER),
 		digestIntervalMs: positiveInt(env.TRACKER_CHIEF_DIGEST_INTERVAL_MS, defaultDigestIntervalMs),
 		retryMs: positiveInt(env.TRACKER_CHIEF_RETRY_MS, defaultRetryMs),
 		timeoutMs: positiveInt(env.TRACKER_CHIEF_TIMEOUT_MS, defaultTimeoutMs),
@@ -51,7 +56,8 @@ export class ChiefAlertsService {
 		this.#node = options.node;
 		this.#config = options.config;
 		this.#now = options.now ?? Date.now;
-		this.#fetchImpl = options.fetchImpl ?? ((url, init) => fetch(url, init));
+		this.#fetchImpl =
+			options.fetchImpl ?? options.config.rehearsalFetch ?? ((url, init) => fetch(url, init));
 		ensureChiefSchema(this.#storage);
 		this.#fence = options.fence ?? createDefaultFence(this.#storage, this.#now, options.config);
 	}
