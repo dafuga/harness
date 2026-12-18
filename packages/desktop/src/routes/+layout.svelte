@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, setContext, type Snippet } from 'svelte';
+	import { provideSpeechDictation } from '$reports/components/shared-primitives/speechMicController';
 	import { homeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache';
 	import NativeHomeShell from '../components/projects-sessions/NativeHomeShell.svelte';
 	import AccountSignIn from '../components/accounts-access/AccountSignIn.svelte';
@@ -96,6 +97,8 @@
 		return update(leave, true);
 	}
 
+	// The app reaches the Hub through its credentialed adapter, so it has no same-origin /api/speech.
+	provideSpeechDictation(false);
 	setContext<NativeAccountContext>(nativeAccountContext, {
 		get environment() {
 			return environment;
