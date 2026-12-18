@@ -4,7 +4,7 @@
 	"uid": "u_mqkhzvyhou",
 	"kind": "component",
 	"title": "HubHome",
-	"responsibility": "Loads the signed-in owner projection and hosted projects, refreshes while visible, and opens the corresponding home section dialog.",
+	"responsibility": "Loads the signed-in web workspace and its projects, opens Tasks for legacy question links and coordinates Home dialogs and refreshes.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
@@ -12,7 +12,6 @@
 		"uses": [
 			"hub.component.account-menu",
 			"hub.component.projects-sessions-hub-built-reminders",
-			"hub.component.projects-sessions-hub-home-cards",
 			"hub.component.projects-sessions-hub-home-dialogs",
 			"hub.component.projects-sessions-hub-home-header",
 			"hub.component.projects-sessions-hub-home-notifications",
@@ -39,7 +38,7 @@
 			{
 				"name": "HubHome",
 				"type": "markup",
-				"description": "Loads the signed-in owner projection and hosted projects, refreshes while visible, and opens the corresponding home section dialog."
+				"description": "Signed-in web workspace with the selected page, account controls and active Home dialog."
 			}
 		],
 		"errors": [],
@@ -116,11 +115,6 @@
 		},
 		{
 			"unit": "hub.component.projects-sessions-hub-built-reminders",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "hub.component.projects-sessions-hub-home-cards",
 			"via": "import",
 			"origin": "derived"
 		},

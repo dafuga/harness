@@ -120,3 +120,99 @@ test('all five phone segments keep their whole labels at 320px', async ({ page }
 	);
 	expect(boxes.every((box) => box.inside)).toBe(true);
 });
+
+for (const size of ['desktop', 'phone'] as const)
+	test(`a question is under Needs you and is answered in its side panel (${size})`, async ({
+		page
+	}) => {
+		const title =
+			'Pick the seed catalogue layout with the garden team before ordering printed labels and scheduling the volunteer training for every group this spring';
+		const chats = await boardHome(page, size, 'dark', { legacyAskTitle: title });
+		await showColumn(page, 'Needs you');
+		await expect(titles(page, 'Needs you')).toHaveText([title]);
+		const card = needCards(page);
+		await expect(card).toContainText('Which layout should the catalogue open with?');
+		const inline = card.getByRole('group', { name: 'Choose an answer' });
+		await expect(inline.getByRole('button')).toHaveText([
+			/Grid.*Recommended.*Shows every packet/s,
+			/List.*One packet per row/s,
+			/Other/
+		]);
+		await captureNeedsYou(page, `board-${size}`);
+		await expect(card.getByRole('button', { name: /^Answer / })).toHaveCount(1);
+		const trigger = card.getByRole('button', { name: 'Answer ' + title });
+		const panel = cardPanel(page);
+		const close = panel.getByRole('button', { name: 'Close viewer', exact: true });
+		const background = () => card.evaluate((element) => getComputedStyle(element).backgroundColor);
+		const resting = await background();
+		await card.hover({ position: { x: 4, y: 4 } });
+		const hovered = await background();
+		expect(hovered).not.toBe(resting);
+		await page.mouse.down();
+		expect(await background()).not.toBe(hovered);
+		await page.mouse.up();
+		await expect(panel).toBeVisible();
+		await captureNeedsYou(page, `answer-panel-${size}`);
+		const heading = panel.getByRole('heading', { name: title, exact: true });
+		await expect(heading).toHaveAttribute('title', title);
+		await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
+		await close.click();
+		await expect(trigger).toBeFocused();
+		for (const key of ['Enter', 'Space']) {
+			await trigger.press(key);
+			await expect(panel).toBeVisible();
+			await close.click();
+			await expect(trigger).toBeFocused();
+		}
+		const question = card.getByText('Which layout should the catalogue open with?');
+		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
+		const text = (await question.boundingBox())!;
+		await page.mouse.click(text.x + text.width / 2, text.y + text.height / 2);
+		await expect(panel).toBeVisible();
+		const bounds = (await panel.boundingBox())!;
+		expect(Math.round(bounds.x + bounds.width)).toBe(sizes[size].width);
+		expect(Math.round(bounds.height)).toBe(sizes[size].height);
+		await panel.getByRole('button', { name: /^List/ }).click();
+		await expect.poll(() => chats.length).toBe(1);
+		expect(chats[0]).toMatchObject({
+			kind: 'answer',
+			agentId: 'garden-app',
+			itemId: 'catalogue',
+			question: 'Which layout should the catalogue open with?',
+			text: 'List',
+			option: 2
+		});
+		await expect(panel).toHaveCount(0);
+		await expect(needCards(page)).toHaveCount(0);
+		await noSidewaysScroll(page, sizes[size].width);
+	});
+
+if (process.env.HUB_TASKS_VIDEO === '1') {
+	test.use({ video: { mode: 'on', size: { width: 1440, height: 1200 } } });
+	test('Tasks answer walkthrough', async ({ page }) => {
+		const directory = process.env.HEADLESS_RUN_ARTIFACTS;
+		if (!directory) throw new Error('The Tasks walkthrough requires a recording directory.');
+		const chats = await boardHome(page, 'desktop');
+		await page.setViewportSize({ width: 1440, height: 1200 });
+		await expect(page.getByText('MOCK', { exact: true })).toBeInViewport();
+		const card = needCards(page);
+		const grid = card.getByRole('button', { name: /Grid.*Recommended/s });
+		await expect(grid).toBeInViewport();
+		await grid.hover();
+		await new Promise((resolve) => setTimeout(resolve, 7000));
+		await card.getByRole('button', { name: /Other…/ }).click();
+		const field = page.getByRole('textbox', { name: 'Your answer' });
+		await field.fill('Group the seed packets by planting season.');
+		await new Promise((resolve) => setTimeout(resolve, 6000));
+		await page.keyboard.press('Escape');
+		await grid.hover();
+		await new Promise((resolve) => setTimeout(resolve, 4000));
+		await grid.click();
+		await expect.poll(() => chats).toMatchObject([{ kind: 'answer', option: 1, text: 'Grid' }]);
+		await expect(card).toHaveCount(0);
+		await new Promise((resolve) => setTimeout(resolve, 5000));
+		const video = page.video()!;
+		await page.close();
+		await video.saveAs(directory + '/feature-delivery.webm');
+	});
+}

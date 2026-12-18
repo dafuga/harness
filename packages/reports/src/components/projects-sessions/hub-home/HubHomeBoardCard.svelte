@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bcmp23 -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
 	import { boardCardTime, boardComputerName, boardModel, boardTitle } from './hubHomeBoardText';
@@ -12,11 +13,13 @@
 		card,
 		now,
 		show,
+		answers,
 		position
 	}: {
 		card: BoardViewCard;
 		now: number;
 		show: (key: string, trigger: HTMLElement) => void;
+		answers?: Snippet;
 		position?: { index: number; total: number };
 	} = $props();
 	const title = $derived(boardTitle(card.row.title));
@@ -49,7 +52,10 @@
 		onclick={(event) => show(card.row.key, event.currentTarget)}>{title}</hx-button
 	>
 	{#if card.ask}
-		<hx-span class="hb-line hb-question"><LinkifiedText text={card.ask.question} /></hx-span>
+		<hx-span class="hb-line hb-question" class:hb-full-question={Boolean(answers)}
+			><LinkifiedText text={card.ask.question} /></hx-span
+		>
+		{#if answers}<hx-div class="hb-answers">{@render answers()}</hx-div>{/if}
 	{:else if card.column === 'waiting'}
 		<hx-p class="hb-reason"
 			><hx-span class="hb-mark" aria-hidden="true"></hx-span><hx-span class="hb-line"

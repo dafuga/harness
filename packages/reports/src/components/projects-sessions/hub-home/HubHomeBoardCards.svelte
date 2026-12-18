@@ -2,6 +2,13 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_hyu4ymw66r -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
+	import type {
+		HomeChatReceipt,
+		SendHomeChat
+	} from '../../../lib/projects-sessions/hub-home/hubHome.types';
+	import { askKey } from './hubHomeChatContext.svelte';
+	import HubHomeAsk from './HubHomeAsk.svelte';
 	import HubHomeBoardCard from './HubHomeBoardCard.svelte';
 	import { boardCardOffsets, boardCardWindow } from './boardCardWindow';
 	import type { BoardViewCard } from './hubHomeBoardView.types';
@@ -10,11 +17,17 @@
 		cards,
 		label,
 		now,
+		answers,
 		show
 	}: {
 		cards: BoardViewCard[];
 		label: string;
 		now: number;
+		answers?: {
+			send: SendHomeChat;
+			receipt: (id: string) => Promise<HomeChatReceipt>;
+			present: (key: string, content: Snippet | null) => void;
+		};
 		show: (key: string, trigger: HTMLElement) => void;
 	} = $props();
 	const windowed = $derived(cards.length > 24);
@@ -109,7 +122,21 @@
 		<hx-li aria-hidden="true" style={`block-size: ${before}px`}></hx-li>
 	{/if}
 	{#each visible as card, index (card.row.key)}
+		{@const ask = card.ask}
+		{#snippet answer()}
+			{#if ask && answers}
+				{#key askKey(ask)}
+					<HubHomeAsk
+						{ask}
+						send={answers.send}
+						receipt={answers.receipt}
+						present={(content) => answers?.present(askKey(ask), content)}
+					/>
+				{/key}
+			{/if}
+		{/snippet}
 		<HubHomeBoardCard
+			answers={answers && ask ? answer : undefined}
 			{card}
 			{now}
 			{show}

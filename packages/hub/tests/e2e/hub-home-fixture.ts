@@ -197,6 +197,7 @@ export async function needsYouHome(
 			id: 'harbor',
 			name: 'harbor',
 			itemId: 'item-harbor',
+			task: 'Decide when to release Harbor',
 			question: 'Ship harbor?',
 			confirm: undefined,
 			messages: [],
