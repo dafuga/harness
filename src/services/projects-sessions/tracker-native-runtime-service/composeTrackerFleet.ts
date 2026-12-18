@@ -36,13 +36,18 @@ export function composeTrackerFleet(
 	const { machines, scheduler, now } = runtime;
 	const received = options.syncResponder?.machines;
 	const fleet = received && recordingFleetStore(received, machines);
-	const telemetry = composeTrackerTelemetry(machines.store, runs, options, {
-		machines,
-		fleet,
-		scheduler,
-		// A held rehearsal node reports nothing about this computer's model use.
-		quotaUsage: options.hostEffectsHeld ? undefined : options.quotaUsage?.(runs, options)
-	});
+	const telemetry = composeTrackerTelemetry(
+		machines.store,
+		runs,
+		options.fleetLinks ? { ...options, links: options.fleetLinks } : options,
+		{
+			machines,
+			fleet,
+			scheduler,
+			// A held rehearsal node reports nothing about this computer's model use.
+			quotaUsage: options.hostEffectsHeld ? undefined : options.quotaUsage?.(runs, options)
+		}
+	);
 	const view: TrackerFleetView = {
 		machines,
 		now,

@@ -1,4 +1,5 @@
 // @harness-uid u_46eur7qage
+import type { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
 export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
@@ -14,6 +15,14 @@ export type TrackerSupervisorWorker =
 	| 'web_push';
 
 export interface TrackerSupervisorOptions {
+	ownsJob?: (job: string) => boolean;
+	admitted?: () => boolean;
+	jobs?:
+		| false
+		| {
+				run(signal: AbortSignal): Promise<void>;
+				current(path: string): TrackerNativeRuntimeService | undefined;
+		  };
 	now?: () => number;
 	intervalMs?: number;
 	ticks?: Partial<Record<TrackerSupervisorWorker, (signal: AbortSignal) => Promise<void>>>;

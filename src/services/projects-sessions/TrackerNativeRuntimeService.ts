@@ -86,8 +86,10 @@ export class TrackerNativeRuntimeService {
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
 		this.links = composeTrackerLinks(store, options);
 		this.adapter = configuredHostAdapter(store, runs, options, this.now);
-		const dispatch =
+		const configured =
 			options.dispatch ?? configuredHostDispatch(store, hostEffects, { ...options, now: this.now });
+		const dispatch =
+			configured && options.guardDispatch ? options.guardDispatch(configured) : configured;
 		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this);
 		({
 			coordination: this.coordination,
@@ -139,6 +141,7 @@ function composeItemApi(
 		planLaunch,
 		role,
 		manualLaunch,
+		ownsJob,
 		phoneWrite
 	}: TrackerNativeRuntimeOptions,
 	{
@@ -154,7 +157,9 @@ function composeItemApi(
 	return new TrackerLocalApiService(store, items, {
 		now,
 		phoneReplica:
-			role === 'hub' ? new TrackerPhoneReplicaService(store, runtime.now, phoneWrite) : undefined,
+			role === 'hub' && ownsJob?.('phone-replica') !== false
+				? new TrackerPhoneReplicaService(store, runtime.now, phoneWrite)
+				: undefined,
 		timeZone,
 		ladderConfig,
 		validateModel,
@@ -197,6 +202,7 @@ function composeNotifications(
 	const now = options.now ?? Date.now;
 	return new TrackerNotificationService({
 		...delivery,
+		ownsJob: options.ownsJob,
 		role: options.role,
 		now,
 		queue:

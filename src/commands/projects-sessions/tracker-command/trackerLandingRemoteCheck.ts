@@ -54,6 +54,15 @@ export function verifyCheckReceipt(
 	};
 }
 
+export function isBehindDefaultBranch(stdout: string): boolean {
+	try {
+		const parsed = blockedReceipt.safeParse(parseReceiptJson(stdout));
+		return parsed.success && Boolean(parsed.data.detail?.includes('behind the default branch'));
+	} catch {
+		return false;
+	}
+}
+
 export function e2eRequiredHost(stdout: string): string | undefined {
 	try {
 		const parsed = blockedReceipt.safeParse(parseReceiptJson(stdout));

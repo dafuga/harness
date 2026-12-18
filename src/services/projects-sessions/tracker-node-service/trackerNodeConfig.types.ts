@@ -44,6 +44,7 @@ export type TrackerNodeConfig = TrackerNodeConfigFields &
 		| { role: 'hub'; syncPort: number; nodeSyncSecretFiles?: Record<string, string> }
 		| {
 				role: 'spoke';
+				jobs?: true | string[];
 				upstream: TrackerUpstream;
 				peer?: { upstream: TrackerUpstream; listenPort: number };
 		  }

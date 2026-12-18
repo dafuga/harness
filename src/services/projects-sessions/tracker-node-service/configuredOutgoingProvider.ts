@@ -93,9 +93,10 @@ const bindings = z.strictObject({
 /** Only the Tracker hub resolves senders, using exact account and destination bindings. */
 export function configuredOutgoingProvider(
 	config: TrackerNodeConfig,
-	paths: { gmail?: string; providers?: string }
+	paths: { gmail?: string; providers?: string },
+	jobs = false
 ): TrackerNativeRuntimeOptions['outgoingProvider'] {
-	if (config.role !== 'hub' || config.hostEffects?.mode === 'held') return undefined;
+	if ((!jobs && config.role !== 'hub') || config.hostEffects?.mode === 'held') return undefined;
 	const gmail = paths.gmail
 		? configuredGmail(gmailBinding.parse(readPrivateJson(paths.gmail)))
 		: undefined;

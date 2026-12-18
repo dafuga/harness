@@ -73,5 +73,12 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 		};
 	outgoingProvider?: TrackerOutgoingDraftServiceOptions['provider'];
 	syncResponder?: Omit<TrackerHubOptions, 'store'>;
+	jobs?: false | ((owns: (job: string) => boolean) => TrackerNativeRuntimeOptions);
+	guardDispatch?: (
+		dispatch: NonNullable<TrackerNativeRuntimeOptions['dispatch']>
+	) => NonNullable<TrackerNativeRuntimeOptions['dispatch']>;
+	requestedJobs?: readonly string[];
+	ownsJob?: (job: string) => boolean;
+	fleetLinks?: TrackerNativeRuntimeOptions['links'];
 	links?: readonly Omit<TrackerSpokeLoopOptions, 'store'>[];
 }

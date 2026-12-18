@@ -6,8 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { CandidateTree, CheckLeaseTarget } from './sharedCheck.types';
 
-const leaseMs = 180_000;
-const renewalMs = 45_000;
+const leaseMs = 300_000;
+const renewalMs = 60_000;
 
 export async function withSharedCheckLease<T>(
 	candidate: CandidateTree,

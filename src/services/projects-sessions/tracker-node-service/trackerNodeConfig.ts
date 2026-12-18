@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { TrackerSyncAuthService } from '../../networking-security/TrackerSyncAuthService';
 import type { TrackerHubOptions } from '../TrackerHubSyncService.types';
 import { trackerHostEffectsSchema } from '../tracker-native-runtime-service/trackerHostEffectsSchema';
+import { macJobs } from './trackerJobsLease';
 import { trackerRoutingSchema } from './trackerRoutingSchema';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
 
@@ -63,6 +64,7 @@ const configSchema = z.discriminatedUnion('role', [
 	z.strictObject({
 		...configFields,
 		role: z.literal('spoke'),
+		jobs: z.union([z.literal(true), z.array(z.enum(macJobs))]).optional(),
 		upstream: z.strictObject({ ...upstreamFields, nodeScoped: z.boolean().optional() }),
 		peer: z.strictObject({ upstream: z.strictObject(upstreamFields), listenPort: port }).optional()
 	})
@@ -87,6 +89,12 @@ export function loadTrackerNodeConfig(path: string): TrackerNodeConfig {
 	if (config.role === 'spoke' && config.upstream.nodeScoped && config.peer)
 		throw new TypeError('A node-scoped Tracker spoke cannot use a peer link');
 	validateHostEffectOwner(config);
+	if (
+		config.role === 'spoke' &&
+		config.jobs &&
+		(config.node !== 'daniel-primary-mbp' || !config.upstream.nodeScoped)
+	)
+		throw new TypeError('Tracker jobs require the node-scoped primary Mac spoke');
 	return config;
 }
 

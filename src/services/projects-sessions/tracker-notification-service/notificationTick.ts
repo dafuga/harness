@@ -57,10 +57,12 @@ function scan(
 	webhookReady: boolean,
 	itemIds?: readonly string[]
 ): void {
+	const reminders = owns(options, 'reminders');
+	const chief = !options.scheduledOnly && owns(options, 'chief');
 	options.queue.update((state) => {
-		scanScheduledReminders(state, options, now);
-		if (options.scheduledOnly) {
-			scanDirectReminders(state, options, now);
+		if (reminders) scanScheduledReminders(state, options, now);
+		if (!chief) {
+			if (reminders) scanDirectReminders(state, options, now);
 			return;
 		}
 		scanCallbacks(state, options.source, now, itemIds);
@@ -70,7 +72,7 @@ function scan(
 				scanWebhookFlags(state, options, now);
 			scanWebhookDue(state, options, now);
 		}
-		scanDirectReminders(state, options, now);
+		if (reminders) scanDirectReminders(state, options, now);
 	});
 }
 
@@ -195,18 +197,31 @@ export async function runNotificationTick(
 	itemIds?: readonly string[]
 ): Promise<void> {
 	const { issued, paused, held } = replayState(options);
-	if (held) return;
+	const reminders = owns(options, 'reminders');
+	const chiefOwned = owns(options, 'chief');
+	if (held || !ownsAttempt(issued, reminders, chiefOwned)) return;
 	if (issued) await deliver(options, issued);
 	const now = options.now();
 	const chief = availableWebhook(options);
 	scan(options, now, Boolean(chief), itemIds);
-	await drain(options, (state) => nextScheduledReminder(state, options, now));
-	await deliverDirectReminder(options, { now, paused, issued });
-	if (options.scheduledOnly) return;
+	if (reminders) {
+		await drain(options, (state) => nextScheduledReminder(state, options, now));
+		await deliverDirectReminder(options, { now, paused, issued });
+	}
+	if (options.scheduledOnly || !chiefOwned) return;
 	await drain(options, (state) => nextCallback(state, options.source, now));
 	if (chief)
 		await deliverWebhooks(options, chief, {
 			now,
 			recoveredAttention: issued?.kind === 'attention'
 		});
+}
+
+function ownsAttempt(issued: DeliveryAttempt | undefined, reminders: boolean, chief: boolean) {
+	if (!issued) return true;
+	return issued.kind === 'scheduled' || issued.kind === 'reminders' ? reminders : chief;
+}
+
+function owns(options: TrackerNotificationOptions, job: string) {
+	return options.ownsJob?.(job) !== false;
 }
