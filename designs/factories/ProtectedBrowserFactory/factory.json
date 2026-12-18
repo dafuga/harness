@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "name": "ProtectedBrowserFactory",
+  "summary": "Relays signed phone approval offers for encrypted browser profiles through POST /api/protected-browser.",
+  "context": {
+    "app": "protected-browser",
+    "environment": "live",
+    "actsFor": "caller session",
+    "readableData": [
+      "encrypted browser profiles",
+      "signed phone approval offers"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "protected-browser:relay",
+      "scope": "configured broker endpoint",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-session-and-load-bindings",
+      "summary": "Load private environment and Cloudflare platform bindings, then verify the caller session via overviewSessions.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "verified-session",
+        "platform-bindings"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "relay-approval-request",
+      "summary": "Relay the authenticated approval request to the configured protected browser broker endpoint.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "verified-session",
+        "platform-bindings"
+      ],
+      "outputs": [
+        "approval-response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-session-and-load-bindings"
+      ],
+      "outsideActions": [
+        "protected-browser:relay"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP POST request",
+        "description": "POST /api/protected-browser request from a caller session."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "approval-response",
+        "type": "HTTP response",
+        "description": "Broker approval response without credentials, cookies, or raw vault secrets."
+      }
+    ],
+    "errors": [
+      {
+        "code": "SESSIONS_UNCONFIGURED",
+        "when": "Sessions are unconfigured; return HTTP 503."
+      },
+      {
+        "code": "UPSTREAM_RELAY_FAILED",
+        "when": "The upstream relay throws; return HTTP 503."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "responded",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "A protected browser request has been received."
+      },
+      {
+        "id": "authenticated",
+        "description": "Caller session is verified and platform bindings are loaded."
+      },
+      {
+        "id": "responded",
+        "description": "The approval response is returned without sensitive secrets."
+      },
+      {
+        "id": "failed",
+        "description": "A 503 failure response is returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "authenticated",
+        "on": "session verified and bindings loaded"
+      },
+      {
+        "from": "received",
+        "to": "failed",
+        "on": "sessions unconfigured"
+      },
+      {
+        "from": "authenticated",
+        "to": "responded",
+        "on": "upstream relay succeeds"
+      },
+      {
+        "from": "authenticated",
+        "to": "failed",
+        "on": "upstream relay throws"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "protected-browser-approval-relay",
+      "steps": [
+        "verify-session-and-load-bindings",
+        "relay-approval-request"
+      ],
+      "description": "Verify the caller session and relay its authenticated approval request to the configured broker."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-session-and-load-bindings",
+      "failure": "Sessions are unconfigured.",
+      "handling": "Return an HTTP 503 failure response."
+    },
+    {
+      "action": "relay-approval-request",
+      "failure": "The upstream relay throws.",
+      "handling": "Return an HTTP 503 failure response and do not expose credentials, cookies, or raw vault secrets."
+    },
+    {
+      "action": "protected-browser:relay",
+      "failure": "The protected browser broker relay fails or throws.",
+      "handling": "Return an HTTP 503 failure response and do not expose credentials, cookies, or raw vault secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "approval-request-and-response",
+      "owner": "protected-browser server handler",
+      "fields": [
+        "request",
+        "signed phone approval offer",
+        "encrypted browser profile",
+        "approval response"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
