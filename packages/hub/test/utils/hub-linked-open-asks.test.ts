@@ -71,6 +71,23 @@ test.each([
 	expect(JSON.stringify(answer)).not.toMatch(/hidden/i);
 });
 
+test.each([
+	[99, 99],
+	[100, 100],
+	[101, 100]
+])(
+	'%i open questions show the first %i after skipping a resolved question',
+	async (total, shown) => {
+		const [first, ...rest] = trackerOf(total + 1);
+		const items = [{ ...first, resolved: true }, ...rest];
+		const parsed = parseLinkedOpenAsks(await mac(items).read({ version: 1 }));
+		expect(parsed?.total).toBe(total);
+		expect(parsed?.asks.map((ask) => ask.itemId)).toEqual(
+			Array.from({ length: shown }, (_, index) => `ask${index + 1}`)
+		);
+	}
+);
+
 test('a long list is cut at 100 and still says how many there are', async () => {
 	const parsed = parseLinkedOpenAsks(await mac(trackerOf(130)).read({ version: 1 }));
 	expect(parsed?.asks).toHaveLength(100);
