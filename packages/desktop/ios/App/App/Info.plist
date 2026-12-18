@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>HarnessCloudGrantTestHost</key>
+	<string>$(HARNESS_CLOUD_GRANT_TEST_HOST)</string>
 	<key>HarnessPrimaryBrowserPublicKey</key>
 	<string>$(HARNESS_PRIMARY_BROWSER_PUBLIC_KEY)</string>
 	<key>HarnessMB2BrowserPublicKey</key>
