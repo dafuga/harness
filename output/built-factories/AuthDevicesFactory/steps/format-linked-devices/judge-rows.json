@@ -1,0 +1,29 @@
+[
+	{
+		"id": "format-linked-devices:call",
+		"lane": "call",
+		"description": "Verify format-linked-devices returns declared outputs [formatted-devices] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"linked-devices",
+			"pairing-codes",
+			"device-access-requests"
+		],
+		"expectedOutputFields": [
+			"formatted-devices"
+		]
+	},
+	{
+		"id": "format-linked-devices:failure",
+		"lane": "failure",
+		"description": "Verify format-linked-devices honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"linked-devices",
+			"pairing-codes",
+			"device-access-requests"
+		]
+	}
+]

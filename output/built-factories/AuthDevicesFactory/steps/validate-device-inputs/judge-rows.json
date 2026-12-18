@@ -1,0 +1,49 @@
+[
+	{
+		"id": "validate-device-inputs:call",
+		"lane": "call",
+		"description": "Verify validate-device-inputs returns declared outputs [validation-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"device-code-entry",
+			"pairing-confirmation"
+		],
+		"expectedOutputFields": [
+			"validation-result"
+		]
+	},
+	{
+		"id": "validate-device-inputs:failure-invalid-device-code",
+		"lane": "failure",
+		"description": "Verify validate-device-inputs refuses an invalid device-code-entry with INVALID_DEVICE_CODE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"device-code-entry",
+			"pairing-confirmation"
+		]
+	},
+	{
+		"id": "validate-device-inputs:failure-invalid-pairing-confirmation",
+		"lane": "failure",
+		"description": "Verify validate-device-inputs refuses an invalid pairing-confirmation with INVALID_PAIRING_CONFIRMATION.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"device-code-entry",
+			"pairing-confirmation"
+		]
+	},
+	{
+		"id": "validate-device-inputs:failure-unknown-gate-state",
+		"lane": "failure",
+		"description": "Verify validate-device-inputs stops on UNKNOWN_GATE_STATE instead of returning validation-result without logging secrets.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"device-code-entry",
+			"pairing-confirmation"
+		]
+	}
+]
