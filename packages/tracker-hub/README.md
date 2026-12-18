@@ -70,3 +70,34 @@ tests and rerun both suites. Never copy live payloads or credentials.
 For release, the combined rehearsal owner can explicitly opt into one signed
 health request to the approved test Worker with a zero-dollar spend limit.
 These offline checks provide no live delivery evidence.
+
+## Claims and landing
+
+The node-scoped POST routes `/sync/area-claim` and `/sync/landing` use the
+`claims` and `landing` fences independently. A disabled Worker returns 503.
+Drain claims and reconcile authorized merges on the current owner before
+handoff. The Worker refuses to transfer a live claim, waiter or pending merge.
+Waiting tickets expire after two minutes. A lost merge reply requires the
+original peer to inspect the pin and reconcile before releasing its ticket.
+
+The signed peer attests a passing check with `record-receipt`. The Worker
+matches the ticket, peer, item, PR, repository, base and candidate head.
+A tree-only lookup forces a new check. Include the head to reuse an exact
+receipt. A direct authorization without a matching check is denied.
+The landing client must still read the current remote base and PR head,
+perform the merge and verify its parents. The Worker never calls GitHub.
+Releasing an authorized slot invalidates earlier checks for that repository.
+
+Run `bun run test:unit test/area-landing.test.ts test/area-landing-handoff.test.ts`
+here. The Vitest-only `areaLandingFixture({ mock: true })` uses signed loopback
+requests, a restartable SQLite Worker and deterministic disposable commits
+with no Git remotes. It compares commit parents and trees in place of paid
+checks. The route owner updates the fixture and assertions with protocol changes.
+
+For the isolated rehearsal, coordinate one deployment through 043pkp on the
+primary Mac with a zero-dollar spend limit. Use only synthetic items and two
+test peers. Repeat the claims, queue and handoff cases with the Mac job stopped
+during Worker ownership. Verify a single journal effect after replay, restart
+and inspect the pin, drain, then transfer back and verify the Worker refuses
+requests while the unrelated lease renews. Record the checked SHA, Worker
+version and rollback version. Never invoke a real merge in this rehearsal.

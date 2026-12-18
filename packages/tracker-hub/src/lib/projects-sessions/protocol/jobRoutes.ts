@@ -1,3 +1,4 @@
+import { areaLandingRoutes, coordinationDrained } from './areaLandingRoutes';
 import type { HubCaller } from './hubGate.types';
 import type { JobStore } from '../store/jobFence.types';
 import { permit } from '../store/startPermits';
@@ -12,6 +13,8 @@ import {
 import { parseBody, receiveJournalPush, recordFleetTelemetry } from './hubRoutes';
 
 const paths = new Set([
+	'/sync/area-claim',
+	'/sync/landing',
 	'/admin/job-owner',
 	'/sync/job-fence',
 	'/sync/permit-due',
@@ -87,7 +90,7 @@ function dispatch(
 		if (response.ok) placeStarts(store);
 		return response;
 	}
-	return scopedJob(store, path, body, peer);
+	return areaLandingRoutes(store, path, body, peer) ?? scopedJob(store, path, body, peer);
 }
 
 function authorized(
@@ -96,7 +99,7 @@ function authorized(
 	caller: HubCaller
 ) {
 	if (path === '/admin/job-owner' && caller.verified === 'admin')
-		return trackerHubResponse(200, store.jobs.select(parseBody(body)));
+		return trackerHubResponse(200, store.jobs.select(parseBody(body), coordinationDrained));
 
 	if (!peer || caller.verified !== 'node')
 		return trackerHubResponse(401, { error: 'unauthorized' });
