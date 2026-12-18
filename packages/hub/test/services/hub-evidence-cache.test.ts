@@ -8,7 +8,7 @@ import {
 	refusal,
 	type EvidenceFixture
 } from '../support/evidenceFixture';
-import { sourceFiles, verification } from '../support/evidenceRecords';
+import { png, sha256, sourceFiles, verification } from '../support/evidenceRecords';
 
 const tipOf = (f: EvidenceFixture) => asked(f.commits.changed, 'verified', 'current');
 const objects = (f: EvidenceFixture) => objectReads(f.calls).length;
@@ -56,6 +56,32 @@ test('notes or evidence that moved give another identity, and the answer is read
 	expect(moved.identity).toMatchObject({ notesRevision: notes, evidenceRevision: extra.commit });
 	expect(objects(f)).toBeGreaterThan(before);
 	expect(moved.evidence).toEqual(noted.evidence);
+});
+
+test('notes and evidence moving together refresh the visible records once', async () => {
+	const f = evidenceFixture();
+	const query = tipOf(f);
+	const first = await read(f, query);
+	expect(first.identity).toMatchObject(f.pins);
+	expect(first.evidence.after.record?.id).toBe(f.records.second.record.id);
+	const before = objects(f);
+
+	const notesRevision = f.noteLater();
+	const { commit: evidenceRevision } = f.store.add(f.records.first);
+	const next = await read(f, query);
+	expect(next.identity).toMatchObject({ notesRevision, evidenceRevision });
+	expect(objects(f)).toBeGreaterThan(before);
+	expect(next.scope.summary.records.map(({ id }) => id).sort()).toEqual(
+		[f.records.second.record.id, f.records.later.record.id].sort()
+	);
+	expect(next.evidence.after.record?.id).toBe(f.records.later.record.id);
+	expect(next.evidence.after.captures).toMatchObject([
+		{ capture: { sha256: sha256(png('later')) } }
+	]);
+
+	const refreshed = objects(f);
+	expect(await read(f, query)).toEqual(next);
+	expect(objects(f)).toBe(refreshed);
 });
 
 test('a commit that stays is answered with the tip its branch has by now', async () => {
