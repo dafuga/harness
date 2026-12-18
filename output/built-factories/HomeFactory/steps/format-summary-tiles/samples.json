@@ -1,0 +1,71 @@
+{
+	"format-summary-tiles:call": {
+		"overview-counts": {
+			"needsYou": 3,
+			"activeTasks": 12,
+			"reminders": 2,
+			"projects": 5,
+			"agents": 4
+		},
+		"status-chips": [
+			{
+				"id": "connection",
+				"label": "Connected",
+				"tone": "quiet",
+				"state": "connected"
+			},
+			{
+				"id": "sync",
+				"label": "Syncing",
+				"tone": "quiet",
+				"state": "syncing",
+				"count": 12
+			},
+			{
+				"id": "quota",
+				"label": "Quota available",
+				"tone": "quiet",
+				"state": "within-quota"
+			},
+			{
+				"id": "needs-you",
+				"label": "3 need you",
+				"tone": "attention",
+				"state": "action-needed",
+				"count": 3
+			},
+			{
+				"id": "reminders",
+				"label": "2 reminders",
+				"tone": "quiet",
+				"state": "pending",
+				"count": 2
+			},
+			{
+				"id": "active-tasks",
+				"label": "12 active tasks",
+				"tone": "quiet",
+				"state": "active",
+				"count": 12
+			}
+		]
+	},
+	"format-summary-tiles:failure": {
+		"overview-counts": {},
+		"status-chips": [
+			{
+				"id": "connection",
+				"label": "Connected",
+				"tone": "quiet",
+				"state": "connected"
+			},
+			{
+				"id": "needs-you",
+				"label": "0 need you",
+				"tone": "quiet",
+				"state": "none",
+				"count": 0
+			}
+		]
+	}
+}

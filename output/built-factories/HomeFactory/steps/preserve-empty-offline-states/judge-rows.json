@@ -1,0 +1,45 @@
+[
+	{
+		"id": "preserve-empty-offline-states:call",
+		"lane": "call",
+		"description": "Verify preserve-empty-offline-states returns declared outputs [home-overview] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"summary-tiles"
+		],
+		"expectedOutputFields": [
+			"home-overview"
+		]
+	},
+	{
+		"id": "preserve-empty-offline-states:failure",
+		"lane": "failure",
+		"description": "Verify preserve-empty-offline-states honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"summary-tiles"
+		]
+	},
+	{
+		"id": "preserve-empty-offline-states:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, empty, offline].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"summary-tiles"
+		]
+	},
+	{
+		"id": "preserve-empty-offline-states:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HomeFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"summary-tiles"
+		]
+	}
+]

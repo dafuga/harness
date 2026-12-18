@@ -1,0 +1,25 @@
+[
+	{
+		"id": "read-overview-counts:call",
+		"lane": "call",
+		"description": "Verify read-overview-counts returns declared outputs [overview-counts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"live-overview-counts"
+		],
+		"expectedOutputFields": [
+			"overview-counts"
+		]
+	},
+	{
+		"id": "read-overview-counts:failure",
+		"lane": "failure",
+		"description": "Verify read-overview-counts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"live-overview-counts"
+		]
+	}
+]
