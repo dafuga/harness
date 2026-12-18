@@ -69,13 +69,9 @@ test('production refuses the Chief fake webhook sink before setup', async () => 
 
 test('triggers synthetic alerts and scheduled digest with Mac offline, plus authenticated pickup', async () => {
 	const sink = await fakeHttpsSink({ mock: true });
-	const hub = await startHubWorker(chiefHubOptions(sink.url));
+	const hub = await startHubWorker(chiefHubOptions(sink.url, { digestIntervalMs: 1000 }));
 	const client = chiefTestClient(hub);
 	try {
-		expect(await client.owner('chief', 'worker', 0)).toMatchObject({
-			allowed: true,
-			generation: 1
-		});
 		const alerts = [
 			op(1, 'item-flag', { title: 'Approve cutover', status: 'open', needs_daniel: 1 }),
 			op(2, 'item-wait', { title: 'Blocked', status: 'blocked', blocked_reason: 'waiting on CoS' }),
@@ -83,8 +79,14 @@ test('triggers synthetic alerts and scheduled digest with Mac offline, plus auth
 			op(4, 'item-msg', { title: 'Thread', status: 'open', 'note+': '[hub-message:cos:m1] Ping' })
 		];
 		await client.spoke('POST', '/sync/push', { node: 'dcnuc3', ops: alerts });
-		const tick1 = await client.spoke('POST', '/sync/chief/tick', {});
-		expect(tick1).toMatchObject({ ok: true, ran: true, enqueued: 4, delivered: 4, failed: 0 });
+		expect(await client.owner('chief', 'worker', 0)).toMatchObject({
+			allowed: true,
+			generation: 1
+		});
+		// The ownership alarm consumes the queued alerts. A manual tick must only replay.
+		await sink.waitForEffects(4, 3000);
+		const replay = await client.spoke('POST', '/sync/chief/tick', {});
+		expect(replay).toMatchObject({ ok: true, ran: true, enqueued: 0, delivered: 0, failed: 0 });
 		await sink.waitForEffects(5, 3000);
 		expect(sink.effects.map((e) => e.body.event)).toEqual([
 			'blocked',

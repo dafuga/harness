@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { Miniflare, Request as LocalRequest, Response as LocalResponse } from 'miniflare';
+import { Miniflare, type Request as LocalRequest, Response as LocalResponse } from 'miniflare';
 import { expect, test } from 'vitest';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import { syntheticModelStatusMarkdowns } from './support/modelStatusFixture';
@@ -12,9 +12,9 @@ const phone = '/phone-replica/v1?scope=' + 'a'.repeat(64);
 // Keep signed requests and the DO clock aligned, outside Lisbon quiet hours.
 const noon = Date.parse('2036-12-18T12:00:00Z');
 const sink = 'https://tracker-sink.invalid';
-type Receipt = { path: string; body: unknown };
 
-async function createWorker(environment: string, receipts: Receipt[]) {
+async function createWorker(environment: string) {
+	const receipts: Array<{ path: string; body: unknown }> = [];
 	async function handler(request: LocalRequest) {
 		const url = new URL(request.url);
 		if (url.origin !== sink || request.method !== 'POST')
@@ -31,7 +31,7 @@ async function createWorker(environment: string, receipts: Receipt[]) {
 		external: ['cloudflare:workers'],
 		write: false
 	});
-	return new Miniflare({
+	const mf = new Miniflare({
 		cf: false,
 		host: '127.0.0.1',
 		workers: [
@@ -64,10 +64,10 @@ async function createWorker(environment: string, receipts: Receipt[]) {
 			}
 		]
 	});
+	return { mf, receipts };
 }
 async function fixture(environment = 'test') {
-	const receipts: Receipt[] = [];
-	const mf = await createWorker(environment, receipts);
+	const { mf, receipts } = await createWorker(environment);
 	const call = async (path: string, input?: unknown) => {
 		const body = JSON.stringify(input);
 		const method = body ? 'POST' : 'GET';
@@ -136,13 +136,13 @@ test('MOCK scheduled trigger dispatches jobs and writes a verified local R2 back
 		expect((await call('/sync/push', { node: 'primary', ops: [op] })).status).toBe(200);
 		const journal = async () => (await call('/sync/pull?since=0')).json();
 		const worker = await mf.getWorker();
-		await worker.scheduled();
+		expect(await worker.scheduled()).toMatchObject({ outcome: 'ok' });
 		expect(await journal()).toMatchObject({ max: 1 });
 		expect((await call('/admin/backup/status')).status).toBe(503);
 		for (const job of ['backup', 'reviews', 'ignore-expiry']) await enable(job);
-		await worker.scheduled();
+		expect(await worker.scheduled()).toMatchObject({ outcome: 'ok' });
 		expect(await journal()).toMatchObject({ max: 2, ops: [{}, { fields: { status: 'open' } }] });
-		await worker.scheduled();
+		expect(await worker.scheduled()).toMatchObject({ outcome: 'ok' });
 		expect(await journal()).toMatchObject({ max: 2 });
 		const verify = () => call('/admin/backup/verify', { cadence: 'hourly' });
 		expect(await (await verify()).json()).toMatchObject({ ok: true });
@@ -193,7 +193,7 @@ test('MOCK scheduled jobs persist both due edits and deliver each effect once', 
 			await enable(job);
 		const worker = await mf.getWorker();
 		for (let i = 0; i < 2; i++) {
-			await worker.scheduled();
+			expect(await worker.scheduled()).toMatchObject({ outcome: 'ok' });
 			expect((await call('/sync/chief/tick', {})).status).toBe(200);
 		}
 		expect

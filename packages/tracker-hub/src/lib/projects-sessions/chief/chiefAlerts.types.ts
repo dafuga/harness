@@ -3,6 +3,7 @@ export type ChiefJobOwner = 'off' | 'mac' | 'worker';
 export type ChiefAlertKind = 'needs_daniel' | 'blocked' | 'done' | 'hub_message' | 'digest';
 
 export interface ChiefWebhookConfig {
+	rehearsalFetch?: ChiefFetch;
 	url?: string;
 	bearer?: string;
 	digestIntervalMs: number;

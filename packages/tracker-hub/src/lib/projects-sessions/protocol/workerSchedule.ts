@@ -58,9 +58,45 @@ export async function scheduledJobs(
 			store: createSqlTimerStorePort(storage, store),
 			fence: timers,
 			alarm: storage,
-			sinks: createMockTimerSinks({ TRACKER_ENV: 'test', TRACKER_TIMER_MOCK: '1' })
+			sinks: rehearsalSinks(env)
 		});
 		await dispatcher.dispatch();
 	}
 	await backupDeps(storage, store, env)?.runner.tick();
+}
+
+/** The optional rehearsal service receives synthetic effects without any public network fallback. */
+function rehearsalSinks(env: TrackerHubEnv) {
+	const sinks = createMockTimerSinks({ TRACKER_ENV: 'test', TRACKER_TIMER_MOCK: '1' });
+	const receiver = rehearsalReceiver(env);
+	if (!receiver) return sinks;
+	const origin = 'https://tracker-sink.invalid';
+	const post = async (url: string, effect: unknown) => {
+		const response = await receiver.fetch(url, {
+			method: 'POST',
+			redirect: 'manual',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(effect)
+		});
+		return response.ok;
+	};
+	sinks.setSubscriptions([
+		{ endpoint: origin + '/web-push', keys: { p256dh: 'mock', auth: 'mock' } }
+	]);
+	sinks.webPush.send = async ({ endpoint }, message) =>
+		(await post(endpoint, message)) ? 'delivered' : 'failed';
+	sinks.reminders.deliver = async (delivery) => ({
+		ok: await post(origin + '/reminders', delivery)
+	});
+	sinks.process.enqueueRunIntent = async (intent) => {
+		if (!(await post(origin + '/recurring', intent)))
+			throw new Error('[MOCK] Recurring sink rejected intent');
+	};
+	return sinks;
+}
+
+export function rehearsalReceiver(env: TrackerHubEnv) {
+	return rehearsal(env)
+		? (env.TRACKER_REHEARSAL_SINK as { fetch: typeof fetch } | undefined)
+		: undefined;
 }
