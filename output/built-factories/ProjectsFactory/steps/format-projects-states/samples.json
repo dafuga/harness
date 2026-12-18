@@ -1,0 +1,279 @@
+{
+	"format-projects-states:call": {
+		"sorted-projects": [
+			{
+				"id": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"projectId": "proj-alpha",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			},
+			{
+				"id": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"projectId": "proj-beta",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			}
+		],
+		"main-page-tiles": [
+			{
+				"id": "tile-proj-alpha",
+				"projectId": "proj-alpha",
+				"title": "Alpha Project",
+				"label": "Alpha Project",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-alpha",
+				"path": "/projects/proj-alpha",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			},
+			{
+				"id": "tile-proj-beta",
+				"projectId": "proj-beta",
+				"title": "Beta Project",
+				"label": "Beta Project",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-beta",
+				"path": "/projects/proj-beta",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			}
+		]
+	},
+	"format-projects-states:failure": {},
+	"format-projects-states:transition": {
+		"sorted-projects": [
+			{
+				"id": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"projectId": "proj-alpha",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			},
+			{
+				"id": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"projectId": "proj-beta",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			}
+		],
+		"main-page-tiles": [
+			{
+				"id": "tile-proj-alpha",
+				"projectId": "proj-alpha",
+				"title": "Alpha Project",
+				"label": "Alpha Project",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-alpha",
+				"path": "/projects/proj-alpha",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			},
+			{
+				"id": "tile-proj-beta",
+				"projectId": "proj-beta",
+				"title": "Beta Project",
+				"label": "Beta Project",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-beta",
+				"path": "/projects/proj-beta",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			}
+		]
+	},
+	"format-projects-states:flow-replay": {
+		"sorted-projects": [
+			{
+				"id": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"projectId": "proj-alpha",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			},
+			{
+				"id": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"projectId": "proj-beta",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				},
+				"activityScore": 0
+			}
+		],
+		"main-page-tiles": [
+			{
+				"id": "tile-proj-alpha",
+				"projectId": "proj-alpha",
+				"title": "Alpha Project",
+				"label": "Alpha Project",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-alpha",
+				"path": "/projects/proj-alpha",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			},
+			{
+				"id": "tile-proj-beta",
+				"projectId": "proj-beta",
+				"title": "Beta Project",
+				"label": "Beta Project",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"href": "/projects/proj-beta",
+				"path": "/projects/proj-beta",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			}
+		]
+	}
+}

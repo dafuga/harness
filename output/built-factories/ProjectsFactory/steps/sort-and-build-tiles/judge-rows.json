@@ -1,0 +1,28 @@
+[
+	{
+		"id": "sort-and-build-tiles:call",
+		"lane": "call",
+		"description": "Verify sort-and-build-tiles returns declared outputs [sorted-projects, main-page-tiles] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project-records",
+			"project-counts"
+		],
+		"expectedOutputFields": [
+			"sorted-projects",
+			"main-page-tiles"
+		]
+	},
+	{
+		"id": "sort-and-build-tiles:failure",
+		"lane": "failure",
+		"description": "Verify sort-and-build-tiles honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project-records",
+			"project-counts"
+		]
+	}
+]

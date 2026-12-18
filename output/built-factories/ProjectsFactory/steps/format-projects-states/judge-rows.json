@@ -1,0 +1,49 @@
+[
+	{
+		"id": "format-projects-states:call",
+		"lane": "call",
+		"description": "Verify format-projects-states returns declared outputs [projects-list-view] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sorted-projects",
+			"main-page-tiles"
+		],
+		"expectedOutputFields": [
+			"projects-list-view"
+		]
+	},
+	{
+		"id": "format-projects-states:failure",
+		"lane": "failure",
+		"description": "Verify format-projects-states honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sorted-projects",
+			"main-page-tiles"
+		]
+	},
+	{
+		"id": "format-projects-states:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, empty, offline].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"sorted-projects",
+			"main-page-tiles"
+		]
+	},
+	{
+		"id": "format-projects-states:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ProjectsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sorted-projects",
+			"main-page-tiles"
+		]
+	}
+]

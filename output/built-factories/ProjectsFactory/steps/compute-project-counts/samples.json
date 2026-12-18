@@ -1,0 +1,44 @@
+{
+	"compute-project-counts:call": {
+		"project-records": [
+			{
+				"id": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main"
+			},
+			{
+				"id": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main"
+			}
+		],
+		"repository-status": {
+			"status": "ok",
+			"repositories": [
+				{
+					"projectId": "proj-alpha",
+					"repository": "alpha-repo",
+					"branch": "main",
+					"status": "ok"
+				},
+				{
+					"projectId": "proj-beta",
+					"repository": "beta-repo",
+					"branch": "main",
+					"status": "ok"
+				}
+			]
+		}
+	},
+	"compute-project-counts:failure": {
+		"project-records": [],
+		"repository-status": {
+			"status": "ok",
+			"repositories": []
+		}
+	}
+}

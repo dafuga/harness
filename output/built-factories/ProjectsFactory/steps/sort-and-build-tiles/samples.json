@@ -1,0 +1,64 @@
+{
+	"sort-and-build-tiles:call": {
+		"project-records": [
+			{
+				"id": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main"
+			},
+			{
+				"id": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main"
+			}
+		],
+		"project-counts": [
+			{
+				"id": "proj-alpha",
+				"projectId": "proj-alpha",
+				"name": "Alpha Project",
+				"status": "active",
+				"repository": "alpha-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"pages": 2,
+				"components": 3,
+				"factories": 1,
+				"activeTasks": 1,
+				"counts": {
+					"pages": 2,
+					"components": 3,
+					"factories": 1,
+					"activeTasks": 1
+				}
+			},
+			{
+				"id": "proj-beta",
+				"projectId": "proj-beta",
+				"name": "Beta Project",
+				"status": "active",
+				"repository": "beta-repo",
+				"branch": "main",
+				"repositoryStatus": "ok",
+				"pages": 0,
+				"components": 0,
+				"factories": 0,
+				"activeTasks": 0,
+				"counts": {
+					"pages": 0,
+					"components": 0,
+					"factories": 0,
+					"activeTasks": 0
+				}
+			}
+		]
+	},
+	"sort-and-build-tiles:failure": {
+		"project-records": [],
+		"project-counts": []
+	}
+}

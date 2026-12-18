@@ -1,0 +1,27 @@
+[
+	{
+		"id": "compute-project-counts:call",
+		"lane": "call",
+		"description": "Verify compute-project-counts returns declared outputs [project-counts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project-records",
+			"repository-status"
+		],
+		"expectedOutputFields": [
+			"project-counts"
+		]
+	},
+	{
+		"id": "compute-project-counts:failure",
+		"lane": "failure",
+		"description": "Verify compute-project-counts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project-records",
+			"repository-status"
+		]
+	}
+]
