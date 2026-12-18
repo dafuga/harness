@@ -1,3 +1,6 @@
+import type { TrackerNativeRuntimeOptions } from '../../src/services/projects-sessions/TrackerNativeRuntimeService.types';
+import type { phaseFiveFixture } from '../../packages/tracker-hub/test/support/phaseFiveFixture';
+import { node, type authority } from './trackerJobsAuthority';
 import { TrackerSyncAuthService } from '../../src/services/networking-security/TrackerSyncAuthService';
 import { trackerAreaCommands } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { randomUUID } from 'node:crypto';
@@ -44,7 +47,7 @@ export async function contestedLanding(
 	await primaryQueue({ ...candidate, action: 'release' });
 	return primaryQueue;
 }
-export function landingLink(now: () => number) {
+function landingLink(now: () => number) {
 	return {
 		secret: 'synthetic-test-landing-link',
 		nodeScoped: true,
@@ -68,4 +71,23 @@ export function receiptLookup() {
 			mode: 'focused'
 		})
 	});
+}
+
+export function landingJobs(
+	f: ReturnType<typeof phaseFiveFixture>,
+	link: ReturnType<typeof authority>['link']
+): TrackerNativeRuntimeOptions {
+	return {
+		node,
+		role: 'spoke',
+		links: [link],
+		jobs: (ownsJob) => ({
+			node,
+			role: 'hub',
+			now: f.now,
+			ownsJob,
+			fleetLinks: [landingLink(f.now)],
+			notification: { ...f.options, queue: f.queue }
+		})
+	};
 }

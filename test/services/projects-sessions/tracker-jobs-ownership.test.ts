@@ -1,4 +1,4 @@
-import { landingLink, receiptLookup } from '../../support/trackerLandingAuthority';
+import { landingJobs, receiptLookup } from '../../support/trackerLandingAuthority';
 import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -81,22 +81,8 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	const data = await synced(f.now);
 	const stop = new AbortController();
 	const errors = vi.fn();
-	const spoke = { node, role: 'spoke' as const, links: [hub.link] };
-	const jobs = trackerJobsRuntime(
-		data.runtime,
-		{
-			...spoke,
-			jobs: (ownsJob) => ({
-				node,
-				role: 'hub',
-				now: f.now,
-				ownsJob,
-				fleetLinks: [landingLink(f.now)],
-				notification: { ...f.options, queue: f.queue }
-			})
-		},
-		errors
-	);
+	const options = landingJobs(f, hub.link);
+	const jobs = trackerJobsRuntime(data.runtime, options, errors);
 	if (!jobs) throw new Error('Missing jobs');
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
 	const api = (path: string) =>
