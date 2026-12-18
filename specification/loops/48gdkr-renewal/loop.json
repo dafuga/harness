@@ -2,7 +2,7 @@
 	"name": "48gdkr-renewal",
 	"goal": "Keep commands available across concurrent journal writes without relaxing the Mac job fence",
 	"createdAt": "2026-12-18T19:45:23.835Z",
-	"updatedAt": "2026-12-18T19:46:14.806Z",
+	"updatedAt": "2026-12-18T19:51:33.189Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:50:44.234Z",
+			"evidence": "592bd2cdcb0 failed both renewal races with an absent supervisor and no advanced child request."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:50:49.346Z",
+			"evidence": "Retry held generations on new applied cursors within the original term. Keep exact hub CAS."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:51:33.189Z",
+			"evidence": "3eb6329bf4e passes all four unchanged ownership tests with the native scheduler and MOCK authority."
 		},
 		{
 			"id": "siblings",
