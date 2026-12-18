@@ -63,15 +63,11 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 		await this.ctx.blockConcurrencyWhile(() =>
 			scheduledJobs(this.ctx.storage, this.#store, this.env, this.productionSinks)
 		);
+		await this.#chief.onAlarm();
 	}
 
 	async alarm(): Promise<void> {
 		await this.tick();
-	}
-
-	async alarmTick(): Promise<void> {
-		await this.tick();
-		await this.#chief.onAlarm();
 	}
 }
 
