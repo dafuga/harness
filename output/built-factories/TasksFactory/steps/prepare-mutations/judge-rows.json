@@ -1,0 +1,52 @@
+[
+	{
+		"id": "prepare-mutations:call",
+		"lane": "call",
+		"description": "Verify prepare-mutations returns declared outputs [prepared-mutations] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"selection"
+		],
+		"expectedOutputFields": [
+			"prepared-mutations"
+		]
+	},
+	{
+		"id": "prepare-mutations:failure",
+		"lane": "failure",
+		"description": "Verify prepare-mutations honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"selection"
+		]
+	},
+	{
+		"id": "prepare-mutations:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"selection"
+		]
+	},
+	{
+		"id": "prepare-mutations:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against TasksFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"selection"
+		],
+		"expectedOutputFields": [
+			"prepared-mutations"
+		]
+	}
+]

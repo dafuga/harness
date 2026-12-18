@@ -1,0 +1,34 @@
+{
+	"partition-tasks:call": {
+		"filtered-tasks": [
+			{
+				"id": "t1",
+				"title": "Finish quarterly report",
+				"scope": "Work",
+				"status": "open",
+				"live": true,
+				"authorized": true
+			},
+			{
+				"id": "t3",
+				"title": "Review budget spreadsheet",
+				"scope": "Work",
+				"status": "open",
+				"live": true,
+				"authorized": true
+			}
+		]
+	},
+	"partition-tasks:failure": {
+		"filtered-tasks": [
+			{
+				"id": "t1",
+				"title": "Finish quarterly report",
+				"scope": "Work",
+				"status": "open",
+				"live": true,
+				"authorized": false
+			}
+		]
+	}
+}
