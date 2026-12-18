@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { POST } from '../src/routes/api/cloud-grants/[action]/+server';
-import { pair, configure } from '../../../scripts/cloud-auth';
+import { pair, configure } from '../../../scripts/cloud-auth/client';
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -134,6 +134,7 @@ test('MOCK signed phone approval, one sealed redemption, native config, Worker e
 		id = '';
 	vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
 		expect(init.redirect).toBe('error');
+		expect(new URL(url).hostname).toBe('dafuga-harness.pages.dev');
 		const body = JSON.parse(String(init.body));
 		if (url.endsWith('/request')) return send('request', body);
 		expect((await list())[0].code).toBe(code);
@@ -189,4 +190,26 @@ test('MOCK rejects malformed keys, unsigned listing, stale proofs and denied req
 	});
 	await expect(pair(() => {})).rejects.toThrow('Pairing ended');
 	sqlite.close();
+});
+
+test('TEST enrollment and sync stay on the isolated Worker', async () => {
+	const origin = 'https://harness-tracker-hub-duet-test.danielfugere28.workers.dev';
+	const { send, resolve, sqlite } = await fixture();
+	vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+		expect(new URL(url).origin).toBe(origin);
+		const body = JSON.parse(String(init.body));
+		if (url.endsWith('/request')) return send('request', body);
+		await resolve('approve');
+		return send('status', body);
+	});
+	const lease = await pair(() => {}, true);
+	const directory = realpathSync(mkdtempSync(join(tmpdir(), 'test-grant-')));
+	try {
+		expect(loadTrackerNodeConfig(configure(directory, lease, true))).toMatchObject({
+			upstream: { url: origin }
+		});
+	} finally {
+		rmSync(directory, { recursive: true, force: true });
+		sqlite.close();
+	}
 });

@@ -27,6 +27,17 @@ out of the journal. Never enable host effects, jobs or automatic launches.
    Verify both bindings before admitting a real request. Rate-limit the public
    request endpoint at the edge. No request bodies in logs.
 
+## Isolated TEST rehearsal
+
+Use the signed TEST phone build with the isolated Worker selected. Use the same
+bootstrap steps below, replacing the final command with
+`bun scripts/cloud-auth.ts --test -- sh`. The only TEST service host is
+`harness-tracker-hub-duet-test.danielfugere28.workers.dev`. It replaces both
+Pages and Tracker in the probe list. Source and package hosts stay the same.
+Only synthetic tasks belong here. Confirm trusted phone enrollment and the two
+public pins before starting the five-minute request. A successful TEST does
+not authorize or prove the production cutover.
+
 ## Fresh computer
 
 Allow outbound HTTPS to exactly these hosts for this procedure.
