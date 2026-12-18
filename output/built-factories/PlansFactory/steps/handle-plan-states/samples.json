@@ -1,0 +1,244 @@
+{
+	"handle-plan-states:call": {
+		"plans-with-progress": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"tickets": [
+					{
+						"id": "auth-1",
+						"title": "Discover sign-in flow",
+						"status": "done"
+					},
+					{
+						"id": "auth-2",
+						"title": "Decide session storage",
+						"status": "closed"
+					},
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add recovery flow",
+						"status": "todo"
+					}
+				],
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				}
+			}
+		],
+		"plan-detail": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md",
+			"totalTickets": 4,
+			"completedTickets": 2,
+			"pendingTickets": 2,
+			"progressPercent": 50,
+			"progress": {
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50
+			},
+			"progressText": "done 2 of 4",
+			"doneText": "done 2 of 4",
+			"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+			"openStepsCount": 2,
+			"openSteps": [
+				{
+					"id": "auth-3",
+					"title": "Build login UI",
+					"status": "in-progress"
+				},
+				{
+					"id": "auth-4",
+					"title": "Add recovery flow",
+					"status": "todo"
+				}
+			]
+		}
+	},
+	"handle-plan-states:failure": {
+		"plans-with-progress": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"tickets": [
+					{
+						"id": "auth-1",
+						"title": "Discover sign-in flow",
+						"status": "done"
+					}
+				],
+				"totalTickets": 1,
+				"completedTickets": 1,
+				"pendingTickets": 0,
+				"progressPercent": 100,
+				"progress": {
+					"totalTickets": 1,
+					"completedTickets": 1,
+					"pendingTickets": 0,
+					"progressPercent": 100
+				}
+			}
+		]
+	},
+	"handle-plan-states:transition": {
+		"plans-with-progress": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"tickets": [
+					{
+						"id": "auth-1",
+						"title": "Discover sign-in flow",
+						"status": "done"
+					},
+					{
+						"id": "auth-2",
+						"title": "Decide session storage",
+						"status": "closed"
+					},
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add recovery flow",
+						"status": "todo"
+					}
+				],
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				}
+			}
+		],
+		"plan-detail": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md",
+			"totalTickets": 4,
+			"completedTickets": 2,
+			"pendingTickets": 2,
+			"progressPercent": 50,
+			"progress": {
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50
+			},
+			"progressText": "done 2 of 4",
+			"doneText": "done 2 of 4",
+			"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+			"openStepsCount": 2,
+			"openSteps": [
+				{
+					"id": "auth-3",
+					"title": "Build login UI",
+					"status": "in-progress"
+				},
+				{
+					"id": "auth-4",
+					"title": "Add recovery flow",
+					"status": "todo"
+				}
+			]
+		}
+	},
+	"handle-plan-states:flow-replay": {
+		"plans-with-progress": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"tickets": [
+					{
+						"id": "auth-1",
+						"title": "Discover sign-in flow",
+						"status": "done"
+					},
+					{
+						"id": "auth-2",
+						"title": "Decide session storage",
+						"status": "closed"
+					},
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add recovery flow",
+						"status": "todo"
+					}
+				],
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				}
+			}
+		],
+		"plan-detail": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md",
+			"totalTickets": 4,
+			"completedTickets": 2,
+			"pendingTickets": 2,
+			"progressPercent": 50,
+			"progress": {
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50
+			},
+			"progressText": "done 2 of 4",
+			"doneText": "done 2 of 4",
+			"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+			"openStepsCount": 2,
+			"openSteps": [
+				{
+					"id": "auth-3",
+					"title": "Build login UI",
+					"status": "in-progress"
+				},
+				{
+					"id": "auth-4",
+					"title": "Add recovery flow",
+					"status": "todo"
+				}
+			]
+		}
+	}
+}
