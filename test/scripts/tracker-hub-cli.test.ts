@@ -27,6 +27,9 @@ test('the export command writes a bundle that it can verify and import', () => {
 	const db = openSqlite(source, false);
 	const store = new TrackerPersistenceService(db, 'dcnuc3', { databaseId: () => 'cli-db' });
 	store.appendLocal({ itemId: 'item000001', fields: { title: 'Synthetic', status: 'open' } });
+	db.exec(`UPDATE items SET sensitive = '1', clocks = '{"sensitive":"source-clock"}'`);
+	db.exec("CREATE TABLE migration_probe(id INTEGER PRIMARY KEY, detail TEXT)");
+	db.exec("INSERT INTO migration_probe VALUES (7, 'off-journal')");
 	db.close();
 
 	const exported = run('--db', source, '--out', bundle, '--json');
@@ -41,6 +44,19 @@ test('the export command writes a bundle that it can verify and import', () => {
 	const imported = run('--out', bundle, '--import-into', join(root, 'target.db'), '--json');
 	expect(imported.status).toBe(0);
 	expect(JSON.parse(imported.stdout)).toMatchObject({ verification: { ok: true } });
+	const target = openSqlite(join(root, 'target.db'), true);
+	try {
+		expect(target.prepare('SELECT sensitive, clocks FROM items').get()).toEqual({
+			sensitive: '1',
+			clocks: '{"sensitive":"source-clock"}'
+		});
+		expect(target.prepare('SELECT * FROM migration_probe').get()).toEqual({
+			id: 7,
+			detail: 'off-journal'
+		});
+	} finally {
+		target.close();
+	}
 });
 
 test('the export command refuses to upload without a token and explains missing options', () => {
