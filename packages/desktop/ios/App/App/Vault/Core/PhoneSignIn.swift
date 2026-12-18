@@ -44,7 +44,7 @@ struct PhoneSignIn {
             .init(name: "client_id", value: Self.clientID),
             .init(name: "redirect_uri", value: Self.redirect),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: "openid"),
+            .init(name: "scope", value: origin == "https://pb-mac.novaylo.com" ? "openid email" : "openid"),
             .init(name: "code_challenge", value: Self.digest(verifier)),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "nonce", value: Self.digest(bindingFields.joined(separator: "\n"))),

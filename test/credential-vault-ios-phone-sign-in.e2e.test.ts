@@ -74,6 +74,10 @@ test.skipIf(process.platform !== 'darwin')(
 );
 
 async function signInAndBind(phone: Phone, port: number, signer: CryptoKey) {
+	const primary = await phone.write<{ authorizationUrl: string }>({
+		signInStart: { origin: 'https://pb-mac.novaylo.com', deviceId }
+	});
+	expect(new URL(primary.authorizationUrl).searchParams.get('scope')).toBe('openid email');
 	const started = await phone.write<{ authorizationUrl: string }>({
 		signInStart: { origin, deviceId }
 	});

@@ -22,12 +22,12 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
-function service() {
+function service(owner: string | { verifiedEmail: string } = subject) {
 	return new PrivateBrowserPhoneBindingService({
 		origin,
 		deviceId: 'iphone',
 		clientId,
-		subject,
+		subject: owner,
 		keys: async () => google.publicKey,
 		repository: new VaultPhoneBindingRepository(join(directory, 'phone.json'))
 	});
@@ -58,7 +58,7 @@ async function request(device: Phone, claims: Claims = {}, prover: KeyObject = d
 	const issued = Math.floor(Date.now() / 1000) - (claims.age ?? 0);
 	const nonce =
 		claims.nonce ?? service().nonce(device.deviceId, device.signingKey, device.decisionKey);
-	const idToken = await new SignJWT({ nonce })
+	const idToken = await new SignJWT({ nonce, email: claims.email, email_verified: claims.verified })
 		.setProtectedHeader({ alg: 'RS256' })
 		.setIssuer(claims.iss ?? 'https://accounts.google.com')
 		.setAudience(claims.aud ?? clientId)
@@ -184,4 +184,22 @@ test('PrivateBrowserPhoneBindingService refuses a stolen token moved to another 
 
 test('PrivateBrowserPhoneBindingService refuses a malformed request', async () => {
 	await expect(service().bind({ deviceId: 'iphone' })).rejects.toMatchObject({ status: 400 });
+});
+
+test('verified owner email pins the first Google subject with both phone keys across restarts', async () => {
+	const device = phone();
+	const email = 'owner@example.invalid';
+	const bind = async (claims: Claims) =>
+		service({ verifiedEmail: email }).bind(await request(device, claims));
+	const valid = { email, verified: true, sub: '123456789012345' };
+	for (const change of [
+		{ verified: false },
+		{ email: 'someone@example.invalid' },
+		{ sub: 'invalid' },
+		{ email: undefined }
+	])
+		await expect(bind({ ...valid, ...change })).rejects.toThrow();
+	await expect(bind(valid)).resolves.toMatchObject({ id: 'iphone' });
+	await expect(bind({ ...valid, sub: '123456789012346' })).rejects.toThrow();
+	await expect(bind(valid)).resolves.toMatchObject({ id: 'iphone' });
 });

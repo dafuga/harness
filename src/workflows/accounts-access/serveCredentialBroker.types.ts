@@ -50,8 +50,8 @@ export interface PrivateBrowserExecutorOptions {
 }
 
 export interface PrivateBrowserPhoneSignIn {
-	/** Google's stable account id for the one person allowed to bind a phone. */
-	subject: string;
+	/** Pinned Google account ID, or the verified owner email used to pin it on first binding. */
+	subject: string | { verifiedEmail: string };
 	keys?: JWTVerifyGetKey;
 }
 

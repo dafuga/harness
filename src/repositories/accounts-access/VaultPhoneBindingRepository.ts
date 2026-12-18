@@ -7,6 +7,10 @@ import type { VaultDevice } from './VaultDeviceRepository.types';
 
 const record = z.strictObject({
 	id: z.string().min(1),
+	ownerSubject: z
+		.string()
+		.regex(/^\d{10,32}$/u)
+		.optional(),
 	role: z.literal('approver'),
 	signingKey: z.string().min(1),
 	decisionKey: z.string().min(1).optional()
@@ -20,6 +24,11 @@ export class VaultPhoneBindingRepository {
 	constructor(private readonly file: string) {}
 
 	find(): VaultDevice | undefined {
+		const held = this.stored();
+		if (!held) return undefined;
+		return record.omit({ ownerSubject: true }).strip().parse(held);
+	}
+	private stored() {
 		const primary = this.load(this.file);
 		if (!primary || primary.decisionKey) return primary;
 		const upgrade = this.load(this.file + '.upgrade');
@@ -33,7 +42,7 @@ export class VaultPhoneBindingRepository {
 		return upgrade;
 	}
 
-	private load(file: string): VaultDevice | undefined {
+	private load(file: string): z.infer<typeof record> | undefined {
 		const text = this.read(file);
 		if (text === undefined) return undefined;
 		try {
@@ -44,9 +53,12 @@ export class VaultPhoneBindingRepository {
 	}
 
 	/** Returns the phone that holds the binding, which is an earlier one when it exists. */
-	save(device: VaultDevice): VaultDevice {
+	save(device: VaultDevice, ownerSubject?: string): VaultDevice {
 		const draft = `${this.file}.${randomBytes(8).toString('hex')}`;
-		writeFileSync(draft, JSON.stringify(record.parse(device)), { flag: 'wx', mode: 0o600 });
+		writeFileSync(draft, JSON.stringify(record.parse({ ...device, ownerSubject })), {
+			flag: 'wx',
+			mode: 0o600
+		});
 		try {
 			// A hard link publishes a complete record and fails when one is already there.
 			linkSync(draft, this.file);
@@ -56,6 +68,8 @@ export class VaultPhoneBindingRepository {
 		} finally {
 			rmSync(draft, { force: true });
 		}
+		if (ownerSubject && this.stored()?.ownerSubject !== ownerSubject)
+			throw new ExpectedCliError('The bound owner does not match.');
 		return this.find()!;
 	}
 

@@ -11,8 +11,11 @@ if (!perms.isFile() || perms.uid !== 0 || perms.mode & 0o027)
 	throw new Error('Unsafe operator configuration');
 const { subject, host, team, audience, email, item } = JSON.parse(readFileSync(file, 'utf8'));
 if (
-	![subject, host, team, audience, email, item].every((v) => typeof v === 'string' && v.trim()) ||
-	!/^\d{10,32}$/.test(subject) ||
+	![host, team, audience, email, item].every((v) => typeof v === 'string' && v.trim()) ||
+	!(
+		(typeof subject === 'string' && /^\d{10,32}$/.test(subject)) ||
+		(subject === 'pin-on-first-sign-in' && /^[^@\s]+@[^@\s]+$/.test(email))
+	) ||
 	!/^[a-z0-9-]+$/.test(team) ||
 	!/^[a-f0-9]{64}$/.test(audience)
 )
@@ -43,7 +46,7 @@ export default {
 	agentSocket: '/var/lib/harness-browser-api/agent.sock',
 	deviceId: 'harness-iphone',
 	phonePort: 18441,
-	phoneSignIn: { subject },
+	phoneSignIn: { subject: subject === 'pin-on-first-sign-in' ? { verifiedEmail: email } : subject },
 	protectedBrowser: {
 		profile: 'google-slack',
 		image,

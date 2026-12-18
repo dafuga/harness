@@ -78,7 +78,8 @@ harness-browser-executor with state /var/lib/harness-browser. Verify the
 public pin independently in the signed iPhone product. Never substitute a
 fixture pin. Provision /etc/harness-browser/operator.json as root with
 group harness-browser-executor and mode 0640. Supply the approved Google
-subject, viewer host, Access team, audience, email and Tracker item using
+subject or the literal `pin-on-first-sign-in`, viewer host, Access team,
+audience, email and Tracker item using
 the field names subject, host, team, audience, email and item. No credentials
 or identifiers belong in source. Provide the reviewed Tracker flag command
 at /usr/local/bin/tracker with only the required authority.

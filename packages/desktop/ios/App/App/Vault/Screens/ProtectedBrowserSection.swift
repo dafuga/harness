@@ -8,6 +8,19 @@ struct ProtectedBrowserSection: View {
     @State private var browser = PhoneSignInBrowser()
 
     var body: some View {
+        if PrivateBrowserExecutorPins.keys[PrimaryBrowserAccess.origin] != nil,
+           !model.browsersToConnect.contains(PrimaryBrowserAccess.origin) {
+            Button("Renew private browser access", systemImage: "lock.open") {
+                Task {
+                    if await PrimaryBrowserAccess.shared.authorize() {
+                        for connection in model.connections where connection.configuration.origin == PrimaryBrowserAccess.origin {
+                            connection.retryPoll()
+                        }
+                    }
+                }
+            }
+            .disabled(model.workInProgress)
+        }
         ForEach(model.browsersToConnect, id: \.self) { origin in
             Section("Protected browser") {
                 VStack(alignment: .leading, spacing: 6) {
