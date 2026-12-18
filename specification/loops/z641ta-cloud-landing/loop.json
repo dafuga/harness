@@ -2,7 +2,7 @@
 	"name": "z641ta-cloud-landing",
 	"goal": "Forward fenced landing requests to one signed hub queue and preserve pinned receipts",
 	"createdAt": "2026-12-18T19:51:28.957Z",
-	"updatedAt": "2026-12-18T19:51:45.500Z",
+	"updatedAt": "2026-12-18T19:58:50.077Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:58:40.969Z",
+			"evidence": "9d01fbc7640 reproduced a rejected lookup and simultaneous ownership for separate PRs."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:58:44.727Z",
+			"evidence": "Route through starts. Enforce separate grants for local landing and claims."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T19:58:50.077Z",
+			"evidence": "c4a080a0751 passed both unchanged test files in the recorded environment."
 		},
 		{
 			"id": "siblings",

@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-18T19:51:28.957Z","name":"z641ta-cloud-landing","goal":"Forward fenced landing requests to one signed hub queue and preserve pinned receipts","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-18T19:51:44.377Z","loop":"z641ta-cloud-landing","step":"spec","evidence":"A live starts lease must forward landing over the signed hub link without opening a Mac queue."}
 {"event":"step.completed","timestamp":"2026-12-18T19:51:45.500Z","loop":"z641ta-cloud-landing","step":"coverage","evidence":"Supervisor expects 503 and queue tests bypass runtime routing. Exercise the signed route across two hosts."}
+{"event":"step.completed","timestamp":"2026-12-18T19:58:40.969Z","loop":"z641ta-cloud-landing","step":"red","evidence":"9d01fbc7640 reproduced a rejected lookup and simultaneous ownership for separate PRs."}
+{"event":"step.completed","timestamp":"2026-12-18T19:58:44.727Z","loop":"z641ta-cloud-landing","step":"implement","evidence":"Route through starts. Enforce separate grants for local landing and claims."}
+{"event":"step.completed","timestamp":"2026-12-18T19:58:50.077Z","loop":"z641ta-cloud-landing","step":"green","evidence":"c4a080a0751 passed both unchanged test files in the recorded environment."}
