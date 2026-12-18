@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import { renewalFailure } from './TrackerNodeTransportError';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
@@ -74,13 +75,7 @@ function fenceClient(
 			let retried = false;
 			for await (const cursor of cursors(store, db_id, signal, term)) {
 				const result = await attempt(cursor).catch((error: unknown) => {
-					if (
-						retried ||
-						held === undefined ||
-						!(error instanceof Error) ||
-						error.name !== 'TimeoutError' ||
-						!term?.valid()
-					)
+					if (retried || held === undefined || !renewalFailure(error).retry || !term?.valid())
 						throw error;
 					retried = true;
 					return attempt(cursor);
@@ -143,10 +138,10 @@ export function trackerJobsLease(
 		} catch (error) {
 			if (!signal.aborted)
 				console.error(
-					'tracker: jobs refresh failed',
-					error instanceof DOMException && error.name === 'TimeoutError'
-						? 'timeout'
-						: 'request or validation'
+					'tracker:',
+					'jobs refresh failed',
+					renewalFailure(error).reason,
+					now() - started
 				);
 			return stop();
 		}
