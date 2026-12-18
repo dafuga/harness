@@ -1,3 +1,9 @@
+import {
+	chiefHubOptions,
+	chiefTestClient,
+	chiefTestTokens,
+	fakeHttpsSink
+} from './support/fakeHttpsSink';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
@@ -123,5 +129,54 @@ test('four spokes converge on pushes, pulls, concurrent conflicts, and reject ba
 	} finally {
 		for (const spoke of spokes) spoke.database.close();
 		await hub.stop();
+	}
+});
+
+test('MOCK Duet pulls the task, alerts Chief of Staff and reads the thread reply', async () => {
+	const secret = 'synthetic-fixture'.repeat(3);
+	const sink = await fakeHttpsSink({ mock: true });
+	const options = chiefHubOptions(sink.url, { digestIntervalMs: 60000 });
+	const hub = await startHubWorker({
+		...options,
+		syncSecret: '',
+		nodeSecrets: { ...options.nodeSecrets, TRACKER_NODE_SECRET_CLAUDE_CLOUD: secret }
+	});
+	const chief = createSpoke('dcnuc3', chiefTestTokens.spokeSecret, hub.origin, 1765900000000);
+	const cloud = createSpoke('claude-cloud', secret, hub.origin, 1765900001000);
+	try {
+		const created = await chief.local('/items', 'POST', { title: 'Duet proof' });
+		const { id } = (await created.json()) as { id: string };
+		await chief.sync.push();
+		await cloud.sync.pull();
+		const path = '/items/' + id;
+		expect((await cloud.local(path)).status).toBe(200);
+		expect(
+			(await cloud.local(path + '/alert', 'POST', { text: 'Confirm the test task' })).status
+		).toBe(200);
+		expect(await cloud.sync.push()).toBe(1);
+		await chief.sync.pull();
+		const thread = await (await chief.local(path)).text();
+		const message = thread.match(
+			/Hub message ([a-z0-9]{10}-[a-f0-9]{8}) to Chief of Staff: Confirm the test task/
+		);
+		if (!message) throw new Error('Missing cloud alert');
+		await chiefTestClient(hub).owner('chief', 'worker', 0);
+		await sink.waitForEffects(1);
+		expect(sink.effects[0].body.event).toBe('hub_message');
+		expect(JSON.stringify(sink.effects[0].body)).toContain(message[1]);
+		expect(
+			(await chief.local('/messages/' + message[1] + '/reply', 'POST', { text: 'Task confirmed' }))
+				.ok
+		).toBe(true);
+		await chief.sync.push();
+		await cloud.sync.pull();
+		expect(await (await cloud.local(path)).text()).toContain(
+			'Reply to Hub message ' + message[1] + ': Task confirmed'
+		);
+	} finally {
+		chief.database.close();
+		cloud.database.close();
+		await hub.stop();
+		await sink.stop();
 	}
 });

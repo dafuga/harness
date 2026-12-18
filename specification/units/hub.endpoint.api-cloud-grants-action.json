@@ -1,0 +1,150 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.endpoint.api-cloud-grants-action",
+	"uid": "u_uhiw73majx",
+	"kind": "endpoint",
+	"title": "/api/cloud-grants/[action]",
+	"responsibility": "Accepts cloud pairing requests, verifies signed phone decisions and releases each encrypted Tracker grant once.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/routes/api/cloud-grants/[action]/+server.ts"],
+		"symbols": ["POST"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "POST.request",
+				"type": "Request",
+				"required": true,
+				"description": "Carries the JSON pairing request, poll proof or signed phone action."
+			},
+			{
+				"name": "POST.platform",
+				"type": "App.Platform | undefined",
+				"required": true,
+				"description": "Supplies the grants database, verification pins and lease bindings."
+			},
+			{
+				"name": "POST.params",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Selects the enrollment action from the route."
+			}
+		],
+		"outputs": [
+			{
+				"name": "POST",
+				"type": "Promise<Response>",
+				"description": "Returns a private JSON result for the selected action."
+			}
+		],
+		"errors": [
+			{
+				"name": "invalid-input",
+				"type": "400",
+				"description": "Malformed action or request body."
+			},
+			{
+				"name": "refused",
+				"type": "403",
+				"description": "Invalid proof or conflicting decision."
+			},
+			{
+				"name": "expired",
+				"type": "410",
+				"description": "The pairing deadline passed."
+			},
+			{
+				"name": "busy",
+				"type": "429",
+				"description": "The pending request limit or code collision prevented pairing."
+			},
+			{
+				"name": "unavailable",
+				"type": "503",
+				"description": "Required bindings or storage are unavailable."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "POST",
+				"inputs": [
+					{
+						"name": "POST.request",
+						"type": "Request",
+						"required": true,
+						"description": "Carries the JSON pairing request, poll proof or signed phone action."
+					},
+					{
+						"name": "POST.platform",
+						"type": "App.Platform | undefined",
+						"required": true,
+						"description": "Supplies the grants database, verification pins and lease bindings."
+					},
+					{
+						"name": "POST.params",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Selects the enrollment action from the route."
+					}
+				],
+				"outputs": [
+					{
+						"name": "POST",
+						"type": "Promise<Response>",
+						"description": "Returns a private JSON result for the selected action."
+					}
+				],
+				"errors": [
+					{
+						"name": "invalid-input",
+						"type": "400",
+						"description": "Malformed action or request body."
+					},
+					{
+						"name": "refused",
+						"type": "403",
+						"description": "Invalid proof or conflicting decision."
+					},
+					{
+						"name": "expired",
+						"type": "410",
+						"description": "The pairing deadline passed."
+					},
+					{
+						"name": "busy",
+						"type": "429",
+						"description": "The pending request limit or code collision prevented pairing."
+					},
+					{
+						"name": "unavailable",
+						"type": "503",
+						"description": "Required bindings or storage are unavailable."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/routes/api/cloud-grants/[action]/+server.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/routes/api/cloud-grants/[action]/+server.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

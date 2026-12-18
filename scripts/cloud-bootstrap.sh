@@ -115,6 +115,7 @@ exec ${quoted_bun} run ${quoted_cli} \"\$@\""
 
 tracker_shim="#!/bin/sh
 set -eu
+export HARNESS_TRACKER_CONFIG=\"\${HARNESS_TRACKER_CONFIG:-\$HOME/.config/harness/tracker.json}\"
 exec ${quoted_harness} tracker \"\$@\""
 
 write_shim "$bin_dir_abs/harness" "$harness_shim"

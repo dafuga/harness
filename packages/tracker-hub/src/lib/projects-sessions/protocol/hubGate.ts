@@ -1,5 +1,11 @@
+import type { D1Database } from '@cloudflare/workers-types';
 import type { TrackerHubEnv } from '../../../models/projects-sessions/TrackerHub.types';
-import { findNodeSecret, resolveHubAuth, secretFingerprint } from '../auth/trackerSyncAuth';
+import {
+	TrackerSyncAuth,
+	findNodeSecret,
+	resolveHubAuth,
+	secretFingerprint
+} from '../auth/trackerSyncAuth';
 import { verifyBearerToken } from '../auth/verifyBearerToken';
 import type { HubCaller, HubGateDecision } from './hubGate.types';
 import {
@@ -32,7 +38,8 @@ export async function forwardVerified(
 		const decision = await verifyCaller(request, env, pathAndQuery, body ?? '');
 		if ('refused' in decision) return decision.refused;
 		const headers = forwardedHeaders(request, decision);
-		return await object().fetch(new Request(request, { headers, body }));
+		const response = await object().fetch(new Request(request, { headers, body }));
+		return await checkCloudResponse(request, env, response, decision.key);
 	} catch (error) {
 		return hubErrorResponse(request, error);
 	}
@@ -74,7 +81,8 @@ async function verifyCaller(
 		const revocation = pathAndQuery === '/admin/revoke' ? body : undefined;
 		return verifyAdmin(env, authorization, revocation);
 	}
-	const resolved = resolveHubAuth(env, request.headers.get('x-tracker-node') || '?');
+	const peer = request.headers.get('x-tracker-node') || '?';
+	const resolved = leased(peer, env) ? await cloudAuth(env) : resolveHubAuth(env, peer);
 	const signed = { method: request.method, pathAndQuery, body };
 	if (!resolved || !(await resolved.auth.verify(signed, authorization))) return unauthorized();
 	const key = await secretFingerprint(resolved.secret);
@@ -105,4 +113,46 @@ function secretToRevoke(env: TrackerHubEnv, token: string, body: string): string
 
 function unauthorized(): HubGateDecision {
 	return { refused: trackerHubResponse(401, { error: 'unauthorized' }) };
+}
+
+/** A cloud grant is usable only while the primary D1 row remains active. */
+async function cloudAuth(env: TrackerHubEnv) {
+	const db = env.CLOUD_GRANTS as D1Database | undefined;
+	const seed = env.CLOUD_GRANT_SEED;
+	if (!db || typeof seed !== 'string' || seed.length < 32) return;
+	const row = await db
+		.prepare(
+			`SELECT id FROM cloud_grants WHERE approved_at IS NOT NULL
+ AND redeemed_at IS NOT NULL AND revoked_at IS NULL AND denied_at IS NULL AND expires_at>?`
+		)
+		.bind(Date.now())
+		.first<{ id: string }>();
+	if (!row) return;
+	const encoder = new TextEncoder();
+	const key = await crypto.subtle.importKey(
+		'raw',
+		encoder.encode(seed),
+		{ name: 'HMAC', hash: 'SHA-256' },
+		false,
+		['sign']
+	);
+	const mac = await crypto.subtle.sign('HMAC', key, encoder.encode('claude-cloud:' + row.id));
+	const secret = Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, '0')).join('');
+	return { auth: new TrackerSyncAuth(secret), scoped: true, secret };
+}
+
+function leased(peer: string | null, env: TrackerHubEnv) {
+	return peer === 'claude-cloud' && Boolean(env.CLOUD_GRANTS || env.CLOUD_GRANT_SEED);
+}
+async function checkCloudResponse(
+	request: Request,
+	env: TrackerHubEnv,
+	response: Response,
+	key: string
+) {
+	if (!response.ok || !leased(request.headers.get('x-tracker-node'), env)) return response;
+	const current = await cloudAuth(env);
+	if (current && (await secretFingerprint(current.secret)) === key) return response;
+	await response.body?.cancel();
+	return trackerHubResponse(401, { error: 'unauthorized' });
 }

@@ -127,3 +127,26 @@ test('cloud bootstrap --with-browser delegates to cloud-setup.sh and errors fail
 		expect(failedInstall.status).toBe(29);
 		expect((await readdir(binDir)).filter((name) => name.includes('.tmp.'))).toEqual([]);
 	}));
+
+test('fresh cloud shim selects the native CLI before enrollment', 20000, () =>
+	withTempDir('duet-native-', async (fixture) => {
+		const { home, binDir } = await createFakeHome(fixture);
+		const bun = spawnSync('which', ['bun'], { encoding: 'utf8' }).stdout.trim();
+		expect(bun).toBeTruthy();
+		await writeFile(
+			join(binDir, 'bun'),
+			`#!/bin/sh
+if [ "$1" = install ]; then exit 0; fi
+exec "${bun}" "$@"
+`,
+			{ mode: 0o700 }
+		);
+		const env = { HOME: home, PATH: binDir + ':/usr/bin:/bin' };
+		const run = spawnSync('sh', [scriptPath], { env, cwd: fixture, encoding: 'utf8' });
+		expect(run.status, run.stderr).toBe(0);
+		expect(
+			spawnSync(join(binDir, 'tracker'), ['help'], { env, encoding: 'utf8' }).stdout
+		).toContain('Native commands');
+		expect(await readFile(join(binDir, 'keep-me'), 'utf8')).toBe('sibling-bin\n');
+	})
+);

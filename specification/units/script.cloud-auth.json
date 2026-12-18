@@ -1,0 +1,141 @@
+{
+	"schemaVersion": 1,
+	"id": "script.cloud-auth",
+	"uid": "u_xojj3c74sr",
+	"kind": "script",
+	"title": "cloud-auth",
+	"responsibility": "Enrolls a fresh cloud computer and runs a worker with a temporary Tracker spoke.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/cloud-auth.ts"],
+		"symbols": ["pair", "configure"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "pair.display",
+				"type": "(code: string) => void",
+				"required": true,
+				"description": "Shows the comparison digits on the requesting computer."
+			},
+			{
+				"name": "configure.directory",
+				"type": "string",
+				"required": true,
+				"description": "Names the private temporary directory for this spoke."
+			},
+			{
+				"name": "configure.lease",
+				"type": "z.infer<typeof leaseSchema>",
+				"required": true,
+				"description": "Provides the decrypted sync key, expiry and optional Access credentials."
+			}
+		],
+		"outputs": [
+			{
+				"name": "pair",
+				"type": "Promise<z.infer<typeof leaseSchema>>",
+				"description": "Resolves with the authenticated grant for this computer."
+			},
+			{
+				"name": "configure",
+				"type": "string",
+				"description": "Returns the absolute path of the private native configuration."
+			}
+		],
+		"errors": [
+			{
+				"name": "enrollment-failed",
+				"type": "thrown",
+				"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "pair",
+				"inputs": [
+					{
+						"name": "pair.display",
+						"type": "(code: string) => void",
+						"required": true,
+						"description": "Shows the comparison digits on the requesting computer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pair",
+						"type": "Promise<z.infer<typeof leaseSchema>>",
+						"description": "Resolves with the authenticated grant for this computer."
+					}
+				],
+				"errors": [
+					{
+						"name": "pairing-failed",
+						"type": "thrown",
+						"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "configure",
+				"inputs": [
+					{
+						"name": "configure.directory",
+						"type": "string",
+						"required": true,
+						"description": "Names the private temporary directory for this spoke."
+					},
+					{
+						"name": "configure.lease",
+						"type": "z.infer<typeof leaseSchema>",
+						"required": true,
+						"description": "Provides the decrypted sync key, expiry and optional Access credentials."
+					}
+				],
+				"outputs": [
+					{
+						"name": "configure",
+						"type": "string",
+						"description": "Returns the absolute path of the private native configuration."
+					}
+				],
+				"errors": [
+					{
+						"name": "private-configuration-failed",
+						"type": "thrown",
+						"description": "Pairing failed or expired, decryption failed, or private configuration could not be written."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "service.projects-sessions-tracker-node",
+			"via": "dynamic-import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/cloud-auth.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/cloud-auth.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

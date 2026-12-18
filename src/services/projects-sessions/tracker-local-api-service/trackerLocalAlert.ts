@@ -1,7 +1,12 @@
 // @harness-uid u_g7kdpz7bel
 import { readActor } from './trackerLocalActor';
 import { storeTrackerPeerMessage } from './trackerLocalMessages';
-import { createHash } from 'node:crypto';
+import {
+	formatHubMessageNote,
+	hubMessageId,
+	hubMessageLine
+} from '../../../utils/projects-sessions/hubSessionMessages';
+import { createHash, randomUUID } from 'node:crypto';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
@@ -57,6 +62,8 @@ function trackerAlertItem(
 		.slice(0, maxMessage);
 	if (!text) throw trackerItemError('alert text required');
 	const { store, items, now } = dependencies;
+	if (store.node === 'claude-cloud' && !body.refused)
+		return cloudAlert(store, items.resolve(target).id, target, text);
 	const itemId = knownItem(items, target);
 	const { kind, message } = alertMessage(text, body.refused);
 	const reason = itemId ? message : `to "${target.slice(0, 40)}" (no such item): ${message}`;
@@ -107,4 +114,19 @@ function pruneOldAlerts(store: TrackerPersistenceService, now: number): void {
 	);
 	if (kept.length !== alerts.length)
 		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(kept)) });
+}
+
+function cloudAlert(
+	store: TrackerPersistenceService,
+	itemId: string,
+	target: string,
+	text: string
+) {
+	const id = hubMessageId(itemId, randomUUID());
+	if (!id || !hubMessageLine(text)) throw trackerItemError('Invalid cloud alert');
+	store.appendLocal({
+		itemId,
+		fields: { 'note+': formatHubMessageNote(id, { kind: 'cos' }, text) }
+	});
+	return { item_id: itemId, target, kind: 'alert', message_id: id };
 }

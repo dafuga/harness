@@ -3,6 +3,7 @@ import { readChiefMeta, writeChiefMeta } from './chiefAlertsSchema';
 import { nextScheduledDigest } from './chiefDigest';
 
 const waitingOnCosPattern = /\bwaiting on (?:the )?chief of staff\b|\bwaiting on cos\b/i;
+const cloudMessage = /^Hub message ([a-z0-9]{10}-[a-f0-9]{8}) to Chief of Staff: (.+)$/;
 const cosNotePattern = /^\[hub-message:cos:([^\]]+)\]\s*(.+)$/s;
 
 /** Scan new journal ops and scheduled digest slots, enqueueing deduplicated CoS alerts/digests. */
@@ -40,7 +41,8 @@ function alertFromOp(
 	const fields = safeJson(row.fields);
 	const item = readItemState(sql, row.item_id);
 	if (Boolean(item.deleted) || item.status === 'ignored') return undefined;
-	const note = typeof fields['note+'] === 'string' ? cosNotePattern.exec(fields['note+']) : null;
+	const text = fields['note+'];
+	const note = typeof text === 'string' ? chiefNote(row, text) : null;
 	if (note) {
 		return {
 			id: `alert|hub_message|${row.item_id}|${note[1]}`,
@@ -166,4 +168,10 @@ function safeJson(text: string): Record<string, unknown> {
 	} catch {
 		return {};
 	}
+}
+
+function chiefNote(row: StoredOpRow, text: string) {
+	const cloud = row.node === 'claude-cloud' ? cloudMessage.exec(text) : null;
+	if (cloud && cloud[1].startsWith(row.item_id + '-')) return cloud;
+	return cosNotePattern.exec(text);
 }
