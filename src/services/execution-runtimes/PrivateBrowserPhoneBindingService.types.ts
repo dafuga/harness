@@ -13,6 +13,8 @@ export interface PrivateBrowserPhoneBindingConfig {
 	subject: string | { verifiedEmail: string };
 	/** Google's signing keys. */
 	keys: JWTVerifyGetKey;
+	/** Dedicated Harness assertion verifier for the primary phone route. */
+	harnessPublicKey?: string;
 	repository: VaultPhoneBindingRepository;
 }
 

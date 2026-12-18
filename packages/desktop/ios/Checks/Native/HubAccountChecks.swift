@@ -78,7 +78,27 @@ final class AccountBench {
     }
 }
 
+private func protectedSessionChecks() {
+    let bench = AccountBench()
+    let route = "/api/protected-browser"
+    func relay() -> Result<HubAccountReply, HubAccountFailure>? {
+        awaited { bench.session.protectedRequest("/v1/device/requests", body: Data("{}".utf8), done: $0) }
+    }
+    check(relay()?.refusal == .signedOut && bench.hub.seen.isEmpty, "protected: no call before login")
+    bench.signIn()
+    bench.hub.routes["POST " + route] = { _ in hubJSON(401, [:]) }
+    let opened = bench.opened.count
+    check(bench.request(route, "POST")?.refusal == .refused, "protected: inaccessible to the page")
+    check((try? relay()?.get())?.status == 401 && bench.hub.bearer(route) == "Bearer " + hubToken,
+          "protected: native session at Hub")
+    check((try? relay()?.get())?.status == 401 && bench.opened.count == opened,
+          "protected: broker denial preserves login without another sign-in")
+    _ = bench.disconnect()
+    check(relay()?.refusal == .signedOut && bench.hub.asked(route).count == 2, "protected: disconnected")
+}
+
 func accountPolicyChecks() {
+    protectedSessionChecks()
     let refused: [Any?] = [nil, "", "$(HARNESS_HUB_ORIGIN)", "http://hub.example.invalid", "https://hub.example.invalid/", "https://Hub.example.invalid",
         "https://hub.example.invalid/api", "https://ada@hub.example.invalid", "https://hub.example.invalid?x=1", "https://127.0.0.1:8787"]
     check(HubAccountPolicy.origin(hubOrigin.absoluteString) != nil && refused.allSatisfy { HubAccountPolicy.origin($0) == nil }, "account: only the exact https origin of another machine is the Hub")

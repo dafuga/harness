@@ -38,16 +38,18 @@ struct PhoneSignIn {
         RemoteCoding.base64url(RemoteCoding.sha256(Data(value.utf8)))
     }
 
+    var nonce: String { Self.digest(bindingFields.joined(separator: "\n")) }
+
     func authorizationURL() throws -> URL {
         var page = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")
         page?.queryItems = [
             .init(name: "client_id", value: Self.clientID),
             .init(name: "redirect_uri", value: Self.redirect),
             .init(name: "response_type", value: "code"),
-            .init(name: "scope", value: origin == "https://pb-mac.novaylo.com" ? "openid email" : "openid"),
+            .init(name: "scope", value: "openid"),
             .init(name: "code_challenge", value: Self.digest(verifier)),
             .init(name: "code_challenge_method", value: "S256"),
-            .init(name: "nonce", value: Self.digest(bindingFields.joined(separator: "\n"))),
+            .init(name: "nonce", value: nonce),
             .init(name: "state", value: state),
             .init(name: "prompt", value: "select_account")
         ]

@@ -298,3 +298,11 @@ HARNESS_TEST_CONTAINER_BROWSER=1 bunx vitest run --maxWorkers=1 test/container-p
 The fixture rejects the legacy browser engine. It verifies that ordinary reads
 cannot see form values and resume only after the tab is disposed and a separate
 result page is checked.
+
+## Primary phone through Harness
+
+For pb-mac, the native Harness session authorizes each relay request. The broker
+requires a short-lived Harness assertion for the configured owner and both phone keys.
+An absent verifier disables enrollment. Keep first-phone pinning and require the
+separate Face ID decision signature on every unlock. No interactive Access or Google
+flow, session forwarding, or automatic approval. Verify on TEST before release.
