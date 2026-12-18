@@ -60,7 +60,7 @@ function fenceClient(
 
 	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
-			link.transport(request, signal);
+			link.transport(request, term?.signal ?? signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
 		const post = async (job: string) => {
 			const held = term?.grants.get(job);
@@ -69,7 +69,7 @@ function fenceClient(
 			const attempt = (cursor: number) => {
 				const operation = randomUUID();
 				const body = JSON.stringify({ job, action, operation, owner, generation, db_id, cursor });
-				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000);
+				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 10_000);
 			};
 			let retried = false;
 			for await (const cursor of cursors(store, db_id, signal, term)) {
@@ -201,13 +201,14 @@ export async function runTrackerJobs(
 	let previous: Term | undefined;
 	try {
 		while (!signal.aborted) {
+			const next = performance.now() + 10_000;
 			const term = await lease.refresh(signal);
 			if (previous !== term) {
 				await work;
 				previous = term;
 				if (term?.valid()) work = start(term).catch(onError).finally(term.abort);
 			}
-			await delay(10000, undefined, { signal }).catch(() => {});
+			await delay(Math.max(250, next - performance.now()), undefined, { signal }).catch(() => {});
 		}
 	} finally {
 		lease.stop();
