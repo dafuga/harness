@@ -12,6 +12,7 @@ import {
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
 import { readRunSpec } from '../src/commands/development-tooling/factory-command/factoryRunLoad';
+import { inferOutputSchema } from '../src/commands/development-tooling/factory-command/factoryRunOutputSchema';
 import { createTempDirectory } from './support/temporary';
 
 const dirs: string[] = [];
@@ -223,4 +224,17 @@ it('resolves muse from PATH first, then falls back to ~/.local/bin/muse', async 
 	const pathMuse = join(pathDir, 'muse');
 	writeFileSync(pathMuse, '#!/bin/sh\n');
 	expect(resolveMuseBinary(pathDir, join(dir, 'home'))).toBe(pathMuse);
+});
+
+it('treats heterogeneous array fields like ai vs code steps as optional in inferred schemas', () => {
+	const sample = [
+		{ id: 'draft', kind: 'ai', ai: { model: 'muse-ember-1.1' } },
+		{ id: 'save', kind: 'code' }
+	];
+	const schema = inferOutputSchema(sample, 'factory.steps', new Set());
+	expect(schema.safeParse([{ id: 'read', kind: 'code' }]).success).toBe(true);
+	expect(
+		schema.safeParse([{ id: 'draw', kind: 'ai', ai: { model: 'muse-ember-1.1' } }]).success
+	).toBe(true);
+	expect(schema.safeParse([{ kind: 'code' }]).success).toBe(false);
 });

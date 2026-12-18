@@ -9,6 +9,7 @@ import type { FactoryJsonValue, FactoryModelScript } from './factoryBuild.types'
 import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import { directProviderCall, hostAccess } from './factoryBuildCode';
 import { loadStepExport } from './factoryBuildCode';
+import { inferOutputSchema } from './factoryRunOutputSchema';
 import type { FactoryRunFlow, FactoryRunSpec, FactoryRunStepSpec } from './factoryRun.types';
 
 /** Built-ins belong to the CLI installation. Never resolve them against the caller's project. */
@@ -93,23 +94,8 @@ const nonEmptyLists = new Set([
 	'element-inventory.artboards.elements'
 ]);
 
-function outputSchema(sample: unknown, path: string, depth = 0): z.ZodType {
-	if (depth >= 6) return z.unknown();
-	if (Array.isArray(sample)) {
-		const items = z.array(outputSchema(sample[0], path, depth + 1));
-		return nonEmptyLists.has(path) ? items.min(1) : items;
-	}
-	if (sample !== null && typeof sample === 'object') {
-		const fields = Object.entries(sample).map(([key, value]) => [
-			key,
-			outputSchema(value, path + '.' + key, depth + 1)
-		]);
-		return z.looseObject(Object.fromEntries(fields));
-	}
-	if (typeof sample === 'string') return z.string();
-	if (typeof sample === 'boolean') return z.boolean();
-	if (typeof sample === 'number') return z.number();
-	return z.unknown();
+function outputSchema(sample: unknown, path: string): z.ZodType {
+	return inferOutputSchema(sample, path, nonEmptyLists);
 }
 
 const selectionKey = 'selected DOM elements per main section and shared component';
