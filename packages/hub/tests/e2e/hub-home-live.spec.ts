@@ -105,7 +105,7 @@ test('with nothing stored on the Hub, a card answer goes to the linked Mac over 
 	await panel.getByRole('button', { name: new RegExp(asked.options[1].label) }).click();
 	await expect.poll(() => chats.length).toBe(1);
 	expect(chats[0]).toMatchObject({ itemId: asked.itemId, kind: 'answer', option: 2 });
-	await expect(panel.getByRole('status')).toContainText('Answer sent');
+	await expect(panel).toHaveCount(0);
 	// The Hub never sees the answer: nothing is queued there.
 	expect(fixture.sent).toHaveLength(0);
 });

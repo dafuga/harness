@@ -117,7 +117,7 @@ for (const size of ['desktop', 'phone'] as const)
 			text: 'List',
 			option: 2
 		});
-		await expect(panel.getByRole('status')).toContainText('Answer sent · List');
+		await expect(panel).toHaveCount(0);
 		await expect(needCards(page)).toHaveCount(0);
 		await noSidewaysScroll(page, sizes[size].width);
 	});

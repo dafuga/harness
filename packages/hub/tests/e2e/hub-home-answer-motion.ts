@@ -44,7 +44,6 @@ export async function recordAnswerMotion(
 		await route.fallback();
 	});
 	await captureNeedsYou(page, `answer-before-${size}`);
-	const box = (await choice.boundingBox())!;
 	const record = process.env.TAKE_SCREENSHOT === 'true';
 	if (record)
 		await page.screencast.start({
@@ -54,14 +53,9 @@ export async function recordAnswerMotion(
 	try {
 		const milliseconds = await clickDuringRefresh(page, choice, refresh);
 		console.log(`Hub answer feedback (${size}): ${milliseconds} ms`);
-		await expect(choice).toBeDisabled();
-		await captureNeedsYou(page, `answer-sending-${size}`);
-		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-		release();
-		await expect(panel.getByRole('status')).toContainText(/Answer sent.*Hold harbor/);
-		await captureNeedsYou(page, `answer-confirmed-${size}`);
-		// The confirmed question leaves the board before the next reading drops it.
+		await expect(panel).toHaveCount(0);
 		await expect(rowOf(page, 'harbor')).toHaveCount(0);
+		await captureNeedsYou(page, `answer-sending-${size}`);
 	} finally {
 		release();
 		if (record) await page.screencast.stop();
@@ -81,8 +75,8 @@ export async function clickDuringRefresh(
 	await expect(choice).toBeFocused();
 	await watchAnswerFrame(choice);
 	await page.mouse.up();
-	await expect(choice).toHaveAttribute('data-feedback-ms', /^\d+$/);
-	const milliseconds = Number(await choice.getAttribute('data-feedback-ms'));
+	await expect(page.locator('html')).toHaveAttribute('data-feedback-ms', /^\d+$/);
+	const milliseconds = Number(await page.locator('html').getAttribute('data-feedback-ms'));
 	expect(milliseconds).toBeLessThan(100);
 	return milliseconds;
 }
@@ -94,15 +88,9 @@ async function watchAnswerFrame(choice: Locator) {
 			() => {
 				const start = performance.now();
 				requestAnimationFrame(() => {
-					const statuses = button.closest('dialog')?.querySelectorAll('[role=status]');
-					const sending = [...(statuses ?? [])].some((status) =>
-						status.textContent?.includes('Sending answer')
-					);
-					button.setAttribute(
+					document.documentElement.setAttribute(
 						'data-feedback-ms',
-						sending && button.hasAttribute('data-chosen')
-							? String(Math.round(performance.now() - start))
-							: 'missing'
+						!button.isConnected ? String(Math.round(performance.now() - start)) : 'missing'
 					);
 				});
 			},

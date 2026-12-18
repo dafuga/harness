@@ -72,8 +72,8 @@
 	const shared = $derived(chat?.answers.get(version));
 	let submission = $state<{ version: string; phase: keyof typeof feedback } | null>(null);
 	const phase = $derived(submission?.version === version ? submission.phase : null);
-	const busy = $derived(phase === 'sending' || phase === 'queued' || Boolean(shared));
-	const open = $derived(!shared?.dismissed && (phase !== 'sent' || Boolean(present && shared)));
+	const busy = $derived(phase === 'sending' || phase === 'queued' || Boolean(shared?.dismissed));
+	const open = $derived(!shared?.dismissed && phase !== 'sent');
 	const feedbackText = $derived(shared?.status ?? (phase ? feedback[phase] : null));
 
 	async function answerWith(
@@ -106,22 +106,17 @@
 		}
 	}
 
-	function report(
-		question: HomeOpenAsk,
-		message: HomeChatInput,
-		next: keyof typeof feedback,
-		dismissed = false
-	) {
+	function report(question: HomeOpenAsk, message: HomeChatInput, next: keyof typeof feedback) {
 		const key = askKey(question);
 		submission = { version: key, phase: next };
-		if (next === 'refused' || next === 'unconfirmed') chat?.answers.delete(key);
-		else
-			chat?.answers.set(key, {
-				ask: question,
-				status: `${feedback[next]} · ${message.text}`,
-				selection: message.option,
-				dismissed
-			});
+		// The submitting row can unmount before the receipt. Keep failures available on retry.
+		const dismissed = next !== 'refused' && next !== 'unconfirmed';
+		chat?.answers.set(key, {
+			ask: question,
+			status: dismissed ? `${feedback[next]} · ${message.text}` : feedback[next],
+			selection: message.option,
+			dismissed
+		});
 	}
 
 	async function settle(question: HomeOpenAsk, message: HomeChatInput, result: HomeChatReceipt) {
@@ -135,13 +130,7 @@
 			report(question, message, result.status);
 		}
 		if (result.status === 'queued') report(question, message, 'unconfirmed');
-		if (result.status === 'sent') {
-			await new Promise((done) => setTimeout(done, 900));
-			if (version === reviewed) {
-				report(question, message, 'sent', true);
-				if (review) hideReview();
-			}
-		}
+		if (result.status === 'sent' && review && !closeReview) hideReview();
 	}
 </script>
 

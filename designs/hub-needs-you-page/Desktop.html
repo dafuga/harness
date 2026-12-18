@@ -43,11 +43,13 @@ body{width:1440px;height:100%;overflow:hidden;font-family:var(--hx-font-family-b
 .time{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--hx-color-text-muted);white-space:nowrap}
 .time svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .qtitle{margin:0;font-size:16px;font-weight:600;line-height:1.35;color:var(--hx-color-text)}
-.opts{display:flex;flex-direction:column;gap:6px}
+.opts{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:6px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:36px;padding:6px 12px;border:1px solid var(--hx-color-border);border-radius:8px;background:none;color:var(--hx-color-text);font-family:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
 .opt.rec{background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line)}
 .opt-label{white-space:nowrap}
 .badge-rec{display:inline-flex;align-items:center;flex:none;height:20px;padding:0 8px;border-radius:10px;background:var(--hx-color-success-soft);color:var(--hx-color-success-ink);font-size:11px;font-weight:600;white-space:nowrap}
+.opt{flex-wrap:wrap;row-gap:0.25em}
+.opt small{flex-basis:100%;color:var(--hx-color-text-supporting)}
 </style>
 </head>
 <body>
@@ -117,8 +119,8 @@ body{width:1440px;height:100%;overflow:hidden;font-family:var(--hx-font-family-b
         </div>
         <h2 class="qtitle">Deploy the Atlas release candidate to production now?</h2>
         <div class="opts">
-          <button class="opt rec" type="button"><span class="opt-label">Deploy now</span><span class="badge-rec">Recommended</span></button>
-          <button class="opt" type="button"><span class="opt-label">Wait until morning</span></button>
+          <button class="opt rec" type="button"><span class="opt-label">Deploy now</span><span class="badge-rec">Recommended</span><small>Publish the release after confirmation.</small></button>
+          <button class="opt" type="button"><span class="opt-label">Wait until morning</span><small>Keep the current release live overnight.</small></button>
         </div>
       </article>
 
@@ -132,9 +134,9 @@ body{width:1440px;height:100%;overflow:hidden;font-family:var(--hx-font-family-b
         </div>
         <h2 class="qtitle">Which layout should the Tasks page use on desktop?</h2>
         <div class="opts">
-          <button class="opt rec" type="button"><span class="opt-label">Three columns</span><span class="badge-rec">Recommended</span></button>
-          <button class="opt" type="button"><span class="opt-label">One list</span></button>
-          <button class="opt" type="button"><span class="opt-label">Table</span></button>
+          <button class="opt rec" type="button"><span class="opt-label">Three columns</span><span class="badge-rec">Recommended</span><small>Group tasks by status so you can compare queues.</small></button>
+          <button class="opt" type="button"><span class="opt-label">One list</span><small>Show tasks in one scrollable list.</small></button>
+          <button class="opt" type="button"><span class="opt-label">Table</span><small>Align task details in sortable columns.</small></button>
         </div>
       </article>
 
@@ -148,8 +150,8 @@ body{width:1440px;height:100%;overflow:hidden;font-family:var(--hx-font-family-b
         </div>
         <h2 class="qtitle">Spend up to $5 on load tests before launch?</h2>
         <div class="opts">
-          <button class="opt rec" type="button"><span class="opt-label">Run the tests</span><span class="badge-rec">Recommended</span></button>
-          <button class="opt" type="button"><span class="opt-label">Skip them</span></button>
+          <button class="opt rec" type="button"><span class="opt-label">Run the tests</span><span class="badge-rec">Recommended</span><small>Check sign-up capacity for up to $5.</small></button>
+          <button class="opt" type="button"><span class="opt-label">Skip them</span><small>Launch without a new capacity check.</small></button>
         </div>
       </article>
     </section>
