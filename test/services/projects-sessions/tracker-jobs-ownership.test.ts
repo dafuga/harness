@@ -90,6 +90,15 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 				role: 'hub',
 				now: f.now,
 				ownsJob,
+				fleetLinks: [
+					{
+						...hub.link,
+						async transport(request) {
+							expect(request.pathAndQuery).toBe('/sync/landing');
+							return { allowed: true, reason: 'remote receipt lookup' };
+						}
+					}
+				],
 				notification: { ...f.options, queue: f.queue }
 			})
 		},
@@ -105,7 +114,27 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		await expect.poll(() => f.effects.length).toBe(1);
 		expect(errors).not.toHaveBeenCalled();
 		expect(jobs.current('/coordination/claim')).toBeDefined();
-		expect((await api('/coordination/landing')).status).toBe(503);
+		const lookup = () =>
+			trackerNodeApi(
+				new Request('http://mock.test/coordination/landing', {
+					method: 'POST',
+					body: JSON.stringify({
+						action: 'lookup-receipt',
+						ticket: crypto.randomUUID(),
+						repo: 'fixture/project',
+						base: '1'.repeat(40),
+						tree: '2'.repeat(40),
+						mode: 'focused'
+					})
+				}),
+				data.runtime,
+				service,
+				'fixture'
+			);
+		expect(await (await lookup()).json()).toMatchObject({
+			allowed: true,
+			reason: 'remote receipt lookup'
+		});
 		expect((await api('/health')).status).toBe(200);
 		expect(await (await api('/status')).json()).toMatchObject({
 			role: 'spoke',
@@ -118,6 +147,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		const write = old.database.prepare('INSERT INTO meta(k,v) VALUES (?,?)');
 		f.at(f.now() + 30000);
 		expect(() => write.run('stale', '1')).toThrow(/lease lost/);
+		expect((await lookup()).status).toBe(503);
 		expect((await api('/backup/now')).status).toBe(503);
 		expect(data.runtime.store.getMeta('stale')).toBeNull();
 		expect(data.runtime.spokeStatus()).toMatchObject({ connected: true });
