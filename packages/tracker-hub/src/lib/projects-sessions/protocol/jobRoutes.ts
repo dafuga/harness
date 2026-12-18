@@ -19,6 +19,8 @@ const paths = new Set([
 	'/sync/job-fence',
 	'/sync/permit-due',
 	'/sync/permit-automatic',
+	'/sync/starts/poll',
+	'/sync/starts/result',
 	'/sync/push',
 	'/sync/machine'
 ]);
@@ -38,27 +40,90 @@ export async function jobRoutes(
 		request.signal?.throwIfAborted();
 		if (!caller || store.isRevoked(caller.key))
 			return trackerHubResponse(401, { error: 'unauthorized' });
-		return authorized(store, { path, body, peer: request.headers.get('x-tracker-node') }, caller);
+		const req = {
+			path,
+			body,
+			peer: request.headers.get('x-tracker-node'),
+			signal: request.signal
+		};
+		return await authorized(store, req, caller);
 	} catch (error) {
 		return hubErrorResponse(request, error);
 	}
 }
 
-function scopedJob(store: JobStore, path: string, body: string, peer: string) {
+async function scopedJob(
+	store: JobStore,
+	{ path, body, peer, signal }: { path: string; body: string; peer: string; signal?: AbortSignal },
+	key: string
+): Promise<Response> {
 	const input = parseBody(body);
 	if (path === '/sync/job-fence')
 		return trackerHubResponse(200, store.jobs.request(peer, input, store.dbId));
+	if (path === '/sync/starts/poll') {
+		const reply = (await store.startsRelay?.poll(store, peer, input, signal)) ?? {
+			active: false,
+			requests: []
+		};
+		return jsonReply(reply);
+	}
+	if (path === '/sync/starts/result') {
+		const reply = store.startsRelay?.submitResult(store, peer, input) ?? {
+			accepted: false,
+			allowed: false,
+			reason: 'stale'
+		};
+		return jsonReply(reply);
+	}
+	return startPermit(store, { path, input, peer, key, signal });
+}
+
+function jsonReply(payload: unknown): Response {
+	const body = JSON.stringify(payload);
+	return new Response(body, {
+		status: 200,
+		headers: {
+			'content-type': 'application/json',
+			'content-length': String(new TextEncoder().encode(body).byteLength)
+		}
+	});
+}
+
+async function startPermit(
+	store: JobStore,
+	{
+		path,
+		input,
+		peer,
+		key,
+		signal
+	}: {
+		path: string;
+		input: Record<string, unknown>;
+		peer: string;
+		key: string;
+		signal?: AbortSignal;
+	}
+): Promise<Response> {
 	const { id, token } = input;
+	if (typeof id !== 'string' || !id.trim() || typeof token !== 'string' || !token.trim())
+		return trackerHubResponse(200, { allowed: false });
 	const automatic = path === '/sync/permit-automatic';
-	const allowed =
-		typeof id === 'string' &&
-		!!id.trim() &&
-		typeof token === 'string' &&
-		!!token.trim() &&
-		store.jobs.run('starts', (sql, now, generation) =>
-			permit(sql, now, generation, { id, token, peer, automatic })
-		) === true;
-	return trackerHubResponse(200, { allowed });
+	const worker = store.jobs.run('starts', (sql, now, generation) =>
+		permit(sql, now, generation, { id, token, peer, automatic })
+	);
+	if (typeof worker === 'boolean') return trackerHubResponse(200, { allowed: worker });
+	if (!store.startsRelay) return trackerHubResponse(200, { allowed: false });
+	const outcome = await store.startsRelay.requestPermit(store, {
+		scope: automatic ? 'automatic' : 'due',
+		id,
+		token,
+		peer,
+		callerKey: key,
+		signal
+	});
+	if (outcome === 'revoked') return trackerHubResponse(401, { error: 'unauthorized' });
+	return trackerHubResponse(200, { allowed: outcome === 'granted' });
 }
 
 function machine(store: JobStore, body: string, peer: string, key: string) {
@@ -81,27 +146,27 @@ function machine(store: JobStore, body: string, peer: string, key: string) {
 
 function dispatch(
 	store: JobStore,
-	{ path, body, peer }: { path: string; body: string; peer: string },
+	req: { path: string; body: string; peer: string; signal?: AbortSignal },
 	key: string
 ) {
-	if (path === '/sync/machine') return machine(store, body, peer, key);
-	if (path === '/sync/push') {
-		const response = receiveJournalPush(store, body, peer);
+	if (req.path === '/sync/machine') return machine(store, req.body, req.peer, key);
+	if (req.path === '/sync/push') {
+		const response = receiveJournalPush(store, req.body, req.peer);
 		if (response.ok) placeStarts(store);
 		return response;
 	}
-	return areaLandingRoutes(store, path, body, peer) ?? scopedJob(store, path, body, peer);
+	return areaLandingRoutes(store, req.path, req.body, req.peer) ?? scopedJob(store, req, key);
 }
 
 function authorized(
 	store: JobStore,
-	{ path, body, peer }: { path: string; body: string; peer: string | null },
+	req: { path: string; body: string; peer: string | null; signal?: AbortSignal },
 	caller: HubCaller
 ) {
-	if (path === '/admin/job-owner' && caller.verified === 'admin')
-		return trackerHubResponse(200, store.jobs.select(parseBody(body), coordinationDrained));
+	if (req.path === '/admin/job-owner' && caller.verified === 'admin')
+		return trackerHubResponse(200, store.jobs.select(parseBody(req.body), coordinationDrained));
 
-	if (!peer || caller.verified !== 'node')
+	if (!req.peer || caller.verified !== 'node')
 		return trackerHubResponse(401, { error: 'unauthorized' });
-	return dispatch(store, { path, body, peer }, caller.key);
+	return dispatch(store, { ...req, peer: req.peer }, caller.key);
 }

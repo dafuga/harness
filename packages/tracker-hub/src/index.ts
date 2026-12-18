@@ -6,6 +6,7 @@ import {
 import { SqlChiefJobFence } from './lib/projects-sessions/chief/SqlChiefJobFence';
 import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
 import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
+import { MacStartPermitRelay } from './lib/projects-sessions/protocol/macStartPermits';
 import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
 import { workerJobs } from './lib/projects-sessions/protocol/workerJobs';
 import { rehearsal, scheduledJobs } from './lib/projects-sessions/protocol/workerSchedule';
@@ -26,12 +27,14 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 			node: env.TRACKER_HUB_NODE,
 			dbId: env.TRACKER_HUB_DB_ID
 		});
+		const startsRelay = new MacStartPermitRelay();
 		const jobs = new JobFence(
 			state.storage,
 			Date.now,
-			typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : undefined
+			typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : undefined,
+			(job) => startsRelay.invalidate(job)
 		);
-		this.#store = Object.assign(store, { jobs });
+		this.#store = Object.assign(store, { jobs, startsRelay });
 		this.#chief = new ChiefAlertsService({
 			storage: state.storage,
 			node: store.node,

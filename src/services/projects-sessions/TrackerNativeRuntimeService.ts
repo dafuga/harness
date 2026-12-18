@@ -52,6 +52,8 @@ export class TrackerNativeRuntimeService {
 	readonly coordination: ReturnType<typeof composeTrackerDispatch>['coordination'];
 	readonly dispatch?: TrackerDispatcherService;
 	readonly scheduler?: TrackerDispatchSchedulerService;
+	readonly permitDue?: (id: string, token: string, target: string) => boolean;
+	readonly permitAutomatic?: () => boolean;
 	readonly duePreview: TrackerDuePreviewPolicy;
 	readonly backups: ReturnType<typeof composeTrackerBackups>;
 	readonly ladderConfig?: TrackerLadderConfig;
@@ -91,12 +93,12 @@ export class TrackerNativeRuntimeService {
 		const dispatch =
 			configured && options.guardDispatch ? options.guardDispatch(configured) : configured;
 		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this);
-		({
-			coordination: this.coordination,
-			dispatch: this.dispatch,
-			scheduler: this.scheduler,
-			duePreview: this.duePreview
-		} = composed);
+		this.coordination = composed.coordination;
+		this.dispatch = composed.dispatch;
+		this.scheduler = composed.scheduler;
+		this.permitDue = composed.permitDue;
+		this.permitAutomatic = composed.permitAutomatic;
+		this.duePreview = composed.duePreview;
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
 		this.outgoingDrafts = composeOutgoingDrafts(store, options);
