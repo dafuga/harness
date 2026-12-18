@@ -1,0 +1,49 @@
+[
+	{
+		"id": "handle-plan-states:call",
+		"lane": "call",
+		"description": "Verify handle-plan-states returns declared outputs [plan-state] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress",
+			"plan-detail"
+		],
+		"expectedOutputFields": [
+			"plan-state"
+		]
+	},
+	{
+		"id": "handle-plan-states:failure",
+		"lane": "failure",
+		"description": "Verify handle-plan-states honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress",
+			"plan-detail"
+		]
+	},
+	{
+		"id": "handle-plan-states:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, empty].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress",
+			"plan-detail"
+		]
+	},
+	{
+		"id": "handle-plan-states:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PlansFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress",
+			"plan-detail"
+		]
+	}
+]

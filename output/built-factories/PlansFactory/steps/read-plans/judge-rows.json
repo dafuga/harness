@@ -1,0 +1,25 @@
+[
+	{
+		"id": "read-plans:call",
+		"lane": "call",
+		"description": "Verify read-plans returns declared outputs [plans-with-progress] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-plans"
+		],
+		"expectedOutputFields": [
+			"plans-with-progress"
+		]
+	},
+	{
+		"id": "read-plans:failure",
+		"lane": "failure",
+		"description": "Verify read-plans honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-plans"
+		]
+	}
+]

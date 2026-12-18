@@ -1,0 +1,52 @@
+[
+	{
+		"id": "load-plan-detail:call",
+		"lane": "call",
+		"description": "Verify load-plan-detail returns declared outputs [plan-detail] for valid inputs, loading the selected plan's detail sections, decisions, and checklist items.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-summary-cards",
+			"selected-plan"
+		],
+		"expectedOutputFields": [
+			"plan-detail"
+		]
+	},
+	{
+		"id": "load-plan-detail:transition",
+		"lane": "transition",
+		"description": "Verify load-plan-detail consumes plan-summary-cards produced by format-plan-summary-cards together with selected-plan and returns [plan-detail].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-summary-cards",
+			"selected-plan"
+		],
+		"expectedOutputFields": [
+			"plan-detail"
+		]
+	},
+	{
+		"id": "load-plan-detail:failure-empty-plans",
+		"lane": "failure",
+		"description": "Verify load-plan-detail fails with EMPTY_PLANS and honors failurePolicy (stop) when plan-summary-cards is empty.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-summary-cards",
+			"selected-plan"
+		]
+	},
+	{
+		"id": "load-plan-detail:failure-plan-unavailable",
+		"lane": "failure",
+		"description": "Verify load-plan-detail fails with PLAN_UNAVAILABLE and honors failurePolicy (stop) when selected-plan is not available in plan-summary-cards.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plan-summary-cards",
+			"selected-plan"
+		]
+	}
+]

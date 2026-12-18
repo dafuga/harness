@@ -1,0 +1,161 @@
+{
+	"load-plan-detail:call": {
+		"plan-summary-cards": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				},
+				"progressText": "done 2 of 4",
+				"doneText": "done 2 of 4",
+				"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+				"openStepsCount": 2,
+				"openSteps": [
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add session refresh",
+						"status": "pending"
+					}
+				],
+				"sections": [
+					{
+						"id": "overview",
+						"heading": "Overview",
+						"title": "Overview",
+						"content": "Authentication Wayfinder Map — done 2 of 4 (50%)"
+					}
+				],
+				"decisions": [
+					{
+						"id": "decision-auth-1",
+						"title": "Use Google Sign-In by default",
+						"status": "decided"
+					}
+				],
+				"checklistItems": [
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress",
+						"done": false,
+						"checked": false
+					},
+					{
+						"id": "auth-4",
+						"title": "Add session refresh",
+						"status": "pending",
+						"done": false,
+						"checked": false
+					}
+				]
+			}
+		],
+		"selected-plan": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md"
+		}
+	},
+	"load-plan-detail:transition": {
+		"plan-summary-cards": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				},
+				"progressText": "done 2 of 4",
+				"doneText": "done 2 of 4",
+				"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+				"openStepsCount": 2,
+				"openSteps": [
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add session refresh",
+						"status": "pending"
+					}
+				]
+			}
+		],
+		"selected-plan": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md"
+		}
+	},
+	"load-plan-detail:failure-empty-plans": {
+		"plan-summary-cards": [],
+		"selected-plan": {
+			"id": "wayfinder-map-auth",
+			"title": "Authentication Wayfinder Map",
+			"path": "plans/authentication-map.md"
+		}
+	},
+	"load-plan-detail:failure-plan-unavailable": {
+		"plan-summary-cards": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"totalTickets": 4,
+				"completedTickets": 2,
+				"pendingTickets": 2,
+				"progressPercent": 50,
+				"progress": {
+					"totalTickets": 4,
+					"completedTickets": 2,
+					"pendingTickets": 2,
+					"progressPercent": 50
+				},
+				"progressText": "done 2 of 4",
+				"doneText": "done 2 of 4",
+				"summaryText": "Authentication Wayfinder Map — done 2 of 4 (50%)",
+				"openStepsCount": 2,
+				"openSteps": [
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add session refresh",
+						"status": "pending"
+					}
+				]
+			}
+		],
+		"selected-plan": {
+			"id": "wayfinder-map-missing",
+			"title": "Missing Plan",
+			"path": "plans/missing-plan.md"
+		}
+	}
+}

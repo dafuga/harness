@@ -1,0 +1,25 @@
+[
+	{
+		"id": "format-plan-summary-cards:call",
+		"lane": "call",
+		"description": "Verify format-plan-summary-cards returns declared outputs [plan-summary-cards] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress"
+		],
+		"expectedOutputFields": [
+			"plan-summary-cards"
+		]
+	},
+	{
+		"id": "format-plan-summary-cards:failure",
+		"lane": "failure",
+		"description": "Verify format-plan-summary-cards honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plans-with-progress"
+		]
+	}
+]

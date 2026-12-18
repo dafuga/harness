@@ -1,0 +1,41 @@
+{
+	"read-plans:call": {
+		"authorized-plans": [
+			{
+				"id": "wayfinder-map-auth",
+				"title": "Authentication Wayfinder Map",
+				"path": "plans/authentication-map.md",
+				"tickets": [
+					{
+						"id": "auth-1",
+						"title": "Discover sign-in flow",
+						"status": "done"
+					},
+					{
+						"id": "auth-2",
+						"title": "Decide session storage",
+						"status": "closed"
+					},
+					{
+						"id": "auth-3",
+						"title": "Build login UI",
+						"status": "in-progress"
+					},
+					{
+						"id": "auth-4",
+						"title": "Add recovery flow",
+						"status": "todo"
+					}
+				]
+			},
+			{
+				"id": "plan-billing",
+				"title": "Billing Plan",
+				"content": "# Billing Plan\\n\\n- [x] Draft pricing tiers\\n- [x] Legal review\\n- [x] Stripe test setup\\n- [ ] Launch checkout"
+			}
+		]
+	},
+	"read-plans:failure": {
+		"authorized-plans": []
+	}
+}
