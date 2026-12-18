@@ -22,7 +22,7 @@ export function retryTrackerModel(
 	options: TrackerRetryOptions = {}
 ): TrackerModelRung {
 	const ladder = ladderFrom(options.cfg);
-	const active = trackerEmberRoute(item, ladder, options, run.model);
+	const active = trackerEmberRoute(item, ladder, options, previousAttemptModel(run));
 	if (active) return active.rung;
 	const context = trackerSelectionContext(item, options);
 	const explicit = trackerExplicitModel(item, ladder, context.kind);
@@ -40,6 +40,10 @@ export function retryTrackerModel(
 		claudeOnly: context.claude
 	});
 	return escalation?.rung ?? next;
+}
+
+function previousAttemptModel({ model, outcome, lost }: TrackerRetryRun) {
+	return outcome === 'abandoned' || lost ? undefined : model;
 }
 
 function ordinaryRetry(
