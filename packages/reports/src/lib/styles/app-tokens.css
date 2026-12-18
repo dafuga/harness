@@ -19,6 +19,7 @@
 	--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
 	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
 	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
+	--hx-color-direct-text: #fbf3da;
 	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
 	--hx-color-primary-contrast: var(--hx-color-background);
 	--hx-color-primary-ink: var(--hx-color-primary);
@@ -41,6 +42,10 @@
 	--hx-color-surface-raised: #14273a;
 	--hx-color-surface-card: var(--hx-color-surface-raised);
 	--hx-color-surface-card-line: var(--hx-color-border-strong);
+	--hx-color-bubble: #2d2d2d;
+	--hx-color-inset: #2d2d2d;
+	--hx-color-inverse: #ffffff;
+	--hx-color-inverse-text: #191919;
 	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
 	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
 	--hx-color-text-supporting: #cbd5e1;
@@ -168,6 +173,7 @@
 	--hx-radius-pill: 999px;
 	--hx-radius-round: 50%;
 	--hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
+	--hx-shadow-float: 0 6px 24px var(--hx-color-shadow);
 	--hx-shadow-overlay: 0 16px 40px var(--hx-color-shadow);
 	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
 	--hx-shadow-sheet: 0 -24px 64px var(--hx-color-shadow);
