@@ -68,7 +68,7 @@ export async function relay(
 		method: 'POST',
 		headers: outgoing,
 		body,
-		redirect: 'error',
+		redirect: 'manual',
 		signal: AbortSignal.timeout(8000)
 	});
 	return result(reply);
