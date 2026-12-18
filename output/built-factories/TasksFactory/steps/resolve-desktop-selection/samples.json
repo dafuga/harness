@@ -1,0 +1,178 @@
+{
+	"resolve-desktop-selection:call": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "default"
+					},
+					{
+						"id": "t2",
+						"taskId": "t2",
+						"title": "Approve budget request",
+						"oneLineTitle": "Approve budget request",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "default"
+					}
+				]
+			},
+			{
+				"id": "work",
+				"title": "Work",
+				"label": "Work",
+				"note": "",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"rows": [
+					{
+						"id": "t3",
+						"taskId": "t3",
+						"title": "File expense receipts",
+						"oneLineTitle": "File expense receipts",
+						"scope": "Work",
+						"status": "done",
+						"statusLabel": "Done",
+						"statusIcon": "check",
+						"statusIconState": "check",
+						"iconState": "check",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Done",
+						"secondaryLine": "Work | Done",
+						"secondLineStyle": "default"
+					}
+				]
+			}
+		]
+	},
+	"resolve-desktop-selection:failure-unauthorized": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"authorized": false,
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "default"
+					}
+				]
+			}
+		]
+	},
+	"resolve-desktop-selection:failure-duplicate": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "default"
+					}
+				]
+			},
+			{
+				"id": "questions",
+				"title": "Open questions",
+				"label": "Open questions",
+				"note": "",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "default"
+					}
+				]
+			}
+		]
+	}
+}

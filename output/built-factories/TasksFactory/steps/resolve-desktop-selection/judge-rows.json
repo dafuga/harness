@@ -1,0 +1,35 @@
+[
+	{
+		"id": "resolve-desktop-selection:call",
+		"lane": "call",
+		"description": "Verify resolve-desktop-selection returns declared output [selection] for valid formatted-rows, resolving desktop side-by-side selection and prev/next index (e.g. 1 of 5).",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows"
+		],
+		"expectedOutputFields": [
+			"selection"
+		]
+	},
+	{
+		"id": "resolve-desktop-selection:failure-unauthorized",
+		"lane": "failure",
+		"description": "Verify resolve-desktop-selection returns UNAUTHORIZED_TASKS for unauthorized formatted-rows.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows"
+		]
+	},
+	{
+		"id": "resolve-desktop-selection:failure-duplicate",
+		"lane": "failure",
+		"description": "Verify resolve-desktop-selection returns DUPLICATE_OPEN_QUESTION when an open question appears twice on desktop in formatted-rows.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows"
+		]
+	}
+]

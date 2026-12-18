@@ -1,0 +1,66 @@
+[
+	{
+		"id": "read-filter-tasks:call",
+		"lane": "call",
+		"description": "Verify read-filter-tasks returns declared outputs [filtered-tasks] for valid task-items and settings, filtered by Work, Personal, or Both scope.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings"
+		],
+		"expectedOutputFields": [
+			"filtered-tasks"
+		]
+	},
+	{
+		"id": "read-filter-tasks:cli-tools-inputs-shape",
+		"lane": "cli",
+		"description": "Verify read-filter-tasks accepts task-items and settings in the declared input shape and produces filtered-tasks.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"task-items",
+			"settings"
+		],
+		"expectedOutputFields": [
+			"filtered-tasks"
+		]
+	},
+	{
+		"id": "read-filter-tasks:transition-scope",
+		"lane": "transition",
+		"description": "Verify read-filter-tasks applies the scope from settings, including single-list mode from Settings, to authorized live task-items and returns filtered-tasks.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings"
+		],
+		"expectedOutputFields": [
+			"filtered-tasks"
+		]
+	},
+	{
+		"id": "read-filter-tasks:failure-unauthorized-tasks",
+		"lane": "failure",
+		"description": "Verify read-filter-tasks refuses unauthorized task-items with UNAUTHORIZED_TASKS and does not return filtered-tasks.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings"
+		]
+	},
+	{
+		"id": "read-filter-tasks:failure-duplicate-open-question",
+		"lane": "failure",
+		"description": "Verify read-filter-tasks honors failurePolicy (stop) on DUPLICATE_OPEN_QUESTION and does not return filtered-tasks.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings"
+		]
+	}
+]

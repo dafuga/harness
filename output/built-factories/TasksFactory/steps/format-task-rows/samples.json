@@ -1,0 +1,143 @@
+{
+	"format-task-rows:call": {
+		"sections": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 3,
+				"tasks": [
+					{
+						"id": "t1",
+						"title": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"live": true,
+						"authorized": true,
+						"dueAt": "2026-12-19T09:30:00Z"
+					},
+					{
+						"id": "t3",
+						"title": "Review budget spreadsheet",
+						"scope": "Work",
+						"status": "open",
+						"live": true,
+						"authorized": true,
+						"dueAt": "2026-12-19T14:00:00Z"
+					},
+					{
+						"id": "t2",
+						"title": "Approve the launch plan?",
+						"scope": "Work",
+						"status": "needs-answer",
+						"type": "question",
+						"openQuestion": true,
+						"live": true,
+						"authorized": true,
+						"question": {
+							"open": true,
+							"text": "Approve the launch plan?",
+							"options": [
+								"Approve",
+								"Request changes",
+								"Defer"
+							]
+						},
+						"answerOptions": [
+							"Approve",
+							"Request changes",
+							"Defer"
+						]
+					}
+				]
+			},
+			{
+				"id": "done",
+				"title": "Done",
+				"label": "Done",
+				"note": "Completed",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"tasks": [
+					{
+						"id": "t4",
+						"title": "File expense receipts",
+						"scope": "Work",
+						"status": "done",
+						"live": true,
+						"authorized": true
+					}
+				]
+			}
+		]
+	},
+	"format-task-rows:failure-unauthorized-tasks": {
+		"sections": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 1,
+				"tasks": [
+					{
+						"id": "t9",
+						"title": "Restricted personnel matter",
+						"scope": "Work",
+						"status": "open",
+						"live": true,
+						"authorized": false
+					}
+				]
+			}
+		]
+	},
+	"format-task-rows:failure-duplicate-open-question": {
+		"sections": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"tasks": [
+					{
+						"id": "t5",
+						"title": "Approve the launch plan?",
+						"scope": "Work",
+						"status": "needs-answer",
+						"type": "question",
+						"openQuestion": true,
+						"live": true,
+						"authorized": true,
+						"answerOptions": [
+							"Approve",
+							"Defer"
+						]
+					},
+					{
+						"id": "t6",
+						"title": "Pick the meeting day?",
+						"scope": "Work",
+						"status": "open",
+						"openQuestion": true,
+						"live": true,
+						"authorized": true,
+						"answerOptions": [
+							"Monday",
+							"Tuesday"
+						]
+					}
+				]
+			}
+		]
+	}
+}

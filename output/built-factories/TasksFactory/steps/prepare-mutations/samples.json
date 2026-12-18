@@ -1,0 +1,378 @@
+{
+	"prepare-mutations:call": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Which deadline should the report meet?"
+					},
+					{
+						"id": "t3",
+						"taskId": "t3",
+						"title": "Review budget spreadsheet",
+						"oneLineTitle": "Review budget spreadsheet",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Should the budget include contingency?"
+					}
+				]
+			}
+		],
+		"selection": {
+			"selectedId": "t1",
+			"selectedTaskId": "t1",
+			"selectedTitle": "Finish quarterly report",
+			"sectionId": "important",
+			"sectionTitle": "Important",
+			"index": 0,
+			"position": 1,
+			"total": 2,
+			"count": 2,
+			"label": "1 of 2",
+			"prevId": null,
+			"previousId": null,
+			"nextId": "t3",
+			"hasPrev": false,
+			"hasNext": true,
+			"ids": [
+				"t1",
+				"t3"
+			],
+			"items": [
+				{
+					"id": "t1",
+					"taskId": "t1",
+					"title": "Finish quarterly report",
+					"index": 0,
+					"position": 1,
+					"label": "1 of 2",
+					"sectionId": "important"
+				},
+				{
+					"id": "t3",
+					"taskId": "t3",
+					"title": "Review budget spreadsheet",
+					"index": 1,
+					"position": 2,
+					"label": "2 of 2",
+					"sectionId": "important"
+				}
+			]
+		}
+	},
+	"prepare-mutations:failure": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Which deadline should the report meet?"
+					},
+					{
+						"id": "t3",
+						"taskId": "t3",
+						"title": "Review budget spreadsheet",
+						"oneLineTitle": "Review budget spreadsheet",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Should the budget include contingency?"
+					}
+				]
+			}
+		],
+		"selection": {
+			"selectedId": "t999",
+			"selectedTaskId": "t999",
+			"selectedTitle": "Finish quarterly report",
+			"sectionId": "important",
+			"sectionTitle": "Important",
+			"index": 0,
+			"position": 1,
+			"total": 2,
+			"count": 2,
+			"label": "1 of 2",
+			"prevId": null,
+			"previousId": null,
+			"nextId": "t3",
+			"hasPrev": false,
+			"hasNext": true,
+			"ids": [
+				"t999",
+				"t3"
+			],
+			"items": [
+				{
+					"id": "t999",
+					"taskId": "t999",
+					"title": "Finish quarterly report",
+					"index": 0,
+					"position": 1,
+					"label": "1 of 2",
+					"sectionId": "important"
+				},
+				{
+					"id": "t3",
+					"taskId": "t3",
+					"title": "Review budget spreadsheet",
+					"index": 1,
+					"position": 2,
+					"label": "2 of 2",
+					"sectionId": "important"
+				}
+			]
+		}
+	},
+	"prepare-mutations:transition": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Which deadline should the report meet?"
+					},
+					{
+						"id": "t3",
+						"taskId": "t3",
+						"title": "Review budget spreadsheet",
+						"oneLineTitle": "Review budget spreadsheet",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Should the budget include contingency?"
+					}
+				]
+			}
+		],
+		"selection": {
+			"selectedId": "t1",
+			"selectedTaskId": "t1",
+			"selectedTitle": "Finish quarterly report",
+			"sectionId": "important",
+			"sectionTitle": "Important",
+			"index": 0,
+			"position": 1,
+			"total": 2,
+			"count": 2,
+			"label": "1 of 2",
+			"prevId": null,
+			"previousId": null,
+			"nextId": "t3",
+			"hasPrev": false,
+			"hasNext": true,
+			"ids": [
+				"t1",
+				"t3"
+			],
+			"items": [
+				{
+					"id": "t1",
+					"taskId": "t1",
+					"title": "Finish quarterly report",
+					"index": 0,
+					"position": 1,
+					"label": "1 of 2",
+					"sectionId": "important"
+				},
+				{
+					"id": "t3",
+					"taskId": "t3",
+					"title": "Review budget spreadsheet",
+					"index": 1,
+					"position": 2,
+					"label": "2 of 2",
+					"sectionId": "important"
+				}
+			]
+		}
+	},
+	"prepare-mutations:flow-replay": {
+		"formatted-rows": [
+			{
+				"id": "important",
+				"title": "Important",
+				"label": "Important",
+				"note": "Needs answer, ready, working or waiting",
+				"foldable": true,
+				"collapsed": false,
+				"count": 2,
+				"rows": [
+					{
+						"id": "t1",
+						"taskId": "t1",
+						"title": "Finish quarterly report",
+						"oneLineTitle": "Finish quarterly report",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Which deadline should the report meet?"
+					},
+					{
+						"id": "t3",
+						"taskId": "t3",
+						"title": "Review budget spreadsheet",
+						"oneLineTitle": "Review budget spreadsheet",
+						"scope": "Work",
+						"status": "open",
+						"statusLabel": "Open",
+						"statusIcon": "circle",
+						"statusIconState": "circle",
+						"iconState": "circle",
+						"shortTime": "",
+						"timeLabel": "",
+						"time": "",
+						"secondLine": "Work | Open",
+						"secondaryLine": "Work | Open",
+						"secondLineStyle": "normal",
+						"openQuestion": "Should the budget include contingency?"
+					}
+				]
+			}
+		],
+		"selection": {
+			"selectedId": "t1",
+			"selectedTaskId": "t1",
+			"selectedTitle": "Finish quarterly report",
+			"sectionId": "important",
+			"sectionTitle": "Important",
+			"index": 0,
+			"position": 1,
+			"total": 2,
+			"count": 2,
+			"label": "1 of 2",
+			"prevId": null,
+			"previousId": null,
+			"nextId": "t3",
+			"hasPrev": false,
+			"hasNext": true,
+			"ids": [
+				"t1",
+				"t3"
+			],
+			"items": [
+				{
+					"id": "t1",
+					"taskId": "t1",
+					"title": "Finish quarterly report",
+					"index": 0,
+					"position": 1,
+					"label": "1 of 2",
+					"sectionId": "important"
+				},
+				{
+					"id": "t3",
+					"taskId": "t3",
+					"title": "Review budget spreadsheet",
+					"index": 1,
+					"position": 2,
+					"label": "2 of 2",
+					"sectionId": "important"
+				}
+			]
+		}
+	}
+}

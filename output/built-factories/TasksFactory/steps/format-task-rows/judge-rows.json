@@ -1,0 +1,35 @@
+[
+	{
+		"id": "format-task-rows:call",
+		"lane": "call",
+		"description": "Verify format-task-rows returns declared outputs [formatted-rows] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sections"
+		],
+		"expectedOutputFields": [
+			"formatted-rows"
+		]
+	},
+	{
+		"id": "format-task-rows:failure-unauthorized-tasks",
+		"lane": "failure",
+		"description": "Verify format-task-rows fails with UNAUTHORIZED_TASKS and honors failurePolicy (stop) when sections contain tasks the caller is not authorized to access.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sections"
+		]
+	},
+	{
+		"id": "format-task-rows:failure-duplicate-open-question",
+		"lane": "failure",
+		"description": "Verify format-task-rows fails with DUPLICATE_OPEN_QUESTION and honors failurePolicy (stop) when sections contain more than one open question.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sections"
+		]
+	}
+]
