@@ -1,0 +1,28 @@
+[
+	{
+		"id": "read-account-and-preferences:call",
+		"lane": "call",
+		"description": "Verify read-account-and-preferences returns declared outputs [account-profile, linked-computers, theme-preference, tasks-split-toggle] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"account-session"
+		],
+		"expectedOutputFields": [
+			"account-profile",
+			"linked-computers",
+			"theme-preference",
+			"tasks-split-toggle"
+		]
+	},
+	{
+		"id": "read-account-and-preferences:failure",
+		"lane": "failure",
+		"description": "Verify read-account-and-preferences honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"account-session"
+		]
+	}
+]

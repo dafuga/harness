@@ -1,0 +1,31 @@
+{
+	"read-account-and-preferences:call": {
+		"account-session": {
+			"authorized": true,
+			"account-profile": {
+				"id": "acct-123",
+				"name": "Daniel Fugere",
+				"email": "daniel@example.com"
+			},
+			"linked-computers": [
+				{
+					"id": "mb2",
+					"name": "MB2",
+					"online": true
+				},
+				{
+					"id": "nuc",
+					"name": "NUC",
+					"online": false
+				}
+			],
+			"theme-preference": "dark",
+			"tasks-split-toggle": true
+		}
+	},
+	"read-account-and-preferences:failure": {
+		"account-session": {
+			"authorized": false
+		}
+	}
+}

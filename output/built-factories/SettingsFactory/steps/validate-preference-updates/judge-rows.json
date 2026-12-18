@@ -1,0 +1,65 @@
+[
+	{
+		"id": "validate-preference-updates:call",
+		"lane": "call",
+		"description": "Verify validate-preference-updates returns declared outputs [validated-preferences] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"preference-updates",
+			"theme-preference",
+			"tasks-split-toggle"
+		],
+		"expectedOutputFields": [
+			"validated-preferences"
+		]
+	},
+	{
+		"id": "validate-preference-updates:failure-notifications-unavailable",
+		"lane": "failure",
+		"description": "Verify validate-preference-updates honors failurePolicy (stop) on NOTIFICATIONS_UNAVAILABLE error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"preference-updates",
+			"theme-preference",
+			"tasks-split-toggle"
+		]
+	},
+	{
+		"id": "validate-preference-updates:failure-notification-permission-needed",
+		"lane": "failure",
+		"description": "Verify validate-preference-updates honors failurePolicy (stop) on NOTIFICATION_PERMISSION_NEEDED error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"preference-updates",
+			"theme-preference",
+			"tasks-split-toggle"
+		]
+	},
+	{
+		"id": "validate-preference-updates:failure-invalid-preference-update",
+		"lane": "failure",
+		"description": "Verify validate-preference-updates honors failurePolicy (stop) on INVALID_PREFERENCE_UPDATE error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"preference-updates",
+			"theme-preference",
+			"tasks-split-toggle"
+		]
+	},
+	{
+		"id": "validate-preference-updates:failure-unauthorized-account",
+		"lane": "failure",
+		"description": "Verify validate-preference-updates honors failurePolicy (stop) on UNAUTHORIZED_ACCOUNT error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"preference-updates",
+			"theme-preference",
+			"tasks-split-toggle"
+		]
+	}
+]

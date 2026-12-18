@@ -1,0 +1,45 @@
+{
+	"validate-preference-updates:call": {
+		"preference-updates": {
+			"theme-preference": "dark",
+			"tasks-split-toggle": true
+		},
+		"theme-preference": "dark",
+		"tasks-split-toggle": true
+	},
+	"validate-preference-updates:failure-notifications-unavailable": {
+		"preference-updates": {
+			"notificationsUnavailable": true,
+			"theme-preference": "dark",
+			"tasks-split-toggle": true
+		},
+		"theme-preference": "dark",
+		"tasks-split-toggle": true
+	},
+	"validate-preference-updates:failure-notification-permission-needed": {
+		"preference-updates": {
+			"notificationPermissionNeeded": true,
+			"theme-preference": "dark",
+			"tasks-split-toggle": true
+		},
+		"theme-preference": "dark",
+		"tasks-split-toggle": true
+	},
+	"validate-preference-updates:failure-invalid-preference-update": {
+		"preference-updates": {
+			"theme-preference": "neon",
+			"tasks-split-toggle": true
+		},
+		"theme-preference": "neon",
+		"tasks-split-toggle": true
+	},
+	"validate-preference-updates:failure-unauthorized-account": {
+		"preference-updates": {
+			"unauthorizedAccount": true,
+			"theme-preference": "dark",
+			"tasks-split-toggle": true
+		},
+		"theme-preference": "dark",
+		"tasks-split-toggle": true
+	}
+}

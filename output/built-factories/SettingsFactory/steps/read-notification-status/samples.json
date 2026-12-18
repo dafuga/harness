@@ -1,0 +1,11 @@
+{
+	"read-notification-status:call": {
+		"account-profile": {
+			"id": "acct-123",
+			"name": "Daniel Fugere",
+			"email": "daniel@example.com",
+			"notificationStatus": "subscribed"
+		}
+	},
+	"read-notification-status:failure": {}
+}

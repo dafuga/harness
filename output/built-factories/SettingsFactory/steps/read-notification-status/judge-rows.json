@@ -1,0 +1,23 @@
+[
+	{
+		"id": "read-notification-status:call",
+		"lane": "call",
+		"description": "Verify read-notification-status returns declared outputs [notification-status] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"account-profile"
+		],
+		"expectedOutputFields": [
+			"notification-status"
+		]
+	},
+	{
+		"id": "read-notification-status:failure",
+		"lane": "failure",
+		"description": "Verify read-notification-status honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

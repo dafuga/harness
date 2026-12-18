@@ -1,0 +1,142 @@
+{
+	"format-settings-display:call": {
+		"account-profile": {
+			"id": "acct-123",
+			"name": "Daniel Fugere",
+			"email": "daniel@example.com"
+		},
+		"linked-computers": [
+			{
+				"id": "mb2",
+				"name": "MB2",
+				"online": true
+			},
+			{
+				"id": "nuc",
+				"name": "NUC",
+				"online": false
+			}
+		],
+		"notification-status": {
+			"accountId": "acct-123",
+			"status": "unknown",
+			"enabled": false,
+			"subscribed": false,
+			"available": true,
+			"permission": "unknown"
+		},
+		"validated-preferences": {
+			"theme-preference": "dark",
+			"tasks-split-toggle": true,
+			"preference-updates": {
+				"theme-preference": "dark",
+				"tasks-split-toggle": true
+			}
+		}
+	},
+	"format-settings-display:failure": {
+		"account-profile": {
+			"id": "acct-123",
+			"name": "Daniel Fugere",
+			"email": "daniel@example.com"
+		},
+		"linked-computers": [
+			{
+				"id": "mb2",
+				"name": "MB2",
+				"online": true
+			},
+			{
+				"id": "nuc",
+				"name": "NUC",
+				"online": false
+			}
+		],
+		"notification-status": {
+			"accountId": "acct-other",
+			"status": "unknown",
+			"enabled": false,
+			"subscribed": false,
+			"available": true,
+			"permission": "unknown"
+		},
+		"validated-preferences": {
+			"theme-preference": "dark",
+			"tasks-split-toggle": true,
+			"preference-updates": {
+				"theme-preference": "dark",
+				"tasks-split-toggle": true
+			}
+		}
+	},
+	"format-settings-display:transition": {
+		"account-profile": {
+			"id": "acct-123",
+			"name": "Daniel Fugere",
+			"email": "daniel@example.com"
+		},
+		"linked-computers": [
+			{
+				"id": "mb2",
+				"name": "MB2",
+				"online": true
+			},
+			{
+				"id": "nuc",
+				"name": "NUC",
+				"online": false
+			}
+		],
+		"notification-status": {
+			"accountId": "acct-123",
+			"status": "unavailable",
+			"enabled": false,
+			"subscribed": false,
+			"available": false,
+			"permission": "unknown"
+		},
+		"validated-preferences": {
+			"theme-preference": "dark",
+			"tasks-split-toggle": true,
+			"preference-updates": {
+				"theme-preference": "dark",
+				"tasks-split-toggle": true
+			}
+		}
+	},
+	"format-settings-display:flow-replay": {
+		"account-profile": {
+			"id": "acct-123",
+			"name": "Daniel Fugere",
+			"email": "daniel@example.com"
+		},
+		"linked-computers": [
+			{
+				"id": "mb2",
+				"name": "MB2",
+				"online": true
+			},
+			{
+				"id": "nuc",
+				"name": "NUC",
+				"online": false
+			}
+		],
+		"notification-status": {
+			"accountId": "acct-123",
+			"status": "subscribed",
+			"enabled": true,
+			"subscribed": true,
+			"available": true,
+			"permission": "granted"
+		},
+		"validated-preferences": {
+			"theme-preference": "dark",
+			"tasks-split-toggle": true,
+			"preference-updates": {
+				"theme-preference": "dark",
+				"tasks-split-toggle": true
+			}
+		}
+	}
+}
