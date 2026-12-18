@@ -1,4 +1,4 @@
-import type { JobState, JobDecision, JobInput, WorkerJob } from './jobFence.types';
+import type { JobState, JobDecision, JobInput, MacAuth, MacJob, WorkerJob } from './jobFence.types';
 
 const ttl = 30000;
 const jobs = new Set([
@@ -19,11 +19,10 @@ const jobs = new Set([
 ]);
 
 function read(sql: SqlStorage, job: string): JobState {
-	return (
-		sql
-			.exec<JobState>('SELECT owner,generation,holder,expires FROM job_owners WHERE job=?', job)
-			.toArray()[0] ?? { owner: 'off', generation: 0, holder: '', expires: 0 }
-	);
+	const row = sql
+		.exec<JobState>('SELECT owner,generation,holder,expires FROM job_owners WHERE job=?', job)
+		.toArray()[0];
+	return row ?? { owner: 'off', generation: 0, holder: '', expires: 0 };
 }
 function decision(row: JobState, allowed = false): JobDecision {
 	return { allowed, generation: row.generation, expiresAt: row.expires };
@@ -45,7 +44,8 @@ export class JobFence {
 	constructor(
 		private readonly storage: DurableObjectStorage,
 		private readonly now: () => number,
-		private readonly mac?: string
+		private readonly mac?: string,
+		private readonly onChange?: (job: string) => void
 	) {}
 
 	/** The Worker holds the SQLite transaction until the effect and its receipt commit together. */
@@ -60,8 +60,33 @@ export class JobFence {
 		});
 	}
 
+	/** Reads authoritative state only while a Mac lease is active for `job`. */
+	readMac<T>(job: string, work: MacJob<T>): T | undefined {
+		return this.storage.transactionSync(() => {
+			const { sql } = this.storage;
+			const row = read(sql, job);
+			const now = this.now();
+			if (row.owner !== 'mac' || !row.holder || row.expires <= now) return undefined;
+			return work(sql, now, {
+				holder: row.holder,
+				generation: row.generation,
+				expires: row.expires
+			});
+		});
+	}
+
+	/** Runs synchronously inside SQLite only for the signed Mac holding the active lease. */
+	runMac<T>(job: string, auth: MacAuth, work: MacJob<T>): T | undefined {
+		if (!this.mac || auth.peer !== this.mac) return undefined;
+		return this.readMac(job, (sql, now, lease) =>
+			lease.holder === auth.owner && lease.generation === auth.generation
+				? work(sql, now, lease)
+				: undefined
+		);
+	}
+
 	select(input: JobInput, canSwitch?: (sql: SqlStorage, job: string) => boolean) {
-		return this.change(input, (row, job) => {
+		const reply = this.change(input, (row, job) => {
 			const { owner } = input;
 			if (owner !== 'mac' && owner !== 'worker' && owner !== 'off') return decision(row);
 			if (canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
@@ -74,22 +99,26 @@ export class JobFence {
 				holder: ''
 			});
 		});
+		if (reply.allowed && typeof input.job === 'string') this.onChange?.(input.job);
+		return reply;
 	}
 
 	request(peer: string, input: JobInput, dbId: string) {
-		return this.change(input, (row, job) => {
+		const reply = this.change(input, (row, job) => {
 			if (peer !== this.mac || row.owner !== 'mac') return decision(row);
 			const { sql } = this.storage;
 			const { owner, action, operation } = input;
 			if (!identifier(owner) || !identifier(operation)) return decision(row);
 			if (action === 'acquire' || action === 'renew') {
-				const { cursor } = sql
-					.exec<{ cursor: number }>('SELECT coalesce(max(seq),0) AS cursor FROM ops')
-					.one();
-				if (input.db_id !== dbId || input.cursor !== cursor) return decision(row);
+				const q = 'SELECT coalesce(max(seq),0) AS cursor FROM ops';
+				if (input.db_id !== dbId || input.cursor !== sql.exec<{ cursor: number }>(q).one().cursor)
+					return decision(row);
 			}
 			return macAction(sql, { job, row, now: this.now() }, { ...input, owner, operation });
 		});
+		const changed = input.action === 'acquire' || input.action === 'release';
+		if (reply.allowed && typeof input.job === 'string' && changed) this.onChange?.(input.job);
+		return reply;
 	}
 
 	private change(input: JobInput, apply: (row: JobState, job: string) => JobDecision) {

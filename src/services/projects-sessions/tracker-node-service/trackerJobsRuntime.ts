@@ -4,6 +4,7 @@ import { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { TrackerSupervisorService } from '../TrackerSupervisorService';
 import { recordTrackerStart, runTrackerJobs, trackerJobsLease } from './trackerJobsLease';
+import { runMacStartPermits } from './trackerMacStartPermits';
 
 export function trackerJobsRuntime(
 	data: TrackerNativeRuntimeService,
@@ -37,8 +38,12 @@ export function trackerJobsRuntime(
 		});
 		const unsubscribe = runtime.store.subscribe(() => data.kickLinks());
 		active = (path) => (term.valid() && allowedRoute(path, term.grants) ? runtime : undefined);
+		const relay =
+			term.grants.has('starts') && (runtime.permitDue || runtime.permitAutomatic)
+				? runMacStartPermits(data, runtime, { link, owner: lease.owner, term }, onError)
+				: undefined;
 		try {
-			await supervisor.run(term.signal);
+			await Promise.all([supervisor.run(term.signal), ...(relay ? [relay] : [])]);
 		} finally {
 			active = undefined;
 			unsubscribe();
