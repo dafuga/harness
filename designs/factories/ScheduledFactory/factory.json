@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "name": "ScheduledFactory",
+  "summary": "Supplies the Hub Scheduled runs and recurring jobs view by reading schedules, formatting upcoming rows, grouping active versus paused schedules, and preparing pause, resume, and run-now actions for dispatch.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "scheduled-tasks",
+      "cron-jobs"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "schedules:read",
+      "scope": "scheduled-tasks",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "schedules:prepare-dispatch",
+      "scope": "scheduled-tasks",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-schedules",
+      "summary": "Reads authorized scheduled tasks, cron jobs, and next-run timestamps.",
+      "kind": "code",
+      "inputs": [
+        "scope"
+      ],
+      "outputs": [
+        "scheduled-tasks"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "format-schedule-rows",
+      "summary": "Formats upcoming schedule rows with human-readable cadence, next run time, and status.",
+      "kind": "code",
+      "inputs": [
+        "scheduled-tasks"
+      ],
+      "outputs": [
+        "schedule-rows"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "read-schedules"
+      ]
+    },
+    {
+      "id": "filter-and-group-schedules",
+      "summary": "Filters by scope and groups active versus paused schedules.",
+      "kind": "code",
+      "inputs": [
+        "schedule-rows",
+        "scope"
+      ],
+      "outputs": [
+        "grouped-schedules"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "format-schedule-rows"
+      ]
+    },
+    {
+      "id": "prepare-dispatch-actions",
+      "summary": "Prepares pause, resume, and run-now actions for dispatch.",
+      "kind": "code",
+      "inputs": [
+        "grouped-schedules"
+      ],
+      "outputs": [
+        "dispatch-actions"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "filter-and-group-schedules"
+      ],
+      "outsideActions": [
+        "schedules:prepare-dispatch"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "scope",
+        "type": "string",
+        "description": "Scope used to filter authorized scheduled tasks."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "grouped-schedules",
+        "type": "array",
+        "description": "Schedule rows grouped as active versus paused for the requested scope."
+      },
+      {
+        "name": "dispatch-actions",
+        "type": "array",
+        "description": "Prepared pause, resume, and run-now actions ready for dispatch."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NO_SCHEDULES",
+        "when": "No authorized scheduled tasks are available for the requested scope."
+      },
+      {
+        "code": "READ_FAILED",
+        "when": "Authorized scheduled tasks, cron jobs, or next-run timestamps cannot be read."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting to read authorized scheduled tasks."
+      },
+      {
+        "id": "preparing",
+        "description": "Formatting, filtering, and grouping schedules and preparing dispatch actions."
+      },
+      {
+        "id": "ready",
+        "description": "Grouped schedules and prepared dispatch actions are ready to display."
+      },
+      {
+        "id": "failed",
+        "description": "Schedules could not be read or prepared."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "preparing",
+        "on": "schedules-read"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "read-failed"
+      },
+      {
+        "from": "preparing",
+        "to": "ready",
+        "on": "schedules-grouped"
+      },
+      {
+        "from": "preparing",
+        "to": "failed",
+        "on": "prepare-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "show-scheduled-runs-and-jobs",
+      "steps": [
+        "read-schedules",
+        "format-schedule-rows",
+        "filter-and-group-schedules",
+        "prepare-dispatch-actions"
+      ],
+      "description": "Reads authorized schedules, formats upcoming rows, groups active versus paused schedules by scope, and prepares pause, resume, and run-now actions for dispatch."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-schedules",
+      "failure": "No authorized scheduled tasks are available for the requested scope.",
+      "handling": "Return an empty grouped view with the NO_SCHEDULES error and no dispatch actions."
+    },
+    {
+      "action": "read-schedules",
+      "failure": "Scheduled tasks, cron jobs, or next-run timestamps cannot be read.",
+      "handling": "Stop without paid calls and surface the READ_FAILED error in the failed state."
+    },
+    {
+      "action": "prepare-dispatch-actions",
+      "failure": "A pause, resume, or run-now action cannot be prepared for a schedule.",
+      "handling": "Omit preparation for that schedule, keep grouped rows visible, and do not dispatch any action."
+    },
+    {
+      "action": "schedules:prepare-dispatch",
+      "failure": "A pause, resume, or run-now action cannot be prepared for dispatch for a schedule.",
+      "handling": "Omit preparation for that schedule, keep grouped rows visible, and do not dispatch any action."
+    }
+  ],
+  "data": [
+    {
+      "name": "scheduled-tasks",
+      "owner": "hub",
+      "fields": [
+        "task",
+        "cron",
+        "next-run",
+        "status",
+        "cadence"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "grouped-schedules",
+      "owner": "hub",
+      "fields": [
+        "scope",
+        "active",
+        "paused",
+        "cadence",
+        "next-run",
+        "status"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "dispatch-actions",
+      "owner": "hub",
+      "fields": [
+        "task",
+        "action"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
