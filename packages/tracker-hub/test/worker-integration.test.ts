@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { Miniflare } from 'miniflare';
+import { Miniflare, Request as LocalRequest, Response as LocalResponse } from 'miniflare';
 import { expect, test } from 'vitest';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
 import { syntheticModelStatusMarkdowns } from './support/modelStatusFixture';
@@ -9,8 +9,21 @@ const draft = '/sync/outgoing-drafts';
 const model = '/sync/model-status';
 const phone = '/phone-replica/v1?scope=' + 'a'.repeat(64);
 
-async function createWorker(environment: string) {
+// Keep signed requests and the DO clock aligned, outside Lisbon quiet hours.
+const noon = Date.parse('2036-12-18T12:00:00Z');
+const sink = 'https://tracker-sink.invalid';
+type Receipt = { path: string; body: unknown };
+
+async function createWorker(environment: string, receipts: Receipt[]) {
+	async function handler(request: LocalRequest) {
+		const url = new URL(request.url);
+		if (url.origin !== sink || request.method !== 'POST')
+			return new LocalResponse(null, { status: 403 });
+		receipts.push({ path: url.pathname, body: await request.json() });
+		return new LocalResponse(null, { status: 204 });
+	}
 	const result = await build({
+		banner: { js: 'Date.now = () => ' + noon + ';' },
 		entryPoints: ['src/index.ts'],
 		bundle: true,
 		format: 'esm',
@@ -23,6 +36,12 @@ async function createWorker(environment: string) {
 		host: '127.0.0.1',
 		workers: [
 			{
+				dev: {
+					outboundService: {
+						type: 'fetcher',
+						handler: () => new LocalResponse(null, { status: 403 })
+					}
+				},
 				config: {
 					name: 'hub',
 					compatibilityDate: '2026-10-12',
@@ -33,6 +52,7 @@ async function createWorker(environment: string) {
 					env: {
 						TRACKER_HUB: { type: 'durable-object', worker: 'hub', exportName: 'TrackerHubObject' },
 						TRACKER_BACKUPS: { type: 'r2', name: 'mock-backup' },
+						TRACKER_REHEARSAL_SINK: { type: 'fetcher', handler },
 						TRACKER_ENV: { type: 'text', value: environment },
 						TRACKER_HUB_DO_NAME: { type: 'text', value: 'workers-dev-test' },
 						TRACKER_JOBS_NODE: { type: 'text', value: 'primary' },
@@ -46,7 +66,8 @@ async function createWorker(environment: string) {
 	});
 }
 async function fixture(environment = 'test') {
-	const mf = await createWorker(environment);
+	const receipts: Receipt[] = [];
+	const mf = await createWorker(environment, receipts);
 	const call = async (path: string, input?: unknown) => {
 		const body = JSON.stringify(input);
 		const method = body ? 'POST' : 'GET';
@@ -54,7 +75,7 @@ async function fixture(environment = 'test') {
 			? 'Bearer mock-admin'
 			: new TrackerSyncAuthService(secret).authorizationHeader(
 					{ method, pathAndQuery: path, body },
-					Date.now()
+					noon
 				);
 		return mf.dispatchFetch('http://localhost' + path, {
 			method,
@@ -67,7 +88,7 @@ async function fixture(environment = 'test') {
 			await (await call('/admin/job-owner', { job, generation: 0, owner: 'worker' })).json()
 		).toMatchObject({ allowed: true });
 	}
-	return { mf, call, enable };
+	return { mf, call, enable, receipts };
 }
 
 test('MOCK real entry enforces ownership and scoped authentication across merged routes', async () => {
@@ -84,7 +105,7 @@ test('MOCK real entry enforces ownership and scoped authentication across merged
 			markdown: syntheticModelStatusMarkdowns.neonWithRules,
 			operation: 'mock-publish',
 			expected_version: 0,
-			set_at: Date.now()
+			set_at: noon
 		};
 		expect((await call(model, { ...update, generation: 0 })).status).toBe(409);
 		expect((await call(model, { ...update, expected_version: 1 })).status).toBe(409);
@@ -134,10 +155,61 @@ test('MOCK scheduled trigger dispatches jobs and writes a verified local R2 back
 });
 
 test('MOCK bindings cannot enable rehearsal on production', async () => {
-	const { mf, call, enable } = await fixture('production');
+	const { mf, call, enable, receipts } = await fixture('production');
 	try {
 		await enable('drafts');
 		expect((await call(draft)).status).toBe(404);
+		await enable('chief');
+		await enable('web-push');
+		await (await mf.getWorker()).scheduled();
+		await call('/sync/chief/tick', { force_digest: true });
+		expect(receipts).toEqual([]);
+	} finally {
+		await mf.dispose();
+	}
+});
+
+test('MOCK scheduled jobs persist both due edits and deliver each effect once', async () => {
+	const { mf, call, enable, receipts } = await fixture();
+	try {
+		const due = new Date(noon - 60000).toISOString();
+		const ops = [
+			{ status: 'ignored', ignored_until: due },
+			{ every: '@hourly', every_tz: 'UTC', due },
+			{ kind: 'reminder', remind_at: due },
+			{ question: 'Synthetic decision?', needs_daniel: 1 }
+		].map((fields, i) => {
+			const hlc = '001700000000000-00000' + i + '-primary';
+			return {
+				hlc,
+				op_id: hlc,
+				node: 'primary',
+				item_id: 'fake' + i,
+				fields: { title: 'Mock ' + i, status: 'open', ...fields }
+			};
+		});
+		expect((await call('/sync/push', { node: 'primary', ops })).status).toBe(200);
+		for (const job of ['chief', 'ignore-expiry', 'recurring', 'reminders', 'web-push'])
+			await enable(job);
+		const worker = await mf.getWorker();
+		for (let i = 0; i < 2; i++) {
+			await worker.scheduled();
+			expect((await call('/sync/chief/tick', {})).status).toBe(200);
+		}
+		expect
+			.soft(receipts.filter((r) => r.path === '/chief'))
+			.toMatchObject([{ body: { event: 'needs_daniel' } }]);
+		expect.soft(receipts.filter((r) => r.path !== '/chief')).toMatchObject([
+			{ path: '/recurring', body: { itemId: 'fake1' } },
+			{ path: '/reminders', body: { itemId: 'fake2' } },
+			{ path: '/web-push', body: { itemIds: ['fake3'] } }
+		]);
+		expect(await (await call('/sync/pull?since=4')).json()).toMatchObject({
+			ops: [
+				{ item_id: 'fake0', fields: { status: 'open' } },
+				{ item_id: 'fake1', fields: { due: '2036-12-18T13:00:00Z' } }
+			]
+		});
 	} finally {
 		await mf.dispose();
 	}
