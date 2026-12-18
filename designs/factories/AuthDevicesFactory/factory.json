@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "name": "AuthDevicesFactory",
+  "summary": "Supplies the Sign-in gate, Device linking, and phone pairing flows.",
+  "context": {
+    "app": "auth",
+    "environment": "live",
+    "actsFor": "user",
+    "readableData": [
+      "auth-state",
+      "linked-devices",
+      "pairing-codes",
+      "device-access-requests",
+      "device-code-entry",
+      "pairing-confirmation"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "auth:prepare-request",
+      "scope": "device",
+      "limits": {
+        "maxPerRun": 3
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "determine-gate-state",
+      "summary": "Determine gate state (signed out, pairing required, signed in) so unauthenticated views show only one primary action.",
+      "kind": "code",
+      "inputs": [
+        "auth-state"
+      ],
+      "outputs": [
+        "gate-state"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "format-linked-devices",
+      "summary": "Format linked devices, pairing codes, and device access request metadata.",
+      "kind": "code",
+      "inputs": [
+        "linked-devices",
+        "pairing-codes",
+        "device-access-requests"
+      ],
+      "outputs": [
+        "formatted-devices"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "determine-gate-state"
+      ]
+    },
+    {
+      "id": "validate-device-inputs",
+      "summary": "Validate device-code entry and pairing confirmation inputs without logging secrets.",
+      "kind": "code",
+      "inputs": [
+        "device-code-entry",
+        "pairing-confirmation"
+      ],
+      "outputs": [
+        "validation-result"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "format-linked-devices"
+      ]
+    },
+    {
+      "id": "prepare-requests",
+      "summary": "Prepare sign-in, pair-device, and revoke-device requests for dispatch.",
+      "kind": "code",
+      "inputs": [
+        "gate-state",
+        "formatted-devices",
+        "validation-result"
+      ],
+      "outputs": [
+        "prepared-request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "validate-device-inputs"
+      ],
+      "outsideActions": [
+        "auth:prepare-request"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "auth-state",
+        "type": "string",
+        "description": "Current authentication state used to determine the gate state."
+      },
+      {
+        "name": "linked-devices",
+        "type": "string",
+        "description": "Linked devices to format."
+      },
+      {
+        "name": "pairing-codes",
+        "type": "string",
+        "description": "Pairing codes to format."
+      },
+      {
+        "name": "device-access-requests",
+        "type": "string",
+        "description": "Device access request metadata to format."
+      },
+      {
+        "name": "device-code-entry",
+        "type": "string",
+        "description": "Device code entered by the user, handled without logging secrets."
+      },
+      {
+        "name": "pairing-confirmation",
+        "type": "string",
+        "description": "Pairing confirmation input, handled without logging secrets."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "gate-state",
+        "type": "string",
+        "description": "One of signed out, pairing required, or signed in."
+      },
+      {
+        "name": "formatted-devices",
+        "type": "string",
+        "description": "Formatted linked devices, pairing codes, and device access request metadata."
+      },
+      {
+        "name": "validation-result",
+        "type": "string",
+        "description": "Result of validating device-code entry and pairing confirmation inputs."
+      },
+      {
+        "name": "prepared-request",
+        "type": "string",
+        "description": "Prepared sign-in, pair-device, or revoke-device request for dispatch."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_DEVICE_CODE",
+        "when": "Device-code entry validation fails."
+      },
+      {
+        "code": "INVALID_PAIRING_CONFIRMATION",
+        "when": "Pairing confirmation validation fails."
+      },
+      {
+        "code": "UNKNOWN_GATE_STATE",
+        "when": "Gate state cannot be determined from the auth state."
+      }
+    ]
+  },
+  "states": {
+    "initial": "signed-out",
+    "terminal": [
+      "signed-in",
+      "ready"
+    ],
+    "nodes": [
+      {
+        "id": "signed-out",
+        "description": "User is not signed in."
+      },
+      {
+        "id": "pairing-required",
+        "description": "User must pair a device before continuing."
+      },
+      {
+        "id": "signed-in",
+        "description": "User is signed in and no pairing is required."
+      },
+      {
+        "id": "ready",
+        "description": "A sign-in, pair-device, or revoke-device request is prepared for dispatch."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "signed-out",
+        "to": "pairing-required",
+        "on": "gate-state-determined-pairing-required"
+      },
+      {
+        "from": "signed-out",
+        "to": "signed-in",
+        "on": "gate-state-determined-signed-in"
+      },
+      {
+        "from": "signed-out",
+        "to": "ready",
+        "on": "request-prepared"
+      },
+      {
+        "from": "pairing-required",
+        "to": "signed-in",
+        "on": "pairing-confirmed"
+      },
+      {
+        "from": "pairing-required",
+        "to": "ready",
+        "on": "request-prepared"
+      },
+      {
+        "from": "signed-in",
+        "to": "ready",
+        "on": "request-prepared"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sign-in-gate",
+      "steps": [
+        "determine-gate-state",
+        "format-linked-devices",
+        "validate-device-inputs",
+        "prepare-requests"
+      ],
+      "description": "Determine the gate state, format device data, validate inputs, and prepare a sign-in request."
+    },
+    {
+      "name": "device-linking",
+      "steps": [
+        "determine-gate-state",
+        "format-linked-devices",
+        "validate-device-inputs",
+        "prepare-requests"
+      ],
+      "description": "Format linked devices and access request metadata, validate pairing inputs, and prepare a pair-device request."
+    },
+    {
+      "name": "phone-pairing",
+      "steps": [
+        "determine-gate-state",
+        "format-linked-devices",
+        "validate-device-inputs",
+        "prepare-requests"
+      ],
+      "description": "Validate device-code entry and pairing confirmation, then prepare the pairing or revoke-device request."
+    }
+  ],
+  "failures": [
+    {
+      "action": "determine-gate-state",
+      "failure": "Auth state does not map to signed out, pairing required, or signed in.",
+      "handling": "Return an unknown gate state error and prepare no request."
+    },
+    {
+      "action": "validate-device-inputs",
+      "failure": "Device-code entry or pairing confirmation is invalid.",
+      "handling": "Return the validation failure without logging secrets and prepare no request."
+    },
+    {
+      "action": "auth:prepare-request",
+      "failure": "Preparing a sign-in, pair-device, or revoke-device request fails.",
+      "handling": "Return an error and prepare no request for dispatch."
+    }
+  ],
+  "data": [
+    {
+      "name": "gate-state",
+      "owner": "user",
+      "fields": [
+        "state"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "linked-devices",
+      "owner": "user",
+      "fields": [
+        "device",
+        "pairing-code",
+        "access-request-metadata"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "formatted-devices",
+      "owner": "user",
+      "fields": [
+        "device",
+        "pairing-code",
+        "access-request-metadata"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "prepared-request",
+      "owner": "user",
+      "fields": [
+        "type",
+        "payload"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
