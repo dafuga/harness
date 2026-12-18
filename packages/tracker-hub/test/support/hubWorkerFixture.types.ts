@@ -5,6 +5,8 @@ export interface HubWorkerOptions {
 	importToken?: string;
 	persistPath?: string;
 	nodeSecrets?: Readonly<Record<string, string>>;
+	/** Additional Worker text vars (e.g., Chief webhook URL and intervals). */
+	vars?: Readonly<Record<string, string>>;
 	/** Secrets a still-running object kept from before the Worker's secrets changed. */
 	staleObjectSecrets?: Readonly<Record<string, string>>;
 }
