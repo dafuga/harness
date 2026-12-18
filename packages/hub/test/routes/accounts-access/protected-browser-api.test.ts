@@ -88,3 +88,32 @@ test('cloud TEST needs explicit enablement and gets neither Hub bearer nor Acces
 	expect(url).toBe('https://harness-tracker-hub-duet-test.danielfugere28.workers.dev' + path);
 	expect([...new Headers(init.headers).keys()]).toEqual(['accept', 'content-type']);
 });
+
+import { POST } from '../../../src/routes/(accounts-access)/api/protected-browser/+server';
+vi.mock('../../../src/routes/api/tracker-overview/trackerOverviewPolicy', () => ({
+	overviewSessions: () => ({
+		resolve: async (request: Request) =>
+			request.headers.get('authorization') === 'Bearer fixture' ? session : null
+	})
+}));
+
+test('native endpoint rechecks the session and refuses Access HTML instead of showing a login', async () => {
+	const send = vi.fn(
+		async () => new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } })
+	);
+	vi.stubGlobal('fetch', send);
+	try {
+		const request = call('/v1/device/requests');
+		const event = { request, platform: { env: settings } } as unknown as Parameters<typeof POST>[0];
+		const denied = call('/v1/device/requests');
+		denied.headers.delete('authorization');
+		expect((await POST({ ...event, request: denied })).status).toBe(401);
+		expect(send).not.toHaveBeenCalled();
+		const result = await POST(event);
+		expect(result.status).toBe(502);
+		expect(result.headers.get('cache-control')).toContain('no-store');
+		expect(send).toHaveBeenCalledTimes(1);
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});
