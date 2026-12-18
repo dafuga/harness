@@ -1,0 +1,66 @@
+import { expect, test } from 'vitest';
+import {
+	buildFeedbackRequest,
+	hubFeedbackVisible
+} from '../../src/components/projects-sessions/hubFeedbackState';
+import { POST } from '../../src/routes/api/feedback/+server';
+
+test('hubFeedbackVisible enables feedback only on signed-in app routes', () => {
+	expect(hubFeedbackVisible('/', true)).toBe(true);
+	expect(hubFeedbackVisible('/tasks', true)).toBe(true);
+	expect(hubFeedbackVisible('/explore', true)).toBe(true);
+	expect(hubFeedbackVisible('/projects/[id]', true)).toBe(true);
+	expect(hubFeedbackVisible('/', false)).toBe(false);
+	expect(hubFeedbackVisible('/(public-site)', true)).toBe(false);
+	expect(hubFeedbackVisible('/native', true)).toBe(false);
+	expect(hubFeedbackVisible('/invite', true)).toBe(false);
+	expect(hubFeedbackVisible(null, true)).toBe(false);
+});
+
+test('buildFeedbackRequest creates POST payload for /api/feedback', () => {
+	const req = buildFeedbackRequest({
+		note: 'Button overlaps on 390px phone',
+		category: 'design',
+		route: '/explore',
+		viewportWidth: 390,
+		theme: 'dark'
+	});
+	expect(req.url).toBe('/api/feedback');
+	expect(req.method).toBe('POST');
+	expect(JSON.parse(req.body)).toMatchObject({
+		note: 'Button overlaps on 390px phone',
+		category: 'design',
+		route: '/explore',
+		viewportWidth: 390,
+		theme: 'dark'
+	});
+});
+
+test('POST /api/feedback validates input and accepts valid submissions', async () => {
+	const badNote = await POST({
+		request: new Request('http://localhost/api/feedback', {
+			method: 'POST',
+			body: JSON.stringify({ note: '   ', category: 'bug', route: '/tasks' })
+		})
+	} as never);
+	expect(badNote.status).toBe(400);
+
+	const badCategory = await POST({
+		request: new Request('http://localhost/api/feedback', {
+			method: 'POST',
+			body: JSON.stringify({ note: 'Something broke', category: 'other', route: '/tasks' })
+		})
+	} as never);
+	expect(badCategory.status).toBe(400);
+
+	const ok = await POST({
+		request: new Request('http://localhost/api/feedback', {
+			method: 'POST',
+			body: JSON.stringify({ note: 'Clearer spacing on mobile', category: 'design', route: '/explore' })
+		})
+	} as never);
+	expect(ok.status).toBe(201);
+	const data = await ok.json();
+	expect(data).toMatchObject({ ok: true, category: 'design', route: '/explore' });
+	expect(typeof data.id).toBe('string');
+});
