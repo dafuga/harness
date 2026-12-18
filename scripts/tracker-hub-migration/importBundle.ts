@@ -1,3 +1,4 @@
+import { restoreSnapshot } from './snapshot';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -19,6 +20,7 @@ import type {
 const ITEM_FIELDS = new Set<string>(trackerItemFields);
 
 interface ExportedOpRecord {
+	rawFields?: string;
 	seq: number;
 	op_id: string;
 	item_id: string;
@@ -81,12 +83,15 @@ function verifyChunkFile(root: string, chunk: TrackerHubBundleChunk): void {
 }
 
 function applyChunks(db: SqliteDatabase, root: string, manifest: TrackerHubBundleManifest) {
+	const snapshot = manifest.chunks.some((chunk) => chunk.file.startsWith('chunks/snapshot-'));
+	if (snapshot) restoreSnapshot(db, root, manifest);
 	let importedMeta = 0;
 	let importedOps = 0;
 	for (const chunk of manifest.chunks) {
+		if (chunk.table !== 'meta' && chunk.table !== 'ops') continue;
 		const lines = splitNdjsonLines(readFileSync(join(root, chunk.file), 'utf8'));
 		if (chunk.table === 'meta') importedMeta += importMetaLines(db, lines);
-		else if (chunk.table === 'ops') importedOps += importOpsLines(db, lines);
+		else if (chunk.table === 'ops') importedOps += importOpsLines(db, lines, snapshot);
 	}
 	return { importedMeta, importedOps };
 }
@@ -104,7 +109,7 @@ function importMetaLines(db: SqliteDatabase, lines: readonly string[]): number {
 	return lines.length;
 }
 
-function importOpsLines(db: SqliteDatabase, lines: readonly string[]): number {
+function importOpsLines(db: SqliteDatabase, lines: readonly string[], snapshot: boolean): number {
 	const insertOp = db.prepare(
 		`INSERT OR IGNORE INTO ops(seq, op_id, item_id, fields, hlc, node, received_at, actor)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
@@ -117,14 +122,14 @@ function importOpsLines(db: SqliteDatabase, lines: readonly string[]): number {
 				op.seq,
 				op.op_id,
 				op.item_id,
-				JSON.stringify(op.fields),
+				op.rawFields ?? JSON.stringify(op.fields),
 				op.hlc,
 				op.node,
 				op.received_at ?? null,
 				op.actor ?? null
 			) as { changes?: number };
 			if ((result?.changes ?? 1) > 0) {
-				projectItemFields(db, op);
+				if (!snapshot) projectItemFields(db, op);
 				applied += 1;
 			}
 		}

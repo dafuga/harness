@@ -1,3 +1,4 @@
+import { exportSnapshot } from './snapshot';
 import { mkdirSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { openSqlite } from '../../src/adapters/development-tooling/openSqlite';
@@ -23,21 +24,6 @@ export const SPOKE_CURSOR_META_KEYS = new Set([
 	'peer_push_all'
 ]);
 
-export const OPTIONAL_HUB_TABLES = [
-	'agents',
-	'deliveries',
-	'reminders',
-	'tracker_area_claims',
-	'tracker_landing_queue',
-	'tracker_check_receipts',
-	'outgoing_drafts',
-	'recurring_state',
-	'occurrences',
-	'box_jobs',
-	'item_watches',
-	'item_watch_events'
-] as const;
-
 interface RawOpRow {
 	seq: number;
 	op_id: string;
@@ -59,6 +45,7 @@ export function exportTrackerHubBundle(options: ExportTrackerHubOptions): Export
 	mkdirSync(chunksDir, { recursive: true, mode: 0o700 });
 	const db = openSqlite(options.sourceDbPath, true);
 	try {
+		db.exec('BEGIN');
 		return buildBundle(db, options, chunkSize, chunksDir);
 	} finally {
 		db.close();
@@ -81,7 +68,7 @@ function buildBundle(
 	const metaExport = exportMetaChunk(db, chunksDir, options.includeSpokeCursors === true);
 	if (metaExport.chunk) chunks.push(metaExport.chunk);
 	chunks.push(...exportOpsChunks(db, chunksDir, chunkSize));
-	const optionalCounts = exportOptionalTables(db, existingTables, chunksDir, chunks);
+	const optionalCounts = exportSnapshot(db, existingTables, chunksDir, chunks, chunkSize);
 
 	const manifest: TrackerHubBundleManifest = {
 		format: 'harness-tracker-hub-bundle',
@@ -112,7 +99,7 @@ function buildBundle(
 
 function listTables(db: SqliteDatabase): Set<string> {
 	const rows = db
-		.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+		.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB 'sqlite_*'")
 		.all() as { name: string }[];
 	return new Set(rows.map((row) => row.name));
 }
@@ -187,6 +174,7 @@ function normalizeOpRow(row: RawOpRow) {
 		seq: row.seq,
 		op_id: row.op_id,
 		item_id: row.item_id,
+		rawFields: row.fields,
 		fields: JSON.parse(row.fields) as Record<string, unknown>,
 		hlc: row.hlc,
 		node: row.node,
@@ -198,22 +186,4 @@ function normalizeOpRow(row: RawOpRow) {
 function hasColumn(db: SqliteDatabase, table: string, column: string): boolean {
 	const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
 	return cols.some((col) => col.name === column);
-}
-
-function exportOptionalTables(
-	db: SqliteDatabase,
-	existingTables: ReadonlySet<string>,
-	chunksDir: string,
-	chunks: TrackerHubBundleChunk[]
-): Record<string, number> {
-	const counts: Record<string, number> = {};
-	for (const table of OPTIONAL_HUB_TABLES) {
-		if (!existingTables.has(table)) continue;
-		const rows = db.prepare(`SELECT * FROM "${table}"`).all() as Record<string, unknown>[];
-		counts[table] = rows.length;
-		if (rows.length === 0) continue;
-		const name = `table-${table}.ndjson`;
-		chunks.push(writeNdjsonChunk(join(chunksDir, name), `chunks/${name}`, table, rows));
-	}
-	return counts;
 }

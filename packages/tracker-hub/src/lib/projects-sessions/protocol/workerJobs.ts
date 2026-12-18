@@ -1,3 +1,4 @@
+import { importSnapshot } from '../store/importSnapshot';
 import type {
 	TrackerHubEnv,
 	TrackerHubPayload
@@ -41,6 +42,8 @@ export async function workerJobs(
 	{ state, store, env }: { state: DurableObjectState; store: JobStore; env: TrackerHubEnv },
 	fallback: () => Promise<Response>
 ) {
+	if (rawPathAndQuery(request.url) === '/admin/import/snapshot')
+		return importSnapshot(request, state, store);
 	if (!rehearsal(env)) return fallback();
 	const pathAndQuery = rawPathAndQuery(request.url);
 	const path = pathAndQuery.split('?')[0];

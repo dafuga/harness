@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T14:42:18.802Z","name":"txrh9h","goal":"Prove native row and column fidelity across SQLite and Worker import","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T14:42:36.186Z","loop":"txrh9h","step":"spec","evidence":"Source rows absent in replay must survive export and both imports with exact clocks and flag storage."}
+{"event":"step.completed","timestamp":"2026-12-18T14:42:37.509Z","loop":"txrh9h","step":"coverage","evidence":"CLI verified counts only. Extend its real SQLite round trip with off-journal state and auxiliary tables."}

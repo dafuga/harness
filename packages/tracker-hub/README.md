@@ -119,3 +119,21 @@ during Worker ownership. Verify a single journal effect after replay, restart
 and inspect the pin, drain, then transfer back and verify the Worker refuses
 requests while the unrelated lease renews. Record the checked SHA, Worker
 version and rollback version. Never invoke a real merge in this rehearsal.
+
+## Full native snapshot rehearsal
+
+Use a fresh isolated object, with jobs and ordinary writers stopped. Keep the source snapshot and queued spoke operations for rollback. The public TEST address takes synthetic fixtures only. Real data requires the approved protected target and a separately approved cutover.
+
+From the repository root, use a private directory and supply the temporary admin token through the approved runner environment.
+
+```sh
+umask 077
+bun scripts/tracker-hub-export.ts --db "$COPY" --out "$BUNDLE" --include-spoke-cursors --import-into "$EMPTY_DB"
+bun scripts/tracker-hub-migration/uploadSnapshot.ts "$BUNDLE" "$SOURCE_NODE" "$TARGET_ORIGIN" > "$REPORT"
+```
+
+Use the snapshot command for cutover checks. The older `--upload-url` only sends metadata and journal operations. A count match there can miss lost flags, clocks, runs and drafts.
+
+Compare every source table and column with the restored database. The snapshot uploader reads back stored batches through per-column SHA-256 digests and reports the verified row count for each column. It checks hub identity, maximum sequence and live counts for metadata, operations, items, notes, runs, drafts and machines. The Worker stores all native rows in ordered pages. Other tables are retained there without activating native job queues. The Worker backup format does not automatically include those pages. Keep the original SQLite backup.
+
+Stop on any mismatch. Retry only identical batches against an isolated target or restart on a new object. Check signed spoke drain and replay before reopening writes. Revoke temporary node keys and the import token, remove the bindings, and verify unsigned sync returns 401 and disabled import returns 404. Restore the previous TEST version after rehearsal. A rehearsal grants no permission to change DNS, Access or the live hub.

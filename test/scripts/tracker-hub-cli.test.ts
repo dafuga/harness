@@ -1,3 +1,4 @@
+import { uploadSnapshot } from '../../scripts/tracker-hub-migration/uploadSnapshot';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,12 +22,15 @@ beforeEach(() => {
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-test('the export command writes a bundle that it can verify and import', () => {
+test('the export command writes a bundle that it can verify and import', async () => {
 	const source = join(root, 'source.db');
 	const bundle = join(root, 'bundle');
 	const db = openSqlite(source, false);
 	const store = new TrackerPersistenceService(db, 'dcnuc3', { databaseId: () => 'cli-db' });
 	store.appendLocal({ itemId: 'item000001', fields: { title: 'Synthetic', status: 'open' } });
+	db.exec(`UPDATE items SET sensitive = '1', clocks = '{"sensitive":"source-clock"}'`);
+	db.exec('CREATE TABLE migration_probe(id INTEGER PRIMARY KEY, detail TEXT)');
+	db.exec("INSERT INTO migration_probe VALUES (7, 'off-journal')");
 	db.close();
 
 	const exported = run('--db', source, '--out', bundle, '--json');
@@ -34,6 +38,14 @@ test('the export command writes a bundle that it can verify and import', () => {
 	expect(exported.status).toBe(0);
 	expect(JSON.parse(exported.stdout)).toMatchObject({ manifest: { dbId: 'cli-db', maxSeq: 1 } });
 
+	const fetchImpl = async () => Response.json({ count: 2, columns: {} });
+	await expect(
+		uploadSnapshot(bundle, 'test', {
+			url: 'https://fixture.invalid',
+			token: 'test',
+			fetchImpl: Object.assign(fetchImpl, { preconnect: fetch.preconnect })
+		})
+	).rejects.toThrow(/Snapshot (count|column) mismatch/);
 	const verified = run('--out', bundle, '--verify-only', '--json');
 	expect(verified.status).toBe(0);
 	expect(JSON.parse(verified.stdout)).toMatchObject({ verified: true });
@@ -41,6 +53,19 @@ test('the export command writes a bundle that it can verify and import', () => {
 	const imported = run('--out', bundle, '--import-into', join(root, 'target.db'), '--json');
 	expect(imported.status).toBe(0);
 	expect(JSON.parse(imported.stdout)).toMatchObject({ verification: { ok: true } });
+	const target = openSqlite(join(root, 'target.db'), true);
+	try {
+		expect(target.prepare('SELECT sensitive, clocks FROM items').get()).toEqual({
+			sensitive: '1',
+			clocks: '{"sensitive":"source-clock"}'
+		});
+		expect(target.prepare('SELECT * FROM migration_probe').get()).toEqual({
+			id: 7,
+			detail: 'off-journal'
+		});
+	} finally {
+		target.close();
+	}
 });
 
 test('the export command refuses to upload without a token and explains missing options', () => {
