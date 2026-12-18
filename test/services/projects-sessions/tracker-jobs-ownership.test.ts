@@ -94,6 +94,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 					{
 						...hub.link,
 						async transport(request) {
+							if (request.pathAndQuery === '/sync/machine') return { ok: true };
 							expect(request.pathAndQuery).toBe('/sync/landing');
 							return { allowed: true, reason: 'remote receipt lookup' };
 						}
