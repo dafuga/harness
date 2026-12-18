@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-17T16:22:37.252Z","name":"cloud-grants-9kswj4","goal":"Prove signed one-time pairing and immediate lease invalidation"}
+{"event":"step.added","timestamp":"2026-12-17T16:22:59.847Z","loop":"cloud-grants-9kswj4","step":"verify","title":"Verify one-time pairing, scope, expiry, revocation and CLI cleanup"}
+{"event":"step.completed","timestamp":"2026-12-17T16:26:53.569Z","loop":"cloud-grants-9kswj4","step":"verify","evidence":"packages/hub/test/cloud-grants.test.ts passed 6 SQLite, Web Crypto and subprocess cases. No live rollout."}
+{"event":"step.added","timestamp":"2026-12-18T13:21:44.406Z","loop":"cloud-grants-9kswj4","step":"cloud-sync","title":"Prove native bootstrap, sealed grant and two-spoke Chief reply with synthetic data"}
+{"event":"step.completed","timestamp":"2026-12-18T13:21:46.892Z","loop":"cloud-grants-9kswj4","step":"cloud-sync","evidence":"Bootstrap exit 126 and zero alert operations reproduced before fixes. Three installer, two grant and thirteen Worker tests pass locally. Phone and Chief simulated."}
+{"event":"step.added","timestamp":"2026-12-18T13:21:48.033Z","loop":"cloud-grants-9kswj4","step":"live-duet","title":"Verify a fresh Duet computer, physical approval, task pull, Chief reply and revocation"}
