@@ -27,34 +27,41 @@ test('admin snapshot preserves source values, projects native records and refuse
 		expect(await hub.query('SELECT id,node FROM runs')).toEqual([
 			{ id: '17', node: 'daniel-primary-mbp' }
 		]);
-		const message = JSON.stringify({
-			account: 'a',
-			channel: 'slack',
-			to: ['b'],
-			cc: [],
-			body: 'test'
-		});
-		const draft = {
-			id: 'd',
-			itemId: 'i',
-			conversationId: 'c',
-			by: 'a',
-			at: 1,
-			message,
-			revision: 1,
-			status: 'draft',
-			delivery: 'idle',
-			updatedBy: 'a',
-			updatedAt: 1,
-			receipt: null,
-			attempt: null
-		};
+		const draft = sampleDraft();
 		expect((await send('outgoing_drafts', [draft])).status).toBe(200);
 		expect(await hub.query('SELECT id,status FROM outgoing_drafts')).toEqual([
 			{ id: 'd', status: 'draft' }
 		]);
 		expect((await send('meta', [{ k: 'large', v: 'v'.repeat(2406702) }])).status).toBe(200);
+		expect(await hub.query("SELECT length(v) n FROM meta WHERE k='large'")).toEqual([
+			{ n: 2406702 }
+		]);
 	} finally {
 		await hub.stop();
 	}
 });
+
+function sampleDraft() {
+	const message = JSON.stringify({
+		account: 'a',
+		channel: 'slack',
+		to: ['b'],
+		cc: [],
+		body: 'test'
+	});
+	return {
+		id: 'd',
+		itemId: 'i',
+		conversationId: 'c',
+		by: 'a',
+		at: 1,
+		message,
+		revision: 1,
+		status: 'draft',
+		delivery: 'idle',
+		updatedBy: 'a',
+		updatedAt: 1,
+		receipt: null,
+		attempt: null
+	};
+}
