@@ -179,16 +179,25 @@ test('launch --force replaces an existing ghost run token and linked stop settle
 	const forcedItem = await forced.json();
 	expect(forcedItem.auto).toMatch(/#force-/);
 	expect(forcedItem.auto).not.toBe('ghost-token-1');
+	a.confirmNeverStarted.mockResolvedValueOnce(true);
+	await a.runtime.scheduler!.tick(signal);
+	expect(a.start).toHaveBeenCalledTimes(2);
 
 	const dispatchRepo = new TrackerDispatchRepository(a.runtime.store);
-	const run = dispatchRepo.readSnapshot('ghost11111').runs[0];
+	const runs = dispatchRepo.readSnapshot('ghost11111').runs;
+	expect(runs[0]).toMatchObject({ state: 'finished', outcome: 'abandoned' });
+	const run = runs[1];
 	a.runtime.store.writeMeta({
 		['harness_tracker_session_item:' + run.id + ':other22222']: 'other22222'
 	});
-	persistDispatchRun(a.runtime.store, { ...run, state: 'verifying', revision: run.revision + 1 }, primary);
+	persistDispatchRun(
+		a.runtime.store,
+		{ ...run, state: 'verifying', revision: run.revision + 1 },
+		primary
+	);
 	a.confirmNeverStarted.mockResolvedValue(true);
 	await a.runtime.scheduler!.stop('ghost11111', signal);
-	expect(dispatchRepo.readSnapshot('ghost11111').runs[0]).toMatchObject({
+	expect(dispatchRepo.readSnapshot('ghost11111').runs[1]).toMatchObject({
 		state: 'finished',
 		outcome: 'abandoned'
 	});
