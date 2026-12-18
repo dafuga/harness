@@ -190,6 +190,18 @@ test('an unenrolled phone cannot have the browser started for it', async () => {
 });
 
 test('the signed app supplies separate primary and MB2 pins to the profile verifier', () => {
+	const decisions = readFileSync(
+		new URL(
+			'../../../packages/desktop/ios/App/App/Vault/Model/VaultModel+Decisions.swift',
+			import.meta.url
+		),
+		'utf8'
+	);
+	const unlock = decisions.split('func canUnlock(')[1]?.split('func unlock(')[0];
+	expect(unlock).toContain(
+		'connection.fixture == nil && PrivateBrowserExecutorPins.keys[connection.machine.origin] != nil'
+	);
+	expect(unlock).not.toContain('pb-mb2.novaylo.com');
 	const plist = readFileSync(
 		new URL('../../../packages/desktop/ios/App/App/Info.plist', import.meta.url),
 		'utf8'
