@@ -164,7 +164,7 @@ extension VaultModel {
         #if DEBUG && targetEnvironment(simulator)
         if connection.fixture is FixtureBroker { return vault is MemoryVault }
         #endif
-        return connection.fixture == nil && connection.machine.origin == "https://pb-mb2.novaylo.com"
+        return connection.fixture == nil && PrivateBrowserExecutorPins.keys[connection.machine.origin] != nil
     }
 
     func unlock(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
