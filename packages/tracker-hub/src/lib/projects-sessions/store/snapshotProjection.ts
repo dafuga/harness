@@ -1,3 +1,4 @@
+import { areaClaimsSchema } from '../protocol/areaLandingClaims';
 import type { Row } from './importSnapshot.types';
 import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
 import { canonicalDraftBytes, sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
@@ -64,9 +65,21 @@ export function projectRows(
 	rows: Row[],
 	{ source, hashes }: { source: string; hashes: string[] }
 ) {
+	if (table === 'tracker_area_claims') sql.exec(areaClaimsSchema);
 	if (table === 'outgoing_drafts') initializeOutgoingDrafts(sql);
 	for (const [i, r] of rows.entries()) {
 		switch (table) {
+			case 'tracker_area_claims':
+				sql.exec(
+					'INSERT INTO area_claims(id,repo,node,token,attempt,areas) VALUES(?,?,?,?,?,?)',
+					r.id,
+					r.repo,
+					r.node,
+					r.token,
+					r.attempt,
+					r.areas
+				);
+				break;
 			case 'items':
 				projectItem(sql, r);
 				break;

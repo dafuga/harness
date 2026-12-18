@@ -113,7 +113,7 @@ const routes = new Map([
 function allowedRoute(path: string, grants: ReadonlyMap<string, number>) {
 	const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
 	const job = routes.get(parts.slice(0, 2).join('/')) ?? routes.get(parts[0]);
-	return !job || grants.has(job);
+	return !job || grants.has(job) || (job === 'claims' && grants.has('starts'));
 }
 
 function guardStarts(

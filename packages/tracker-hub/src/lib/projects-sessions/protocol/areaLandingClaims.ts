@@ -1,6 +1,6 @@
 import type { Claim, Owner } from './areaLanding.types';
 
-const schema = `
+export const areaClaimsSchema = `
  CREATE TABLE IF NOT EXISTS area_claims(
  id TEXT PRIMARY KEY,repo TEXT NOT NULL,node TEXT NOT NULL,token TEXT NOT NULL,
  attempt INTEGER NOT NULL,areas TEXT NOT NULL);
@@ -75,7 +75,7 @@ function refused(reason: string, holders?: string[]) {
 }
 
 export function claimAreas(sql: SqlStorage, req: Claim) {
-	sql.exec(schema);
+	sql.exec(areaClaimsSchema);
 	const owners = sql
 		.exec<Owner>('SELECT * FROM area_claims WHERE repo=? OR id=? ORDER BY rowid', req.repo, req.id)
 		.toArray();
@@ -129,6 +129,6 @@ function reserve(
 }
 
 export function claimsDrained(sql: SqlStorage) {
-	sql.exec(schema);
+	sql.exec(areaClaimsSchema);
 	return sql.exec('SELECT 1 FROM area_claims LIMIT 1').toArray().length === 0;
 }

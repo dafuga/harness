@@ -166,7 +166,7 @@ function configuredHostEffects(
 	if (effects?.mode !== 'active') return undefined;
 	const { launch, watchdog, adapter } = effects;
 	return {
-		launch: owns && (!owns('starts') || !owns('claims')) ? undefined : launch,
+		launch: owns && !owns('starts') ? undefined : launch,
 		watchdog: owns && !owns('chief') ? undefined : watchdog,
 		workerClient: {
 			node: config.node,

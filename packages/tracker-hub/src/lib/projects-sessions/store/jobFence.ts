@@ -89,7 +89,9 @@ export class JobFence {
 		const reply = this.change(input, (row, job) => {
 			const { owner } = input;
 			if (owner !== 'mac' && owner !== 'worker' && owner !== 'off') return decision(row);
-			if (canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
+			// Imported claims already belong to this Worker before the first owner selection.
+			const adopting = job === 'claims' && owner === 'worker' && row.generation === 0;
+			if (!adopting && canSwitch && !canSwitch(this.storage.sql, job)) return decision(row);
 			if (row.expires > this.now() || (job === 'mac-supervisor' && owner === 'worker'))
 				return decision(row);
 			return write(this.storage.sql, job, {

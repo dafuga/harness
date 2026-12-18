@@ -27,7 +27,9 @@ const claimRequest = z.strictObject({
 	session: z.string().regex(/^[a-f0-9]{64}$/)
 });
 function authorityPort(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	if (options.role === 'hub') {
+	const local = options.role === 'hub';
+	const post = hubSender(store, options);
+	if (local && (!options.ownsJob || options.ownsJob('claims'))) {
 		const claim = trackerAreaAuthority(store);
 		const landing = trackerLandingAuthority(store, options.now);
 		return {
@@ -35,20 +37,21 @@ function authorityPort(store: TrackerPersistenceService, options: TrackerNativeR
 			landing: async (input: unknown) => landing(input, store.node)
 		};
 	}
-	const post = hubSender(store, options);
+	const landing = local ? trackerLandingAuthority(store, options.now) : undefined;
 	return {
 		claim: async (input: unknown) => {
 			if (!post) throw new TrackerHostProcessError('This computer has no Tracker hub link');
 			return areaDecision.parse(await post('area-claim', input));
 		},
 		landing: async (input: unknown) => {
+			if (landing) return landing(input, store.node);
 			if (!post) return { allowed: false, reason: 'Waiting for the Tracker hub authority' };
 			return landingDecision.parse(await post('landing', input));
 		}
 	};
 }
 function hubSender(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	const hub = options.links?.find(({ link }) => (link ?? 'hub') === 'hub');
+	const hub = (options.fleetLinks ?? options.links)?.find(({ link }) => (link ?? 'hub') === 'hub');
 	if (!hub) return undefined;
 	const send = createTrackerSpokeRequester({
 		...hub,
@@ -63,7 +66,7 @@ const unchecked =
 function unrecorded(reason: string, warnings: string[] = []): AreaDecision {
 	return { allowed: true, recorded: false, reason, warnings };
 }
-/** Only the hub's declared-area verdict can hold. A check that cannot run starts with a warning. */
+/** A fenced launch cannot substitute its local journal for the remote claim owner. */
 function claimInspector(
 	options: TrackerNativeRuntimeOptions,
 	claim: ReturnType<typeof authorityPort>['claim'],
@@ -103,6 +106,13 @@ function claimInspector(
 			const decision = await claim(request);
 			return { ...decision, warnings: [...found, ...decision.warnings] };
 		} catch {
+			if (options.ownsJob && !options.ownsJob('claims'))
+				return {
+					allowed: false,
+					recorded: false,
+					reason: 'Waiting for the Tracker hub area check',
+					warnings: [...found, unchecked]
+				};
 			return unrecorded('Area overlap was not fully checked', [...found, unchecked]);
 		}
 	};
