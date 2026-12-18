@@ -22,6 +22,21 @@ export async function assertCatalogBeforeCapture({
 		await expect(component.getByRole('link')).toHaveText(
 			'Review every recorded result for this selected revision'
 		);
+	if (unit.id === 'hub.component.projects-sessions-delivered-features') {
+		const player = component.locator('video');
+		await expect(player).toBeVisible();
+		await player.evaluate(async (video: HTMLVideoElement) => {
+			video.muted = true;
+			await video.play();
+			await new Promise<void>((resolve) => video.requestVideoFrameCallback(() => resolve()));
+			video.pause();
+		});
+		await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState)).toBe(4);
+		await expect(player, 'Delivery preview must show the rendered Hub frame').toHaveJSProperty(
+			'videoWidth',
+			960
+		);
+	}
 	await assertAudioIconState(component, unit.id);
 	await assertAccountAndLayoutPreviews(component, unit.id);
 	await assertReminderActions(component, unit.id);

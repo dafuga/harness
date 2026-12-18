@@ -1,3 +1,4 @@
+import { routeDeliveryFrame } from './videoPlayerFixture';
 import { isHubHomePreview } from './hubHomeCatalogData';
 import { allStatesSnapshot, NOW } from '../projectOverviewFixture';
 import { previewMountMarkup } from './previewMountMarkup';
@@ -54,6 +55,11 @@ export async function openPreview(page: Page, home: string, id: string, variant 
 	await routeProjectOverview(page, id);
 	await routeLoadingZoom(page, id, variant);
 	await routeShellCatalog(page, id, variant);
+	if (id === 'hub.component.projects-sessions-delivered-features')
+		await routeDeliveryFrame(page, async (source) => {
+			await openPreview(source, home, 'hub.page.projects');
+			return readyPreview(source, 'hub.page.projects');
+		});
 	// The real Hub layout creates its own API/session, answered by the existing isolated fixture.
 	if (id === 'hub.layout.root') await hostedFixture(page);
 	await freezeCalendar(page, id);
