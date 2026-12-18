@@ -154,3 +154,63 @@ function readFinishedPaneRun(
 			pane.key
 		) as CompletedTrackerPaneRun | undefined;
 }
+
+interface OrphanedRunCandidate {
+	id: number;
+	itemId: string;
+	auto: string | null;
+	attempt: number;
+	sessionId: string | null;
+	tmux: string | null;
+}
+
+/** Whether a managed attempt token belongs to a finished run whose tmux session is already gone. */
+export function isOrphanedFinishedRun(
+	store: TrackerPersistenceService,
+	{
+		token,
+		receipt,
+		panes,
+		node,
+		now
+	}: {
+		token: string;
+		receipt?: { runId: number; itemId: string; tmux: string };
+		panes: readonly WatchdogPane[];
+		node: string;
+		now: number;
+	}
+): boolean {
+	if (receipt && hasLivePane(panes, receipt.tmux)) return false;
+	const row = readOrphanedFinishedRun(store, token, receipt, now - finishedGrace);
+	if (!row || hasLivePane(panes, row.tmux)) return false;
+	if (row.sessionId === token) return true;
+	if (!row.auto) return false;
+	return trackerManagedToken(node, JSON.stringify([row.itemId, row.auto, row.attempt])) === token;
+}
+
+function hasLivePane(panes: readonly WatchdogPane[], tmuxName: string | null): boolean {
+	return Boolean(tmuxName && panes.some((pane) => pane.live && pane.name === tmuxName));
+}
+
+function readOrphanedFinishedRun(
+	store: TrackerPersistenceService,
+	token: string,
+	receipt: { runId: number; itemId: string; tmux: string } | undefined,
+	endedBefore: number
+): OrphanedRunCandidate | undefined {
+	const base = `SELECT r.id, r.item_id AS itemId, r.auto_token AS auto, r.attempt,
+		r.session_id AS sessionId, r.tmux
+		FROM runs r WHERE r.state = 'finished' AND r.ended_at IS NOT NULL AND r.ended_at <= ?
+		AND NOT EXISTS (
+			SELECT 1 FROM runs other WHERE other.id <> r.id AND other.state <> 'finished'
+			AND (other.session_id = ? OR (r.tmux IS NOT NULL AND (other.tmux = r.tmux OR other.session_name = r.tmux)))
+		)`;
+	const bySession = store.database
+		.prepare(`${base} AND r.session_id = ?`)
+		.get(endedBefore, token, token) as OrphanedRunCandidate | undefined;
+	if (bySession || !receipt) return bySession;
+	return store.database
+		.prepare(`${base} AND r.id = ? AND r.item_id = ?`)
+		.get(endedBefore, token, receipt.runId, receipt.itemId) as OrphanedRunCandidate | undefined;
+}

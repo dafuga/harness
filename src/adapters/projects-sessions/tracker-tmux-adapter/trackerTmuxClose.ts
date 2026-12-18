@@ -1,6 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
@@ -12,10 +11,7 @@ import {
 import type { TrackerManagedReceipt } from './trackerManagedHostLauncher.types';
 import { trackerSocket } from './trackerManagedWorkerProcess';
 import { watchdogManualPrefix } from '../../../services/projects-sessions/WatchdogPaneService';
-import {
-	processDescendants,
-	signalProcesses
-} from '../../../utils/development-tooling/processDescendants';
+import { snapshotPaneTree, terminateTrackedTree } from './trackerFinishedRunProcesses';
 import type { TrackerTmuxClose, TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
 import { matchesTrackerTmuxPane, trackerPaneFormat, trackerSessionName } from './trackerTmuxPane';
 
@@ -42,13 +38,12 @@ export function closePaneCandidate(input: TrackerTmuxClose, layouts: TrackerTmux
 /** Let the tmux server recheck the pane's identity and owner in the command that kills it. */
 export async function killUnchangedPane(
 	observed: TrackerTmuxPane,
-	{ attempt, cli, stillComplete }: TrackerTmuxClose,
+	{ attempt, stillComplete }: TrackerTmuxClose,
 	command: (args: string[]) => ReturnType<typeof runTrackerHostCommand>
 ): Promise<boolean> {
 	const { id, raw, pid } = observed;
-	// Capture parent links while the pane still exists. Gemini can outlive the terminal hangup.
-	const owned =
-		attempt && cli === 'gemini' && pid > 1 ? await processDescendants(pid).survivors() : [];
+	// Snapshot the whole pane process tree before kill-session sends SIGHUP.
+	const tracked = await snapshotPaneTree(pid);
 	if (!stillComplete()) return false;
 	const identity = `#{==:${trackerPaneFormat},${raw}}`;
 	const owner = `#{==:#{HARNESS_TRACKER_ATTEMPT},${attempt ?? ''}}`;
@@ -63,11 +58,7 @@ export async function killUnchangedPane(
 		`display-message -p ${closed} ; kill-session -t ${id}`
 	]);
 	if (result.code !== 0 || result.stdout.trim() !== closed) return false;
-	if (owned.length) {
-		await signalProcesses(owned, 'SIGTERM');
-		await delay(250);
-		await signalProcesses(owned, 'SIGKILL');
-	}
+	if (tracked) await terminateTrackedTree(tracked);
 	return true;
 }
 
@@ -87,8 +78,9 @@ export async function stopManagedRun(
 	if (probe.code === 1 && missingTmuxSession(probe.stderr, name)) return true;
 	if (!matchesManagedStop(record, { itemId, runId, name }, probe)) return false;
 	// Recheck ownership inside the tmux server before terminating the exact session.
-	const pane = await managedSessionPane(tmux, socket, name, signal);
-	if (!pane) return false;
+	const panes = await managedSessionPanes(tmux, socket, name, signal);
+	if (!panes.length) return false;
+	const tracked = await Promise.all(panes.map(({ pid }) => snapshotPaneTree(pid)));
 	const result = await runTrackerHostCommand(
 		tmux,
 		[
@@ -97,25 +89,39 @@ export async function stopManagedRun(
 			'if-shell',
 			'-F',
 			'-t',
-			pane,
+			panes[0].id,
 			`#{&&:#{==:#{HARNESS_TRACKER_ATTEMPT},${token}},#{==:#{session_name},${name}}}`,
 			`display-message -p tracker-session-stopped ; kill-session -t =${name}`
 		],
 		signal
 	);
 	if (result.code !== 0 || result.stdout.trim() !== 'tracker-session-stopped') return false;
+	await terminatePaneTrees(tracked);
 	const after = await managedTmuxEnvironment(tmux, socket, name, signal);
 	return after.code === 1 && missingTmuxSession(after.stderr, name);
 }
 
-async function managedSessionPane(tmux: string, socket: string, name: string, signal: AbortSignal) {
+async function terminatePaneTrees(trees: readonly Awaited<ReturnType<typeof snapshotPaneTree>>[]) {
+	for (const tree of trees) if (tree) await terminateTrackedTree(tree);
+}
+
+async function managedSessionPanes(
+	tmux: string,
+	socket: string,
+	name: string,
+	signal: AbortSignal
+) {
 	const result = await runTrackerHostCommand(
 		tmux,
-		['-L', socket, 'list-panes', '-s', '-t', `=${name}`, '-F', '#{pane_id}'],
+		['-L', socket, 'list-panes', '-s', '-t', `=${name}`, '-F', '#{pane_id} #{pane_pid}'],
 		signal
 	);
-	const pane = result.stdout.split('\n')[0];
-	return result.code === 0 && /^%[0-9]+$/.test(pane) ? pane : null;
+	if (result.code !== 0) return [];
+	return result.stdout.split('\n').flatMap((line) => {
+		const [id, rawPid] = line.trim().split(' ');
+		const pid = Number(rawPid);
+		return /^%[0-9]+$/.test(id ?? '') ? [{ id, pid: Number.isSafeInteger(pid) ? pid : 0 }] : [];
+	});
 }
 
 function matchesManagedStop(

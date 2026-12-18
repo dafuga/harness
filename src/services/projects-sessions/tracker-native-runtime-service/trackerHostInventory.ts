@@ -18,12 +18,21 @@ import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/Tra
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { paneBackgroundWork } from '../watchdog-pane-service/paneBackgroundWork';
-import { closeFinishedTrackerSessions } from './trackerFinishedSessions';
+import { closeFinishedTrackerSessions, isOrphanedFinishedRun } from './trackerFinishedSessions';
 import type { TrackerHostLaunchPort, TrackerHostSession } from './trackerHostLaunch.types';
 
 const runSessionName = /^auto-([a-z0-9]{6,10})-r([1-9][0-9]*)$/;
 /** Only a quiet pane is captured to look for work that prints nothing. */
 const quietPane = 5 * 60_000;
+const orphanSweepInterval = 60_000;
+const lastOrphanSweep = new WeakMap<TrackerHostLaunchPort, number>();
+
+function orphanSweepDue(driver: TrackerHostLaunchPort, now: number): boolean {
+	const previous = lastOrphanSweep.get(driver) ?? -Infinity;
+	if (now - previous < orphanSweepInterval) return false;
+	lastOrphanSweep.set(driver, now);
+	return true;
+}
 
 export async function trackerHostInventory(
 	{
@@ -65,6 +74,15 @@ export async function trackerHostInventory(
 	signal.throwIfAborted();
 	await stopExhaustedAntigravityRuns({ store, driver, runs, sessions, now }, signal);
 	if (tmux) await closeFinishedTrackerSessions(store, { tmux, panes, node, now }, signal);
+	if (driver.sweepFinishedProcesses && orphanSweepDue(driver, now)) {
+		await driver.sweepFinishedProcesses(
+			{
+				isFinishedRun: (token, receipt) =>
+					isOrphanedFinishedRun(store, { token, receipt, panes, node, now })
+			},
+			signal
+		);
+	}
 	const active = tmux ? await withPaneActivity(sessions, { tmux, panes, now }, signal) : sessions;
 	return { sessions: [...active, ...direct], panes, windows };
 }

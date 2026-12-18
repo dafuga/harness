@@ -32,6 +32,7 @@ import {
 } from './trackerManagedWorkerProcess';
 import { managedSessionListing } from './trackerManagedSessionList';
 import { stopManagedRun } from './trackerTmuxClose';
+import { sweepFinishedRunProcesses } from './trackerFinishedRunProcesses';
 import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
 import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
 import {
@@ -62,6 +63,8 @@ export function trackerManagedHostLauncher(
 			inspectManagedSessions({ directory, tmux, node, keys }, signal),
 		verify: trackerManagedVerification(directory),
 		stop: (run, signal) => stopManagedRun({ directory, tmux }, run, signal),
+		sweepFinishedProcesses: ({ isFinishedRun }, signal) =>
+			sweepFinishedRunProcesses(directory, isFinishedRun, signal, [config.stateDirectory]),
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>

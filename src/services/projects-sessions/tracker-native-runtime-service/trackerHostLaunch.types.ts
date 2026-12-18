@@ -77,6 +77,15 @@ export interface TrackerHostLaunchPort {
 		signal: AbortSignal
 	): Promise<TrackerVerifyResult>;
 	stop?: TrackerDispatchRunner['stop'];
+	sweepFinishedProcesses?(
+		input: {
+			isFinishedRun: (
+				token: string,
+				receipt?: { runId: number; itemId: string; tmux: string }
+			) => boolean;
+		},
+		signal: AbortSignal
+	): Promise<number>;
 	confirmNeverStarted?: TrackerDispatchRunner['confirmNeverStarted'];
 }
 
