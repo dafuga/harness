@@ -189,7 +189,7 @@ test('an unenrolled phone cannot have the browser started for it', async () => {
 	expect(await browser.container.running()).toBe(false);
 });
 
-test('the signed app supplies the MB2 pin to the profile verifier', () => {
+test('the signed app supplies separate primary and MB2 pins to the profile verifier', () => {
 	const plist = readFileSync(
 		new URL('../../../packages/desktop/ios/App/App/Info.plist', import.meta.url),
 		'utf8'
@@ -206,7 +206,12 @@ test('the signed app supplies the MB2 pin to the profile verifier', () => {
 	);
 	expect(verifier).toContain('validated(Bundle.main.infoDictionary ?? [:])');
 	expect(verifier).toContain('info["HarnessMB2BrowserPublicKey"]');
-	expect(verifier).toContain('["https://pb-mb2.novaylo.com": pin]');
+	expect(plist).toMatch(
+		/<key>HarnessPrimaryBrowserPublicKey<\/key>\s*<string>\$\(HARNESS_PRIMARY_BROWSER_PUBLIC_KEY\)<\/string>/u
+	);
+	expect(verifier).toContain('info["HarnessPrimaryBrowserPublicKey"]');
+	expect(verifier).toContain('pins["https://pb-mb2.novaylo.com"] = mb2');
+	expect(verifier).toContain('pins["https://pb-mac.novaylo.com"] = primary');
 });
 
 test('the protected Chrome probe waits for a baseline before opening its own window', () => {

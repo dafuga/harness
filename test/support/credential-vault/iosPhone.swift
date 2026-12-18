@@ -163,7 +163,15 @@ private func verifyBrowserPin() -> Bool {
         [:], [setting: 1], [setting: ""], [setting: "$(HARNESS_MB2_BROWSER_PUBLIC_KEY)"],
         [setting: pin + "="], [setting: invalidPoint]
     ]
-    return invalid.allSatisfy { PrivateBrowserExecutorPins.validated($0).isEmpty }
+    let primary = "HarnessPrimaryBrowserPublicKey"
+    let second = BrokerProtocol.base64url(P256.Signing.PrivateKey().publicKey.x963Representation)
+    let pins = PrivateBrowserExecutorPins.validated
+    return invalid.allSatisfy { pins($0).isEmpty && pins([primary: $0[setting] as Any]).isEmpty }
+        && pins([primary: second]) == ["https://pb-mac.novaylo.com": second]
+        && pins([primary: pin, setting: pin]).isEmpty
+        && pins([primary: second, setting: pin]) == [
+            "https://pb-mac.novaylo.com": second, "https://pb-mb2.novaylo.com": pin
+        ]
         && PrivateBrowserExecutorPins.validated([setting: pin]) == ["https://pb-mb2.novaylo.com": pin]
 }
 
