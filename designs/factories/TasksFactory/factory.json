@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "name": "TasksFactory",
+  "summary": "Supplies Duet-style Tasks list data and actions for both mobile and desktop (Mac app and web) using deterministic client code with no AI or paid calls.",
+  "context": {
+    "app": "tasks",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "task-items",
+      "settings"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "tasks:read",
+      "scope": "tasks",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-filter-tasks",
+      "summary": "Reads authorized live task items and filters by Work, Personal, or Both scope (or single-list mode from Settings).",
+      "kind": "code",
+      "inputs": [
+        "task-items",
+        "settings"
+      ],
+      "outputs": [
+        "filtered-tasks"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "partition-tasks",
+      "summary": "Partitions tasks into four foldable sections: Important (needs answer, ready, working, waiting), Scheduled, Resolved (last 7 days), and Archived.",
+      "kind": "code",
+      "inputs": [
+        "filtered-tasks"
+      ],
+      "outputs": [
+        "sections"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "read-filter-tasks"
+      ]
+    },
+    {
+      "id": "format-task-rows",
+      "summary": "Formats each task row with status icon state, one-line title, short time, grey second line, inline answer options when needed, and one-tap Done with Undo (hidden when a question is open).",
+      "kind": "code",
+      "inputs": [
+        "sections"
+      ],
+      "outputs": [
+        "formatted-rows"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "partition-tasks"
+      ]
+    },
+    {
+      "id": "resolve-desktop-selection",
+      "summary": "Resolves desktop side-by-side selection and prev/next index (e.g. 1 of 5) while ensuring an open question never appears twice on desktop.",
+      "kind": "code",
+      "inputs": [
+        "formatted-rows"
+      ],
+      "outputs": [
+        "selection"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "format-task-rows"
+      ]
+    },
+    {
+      "id": "prepare-mutations",
+      "summary": "Prepares add-task, reply, answer-choice, Done, and Undo mutations for dispatch without direct network calls.",
+      "kind": "code",
+      "inputs": [
+        "formatted-rows",
+        "selection"
+      ],
+      "outputs": [
+        "prepared-mutations"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "format-task-rows",
+        "resolve-desktop-selection"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task-items",
+        "type": "array",
+        "description": "Authorized live task items."
+      },
+      {
+        "name": "settings",
+        "type": "object",
+        "description": "List settings including Work, Personal, or Both scope and single-list mode."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "sections",
+        "type": "array",
+        "description": "Tasks partitioned into Important, Scheduled, Resolved, and Archived foldable sections."
+      },
+      {
+        "name": "formatted-rows",
+        "type": "array",
+        "description": "Formatted task rows with status icon, title, short time, grey second line, inline answer options, and Done with Undo when applicable."
+      },
+      {
+        "name": "selection",
+        "type": "object",
+        "description": "Desktop side-by-side selection and prev/next index, with no duplicate open question."
+      },
+      {
+        "name": "prepared-mutations",
+        "type": "array",
+        "description": "Prepared add-task, reply, answer-choice, Done, and Undo mutations for dispatch without direct network calls."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED_TASKS",
+        "when": "Authorized live task items are unavailable."
+      },
+      {
+        "code": "DUPLICATE_OPEN_QUESTION",
+        "when": "An open question would appear twice on desktop."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for authorized live task items and settings."
+      },
+      {
+        "id": "filtered",
+        "description": "Tasks filtered by scope or single-list mode."
+      },
+      {
+        "id": "sectioned",
+        "description": "Tasks partitioned into Important, Scheduled, Resolved, and Archived sections."
+      },
+      {
+        "id": "formatted",
+        "description": "Task rows formatted for mobile and desktop."
+      },
+      {
+        "id": "selected",
+        "description": "Desktop side-by-side selection and prev/next index resolved."
+      },
+      {
+        "id": "ready",
+        "description": "Sections, rows, selection, and prepared mutations ready for dispatch."
+      },
+      {
+        "id": "failed",
+        "description": "Task supply failed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "filtered",
+        "on": "tasks-read-and-filtered"
+      },
+      {
+        "from": "filtered",
+        "to": "sectioned",
+        "on": "tasks-partitioned"
+      },
+      {
+        "from": "sectioned",
+        "to": "formatted",
+        "on": "rows-formatted"
+      },
+      {
+        "from": "formatted",
+        "to": "selected",
+        "on": "desktop-selection-resolved"
+      },
+      {
+        "from": "selected",
+        "to": "ready",
+        "on": "mutations-prepared"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "unauthorized-or-unavailable"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "tasks-main",
+      "steps": [
+        "read-filter-tasks",
+        "partition-tasks",
+        "format-task-rows",
+        "resolve-desktop-selection",
+        "prepare-mutations"
+      ],
+      "description": "Reads and filters live tasks, partitions and formats them, resolves desktop selection, and prepares mutations for dispatch."
+    },
+    {
+      "name": "tasks-mobile",
+      "steps": [
+        "read-filter-tasks",
+        "partition-tasks",
+        "format-task-rows",
+        "prepare-mutations"
+      ],
+      "description": "Supplies formatted mobile task rows and prepared mutations without desktop side-by-side selection."
+    },
+    {
+      "name": "tasks-desktop",
+      "steps": [
+        "read-filter-tasks",
+        "partition-tasks",
+        "format-task-rows",
+        "resolve-desktop-selection",
+        "prepare-mutations"
+      ],
+      "description": "Supplies formatted desktop rows with side-by-side selection and prev/next index, ensuring no open question appears twice."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-filter-tasks",
+      "failure": "Authorized live task items are unavailable.",
+      "handling": "Stop in failed state without supplying unauthenticated task data."
+    },
+    {
+      "action": "resolve-desktop-selection",
+      "failure": "The same open question would appear twice on desktop.",
+      "handling": "Keep only one occurrence of the open question in the resolved selection."
+    },
+    {
+      "action": "prepare-mutations",
+      "failure": "A mutation cannot be prepared for dispatch.",
+      "handling": "Hold the prepared mutation in memory without making direct network calls."
+    }
+  ],
+  "data": [
+    {
+      "name": "tasks",
+      "owner": "TasksFactory",
+      "fields": [
+        "id",
+        "title",
+        "status",
+        "scope",
+        "section"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "sections",
+      "owner": "TasksFactory",
+      "fields": [
+        "name",
+        "taskIds"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "formatted-rows",
+      "owner": "TasksFactory",
+      "fields": [
+        "taskId",
+        "statusIcon",
+        "title",
+        "time",
+        "secondLine",
+        "answerOptions"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "prepared-mutations",
+      "owner": "TasksFactory",
+      "fields": [
+        "kind",
+        "taskId"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
