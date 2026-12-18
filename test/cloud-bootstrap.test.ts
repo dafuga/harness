@@ -128,7 +128,7 @@ test('cloud bootstrap --with-browser delegates to cloud-setup.sh and errors fail
 		expect((await readdir(binDir)).filter((name) => name.includes('.tmp.'))).toEqual([]);
 	}));
 
-test('fresh cloud shim selects the native CLI before enrollment', 20000, () =>
+test('fresh cloud shim selects the native CLI before enrollment', { timeout: 20000 }, () =>
 	withTempDir('duet-native-', async (fixture) => {
 		const { home, binDir } = await createFakeHome(fixture);
 		const bun = spawnSync('which', ['bun'], { encoding: 'utf8' }).stdout.trim();
