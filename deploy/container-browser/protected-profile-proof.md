@@ -32,6 +32,29 @@ A crash discards an unsaved marker. Expiring the site session, saving and
 restoring again must leave the site signed out. Check the engine for leftover
 test containers and volumes after the run. Never remove another job's resources.
 
+## Repeat across two engines
+
+Provision a fresh ARM64 VM without host directory mounts or published
+ports. Set RECOVERY_SOCKET to its local Docker socket. Load the same
+protected Chrome test image into both engines before running the test.
+Leave the Docker context unchanged. Both brokers run on the test runner.
+The VM receives only the browser image and the sealed synthetic archive.
+
+```sh
+: "${TEST_SOCKET:?source socket required}" "${RECOVERY_SOCKET:?fresh VM socket required}"
+TMPDIR=/tmp HARNESS_TEST_PROTECTED_CHROME_SOCKET="$TEST_SOCKET" \
+  HARNESS_TEST_RECOVERY_SOCKET="$RECOVERY_SOCKET" \
+  bun x vitest run test/container-browser.e2e.test.ts -t 'fresh Linux VM'
+```
+
+The test checks distinct engine IDs and unused random fixture names. It
+compares archive checksums before asking the synthetic phone for approval.
+A locked read must fail and denial must leave Chrome closed. After approval
+the agent must see the offline session. The test signs out in the VM, closes
+Chrome and returns the changed archive to empty storage on the first engine.
+A new approval must yield a signed-out result. Treat unknown as a failure.
+Remove the disposable VM after checking both engines for fixture leftovers.
+
 ## Installed acceptance
 
 Follow [managed browser cutover](private-entry-cutover.md) for separate host
