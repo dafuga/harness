@@ -69,6 +69,8 @@
 		A5FB807E0000A5AC8F8D0667 /* CredentialVaultMoveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA0587E0000A5AC8F8D0667 /* CredentialVaultMoveView.swift */; };
 		8CAF8B8369D23DBD55A99A90 /* VaultRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51DCF1A8C0A42C3F9E262111 /* VaultRelease.swift */; };
 		59D7C9A8656A1F9F7CEB1A2E /* VaultAddReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FB6A988C335EF2AC8BA7766 /* VaultAddReviewView.swift */; };
+		8FD169D996ED4B4895F1DA4C /* CloudGrants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9550EE4188C642ECBF5E29F0 /* CloudGrants.swift */; };
+		E4FED9743F474951BE74F6C8 /* CloudGrantSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E31D6C10BEE4762B8FACA2E /* CloudGrantSection.swift */; };
 		7D69F8B28FA500F35581F59C /* RequestsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2380679DB06E1347994EA56 /* RequestsView.swift */; };
 		6A118568B6D4E14A5B9A90E7 /* RequestsView+Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924E059E9A1D9C4B03DC7B72 /* RequestsView+Inbox.swift */; };
 		2E665F7BF4F7D9663983A74B /* RequestReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F9F0139B78D3567D3ED92E /* RequestReviewView.swift */; };
@@ -239,6 +241,8 @@
 		AFA0587F0000A5AC8F8D0668 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		51DCF1A8C0A42C3F9E262111 /* VaultRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultRelease.swift"; sourceTree = "<group>"; };
 		8FB6A988C335EF2AC8BA7766 /* VaultAddReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/VaultAddReviewView.swift"; sourceTree = "<group>"; };
+		9550EE4188C642ECBF5E29F0 /* CloudGrants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/CloudGrants.swift"; sourceTree = "<group>"; };
+		2E31D6C10BEE4762B8FACA2E /* CloudGrantSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/CloudGrantSection.swift"; sourceTree = "<group>"; };
 		A2380679DB06E1347994EA56 /* RequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/RequestsView.swift"; sourceTree = "<group>"; };
 		924E059E9A1D9C4B03DC7B72 /* RequestsView+Inbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/RequestsView+Inbox.swift"; sourceTree = "<group>"; };
 		E4F9F0139B78D3567D3ED92E /* RequestReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Screens/RequestReviewView.swift"; sourceTree = "<group>"; };
@@ -454,6 +458,8 @@
 				AFA0587E0000A5AC8F8D0667 /* CredentialVaultMoveView.swift */,
 				51DCF1A8C0A42C3F9E262111 /* VaultRelease.swift */,
 				8FB6A988C335EF2AC8BA7766 /* VaultAddReviewView.swift */,
+				9550EE4188C642ECBF5E29F0 /* CloudGrants.swift */,
+				2E31D6C10BEE4762B8FACA2E /* CloudGrantSection.swift */,
 				A2380679DB06E1347994EA56 /* RequestsView.swift */,
 				924E059E9A1D9C4B03DC7B72 /* RequestsView+Inbox.swift */,
 				E4F9F0139B78D3567D3ED92E /* RequestReviewView.swift */,
@@ -735,6 +741,8 @@
 				A5FB807E0000A5AC8F8D0667 /* CredentialVaultMoveView.swift in Sources */,
 				8CAF8B8369D23DBD55A99A90 /* VaultRelease.swift in Sources */,
 				59D7C9A8656A1F9F7CEB1A2E /* VaultAddReviewView.swift in Sources */,
+				8FD169D996ED4B4895F1DA4C /* CloudGrants.swift in Sources */,
+				E4FED9743F474951BE74F6C8 /* CloudGrantSection.swift in Sources */,
 				7D69F8B28FA500F35581F59C /* RequestsView.swift in Sources */,
 				6A118568B6D4E14A5B9A90E7 /* RequestsView+Inbox.swift in Sources */,
 				2E665F7BF4F7D9663983A74B /* RequestReviewView.swift in Sources */,

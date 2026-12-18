@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-18T13:15:00.044Z","name":"cloud-phone","goal":"Approve matching cloud requests in Vault with Face ID and prove Tracker access","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-18T13:15:31.107Z","loop":"cloud-phone","step":"spec","evidence":"wc6rw6 confirms v1 wire contract and separate polling and biometric keys. Compare codes before granting access."}
+{"event":"step.completed","timestamp":"2026-12-18T13:17:52.937Z","loop":"cloud-phone","step":"implement","evidence":"Vault Requests polls signed list, uses Face ID decision key, and supports deny and revoke."}
+{"event":"step.completed","timestamp":"2026-12-18T13:17:54.816Z","loop":"cloud-phone","step":"test","evidence":"Swift MOCK tests passed for all four signed actions, expiry and wrong state."}

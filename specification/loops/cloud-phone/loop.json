@@ -1,0 +1,47 @@
+{
+	"name": "cloud-phone",
+	"goal": "Approve matching cloud requests in Vault with Face ID and prove Tracker access",
+	"createdAt": "2026-12-18T13:15:00.044Z",
+	"updatedAt": "2026-12-18T13:17:54.816Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-18T13:15:31.107Z",
+			"evidence": "wc6rw6 confirms v1 wire contract and separate polling and biometric keys. Compare codes before granting access."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-18T13:17:52.937Z",
+			"evidence": "Vault Requests polls signed list, uses Face ID decision key, and supports deny and revoke."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-18T13:17:54.816Z",
+			"evidence": "Swift MOCK tests passed for all four signed actions, expiry and wrong state."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
