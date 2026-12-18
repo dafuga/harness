@@ -1,3 +1,4 @@
+import type { TimerDispatcherOptions } from '../timers/timerInternals.types';
 import type { TrackerBackupBucket } from '../backup/backupTypes';
 import type { TrackerHubEnv } from '../../../models/projects-sessions/TrackerHub.types';
 import type { JobStore } from '../store/jobFence.types';
@@ -10,6 +11,14 @@ import {
 	timerJobNames
 } from '../timers/TrackerHubTimerDispatcher';
 import { workerAdapters } from './workerAdapters';
+
+export function jobsEnabled(env: TrackerHubEnv) {
+	return (
+		rehearsal(env) ||
+		(env.TRACKER_HUB_DO_NAME === 'authoritative' &&
+			(env.TRACKER_ENV === undefined || env.TRACKER_ENV === 'production'))
+	);
+}
 
 export function rehearsal(env: TrackerHubEnv) {
 	return (
@@ -40,9 +49,10 @@ export function backupDeps(storage: DurableObjectStorage, store: JobStore, env: 
 export async function scheduledJobs(
 	storage: DurableObjectStorage,
 	store: JobStore,
-	env: TrackerHubEnv
+	env: TrackerHubEnv,
+	production?: () => TimerDispatcherOptions['sinks']
 ) {
-	if (!rehearsal(env)) return;
+	if (!jobsEnabled(env)) return;
 	const { reviews, timers } = workerAdapters(store, storage.sql);
 	if (timers.isWorkerOwned('reviews'))
 		runReviewedAsksTick({
@@ -58,7 +68,7 @@ export async function scheduledJobs(
 			store: createSqlTimerStorePort(storage, store),
 			fence: timers,
 			alarm: storage,
-			sinks: rehearsalSinks(env)
+			sinks: rehearsal(env) ? rehearsalSinks(env) : (production?.() ?? unavailableSinks())
 		});
 		await dispatcher.dispatch();
 	}
@@ -99,4 +109,15 @@ export function rehearsalReceiver(env: TrackerHubEnv) {
 	return rehearsal(env)
 		? (env.TRACKER_REHEARSAL_SINK as { fetch: typeof fetch } | undefined)
 		: undefined;
+}
+
+function unavailableSinks(): TimerDispatcherOptions['sinks'] {
+	const unavailable = async (): Promise<never> => {
+		throw new Error('Production delivery unavailable');
+	};
+	return {
+		webPush: { readSenderView: unavailable, send: unavailable, reportDelivery: unavailable },
+		reminders: { deliver: unavailable },
+		process: { enqueueRunIntent: unavailable }
+	};
 }

@@ -1,12 +1,17 @@
 {
 	"name": "harness-tracker-hub",
-	"main": "src/index.ts",
+	"main": "src/production.ts",
+	"compatibility_flags": ["nodejs_compat"],
+	"triggers": { "crons": ["* * * * *"] },
+	"r2_buckets": [{ "binding": "TRACKER_BACKUPS", "bucket_name": "harness-tracker-hub-backups" }],
 	"compatibility_date": "2026-10-12",
 	// Placeholder route for production deployment (uncomment and replace domain before deploying):
 	// "routes": [{ "pattern": "tracker-hub.example.com/*", "custom_domain": true }],
 	"vars": {
 		"TRACKER_HUB_NODE": "cloudflare-hub",
-		"TRACKER_HUB_DO_NAME": "authoritative"
+		"TRACKER_HUB_DO_NAME": "authoritative",
+		"TRACKER_ENV": "production",
+		"TRACKER_JOBS_NODE": "daniel-primary-mbp"
 	},
 	"durable_objects": {
 		"bindings": [{ "name": "TRACKER_HUB", "class_name": "TrackerHubObject" }]

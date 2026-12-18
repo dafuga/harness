@@ -23,7 +23,7 @@ import {
 	hubErrorResponse
 } from './hubHttp';
 import { workerAdapters } from './workerAdapters';
-import { backupDeps, rehearsal } from './workerSchedule';
+import { backupDeps, jobsEnabled } from './workerSchedule';
 
 function jobFor(path: string) {
 	if (path.startsWith('/admin/backup/')) return 'backup';
@@ -44,7 +44,7 @@ export async function workerJobs(
 ) {
 	if (rawPathAndQuery(request.url) === '/admin/import/snapshot')
 		return importSnapshot(request, state, store);
-	if (!rehearsal(env)) return fallback();
+	if (!jobsEnabled(env)) return fallback();
 	const pathAndQuery = rawPathAndQuery(request.url);
 	const path = pathAndQuery.split('?')[0];
 	const job = jobFor(path);
