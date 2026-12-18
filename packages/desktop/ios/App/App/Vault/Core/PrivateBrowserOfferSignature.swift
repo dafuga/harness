@@ -9,12 +9,22 @@ enum PrivateBrowserExecutorPins {
     static let keys = validated(Bundle.main.infoDictionary ?? [:])
 
     static func validated(_ info: [String: Any]) -> [String: String] {
-        guard let pin = info["HarnessMB2BrowserPublicKey"] as? String,
+        let primary = validPin(info["HarnessPrimaryBrowserPublicKey"])
+        let mb2 = validPin(info["HarnessMB2BrowserPublicKey"])
+        guard primary != mb2 else { return [:] }
+        var pins: [String: String] = [:]
+        pins["https://pb-mac.novaylo.com"] = primary
+        pins["https://pb-mb2.novaylo.com"] = mb2
+        return pins
+    }
+
+    private static func validPin(_ value: Any?) -> String? {
+        guard let pin = value as? String,
               pin.utf8.count == 87,
               let bytes = try? BrokerProtocol.decode(pin, size: 65),
               (try? P256.Signing.PublicKey(x963Representation: bytes)) != nil
-        else { return [:] }
-        return ["https://pb-mb2.novaylo.com": pin]
+        else { return nil }
+        return pin
     }
 }
 

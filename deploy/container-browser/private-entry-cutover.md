@@ -41,6 +41,15 @@ harness credential executor-key --state <executor state directory>
 It makes `executor-key.pem` there (mode 0600) unless one exists, and prints only
 the public key. The broker does not start a private browser without it.
 
+The primary Mac build reserves `https://pb-mac.novaylo.com`. Keep
+`HARNESS_PRIMARY_BROWSER_PUBLIC_KEY` unset until the operator has confirmed
+that exact route and independently verified the executor public key. Check
+`HarnessPrimaryBrowserPublicKey` in the signed app as described below.
+Each origin needs its own executor key. The phone rejects a shared pin.
+A missing or malformed pin disables that origin. For rollback reinstall
+the previous approved build and disable the new route. Retain enrollment
+and the sealed volume.
+
 For the MB2 broker at `https://pb-mb2.novaylo.com`, verify the public
 key independently with the executor operator. Supply its unpadded base64url
 X9.63 value as the Xcode build setting `HARNESS_MB2_BROWSER_PUBLIC_KEY`.
