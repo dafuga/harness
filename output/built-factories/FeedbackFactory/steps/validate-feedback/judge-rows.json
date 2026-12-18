@@ -1,0 +1,41 @@
+[
+	{
+		"id": "validate-feedback:call",
+		"lane": "call",
+		"description": "Verify validate-feedback returns declared outputs [validated-feedback] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-text",
+			"category",
+			"page-context"
+		],
+		"expectedOutputFields": [
+			"validated-feedback"
+		]
+	},
+	{
+		"id": "validate-feedback:failure",
+		"lane": "failure",
+		"description": "Verify validate-feedback returns EMPTY_FEEDBACK for empty feedback-text and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-text",
+			"category",
+			"page-context"
+		]
+	},
+	{
+		"id": "validate-feedback:failure-invalid-category",
+		"lane": "failure",
+		"description": "Verify validate-feedback returns INVALID_CATEGORY for a category other than bug, design, or idea and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-text",
+			"category",
+			"page-context"
+		]
+	}
+]

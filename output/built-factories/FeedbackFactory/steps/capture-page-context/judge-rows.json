@@ -1,0 +1,21 @@
+[
+	{
+		"id": "capture-page-context:call",
+		"lane": "call",
+		"description": "Verify capture-page-context returns declared outputs [page-context] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"page-context"
+		]
+	},
+	{
+		"id": "capture-page-context:failure",
+		"lane": "failure",
+		"description": "Verify capture-page-context honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

@@ -1,0 +1,75 @@
+{
+	"track-submission-state:call": {
+		"sanitized-payload": {
+			"text": "The checkout button is hard to tap on mobile.",
+			"feedbackText": "The checkout button is hard to tap on mobile.",
+			"category": "bug",
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"route": "/",
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	},
+	"track-submission-state:failure": {
+		"sanitized-payload": {
+			"text": "",
+			"feedbackText": "",
+			"category": "bug",
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"route": "/",
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	},
+	"track-submission-state:transition": {
+		"sanitized-payload": {
+			"text": "The checkout button is hard to tap on mobile.",
+			"feedbackText": "The checkout button is hard to tap on mobile.",
+			"category": "bug",
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"route": "/",
+			"capturedAt": "2026-12-18T15:44:50.251Z",
+			"retry": true
+		}
+	},
+	"track-submission-state:flow-replay": {
+		"sanitized-payload": {
+			"text": "The checkout button is hard to tap on mobile.",
+			"feedbackText": "The checkout button is hard to tap on mobile.",
+			"category": "bug",
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 0,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"route": "/",
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	}
+}
