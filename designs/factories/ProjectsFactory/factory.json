@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "name": "ProjectsFactory",
+  "summary": "Supplies the Hub Projects list, project summary counts, and main pages grid.",
+  "context": {
+    "app": "hub-projects",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "project-overview-records",
+      "repository-status-metadata"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "authorized-projects",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "repository-status:read",
+      "scope": "authorized-projects",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-project-records",
+      "summary": "Reads authorized project overview records and repository status metadata.",
+      "kind": "code",
+      "inputs": [
+        "project-overview-records",
+        "repository-status-metadata"
+      ],
+      "outputs": [
+        "projects"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "compute-project-counts",
+      "summary": "Computes per-project counts for Pages, Components, Factories, and active tasks.",
+      "kind": "code",
+      "inputs": [
+        "projects"
+      ],
+      "outputs": [
+        "project-counts"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "read-project-records"
+      ]
+    },
+    {
+      "id": "sort-projects-build-main-page-tiles",
+      "summary": "Sorts projects by recent activity and builds main-page shortcut tiles for each project.",
+      "kind": "code",
+      "inputs": [
+        "projects",
+        "project-counts"
+      ],
+      "outputs": [
+        "projects-list",
+        "main-pages-grid"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "compute-project-counts"
+      ]
+    },
+    {
+      "id": "format-display-states",
+      "summary": "Formats empty, loading, and offline states without hiding the projects card.",
+      "kind": "code",
+      "inputs": [
+        "projects-list",
+        "main-pages-grid"
+      ],
+      "outputs": [
+        "formatted-projects-list"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "sort-projects-build-main-page-tiles"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project-overview-records",
+        "type": "string",
+        "description": "Authorized project overview records."
+      },
+      {
+        "name": "repository-status-metadata",
+        "type": "string",
+        "description": "Repository status metadata for the authorized projects."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "formatted-projects-list",
+        "type": "string",
+        "description": "The Hub Projects list with per-project summary counts and the main pages grid, including empty, loading, or offline formatting."
+      }
+    ],
+    "errors": [
+      {
+        "code": "EMPTY",
+        "when": "No authorized projects are available."
+      },
+      {
+        "code": "LOADING",
+        "when": "Project records are still loading."
+      },
+      {
+        "code": "OFFLINE",
+        "when": "Project records are unavailable offline."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for authorized project overview records and repository status metadata."
+      },
+      {
+        "id": "loading",
+        "description": "Loading projects."
+      },
+      {
+        "id": "empty",
+        "description": "No authorized projects are available; the projects card remains visible."
+      },
+      {
+        "id": "offline",
+        "description": "Offline; the projects card remains visible."
+      },
+      {
+        "id": "ready",
+        "description": "Projects list, summary counts, and main pages grid are ready."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "loading",
+        "on": "read-project-records"
+      },
+      {
+        "from": "loading",
+        "to": "empty",
+        "on": "format-display-states"
+      },
+      {
+        "from": "loading",
+        "to": "offline",
+        "on": "format-display-states"
+      },
+      {
+        "from": "loading",
+        "to": "ready",
+        "on": "format-display-states"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "supply-projects-list",
+      "steps": [
+        "read-project-records",
+        "compute-project-counts",
+        "sort-projects-build-main-page-tiles",
+        "format-display-states"
+      ],
+      "description": "Reads authorized projects, computes counts, sorts by recent activity, builds main-page shortcut tiles, and formats the display states."
+    }
+  ],
+  "failures": [
+    {
+      "action": "format-display-states",
+      "failure": "No authorized projects are available.",
+      "handling": "Formats the empty state without hiding the projects card."
+    },
+    {
+      "action": "format-display-states",
+      "failure": "Project records are still loading.",
+      "handling": "Formats the loading state without hiding the projects card."
+    },
+    {
+      "action": "format-display-states",
+      "failure": "Project records are unavailable offline.",
+      "handling": "Formats the offline state without hiding the projects card."
+    }
+  ],
+  "data": [
+    {
+      "name": "projects",
+      "owner": "owner",
+      "fields": [
+        "project-overview-records",
+        "repository-status-metadata"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "project-counts",
+      "owner": "owner",
+      "fields": [
+        "pages",
+        "components",
+        "factories",
+        "active-tasks"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "projects-list",
+      "owner": "owner",
+      "fields": [
+        "projects-sorted-by-recent-activity",
+        "main-page-shortcut-tiles"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
