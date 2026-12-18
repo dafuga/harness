@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "name": "DownloadsFactory",
+  "summary": "Serves the vetted macOS Harness archive from an exact download path, streaming ZIP bytes on GET and metadata headers on HEAD.",
+  "context": {
+    "app": "downloads",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "release key",
+      "R2 bucket binding",
+      "archive bytes"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "r2:read",
+      "scope": "configured bucket",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-request",
+      "summary": "Validate the exact path, empty query, and immutable 40-character SHA release key; require the configured R2 bucket binding and release key.",
+      "kind": "code",
+      "inputs": [
+        "request path",
+        "query string",
+        "release key",
+        "R2 bucket binding"
+      ],
+      "outputs": [
+        "validated request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "serve-archive",
+      "summary": "Stream ZIP bytes on GET or return metadata headers only on HEAD with no-store caching.",
+      "kind": "code",
+      "inputs": [
+        "validated request"
+      ],
+      "outputs": [
+        "HTTP response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-request"
+      ],
+      "outsideActions": [
+        "r2:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "Request to /downloads/Harness-mac-arm64.zip with an empty query string and configured release key."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "HTTP response",
+        "description": "GET streams archive bytes; HEAD returns metadata headers only, with no-store caching."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NOT_FOUND",
+        "when": "Path, query, release key shape, bucket binding, or stored key is invalid; return opaque 404."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request_received",
+    "terminal": [
+      "responded",
+      "not_found"
+    ],
+    "nodes": [
+      {
+        "id": "request_received",
+        "description": "An HTTP request has arrived."
+      },
+      {
+        "id": "validated",
+        "description": "Request path, query, binding, and release key are valid."
+      },
+      {
+        "id": "responded",
+        "description": "Archive response returned."
+      },
+      {
+        "id": "not_found",
+        "description": "Opaque 404 returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request_received",
+        "to": "validated",
+        "on": "exact path, empty query, required binding and valid SHA release key"
+      },
+      {
+        "from": "request_received",
+        "to": "not_found",
+        "on": "path alias, traversal, missing key, or invalid request"
+      },
+      {
+        "from": "validated",
+        "to": "responded",
+        "on": "GET or HEAD storage response completed"
+      },
+      {
+        "from": "validated",
+        "to": "not_found",
+        "on": "archive missing"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "serve-download",
+      "steps": [
+        "validate-request",
+        "serve-archive"
+      ],
+      "description": "Validate the exact request and configuration, then serve the archive for GET or HEAD."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate request",
+      "failure": "Trailing-slash alias, case alias, traversal segment, nonempty query, or invalid path",
+      "handling": "Return opaque 404."
+    },
+    {
+      "action": "check configuration",
+      "failure": "R2 bucket binding or release key is missing or invalid",
+      "handling": "Return opaque 404 without touching storage."
+    },
+    {
+      "action": "r2:read",
+      "failure": "Archive key is missing",
+      "handling": "Return opaque 404."
+    }
+  ],
+  "data": [
+    {
+      "name": "release archive",
+      "owner": "configured R2 bucket",
+      "fields": [
+        "immutable 40-character SHA release key",
+        "ZIP bytes",
+        "metadata headers"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
