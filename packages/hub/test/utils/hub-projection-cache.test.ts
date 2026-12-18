@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
 	actor,
 	outsider,
@@ -22,6 +22,46 @@ test('hosted projection cache avoids rebuilding unchanged GitHub snapshots and s
 		'Unexpected projection rebuild'
 	);
 });
+
+test('a failed branch refresh rejects, then rebuilds the new tip once and reuses it', async () => {
+	const f = projectionFixture(),
+		query = { branch: 'feat/a/b', commit: null },
+		next = '8'.repeat(40);
+	const snapshot = () => f.projection.snapshot(actor, project.id, query);
+	const warm = await snapshot();
+	expect(warm.revision.commit).toBe(commit);
+
+	function moveBranch({ source }: typeof f) {
+		source.branches = async () => [{ name: query.branch, tip: next }];
+		source.resolve = async () => ({ commit: next, tree: '7'.repeat(40) });
+		const commits = source.commits;
+		source.commits = async (...args) => [
+			{ hash: next, subject: 'feat: moved', authoredAt: '2026-10-13T00:00:00Z' },
+			...(await commits(...args))
+		];
+	}
+
+	moveBranch(f);
+	const rebuilds = vi.spyOn(f.source, 'commits').mockRejectedValueOnce(Error('Transient failure'));
+	await expect(snapshot()).rejects.toThrow('Transient failure');
+	expect(rebuilds).toHaveBeenCalledTimes(1);
+
+	const recovered = await snapshot();
+	expect(rebuilds).toHaveBeenCalledTimes(2);
+	expect(recovered.revision).toEqual({
+		branch: query.branch,
+		commit: next,
+		tip: next,
+		atTip: true
+	});
+	expect(recovered.cache?.identity.sourceCommit).toBe(next);
+	const cold = projectionFixture();
+	moveBranch(cold);
+	expect(recovered).toEqual(await cold.projection.snapshot(actor, project.id, query));
+	expect(await snapshot()).toEqual(recovered);
+	expect(rebuilds).toHaveBeenCalledTimes(2);
+});
+
 test('cached entity metadata does not freeze comments at an older collaboration commit', async () => {
 	const f = projectionFixture(),
 		query = { entityId: unit.id, commit, branch: 'feat/a/b' };
