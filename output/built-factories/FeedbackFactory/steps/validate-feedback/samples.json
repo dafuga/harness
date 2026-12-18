@@ -1,0 +1,41 @@
+{
+	"validate-feedback:call": {
+		"feedback-text": "The checkout button is hard to tap on mobile.",
+		"category": "bug",
+		"page-context": {
+			"route": "/",
+			"viewportWidth": 0,
+			"theme": "light",
+			"revision": null,
+			"activeRevision": null,
+			"revisionMetadata": {},
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	},
+	"validate-feedback:failure": {
+		"feedback-text": "",
+		"category": "bug",
+		"page-context": {
+			"route": "/",
+			"viewportWidth": 0,
+			"theme": "light",
+			"revision": null,
+			"activeRevision": null,
+			"revisionMetadata": {},
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	},
+	"validate-feedback:failure-invalid-category": {
+		"feedback-text": "The settings page layout feels cluttered.",
+		"category": "praise",
+		"page-context": {
+			"route": "/",
+			"viewportWidth": 0,
+			"theme": "light",
+			"revision": null,
+			"activeRevision": null,
+			"revisionMetadata": {},
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	}
+}

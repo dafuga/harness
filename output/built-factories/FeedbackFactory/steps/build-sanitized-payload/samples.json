@@ -1,0 +1,72 @@
+{
+	"build-sanitized-payload:call": {
+		"validated-feedback": {
+			"feedback-text": "The checkout button is hard to tap on mobile.",
+			"feedbackText": "The checkout button is hard to tap on mobile.",
+			"text": "The checkout button is hard to tap on mobile.",
+			"category": "bug",
+			"page-context": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			}
+		},
+		"page-context": {
+			"route": "/",
+			"viewportWidth": 390,
+			"theme": "light",
+			"revision": null,
+			"activeRevision": null,
+			"revisionMetadata": {},
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	},
+	"build-sanitized-payload:failure": {
+		"validated-feedback": {
+			"feedback-text": "",
+			"feedbackText": "",
+			"text": "",
+			"category": "bug",
+			"page-context": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			},
+			"pageContext": {
+				"route": "/",
+				"viewportWidth": 390,
+				"theme": "light",
+				"revision": null,
+				"activeRevision": null,
+				"revisionMetadata": {},
+				"capturedAt": "2026-12-18T15:44:50.251Z"
+			}
+		},
+		"page-context": {
+			"route": "/",
+			"viewportWidth": 390,
+			"theme": "light",
+			"revision": null,
+			"activeRevision": null,
+			"revisionMetadata": {},
+			"capturedAt": "2026-12-18T15:44:50.251Z"
+		}
+	}
+}

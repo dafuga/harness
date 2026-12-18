@@ -1,0 +1,45 @@
+[
+	{
+		"id": "track-submission-state:call",
+		"lane": "call",
+		"description": "Verify track-submission-state returns declared outputs [submission] for valid inputs, tracking open, submitting, and submitted states while coordinating floating-button clearance on 390px phones.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sanitized-payload"
+		],
+		"expectedOutputFields": [
+			"submission"
+		]
+	},
+	{
+		"id": "track-submission-state:failure",
+		"lane": "failure",
+		"description": "Verify track-submission-state honors failurePolicy (stop) on error (EMPTY_FEEDBACK, INVALID_CATEGORY) for the given sanitized-payload.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sanitized-payload"
+		]
+	},
+	{
+		"id": "track-submission-state:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions open -> submitting -> submitted, including the retry state, reach terminal states [submitted] for the given sanitized-payload.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"sanitized-payload"
+		]
+	},
+	{
+		"id": "track-submission-state:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against FeedbackFactory using the given sanitized-payload input.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sanitized-payload"
+		]
+	}
+]

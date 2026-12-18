@@ -1,0 +1,27 @@
+[
+	{
+		"id": "build-sanitized-payload:call",
+		"lane": "call",
+		"description": "Verify build-sanitized-payload returns declared outputs [sanitized-payload] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-feedback",
+			"page-context"
+		],
+		"expectedOutputFields": [
+			"sanitized-payload"
+		]
+	},
+	{
+		"id": "build-sanitized-payload:failure",
+		"lane": "failure",
+		"description": "Verify build-sanitized-payload honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-feedback",
+			"page-context"
+		]
+	}
+]
