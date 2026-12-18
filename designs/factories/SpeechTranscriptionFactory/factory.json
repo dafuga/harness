@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "name": "SpeechTranscriptionFactory",
+  "summary": "Handles speech capability checks and audio transcription requests through configured providers or a deterministic mock, enforcing owner session, origin policy, and daily audio duration quota.",
+  "context": {
+    "app": "speech",
+    "environment": "test",
+    "actsFor": "owner",
+    "readableData": [
+      "audio",
+      "owner session",
+      "origin policy",
+      "speech usage seconds",
+      "provider configuration"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "speech:transcribe",
+      "scope": "owner session",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "speech:usage:read-write",
+      "scope": "D1 daily audio duration quota",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "D1:read",
+      "scope": "D1 daily audio duration quota",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "D1:write",
+      "scope": "D1 daily audio duration quota",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "speech-provider:soniox",
+      "scope": "configured speech provider",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "speech-provider:groq",
+      "scope": "configured speech provider",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "speech-provider:openai",
+      "scope": "configured speech provider",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "check-capabilities",
+      "summary": "Handle GET capability checks for speech transcription.",
+      "kind": "code",
+      "inputs": [
+        "owner-session",
+        "origin"
+      ],
+      "outputs": [
+        "capabilities"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "verify-request",
+      "summary": "Verify the owner session and origin policy for a transcription request.",
+      "kind": "code",
+      "inputs": [
+        "owner-session",
+        "origin",
+        "audio"
+      ],
+      "outputs": [
+        "authorized-request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "check-capabilities"
+      ]
+    },
+    {
+      "id": "check-daily-quota",
+      "summary": "Read and enforce the daily audio duration quota in D1.",
+      "kind": "code",
+      "inputs": [
+        "authorized-request",
+        "audio-duration-seconds"
+      ],
+      "outputs": [
+        "quota-approved-request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "verify-request"
+      ],
+      "outsideActions": [
+        "D1:read",
+        "D1:write"
+      ]
+    },
+    {
+      "id": "transcribe-audio",
+      "summary": "Select the configured speech provider or deterministic mock and return transcription text or a safe provider error payload.",
+      "kind": "code",
+      "inputs": [
+        "quota-approved-request",
+        "provider-configuration",
+        "HARNESS_SPEECH_MOCK",
+        "HARNESS_SPEECH_DAILY_LIMIT_SECONDS"
+      ],
+      "outputs": [
+        "transcription-result",
+        "speech-usage-seconds"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "check-daily-quota"
+      ],
+      "outsideActions": [
+        "speech-provider:soniox",
+        "speech-provider:groq",
+        "speech-provider:openai"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "method",
+        "type": "string",
+        "description": "HTTP method: GET for capability checks or POST for audio transcription."
+      },
+      {
+        "name": "owner-session",
+        "type": "string",
+        "description": "Owner session used to authorize the request."
+      },
+      {
+        "name": "origin",
+        "type": "string",
+        "description": "Request origin checked against the origin policy."
+      },
+      {
+        "name": "audio",
+        "type": "audio",
+        "description": "Audio submitted for transcription."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "capabilities",
+        "type": "object",
+        "description": "Speech transcription capability check result."
+      },
+      {
+        "name": "transcription-result",
+        "type": "object",
+        "description": "Structured transcription text or safe provider error payload."
+      },
+      {
+        "name": "speech-usage-seconds",
+        "type": "number",
+        "description": "Audio duration accounted toward the daily quota."
+      }
+    ],
+    "errors": [
+      {
+        "code": "OWNER_SESSION_INVALID",
+        "when": "The owner session check fails."
+      },
+      {
+        "code": "ORIGIN_REJECTED",
+        "when": "The request origin violates the origin policy."
+      },
+      {
+        "code": "DAILY_AUDIO_LIMIT_EXCEEDED",
+        "when": "The audio duration would exceed HARNESS_SPEECH_DAILY_LIMIT_SECONDS."
+      },
+      {
+        "code": "PROVIDER_ERROR",
+        "when": "The selected speech provider returns an error."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Speech HTTP request received."
+      },
+      {
+        "id": "authorized",
+        "description": "Owner session and origin policy verified."
+      },
+      {
+        "id": "quota-approved",
+        "description": "Daily audio duration quota in D1 approved."
+      },
+      {
+        "id": "completed",
+        "description": "Capability result or transcription response returned."
+      },
+      {
+        "id": "failed",
+        "description": "Request rejected or provider error returned safely."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "authorized",
+        "on": "owner session and origin checks pass"
+      },
+      {
+        "from": "received",
+        "to": "failed",
+        "on": "owner session or origin check fails"
+      },
+      {
+        "from": "authorized",
+        "to": "quota-approved",
+        "on": "daily audio duration quota allows request"
+      },
+      {
+        "from": "authorized",
+        "to": "failed",
+        "on": "daily audio duration quota exceeded"
+      },
+      {
+        "from": "quota-approved",
+        "to": "completed",
+        "on": "provider or deterministic mock returns result"
+      },
+      {
+        "from": "quota-approved",
+        "to": "failed",
+        "on": "provider error returned safely"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "capability-check",
+      "steps": [
+        "check-capabilities"
+      ],
+      "description": "Handle a GET request and return speech capability information."
+    },
+    {
+      "name": "audio-transcription",
+      "steps": [
+        "verify-request",
+        "check-daily-quota",
+        "transcribe-audio"
+      ],
+      "description": "Authorize a POST audio request, enforce the daily quota, select the configured provider or deterministic mock, and return structured transcription text or a safe provider error payload."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify owner session",
+      "failure": "Owner session is invalid.",
+      "handling": "Return an owner session error without calling a provider."
+    },
+    {
+      "action": "check origin policy",
+      "failure": "Request origin is rejected.",
+      "handling": "Return an origin policy error without calling a provider."
+    },
+    {
+      "action": "enforce daily audio duration quota",
+      "failure": "Request would exceed the configured daily limit.",
+      "handling": "Reject the request and do not transcribe audio."
+    },
+    {
+      "action": "call configured speech provider",
+      "failure": "Provider returns an error.",
+      "handling": "Return a safe provider error payload."
+    },
+    {
+      "action": "D1:read",
+      "failure": "Reading the daily audio duration quota fails.",
+      "handling": "Reject the request without transcribing audio."
+    },
+    {
+      "action": "D1:write",
+      "failure": "Updating daily audio duration usage fails.",
+      "handling": "Return a safe quota error and do not report successful transcription."
+    },
+    {
+      "action": "speech-provider:soniox",
+      "failure": "The Soniox provider returns an error.",
+      "handling": "Return a safe provider error payload."
+    },
+    {
+      "action": "speech-provider:groq",
+      "failure": "The Groq provider returns an error.",
+      "handling": "Return a safe provider error payload."
+    },
+    {
+      "action": "speech-provider:openai",
+      "failure": "The OpenAI provider returns an error.",
+      "handling": "Return a safe provider error payload."
+    }
+  ],
+  "data": [
+    {
+      "name": "speech usage",
+      "owner": "speech transcription service",
+      "fields": [
+        "audio duration seconds",
+        "daily usage seconds"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "transcription result",
+      "owner": "speech transcription service",
+      "fields": [
+        "transcription text",
+        "safe provider error payload"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
