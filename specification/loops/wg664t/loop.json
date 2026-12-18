@@ -2,7 +2,7 @@
 	"name": "wg664t",
 	"goal": "Restore automatic scheduling after spoke cutover",
 	"createdAt": "2026-12-18T20:14:29.172Z",
-	"updatedAt": "2026-12-18T20:16:57.091Z",
+	"updatedAt": "2026-12-18T20:18:25.984Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T20:18:18.125Z",
+			"evidence": "bun src/index.ts loop record wg664t --phase red confirmed status enabled false instead of true at 62fd401612a."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T20:18:25.984Z",
+			"evidence": "Read the leased scheduler on every status request and retain the spoke for sync and fleet samples."
 		},
 		{
 			"id": "green",

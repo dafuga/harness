@@ -18,7 +18,8 @@ import type { TrackerSupervisorViews } from '../TrackerSupervisorService.types';
 export function trackerSupervisorStatus(
 	runtime: TrackerNativeRuntimeService,
 	startedAt: string,
-	views?: Partial<TrackerSupervisorViews>
+	views?: Partial<TrackerSupervisorViews>,
+	scheduler = runtime.scheduler
 ) {
 	const { store, role, sync } = runtime;
 	const { database } = store;
@@ -31,6 +32,7 @@ export function trackerSupervisorStatus(
 		db_id: store.dbId,
 		ops: store.maxSeq(),
 		...trackerStatusDefaults(runtime, hub),
+		autolaunch: trackerAutolaunchStatus(runtime, scheduler),
 		machines: runtime.machines.rows().map(trackerMachineSummary),
 		sync: hub
 			? { hub: sync ? 'configured' : 'disabled (no secret)', peers_last_seen: sync?.peers() ?? {} }
@@ -49,7 +51,6 @@ function trackerStatusDefaults(runtime: TrackerNativeRuntimeService, hub: boolea
 		webhook: notification?.webhook ?? defaultWebhookStatus(hub),
 		jobs: trackerJobsStatus(runtime),
 		adapters: runtime.adapter?.status() ?? { runner: null, active: false },
-		autolaunch: trackerAutolaunchStatus(runtime),
 		quiet_hours: null
 	};
 }
@@ -82,11 +83,14 @@ function trackerJobsStatus({ store, recurring }: TrackerNativeRuntimeService) {
 	);
 }
 
-function trackerAutolaunchStatus(runtime: TrackerNativeRuntimeService) {
+function trackerAutolaunchStatus(
+	runtime: TrackerNativeRuntimeService,
+	scheduler: TrackerNativeRuntimeService['scheduler']
+) {
 	const runs = activeRunCounts(runtime.store.database);
 	const now = runtime.now();
 	const samples = trackerMachineSamples(runtime);
-	const status = runtime.scheduler?.status();
+	const status = scheduler?.status();
 	return {
 		enabled: status?.enabled ?? false,
 		stuck: (status?.stuck ?? []).map((item) => {
@@ -98,7 +102,7 @@ function trackerAutolaunchStatus(runtime: TrackerNativeRuntimeService) {
 		}),
 		active_runs: runs.active,
 		...trackerRequestWaits(runtime),
-		computers: trackerFleetHealth(runtime, runs.started, { now, samples })
+		computers: trackerFleetHealth(runtime, runs.started, { now, samples, scheduler })
 	};
 }
 
@@ -119,9 +123,17 @@ function activeRunCounts(database: SqliteDatabase) {
 function trackerFleetHealth(
 	runtime: TrackerNativeRuntimeService,
 	startedRuns: number,
-	{ now, samples }: { now: number; samples: ReturnType<typeof trackerMachineSamples> }
+	{
+		now,
+		samples,
+		scheduler
+	}: {
+		now: number;
+		scheduler: TrackerNativeRuntimeService['scheduler'];
+		samples: ReturnType<typeof trackerMachineSamples>;
+	}
 ) {
-	const { store, scheduler, fleetSamples } = runtime;
+	const { store, fleetSamples } = runtime;
 	const localRunner: z.infer<typeof trackerRunnerSample> = scheduler?.runnerStatus() ?? {
 		enabled: false
 	};

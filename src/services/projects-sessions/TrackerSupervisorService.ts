@@ -30,7 +30,9 @@ export class TrackerSupervisorService {
 	}
 
 	status() {
-		return trackerSupervisorStatus(this.runtime, this.startedAt, this.options.views?.());
+		// Sync stays on the spoke. Only the current starts owner can report dispatch ticks.
+		const scheduler = this.jobRuntime('/autolaunch')?.scheduler;
+		return trackerSupervisorStatus(this.runtime, this.startedAt, this.options.views?.(), scheduler);
 	}
 
 	assertLegacyRollbackSafe(): void {
