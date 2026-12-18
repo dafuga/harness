@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "name": "TrackerOverviewFactory",
+  "summary": "Serves tracker overview and delivery endpoints, verifies owner sessions, and reads and publishes sanitized snapshots and verified media assets in R2.",
+  "context": {
+    "app": "tracker-overview",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "tracker overview snapshots",
+      "feature delivery feeds",
+      "verified media assets"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "r2:read",
+      "scope": "CACHE bucket",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "r2:write",
+      "scope": "CACHE bucket",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "r2:read",
+      "scope": "EVIDENCE bucket",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-tracker-overview",
+      "summary": "Serve GET and PUT tracker overview requests after owner session verification; enforce body size caps and publish sanitized snapshots in CACHE R2.",
+      "kind": "code",
+      "inputs": [
+        "HTTP request",
+        "owner session",
+        "HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID"
+      ],
+      "outputs": [
+        "HTTP response",
+        "tracker overview snapshot"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "serve-deliveries-and-media",
+      "summary": "Serve delivery feeds and verified media assets from EVIDENCE R2 for GET and HEAD requests.",
+      "kind": "code",
+      "inputs": [
+        "HTTP request",
+        "delivery feed",
+        "verified media asset"
+      ],
+      "outputs": [
+        "HTTP response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "Request to /api/tracker-overview (GET, PUT) or /api/tracker-overview/deliveries (GET, HEAD)."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "HTTP response",
+        "description": "Strict status code and response body for the requested tracker overview, delivery feed, or media asset."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NON_OWNER",
+        "when": "The request does not have the verified owner session."
+      },
+      {
+        "code": "PAYLOAD_TOO_LARGE",
+        "when": "The request body exceeds the configured size cap."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "responded",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "An HTTP request has arrived."
+      },
+      {
+        "id": "owner-verified",
+        "description": "The owner session has been verified against HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID via overviewSessions."
+      },
+      {
+        "id": "responded",
+        "description": "The request received its response."
+      },
+      {
+        "id": "refused",
+        "description": "The request was refused."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "owner-verified",
+        "on": "owner session verified"
+      },
+      {
+        "from": "received",
+        "to": "refused",
+        "on": "request is not from owner"
+      },
+      {
+        "from": "owner-verified",
+        "to": "refused",
+        "on": "payload exceeds body size cap"
+      },
+      {
+        "from": "owner-verified",
+        "to": "responded",
+        "on": "request handled"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "tracker-overview",
+      "steps": [
+        "handle-tracker-overview"
+      ],
+      "description": "Verify the owner session, read or publish a sanitized tracker overview snapshot in CACHE R2, and return the appropriate HTTP response."
+    },
+    {
+      "name": "deliveries-and-media",
+      "steps": [
+        "serve-deliveries-and-media"
+      ],
+      "description": "Serve feature delivery feeds and verified media assets from EVIDENCE R2 for supported GET and HEAD requests."
+    }
+  ],
+  "failures": [
+    {
+      "action": "owner session verification",
+      "failure": "Request is not from the configured owner.",
+      "handling": "Refuse the request with a strict HTTP status code."
+    },
+    {
+      "action": "request body validation",
+      "failure": "Payload exceeds the body size cap.",
+      "handling": "Refuse the request with a strict HTTP status code."
+    }
+  ],
+  "data": [
+    {
+      "name": "tracker overview snapshot",
+      "owner": "tracker overview service",
+      "fields": [
+        "sanitized tracker overview"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "feature delivery feeds and verified media assets",
+      "owner": "evidence service",
+      "fields": [
+        "feature delivery feeds",
+        "verified media assets"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
