@@ -19,19 +19,24 @@ struct CloudGrantSection: View {
             if failed {
                 Text("Cloud requests unavailable. Retrying…").foregroundStyle(.secondary)
             }
+            if !failed && rows.isEmpty {
+                Text(broker == nil ? "Checking…" : "No cloud requests").foregroundStyle(.secondary)
+            }
             if let broker, model.isCurrent(broker) {
                 ForEach(rows.filter { $0.live(now) }) { row in
                     review(row, at: broker)
                 }
             }
         } header: {
-            if failed || !rows.isEmpty { Text("Cloud computer") }
+            Text("Cloud computer")
+                .task(id: connections.map(\.id)) { await poll() }
         }
-        .task(id: connections.map(\.id)) {
-            while !Task.isCancelled {
-                if phase == .active && !model.workInProgress { await refresh() }
-                try? await Task.sleep(for: .seconds(5))
-            }
+    }
+
+    private func poll() async {
+        while !Task.isCancelled {
+            if phase == .active && !model.workInProgress { await refresh() }
+            try? await Task.sleep(for: .seconds(5))
         }
     }
 
