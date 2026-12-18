@@ -148,3 +148,18 @@ export async function uploadSnapshot(
 		throw new Error('Live Worker projection mismatch');
 	return { report, counts: { ...status.counts, ...inventory.counts } };
 }
+
+if (import.meta.main) {
+	const [root, source, url] = process.argv.slice(2);
+	const token = process.env.TRACKER_HUB_IMPORT_TOKEN;
+	if (!root || !source || !url || !token)
+		throw new Error(
+			'Expected bundle directory, source node, target origin and TRACKER_HUB_IMPORT_TOKEN'
+		);
+	uploadSnapshot(root, source, { url, token })
+		.then((result) => console.log(JSON.stringify(result, null, 2)))
+		.catch((error) => {
+			console.error(error.message);
+			process.exitCode = 1;
+		});
+}

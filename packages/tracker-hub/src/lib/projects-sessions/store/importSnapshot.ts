@@ -1,3 +1,4 @@
+import type { Batch } from './importSnapshot.types';
 import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
 import { sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
@@ -5,13 +6,6 @@ import { draftHashes, projectRows } from './snapshotProjection';
 import { readCaller } from '../protocol/hubGate';
 import { readTrackerHubBody } from '../protocol/hubHttp';
 
-interface Batch {
-	table: string;
-	offset: number;
-	source: string;
-	rows: Record<string, string | number | null>[];
-	columns?: string[];
-}
 const encoder = new TextEncoder();
 
 function valid(batch: Batch) {

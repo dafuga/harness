@@ -1,7 +1,7 @@
+import type { Row } from './importSnapshot.types';
 import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
 import { canonicalDraftBytes, sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
 
-type Row = Record<string, string | number | null>;
 const flags = new Set([
 	'sensitive',
 	'schedule_off',
