@@ -128,3 +128,15 @@ export function scheduledJobs(
 		}
 	});
 }
+
+export function slowRenewal(hub: ReturnType<typeof authority>) {
+	const send = hub.link.transport.getMockImplementation()!;
+	hub.link.transport.mockImplementationOnce(async (request) => {
+		await send(request);
+		throw new DOMException('lost renewal reply', 'TimeoutError');
+	});
+	hub.link.transport.mockImplementationOnce(async (request) => {
+		if (request.timeoutMs < 5000) throw new DOMException('slow reply', 'TimeoutError');
+		return send(request);
+	});
+}

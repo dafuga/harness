@@ -14,18 +14,6 @@ import { withTempDir } from '../../support/temporary';
 
 import * as fixtures from '../../support/trackerJobsAuthority';
 const { scheduledJobs, authority, synced, node, secret, raceJobs } = fixtures;
-function slowRenewal(hub: ReturnType<typeof authority>) {
-	const send = hub.link.transport.getMockImplementation()!;
-	hub.link.transport.mockImplementationOnce(async (request) => {
-		await send(request);
-		throw new DOMException('lost renewal reply', 'TimeoutError');
-	});
-	hub.link.transport.mockImplementationOnce(async (request) => {
-		if (request.timeoutMs < 5000) throw new DOMException('slow reply', 'TimeoutError');
-		return send(request);
-	});
-}
-
 async function racingProcesses() {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
@@ -56,8 +44,11 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		});
 		expect(await refresh(a)).toBe(first);
 		expect(await record('task', 'after-push', data.signal)).toBe(true);
-		slowRenewal(hub);
+		fixtures.slowRenewal(hub);
 		expect(await refresh(a), 'single renewal timeout then slow reply').toBe(first);
+		const reset = Object.assign(new Error('interrupted connection'), { code: 'ECONNRESET' });
+		hub.link.transport.mockRejectedValueOnce(reset);
+		expect(await refresh(a), 'transient connection reset').toBe(first);
 		hub.disabled.add('starts');
 		const partial = (await refresh(a))!;
 		expect(first.valid()).toBe(false);
