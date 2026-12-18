@@ -28,47 +28,58 @@ const decision = z.object({
 });
 
 type Link = NonNullable<TrackerNativeRuntimeOptions['links']>[number];
+type Term = ReturnType<typeof incarnation>;
 type Grant = { job: string; generation: number; expiresAt: number };
 
 /** A denied acquire supplies the generation for the next CAS, never authority to renew. */
 function fenceClient(
-	runtime: TrackerNativeRuntimeService,
+	{ store }: TrackerNativeRuntimeService,
 	link: Link,
 	jobs: readonly string[],
 	owner: string
 ) {
-	const { store } = runtime;
 	const known = new Map<string, number>();
+	const lastGeneration = (job: string) => known.get(job) ?? 0;
 
-	return async (
-		signal: AbortSignal,
-		held: ReadonlyMap<string, number>,
-		db_id: string,
-		cursor: number
-	) => {
+	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
 			link.transport(request, signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
+		// A push can beat any request to the hub. Retry only with newly applied ops.
+		async function* cursors() {
+			let previous = -1;
+			for (const wait of [0, 50, 150, 300, 500, 1000]) {
+				if (wait) await delay(wait, undefined, { signal });
+				if (term && !term.valid()) return;
+				const value = store.getMeta('pull_cursor');
+				if (value === null || store.getMeta('hub_db_id') !== db_id)
+					throw new Error('Tracker journal changed');
+				const cursor = Number(value);
+				if (cursor <= previous) continue;
+				previous = cursor;
+				yield cursor;
+			}
+		}
 		const post = async (job: string) => {
-			const generation = held.get(job) ?? known.get(job) ?? 0;
-			const action = held.has(job) ? 'renew' : 'acquire';
-			const body = JSON.stringify({
-				job,
-				action,
-				operation: randomUUID(),
-				owner,
-				generation,
-				db_id,
-				cursor
-			});
-			const reply = decision.parse(
-				await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
-			);
-			known.set(job, reply.generation);
-			if (!reply.allowed) return undefined;
-			if (reply.generation !== generation + Number(action === 'acquire'))
-				throw new Error('Invalid Tracker jobs generation');
-			return { job, ...reply };
+			const held = term?.grants.get(job);
+			const generation = held ?? lastGeneration(job);
+			const action = held === undefined ? 'acquire' : 'renew';
+			for await (const cursor of cursors()) {
+				const operation = randomUUID();
+				const body = JSON.stringify({ job, action, operation, owner, generation, db_id, cursor });
+				const reply = decision.parse(
+					await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
+				);
+				known.set(job, reply.generation);
+				if (!reply.allowed) {
+					if (reply.generation !== held || !reply.expiresAt) return undefined;
+					continue;
+				}
+				if (reply.generation !== generation + Number(action === 'acquire'))
+					throw new Error('Invalid Tracker jobs generation');
+				return { job, ...reply };
+			}
+			return undefined;
 		};
 		const primary = await post('mac-supervisor');
 		if (!primary) return [];
@@ -89,7 +100,7 @@ export function trackerJobsLease(
 	const { store } = runtime;
 	const owner = randomUUID();
 	const request = fenceClient(runtime, link, jobs, owner);
-	let current: ReturnType<typeof incarnation> | undefined;
+	let current: Term | undefined;
 	function connected(db: string, signal: AbortSignal) {
 		const status = runtime.spokeStatus();
 		return (
@@ -106,12 +117,10 @@ export function trackerJobsLease(
 	}
 	async function refresh(signal: AbortSignal) {
 		const db = store.getMeta('hub_db_id');
-		const cursor = store.getMeta('pull_cursor');
-		if (!db || cursor === null || !connected(db, signal)) return stop();
+		if (!db || !connected(db, signal)) return stop();
 		const started = now();
 		try {
-			const held = current ? current.grants : new Map<string, number>();
-			const grants = await request(signal, held, db, Number(cursor));
+			const grants = await request(signal, current, db);
 			const deadline = Math.min(started + 30000, ...grants.map((g) => g.expiresAt));
 			if (!grants.length || !connected(db, signal) || now() >= deadline) return stop();
 			return accept(grants, signal, db, deadline);
@@ -162,11 +171,11 @@ function incarnation(
 export async function runTrackerJobs(
 	lease: ReturnType<typeof trackerJobsLease>,
 	signal: AbortSignal,
-	start: (term: ReturnType<typeof incarnation>) => Promise<void>,
+	start: (term: Term) => Promise<void>,
 	onError: (error: unknown) => void
 ) {
 	let work: Promise<void> | undefined;
-	let previous: ReturnType<typeof incarnation> | undefined;
+	let previous: Term | undefined;
 	try {
 		while (!signal.aborted) {
 			const term = await lease.refresh(signal);
@@ -188,7 +197,7 @@ export function recordTrackerStart(
 	data: TrackerNativeRuntimeService,
 	link: Link,
 	owner: string,
-	term: ReturnType<typeof incarnation>
+	term: Term
 ) {
 	const generation = term.grants.get('starts');
 	return async (id: string, token: string, signal: AbortSignal) => {
@@ -200,14 +209,9 @@ export function recordTrackerStart(
 			transport: (request) => link.transport(request, lifetime)
 		});
 		const operation = JSON.stringify(['start', id, token]);
-		const body = JSON.stringify({
-			job: 'starts',
-			owner,
-			generation,
-			action: 'record',
-			operation,
-			result: data.store.node
-		});
+		const result = data.store.node;
+		const job = 'starts';
+		const body = JSON.stringify({ job, owner, generation, action: 'record', operation, result });
 		const reply = decision.parse(
 			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
 		);

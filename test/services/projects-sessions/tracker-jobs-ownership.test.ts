@@ -14,7 +14,7 @@ import {
 import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
 import { withTempDir } from '../../support/temporary';
 
-import { authority, synced, node, secret } from '../../support/trackerJobsAuthority';
+import { authority, synced, node, secret, raceJobs } from '../../support/trackerJobsAuthority';
 test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
@@ -32,7 +32,16 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		expect(await record('task', 'attempt', data.signal)).toBe(true);
 		expect(await record('task', 'attempt', data.signal)).toBe(false);
 		f.at(f.now() + 10000);
+		// A primary push races the supervisor, before the reply arrives.
+		const send = hub.link.transport.getMockImplementation()!;
+		hub.state.max = 1;
+		hub.link.transport.mockImplementationOnce(async (request) => {
+			const reply = await send(request);
+			data.runtime.store.writeMeta({ pull_cursor: '1' });
+			return reply;
+		});
 		expect(await refresh(a)).toBe(first);
+		expect(await record('task', 'after-push', data.signal)).toBe(true);
 		hub.disabled.add('starts');
 		const partial = (await refresh(a))!;
 		expect(first.valid()).toBe(false);
@@ -45,9 +54,9 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		hub.state.loseReply = false;
 		expect(await refresh(b)).toBeUndefined();
 		f.at(f.now() + 30001);
-		hub.state.max = 1;
+		hub.state.max = 2;
 		expect(await refresh(b)).toBeUndefined();
-		data.runtime.store.writeMeta({ pull_cursor: '1' });
+		data.runtime.store.writeMeta({ pull_cursor: '2' });
 		hub.disabled.clear();
 		const restart = process();
 		expect(await refresh(restart)).toBeUndefined();
@@ -71,12 +80,11 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	const data = await synced(f.now);
 	const stop = new AbortController();
 	const errors = vi.fn();
+	const spoke = { node, role: 'spoke' as const, links: [hub.link] };
 	const jobs = trackerJobsRuntime(
 		data.runtime,
 		{
-			node,
-			role: 'spoke',
-			links: [hub.link],
+			...spoke,
 			jobs: (ownsJob) => ({
 				node,
 				role: 'hub',
@@ -86,11 +94,11 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 			})
 		},
 		errors
-	)!;
+	);
 	if (!jobs) throw new Error('Missing jobs');
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
 	const api = (path: string) =>
-		trackerNodeApi(new Request('http://fixture.invalid' + path), data.runtime, service, 'fixture');
+		trackerNodeApi(new Request('http://mock.test' + path), data.runtime, service, 'fixture');
 	f.service.enqueue({ kind: 'autolaunch', key: 'summary', payload: {} });
 	const running = jobs.run(stop.signal);
 	try {
@@ -104,6 +112,9 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 			native: { notification_tick: true }
 		});
 		const old = jobs.current('/items')!.store;
+		await raceJobs(hub, data);
+		expect((await api('/quota-usage')).status).toBe(200);
+		expect(jobs.current('/coordination/claim')?.store).toBe(old);
 		const write = old.database.prepare('INSERT INTO meta(k,v) VALUES (?,?)');
 		f.at(f.now() + 30000);
 		expect(() => write.run('stale', '1')).toThrow(/lease lost/);
@@ -115,7 +126,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		await running;
 		await data.close();
 	}
-});
+}, 15000);
 
 test('only explicit active primary spoke configuration can construct job ports', () =>
 	withTempDir('jobs-', (root) => {

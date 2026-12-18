@@ -93,3 +93,21 @@ export async function synced(now: () => number) {
 		}
 	};
 }
+
+export async function raceJobs(
+	hub: ReturnType<typeof authority>,
+	data: Awaited<ReturnType<typeof synced>>
+) {
+	// Two spoke pushes land after supervisor renewal but before child renewals.
+	const send = hub.link.transport.getMockImplementation()!;
+	hub.link.transport.mockImplementationOnce(async (request) => {
+		const reply = await send(request);
+		hub.state.max = 2;
+		setTimeout(() => data.runtime.store.writeMeta({ pull_cursor: '2' }), 20);
+		return reply;
+	});
+	await expect.poll(() => hub.state.max, { timeout: 12000 }).toBe(2);
+	await expect
+		.poll(() => hub.link.transport.mock.calls.some(([r]) => JSON.parse(r.body!).cursor === 2))
+		.toBe(true);
+}
