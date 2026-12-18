@@ -1,3 +1,4 @@
+import type { Delivery } from './jobWorker.types';
 import { build } from 'esbuild';
 import { Miniflare, type Request as LocalRequest, Response as LocalResponse } from 'miniflare';
 import { expect } from 'vitest';
@@ -7,11 +8,6 @@ const secret = 'mock-scoped-primary';
 // Keep signed requests and the DO clock aligned, outside Lisbon quiet hours.
 export const noon = Date.parse('2036-12-18T12:00:00Z');
 const sink = 'https://tracker-sink.invalid';
-
-interface Delivery {
-	config: string;
-	handler(request: LocalRequest): Promise<LocalResponse>;
-}
 
 async function createWorker(environment: string, delivery?: Delivery) {
 	const { receipts, handler, result } = await bundle(delivery);
@@ -102,7 +98,9 @@ async function bundle(delivery?: Delivery) {
 	}
 	const result = await build({
 		banner: { js: 'Date.now = () => ' + noon + ';' },
-		entryPoints: [delivery ? 'src/production.ts' : 'src/index.ts'],
+		entryPoints: [
+			delivery ? 'src/lib/projects-sessions/protocol/productionWorker.ts' : 'src/index.ts'
+		],
 		bundle: true,
 		format: 'esm',
 		platform: 'neutral',

@@ -1,6 +1,6 @@
 {
 	"name": "harness-tracker-hub",
-	"main": "src/production.ts",
+	"main": "src/lib/projects-sessions/protocol/productionWorker.ts",
 	"compatibility_flags": ["nodejs_compat"],
 	"triggers": { "crons": ["* * * * *"] },
 	"r2_buckets": [{ "binding": "TRACKER_BACKUPS", "bucket_name": "harness-tracker-hub-backups" }],
