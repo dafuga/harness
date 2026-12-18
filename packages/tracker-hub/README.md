@@ -50,6 +50,24 @@ Set test secrets with `wrangler secret bulk` from stdin and delete them afterwar
 
 Roll back with `wrangler rollback <version-id>`, or remove the test hub and its data with `wrangler delete --name harness-tracker-hub`.
 
+## Isolated job rehearsal
+
+Only Wrangler environment `rehearsal` declares the minute trigger and the dedicated
+`TRACKER_BACKUPS` bucket. It targets `harness-tracker-hub-rehearsal` and requires
+`TRACKER_ENV=test` and the `workers-dev-test` object. The default deployment
+does not enable these routes. The coordinator owns deployment and bucket setup.
+Use synthetic data only. Timer deliveries are simulated and drafts have no send sink.
+
+Select each job through the admin job-owner endpoint with its current generation.
+Jobs default to off. Signed node keys are required for drafts, phone replica and
+model status. Only `TRACKER_JOBS_NODE` can publish models. Owner review requires
+a separate explicitly configured `TRACKER_DRAFT_OWNER_NODE`. Backup endpoints
+require admin authentication. Switch jobs off before ending the rehearsal.
+
+Run `bun run test:unit test/worker-integration.test.ts` for MOCK entrypoint coverage.
+The fixture uses Miniflare SQLite, local R2 and synthetic callers. Keep its binding
+names and signed examples aligned when changing these routes.
+
 ## Phase 5 offline parity
 
 Run `bun run test:unit test/protocol-conformance.test.ts` here. The Phase 5 cases
