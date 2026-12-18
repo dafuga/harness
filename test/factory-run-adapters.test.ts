@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { liveActionShape } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
@@ -6,6 +6,7 @@ import {
 	hostOutsideAdapter,
 	unwiredOutsideActions
 } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { resolveMuseBinary } from '../src/commands/development-tooling/factory-command/factoryRunMuse';
 import {
 	paidStepModel,
 	runLedger
@@ -206,4 +207,20 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 		{ [label]: sections }
 	);
 	await run('UIBuildFactory', 'code-part', { 'ui-part-code': 'one part' });
+});
+
+it('resolves muse from PATH first, then falls back to ~/.local/bin/muse', async () => {
+	const dir = await createTempDirectory('factory-run-muse-bin-');
+	dirs.push(dir);
+	const pathDir = join(dir, 'path-bin');
+	const localBin = join(dir, 'home', '.local', 'bin');
+	mkdirSync(pathDir, { recursive: true });
+	mkdirSync(localBin, { recursive: true });
+	expect(resolveMuseBinary(pathDir, join(dir, 'home'))).toBe('muse');
+	const localMuse = join(localBin, 'muse');
+	writeFileSync(localMuse, '#!/bin/sh\n');
+	expect(resolveMuseBinary(pathDir, join(dir, 'home'))).toBe(localMuse);
+	const pathMuse = join(pathDir, 'muse');
+	writeFileSync(pathMuse, '#!/bin/sh\n');
+	expect(resolveMuseBinary(pathDir, join(dir, 'home'))).toBe(pathMuse);
 });

@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { homedir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
@@ -90,13 +92,30 @@ export function decodeMuseReply(request: FactoryRunModelRequest, stdout: string)
 	return decodeGeminiReply(request, text);
 }
 
+export function resolveMuseBinary(
+	pathEnv: string | undefined = process.env.PATH,
+	home: string = homedir()
+): string {
+	for (const dir of (pathEnv ?? '').split(delimiter).filter(Boolean)) {
+		const candidate = join(dir, 'muse');
+		if (existsSync(candidate)) return candidate;
+	}
+	const localBin = join(home, '.local', 'bin', 'muse');
+	return existsSync(localBin) ? localBin : 'muse';
+}
+
 async function runMuse(cwd: string, model: string, effort: string, prompt: string) {
 	const promptFile = join(cwd, 'muse-prompt.txt');
 	await writeFile(promptFile, prompt, 'utf8');
 	const command = new BoundedCommandAdapter();
 	const args = museExecArgs(model, effort, promptFile);
 	const result = await command
-		.run('muse', args, { cwd, env: MUSE_ENV, timeoutMs: 240_000, maxBuffer: 16 * 1024 * 1024 })
+		.run(resolveMuseBinary(), args, {
+			cwd,
+			env: MUSE_ENV,
+			timeoutMs: 240_000,
+			maxBuffer: 16 * 1024 * 1024
+		})
 		.catch(() => undefined);
 	if (!result) return fail('E_MODEL_EXEC', 'Muse CLI (muse) unavailable.');
 	const output = result.stdout.toString('utf8');

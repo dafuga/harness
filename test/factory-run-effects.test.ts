@@ -117,16 +117,11 @@ test('refuses invalid item references before looking up a branch', async () => {
 
 test.each([
 	'receipt:write',
-	'registry:update',
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
-	'part-tester:run',
 	'judge:prepare',
-	'target:prepare',
-	'module-tests:invoke',
 	'factory:run-module-unit-tests',
-	'test-factory:invoke',
 	'factory:run-test-factory'
 ])('%s cannot certify work without an implementation', async (key) => {
 	await withTempRepo(async ({ root, git }) => {
@@ -151,5 +146,32 @@ test.each([
 		}
 		expect(unwiredOutsideActions([key])).toEqual([key]);
 		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('wires all five UIBuildFactory live actions and rejects invalid payloads without mutating git', async () => {
+	const wired = [
+		['target:prepare', 'INVALID_BUILD_REQUEST'],
+		['module-tests:invoke', 'MODULE_UNIT_TESTS_FAILED'],
+		['part-tester:run', 'PART_REVIEW_FAILED'],
+		['registry:update', 'E_BAD_ACTION_REQUEST'],
+		['test-factory:invoke', 'TEST_FACTORY_FAILED']
+	] as const;
+	expect(unwiredOutsideActions(wired.map(([key]) => key))).toEqual([]);
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const [key, expectedCode] of wired) {
+			const [family, action] = key.split(':');
+			await expect(host(family, action, {})).rejects.toMatchObject({ code: expectedCode });
+		}
+		await expect(host('registry', 'update', { parts: ['../escape'] })).rejects.toMatchObject({
+			code: 'E_BAD_ACTION_REQUEST'
+		});
+		expect(git('status', '--porcelain')).toBe('');
+		await expect(host('registry', 'update', { parts: ['Header', 'Footer'] })).resolves.toEqual({
+			ok: true,
+			updated: 2,
+			parts: ['Header', 'Footer']
+		});
 	});
 });
