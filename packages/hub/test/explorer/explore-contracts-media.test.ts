@@ -1,0 +1,96 @@
+import { render } from 'svelte/server';
+import { expect, test } from 'vitest';
+import ExplorePartDetail from '../../src/built/components/explorer/ExplorePartDetail.svelte';
+import HubExplorePartsPage from '../../src/built/pages/HubExplorePartsPage.svelte';
+import { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
+import { parsePartContract } from '../../src/lib/explorer/readPartContractAndMedia';
+import { GET } from '../../src/routes/api/explore/screenshot/[file]/+server';
+
+test('parsePartContract extracts inputs, callback outputs, states, and inline alerts', () => {
+	const src = `
+		<script lang="ts">
+			let { open = false, panelOpen = false, route = '/', errorMessage = '', onOpenChange, onSubmit } = $props();
+		</script>
+		<p role="alert">{errorMessage}</p>
+	`;
+	const contract = parsePartContract(src);
+	expect(contract.inputs).toContain('route');
+	expect(contract.outputs).toEqual(['onOpenChange', 'onSubmit']);
+	expect(contract.states).toEqual(expect.arrayContaining(['open', 'panelOpen']));
+	expect(contract.errors).toEqual(['Inline alert state']);
+});
+
+test('readLiveProjectParts populates declared contracts on every built page and component', () => {
+	const snapshot = readLiveProjectParts();
+	expect(snapshot.pages.length).toBeGreaterThan(0);
+	expect(snapshot.components.length).toBeGreaterThan(0);
+	for (const part of [...snapshot.pages, ...snapshot.components]) {
+		expect(part.contract).toBeDefined();
+		expect(Array.isArray(part.contract?.inputs)).toBe(true);
+		expect(Array.isArray(part.contract?.outputs)).toBe(true);
+	}
+	const tasksPage = snapshot.pages.find((p) => p.name === 'HubTasksDuetPage');
+	expect(tasksPage?.contract?.inputs).toContain('tasks');
+	expect(tasksPage?.contract?.states).toContain('desktopSplit');
+});
+
+test('ExplorePartDetail renders contract fields and verified dark screenshots without broken images', () => {
+	const withShots = render(ExplorePartDetail, {
+		props: {
+			part: {
+				name: 'HubTasksDuetPage',
+				kind: 'page',
+				group: 'pages',
+				path: 'packages/hub/src/built/pages/HubTasksDuetPage.svelte',
+				status: 'Live',
+				usedBy: ['HubBuiltTasksDuet'],
+				contract: {
+					inputs: ['tasks', 'scope'],
+					outputs: ['onSelectTask'],
+					states: ['desktopSplit'],
+					errors: []
+				},
+				screenshots: {
+					desktop: '/api/explore/screenshot/tasks-desktop.png',
+					phone: '/api/explore/screenshot/tasks-phone.png'
+				}
+			}
+		}
+	}).body;
+	expect(withShots).toContain('tasks, scope');
+	expect(withShots).toContain('onSelectTask');
+	expect(withShots).toContain('/api/explore/screenshot/tasks-desktop.png');
+	expect(withShots).toContain('/api/explore/screenshot/tasks-phone.png');
+
+	const withoutShots = render(HubExplorePartsPage, {
+		props: {
+			initialTab: 'components',
+			snapshot: {
+				project: 'Harness',
+				source: 'live',
+				counts: { pages: 0, components: 1, factories: 0, completeFactories: 0 },
+				pages: [],
+				components: [
+					{
+						name: 'TaskRow',
+						kind: 'component',
+						group: 'tasks-duet',
+						path: 'packages/hub/src/built/components/tasks-duet/TaskRow.svelte',
+						status: 'Live',
+						usedBy: ['HubTasksDuetPage']
+					}
+				],
+				factories: []
+			}
+		}
+	}).body;
+	expect(withoutShots).not.toContain('<img');
+});
+
+test('GET /api/explore/screenshot/[file] rejects invalid paths and returns 404 when missing', async () => {
+	const bad = await GET({ params: { file: '../secret.png' } } as never);
+	expect(bad.status).toBe(400);
+
+	const missing = await GET({ params: { file: 'does-not-exist.png' } } as never);
+	expect(missing.status).toBe(404);
+});

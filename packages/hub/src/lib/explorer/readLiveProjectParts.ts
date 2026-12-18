@@ -6,6 +6,7 @@ import type {
 	ExplorerUiPartSummary,
 	LiveProjectPartsSnapshot
 } from './readLiveProjectParts.types';
+import { parsePartContract, resolvePartScreenshots } from './readPartContractAndMedia';
 
 const RETIRED_PAGE_FACTORY_RE = /^(?:HubPagesShellFactory|Hub[A-Z]\w*PageFactory)$/;
 const BUILD_PIPELINE_NAMES = new Set([
@@ -130,7 +131,18 @@ function readUiParts(root: string): {
 		const name = basename(file, '.svelte');
 		const rel = relative(root, file).replace(/\\/g, '/');
 		const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
-		return { name, kind, group, path: rel, status: 'Live', usedBy: usedBy.get(name) ?? [] };
+		const contract = parsePartContract(readFileSync(file, 'utf8'));
+		const screenshots = resolvePartScreenshots(root, name);
+		return {
+			name,
+			kind,
+			group,
+			path: rel,
+			status: 'Live',
+			usedBy: usedBy.get(name) ?? [],
+			contract,
+			...(screenshots ? { screenshots } : {})
+		};
 	};
 	return {
 		pages: pageFiles.map((f) => toEntry(f, 'page')).sort((a, b) => a.name.localeCompare(b.name)),

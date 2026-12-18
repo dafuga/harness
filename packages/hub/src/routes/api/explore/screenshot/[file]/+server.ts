@@ -1,0 +1,35 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import type { RequestHandler } from '@sveltejs/kit';
+
+const SAFE_PNG_RE = /^[a-z0-9-]+\.png$/;
+
+function findSnapDir(startDir: string): string | null {
+	let dir = resolve(startDir);
+	for (let i = 0; i < 6; i++) {
+		const candidate = join(dir, 'design-snapshots', '2026-12-18-built');
+		if (existsSync(candidate)) return candidate;
+		const parent = resolve(dir, '..');
+		if (parent === dir) break;
+		dir = parent;
+	}
+	return null;
+}
+
+export const GET: RequestHandler = async ({ params }) => {
+	const file = params.file ?? '';
+	if (!SAFE_PNG_RE.test(file)) {
+		return new Response('Invalid screenshot filename.', { status: 400 });
+	}
+	const snapDir = findSnapDir(process.cwd());
+	if (!snapDir) return new Response('Snapshot directory not found.', { status: 404 });
+	const full = join(snapDir, file);
+	if (!existsSync(full)) return new Response('Screenshot not found.', { status: 404 });
+	return new Response(readFileSync(full), {
+		status: 200,
+		headers: {
+			'content-type': 'image/png',
+			'cache-control': 'public, max-age=300'
+		}
+	});
+};

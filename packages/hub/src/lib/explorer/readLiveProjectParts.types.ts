@@ -1,6 +1,18 @@
 export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
 export type ExplorerPartStatus = 'Live' | 'Complete' | 'Built' | 'Design only';
 
+export interface ExplorerPartContract {
+	inputs: string[];
+	outputs: string[];
+	states: string[];
+	errors: string[];
+}
+
+export interface ExplorerPartScreenshots {
+	desktop?: string;
+	phone?: string;
+}
+
 export interface ExplorerFactorySummary {
 	name: string;
 	summary: string;
@@ -17,6 +29,8 @@ export interface ExplorerUiPartSummary {
 	path: string;
 	status: ExplorerPartStatus;
 	usedBy: string[];
+	contract?: ExplorerPartContract;
+	screenshots?: ExplorerPartScreenshots;
 }
 
 export interface LiveProjectPartsSnapshot {

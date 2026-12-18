@@ -41,6 +41,7 @@
 
 <script lang="ts">
 	import type { LiveProjectPartsSnapshot } from '../../lib/explorer/readLiveProjectParts.types';
+	import ExplorePartDetail from '../components/explorer/ExplorePartDetail.svelte';
 	import HubProjectFactoriesPage from './HubProjectFactoriesPage.svelte';
 
 	type ExploreTab = 'pages' | 'components' | 'factories';
@@ -105,6 +106,13 @@
 			<div class="exp-grid">
 				{#each activeList as item (item.path)}
 					<button type="button" class="exp-card" onclick={() => (selectedName = item.name)}>
+						{#if item.screenshots?.desktop}
+							<img
+								class="exp-thumb"
+								src={item.screenshots.desktop}
+								alt="{item.name} dark preview"
+							/>
+						{/if}
 						<div class="exp-card-top">
 							<strong>{item.name}</strong>
 							<span class="exp-pill">{item.status}</span>
@@ -129,14 +137,7 @@
 			</p>
 		</aside>
 	{:else if selectedUiPart}
-		<aside class="exp-detail" aria-label="{selectedUiPart.name} details">
-			<h2>{selectedUiPart.name}</h2>
-			<p class="exp-meta">Source: {selectedUiPart.path}</p>
-			<p class="exp-meta">
-				Status: {selectedUiPart.status} · Group: {selectedUiPart.group} · Used by:
-				{selectedUiPart.usedBy.join(', ') || 'Top-level route'}
-			</p>
-		</aside>
+		<ExplorePartDetail part={selectedUiPart} />
 	{/if}
 </div>
 
@@ -202,6 +203,12 @@
 	}
 	.exp-card {
 		cursor: pointer;
+	}
+	.exp-thumb {
+		width: 100%;
+		height: auto;
+		border-radius: var(--hx-radius-small);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
 	}
 	.exp-card-top {
 		display: flex;
