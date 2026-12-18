@@ -1,0 +1,65 @@
+{
+	"name": "k885-columns",
+	"goal": "Keep 18 wide glyphs visible on mobile across platform fonts without page overflow.",
+	"createdAt": "2026-12-16T14:17:50.099Z",
+	"updatedAt": "2026-12-16T14:20:09.760Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T14:18:05.642Z",
+			"evidence": "Linux mobile test measured 17.396 versus 18 required at 390px. Linux Chromium with Noto Sans independently measured 17.326 in both columns."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T14:18:06.886Z",
+			"evidence": "The existing mobile case uses only the host font and passed on macOS. Retain measured M and cover the 0.91em Noto Sans width on every platform."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T14:20:07.065Z",
+			"evidence": "Recorded test at 9f4d715d77 failed toBeGreaterThanOrEqual(18) for 220px at 14px with wide fallback glyphs."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T14:20:09.760Z",
+			"evidence": "Reduced horizontal row and cell padding by four pixels per side at widths up to 400px. Vertical spacing and type remain unchanged."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

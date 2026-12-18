@@ -102,9 +102,9 @@ summary {
 }
 @container (max-width: 400px) {
 	:global(table.entity-cases-table) :global(tbody) tr {
-		padding: var(--hx-space-8);
+		padding: var(--hx-space-8) var(--hx-space-4);
 	}
 	td {
-		padding: var(--hx-space-8);
+		padding: var(--hx-space-8) var(--hx-space-4);
 	}
 }

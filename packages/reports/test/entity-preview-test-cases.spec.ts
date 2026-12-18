@@ -63,8 +63,11 @@ test('mobile test values have readable columns without widening the page', async
 			blocks.map((block) => {
 				const canvas = document.createElement('canvas');
 				const context = canvas.getContext('2d')!;
-				context.font = getComputedStyle(block).font;
-				return block.getBoundingClientRect().width / context.measureText('M').width;
+				const style = getComputedStyle(block);
+				context.font = style.font;
+				// Noto Sans on Linux needs about 0.91em for M, even when the host font is narrower.
+				const wideM = Math.max(context.measureText('M').width, parseFloat(style.fontSize) * 0.91);
+				return block.getBoundingClientRect().width / wideM;
 			})
 		);
 	expect(capacities).toHaveLength(2);
