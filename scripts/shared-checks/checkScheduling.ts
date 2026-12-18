@@ -17,22 +17,33 @@ export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	);
 }
 
-export function allowsE2e(): boolean {
-	if (process.platform !== 'darwin' || process.env.GITHUB_ACTIONS === 'true') return true;
+function localCheckNode(): string {
 	try {
 		const tracker = JSON.parse(
 			readFileSync(join(homedir(), '.config', 'harness', 'tracker.json'), 'utf8')
 		);
-		return tracker.node === 'harbor-mbp-2';
+		if (typeof tracker.node === 'string') return tracker.node;
 	} catch {
-		return /^harbor-mbp-2(?:\.|$)/i.test(hostname());
+		/* Fall back to the local hostname when no tracker config is present. */
 	}
+	return hostname();
+}
+
+export function isDedicatedRunner(): boolean {
+	if (process.platform !== 'darwin' || process.env.GITHUB_ACTIONS === 'true') return true;
+	return /^harbor-mbp-2(?:\.|$)/i.test(localCheckNode());
+}
+
+export function allowsE2e(): boolean {
+	if (process.platform !== 'darwin' || process.env.GITHUB_ACTIONS === 'true') return true;
+	if (process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E === '0') return isDedicatedRunner();
+	return /^(?:harbor-mbp-2|daniel-primary-mbp)(?:\.|$)/i.test(localCheckNode());
 }
 
 export function backgroundArguments(args: string[]): string[] {
 	// Keep background QoS (E-core pinning + throttled I/O) for interactive Macs, not the dedicated runner.
 	const priority =
-		process.platform === 'darwin' && !allowsE2e() ? ['/usr/sbin/taskpolicy', '-b'] : [];
+		process.platform === 'darwin' && !isDedicatedRunner() ? ['/usr/sbin/taskpolicy', '-b'] : [];
 	return ['-n', String(Math.max(0, 10 - getPriority())), ...priority, ...args];
 }
 

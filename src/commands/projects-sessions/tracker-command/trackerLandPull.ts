@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { LandingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
-import { ensureLandingChecked } from './trackerLandingCheck';
+import { CandidateBehindBaseError, ensureLandingChecked } from './trackerLandingCheck';
 
 /** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
@@ -27,7 +27,14 @@ export async function trackerLandPull(
 		throw new ExpectedCliError('Managed direct landing is available for dafuga/harness only.');
 	for (let attempt = 0; attempt < 4; attempt++) {
 		const common: CommonTicket = { repo: original.repo, id, pr, ticket: randomUUID() };
-		const candidate = await prepareLanding(original, target, { common, queue, git });
+		let candidate: Awaited<ReturnType<typeof prepareLanding>>;
+		try {
+			candidate = await prepareLanding(original, target, { common, queue, git });
+		} catch (error) {
+			if (!(error instanceof CandidateBehindBaseError)) throw error;
+			original = await git.checkout();
+			continue;
+		}
 		signal.throwIfAborted();
 		const merged = await claimAndMerge(candidate, { common, queue, git, signal });
 		if (merged) return merged;

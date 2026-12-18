@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import {
 	assertSharedCheckScript,
 	e2eRequiredHost,
+	isBehindDefaultBranch,
 	remoteCancelInvocation,
 	remoteCheckInvocation,
 	repositoryName,
@@ -19,6 +20,12 @@ import type {
 	LandingPort
 } from './trackerLandPull.types';
 import type { LandingCheckRunner, LandingOptions } from './trackerLandingRemote.types';
+
+export class CandidateBehindBaseError extends ExpectedCliError {
+	constructor() {
+		super('The exact candidate is behind the default branch. Rebase the candidate and resubmit.');
+	}
+}
 
 export async function runLandingCheck(
 	runner: LandingCheckRunner,
@@ -41,6 +48,7 @@ export async function runLandingCheck(
 		maxAttempts
 	);
 	if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
+	if (isBehindDefaultBranch(local.stdout)) throw new CandidateBehindBaseError();
 	const host = e2eRequiredHost(local.stdout);
 	if (!host) throw new ExpectedCliError(`Landing command failed: bun run${local.reason}`);
 	const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
@@ -98,6 +106,7 @@ async function checkOnHost(
 			options
 		);
 		if (result.ok) return result.stdout;
+		if (isBehindDefaultBranch(result.stdout)) throw new CandidateBehindBaseError();
 		if (result.disconnected)
 			throw new ExpectedCliError(
 				`Lost the connection to ${host} during the shared check${result.reason}. This is not a check failure: it may still be running there. Run tracker land again to reattach.`
