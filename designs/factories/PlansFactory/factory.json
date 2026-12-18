@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "name": "PlansFactory",
+  "summary": "Supplies the Hub Plans list and plan detail step views.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "wayfinder-maps",
+      "plan-documents"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "plans:read",
+      "scope": "authorized-plans",
+      "limits": {
+        "maxPerRun": 100
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-plans",
+      "summary": "Reads authorized Wayfinder maps and plan documents with ticket progress counts.",
+      "kind": "code",
+      "inputs": [
+        "authorized-plans"
+      ],
+      "outputs": [
+        "plans-with-progress"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "format-plan-summary-cards",
+      "summary": "Formats plan summary cards with done X of Y progress and Open steps targets.",
+      "kind": "code",
+      "inputs": [
+        "plans-with-progress"
+      ],
+      "outputs": [
+        "plan-summary-cards"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "read-plans"
+      ]
+    },
+    {
+      "id": "load-plan-detail",
+      "summary": "Loads selected plan detail sections, decisions, and checklist items.",
+      "kind": "code",
+      "inputs": [
+        "plan-summary-cards",
+        "selected-plan"
+      ],
+      "outputs": [
+        "plan-detail"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "format-plan-summary-cards"
+      ]
+    },
+    {
+      "id": "handle-plan-states",
+      "summary": "Handles empty and unavailable plan states cleanly.",
+      "kind": "code",
+      "inputs": [
+        "plans-with-progress",
+        "plan-detail"
+      ],
+      "outputs": [
+        "plan-state"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "load-plan-detail"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "authorized-plans",
+        "type": "string",
+        "description": "Authorized Wayfinder maps and plan documents with ticket progress counts."
+      },
+      {
+        "name": "selected-plan",
+        "type": "string",
+        "description": "The selected plan whose detail sections, decisions, and checklist items are loaded."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "plan-summary-cards",
+        "type": "string",
+        "description": "Plan summary cards with done X of Y progress and Open steps targets."
+      },
+      {
+        "name": "plan-detail",
+        "type": "string",
+        "description": "Selected plan detail sections, decisions, and checklist items."
+      },
+      {
+        "name": "plan-state",
+        "type": "string",
+        "description": "Clean empty or unavailable plan state when no plan is available."
+      }
+    ],
+    "errors": [
+      {
+        "code": "EMPTY_PLANS",
+        "when": "No authorized plans are available."
+      },
+      {
+        "code": "PLAN_UNAVAILABLE",
+        "when": "The selected plan or its detail is unavailable."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "empty"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for authorized plans and any selected plan detail."
+      },
+      {
+        "id": "ready",
+        "description": "Plans list and selected plan detail are ready to show."
+      },
+      {
+        "id": "empty",
+        "description": "No plans are available or the selected plan is unavailable, shown cleanly."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "plans loaded and formatted"
+      },
+      {
+        "from": "waiting",
+        "to": "empty",
+        "on": "empty or unavailable plan state"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "supply-plans-views",
+      "steps": [
+        "read-plans",
+        "format-plan-summary-cards",
+        "load-plan-detail",
+        "handle-plan-states"
+      ],
+      "description": "Reads authorized plans, formats summary cards, loads selected plan detail, and handles empty or unavailable states cleanly."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-plans",
+      "failure": "No authorized Wayfinder maps or plan documents are available.",
+      "handling": "Show a clean empty plan state."
+    },
+    {
+      "action": "load-plan-detail",
+      "failure": "The selected plan detail is unavailable.",
+      "handling": "Show a clean unavailable plan state."
+    },
+    {
+      "action": "handle-plan-states",
+      "failure": "Plan data is empty or unavailable.",
+      "handling": "Present the empty or unavailable state cleanly instead of failing."
+    }
+  ],
+  "data": [
+    {
+      "name": "plans-with-progress",
+      "owner": "hub",
+      "fields": [
+        "planId",
+        "title",
+        "done",
+        "total"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "plan-summary-cards",
+      "owner": "hub",
+      "fields": [
+        "planId",
+        "progress",
+        "openStepsTargets"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "plan-detail",
+      "owner": "hub",
+      "fields": [
+        "sections",
+        "decisions",
+        "checklistItems"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
