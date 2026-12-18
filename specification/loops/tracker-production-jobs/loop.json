@@ -2,7 +2,7 @@
 	"name": "tracker-production-jobs",
 	"goal": "Prove authoritative jobs obey ownership and use isolated delivery transports",
 	"createdAt": "2026-12-18T15:02:45.334Z",
-	"updatedAt": "2026-12-18T15:03:15.190Z",
+	"updatedAt": "2026-12-18T15:15:37.386Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T15:15:28.004Z",
+			"evidence": "Recorded 404 instead of 503 for both authoritative draft and backup before selection."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T15:15:32.294Z",
+			"evidence": "Routes and schedules now use per-job ownership on authoritative deployments."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-18T15:15:37.386Z",
+			"evidence": "Recorded six passing unchanged workerd integration tests including inactive guards."
 		},
 		{
 			"id": "siblings",
