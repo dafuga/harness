@@ -33,6 +33,19 @@ struct CloudGrants {
     private struct Receipt: Decodable { let ok: Bool }
     let post: (URLRequest) async throws -> Data
 
+    static func endpoint(_ testHost: String?) throws -> URL {
+        guard let testHost, !testHost.isEmpty else {
+            return URL(string: "https://dafuga-harness.pages.dev/api/cloud-grants/")!
+        }
+        let labels = testHost.components(separatedBy: ".")
+        guard labels.count == 4, labels.first == "harness-tracker-hub-duet-test",
+              labels.suffix(2) == ["workers", "dev"], !labels[1].isEmpty,
+              labels[1].utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }),
+              let url = URL(string: "https://\(testHost)/api/cloud-grants/")
+        else { throw BrokerError.invalidOrigin }
+        return url
+    }
+
     static let live = CloudGrants { request in
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
@@ -61,7 +74,7 @@ struct CloudGrants {
         let input: [Any] = ["cloud-grants-v1", action] + fields.map { $0.1 }
         var body = Dictionary(uniqueKeysWithValues: fields)
         body["signature"] = try BrokerProtocol.base64url(sign(JSONSerialization.data(withJSONObject: input)))
-        let endpoint = URL(string: "https://dafuga-harness.pages.dev/api/cloud-grants/")!
+        let endpoint = try Self.endpoint(Bundle.main.infoDictionary?["HarnessCloudGrantTestHost"] as? String)
         var request = URLRequest(url: endpoint.appendingPathComponent(action), timeoutInterval: 10)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

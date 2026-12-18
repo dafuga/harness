@@ -4,6 +4,13 @@ import CryptoKit
 @main
 struct CloudGrantTests {
     @MainActor static func main() async throws {
+        let testHost = "harness-tracker-hub-duet-test.example.workers.dev"
+        let testURL = try CloudGrants.endpoint(testHost)
+        precondition(testURL.absoluteString == "https://\(testHost)/api/cloud-grants/")
+        for host in ["example.org", testHost + ".example.org", "harness-tracker-hub-duet-test.x@evil.workers.dev"] {
+            do { _ = try CloudGrants.endpoint(host); fatalError() }
+            catch BrokerError.invalidOrigin {}
+        }
         let now: Int64 = 1700000000000
         let id = "12345678-1234-4234-8234-123456789abc"
         let row = """
