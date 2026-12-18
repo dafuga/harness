@@ -50,6 +50,11 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		});
 		expect(await refresh(a)).toBe(first);
 		expect(await record('task', 'after-push', data.signal)).toBe(true);
+		hub.link.transport.mockImplementationOnce(async (request) => {
+			await send(request);
+			throw new DOMException('lost renewal reply', 'TimeoutError');
+		});
+		expect(await refresh(a), 'single renewal timeout').toBe(first);
 		hub.disabled.add('starts');
 		const partial = (await refresh(a))!;
 		expect(first.valid()).toBe(false);
