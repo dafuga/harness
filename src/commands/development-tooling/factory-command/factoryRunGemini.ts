@@ -101,7 +101,11 @@ export function decodeGeminiReply(request: FactoryRunModelRequest, stdout: strin
 	if (direct.success) return direct.data;
 	const coerced = request.schema.safeParse(coerceTopLevelKeys(request, parsed));
 	if (coerced.success) return coerced.data;
-	return fail('E_MODEL_OUTPUT', 'Invalid Gemini factory response.');
+	const issues = coerced.error.issues
+		.slice(0, 3)
+		.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.code}`)
+		.join('; ');
+	return fail('E_MODEL_OUTPUT', `Invalid Gemini factory response (${issues}).`);
 }
 
 function buildPrompt(request: FactoryRunModelRequest, prompt: string, retryNote = ''): string {
