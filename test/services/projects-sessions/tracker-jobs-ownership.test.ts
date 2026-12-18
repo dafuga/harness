@@ -94,11 +94,11 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 			})
 		},
 		errors
-	)!;
+	);
+	if (!jobs) throw new Error('Missing jobs');
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
-	const { runtime } = data;
 	const api = (path: string) =>
-		trackerNodeApi(new Request('http://fixture.invalid' + path), runtime, service, 'fixture');
+		trackerNodeApi(new Request('http://mock.test' + path), data.runtime, service, 'fixture');
 	f.service.enqueue({ kind: 'autolaunch', key: 'summary', payload: {} });
 	const running = jobs.run(stop.signal);
 	try {
