@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "name": "AgentsFactory",
+  "summary": "Supplies the Hub Agents list, live run status, and chat overlay targets from authorized agent sessions.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "agent-sessions"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "sessions:read",
+      "scope": "authorized-agents",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-agent-sessions",
+      "summary": "Read authorized active and idle agent sessions with current task, model, and status.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "agent-sessions"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "outsideActions": [
+        "sessions:read"
+      ]
+    },
+    {
+      "id": "format-agent-cards",
+      "summary": "Format agent cards with desktop and phone display names and Open chat targets.",
+      "kind": "code",
+      "inputs": [
+        "agent-sessions"
+      ],
+      "outputs": [
+        "agent-cards"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "read-agent-sessions"
+      ]
+    },
+    {
+      "id": "classify-agent-status",
+      "summary": "Distinguish running, waiting, blocked, and idle states using shared status tokens.",
+      "kind": "code",
+      "inputs": [
+        "agent-cards"
+      ],
+      "outputs": [
+        "classified-agents"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "format-agent-cards"
+      ]
+    },
+    {
+      "id": "resolve-chat-handoff",
+      "summary": "Resolve bottom-right desktop overlay or full-screen phone sheet chat handoff payloads.",
+      "kind": "code",
+      "inputs": [
+        "classified-agents"
+      ],
+      "outputs": [
+        "handoff-payloads"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "classify-agent-status"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "authorized-agent-sessions",
+        "type": "array",
+        "description": "Authorized active and idle agent sessions with current task, model, and status."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "agent-cards",
+        "type": "array",
+        "description": "Agent cards with desktop and phone display names, shared status tokens, and Open chat targets."
+      },
+      {
+        "name": "handoff-payloads",
+        "type": "array",
+        "description": "Chat handoff payloads for a bottom-right desktop overlay or full-screen phone sheet."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NO_AUTHORIZED_SESSIONS",
+        "when": "No authorized active or idle agent sessions are available."
+      },
+      {
+        "code": "UNKNOWN_STATUS",
+        "when": "An agent session status cannot be mapped to a shared status token."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for authorized agent sessions."
+      },
+      {
+        "id": "running",
+        "description": "At least one agent is running."
+      },
+      {
+        "id": "blocked",
+        "description": "At least one agent is blocked."
+      },
+      {
+        "id": "idle",
+        "description": "Agents are idle."
+      },
+      {
+        "id": "ready",
+        "description": "Agent cards and chat handoff payloads are ready."
+      },
+      {
+        "id": "failed",
+        "description": "Agent data cannot be supplied."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "agent-cards-ready"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "no-authorized-sessions"
+      },
+      {
+        "from": "waiting",
+        "to": "running",
+        "on": "agent-running"
+      },
+      {
+        "from": "waiting",
+        "to": "blocked",
+        "on": "agent-blocked"
+      },
+      {
+        "from": "waiting",
+        "to": "idle",
+        "on": "agents-idle"
+      },
+      {
+        "from": "running",
+        "to": "ready",
+        "on": "agent-cards-ready"
+      },
+      {
+        "from": "running",
+        "to": "failed",
+        "on": "unknown-status"
+      },
+      {
+        "from": "blocked",
+        "to": "ready",
+        "on": "agent-cards-ready"
+      },
+      {
+        "from": "blocked",
+        "to": "failed",
+        "on": "unknown-status"
+      },
+      {
+        "from": "idle",
+        "to": "ready",
+        "on": "agent-cards-ready"
+      },
+      {
+        "from": "idle",
+        "to": "failed",
+        "on": "read-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "supply-agents-list",
+      "steps": [
+        "read-agent-sessions",
+        "format-agent-cards",
+        "classify-agent-status",
+        "resolve-chat-handoff"
+      ],
+      "description": "Read authorized sessions, format cards, classify status with shared tokens, and resolve chat handoff payloads."
+    },
+    {
+      "name": "desktop-chat-handoff",
+      "steps": [
+        "read-agent-sessions",
+        "format-agent-cards",
+        "classify-agent-status",
+        "resolve-chat-handoff"
+      ],
+      "description": "Resolve a bottom-right desktop overlay chat handoff payload for the selected agent."
+    },
+    {
+      "name": "phone-chat-handoff",
+      "steps": [
+        "read-agent-sessions",
+        "format-agent-cards",
+        "classify-agent-status",
+        "resolve-chat-handoff"
+      ],
+      "description": "Resolve a full-screen phone sheet chat handoff payload for the selected agent."
+    }
+  ],
+  "failures": [
+    {
+      "action": "sessions:read",
+      "failure": "No authorized active or idle agent sessions are available.",
+      "handling": "Return NO_AUTHORIZED_SESSIONS and transition to failed."
+    },
+    {
+      "action": "classify-agent-status",
+      "failure": "A session status cannot be mapped to a shared status token.",
+      "handling": "Return UNKNOWN_STATUS and transition to failed."
+    },
+    {
+      "action": "resolve-chat-handoff",
+      "failure": "No Open chat target is available for an agent.",
+      "handling": "Omit the handoff payload for that agent and keep its card in the Agents list."
+    }
+  ],
+  "data": [
+    {
+      "name": "agent-sessions",
+      "owner": "owner",
+      "fields": [
+        "agent",
+        "current-task",
+        "model",
+        "status"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "agent-cards",
+      "owner": "owner",
+      "fields": [
+        "desktop-display-name",
+        "phone-display-name",
+        "status-token",
+        "open-chat-target"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "handoff-payloads",
+      "owner": "owner",
+      "fields": [
+        "agent",
+        "surface",
+        "target"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
