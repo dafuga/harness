@@ -1,0 +1,180 @@
+<script module lang="ts">
+	import { duetTasksExample } from './duetTasks.examples';
+	export const example = {
+		task: duetTasksExample[0],
+		positionLabel: '1 of 2'
+	};
+</script>
+
+<script lang="ts">
+	import type { DuetTaskItem } from './duetTasks.types';
+	import TaskBottomInput from './TaskBottomInput.svelte';
+	import TaskDetailHeader from './TaskDetailHeader.svelte';
+	import TaskMessageBubble from './TaskMessageBubble.svelte';
+	import TaskOptionList from './TaskOptionList.svelte';
+	import TaskStepsCard from './TaskStepsCard.svelte';
+
+	let {
+		task,
+		sectionLabel = 'Important',
+		positionLabel = '',
+		showBack = false,
+		canPrev = false,
+		canNext = false,
+		onBack,
+		onPrev,
+		onNext,
+		onChooseOption,
+		onDone,
+		onReply,
+		onAttach,
+		onVoice
+	}: {
+		task: DuetTaskItem;
+		sectionLabel?: string;
+		positionLabel?: string;
+		showBack?: boolean;
+		canPrev?: boolean;
+		canNext?: boolean;
+		onBack?: () => void;
+		onPrev?: () => void;
+		onNext?: () => void;
+		onChooseOption?: (task: DuetTaskItem, optionId: string) => void;
+		onDone?: (task: DuetTaskItem) => void;
+		onReply?: (task: DuetTaskItem, text: string) => void;
+		onAttach?: () => void;
+		onVoice?: () => void;
+	} = $props();
+
+	let hasOpenQuestion = $derived(Boolean(task.options && task.options.length > 0));
+	let showDoneButton = $derived(task.state === 'ready' && !hasOpenQuestion && Boolean(onDone));
+</script>
+
+<section class="duet-detail" aria-label={task.title}>
+	<TaskDetailHeader
+		{sectionLabel}
+		{positionLabel}
+		{showBack}
+		{canPrev}
+		{canNext}
+		{onBack}
+		{onPrev}
+		{onNext}
+	/>
+
+	<div class="duet-detail-body">
+		<h1 class="duet-detail-title">{task.title}</h1>
+		{#if task.summary}
+			<p class="duet-detail-summary">{task.summary}</p>
+		{/if}
+		<p class="duet-detail-state">
+			<strong class="duet-state-word" data-state={task.state}>{task.stateLabel}</strong>
+			{#if task.updatedLabel}
+				<span> · {task.updatedLabel}</span>
+			{/if}
+		</p>
+
+		{#if showDoneButton}
+			<button type="button" class="duet-detail-done" onclick={() => onDone?.(task)}>
+				✓ Done
+			</button>
+		{/if}
+
+		{#if hasOpenQuestion && task.options}
+			<TaskOptionList
+				options={task.options}
+				onChoose={(optionId) => onChooseOption?.(task, optionId)}
+			/>
+		{/if}
+
+		{#if task.steps && task.steps.length > 0}
+			<TaskStepsCard steps={task.steps} />
+		{/if}
+
+		{#if task.messages && task.messages.length > 0}
+			<div class="duet-detail-thread">
+				{#each task.messages as message (message.id)}
+					<TaskMessageBubble {message} />
+				{/each}
+			</div>
+		{/if}
+	</div>
+
+	<footer class="duet-detail-foot">
+		<TaskBottomInput mode="reply" onSubmit={(text) => onReply?.(task, text)} {onAttach} {onVoice} />
+	</footer>
+</section>
+
+<style>
+	.duet-detail {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr) auto;
+		height: 100%;
+		min-width: 0;
+		background: var(--hx-color-background);
+		color: var(--hx-color-text);
+	}
+
+	.duet-detail-body {
+		display: grid;
+		align-content: start;
+		gap: var(--hx-space-14);
+		padding: var(--hx-space-20) var(--hx-space-24);
+		overflow-y: auto;
+	}
+
+	.duet-detail-title {
+		margin: 0;
+		font-size: var(--hx-type-size-2xl);
+		line-height: var(--hx-style-leading-tight);
+		font-weight: var(--hx-style-weight-bold);
+	}
+
+	.duet-detail-summary {
+		margin: 0;
+		font-size: var(--hx-type-size-base);
+		line-height: var(--hx-style-leading-copy);
+		color: var(--hx-color-text-muted);
+	}
+
+	.duet-detail-state {
+		margin: 0;
+		font-size: var(--hx-type-size-sm);
+		color: var(--hx-color-text-muted);
+	}
+
+	.duet-state-word[data-state='working'] {
+		color: var(--hx-color-info);
+	}
+
+	.duet-state-word[data-state='needs-input'] {
+		color: var(--hx-color-warning);
+	}
+
+	.duet-state-word[data-state='ready'],
+	.duet-state-word[data-state='done'] {
+		color: var(--hx-color-success);
+	}
+
+	.duet-detail-done {
+		justify-self: start;
+		min-height: var(--hx-space-44);
+		padding: 0 var(--hx-space-18);
+		border: 0;
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-bubble);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		cursor: pointer;
+	}
+
+	.duet-detail-thread {
+		display: grid;
+		gap: var(--hx-space-10);
+	}
+
+	.duet-detail-foot {
+		padding: var(--hx-space-12) var(--hx-space-16) var(--hx-space-16);
+	}
+</style>
