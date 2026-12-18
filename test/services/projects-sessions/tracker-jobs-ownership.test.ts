@@ -112,15 +112,10 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 			autolaunch: { enabled: true },
 			native: { notification_tick: true }
 		});
+		const polling = { computer: node, state: 'polling', last_tick_at: expect.any(String) };
 		expect(await (await api('/autolaunch')).json()).toMatchObject({
 			enabled: true,
-			computers: expect.arrayContaining([
-				expect.objectContaining({
-					computer: node,
-					state: 'polling',
-					last_tick_at: expect.any(String)
-				})
-			])
+			computers: expect.arrayContaining([expect.objectContaining(polling)])
 		});
 		const old = jobs.current('/items')!.store;
 		await raceJobs(hub, data);
