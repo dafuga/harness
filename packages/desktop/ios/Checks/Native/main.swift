@@ -12,7 +12,38 @@ let flavor = "Debug"
 let flavor = "Release"
 #endif
 
+func tasksChecks() {
+    let tasks = "https://test.dafuga-harness.pages.dev/preview/tasks"
+    func release(_ address: String) -> URL? {
+        let digest = String(repeating: "a", count: 64)
+        let json = #"{"archive":"\#(digest)","version":"123","tasks":"\#(address)"}"#
+        return RemotePolicy.tasksDestination(Data(json.utf8))
+    }
+    let destination = release(tasks)
+    check(destination?.absoluteString == tasks, "bundled Hub release admits its exact Tasks URL")
+    check(RemotePolicy.tasksDestination(Data()) == nil && release(tasks + "?x") == nil
+          && release("https://other.invalid/preview/tasks") == nil
+          && release("http://test.dafuga-harness.pages.dev/preview/tasks") == nil,
+          "missing, foreign, insecure and parameterized Tasks manifests fail closed")
+    func admits(_ path: String, origin: (String, String) = ("capacitor", "localhost"),
+                tapped: Bool = true, frames: (Bool, Bool) = (true, true)) -> Bool? {
+        guard let url = URL(string: path) else { return false }
+        let tap = RemotePolicy.TasksTap(scheme: origin.0, host: origin.1, tapped: tapped,
+                                        sourceMain: frames.0, targetMain: frames.1)
+        return tap.permits(url, destination: destination)
+    }
+    check(admits(tasks) == true, "a bundled Tasks tap opens the isolated Hub")
+    check(admits(tasks, origin: ("https", "localhost")) == false
+          && admits(tasks, origin: ("capacitor", "other")) == false,
+          "remote frames cannot present Tasks")
+    check(admits(tasks, tapped: false) == false && admits(tasks, frames: (false, true)) == false
+          && admits(tasks, frames: (true, false)) == false, "scripts, child frames and popups cannot present Tasks")
+    check(["?data=sample", "#personal", "/", "/other"].allSatisfy { admits(tasks + $0) == nil },
+          "other destinations never enter the Tasks handler")
+}
+
 func policyChecks() {
+    tasksChecks()
     check(RemotePolicy.origin("https://relay.example.invalid") != nil, "an https origin of another machine is a relay")
     let refused = [
         "http://relay.example.invalid", "https://relay.example.invalid/", "https://relay.example.invalid/x",

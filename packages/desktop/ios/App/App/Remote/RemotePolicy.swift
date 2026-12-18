@@ -10,6 +10,42 @@ enum RemoteDebug {
 
 /// Which relays this phone asks at all.
 enum RemotePolicy {
+    // Only device builds paired with a verified Hub release include this signed manifest.
+    static let tasksURL: URL? = {
+        guard let file = Bundle.main.url(forResource: "hub-release", withExtension: "json", subdirectory: "public"),
+              let data = try? Data(contentsOf: file) else { return nil }
+        return tasksDestination(data)
+    }()
+
+    static func tasksDestination(_ data: Data) -> URL? {
+        struct Release: Decodable {
+            let archive: String
+            let version: String
+            let tasks: URL
+        }
+        guard let release = try? JSONDecoder().decode(Release.self, from: data),
+              release.archive.range(of: #"\A[a-f0-9]{64}\z"#, options: .regularExpression) != nil,
+              UInt64(release.version) != nil,
+              let host = release.tasks.host, host.hasSuffix(".dafuga-harness.pages.dev"),
+              release.tasks.absoluteString == "https://\(host)/preview/tasks"
+        else { return nil }
+        return release.tasks
+    }
+
+    /// Only a tap in the bundled main frame can present the isolated Hub browser.
+    struct TasksTap {
+        let scheme: String
+        let host: String
+        let tapped: Bool
+        let sourceMain: Bool
+        let targetMain: Bool
+
+        func permits(_ url: URL, destination: URL?) -> Bool? {
+            guard url.absoluteString == destination?.absoluteString else { return nil }
+            return scheme == "capacitor" && host == "localhost" && tapped && sourceMain && targetMain
+        }
+    }
+
     private static func local(_ host: String) -> Bool {
         ["localhost", "::1", "0.0.0.0"].contains(host) || host.hasPrefix("127.")
     }
