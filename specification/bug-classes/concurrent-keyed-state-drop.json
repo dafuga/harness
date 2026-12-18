@@ -1,0 +1,84 @@
+{
+	"schemaVersion": 1,
+	"revision": "60f70d7dc17c99e57262776e352041006ed8b758",
+	"bugClass": {
+		"id": "concurrent-keyed-state-drop",
+		"title": "Concurrent keyed events are dropped by single-slot state",
+		"cause": "A service stores only one in-flight item in a scalar field, so a new event with a different correlation key overwrites or is rejected while the first item remains active. The same cause occurs when event handling otherwise serializes or discards distinct keyed work instead of tracking each item independently.",
+		"criteria": "A runtime service receives multiple concurrently active events or requests distinguished by an identifier, but its in-flight state is represented by one scalar slot or equivalent single-item guard rather than keyed state. Include cases where later distinct-key work is overwritten, ignored, or rejected while earlier work is active.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "set",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "Map<",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "pairingId",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "accountOffer",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "this.account",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "if (this.",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "forEach",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["account", "pairingid", "offer", "service"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 5
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/",
+				"weight": 1
+			}
+		]
+	}
+}

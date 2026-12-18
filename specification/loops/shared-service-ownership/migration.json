@@ -6108,15 +6108,21 @@
 			"unit": "remote.service.host-pairing",
 			"from": "packages/remote/src/services/host-pairing-service/HostPairingService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/host-pairing-service/HostPairingService.ts",
-			"definition": "74ea9966a939dca22dcac76f0d33b02fe27275b79c638a44dceb71dd9af00712",
+			"definition": "751631ccacbb0f9a0c1f08e93c59d3144db3cf0ba551fb727e10b8c988a466c2",
 			"relocationDefinition": "4a40e61e9dd41177d106b1e6d73e1040b90d29be5ecaba311a76a91c200e708e",
 			"review": {
-				"commit": "5a8b539b4547a66290b0f8d78b5e2518e31ca7a3",
+				"commit": "60f70d7dc17c99e57262776e352041006ed8b758",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/host-pairing-service/HostPairingService.ts",
-				"definition": "74ea9966a939dca22dcac76f0d33b02fe27275b79c638a44dceb71dd9af00712",
-				"reason": "Removes the QR pairing offer and scan path; devices link through Google sign-in only (pbwpzd)."
+				"definition": "751631ccacbb0f9a0c1f08e93c59d3144db3cf0ba551fb727e10b8c988a466c2",
+				"reason": "Track concurrent live account pairing offers by pairingId instead of a single slot (rd76nr)."
 			},
 			"previousReviews": [
+				{
+					"commit": "5a8b539b4547a66290b0f8d78b5e2518e31ca7a3",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/host-pairing-service/HostPairingService.ts",
+					"definition": "74ea9966a939dca22dcac76f0d33b02fe27275b79c638a44dceb71dd9af00712",
+					"reason": "Removes the QR pairing offer and scan path; devices link through Google sign-in only (pbwpzd)."
+				},
 				{
 					"commit": "a99f5d168c7d69d28d9ee38382ab8b1f056f1db2",
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/host-pairing-service/HostPairingService.ts",
