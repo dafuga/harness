@@ -89,6 +89,11 @@
 			"unit": "reports.function.projects-sessions-home-snapshot-cache",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.shared-primitives-speech-mic-controller",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

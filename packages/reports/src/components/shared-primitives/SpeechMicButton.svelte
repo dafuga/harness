@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import HarnessIcon from '../explorer-ui/HarnessIcon.svelte';
-	import { createSpeechMicController } from './speechMicController';
+	import { createSpeechMicController, speechDictationAvailable } from './speechMicController';
 	import { fetchDictationStatus } from '../../lib/projects-sessions/speechDictation';
 	import type {
 		SpeechDictationMeta,
@@ -27,6 +27,7 @@
 		onStatus?: (message: string) => void;
 	} = $props();
 
+	const available = speechDictationAvailable();
 	let phase = $state<SpeechMicPhase>('idle');
 	let mock = $state(false);
 	const controller = createSpeechMicController(
@@ -44,6 +45,7 @@
 	);
 
 	onMount(() => {
+		if (!available) return;
 		const abortController = new AbortController();
 		void fetchDictationStatus(options, abortController.signal).then((status) => {
 			if (!abortController.signal.aborted && status.available && status.mock) {
@@ -72,21 +74,23 @@
 	);
 </script>
 
-<hx-span class="hx-mic-wrap" data-speech-state={phase} data-speech-mock={mock ? 'true' : undefined}>
-	<hx-button
-		type="button"
-		class="hx-mic-btn"
-		aria-label={buttonLabel}
-		aria-pressed={phase === 'recording'}
-		disabled={disabled || phase === 'starting' || phase === 'transcribing'}
-		onclick={toggle}
-	>
-		<HarnessIcon name={phase === 'recording' ? 'stop' : 'mic'} size={18} />
-	</hx-button>
-	{#if mock}
-		<hx-span class="hx-mic-mock" aria-label="Mock speech mode">MOCK</hx-span>
-	{/if}
-</hx-span>
+{#if available}
+	<hx-span class="hx-mic-wrap" data-speech-state={phase} data-speech-mock={mock ? 'true' : undefined}>
+		<hx-button
+			type="button"
+			class="hx-mic-btn"
+			aria-label={buttonLabel}
+			aria-pressed={phase === 'recording'}
+			disabled={disabled || phase === 'starting' || phase === 'transcribing'}
+			onclick={toggle}
+		>
+			<HarnessIcon name={phase === 'recording' ? 'stop' : 'mic'} size={18} />
+		</hx-button>
+		{#if mock}
+			<hx-span class="hx-mic-mock" aria-label="Mock speech mode">MOCK</hx-span>
+		{/if}
+	</hx-span>
+{/if}
 
 <style>
 	.hx-mic-wrap {

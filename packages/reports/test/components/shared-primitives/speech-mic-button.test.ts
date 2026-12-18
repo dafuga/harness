@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import SpeechMicButton from '../../../src/components/shared-primitives/SpeechMicButton.svelte';
+import { speechDictationHostKey } from '../../../src/components/shared-primitives/speechMicController';
 import {
 	appendDictationText,
 	startSpeechDictation
@@ -166,4 +167,13 @@ test('SpeechMicButton renders an accessible non-submitting mic button', () => {
 	expect(body).toContain('aria-label="Dictate to Chief of Staff"');
 	expect(body).toContain('aria-pressed="false"');
 	expect(body).toContain('data-speech-state="idle"');
+});
+
+test('SpeechMicButton renders nothing where the host has no dictation route', () => {
+	const { body } = render(SpeechMicButton, {
+		props: { label: 'Dictate answer', onTranscript: () => {} },
+		context: new Map([[speechDictationHostKey, false]])
+	});
+	expect(body).not.toContain('hx-mic-btn');
+	expect(body).not.toContain('Dictate answer');
 });

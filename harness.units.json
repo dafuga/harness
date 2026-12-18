@@ -4983,6 +4983,12 @@
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
+			"from": "packages/desktop/src/routes/+layout.svelte",
+			"specifier": "$reports/components/shared-primitives/speechMicController",
+			"to": "packages/reports/src/components/shared-primitives/speechMicController.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
 			"from": "packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeDirectAgents",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeDirectAgents.ts",

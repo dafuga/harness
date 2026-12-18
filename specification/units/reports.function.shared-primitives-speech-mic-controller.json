@@ -4,12 +4,17 @@
 	"uid": "u_3a6nqkomco",
 	"kind": "function",
 	"title": "speechMicController",
-	"responsibility": "Coordinates SpeechMicButton dictation phases so pending starts cannot overlap and destroy cancels active or pending sessions without uploading.",
+	"responsibility": "Coordinates SpeechMicButton dictation phases so pending starts cannot overlap and destroy cancels active or pending sessions without uploading, and carries whether the host offers dictation.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/components/shared-primitives/speechMicController.ts"],
-		"symbols": ["createSpeechMicController"]
+		"symbols": [
+			"createSpeechMicController",
+			"speechDictationHostKey",
+			"provideSpeechDictation",
+			"speechDictationAvailable"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -25,6 +30,12 @@
 				"type": "() => SpeechDictationOptions",
 				"required": false,
 				"description": "Supplies current dictation endpoint, language, mock fixture, or test adapter overrides when starting a session."
+			},
+			{
+				"name": "provideSpeechDictation.available",
+				"type": "boolean",
+				"required": true,
+				"description": "False when the host has no same-origin /api/speech route, so enclosed mic buttons render nothing and skip the status probe."
 			}
 		],
 		"outputs": [
@@ -32,6 +43,11 @@
 				"name": "createSpeechMicController",
 				"type": "SpeechMicController",
 				"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeechMicButton."
+			},
+			{
+				"name": "speechDictationAvailable",
+				"type": "boolean",
+				"description": "Whether an enclosed SpeechMicButton renders and probes; true unless an enclosing host provided false."
 			}
 		],
 		"errors": [],
@@ -58,6 +74,38 @@
 						"name": "createSpeechMicController",
 						"type": "SpeechMicController",
 						"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeechMicButton."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "provideSpeechDictation",
+				"inputs": [
+					{
+						"name": "provideSpeechDictation.available",
+						"type": "boolean",
+						"required": true,
+						"description": "False when the host has no same-origin /api/speech route, so enclosed mic buttons render nothing and skip the status probe."
+					}
+				],
+				"outputs": [
+					{
+						"name": "provideSpeechDictation",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "speechDictationAvailable",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "speechDictationAvailable",
+						"type": "boolean",
+						"description": "Whether an enclosed SpeechMicButton renders and probes; true unless an enclosing host provided false."
 					}
 				],
 				"errors": [],

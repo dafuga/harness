@@ -1,4 +1,5 @@
 // @harness-uid u_3a6nqkomco
+import { getContext, setContext } from 'svelte';
 import { startSpeechDictation } from '../../lib/projects-sessions/speechDictation';
 import type {
 	SpeechDictationEvents,
@@ -92,4 +93,16 @@ export function createSpeechMicController(
 			activeSession = startSpeechDictation(events, getOptions());
 		}
 	};
+}
+
+export const speechDictationHostKey = Symbol('speech-dictation-host');
+
+/** A host without a same-origin /api/speech route turns the dictation mic and its status probe off. */
+export function provideSpeechDictation(available: boolean): void {
+	setContext<boolean>(speechDictationHostKey, available);
+}
+
+/** Dictation is on unless an enclosing host declared it unavailable. */
+export function speechDictationAvailable(): boolean {
+	return getContext<boolean | undefined>(speechDictationHostKey) ?? true;
 }
