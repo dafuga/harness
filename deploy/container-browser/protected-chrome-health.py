@@ -47,12 +47,14 @@ def children(node):
     return [node.get_child_at_index(index) for index in range(node.get_child_count())]
 
 
-def browser_app(atspi, pid):
+def browser_snapshot(atspi, pid):
     deadline = monotonic() + 4
     while monotonic() < deadline:
         for app in children(atspi.get_desktop(0)):
             if app is not None and app.get_process_id() == pid:
-                return app
+                frames = children(app)
+                if frames and None not in frames:
+                    return app, set(frames)
         sleep(0.15)
     return None
 
@@ -116,12 +118,11 @@ def probe(url, classify, timeout=12):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             pid = int(os.readlink(PROFILE / 'SingletonLock').rsplit('-', 1)[-1])
             Atspi.set_timeout(1000, 1000)
-            app = browser_app(Atspi, pid)
-            if app is None:
+            snapshot = browser_snapshot(Atspi, pid)
+            if snapshot is None:
                 return 'unknown'
-            previous = set(children(app))
             with probe_window(pid, url):
-                return wait_for_status(Atspi, (app, previous), classify, monotonic() + timeout)
+                return wait_for_status(Atspi, snapshot, classify, monotonic() + timeout)
     except (AttributeError, GLib.Error, OSError, RuntimeError, SubprocessError, ValueError):
         # D-Bus, window manager and navigation failures reveal neither URLs nor page contents.
         return 'unknown'

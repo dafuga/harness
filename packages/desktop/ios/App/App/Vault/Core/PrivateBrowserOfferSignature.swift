@@ -6,7 +6,16 @@ enum PrivateBrowserExecutorPins {
     /// Broker origin to the executor's public key (x9.63, base64url), as printed by
     /// `harness credential executor-key` in the administrator install step. The key is public.
     /// An origin without a pin is refused, so private entry stays off until it is added.
-    static let keys: [String: String] = [:]
+    static let keys = validated(Bundle.main.infoDictionary ?? [:])
+
+    static func validated(_ info: [String: Any]) -> [String: String] {
+        guard let pin = info["HarnessMB2BrowserPublicKey"] as? String,
+              pin.utf8.count == 87,
+              let bytes = try? BrokerProtocol.decode(pin, size: 65),
+              (try? P256.Signing.PublicKey(x963Representation: bytes)) != nil
+        else { return [:] }
+        return ["https://pb-mb2.novaylo.com": pin]
+    }
 }
 
 extension BrokerClient {

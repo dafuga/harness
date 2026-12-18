@@ -62,6 +62,25 @@ def check_fixture(phase, probe):
 
 
 health = run_path('/opt/browser/protected-chrome-health.py')
+def verify_startup(snapshot):
+    from types import SimpleNamespace
+
+    # Chrome can register with AT-SPI before exposing its original window.
+    frames = iter([[], [None], ['original']])
+    app = SimpleNamespace(get_process_id=lambda: 42, get_child_count=lambda: len(current),
+                          get_child_at_index=lambda index: current[index])
+    desktop = SimpleNamespace(get_child_count=lambda: 1, get_child_at_index=lambda _: app)
+
+    def poll(_):
+        nonlocal current
+        current = next(frames)
+        return desktop
+
+    current = []
+    assert snapshot(SimpleNamespace(get_desktop=poll), 42) == (app, {'original'})
+
+
+verify_startup(health['browser_snapshot'])
 classify_google = health['classify_google']
 assert classify_google('https://myaccount.google.com/u/0/security') == 'ready'
 assert classify_google('https://myaccount.google.com/intro/security') == 'reauth-required'

@@ -34,7 +34,10 @@ private struct Command: Decodable {
             return try privateProof(path, payload: payload, sign: sign)
         }
         if let offerReply {
-            let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)
+            guard let executorKey else { throw BrokerError.invalidRequest }
+            let pins = PrivateBrowserExecutorPins.validated(["HarnessMB2BrowserPublicKey": executorKey])
+            let trusted = offerReply.offer?.profileRequest == true ? pins[origin] : executorKey
+            let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: trusted)
             guard let privateOffer = pinned else { throw BrokerError.invalidRequest }
             let now = Int64(Date().timeIntervalSince1970 * 1_000)
             let payload = if decision == "deny" {
@@ -152,7 +155,20 @@ private func verifyCard() throws -> Bool {
         && (try? JSONDecoder().decode(VaultEntry.self, from: bytes)) == nil
 }
 
+private func verifyBrowserPin() -> Bool {
+    let setting = "HarnessMB2BrowserPublicKey"
+    let pin = BrokerProtocol.base64url(P256.Signing.PrivateKey().publicKey.x963Representation)
+    let invalidPoint = BrokerProtocol.base64url(Data(repeating: 0, count: 65))
+    let invalid: [[String: Any]] = [
+        [:], [setting: 1], [setting: ""], [setting: "$(HARNESS_MB2_BROWSER_PUBLIC_KEY)"],
+        [setting: pin + "="], [setting: invalidPoint]
+    ]
+    return invalid.allSatisfy { PrivateBrowserExecutorPins.validated($0).isEmpty }
+        && PrivateBrowserExecutorPins.validated([setting: pin]) == ["https://pb-mb2.novaylo.com": pin]
+}
+
 private func verifyProfileUnlock() throws -> Bool {
+    guard verifyBrowserPin() else { return false }
     let profile = "harness-browser-google-slack"
     let runner = Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation
     let key = try BrokerProtocol.random32Bytes()

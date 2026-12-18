@@ -20,6 +20,23 @@ function summarize(result: PathClass): PathClass {
 	return result;
 }
 
+test('protected browser inputs are source, without treating unrelated native files as covered', () => {
+	const paths = [
+		'deploy/container-browser/protected-chrome-health.py',
+		'packages/desktop/ios/App/App/Info.plist',
+		'packages/desktop/ios/App/App/Vault/Core/PrivateBrowserOfferSignature.swift'
+	];
+	const desktop = {
+		...config,
+		workspaces: [...config.workspaces, { name: 'desktop', root: 'packages/desktop' }]
+	};
+	for (const path of paths) {
+		expect(classifyPath(path, desktop).classification, path).toBe('source');
+		expect(classifyPath(path.replace(/[^/]+\./u, 'Other.'), desktop).classification).toBe('other');
+		expect(classifyPath(path, { ...desktop, global: [path] }).classification).toBe('global');
+	}
+});
+
 test('Classifies paths by workspace and repository rules', () => {
 	const plans = [
 		'output/factory-runs/xtzw4j/plan-8475494-terra/files/output/build-plans/Home/run-1',
