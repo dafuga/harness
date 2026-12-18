@@ -23,14 +23,17 @@ import {
 	secret,
 	raceJobs
 } from '../../support/trackerJobsAuthority';
-test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
+async function racingProcesses() {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
 	const data = await synced(f.now);
 	const process = () => trackerJobsLease(data.runtime, hub.link, f.now);
-	const a = process(),
-		b = process();
 	const refresh = (client: ReturnType<typeof process>) => client.refresh(data.signal);
+	return { f, hub, data, process, a: process(), b: process(), refresh };
+}
+
+test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
+	const { f, hub, data, process, a, b, refresh } = await racingProcesses();
 	try {
 		const results = await Promise.all([refresh(a), refresh(b)]);
 		expect(results.filter(Boolean)).toHaveLength(1);
