@@ -1,0 +1,58 @@
+[
+	{
+		"id": "format-settings-display:call",
+		"lane": "call",
+		"description": "Verify format-settings-display returns declared outputs [settings-status-lines, dialog-actions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"account-profile",
+			"linked-computers",
+			"notification-status",
+			"validated-preferences"
+		],
+		"expectedOutputFields": [
+			"settings-status-lines",
+			"dialog-actions"
+		]
+	},
+	{
+		"id": "format-settings-display:failure",
+		"lane": "failure",
+		"description": "Verify format-settings-display honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"account-profile",
+			"linked-computers",
+			"notification-status",
+			"validated-preferences"
+		]
+	},
+	{
+		"id": "format-settings-display:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, unavailable].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"account-profile",
+			"linked-computers",
+			"notification-status",
+			"validated-preferences"
+		]
+	},
+	{
+		"id": "format-settings-display:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SettingsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"account-profile",
+			"linked-computers",
+			"notification-status",
+			"validated-preferences"
+		]
+	}
+]
