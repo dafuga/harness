@@ -1,3 +1,4 @@
+import { landingJobs, receiptLookup } from '../../support/trackerLandingAuthority';
 import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -80,21 +81,8 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	const data = await synced(f.now);
 	const stop = new AbortController();
 	const errors = vi.fn();
-	const spoke = { node, role: 'spoke' as const, links: [hub.link] };
-	const jobs = trackerJobsRuntime(
-		data.runtime,
-		{
-			...spoke,
-			jobs: (ownsJob) => ({
-				node,
-				role: 'hub',
-				now: f.now,
-				ownsJob,
-				notification: { ...f.options, queue: f.queue }
-			})
-		},
-		errors
-	);
+	const options = landingJobs(f, hub.link);
+	const jobs = trackerJobsRuntime(data.runtime, options, errors);
 	if (!jobs) throw new Error('Missing jobs');
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
 	const api = (path: string) =>
@@ -105,7 +93,11 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		await expect.poll(() => f.effects.length).toBe(1);
 		expect(errors).not.toHaveBeenCalled();
 		expect(jobs.current('/coordination/claim')).toBeDefined();
-		expect((await api('/coordination/landing')).status).toBe(503);
+		const lookup = () => trackerNodeApi(receiptLookup(), data.runtime, service, 'fixture');
+		expect(await (await lookup()).json()).toMatchObject({
+			allowed: true,
+			reason: 'remote receipt lookup'
+		});
 		expect((await api('/health')).status).toBe(200);
 		expect(await (await api('/status')).json()).toMatchObject({
 			role: 'spoke',
@@ -118,6 +110,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		const write = old.database.prepare('INSERT INTO meta(k,v) VALUES (?,?)');
 		f.at(f.now() + 30000);
 		expect(() => write.run('stale', '1')).toThrow(/lease lost/);
+		expect((await lookup()).status).toBe(503);
 		expect((await api('/backup/now')).status).toBe(503);
 		expect(data.runtime.store.getMeta('stale')).toBeNull();
 		expect(data.runtime.spokeStatus()).toMatchObject({ connected: true });

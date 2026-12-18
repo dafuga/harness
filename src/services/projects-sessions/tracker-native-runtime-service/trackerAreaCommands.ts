@@ -27,19 +27,14 @@ const claimRequest = z.strictObject({
 	session: z.string().regex(/^[a-f0-9]{64}$/)
 });
 function authorityPort(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	const local = options.role === 'hub';
+	const owns = (job: string) =>
+		options.role === 'hub' && (!options.ownsJob || options.ownsJob(job));
 	const post = hubSender(store, options);
-	if (local && (!options.ownsJob || options.ownsJob('claims'))) {
-		const claim = trackerAreaAuthority(store);
-		const landing = trackerLandingAuthority(store, options.now);
-		return {
-			claim: async (input: unknown) => claim(input, store.node),
-			landing: async (input: unknown) => landing(input, store.node)
-		};
-	}
-	const landing = local ? trackerLandingAuthority(store, options.now) : undefined;
+	const claim = owns('claims') ? trackerAreaAuthority(store) : undefined;
+	const landing = owns('landing') ? trackerLandingAuthority(store, options.now) : undefined;
 	return {
 		claim: async (input: unknown) => {
+			if (claim) return claim(input, store.node);
 			if (!post) throw new TrackerHostProcessError('This computer has no Tracker hub link');
 			return areaDecision.parse(await post('area-claim', input));
 		},

@@ -1,3 +1,4 @@
+import { contestedLanding } from '../../support/trackerLandingAuthority';
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -18,10 +19,10 @@ const target = { repo: 'fixture/project', id: 'fixture123', pr: 123 };
 const { repo, id, pr } = target;
 const signal = new AbortController().signal;
 
-function queueFixture() {
+function queueFixture(node = 'hub') {
 	const db = new DatabaseSync(':memory:');
 	onTestFinished(() => db.close());
-	const store = new TrackerPersistenceService(db, 'hub');
+	const store = new TrackerPersistenceService(db, node);
 	for (const itemId of [id, 'fixture456'])
 		store.appendLocal({ itemId, fields: { title: itemId, status: 'open' } });
 	let now = 1000;
@@ -123,7 +124,8 @@ test('tracker land reuses a passing shared-check receipt for the same tree and b
 	const recorded = port(receipt, 'harbor-mbp-2');
 	expect(recorded.allowed).toBe(true);
 	const git = gitFixture({ headSha: '9'.repeat(40), treeSha: tree });
-	const primaryQueue = async (req: LandingRequest) => port(req, 'daniel-primary-mbp');
+	const { store } = queueFixture('daniel-primary-mbp');
+	const primaryQueue = await contestedLanding(store, port, { ...candidate, action: 'wait' });
 	expect(await trackerLandPull({ id, pr }, primaryQueue, git, signal)).toContain('Merged');
 	expect(git.check).not.toHaveBeenCalled();
 	expect(git.merge).toHaveBeenCalledWith(repo, pr, '9'.repeat(40));
