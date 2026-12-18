@@ -188,6 +188,8 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 						return { model, costUsd: 0, data: { field0: sections } };
 					}
 					expect(prompt).toContain('every judge row');
+					expect(prompt).toContain('optional string state prop');
+					expect(prompt).toContain('data-state on the visible data-part');
 					expect(prompt).not.toContain('Code one UI part');
 					return { model, costUsd: 0, data: { 'ui-part-code': 'module' } };
 				}
@@ -199,7 +201,14 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 		return call({
 			prompt: id === 'code-part' ? 'Code one UI part' : 'Plan sections',
 			facts:
-				id === 'code-part' ? { 'judge-rows': [{ part: 'shell' }, { part: 'settings' }] } : facts
+				id === 'code-part'
+					? {
+							'judge-rows': [
+								{ part: 'shell' },
+								{ part: 'settings', states: ['empty', 'populated'] }
+							]
+						}
+					: facts
 		});
 	};
 	await expect(run('UIPlanFactory', 'plan-sections', { [label]: 'legacy prose' })).resolves.toEqual(

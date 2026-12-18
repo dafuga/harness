@@ -28,7 +28,12 @@ function hasChild(fields: ReturnType<typeof uiProps>) {
 function isSnippet(value: unknown) {
 	return value && typeof value === 'object' && 'snippetText' in value;
 }
-function mountData(target: string, source: string, selected: unknown) {
+function stateProps(state: string | undefined, snippets: string[]) {
+	if (state === undefined) return {};
+	if (snippets.includes('state')) throw Error('Cannot replace a snippet with a UI state');
+	return { state };
+}
+function mountData(target: string, source: string, selected: unknown, state?: string) {
 	const props = z.record(z.string(), z.json()).parse(selected);
 	const fields = mountFields(target, source);
 	const snippets: string[] = [];
@@ -46,6 +51,7 @@ function mountData(target: string, source: string, selected: unknown) {
 		props.children = 'Child content';
 		snippets.push('children');
 	}
+	Object.assign(props, stateProps(state, snippets));
 	return { props, snippets };
 }
 
@@ -55,20 +61,26 @@ export async function uiPartMount(
 	target: string,
 	source: string,
 	pageSlot = false
-) {
+): Promise<{
+	fixture: boolean;
+	entry: string;
+	mount?: { target: string; state?: string; props: Record<string, unknown> };
+}> {
+	const state = z.string().optional().parse(request.captureState);
 	const mountTarget = pageSlot ? 'document.querySelector("[data-page-slot]")' : 'document.body';
 	const component = 'import App from "/' + target + '";';
 	if (request.visualFixture === undefined) {
 		return {
 			fixture: false,
-			entry:
-				'import {mount} from "svelte"; ' + component + ' mount(App,{target:' + mountTarget + '});'
+			mount: state === undefined ? undefined : { target, state, props: { state } },
+			entry: `import {mount} from "svelte"; ${component}
+ mount(App,{target:${mountTarget},props:JSON.parse(${literal({ state })})});`
 		};
 	}
 	const verifier = './factoryRunUiVisualFixture';
 	const { uiVisualFixtureProps } = await import(verifier);
 	const selected: unknown = uiVisualFixtureProps(request);
-	const { props, snippets } = mountData(target, source, selected);
+	const { props, snippets } = mountData(target, source, selected, state);
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
@@ -80,10 +92,11 @@ export async function uiPartMount(
 		fixture: true,
 		entry,
 		mount:
+			state !== undefined ||
 			pageSlot ||
 			target.endsWith('/VaultRequests.svelte') ||
 			target === 'packages/hub/src/components/projects-sessions/VaultChief.svelte'
-				? { target, props }
+				? { target, state, props }
 				: undefined
 	};
 }

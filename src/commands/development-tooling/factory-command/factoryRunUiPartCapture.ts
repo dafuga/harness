@@ -9,22 +9,33 @@ import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
 import { uiStage } from './factoryRunUiStage';
 
+export const captureSizes = [
+	[1440, 900],
+	[768, 1024],
+	[390, 844]
+] as const;
 const origin = 'https://candidate.invalid';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 function requireProof(condition: unknown, reason: string): asserts condition {
 	if (!condition) throw Object.assign(new Error(reason), { code: 'PART_REVIEW_FAILED' });
 }
 
-async function inspect(page: Page, part: string, fixture: boolean, width: number) {
+async function inspect(
+	page: Page,
+	part: string,
+	width: number,
+	{ fixture, state }: { fixture: boolean; state?: string }
+) {
 	const results = await uiStage('inspect-' + width, () =>
 		page.locator('[data-part]').evaluateAll(
 			(nodes, selected) => {
 				const part = typeof selected === 'string' ? selected : selected.part;
+				const active = typeof selected === 'string' ? undefined : selected.state;
 				const hasContent = (node: Element) => {
 					const label = (node as HTMLElement).innerText?.trim();
 					return Boolean(
 						label ||
-						(typeof selected === 'string'
+						(typeof selected === 'string' || !selected.fixture
 							? node.querySelector('svg,img,button,input')
 							: Array.from(node.querySelectorAll('img,svg')).some((image) => {
 									const rect = image.getBoundingClientRect();
@@ -56,10 +67,11 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 					const meaningful = hasContent(node);
 					const contained = view.document.documentElement.scrollWidth <= view.innerWidth;
 					const fits = contained && box.left >= 0 && box.right <= view.innerWidth;
-					return { part: node.getAttribute('data-part'), visible, meaningful, fits };
+					const marker = active === undefined ? {} : { state: node.getAttribute('data-state') };
+					return { part: node.getAttribute('data-part'), visible, meaningful, fits, ...marker };
 				});
 			},
-			fixture ? { part } : part
+			!fixture && state === undefined ? part : { part, fixture, state }
 		)
 	);
 	return results.filter((result) => result.part === part);
@@ -93,21 +105,33 @@ async function verifyClearance(page: Page, props: Record<string, unknown>) {
 async function observe(
 	page: Page,
 	part: string,
-	[width, height]: number[],
-	{ fixture, mount }: { fixture: boolean; mount?: Parameters<typeof verifyPageContent>[3] }
+	[width, height]: readonly number[],
+	{
+		fixture,
+		mount,
+		state
+	}: { fixture: boolean; mount?: Parameters<typeof verifyPageContent>[3]; state?: string }
 ) {
 	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
 	await uiStage('navigate-' + width, () =>
 		page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
 	);
-	const matches = await inspect(page, part, fixture, width);
-	const expected = { part, visible: true, meaningful: true, fits: true };
+	const matches = await inspect(page, part, width, { fixture, state });
+	const expected = {
+		...(state === undefined ? {} : { state }),
+		part,
+		visible: true,
+		meaningful: true,
+		fits: true
+	};
 	if (fixture && mount && isVaultClearance(part, mount.target)) {
 		await verifyClearance(page, mount.props);
 		expected.meaningful = false;
 	}
 	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
-	if (mount) await verifyPageContent(page, part, width, mount);
+	// Populated fixture rows are absent by design in loading, error and empty views.
+	if (fixture && mount && (state === undefined || state === 'populated'))
+		await verifyPageContent(page, part, width, mount);
 	const bytes = await uiStage('screenshot-' + width, () =>
 		page.screenshot({ type: 'png', timeout: 10000 })
 	);
@@ -122,18 +146,11 @@ export async function captureUiPart(
 	fixture: boolean,
 	mount?: Parameters<typeof verifyPageContent>[3]
 ) {
-	const sizes = fixture
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+	const state =
+		mount && 'state' in mount && typeof mount.state === 'string' ? mount.state : undefined;
 	const shots = [];
-	for (const size of sizes) shots.push(await observe(page, part, size, { fixture, mount }));
+	for (const size of captureSizes)
+		shots.push(await observe(page, part, size, { fixture, mount, state }));
 	return shots;
 }
 

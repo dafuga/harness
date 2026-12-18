@@ -1,21 +1,11 @@
-/// <reference types="vite/client" />
 import { createHash } from 'node:crypto';
 import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
-import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
+import { prepareUiTargets as prepare } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
-// Exercise the original registry handler before extraction and the independent host
-// implementation while registration lands in the coordinated CLI change.
-const [candidate] = Object.values(
-	import.meta.glob<(typeof EXTENDED_HANDLERS)[string]>(
-		'../src/commands/development-tooling/factory-command/factoryRunUiTargets.ts',
-		{ eager: true, import: 'prepareUiTargets' }
-	)
-);
-const prepare = candidate ?? EXTENDED_HANDLERS['target:prepare'];
 const item = 'ui42';
 const name = 'Inbox';
 const dir = 'output/build-plans/Inbox/run-1';
@@ -82,9 +72,14 @@ function fixture(repo: TemporaryRepo, overrides: Record<string, unknown> = {}) {
 
 test('prepares declared new and uniquely resolved existing files from the exact committed bytes', async () => {
 	await withTempRepo(async (repo) => {
-		const req = fixture(repo);
+		const states = [
+			{ name: 'empty', when: 'no mail', shows: 'Empty inbox' },
+			{ name: 'disabled', notApplicable: 'read only' },
+			{ name: 'populated', when: 'mail arrives', shows: 'Subjects' }
+		];
+		const req = fixture(repo, { uiWiring: { states } });
 		write(repo.root, planPath, 'uncommitted edit');
-		const common = { planSha256: req.planSha256 };
+		const common = { planSha256: req.planSha256, states: ['empty', 'populated'] };
 		const expected = [
 			{
 				...common,
@@ -106,7 +101,7 @@ test('prepares declared new and uniquely resolved existing files from the exact 
 			}
 		];
 		const start = performance.now();
-		const result = await prepare(repo.root, req);
+		const result = prepare(repo.root, req);
 		expect(result.prepared, 'expected verified plan-bound targets').toEqual(expected);
 		expect(result.ok).toBe(true);
 		expect(result.judgeRows).toEqual(expected.map((row) => ({ ...row, status: 'pending-review' })));
@@ -116,7 +111,7 @@ test('prepares declared new and uniquely resolved existing files from the exact 
 });
 
 test('keeps remaining object parts in order even when two sections share a file', async () => {
-	await withTempRepo(async (repo) => {
+	await withTempRepo((repo) => {
 		const req = fixture(repo, {
 			parts: ['heading', 'details', 'Badge'],
 			sections: [section, { ...section, id: 'details', content: 'List unread messages' }]
@@ -130,7 +125,7 @@ test('keeps remaining object parts in order even when two sections share a file'
 			plannedPartNames: req.approvedPlan.parts,
 			landedParts: ['Badge']
 		};
-		const result = await prepare(repo.root, { ...req, plan });
+		const result = prepare(repo.root, { ...req, plan });
 		expect(result.judgeRows).toMatchObject([
 			{ part: 'details', target: page, content: 'List unread messages' },
 			{ part: 'heading', target: page, sharedDependencies: ['Badge'] }
@@ -181,6 +176,7 @@ test.each([
 	{ path: 'src/Other.svelte' },
 	{ path: undefined },
 	{ content: ' ' },
+	{ states: [] },
 	{ sharedDependencies: ['Unknown'] },
 	{ sharedDependencies: ['Badge', 'Badge'] }
 ])('refuses unsafe or unresolved committed section %#', async (change) => {

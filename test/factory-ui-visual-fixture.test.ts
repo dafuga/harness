@@ -89,18 +89,15 @@ test('verified prop-free target still gets all three actual fixture viewports', 
 		expect(f.sizes).toEqual(sizes);
 	}));
 
-test('a second run without fixture renders the real empty state at the original pair', () =>
+test('a second run without fixture renders the real empty state at all three sizes', () =>
 	withTempRepo(async (repo) => {
 		const f = setup(repo, load);
 		select.mockReturnValueOnce(props);
 		await f.run();
 		const empty = await f.run({});
-		expect(empty.screenshots).toHaveLength(2);
-		expect(f.sizes.slice(-2)).toEqual([
-			[1440, 844],
-			[390, 844]
-		]);
-		for (const html of f.html.slice(-2)) {
+		expect(empty.screenshots).toHaveLength(3);
+		expect(f.sizes.slice(-3)).toEqual(sizes);
+		for (const html of f.html.slice(-3)) {
 			expect(html).toContain('No invoices');
 			expect(html).not.toContain('Synthetic invoice');
 		}

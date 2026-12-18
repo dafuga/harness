@@ -130,14 +130,16 @@ export function setup(repo: TemporaryRepo, paths = [hub + 'Checkout.svelte']) {
 }
 
 export function browser(html: string[]) {
-	let width = 0;
+	let width = 0,
+		height = 0;
 	const page = {
 		on: () => {},
-		setViewportSize: (s: { width: number }) => {
+		setViewportSize: (s: { width: number; height: number }) => {
 			width = s.width;
+			height = s.height;
 		},
 		goto: () => {},
-		screenshot: () => syntheticPng(width, 844),
+		screenshot: () => syntheticPng(width, height),
 		locator: () => ({
 			evaluateAll: (_fn: unknown, part: string) => [
 				{ part, visible: true, meaningful: true, fits: true }

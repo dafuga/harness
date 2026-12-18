@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-16T10:35:22.614Z","name":"esr7wm","goal":"Every UI build captures every component and page state at desktop tablet and phone and rejects missing captures."}
+{"event":"step.added","timestamp":"2026-12-16T10:38:42.373Z","loop":"esr7wm","step":"matrix","title":"Verify state selection, viewport coverage and evidence rejection"}
+{"event":"step.added","timestamp":"2026-12-16T10:39:30.538Z","loop":"esr7wm","step":"live","title":"Verify live build on harbor-mbp-2"}
+{"event":"step.completed","timestamp":"2026-12-16T10:50:18.658Z","loop":"esr7wm","step":"matrix","evidence":"Chromium rejected mismatched markers in the matched c096df1e5b red and 5ea66e171c green runs. The mock build exercised separate state manifests, three sizes, image hashes and rejected missing tablets."}
