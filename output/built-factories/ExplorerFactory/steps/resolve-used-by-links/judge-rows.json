@@ -1,0 +1,38 @@
+[
+	{
+		"id": "resolve-used-by-links:call",
+		"lane": "call",
+		"description": "Verify resolve-used-by-links returns declared output used-by-links resolving active runtime consumers across pages, components, and factories for valid registered-units and active-domain-factories-filtered.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered"
+		],
+		"expectedOutputFields": [
+			"used-by-links"
+		]
+	},
+	{
+		"id": "resolve-used-by-links:failure-no-registered-units",
+		"lane": "failure",
+		"description": "Verify resolve-used-by-links fails with NO_REGISTERED_UNITS when registered-units is empty or missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered"
+		]
+	},
+	{
+		"id": "resolve-used-by-links:failure-no-active-factories",
+		"lane": "failure",
+		"description": "Verify resolve-used-by-links fails with NO_ACTIVE_FACTORIES when active-domain-factories-filtered is empty or missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered"
+		]
+	}
+]

@@ -1,0 +1,28 @@
+[
+	{
+		"id": "read-registered-units-and-factories:call",
+		"lane": "call",
+		"description": "Verify read-registered-units-and-factories returns declared outputs [registered-units, active-domain-factories] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"specification/units",
+			"designs/factories"
+		],
+		"expectedOutputFields": [
+			"registered-units",
+			"active-domain-factories"
+		]
+	},
+	{
+		"id": "read-registered-units-and-factories:failure",
+		"lane": "failure",
+		"description": "Verify read-registered-units-and-factories honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"specification/units",
+			"designs/factories"
+		]
+	}
+]

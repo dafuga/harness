@@ -1,0 +1,57 @@
+[
+	{
+		"id": "derive-live-status:call",
+		"lane": "call",
+		"description": "Verify derive-live-status returns declared outputs [statuses] with truthful Live, Built, or Design-only status derived from mounted routes and built factory steps for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"mounted-routes",
+			"built-factory-steps"
+		],
+		"expectedOutputFields": [
+			"statuses"
+		]
+	},
+	{
+		"id": "derive-live-status:failure-no-registered-units",
+		"lane": "failure",
+		"description": "Verify derive-live-status honors failurePolicy (stop) with NO_REGISTERED_UNITS when no registered units are supplied.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"mounted-routes",
+			"built-factory-steps"
+		]
+	},
+	{
+		"id": "derive-live-status:failure-no-active-factories",
+		"lane": "failure",
+		"description": "Verify derive-live-status honors failurePolicy (stop) with NO_ACTIVE_FACTORIES when no active domain factories are supplied.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"mounted-routes",
+			"built-factory-steps"
+		]
+	},
+	{
+		"id": "derive-live-status:failure-missing-screenshot-metadata",
+		"lane": "failure",
+		"description": "Verify derive-live-status honors failurePolicy (stop) with MISSING_SCREENSHOT_METADATA when required screenshot metadata is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"mounted-routes",
+			"built-factory-steps"
+		]
+	}
+]

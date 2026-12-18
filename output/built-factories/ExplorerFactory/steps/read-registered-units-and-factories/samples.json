@@ -1,0 +1,31 @@
+{
+	"read-registered-units-and-factories:call": {
+		"specification/units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"designs/factories": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		]
+	},
+	"read-registered-units-and-factories:failure": {
+		"specification/units": [],
+		"designs/factories": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		]
+	}
+}
