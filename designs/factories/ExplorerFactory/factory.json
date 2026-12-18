@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "name": "ExplorerFactory",
+  "summary": "Supplies live project exploration data for the Harness app.",
+  "context": {
+    "app": "harness",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "specification/units",
+      "designs/factories",
+      "mounted routes",
+      "built factory steps",
+      "runtime consumers",
+      "TestFactory screenshots"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "specification/units",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-registered-units-and-factories",
+      "summary": "Reads live registered units from specification/units/ and active domain factories from designs/factories/.",
+      "kind": "code",
+      "inputs": [
+        "specification/units",
+        "designs/factories"
+      ],
+      "outputs": [
+        "registered-units",
+        "active-domain-factories"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "filter-retired-legacy-factories",
+      "summary": "Filters out retired legacy page-shaped Hub factories so only active domain factories appear.",
+      "kind": "code",
+      "inputs": [
+        "active-domain-factories"
+      ],
+      "outputs": [
+        "active-domain-factories-filtered"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-registered-units-and-factories"
+      ]
+    },
+    {
+      "id": "resolve-used-by-links",
+      "summary": "Computes real Used by links by resolving active runtime consumers across pages, components, and factories.",
+      "kind": "code",
+      "inputs": [
+        "registered-units",
+        "active-domain-factories-filtered"
+      ],
+      "outputs": [
+        "used-by-links"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "filter-retired-legacy-factories"
+      ]
+    },
+    {
+      "id": "derive-live-status",
+      "summary": "Derives truthful Live, Built, or Design-only status from mounted routes and built factory steps.",
+      "kind": "code",
+      "inputs": [
+        "registered-units",
+        "active-domain-factories-filtered",
+        "mounted-routes",
+        "built-factory-steps"
+      ],
+      "outputs": [
+        "statuses"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "resolve-used-by-links"
+      ]
+    },
+    {
+      "id": "attach-screenshot-metadata-and-outputs",
+      "summary": "Attaches real dark-mode TestFactory screenshot metadata (1440, 768, 390) with revision provenance and outputs overview counts, list cards, and detail contracts.",
+      "kind": "code",
+      "inputs": [
+        "registered-units",
+        "active-domain-factories-filtered",
+        "used-by-links",
+        "statuses",
+        "TestFactory-screenshots"
+      ],
+      "outputs": [
+        "overview-counts",
+        "list-cards",
+        "detail-contracts"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "derive-live-status"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "specification/units",
+        "type": "string",
+        "description": "Live registered units read from specification/units/."
+      },
+      {
+        "name": "designs/factories",
+        "type": "string",
+        "description": "Active domain factories read from designs/factories/."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "overview-counts",
+        "type": "string",
+        "description": "Overview counts for live project exploration data."
+      },
+      {
+        "name": "list-cards",
+        "type": "string",
+        "description": "List cards for active domain factories with Used by links and status."
+      },
+      {
+        "name": "detail-contracts",
+        "type": "string",
+        "description": "Detail contracts with dark-mode TestFactory screenshot metadata (1440, 768, 390) and revision provenance."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NO_REGISTERED_UNITS",
+        "when": "No live registered units are found in specification/units/."
+      },
+      {
+        "code": "NO_ACTIVE_FACTORIES",
+        "when": "No active domain factories remain after filtering retired legacy page-shaped Hub factories."
+      },
+      {
+        "code": "MISSING_SCREENSHOT_METADATA",
+        "when": "Dark-mode TestFactory screenshot metadata (1440, 768, 390) with revision provenance is unavailable."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting to read registered units and factories."
+      },
+      {
+        "id": "filtering",
+        "description": "Filtering out retired legacy page-shaped Hub factories."
+      },
+      {
+        "id": "resolving",
+        "description": "Resolving active runtime consumers for Used by links."
+      },
+      {
+        "id": "deriving",
+        "description": "Deriving Live, Built, or Design-only status."
+      },
+      {
+        "id": "attaching",
+        "description": "Attaching screenshot metadata and building outputs."
+      },
+      {
+        "id": "ready",
+        "description": "Exploration data ready with overview counts, list cards, and detail contracts."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "filtering",
+        "on": "registered-units-and-factories-read"
+      },
+      {
+        "from": "filtering",
+        "to": "resolving",
+        "on": "retired-legacy-factories-filtered"
+      },
+      {
+        "from": "resolving",
+        "to": "deriving",
+        "on": "used-by-links-resolved"
+      },
+      {
+        "from": "deriving",
+        "to": "attaching",
+        "on": "statuses-derived"
+      },
+      {
+        "from": "attaching",
+        "to": "ready",
+        "on": "screenshot-metadata-attached-and-outputs-produced"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "supply-live-exploration-data",
+      "steps": [
+        "read-registered-units-and-factories",
+        "filter-retired-legacy-factories",
+        "resolve-used-by-links",
+        "derive-live-status"
+      ],
+      "description": "Reads live inputs, filters retired legacy factories, computes Used by links, and derives status."
+    },
+    {
+      "name": "publish-exploration-outputs",
+      "steps": [
+        "attach-screenshot-metadata-and-outputs"
+      ],
+      "description": "Attaches dark-mode TestFactory screenshot metadata with revision provenance and outputs overview counts, list cards, and detail contracts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-registered-units-and-factories",
+      "failure": "Registered units or factories cannot be read from specification/units/ or designs/factories/.",
+      "handling": "Stop and report that live exploration data cannot be supplied."
+    },
+    {
+      "action": "filter-retired-legacy-factories",
+      "failure": "No active domain factories remain after filtering retired legacy page-shaped Hub factories.",
+      "handling": "Stop with NO_ACTIVE_FACTORIES."
+    },
+    {
+      "action": "attach-screenshot-metadata-and-outputs",
+      "failure": "Dark-mode TestFactory screenshot metadata (1440, 768, 390) with revision provenance is missing.",
+      "handling": "Stop with MISSING_SCREENSHOT_METADATA and do not fabricate metadata."
+    }
+  ],
+  "data": [
+    {
+      "name": "registered-units",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "id",
+        "name",
+        "source"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "active-domain-factories",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "id",
+        "name",
+        "status"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "used-by-links",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "factory",
+        "consumer",
+        "consumer-type"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "statuses",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "factory",
+        "status"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "overview-counts",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "count"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "list-cards",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "factory",
+        "status",
+        "used-by"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "detail-contracts",
+      "owner": "ExplorerFactory",
+      "fields": [
+        "factory",
+        "status",
+        "used-by",
+        "screenshot-widths",
+        "revision"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
