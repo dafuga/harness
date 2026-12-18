@@ -1,3 +1,4 @@
+import type { TimerDispatcherOptions } from './lib/projects-sessions/timers/timerInternals.types';
 import { DurableObject } from 'cloudflare:workers';
 import {
 	ChiefAlertsService,
@@ -9,7 +10,7 @@ import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
 import { MacStartPermitRelay } from './lib/projects-sessions/protocol/macStartPermits';
 import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
 import { workerJobs } from './lib/projects-sessions/protocol/workerJobs';
-import { rehearsal, scheduledJobs } from './lib/projects-sessions/protocol/workerSchedule';
+import { jobsEnabled, scheduledJobs } from './lib/projects-sessions/protocol/workerSchedule';
 import { JobFence } from './lib/projects-sessions/store/jobFence';
 import type { JobStore } from './lib/projects-sessions/store/jobFence.types';
 import { TrackerHubSqlStore } from './lib/projects-sessions/store/TrackerHubSqlStore';
@@ -56,15 +57,17 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 		return response;
 	}
 
+	protected productionSinks?: () => TimerDispatcherOptions['sinks'];
+
 	async tick(): Promise<void> {
 		await this.ctx.blockConcurrencyWhile(() =>
-			scheduledJobs(this.ctx.storage, this.#store, this.env)
+			scheduledJobs(this.ctx.storage, this.#store, this.env, this.productionSinks)
 		);
+		await this.#chief.onAlarm();
 	}
 
 	async alarm(): Promise<void> {
 		await this.tick();
-		await this.#chief.onAlarm();
 	}
 }
 
@@ -75,7 +78,7 @@ function isJobOwnerPath(url: string): boolean {
 /** Public Worker entrypoint: verifies callers with current secrets, then uses the hub object. */
 export default {
 	async scheduled(_controller, env) {
-		if (!rehearsal(env)) return;
+		if (!jobsEnabled(env)) return;
 		const hub = env.TRACKER_HUB as unknown as DurableObjectNamespace<TrackerHubObject>;
 		await hub.get(hub.idFromName(env.TRACKER_HUB_DO_NAME!)).tick();
 	},

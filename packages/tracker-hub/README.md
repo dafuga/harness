@@ -52,11 +52,20 @@ Roll back with `wrangler rollback <version-id>`, or remove the test hub and its 
 
 ## Isolated job rehearsal
 
-Only Wrangler environment `rehearsal` declares the minute trigger and the dedicated
-`TRACKER_BACKUPS` bucket. It targets `harness-tracker-hub-rehearsal` and requires
-`TRACKER_ENV=test` and the `workers-dev-test` object. The default deployment
-does not enable these routes. The coordinator owns deployment and bucket setup.
-Use synthetic data only. Timer deliveries are simulated and drafts have no send sink.
+The default Worker runs a minute trigger against `authoritative`. Each job
+starts off and requires a separate fenced selection. Deploying code must never
+select owners. Verify the production R2 binding and remove all rehearsal keys
+before targeting the authoritative object. Never reuse the rehearsal bucket.
+
+Configure `TRACKER_WEB_PUSH_CONFIG` as a secret containing the native sender's
+web-push.json. The Worker uses the Hub sender API and encrypted Web Push.
+Chief alerts, digests, reminders and recurring intents enter the durable Chief
+inbox. Set `TRACKER_CHIEF_WEBHOOK_URL` and optional `TRACKER_CHIEF_WEBHOOK_BEARER`
+as secrets for outbound delivery. The Chief job drains that outbox. A queued
+intent does not establish that a host launched a process. Drafts have no send sink.
+
+The rehearsal environment requires `TRACKER_ENV=test`, the `workers-dev-test`
+object and its own R2 bucket. Use synthetic data only. Timer effects are simulated.
 
 Select each job through the admin job-owner endpoint with its current generation.
 Jobs default to off. Signed node keys are required for drafts, phone replica and
