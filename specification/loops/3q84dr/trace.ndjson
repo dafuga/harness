@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T17:52:57.020Z","name":"3q84dr","goal":"Enforce Worker area claims during fenced Mac starts and after snapshot migration","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T17:54:25.547Z","loop":"3q84dr","step":"spec","evidence":"4590 reproduction: starts require claims and Worker archival leaves active paths unguarded."}
+{"event":"step.completed","timestamp":"2026-12-18T17:54:26.654Z","loop":"3q84dr","step":"coverage","evidence":"Jobs ownership missed a starts-only lease and remote claim loss. Import lacked signed overlapping request after retry."}
