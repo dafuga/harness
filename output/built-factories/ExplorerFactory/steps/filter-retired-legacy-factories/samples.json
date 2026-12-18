@@ -1,0 +1,19 @@
+{
+	"filter-retired-legacy-factories:call": {
+		"active-domain-factories": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			},
+			{
+				"id": "legacy-hub-page-factory",
+				"name": "LegacyHubPageFactory",
+				"path": "designs/factories/legacy-hub-page-factory",
+				"status": "retired"
+			}
+		]
+	},
+	"filter-retired-legacy-factories:failure": {}
+}

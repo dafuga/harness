@@ -1,0 +1,42 @@
+{
+	"resolve-used-by-links:call": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		]
+	},
+	"resolve-used-by-links:failure-no-registered-units": {
+		"registered-units": [],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		]
+	},
+	"resolve-used-by-links:failure-no-active-factories": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": []
+	}
+}

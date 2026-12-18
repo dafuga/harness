@@ -1,0 +1,101 @@
+[
+	{
+		"id": "attach-screenshot-metadata-and-outputs:call",
+		"lane": "call",
+		"description": "Verify attach-screenshot-metadata-and-outputs returns declared outputs [overview-counts, list-cards, detail-contracts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		],
+		"expectedOutputFields": [
+			"overview-counts",
+			"list-cards",
+			"detail-contracts"
+		]
+	},
+	{
+		"id": "attach-screenshot-metadata-and-outputs:failure-no-registered-units",
+		"lane": "failure",
+		"description": "Verify attach-screenshot-metadata-and-outputs honors failurePolicy (stop) with NO_REGISTERED_UNITS when registered-units is empty.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		]
+	},
+	{
+		"id": "attach-screenshot-metadata-and-outputs:failure-no-active-factories",
+		"lane": "failure",
+		"description": "Verify attach-screenshot-metadata-and-outputs honors failurePolicy (stop) with NO_ACTIVE_FACTORIES when active-domain-factories-filtered is empty.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		]
+	},
+	{
+		"id": "attach-screenshot-metadata-and-outputs:failure-missing-screenshot-metadata",
+		"lane": "failure",
+		"description": "Verify attach-screenshot-metadata-and-outputs honors failurePolicy (stop) with MISSING_SCREENSHOT_METADATA when TestFactory-screenshots lacks required dark-mode metadata for widths 1440, 768, and 390.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		]
+	},
+	{
+		"id": "attach-screenshot-metadata-and-outputs:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		],
+		"expectedOutputFields": [
+			"overview-counts",
+			"list-cards",
+			"detail-contracts"
+		]
+	},
+	{
+		"id": "attach-screenshot-metadata-and-outputs:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ExplorerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"registered-units",
+			"active-domain-factories-filtered",
+			"used-by-links",
+			"statuses",
+			"TestFactory-screenshots"
+		],
+		"expectedOutputFields": [
+			"overview-counts",
+			"list-cards",
+			"detail-contracts"
+		]
+	}
+]

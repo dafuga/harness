@@ -1,0 +1,139 @@
+{
+	"derive-live-status:call": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"mounted-routes": [
+			{
+				"id": "explorer-factory-route",
+				"factoryId": "explorer-factory",
+				"path": "/explorer",
+				"status": "mounted",
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"built-factory-steps": [
+			{
+				"id": "explorer-factory-build",
+				"factoryId": "explorer-factory",
+				"name": "BuildExplorerFactory",
+				"status": "built"
+			}
+		]
+	},
+	"derive-live-status:failure-no-registered-units": {
+		"registered-units": [],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"mounted-routes": [
+			{
+				"id": "explorer-factory-route",
+				"factoryId": "explorer-factory",
+				"path": "/explorer",
+				"status": "mounted",
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"built-factory-steps": [
+			{
+				"id": "explorer-factory-build",
+				"factoryId": "explorer-factory",
+				"name": "BuildExplorerFactory",
+				"status": "built"
+			}
+		]
+	},
+	"derive-live-status:failure-no-active-factories": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [],
+		"mounted-routes": [
+			{
+				"id": "explorer-factory-route",
+				"factoryId": "explorer-factory",
+				"path": "/explorer",
+				"status": "mounted",
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"built-factory-steps": [
+			{
+				"id": "explorer-factory-build",
+				"factoryId": "explorer-factory",
+				"name": "BuildExplorerFactory",
+				"status": "built"
+			}
+		]
+	},
+	"derive-live-status:failure-missing-screenshot-metadata": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"mounted-routes": [
+			{
+				"id": "explorer-factory-route",
+				"factoryId": "explorer-factory",
+				"path": "/explorer",
+				"status": "mounted"
+			}
+		],
+		"built-factory-steps": [
+			{
+				"id": "explorer-factory-build",
+				"factoryId": "explorer-factory",
+				"name": "BuildExplorerFactory",
+				"status": "built"
+			}
+		]
+	}
+}

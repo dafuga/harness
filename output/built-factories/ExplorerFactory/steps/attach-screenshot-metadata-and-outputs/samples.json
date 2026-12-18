@@ -1,0 +1,393 @@
+{
+	"attach-screenshot-metadata-and-outputs:call": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"used-by-links": [
+			{
+				"id": "explorer-factory->service.explorerfactory-read-registered-units-and-factories",
+				"relation": "used-by",
+				"type": "used-by",
+				"from": "service.explorerfactory-read-registered-units-and-factories",
+				"to": "explorer-factory",
+				"source": "service.explorerfactory-read-registered-units-and-factories",
+				"target": "explorer-factory",
+				"unitId": "service.explorerfactory-read-registered-units-and-factories",
+				"unitName": "ReadRegisteredUnitsAndFactories",
+				"unitPath": "specification/units/service.explorerfactory-read-registered-units-and-factories"
+			}
+		],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 768,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-768-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 390,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-390-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	},
+	"attach-screenshot-metadata-and-outputs:failure-no-registered-units": {
+		"registered-units": [],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"used-by-links": [],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 768,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-768-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 390,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-390-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	},
+	"attach-screenshot-metadata-and-outputs:failure-no-active-factories": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [],
+		"used-by-links": [],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 768,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-768-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 390,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-390-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	},
+	"attach-screenshot-metadata-and-outputs:failure-missing-screenshot-metadata": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"used-by-links": [
+			{
+				"id": "explorer-factory->service.explorerfactory-read-registered-units-and-factories",
+				"relation": "used-by",
+				"type": "used-by",
+				"from": "service.explorerfactory-read-registered-units-and-factories",
+				"to": "explorer-factory",
+				"source": "service.explorerfactory-read-registered-units-and-factories",
+				"target": "explorer-factory",
+				"unitId": "service.explorerfactory-read-registered-units-and-factories",
+				"unitName": "ReadRegisteredUnitsAndFactories",
+				"unitPath": "specification/units/service.explorerfactory-read-registered-units-and-factories"
+			}
+		],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	},
+	"attach-screenshot-metadata-and-outputs:transition": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"used-by-links": [
+			{
+				"id": "explorer-factory->service.explorerfactory-read-registered-units-and-factories",
+				"relation": "used-by",
+				"type": "used-by",
+				"from": "service.explorerfactory-read-registered-units-and-factories",
+				"to": "explorer-factory",
+				"source": "service.explorerfactory-read-registered-units-and-factories",
+				"target": "explorer-factory",
+				"unitId": "service.explorerfactory-read-registered-units-and-factories",
+				"unitName": "ReadRegisteredUnitsAndFactories",
+				"unitPath": "specification/units/service.explorerfactory-read-registered-units-and-factories"
+			}
+		],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 768,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-768-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 390,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-390-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	},
+	"attach-screenshot-metadata-and-outputs:flow-replay": {
+		"registered-units": [
+			{
+				"id": "service.explorerfactory-read-registered-units-and-factories",
+				"name": "ReadRegisteredUnitsAndFactories",
+				"path": "specification/units/service.explorerfactory-read-registered-units-and-factories",
+				"status": "registered"
+			}
+		],
+		"active-domain-factories-filtered": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "active"
+			}
+		],
+		"used-by-links": [
+			{
+				"id": "explorer-factory->service.explorerfactory-read-registered-units-and-factories",
+				"relation": "used-by",
+				"type": "used-by",
+				"from": "service.explorerfactory-read-registered-units-and-factories",
+				"to": "explorer-factory",
+				"source": "service.explorerfactory-read-registered-units-and-factories",
+				"target": "explorer-factory",
+				"unitId": "service.explorerfactory-read-registered-units-and-factories",
+				"unitName": "ReadRegisteredUnitsAndFactories",
+				"unitPath": "specification/units/service.explorerfactory-read-registered-units-and-factories"
+			}
+		],
+		"statuses": [
+			{
+				"id": "explorer-factory",
+				"name": "ExplorerFactory",
+				"path": "designs/factories/explorer-factory",
+				"status": "Live",
+				"mounted": true,
+				"built": true,
+				"screenshotMetadata": {
+					"path": "screenshots/explorer-factory.png",
+					"capturedAt": "2026-12-18T00:00:00.000Z",
+					"status": "verified"
+				}
+			}
+		],
+		"TestFactory-screenshots": [
+			{
+				"width": 1440,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-1440-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 768,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-768-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			},
+			{
+				"width": 390,
+				"darkMode": true,
+				"theme": "dark",
+				"path": "screenshots/explorer-factory-390-dark.png",
+				"capturedAt": "2026-12-18T00:00:00.000Z",
+				"revision": "abc1234",
+				"status": "verified"
+			}
+		]
+	}
+}

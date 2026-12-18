@@ -1,0 +1,25 @@
+[
+	{
+		"id": "filter-retired-legacy-factories:call",
+		"lane": "call",
+		"description": "Verify filter-retired-legacy-factories returns declared outputs [active-domain-factories-filtered] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"active-domain-factories"
+		],
+		"expectedOutputFields": [
+			"active-domain-factories-filtered"
+		]
+	},
+	{
+		"id": "filter-retired-legacy-factories:failure",
+		"lane": "failure",
+		"description": "Verify filter-retired-legacy-factories honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"active-domain-factories"
+		]
+	}
+]
