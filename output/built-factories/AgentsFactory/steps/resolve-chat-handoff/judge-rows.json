@@ -1,0 +1,71 @@
+[
+	{
+		"id": "resolve-chat-handoff:call:desktop-overlay",
+		"lane": "call",
+		"description": "Verify resolve-chat-handoff resolves a bottom-right desktop overlay chat handoff payload from classified-agents with an authorized session and known status.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		],
+		"expectedOutputFields": [
+			"handoff-payloads"
+		]
+	},
+	{
+		"id": "resolve-chat-handoff:call:phone-sheet",
+		"lane": "call",
+		"description": "Verify resolve-chat-handoff resolves a full-screen phone sheet chat handoff payload from classified-agents with an authorized session and known status.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		],
+		"expectedOutputFields": [
+			"handoff-payloads"
+		]
+	},
+	{
+		"id": "resolve-chat-handoff:failure:no-authorized-sessions",
+		"lane": "failure",
+		"description": "Verify resolve-chat-handoff fails with NO_AUTHORIZED_SESSIONS and honors failurePolicy stop when classified-agents contains no authorized session.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		]
+	},
+	{
+		"id": "resolve-chat-handoff:failure:unknown-status",
+		"lane": "failure",
+		"description": "Verify resolve-chat-handoff fails with UNKNOWN_STATUS and honors failurePolicy stop when classified-agents contains an unknown agent status.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		]
+	},
+	{
+		"id": "resolve-chat-handoff:transition",
+		"lane": "transition",
+		"description": "Verify resolve-chat-handoff state machine transitions from classified-agents reach terminal states ready with handoff-payloads or failed on NO_AUTHORIZED_SESSIONS or UNKNOWN_STATUS.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		]
+	},
+	{
+		"id": "resolve-chat-handoff:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the AgentsFactory flow after classify-agent-status end-to-end, feeding classified-agents into resolve-chat-handoff and checking handoff-payloads.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"classified-agents"
+		],
+		"expectedOutputFields": [
+			"handoff-payloads"
+		]
+	}
+]

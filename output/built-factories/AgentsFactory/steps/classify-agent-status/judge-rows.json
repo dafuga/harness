@@ -1,0 +1,23 @@
+[
+	{
+		"id": "classify-agent-status:call",
+		"lane": "call",
+		"description": "Verify classify-agent-status returns declared outputs [classified-agents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-cards"
+		],
+		"expectedOutputFields": [
+			"classified-agents"
+		]
+	},
+	{
+		"id": "classify-agent-status:failure",
+		"lane": "failure",
+		"description": "Verify classify-agent-status honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

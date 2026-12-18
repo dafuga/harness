@@ -1,0 +1,35 @@
+[
+	{
+		"id": "format-agent-cards:call",
+		"lane": "call",
+		"description": "Verify format-agent-cards returns declared outputs [agent-cards] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-sessions"
+		],
+		"expectedOutputFields": [
+			"agent-cards"
+		]
+	},
+	{
+		"id": "format-agent-cards:failure-no-authorized-sessions",
+		"lane": "failure",
+		"description": "Verify format-agent-cards fails with NO_AUTHORIZED_SESSIONS when no authorized sessions are supplied in agent-sessions.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-sessions"
+		]
+	},
+	{
+		"id": "format-agent-cards:failure-unknown-status",
+		"lane": "failure",
+		"description": "Verify format-agent-cards fails with UNKNOWN_STATUS when agent-sessions contains an unknown status.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-sessions"
+		]
+	}
+]
