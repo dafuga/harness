@@ -45,7 +45,12 @@ export function nativeTrackerFlagBody(
 		requireStructuredAsk(values);
 		requireSpec(message, values);
 	}
-	return { question, force: values.force, ...body };
+	return {
+		question,
+		force: values.force,
+		...(values.new !== undefined && { new: values.new }),
+		...body
+	};
 }
 
 /** Refusals use the existing Chief of Staff inbox before a flag can reach Daniel. */

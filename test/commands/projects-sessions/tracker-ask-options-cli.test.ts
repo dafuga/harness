@@ -80,4 +80,20 @@ test('release carries reviewed choices and review reads one item or the queue', 
 	});
 	expect(nativeTrackerArgs(['review']).request).toEqual({ method: 'GET', path: '/review' });
 	expect(nativeTrackerArgs(['review', 'abc123']).request.path).toBe('/review/abc123');
+	const overridden = nativeTrackerArgs([
+		'release',
+		'abc123',
+		'Which fixture should we use?',
+		'--option',
+		'First=Use the current fixture',
+		'--option',
+		'Second=Create a fixture',
+		'--recommend',
+		'1',
+		'--new',
+		'separate from ignored item',
+		'--by',
+		'Chief of Staff'
+	]);
+	expect(overridden.request.body).toMatchObject({ new: 'separate from ignored item' });
 });

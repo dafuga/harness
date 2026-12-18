@@ -64,7 +64,7 @@ export class TrackerDispatchSchedulerService {
 			await this.currentTick?.catch(() => undefined);
 			signal.throwIfAborted();
 			const { item, run, missing } = await this.repository.launches.stopTarget(reference, (run) =>
-				confirmedMissingRun(run, this.options.runner, signal)
+				confirmedMissingRun(run, this.options.runner, signal, { forStop: true })
 			);
 			if (run && (run.state !== 'finished' || run.outcome === 'blocked')) {
 				const reserved = hasReservation(run);

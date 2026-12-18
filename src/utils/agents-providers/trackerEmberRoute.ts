@@ -1,7 +1,7 @@
 // @harness-uid u_gqqgholp7b
 import { classifyTrackerTask, floorReasons, trackerTaskRoute } from './classifyTrackerTask';
 import type { TrackerModelItem } from './classifyTrackerTask.types';
-import { trackerExplicitModel } from './trackerExplicitModel';
+import { hasExplicitModel, trackerExplicitModel } from './trackerExplicitModel';
 import { trackerEscalation } from './trackerEscalation';
 import { parseUnpinned } from './fixedTaskRoute';
 import type { TrackerModelRung } from './parseTrackerModelSpec.types';
@@ -71,12 +71,12 @@ function currentEmberSelection(
 	{ cfg, evidence }: TrackerModelSelectionOptions,
 	previousModel?: string
 ) {
-	if (trackerTaskType(item) === 'computer-use' || trackerTaskRoute(item) === 'computer-use')
+	if (isComputerUse(item))
 		return {
 			rung: parseUnpinned('gpt-6.1-terra:medium', ladder),
 			reason: 'Computer use requires Terra medium'
 		};
-	if (item.model && !emberName.test(item.model)) return undefined;
+	if (skipsEmberRoute(item)) return undefined;
 	const failed = emberName.test(previousModel ?? '') || emberFailed(evidence);
 	if (failed || superHard(item)) return strongerModel(ladder, { cfg, evidence }, failed);
 	return item.model
@@ -85,6 +85,14 @@ function currentEmberSelection(
 				rung: parseUnpinned('muse-ember-1.1:max', ladder),
 				reason: 'Ember is the default in model-status.md'
 			};
+}
+
+function isComputerUse(item: TrackerModelItem) {
+	return trackerTaskType(item) === 'computer-use' || trackerTaskRoute(item) === 'computer-use';
+}
+
+function skipsEmberRoute(item: TrackerModelItem) {
+	return hasExplicitModel(item) || Boolean(item.model && !emberName.test(item.model));
 }
 
 function strongerModel(
@@ -106,8 +114,9 @@ function strongerModel(
 function emberFailed(evidence: TrackerModelSelectionOptions['evidence']): boolean {
 	if (!evidence) return false;
 	return (
-		evidence.failed.some(({ model }) => emberName.test(model)) ||
-		evidence.incidents.some((model) => emberName.test(model))
+		evidence.failed.some(
+			({ model, lost, outcome }) => !lost && outcome !== 'abandoned' && emberName.test(model)
+		) || evidence.incidents.some((model) => emberName.test(model))
 	);
 }
 

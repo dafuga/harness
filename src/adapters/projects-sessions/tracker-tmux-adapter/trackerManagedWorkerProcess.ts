@@ -140,7 +140,8 @@ function matchesAttempt(
 ) {
 	if (record && (record.itemId !== run.item_id || record.runId !== run.id || record.tmux !== name))
 		return false;
-	return run.state !== 'running' || (run.session_id === token && run.tmux === name);
+	if (run.state === 'queued') return true;
+	return run.tmux === name && (run.session_id === token || Boolean(run.host_session_id));
 }
 
 export async function confirmManagedStartupAbsent(
@@ -155,14 +156,29 @@ export async function confirmManagedStartupAbsent(
 	const name = managedSessionName(itemId, runId);
 	const record = checkTrackerManagedReceipt(path, node, key);
 	if (!matchesAttempt(run, record, name, token)) return false;
-	if (hasManagedStartupEvidence(path)) return false;
+	const started = run.state !== 'queued';
+	if (!started && hasManagedStartupEvidence(path)) return false;
 	// Cleanup may have removed the only record of the socket chosen at launch.
 	const sockets = record ? [trackerSocket(node, record.socket)] : trackerTmuxSockets(node);
+	const attemptToken = record?.token ?? (run.session_id === token ? token : undefined);
+	const absent = await allSocketsAbsent({ tmux, sockets, name, token: attemptToken }, signal);
+	return absent && (started || !hasManagedStartupEvidence(path));
+}
+
+async function allSocketsAbsent(
+	{
+		tmux,
+		sockets,
+		name,
+		token
+	}: { tmux: string; sockets: readonly string[]; name: string; token: string | undefined },
+	signal: AbortSignal
+) {
 	for (const socket of sockets) {
-		const presence = await probeManagedTmuxSession({ tmux, socket }, name, record?.token, signal);
+		const presence = await probeManagedTmuxSession({ tmux, socket }, name, token, signal);
 		if (presence !== 'absent') return false;
 	}
-	return !hasManagedStartupEvidence(path);
+	return true;
 }
 
 export async function probeManagedTmuxSession(

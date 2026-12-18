@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { expect, test, vi, onTestFinished } from 'vitest';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
+import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
+import { persistDispatchRun } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows';
 import { TrackerSpokeSyncService } from '../../../src/services/projects-sessions/TrackerSpokeSyncService';
 import type { TrackerSpokeTransport } from '../../../src/services/projects-sessions/TrackerSpokeSyncService.types';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
@@ -29,6 +31,12 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node,
 		role: transport ? 'spoke' : 'hub',
+		manualLaunch: true,
+		planLaunch: (fields, current) => ({
+			...fields,
+			...(current?.auto ? { auto: current.auto } : {}),
+			launch_target: node
+		}),
 		hostEffects: {
 			launch: {
 				driver: '/unused-fixture',
@@ -137,3 +145,60 @@ async function stopMissingOwner(a: ReturnType<typeof computer>, signal: AbortSig
 	await a.runtime.scheduler!.stop('first11111', signal);
 	expect(a.stop).not.toHaveBeenCalled();
 }
+
+test('launch --force replaces an existing ghost run token and linked stop settles verifying or blocked runs when absent', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'harness-areas-force-'));
+	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+	const a = computer(primary, root);
+	const signal = new AbortController().signal;
+	a.runtime.store.appendLocal({
+		itemId: 'ghost11111',
+		fields: {
+			title: 'Ghost run item',
+			project: 'Harness',
+			kind: 'task',
+			status: 'open',
+			auto: 'ghost-token-1',
+			launch_source: 'manual',
+			computer: primary
+		}
+	});
+	a.runtime.store.appendLocal({
+		itemId: 'other22222',
+		fields: { title: 'Linked sibling', kind: 'task', status: 'in_progress' }
+	});
+	await a.runtime.scheduler!.tick(signal);
+	expect(a.start).toHaveBeenCalledTimes(1);
+	const forced = await a.runtime.items.handle(
+		new Request('http://fixture/items/ghost11111/launch', {
+			method: 'POST',
+			body: JSON.stringify({ force: true })
+		})
+	);
+	expect(forced.status).toBe(200);
+	const forcedItem = await forced.json();
+	expect(forcedItem.auto).toMatch(/#force-/);
+	expect(forcedItem.auto).not.toBe('ghost-token-1');
+	a.confirmNeverStarted.mockResolvedValueOnce(true);
+	await a.runtime.scheduler!.tick(signal);
+	expect(a.start).toHaveBeenCalledTimes(2);
+
+	const dispatchRepo = new TrackerDispatchRepository(a.runtime.store);
+	const runs = dispatchRepo.readSnapshot('ghost11111').runs;
+	expect(runs[0]).toMatchObject({ state: 'finished', outcome: 'abandoned' });
+	const run = runs[1];
+	a.runtime.store.writeMeta({
+		['harness_tracker_session_item:' + run.id + ':other22222']: 'other22222'
+	});
+	persistDispatchRun(
+		a.runtime.store,
+		{ ...run, state: 'verifying', revision: run.revision + 1 },
+		primary
+	);
+	a.confirmNeverStarted.mockResolvedValue(true);
+	await a.runtime.scheduler!.stop('ghost11111', signal);
+	expect(dispatchRepo.readSnapshot('ghost11111').runs[1]).toMatchObject({
+		state: 'finished',
+		outcome: 'abandoned'
+	});
+});

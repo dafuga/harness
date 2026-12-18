@@ -54,6 +54,8 @@ export interface TrackerRetryRun {
 	model: string;
 	effort?: string | null;
 	pinned?: boolean | number | null;
+	outcome?: string | null;
+	lost?: boolean;
 }
 
 export interface TrackerRouteContext {

@@ -12,6 +12,7 @@ const askOptions = { option: words, recommend: text, confirm: text } as const;
 const decisionOptions = {
 	question: text,
 	force: flag,
+	new: text,
 	...askOptions,
 	spec: words,
 	doc: words,

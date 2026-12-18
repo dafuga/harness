@@ -72,3 +72,45 @@ test('holds a Daniel blocker privately and records a Chief of Staff answer', asy
 	).toMatchObject({ answered_by: 'Chief of Staff', needs_daniel: false, resolved: true });
 	expect(await (await request('/items?flagged=1')).json()).toEqual([]);
 });
+
+test('release overrides an ignored duplicate when --new explains why it differs', async () => {
+	const { id: ignoredId } = await (
+		await request('/items', 'POST', { title: 'Rotate shared preview credentials' })
+	).json();
+	expect(
+		(await request(`/items/${ignoredId}/ignore`, 'POST', { reason: 'superseded', by: 'Daniel' }))
+			.status
+	).toBe(200);
+	const { id } = await (
+		await request('/items', 'POST', {
+			title: 'Prepare monthly preview handoff',
+			new: 'new rotation window'
+		})
+	).json();
+	const draft = {
+		question: 'Proceed with monthly preview handoff?',
+		options: [
+			{ label: 'Proceed', effect: 'Run the handoff.', recommended: true },
+			{ label: 'Wait', effect: 'Hold the handoff.' }
+		]
+	};
+	const decision = {
+		question: 'Rotate shared preview credentials now?',
+		options: [
+			{ label: 'Rotate now', effect: 'Issue fresh credentials.', recommended: true },
+			{ label: 'Wait', effect: 'Keep current credentials.' }
+		]
+	};
+	expect((await request(`/items/${id}/flag`, 'POST', draft)).status).toBe(200);
+	const refused = await request(`/items/${id}/release`, 'POST', decision, 'Chief of Staff');
+	expect(refused.status).toBe(409);
+	expect(await refused.json()).toMatchObject({ code: 'ignored_duplicate' });
+	const released = await request(
+		`/items/${id}/release`,
+		'POST',
+		{ ...decision, new: 'new rotation window after ignored ticket' },
+		'Chief of Staff'
+	);
+	expect(released.status).toBe(200);
+	expect(await (await request('/items?flagged=1')).json()).toMatchObject([{ id }]);
+});

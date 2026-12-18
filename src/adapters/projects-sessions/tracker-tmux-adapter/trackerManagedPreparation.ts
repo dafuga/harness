@@ -16,6 +16,7 @@ import { prepareTrackerWorkingDirectory } from './trackerManagedWorkingDirectory
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import { trackerGuestAuthFile, trackerWorkerClient } from './trackerWorkerClient';
 import { resumedProviderCommand, trackerManagedResume } from './trackerManagedResume';
+import { withGeminiTrustedWorkspace } from './trackerManagedGeminiCommand';
 import type { TrackerCheckoutPlace, TrackerManagedPaths } from './trackerManagedPreparation.types';
 
 /** Reserve the attempt directory, then write its checkout, brief, script and receipt. */
@@ -68,7 +69,7 @@ export async function prepareManagedLaunch(
 	return {
 		receipt,
 		worktree,
-		command: attemptCommand(command, input, { resume, briefPath }),
+		command: attemptCommand(command, input, { resume, briefPath, worktree }),
 		clientPath: trackerWorkerClient(directory, client),
 		guestAuthFile:
 			input.backend === 'docker' ? trackerGuestAuthFile(directory, receipt, client) : undefined
@@ -101,11 +102,19 @@ function recordProviderSession(
 function attemptCommand(
 	command: TrackerManagedCommand,
 	input: TrackerHostStartRequest,
-	{ resume, briefPath }: { resume: TrackerManagedResume | undefined; briefPath: string }
+	{
+		resume,
+		briefPath,
+		worktree
+	}: { resume: TrackerManagedResume | undefined; briefPath: string; worktree: string }
 ) {
+	const scoped =
+		input.backend === 'native' && input.selection.provider === 'gemini'
+			? withGeminiTrustedWorkspace(command, worktree)
+			: command;
 	return resume
-		? resumedProviderCommand(command, input, { session: resume.session, briefPath })
-		: command;
+		? resumedProviderCommand(scoped, input, { session: resume.session, briefPath })
+		: scoped;
 }
 
 function checkoutLocation(
