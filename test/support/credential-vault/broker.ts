@@ -142,6 +142,7 @@ function fixtureField(fields?: string[]) {
 
 interface ExecutorIngress extends Pick<PrivateBrowserExecutorOptions, 'phonePort' | 'container'> {
 	origin: string;
+	reviewedRead?: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
 	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
 }
 
@@ -180,7 +181,7 @@ export async function privateBrowserExecutorFixture(
 				agentUid,
 				peerUid: () => agentUid,
 				deviceId: device.id,
-				reviewedRead: async () => 'ordinary result'
+				reviewedRead: ingress.reviewedRead ?? (async () => 'ordinary result')
 			},
 			reviewedField: () => fixtureField(fields),
 			submitField: async (_scope, plaintext) => {

@@ -58,11 +58,9 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 		]);
 		await withTempDir('protected-chrome-', async (config) => {
 			const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET!;
-			const browser = await protectedContainer(socket, config);
-			const { docker, inside, open, lock, name, broker } = browser;
-			const opened = { status: 'completed' };
+			const { docker, inside, open, lock, name, broker } = await protectedContainer(socket, config);
 			try {
-				expect(await open()).toEqual(opened);
+				expect(await open()).toEqual({ status: 'completed' });
 				expect(await docker(['port', name])).toBe('');
 				expect(await inside('dpkg-query', '-W', '-f=${Package}', 'google-chrome-stable')).toBe(
 					'google-chrome-stable'
@@ -75,21 +73,31 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 					'reauth-required\nready'
 				);
 				expect(await lock()).toMatchObject({ saved: true });
+				await restoreEmptyVolume(docker, name);
+				expect((await broker.agent('/read'))[0]).toBe(409);
+				expect(await open('wrong-key')).toEqual({ status: 'unavailable' });
 				expect(await open('deny')).toEqual({ status: 'refused' });
 				expect(await docker(['ps', '-aq', '--filter', `name=^/${name}$`])).toBe('');
-				expect(await open()).toEqual(opened);
+				expect(await open()).toEqual({ status: 'completed' });
 				expect(await waitForChrome(inside)).toBe('RFB 003.008');
+				expect(await broker.agent('/read')).toEqual([200, { result: 'ready' }]);
 				await inside('touch', '/tmp/protected/home/crash-marker');
 				await docker(['kill', name]);
 				expect((await broker.agent('/status', 'GET'))[1]).toMatchObject({
 					profile: { phase: 'locked', reason: 'stopped' }
 				});
-				expect(await open()).toEqual(opened);
+				expect(await open()).toEqual({ status: 'completed' });
 				await inside('test', '!', '-e', '/tmp/protected/home/crash-marker');
 				expect(await waitForChrome(inside)).toBe('RFB 003.008');
 				await expect(chromeSessionFixture(docker, name, 'restart')).resolves.toBe(
 					'ready\nreauth-required\nunknown'
 				);
+				expect(await lock()).toMatchObject({ saved: true });
+				await restoreEmptyVolume(docker, name);
+				expect(await open()).toEqual({ status: 'completed' });
+				expect(await waitForChrome(inside)).toBe('RFB 003.008');
+				expect(await broker.agent('/read')).toEqual([200, { result: 'reauth-required' }]);
+				expect(await lock()).toMatchObject({ saved: true });
 			} finally {
 				await broker.close();
 				await docker(['rm', '-f', name]).catch(() => '');
@@ -99,10 +107,46 @@ test.skipIf(!process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET)(
 	}
 );
 
+// Only a random, network-disabled fixture volume may be replaced. The backup
+// sees the stopped profile read-only and carries just the sealed archive.
+async function restoreEmptyVolume(docker: ReturnType<typeof dockerHost>['docker'], name: string) {
+	expect(name).toMatch(/^harness-browser-chrome-test-[a-f0-9]{12}$/u);
+	const volume = name + '-profile';
+	const backup = name + '-backup';
+	const copy = (source: string, target: string) =>
+		docker([
+			'run',
+			'--rm',
+			'--network=none',
+			'--read-only',
+			'--cap-drop=ALL',
+			'--security-opt=no-new-privileges',
+			'--pull=never',
+			'-v',
+			source + ':/source:ro',
+			'-v',
+			target + ':/profile',
+			'--entrypoint',
+			'/bin/sh',
+			'harness-protected-chrome:test',
+			'-ec',
+			'test "$(ls -A /source)" = profile.enc && test ! -L /source/profile.enc && ' +
+				'test -s /source/profile.enc && test -z "$(ls -A /profile)" && ' +
+				'umask 077 && cp /source/profile.enc /profile/ && cmp /source/profile.enc /profile/profile.enc'
+		]);
+	try {
+		await copy(volume, backup);
+		await docker(['volume', 'rm', volume]);
+		await copy(backup, volume);
+	} finally {
+		await docker(['volume', 'rm', backup]);
+	}
+}
+
 async function chromeSessionFixture(
 	docker: ReturnType<typeof dockerHost>['docker'],
 	name: string,
-	phase: 'enroll' | 'restart'
+	phase: 'enroll' | 'restart' | 'read'
 ): Promise<string> {
 	const fixture = resolve(import.meta.dirname, 'support/protectedChromeSession.py');
 	// The image is read-only. Only the fixed synthetic test program goes in argv.
@@ -144,6 +188,7 @@ async function protectedContainer(socket: string, config: string) {
 	const broker = await privateBrowserExecutorFixture(config, phone.device, undefined, {
 		origin: phone.origin,
 		phonePort: 0,
+		reviewedRead: () => chromeSessionFixture(docker, name, 'read'),
 		container
 	});
 	const inside = (...command: string[]) => docker(['exec', name, ...command], 5000);

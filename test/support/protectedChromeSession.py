@@ -24,7 +24,14 @@ class Fixture(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         if self.path in ('/session', '/sign-in'):
-            self.wfile.write(b'<!doctype html><p>Disposable website session fixture</p>')
+            state = 'Signed in' if session else 'Sign-in required'
+            self.wfile.write(f"""<!doctype html><meta charset="utf-8">
+                <style>body {{font:20px sans-serif;margin:48px;color:#163042}}
+                strong {{background:#ffdf99;padding:6px}} h1 {{font-size:32px}}</style>
+                <strong>MOCK</strong><h1>{state}</h1>
+                <p>Offline Chrome session test</p>
+                <script>document.fonts.ready.then(() => requestAnimationFrame(() =>
+                  requestAnimationFrame(() => document.title = 'MOCK {state}')))</script>""".encode())
 
     def log_message(self, *_args):
         pass
@@ -44,6 +51,8 @@ def check_fixture(phase, probe):
         thread.start()
         try:
             print(probe(f'{base}/check', classify))
+            if phase == 'read':
+                return
             print(probe(f'{base}/{"enroll" if phase == "enroll" else "expire"}', classify))
         finally:
             server.shutdown()
