@@ -1,0 +1,67 @@
+{
+	"name": "ayha01-nuc-temp",
+	"goal": "Prove NUC shards use private disk scratch and remove it after success, failure and cancellation while siblings survive.",
+	"createdAt": "2026-12-16T10:30:15.262Z",
+	"updatedAt": "2026-12-16T10:34:39.298Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:30:56.975Z",
+			"evidence": "runShard inherits /tmp. Prove a child sees private scratch under worker state, removed after exit."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:30:58.635Z",
+			"evidence": "Marker tests stubbed runShard. Exercise the real child boundary and keep a sibling sentinel."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:31:56.127Z",
+			"evidence": "e4f12ea5ba failed both child exit cases on scratch belongs to worker state."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:31:58.938Z",
+			"evidence": "Create a private per-shard directory in shared check state. Override all three temp variables for the child and clean up in finally."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-16T10:34:39.298Z",
+			"evidence": "Unchanged lifecycle regression passed at 0e3e1f44a1."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
