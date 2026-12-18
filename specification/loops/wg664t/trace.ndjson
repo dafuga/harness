@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T20:14:29.172Z","name":"wg664t","goal":"Restore automatic scheduling after spoke cutover","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T20:16:56.053Z","loop":"wg664t","step":"spec","evidence":"Live status reports disabled and null ticks despite enabled dry-run on primary spoke."}
+{"event":"step.completed","timestamp":"2026-12-18T20:16:57.091Z","loop":"wg664t","step":"coverage","evidence":"Existing fenced supervisor tested notification tick only. Add scheduler and assert both status routes and lease loss."}
