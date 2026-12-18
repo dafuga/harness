@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "name": "AccountSyncFactory",
+  "summary": "Serves encrypted cross-device account sync requests with authenticated sessions, bound storage, strict scope, hash-chain integrity, and payload size policies.",
+  "context": {
+    "app": "account-sync",
+    "environment": "live",
+    "actsFor": "authenticated-user",
+    "readableData": [
+      "overviewSessions",
+      "D1",
+      "CACHE bucket",
+      "ACCOUNT_SYNC",
+      "encrypted envelopes",
+      "op chains"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "sync:read",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "sync:write",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "D1:read",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "D1:write",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "CACHE:read",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "CACHE:write",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "ACCOUNT_SYNC:read",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "ACCOUNT_SYNC:write",
+      "scope": "authenticated-user",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-account-sync",
+      "summary": "Handle GET, POST, and PUT sync requests after verifying the authenticated session and required bindings.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "overviewSessions",
+        "D1",
+        "CACHE bucket",
+        "ACCOUNT_SYNC"
+      ],
+      "outputs": [
+        "sync-response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": [
+        "D1:read",
+        "D1:write",
+        "CACHE:read",
+        "CACHE:write",
+        "ACCOUNT_SYNC:read",
+        "ACCOUNT_SYNC:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "GET, POST, or PUT request for /api/sync/v1/[...path]."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "sync-response",
+        "type": "HTTP response",
+        "description": "Structured sync response or problem response."
+      }
+    ],
+    "errors": [
+      {
+        "code": "SESSION_MISSING",
+        "when": "The authenticated user session is missing."
+      },
+      {
+        "code": "BINDING_MISSING",
+        "when": "A required D1, CACHE bucket, or ACCOUNT_SYNC binding is missing."
+      },
+      {
+        "code": "SYNC_POLICY_VIOLATION",
+        "when": "A sync operation violates scope, hash-chain integrity, or payload size policies."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request-received",
+    "terminal": [
+      "response-sent",
+      "problem-sent"
+    ],
+    "nodes": [
+      {
+        "id": "request-received",
+        "description": "A sync HTTP request has been received."
+      },
+      {
+        "id": "session-verified",
+        "description": "The authenticated user session has been verified."
+      },
+      {
+        "id": "bindings-verified",
+        "description": "Required storage and sync bindings are available."
+      },
+      {
+        "id": "operation-processed",
+        "description": "The requested sync operation has been processed under policy."
+      },
+      {
+        "id": "response-sent",
+        "description": "A successful sync response has been sent."
+      },
+      {
+        "id": "problem-sent",
+        "description": "A structured problem response has been sent."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request-received",
+        "to": "session-verified",
+        "on": "session verified"
+      },
+      {
+        "from": "request-received",
+        "to": "problem-sent",
+        "on": "session missing"
+      },
+      {
+        "from": "session-verified",
+        "to": "bindings-verified",
+        "on": "bindings present"
+      },
+      {
+        "from": "session-verified",
+        "to": "problem-sent",
+        "on": "binding missing"
+      },
+      {
+        "from": "bindings-verified",
+        "to": "operation-processed",
+        "on": "request and operation policies pass"
+      },
+      {
+        "from": "bindings-verified",
+        "to": "problem-sent",
+        "on": "scope, hash-chain, or payload size policy fails"
+      },
+      {
+        "from": "operation-processed",
+        "to": "response-sent",
+        "on": "operation completes"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "account-sync-request",
+      "steps": [
+        "handle-account-sync"
+      ],
+      "description": "Verify session and bindings, enforce sync operation policies, and serve device enrollment, grant verification, encrypted envelope, or op chain requests."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-session",
+      "failure": "Authenticated user session is missing.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "bind-storage",
+      "failure": "D1, CACHE bucket, or ACCOUNT_SYNC binding is missing.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "process-sync-operation",
+      "failure": "Scope, hash-chain integrity, or payload size policy is violated.",
+      "handling": "Reject the operation with a structured problem response."
+    },
+    {
+      "action": "D1:read",
+      "failure": "A D1 read is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "D1:write",
+      "failure": "A D1 write is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "CACHE:read",
+      "failure": "A CACHE read is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "CACHE:write",
+      "failure": "A CACHE write is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "ACCOUNT_SYNC:read",
+      "failure": "An ACCOUNT_SYNC read is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    },
+    {
+      "action": "ACCOUNT_SYNC:write",
+      "failure": "An ACCOUNT_SYNC write is unavailable or fails.",
+      "handling": "Fail closed with a structured problem response."
+    }
+  ],
+  "data": [
+    {
+      "name": "sync-state",
+      "owner": "authenticated-user",
+      "fields": [
+        "device enrollment",
+        "sync grants",
+        "encrypted envelopes",
+        "op chains"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
