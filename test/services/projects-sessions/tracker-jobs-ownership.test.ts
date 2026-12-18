@@ -1,3 +1,4 @@
+import { landingLink, receiptLookup } from '../../support/trackerLandingAuthority';
 import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -90,16 +91,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 				role: 'hub',
 				now: f.now,
 				ownsJob,
-				fleetLinks: [
-					{
-						...hub.link,
-						async transport(request) {
-							if (request.pathAndQuery === '/sync/machine') return { ok: true, machines: [] };
-							expect(request.pathAndQuery).toBe('/sync/landing');
-							return { allowed: true, reason: 'remote receipt lookup' };
-						}
-					}
-				],
+				fleetLinks: [landingLink(f.now)],
 				notification: { ...f.options, queue: f.queue }
 			})
 		},
@@ -115,23 +107,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		await expect.poll(() => f.effects.length).toBe(1);
 		expect(errors).not.toHaveBeenCalled();
 		expect(jobs.current('/coordination/claim')).toBeDefined();
-		const lookup = () =>
-			trackerNodeApi(
-				new Request('http://mock.test/coordination/landing', {
-					method: 'POST',
-					body: JSON.stringify({
-						action: 'lookup-receipt',
-						ticket: crypto.randomUUID(),
-						repo: 'fixture/project',
-						base: '1'.repeat(40),
-						tree: '2'.repeat(40),
-						mode: 'focused'
-					})
-				}),
-				data.runtime,
-				service,
-				'fixture'
-			);
+		const lookup = () => trackerNodeApi(receiptLookup(), data.runtime, service, 'fixture');
 		expect(await (await lookup()).json()).toMatchObject({
 			allowed: true,
 			reason: 'remote receipt lookup'

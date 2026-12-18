@@ -1,5 +1,4 @@
-import { TrackerSyncAuthService } from '../../../src/services/networking-security/TrackerSyncAuthService';
-import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
+import { contestedLanding } from '../../support/trackerLandingAuthority';
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -126,30 +125,7 @@ test('tracker land reuses a passing shared-check receipt for the same tree and b
 	expect(recorded.allowed).toBe(true);
 	const git = gitFixture({ headSha: '9'.repeat(40), treeSha: tree });
 	const { store } = queueFixture('daniel-primary-mbp');
-	const secret = 'synthetic-test-landing-link';
-	const auth = new TrackerSyncAuthService(secret);
-	const primaryQueue = trackerAreaCommands(store, {
-		node: store.node,
-		role: 'hub',
-		ownsJob: (job) => job === 'starts' || job === 'claims',
-		fleetLinks: [
-			{
-				secret,
-				nodeScoped: true,
-				async transport(request) {
-					expect(request.pathAndQuery).toBe('/sync/landing');
-					expect(auth.verify(request, request.headers.authorization)).toBe(true);
-					expect(request.headers['x-tracker-node']).toBe(store.node);
-					return port(JSON.parse(request.body!), store.node);
-				}
-			}
-		]
-	}).commands.landing;
-	const competing = { ...target, id: 'fixture456', pr: 456, ticket: randomUUID(), action: 'wait' };
-	expect(port(competing, 'harbor-mbp-2').allowed).toBe(true);
-	expect((await primaryQueue({ ...candidate, action: 'wait' })).allowed).toBe(false);
-	expect(port({ ...competing, action: 'release' }, 'harbor-mbp-2').allowed).toBe(true);
-	await primaryQueue({ ...candidate, action: 'release' });
+	const primaryQueue = await contestedLanding(store, port, { ...candidate, action: 'wait' });
 	expect(await trackerLandPull({ id, pr }, primaryQueue, git, signal)).toContain('Merged');
 	expect(git.check).not.toHaveBeenCalled();
 	expect(git.merge).toHaveBeenCalledWith(repo, pr, '9'.repeat(40));
