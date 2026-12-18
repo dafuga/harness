@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { browserViewerUrl } from '../../../reports/src/lib/projects-sessions/hub-home/homeOpenAsks';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
 import { parseLinkedOpenAsks } from '../../src/routes/api/hub-home/linkedReadPayload';
 import { trackerHiddenItems } from '../../../../src/utils/projects-sessions/trackerHiddenItems';
@@ -55,6 +56,27 @@ test('the Mac answers with its open questions only', async () => {
 	expect(parsed).toMatchObject({ total: 2, unreadable: 0 });
 	expect(parsed?.asks.map((ask) => ask.itemId)).toEqual(['ask0', 'ask1']);
 });
+
+const viewer = 'https://browser-viewer.novaylo.com/';
+
+test.each([
+	[viewer, viewer],
+	[viewer.slice(0, -1), undefined],
+	[`${viewer}session`, undefined],
+	[`${viewer}?next=elsewhere`, undefined],
+	[`${viewer}#session`, undefined],
+	['https://browser-viewer.novaylo.com.example.org/', undefined],
+	['http://browser-viewer.novaylo.com/', undefined]
+])(
+	'only the exact viewer address enables the Hub action after transfer (%s)',
+	async (url, expected) => {
+		const question = `Open ${url} now?`;
+		const answer = await mac(trackerOf(1, { question })).read({ version: 1 });
+		const parsed = parseLinkedOpenAsks(answer);
+		expect(parsed?.asks[0]?.question).toBe(question);
+		expect(browserViewerUrl(parsed?.asks[0]?.question)).toBe(expected);
+	}
+);
 
 test.each([
 	['private', { sensitive: true }],
