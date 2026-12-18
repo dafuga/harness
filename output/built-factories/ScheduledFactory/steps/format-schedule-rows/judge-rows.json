@@ -1,0 +1,25 @@
+[
+	{
+		"id": "format-schedule-rows:call",
+		"lane": "call",
+		"description": "Verify format-schedule-rows returns declared outputs [schedule-rows] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scheduled-tasks"
+		],
+		"expectedOutputFields": [
+			"schedule-rows"
+		]
+	},
+	{
+		"id": "format-schedule-rows:failure",
+		"lane": "failure",
+		"description": "Verify format-schedule-rows honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scheduled-tasks"
+		]
+	}
+]

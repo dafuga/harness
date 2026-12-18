@@ -1,0 +1,27 @@
+[
+	{
+		"id": "filter-and-group-schedules:call",
+		"lane": "call",
+		"description": "Verify filter-and-group-schedules returns declared outputs [grouped-schedules] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"schedule-rows",
+			"scope"
+		],
+		"expectedOutputFields": [
+			"grouped-schedules"
+		]
+	},
+	{
+		"id": "filter-and-group-schedules:failure",
+		"lane": "failure",
+		"description": "Verify filter-and-group-schedules honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"schedule-rows",
+			"scope"
+		]
+	}
+]
