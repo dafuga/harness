@@ -15,7 +15,14 @@ import {
 import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
 import { withTempDir } from '../../support/temporary';
 
-import { authority, synced, node, secret, raceJobs } from '../../support/trackerJobsAuthority';
+import {
+	scheduledJobs,
+	authority,
+	synced,
+	node,
+	secret,
+	raceJobs
+} from '../../support/trackerJobsAuthority';
 test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
@@ -82,6 +89,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	const stop = new AbortController();
 	const errors = vi.fn();
 	const options = landingJobs(f, hub.link);
+	options.jobs = scheduledJobs(options.jobs, f.now);
 	const jobs = trackerJobsRuntime(data.runtime, options, errors);
 	if (!jobs) throw new Error('Missing jobs');
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
@@ -101,7 +109,13 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		expect((await api('/health')).status).toBe(200);
 		expect(await (await api('/status')).json()).toMatchObject({
 			role: 'spoke',
+			autolaunch: { enabled: true },
 			native: { notification_tick: true }
+		});
+		const polling = { computer: node, state: 'polling', last_tick_at: expect.any(String) };
+		expect(await (await api('/autolaunch')).json()).toMatchObject({
+			enabled: true,
+			computers: expect.arrayContaining([expect.objectContaining(polling)])
 		});
 		const old = jobs.current('/items')!.store;
 		await raceJobs(hub, data);
@@ -109,6 +123,7 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 		expect(jobs.current('/coordination/claim')?.store).toBe(old);
 		const write = old.database.prepare('INSERT INTO meta(k,v) VALUES (?,?)');
 		f.at(f.now() + 30000);
+		expect(service.status().autolaunch.enabled).toBe(false);
 		expect(() => write.run('stale', '1')).toThrow(/lease lost/);
 		expect((await lookup()).status).toBe(503);
 		expect((await api('/backup/now')).status).toBe(503);

@@ -1,3 +1,5 @@
+import { fixturePolicy } from './trackerDispatcherFixture';
+import type { TrackerNativeRuntimeOptions } from '../../src/services/projects-sessions/TrackerNativeRuntimeService.types';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, vi } from 'vitest';
@@ -27,8 +29,9 @@ export function authority(now: () => number) {
 	}
 	const transport = vi.fn(async (request: TrackerSpokeRequest) => {
 		if (!state.online) throw new Error('MOCK partition');
-		expect(request.pathAndQuery).toBe('/sync/job-fence');
 		expect(auth.verify(request, request.headers.authorization, now())).toBe(true);
+		if (request.pathAndQuery === '/sync/starts/poll') return { active: false, requests: [] };
+		expect(request.pathAndQuery).toBe('/sync/job-fence');
 		const input = JSON.parse(request.body!);
 		const reply = input.action === 'record' ? record(input) : decide(input);
 		if (state.loseReply) throw new Error('MOCK lost acknowledgement');
@@ -110,4 +113,18 @@ export async function raceJobs(
 	await expect
 		.poll(() => hub.link.transport.mock.calls.some(([r]) => JSON.parse(r.body!).cursor === 2))
 		.toBe(true);
+}
+
+export function scheduledJobs(
+	configured: TrackerNativeRuntimeOptions['jobs'],
+	now: () => number
+): TrackerNativeRuntimeOptions['jobs'] {
+	if (!configured) throw new Error('Missing jobs factory');
+	return (owns) => ({
+		...configured(owns),
+		dispatch: {
+			policy: fixturePolicy(now),
+			runner: { start: async () => undefined, observe: async () => undefined }
+		}
+	});
 }
