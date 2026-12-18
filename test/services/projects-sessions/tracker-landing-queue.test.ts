@@ -145,7 +145,7 @@ test('tracker land reuses a passing shared-check receipt for the same tree and b
 			}
 		]
 	}).commands.landing;
-	const competing = { ...target, ticket: randomUUID(), action: 'wait' };
+	const competing = { ...target, id: 'fixture456', pr: 456, ticket: randomUUID(), action: 'wait' };
 	expect(port(competing, 'harbor-mbp-2').allowed).toBe(true);
 	expect((await primaryQueue({ ...candidate, action: 'wait' })).allowed).toBe(false);
 	expect(port({ ...competing, action: 'release' }, 'harbor-mbp-2').allowed).toBe(true);
