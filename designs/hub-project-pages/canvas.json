@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"title": "Project details and Pages",
+	"artboards": [
+		{
+			"file": "Desktop.html",
+			"title": "Desktop"
+		},
+		{
+			"file": "Tablet.html",
+			"title": "Tablet"
+		},
+		{
+			"file": "Phone.html",
+			"title": "Phone"
+		},
+		{
+			"file": "FactoriesDesktop.html",
+			"title": "FactoriesDesktop"
+		},
+		{
+			"file": "FactoriesTablet.html",
+			"title": "FactoriesTablet"
+		},
+		{
+			"file": "FactoriesPhone.html",
+			"title": "FactoriesPhone"
+		}
+	]
+}
