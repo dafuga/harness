@@ -1,0 +1,11 @@
+{
+	"determine-gate-state:call": {
+		"auth-state": "signed-in"
+	},
+	"determine-gate-state:transition": {
+		"auth-state": "pairing-required"
+	},
+	"determine-gate-state:failure": {
+		"auth-state": "unrecognised-state"
+	}
+}

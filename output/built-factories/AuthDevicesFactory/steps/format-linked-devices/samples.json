@@ -1,0 +1,73 @@
+{
+	"format-linked-devices:call": {
+		"linked-devices": [
+			{
+				"deviceId": "phone-01",
+				"deviceCode": "DEV-001",
+				"name": "Daniel's Phone",
+				"platform": "iOS",
+				"trusted": true
+			},
+			{
+				"deviceId": "laptop-01",
+				"deviceCode": "DEV-002",
+				"name": "Field Laptop",
+				"platform": "macOS",
+				"trusted": true
+			}
+		],
+		"pairing-codes": [
+			{
+				"deviceId": "phone-01",
+				"code": "482913",
+				"confirmed": true,
+				"status": "confirmed"
+			},
+			{
+				"deviceId": "laptop-01",
+				"code": "739204",
+				"confirmed": true,
+				"status": "confirmed"
+			}
+		],
+		"device-access-requests": [
+			{
+				"id": "req-001",
+				"deviceId": "phone-01",
+				"gateState": "approved",
+				"reason": "Unlock device gate",
+				"requestedAt": "2026-12-18T09:00:00Z"
+			},
+			{
+				"id": "req-002",
+				"deviceId": "laptop-01",
+				"gateState": "pending",
+				"reason": "Sync access",
+				"requestedAt": "2026-12-18T09:05:00Z"
+			}
+		]
+	},
+	"format-linked-devices:failure": {
+		"linked-devices": [
+			{
+				"deviceId": "",
+				"deviceCode": "",
+				"name": "Broken Device"
+			}
+		],
+		"pairing-codes": [
+			{
+				"deviceId": "phone-01",
+				"code": "482913",
+				"confirmed": true
+			}
+		],
+		"device-access-requests": [
+			{
+				"id": "req-001",
+				"deviceId": "phone-01",
+				"gateState": "approved"
+			}
+		]
+	}
+}

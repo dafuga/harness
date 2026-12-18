@@ -1,0 +1,53 @@
+[
+	{
+		"id": "prepare-requests:call",
+		"lane": "call",
+		"description": "Verify prepare-requests returns declared outputs [prepared-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"gate-state",
+			"formatted-devices",
+			"validation-result"
+		],
+		"expectedOutputFields": [
+			"prepared-request"
+		]
+	},
+	{
+		"id": "prepare-requests:failure",
+		"lane": "failure",
+		"description": "Verify prepare-requests honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"gate-state",
+			"formatted-devices",
+			"validation-result"
+		]
+	},
+	{
+		"id": "prepare-requests:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [signed-in, ready].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"gate-state",
+			"formatted-devices",
+			"validation-result"
+		]
+	},
+	{
+		"id": "prepare-requests:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against AuthDevicesFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"gate-state",
+			"formatted-devices",
+			"validation-result"
+		]
+	}
+]

@@ -1,0 +1,21 @@
+{
+	"validate-device-inputs:call": {
+		"device-code-entry": "WDJB-MXQP",
+		"pairing-confirmation": true
+	},
+	"validate-device-inputs:failure-invalid-device-code": {
+		"device-code-entry": "!!",
+		"pairing-confirmation": true
+	},
+	"validate-device-inputs:failure-invalid-pairing-confirmation": {
+		"device-code-entry": "WDJB-MXQP",
+		"pairing-confirmation": false
+	},
+	"validate-device-inputs:failure-unknown-gate-state": {
+		"device-code-entry": "WDJB-MXQP",
+		"pairing-confirmation": {
+			"confirmed": true,
+			"gate-state": "unknown-mystery"
+		}
+	}
+}

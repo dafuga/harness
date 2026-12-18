@@ -1,0 +1,38 @@
+[
+	{
+		"id": "determine-gate-state:call",
+		"lane": "call",
+		"description": "Verify determine-gate-state returns gate-state for a valid auth-state.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"auth-state"
+		],
+		"expectedOutputFields": [
+			"gate-state"
+		]
+	},
+	{
+		"id": "determine-gate-state:transition",
+		"lane": "transition",
+		"description": "Verify determine-gate-state maps auth-state to the correct gate-state among signed out, pairing required, and signed in.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"auth-state"
+		],
+		"expectedOutputFields": [
+			"gate-state"
+		]
+	},
+	{
+		"id": "determine-gate-state:failure",
+		"lane": "failure",
+		"description": "Verify determine-gate-state honors failurePolicy (stop) on error for an unrecognised auth-state.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"auth-state"
+		]
+	}
+]

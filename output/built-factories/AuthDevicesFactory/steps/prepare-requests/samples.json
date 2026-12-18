@@ -1,0 +1,207 @@
+{
+	"prepare-requests:call": {
+		"gate-state": "signed-in",
+		"formatted-devices": [
+			{
+				"id": "phone-01",
+				"deviceId": "phone-01",
+				"deviceCode": "DEV-001",
+				"code": "DEV-001",
+				"name": "Daniel's Phone",
+				"label": "Daniel's Phone",
+				"platform": "iOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "482913",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"482913"
+				],
+				"accessRequests": [
+					{
+						"id": "req-001",
+						"gateState": "approved",
+						"reason": "Unlock device gate",
+						"requestedAt": "2026-12-18T09:00:00Z"
+					}
+				],
+				"accessRequestCount": 1,
+				"latestGateState": "approved"
+			},
+			{
+				"id": "laptop-01",
+				"deviceId": "laptop-01",
+				"deviceCode": "DEV-002",
+				"code": "DEV-002",
+				"name": "Daniel's Laptop",
+				"label": "Daniel's Laptop",
+				"platform": "macOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "739204",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"739204"
+				],
+				"accessRequests": [],
+				"accessRequestCount": 0,
+				"latestGateState": "approved"
+			}
+		],
+		"validation-result": {
+			"valid": true,
+			"status": "validated",
+			"deviceCodeLength": 8,
+			"pairingConfirmed": true
+		}
+	},
+	"prepare-requests:failure": {
+		"gate-state": "unknown-gate-state",
+		"formatted-devices": [
+			{
+				"id": "phone-01",
+				"deviceId": "phone-01",
+				"deviceCode": "DEV-001",
+				"code": "DEV-001",
+				"name": "Daniel's Phone",
+				"label": "Daniel's Phone",
+				"platform": "iOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "482913",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"482913"
+				],
+				"accessRequests": [
+					{
+						"id": "req-001",
+						"gateState": "approved",
+						"reason": "Unlock device gate",
+						"requestedAt": "2026-12-18T09:00:00Z"
+					}
+				],
+				"accessRequestCount": 1,
+				"latestGateState": "approved"
+			}
+		],
+		"validation-result": {
+			"valid": true,
+			"status": "validated",
+			"deviceCodeLength": 8,
+			"pairingConfirmed": true
+		}
+	},
+	"prepare-requests:transition": {
+		"gate-state": "signed-in",
+		"formatted-devices": [
+			{
+				"id": "phone-01",
+				"deviceId": "phone-01",
+				"deviceCode": "DEV-001",
+				"code": "DEV-001",
+				"name": "Daniel's Phone",
+				"label": "Daniel's Phone",
+				"platform": "iOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "482913",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"482913"
+				],
+				"accessRequests": [
+					{
+						"id": "req-001",
+						"gateState": "approved",
+						"reason": "Unlock device gate",
+						"requestedAt": "2026-12-18T09:00:00Z"
+					}
+				],
+				"accessRequestCount": 1,
+				"latestGateState": "approved"
+			},
+			{
+				"id": "laptop-01",
+				"deviceId": "laptop-01",
+				"deviceCode": "DEV-002",
+				"code": "DEV-002",
+				"name": "Daniel's Laptop",
+				"label": "Daniel's Laptop",
+				"platform": "macOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "739204",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"739204"
+				],
+				"accessRequests": [],
+				"accessRequestCount": 0,
+				"latestGateState": "approved"
+			}
+		],
+		"validation-result": {
+			"valid": true,
+			"status": "validated",
+			"deviceCodeLength": 8,
+			"pairingConfirmed": true
+		}
+	},
+	"prepare-requests:flow-replay": {
+		"gate-state": "signed-in",
+		"formatted-devices": [
+			{
+				"id": "phone-01",
+				"deviceId": "phone-01",
+				"deviceCode": "DEV-001",
+				"code": "DEV-001",
+				"name": "Daniel's Phone",
+				"label": "Daniel's Phone",
+				"platform": "iOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "482913",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"482913"
+				],
+				"accessRequests": [
+					{
+						"id": "req-001",
+						"gateState": "approved",
+						"reason": "Unlock device gate",
+						"requestedAt": "2026-12-18T09:00:00Z"
+					}
+				],
+				"accessRequestCount": 1,
+				"latestGateState": "approved"
+			},
+			{
+				"id": "laptop-01",
+				"deviceId": "laptop-01",
+				"deviceCode": "DEV-002",
+				"code": "DEV-002",
+				"name": "Daniel's Laptop",
+				"label": "Daniel's Laptop",
+				"platform": "macOS",
+				"status": "paired",
+				"paired": true,
+				"pairingCode": "739204",
+				"pairingConfirmed": true,
+				"pairingCodes": [
+					"739204"
+				],
+				"accessRequests": [],
+				"accessRequestCount": 0,
+				"latestGateState": "approved"
+			}
+		],
+		"validation-result": {
+			"valid": true,
+			"status": "validated",
+			"deviceCodeLength": 8,
+			"pairingConfirmed": true
+		}
+	}
+}
