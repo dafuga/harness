@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T13:27:41.927Z","name":"cloud-phone-fix","goal":"Show pending cloud requests when Vault opens with an empty list","template":"fix","templateLineage":["bug-fix","fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T13:27:55.186Z","loop":"cloud-phone-fix","step":"spec","evidence":"Merged native Vault opens with no cloud request despite --vault-ui-test --cloud-request. Require visible MOCK code and both buttons."}
+{"event":"step.completed","timestamp":"2026-12-18T13:27:57.851Z","loop":"cloud-phone-fix","step":"coverage","evidence":"Swift signature checks never mount the empty SwiftUI section. Replay the existing Debug simulator launch fixture and inspect its settled screen."}
