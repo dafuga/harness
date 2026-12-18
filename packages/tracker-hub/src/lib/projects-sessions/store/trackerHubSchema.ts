@@ -1,4 +1,18 @@
 const trackerHubSchemaSql = `
+CREATE TABLE IF NOT EXISTS start_peers(node TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, sample TEXT NOT NULL, received INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS job_owners(
+ job TEXT PRIMARY KEY, owner TEXT NOT NULL, generation INTEGER NOT NULL,
+ holder TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS job_renewals(
+ job TEXT NOT NULL, generation INTEGER NOT NULL, operation TEXT NOT NULL, expires INTEGER NOT NULL,
+ PRIMARY KEY(job,generation,operation)
+);
+CREATE INDEX IF NOT EXISTS job_renewal_expiry ON job_renewals(expires);
+CREATE TABLE IF NOT EXISTS job_receipts(
+ job TEXT NOT NULL, operation TEXT NOT NULL, result TEXT NOT NULL,
+ PRIMARY KEY(job,operation)
+);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS ops(
 	seq INTEGER PRIMARY KEY AUTOINCREMENT,

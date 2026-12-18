@@ -1,3 +1,6 @@
+import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
+import { JobFence } from './lib/projects-sessions/store/jobFence';
+import type { JobStore } from './lib/projects-sessions/store/jobFence.types';
 import { DurableObject } from 'cloudflare:workers';
 import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
 import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
@@ -6,6 +9,7 @@ import type { TrackerHubEnv } from './models/projects-sessions/TrackerHub.types'
 
 /** Single authoritative SQLite-backed Tracker hub Durable Object. */
 export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
+	readonly #store: JobStore;
 	readonly #router: TrackerHubRouter;
 
 	constructor(state: DurableObjectState, env: TrackerHubEnv) {
@@ -14,11 +18,18 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 			node: env.TRACKER_HUB_NODE,
 			dbId: env.TRACKER_HUB_DB_ID
 		});
+		this.#store = Object.assign(store, {
+			jobs: new JobFence(
+				state.storage,
+				Date.now,
+				typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : undefined
+			)
+		});
 		this.#router = new TrackerHubRouter(store);
 	}
 
 	fetch(request: Request): Promise<Response> {
-		return this.#router.handle(request);
+		return jobRoutes(this.#store, request, () => this.#router.handle(request));
 	}
 }
 
