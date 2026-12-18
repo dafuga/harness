@@ -1,0 +1,121 @@
+{
+	"preserve-empty-offline-states:call": {
+		"summary-tiles": [
+			{
+				"id": "needs-you",
+				"label": "3 need you",
+				"title": "3 need you",
+				"count": 3,
+				"value": 3,
+				"tone": "attention",
+				"state": "action-needed",
+				"href": "/needs-you",
+				"destination": "/needs-you",
+				"link": "/needs-you",
+				"primaryAction": {
+					"label": "Review now",
+					"href": "/needs-you",
+					"destination": "/needs-you"
+				},
+				"primaryActionLabel": "Review now",
+				"primaryActionHref": "/needs-you",
+				"breakpoints": [
+					"desktop",
+					"tablet",
+					"phone"
+				]
+			},
+			{
+				"id": "active-tasks",
+				"label": "12 active tasks",
+				"title": "12 active tasks",
+				"count": 12,
+				"value": 12,
+				"tone": "quiet",
+				"state": "active",
+				"href": "/tasks",
+				"destination": "/tasks",
+				"link": "/tasks",
+				"breakpoints": [
+					"desktop",
+					"tablet",
+					"phone"
+				]
+			}
+		]
+	},
+	"preserve-empty-offline-states:failure": {},
+	"preserve-empty-offline-states:transition": {
+		"summary-tiles": [
+			{
+				"id": "needs-you",
+				"label": "3 need you",
+				"title": "3 need you",
+				"count": 3,
+				"value": 3,
+				"tone": "attention",
+				"state": "action-needed",
+				"href": "/needs-you",
+				"destination": "/needs-you",
+				"link": "/needs-you",
+				"primaryAction": {
+					"label": "Review now",
+					"href": "/needs-you",
+					"destination": "/needs-you"
+				},
+				"primaryActionLabel": "Review now",
+				"primaryActionHref": "/needs-you",
+				"breakpoints": [
+					"desktop",
+					"tablet",
+					"phone"
+				]
+			}
+		]
+	},
+	"preserve-empty-offline-states:flow-replay": {
+		"summary-tiles": [
+			{
+				"id": "needs-you",
+				"label": "3 need you",
+				"title": "3 need you",
+				"count": 3,
+				"value": 3,
+				"tone": "attention",
+				"state": "action-needed",
+				"href": "/needs-you",
+				"destination": "/needs-you",
+				"link": "/needs-you",
+				"primaryAction": {
+					"label": "Review now",
+					"href": "/needs-you",
+					"destination": "/needs-you"
+				},
+				"primaryActionLabel": "Review now",
+				"primaryActionHref": "/needs-you",
+				"breakpoints": [
+					"desktop",
+					"tablet",
+					"phone"
+				]
+			},
+			{
+				"id": "active-tasks",
+				"label": "12 active tasks",
+				"title": "12 active tasks",
+				"count": 12,
+				"value": 12,
+				"tone": "quiet",
+				"state": "active",
+				"href": "/tasks",
+				"destination": "/tasks",
+				"link": "/tasks",
+				"breakpoints": [
+					"desktop",
+					"tablet",
+					"phone"
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "format-summary-tiles:call",
+		"lane": "call",
+		"description": "Verify format-summary-tiles returns declared outputs [summary-tiles] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"overview-counts",
+			"status-chips"
+		],
+		"expectedOutputFields": [
+			"summary-tiles"
+		]
+	},
+	{
+		"id": "format-summary-tiles:failure",
+		"lane": "failure",
+		"description": "Verify format-summary-tiles honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"overview-counts",
+			"status-chips"
+		]
+	}
+]

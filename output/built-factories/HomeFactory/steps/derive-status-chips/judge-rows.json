@@ -1,0 +1,25 @@
+[
+	{
+		"id": "derive-status-chips:call",
+		"lane": "call",
+		"description": "Verify derive-status-chips returns declared outputs [status-chips] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"overview-counts"
+		],
+		"expectedOutputFields": [
+			"status-chips"
+		]
+	},
+	{
+		"id": "derive-status-chips:failure",
+		"lane": "failure",
+		"description": "Verify derive-status-chips honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"overview-counts"
+		]
+	}
+]

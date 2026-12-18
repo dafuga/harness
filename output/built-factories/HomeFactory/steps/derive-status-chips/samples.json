@@ -1,0 +1,12 @@
+{
+	"derive-status-chips:call": {
+		"overview-counts": {
+			"needsYou": 3,
+			"activeTasks": 12,
+			"reminders": 2,
+			"projects": 5,
+			"agents": 4
+		}
+	},
+	"derive-status-chips:failure": {}
+}

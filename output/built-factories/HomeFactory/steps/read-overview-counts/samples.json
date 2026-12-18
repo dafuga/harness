@@ -1,0 +1,16 @@
+{
+	"read-overview-counts:call": {
+		"live-overview-counts": {
+			"needsYou": 3,
+			"activeTasks": 12,
+			"reminders": 2,
+			"projects": 5,
+			"agents": 4
+		}
+	},
+	"read-overview-counts:failure": {
+		"live-overview-counts": {
+			"offline": true
+		}
+	}
+}
