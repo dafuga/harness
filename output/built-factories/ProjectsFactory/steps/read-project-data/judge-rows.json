@@ -1,0 +1,26 @@
+[
+	{
+		"id": "read-project-data:call",
+		"lane": "call",
+		"description": "Verify read-project-data returns declared outputs [project-records, repository-status] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project-data-request"
+		],
+		"expectedOutputFields": [
+			"project-records",
+			"repository-status"
+		]
+	},
+	{
+		"id": "read-project-data:failure",
+		"lane": "failure",
+		"description": "Verify read-project-data honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project-data-request"
+		]
+	}
+]

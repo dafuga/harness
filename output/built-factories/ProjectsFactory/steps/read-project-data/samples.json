@@ -1,0 +1,53 @@
+{
+	"read-project-data:call": {
+		"project-data-request": {
+			"projects": [
+				{
+					"id": "proj-alpha",
+					"name": "Alpha Project",
+					"status": "active",
+					"repository": "alpha-repo",
+					"branch": "main"
+				},
+				{
+					"id": "proj-beta",
+					"name": "Beta Project",
+					"status": "active",
+					"repository": "beta-repo",
+					"branch": "main"
+				}
+			],
+			"repositoryStatus": {
+				"status": "ok",
+				"repositories": [
+					{
+						"projectId": "proj-alpha",
+						"repository": "alpha-repo",
+						"branch": "main",
+						"status": "ok"
+					},
+					{
+						"projectId": "proj-beta",
+						"repository": "beta-repo",
+						"branch": "main",
+						"status": "ok"
+					}
+				]
+			}
+		}
+	},
+	"read-project-data:failure": {
+		"project-data-request": {
+			"offline": true,
+			"projects": [
+				{
+					"id": "proj-alpha",
+					"name": "Alpha Project",
+					"status": "active",
+					"repository": "alpha-repo",
+					"branch": "main"
+				}
+			]
+		}
+	}
+}
