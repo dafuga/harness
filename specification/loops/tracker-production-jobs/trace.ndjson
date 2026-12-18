@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-18T15:02:45.334Z","name":"tracker-production-jobs","goal":"Prove authoritative jobs obey ownership and use isolated delivery transports","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-18T15:03:12.529Z","loop":"tracker-production-jobs","step":"spec","evidence":"Authoritative jobs return 404 even after fenced selection. Require 503 before selection and healthy routes after."}
+{"event":"step.completed","timestamp":"2026-12-18T15:03:15.190Z","loop":"tracker-production-jobs","step":"coverage","evidence":"Existing production test uses the rehearsal object. Exercise authoritative routing and cron through Miniflare too."}
