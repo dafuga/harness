@@ -65,4 +65,7 @@ test('decodeGeminiReply decodes required containers without changing string fiel
 		expect(() => decodeGeminiReply(request, reply(value))).toThrow(
 			'Invalid Gemini factory response'
 		);
+	expect(() => decodeGeminiReply(request, reply('{"count":"wrong"}'))).toThrow(
+		'plan.count: invalid_type'
+	);
 });
