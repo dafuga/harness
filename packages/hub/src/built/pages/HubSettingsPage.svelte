@@ -73,6 +73,9 @@
 <style>
 	.hx-page {
 		display: grid;
+		align-content: start;
+		min-height: 100dvh;
+		box-sizing: border-box;
 		gap: var(--hx-space-20);
 		padding: var(--hx-space-24);
 		background: var(--hx-color-background);

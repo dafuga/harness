@@ -154,6 +154,9 @@
 <style>
 	.exp-wrap {
 		display: grid;
+		align-content: start;
+		min-height: 100dvh;
+		box-sizing: border-box;
 		gap: var(--hx-space-16);
 		background: var(--hx-color-background);
 		color: var(--hx-color-text);

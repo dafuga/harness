@@ -109,7 +109,8 @@
 	.duet-detail {
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr) auto;
-		height: 100%;
+		min-height: 100dvh;
+		box-sizing: border-box;
 		min-width: 0;
 		background: var(--hx-color-background);
 		color: var(--hx-color-text);
@@ -118,14 +119,14 @@
 	.duet-detail-body {
 		display: grid;
 		align-content: start;
-		gap: var(--hx-space-14);
-		padding: var(--hx-space-20) var(--hx-space-24);
+		gap: var(--hx-space-16);
+		padding: var(--hx-space-24) var(--hx-space-32);
 		overflow-y: auto;
 	}
 
 	.duet-detail-title {
 		margin: 0;
-		font-size: var(--hx-type-size-2xl);
+		font-size: var(--hx-type-size-3xl);
 		line-height: var(--hx-style-leading-tight);
 		font-weight: var(--hx-style-weight-bold);
 	}

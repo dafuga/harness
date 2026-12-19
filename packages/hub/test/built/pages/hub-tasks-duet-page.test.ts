@@ -16,7 +16,7 @@ test('desktop side-by-side renders list and detail without duplicating open ques
 		}
 	});
 	expect(body).toContain('Approve Duet Tasks rollout');
-	expect(body).toContain('1 of 2');
+	expect(body).toContain(`1 of ${duetTasksExample.length}`);
 	expect(body).toContain('Work');
 	expect(body).toContain('Personal');
 	expect(body).toContain('Both');
@@ -52,8 +52,8 @@ test('mobile detail shows Back button, steps, conversation, and Reply to task co
 	});
 	expect(body).toContain('Back to tasks');
 	expect(body).toContain('Reply to task');
-	expect(body).toContain('Build shared components');
-	expect(body).toContain('Ready for review once checks settle.');
+	expect(body).toContain('Verify desktop split and phone layout');
+	expect(body).toContain('The scope bar stays at the top');
 });
 
 test('single-list mode hides scope switch and empty state shows All clear', () => {
@@ -89,8 +89,8 @@ test('shared Duet components linkify URLs safely and fold earlier steps', () => 
 	const steps = render(TaskStepsCard, {
 		props: { steps: duetTasksExample[0].steps! }
 	}).body;
-	expect(steps).toContain('Show 1 completed');
-	expect(steps).toContain('Build shared components');
+	expect(steps).toContain('Show 2 completed');
+	expect(steps).toContain('Verify desktop split and phone layout');
 
 	const composer = render(TaskBottomInput, { props: { mode: 'reply' } }).body;
 	expect(composer).toContain('Reply to task');
