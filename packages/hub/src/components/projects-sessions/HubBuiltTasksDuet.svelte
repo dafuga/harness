@@ -17,7 +17,7 @@
 	import { onMount } from 'svelte';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 	import {
-		buildAddTaskMessage,
+		choiceSnapshot, presentChoice, buildAddTaskMessage,
 		buildAnswerMessage,
 		buildDoneMessage,
 		buildReplyMessage,
@@ -51,7 +51,8 @@
 	});
 	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
-	let answeredIds = $state<string[]>([]);
+	let answered = $state<string[]>([]);
+	const answeredIds = $derived(openAsks.filter(ask=>answered.includes(choiceSnapshot(ask))).map(ask=>ask.itemId));
 	let localReplies = $state<Record<string, DuetTaskMessage[]>>({});
 	let undoBanner = $state.raw<ReturnType<typeof taskUndoOffer> | null>(null);
 	$effect(() => undoBanner?.window.expire(() => (undoBanner = null)));
@@ -62,7 +63,7 @@
 		task: DuetTaskItem;
 		optionNumber: number;
 		label: string;
-		kind: HomeAskConfirm;
+		snapshot: string; kind: HomeAskConfirm;
 	} | null>(null);
 
 	$effect(() => {
@@ -82,7 +83,7 @@
 		)
 	);
 	async function post(message: HomeChatInput, pending: string, done: string) {
-		const key = JSON.stringify([message.kind, message.itemId, message.text, message.option]);
+		const key = message.kind === 'answer' && message.itemId ? message.itemId : JSON.stringify([message.kind, message.itemId, message.text]);
 		if (inFlight.has(key)) return false;
 		inFlight.add(key);
 		latest = message.id;
@@ -102,38 +103,45 @@
 		confirmed: boolean
 	) {
 		const ask = findTaskAsk(openAsks, task.id);
+		const snapshot = choiceSnapshot(ask);
 		const msg = buildAnswerMessage({ task, ask, optionNumber, label, confirmed });
 		if (await post(msg, 'Sending answer…', `Answer sent · ${label}`)) {
-			answeredIds = [...answeredIds, task.id];
+			answered = [...answered, snapshot];
 		}
 	}
 	function handleChooseOption(task: DuetTaskItem, optionId: string) {
 		const idx = task.options?.findIndex((opt) => opt.id === optionId) ?? -1;
 		const chosen = idx >= 0 ? task.options?.[idx] : undefined;
-		if (!chosen) return;
+		if (!chosen || inFlight.has(task.id) || pendingConfirm) return;
 		const ask = findTaskAsk(openAsks, task.id);
 		if (ask?.confirm) {
-			pendingConfirm = { task, optionNumber: idx + 1, label: chosen.label, kind: ask.confirm };
+			pendingConfirm = { snapshot: choiceSnapshot(ask), task, optionNumber: idx + 1, label: chosen.label, kind: ask.confirm };
 			return;
 		}
 		void submitAnswer(task, idx + 1, chosen.label, false);
 	}
 	function confirmPendingChoice() {
 		if (!pendingConfirm) return;
-		const { task, optionNumber, label } = pendingConfirm;
+		const { task, optionNumber, label, snapshot } = pendingConfirm;
 		pendingConfirm = null;
+		if (choiceSnapshot(findTaskAsk(openAsks, task.id)) !== snapshot) {
+			statusNotice = 'This question changed. Review the latest choices.';
+			return;
+		}
 		void submitAnswer(task, optionNumber, label, true);
 	}
 	async function handleDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
-		const msg = buildDoneMessage(task, findTaskAsk(openAsks, task.id));
+		const ask = findTaskAsk(openAsks, task.id);
+		const snapshot = choiceSnapshot(ask);
+		const msg = buildDoneMessage(task, ask);
 		if (!msg) {
 			statusNotice = 'Open the latest task before marking it done.';
 			return;
 		}
 		if (!(await post(msg, 'Marking done…', `Marked done: ${task.title}`))) return;
 		if (!msg.taskVersion) {
-			answeredIds = [...answeredIds, task.id];
+			answered = [...answered, snapshot];
 			return;
 		}
 		doneIds = [...doneIds, task.id];
@@ -174,25 +182,22 @@
 </script>
 
 {#if pendingConfirm}
-	<hx-div class="duet-confirm-bar" role="alertdialog" aria-label="Confirm choice">
+	<dialog class="duet-confirm-bar" use:presentChoice oncancel={() => (pendingConfirm = null)} aria-label="Confirm choice">
 		<hx-span>
 			Confirm {pendingConfirm.kind} action: <hx-strong>{pendingConfirm.label}</hx-strong>?
 		</hx-span>
 		<hx-div class="duet-confirm-actions">
-			<hx-button type="button" class="po-action hh-primary" onclick={confirmPendingChoice}
-				>Confirm</hx-button
-			>
-			<hx-button type="button" class="po-action" onclick={() => (pendingConfirm = null)}
-				>Cancel</hx-button
-			>
+			<hx-button type="button" class="po-action" onclick={() => (pendingConfirm = null)}>Cancel</hx-button>
+			<hx-button type="button" class="po-action hh-primary" onclick={confirmPendingChoice}>Confirm</hx-button>
 		</hx-div>
-	</hx-div>
+	</dialog>
 {/if}
 {#if statusNotice}
 	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
 {/if}
 {#if !legacy}
 	<TasksPage
+        busy={inFlight}
 		{layout}
 		{tasks}
 		scope={duetScope}

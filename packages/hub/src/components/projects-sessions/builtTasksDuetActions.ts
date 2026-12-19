@@ -153,3 +153,21 @@ export async function dispatchTrackerChat(input: {
 		return { ok: false, notice: 'Could not reach Tracker. Try again.' };
 	}
 }
+
+export function choiceSnapshot(ask?: HomeOpenAsk) {
+	return JSON.stringify(ask ?? null);
+}
+
+export function presentChoice(node: HTMLDialogElement) {
+	const contain = (event: KeyboardEvent) => {
+		if (event.key === 'Escape') event.stopPropagation();
+	};
+	node.addEventListener('keydown', contain);
+	node.showModal();
+	return {
+		destroy() {
+			node.removeEventListener('keydown', contain);
+			node.close();
+		}
+	};
+}

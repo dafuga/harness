@@ -116,7 +116,7 @@
 		{#if hasOpenQuestion && task.options}
 			<TaskOptionList
 				options={task.options}
-				onChoose={(optionId) => onChooseOption?.(task, optionId)}
+				onChoose={onChooseOption ? (optionId) => onChooseOption?.(task, optionId) : undefined}
 			/>
 		{/if}
 

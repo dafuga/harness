@@ -17,6 +17,7 @@
 	import '../shared-primitives/tasks.css';
 	let {
 		tasks,
+		busy,
 		scope = 'all',
 		splitWorkPersonal = true,
 		undoBanner,
@@ -26,7 +27,7 @@
 		onAddTask,
 		onUndoDone,
 		layout = 'board'
-	}: HubTasksDuetPageProps & { layout?: 'board' | 'list' } = $props();
+	}: HubTasksDuetPageProps & { layout?: 'board' | 'list'; busy?: ReadonlySet<string> } = $props();
 	provideTaskDrafts();
 	let query = $state('');
 	let project = $state<string | null>(null);
@@ -92,7 +93,7 @@
 			onNext={() => step(1)}
 			canPrev={detail.selectedIndex > 0}
 			canNext={detail.selectedIndex < view.rows.length - 1}
-			{onChooseOption}
+			onChooseOption={busy?.has(detail.selectedTask.id) ? undefined : onChooseOption}
 			{onDone}
 			{onReply}
 		/>

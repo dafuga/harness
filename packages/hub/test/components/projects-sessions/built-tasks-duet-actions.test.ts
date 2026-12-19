@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest';
 import type { HomePastDue } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import HubBuiltTasksDuet from '../../../src/components/projects-sessions/HubBuiltTasksDuet.svelte';
 import {
+	choiceSnapshot,
 	buildAddTaskMessage,
 	buildAnswerMessage,
 	buildDoneMessage,
@@ -38,6 +39,16 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 		since: '2026-12-18T11:55:00.000Z',
 		options: [{ label: 'Yes', effect: 'Deploys', recommended: true as const }]
 	};
+	const snapshot = choiceSnapshot(ask);
+	expect(choiceSnapshot({ ...ask })).toBe(snapshot);
+	for (const next of [
+		undefined,
+		{ ...ask, since: 'later' },
+		{ ...ask, question: 'Ship a different build?' },
+		{ ...ask, options: [{ label: 'Yes', effect: 'Something else' }] },
+		{ ...ask, confirm: 'money' as const }
+	])
+		expect(choiceSnapshot(next)).not.toBe(snapshot);
 	const task = builtTasksDuetView({ openAsks: [ask], pastDue: [], schedule: [], now: NOW })[0];
 
 	expect(
