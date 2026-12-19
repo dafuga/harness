@@ -89,3 +89,16 @@ test.each(['desktop', 'tablet', 'phone'])('passes the actual design goal to %s',
 		}
 	);
 });
+
+import {
+	frameDesign,
+	loadSharedShell
+} from '../src/commands/development-tooling/build-command/designSharedShell';
+
+test('component text ink takes precedence over the shared background alias', () => {
+	const shell = loadSharedShell(process.cwd(), { 'page-name': 'ListRow' })!;
+	const css = '<style>:root{--ink:#f5f4f1}</style>';
+	const page = frameDesign(shell, html.replace('</head>', css + '</head>'));
+	expect(page.indexOf(shell.tokens)).toBeGreaterThan(0);
+	expect(page.indexOf(shell.tokens)).toBeLessThan(page.indexOf(css));
+});
