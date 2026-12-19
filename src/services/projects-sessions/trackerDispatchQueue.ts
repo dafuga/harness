@@ -20,7 +20,8 @@ import type {
 } from '../agents-providers/TrackerDispatcherService';
 import {
 	ownsLaunch,
-	schedulingHold
+	schedulingHold,
+	startable
 } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { manualMapFallback } from '../agents-providers/tracker-dispatcher-service/runGiveUp';
 import type {
@@ -49,6 +50,7 @@ export class TrackerDispatchQueue {
 		// Retire cancelled reservations even if the launch window is closed.
 		if (
 			current?.launch?.token === token &&
+			startable(current) &&
 			!manualMapFallback(run) &&
 			!schedulingHold(current, policyNow(this.options)) &&
 			!(await this.automaticPermission(id, current.launch, signal, run))

@@ -81,8 +81,77 @@ async function answerRequests(
 export const jobDecision = z.object({
 	allowed: z.boolean(),
 	generation: z.int().nonnegative(),
-	expiresAt: z.int().nonnegative().default(0)
+	expiresAt: z.int().nonnegative().default(0),
+	result: z.string().optional()
 });
+
+export type TrackerStartRecordOutcome =
+	| { status: 'allowed'; generation: number; result: string }
+	| { status: 'duplicate'; generation: number; recordedBy: string }
+	| { status: 'denied'; reason: string };
+
+function startReceiptOperation(id: string, token: string, attempt = 1): string {
+	return attempt > 1
+		? JSON.stringify(['start', id, token, attempt])
+		: JSON.stringify(['start', id, token]);
+}
+
+/**
+ * A signed receipt consumes the same start key as a Worker permit for attempt 1,
+ * while attempt > 1 uses attempt-level idempotency so bounded fallbacks reusing auto_token succeed once.
+ */
+export function recordTrackerStartOutcome(
+	data: TrackerNativeRuntimeService,
+	link: Link,
+	owner: string,
+	term: LeaseTerm
+) {
+	const generation = term.grants.get('starts');
+	return async (
+		id: string,
+		token: string,
+		signal: AbortSignal,
+		attempt = 1
+	): Promise<TrackerStartRecordOutcome> => {
+		if (!term.valid() || !generation)
+			return { status: 'denied', reason: 'starts lease is no longer valid' };
+		const lifetime = AbortSignal.any([signal, term.signal]);
+		const send = createTrackerSpokeRequester({
+			...link,
+			store: data.store,
+			transport: (request) => link.transport(request, lifetime)
+		});
+		const operation = startReceiptOperation(id, token, attempt);
+		const result = data.store.node;
+		const body = JSON.stringify({
+			job: 'starts',
+			owner,
+			generation,
+			action: 'record',
+			operation,
+			result
+		});
+		const reply = jobDecision.parse(
+			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
+		);
+		return classifyStartReply(reply, { generation, result, lifetime, term });
+	};
+}
+
+function classifyStartReply(
+	reply: z.infer<typeof jobDecision>,
+	context: { generation: number; result: string; lifetime: AbortSignal; term: LeaseTerm }
+): TrackerStartRecordOutcome {
+	const { generation, result, lifetime, term } = context;
+	if (lifetime.aborted || !term.valid())
+		return { status: 'denied', reason: 'starts lease lost during receipt' };
+	if (reply.generation !== generation)
+		return { status: 'denied', reason: 'starts lease generation changed' };
+	if (reply.allowed) return { status: 'allowed', generation, result: reply.result ?? result };
+	if (reply.result !== undefined)
+		return { status: 'duplicate', generation, recordedBy: reply.result };
+	return { status: 'denied', reason: 'starts lease expired or unauthorized on hub' };
+}
 
 /** A signed receipt consumes the same start key as a Worker permit, including after handoff. */
 export function recordTrackerStart(
@@ -91,22 +160,7 @@ export function recordTrackerStart(
 	owner: string,
 	term: LeaseTerm
 ) {
-	const generation = term.grants.get('starts');
-	return async (id: string, token: string, signal: AbortSignal) => {
-		if (!term.valid() || !generation) return false;
-		const lifetime = AbortSignal.any([signal, term.signal]);
-		const send = createTrackerSpokeRequester({
-			...link,
-			store: data.store,
-			transport: (request) => link.transport(request, lifetime)
-		});
-		const operation = JSON.stringify(['start', id, token]);
-		const result = data.store.node;
-		const job = 'starts';
-		const body = JSON.stringify({ job, owner, generation, action: 'record', operation, result });
-		const reply = jobDecision.parse(
-			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
-		);
-		return reply.allowed && reply.generation === generation && !lifetime.aborted && term.valid();
-	};
+	const record = recordTrackerStartOutcome(data, link, owner, term);
+	return async (id: string, token: string, signal: AbortSignal, attempt = 1) =>
+		(await record(id, token, signal, attempt)).status === 'allowed';
 }

@@ -99,6 +99,7 @@ test('two normal schedulers targeting the same checkout hold the sibling until t
 	expect(b.start).toHaveBeenCalledTimes(1);
 	expect(b.start.mock.calls[0][2]).toContain('Previous sibling order: waiting for first11111');
 	expect(b.start.mock.calls[0][2]).toContain('tracker land second2222');
+	expect(b.runtime.store.getMeta('watchdog_alerts') ?? '').not.toContain('first11111');
 });
 
 test('duplicate offline adds converge on one CoS notice naming both live items', async () => {

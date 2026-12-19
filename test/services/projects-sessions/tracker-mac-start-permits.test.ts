@@ -2,9 +2,20 @@ import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
+import { TrackerDispatcherService } from '../../../src/services/agents-providers/TrackerDispatcherService';
 import { trackerJobsLease } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
-import { runMacStartPermits } from '../../../src/services/projects-sessions/tracker-node-service/trackerMacStartPermits';
+import {
+	recordTrackerStartOutcome,
+	runMacStartPermits
+} from '../../../src/services/projects-sessions/tracker-node-service/trackerMacStartPermits';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
+import {
+	authority,
+	failRunAfterSession,
+	synced,
+	synthetic402Policy
+} from '../../support/trackerJobsAuthority';
 import { mockRelayHub } from '../../support/trackerMacStartPermitsFixture';
 
 const otherSpoke = 'dcnuc3';
@@ -100,5 +111,81 @@ test('MOCK leased primary Mac serves real native grantDuePermission and automati
 	} finally {
 		await mac.close();
 		macDb.close();
+	}
+});
+
+async function runSynthetic402Fallback(
+	data: Awaited<ReturnType<typeof synced>>,
+	clock: { now: () => number; step: (ms: number) => void },
+	record: ReturnType<typeof recordTrackerStartOutcome>
+) {
+	const repo = new TrackerDispatchRepository(data.runtime.store, {
+		now: clock.now,
+		due: () => ({ enabled: true, paused: false, adapterDue: true, localDue: true })
+	});
+	data.runtime.store.appendLocal({
+		itemId: 'zjhteppppp',
+		fields: {
+			title: 'dafuga/stepwise #1: map',
+			kind: 'task',
+			status: 'open',
+			computer: primary,
+			due: '2026-01-01T09:00:00.000Z',
+			auto: 'tok-4710',
+			launch_source: 'due',
+			launch_target: primary
+		}
+	});
+	const dispatcher = new TrackerDispatcherService(repo, synthetic402Policy(clock.now));
+	const claimed = await dispatcher.claim('zjhteppppp', 'tok-4710');
+	expect(claimed.status).toBe('start');
+	if (claimed.status !== 'start') return;
+	const failed402 = await failRunAfterSession(
+		dispatcher,
+		claimed,
+		'Error: Muse HTTP 402 billing_error',
+		clock.now()
+	);
+	expect(failed402.status).toBe('recorded');
+	if (failed402.status !== 'recorded' || !failed402.retry) return;
+	expect(failed402.retry).toMatchObject({ auto_token: 'tok-4710', attempt: 2 });
+	expect(await record('zjhteppppp', 'tok-4710', data.signal, 2)).toMatchObject({
+		status: 'allowed'
+	});
+	expect(await record('zjhteppppp', 'tok-4710', data.signal, 2)).toMatchObject({
+		status: 'duplicate',
+		recordedBy: primary
+	});
+	clock.step(16_000);
+	const prepared = await dispatcher.prepare('zjhteppppp', failed402.retry);
+	expect(prepared.status).toBe('start');
+	if (prepared.status !== 'start') return;
+	await failRunAfterSession(dispatcher, prepared, 'synthetic fallback exhausted', clock.now());
+	expect(repo.readSnapshot('zjhteppppp').item).toMatchObject({ status: 'blocked' });
+}
+
+test('MOCK attempt-level start receipts admit one fallback after synthetic 402 and separate duplicate from stale lease', async () => {
+	let time = 1_800_000_000_000;
+	const clock = { now: () => time, step: (ms: number) => (time += ms) };
+	const hub = authority(clock.now);
+	const data = await synced(clock.now);
+	try {
+		const lease = trackerJobsLease(data.runtime, hub.link, clock.now, ['starts']);
+		const term = (await lease.refresh(data.signal))!;
+		const record = recordTrackerStartOutcome(data.runtime, hub.link, lease.owner, term);
+		expect(await record('zjhteppppp', 'tok-4710', data.signal, 1)).toMatchObject({
+			status: 'allowed'
+		});
+		expect(await record('zjhteppppp', 'tok-4710', data.signal, 1)).toMatchObject({
+			status: 'duplicate',
+			recordedBy: primary
+		});
+		await runSynthetic402Fallback(data, clock, record);
+		clock.step(35_000);
+		expect(await record('zjhteppppp', 'tok-4710', data.signal, 3)).toMatchObject({
+			status: 'denied'
+		});
+	} finally {
+		await data.close();
 	}
 });

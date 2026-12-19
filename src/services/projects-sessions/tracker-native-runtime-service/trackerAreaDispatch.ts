@@ -20,6 +20,7 @@ import type {
 import { trackerAreaCommands } from './trackerAreaCommands';
 import type { AreaDecision } from '../tracker-hub-sync/trackerAreaClaim.types';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
 import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 /** Only a start decision leaves SQLite for a fleet claim. Re-evaluate eligibility before committing it. */
@@ -115,13 +116,21 @@ export function trackerAreaDispatch(
 			? (JSON.parse(raw) as { key: string; waits: string[]; brief?: string })
 			: undefined;
 		const waits = last?.key === start.key ? last.waits : [];
+		const waitKey = `${item.id}:area-wait`;
 		if (granted) {
 			const brief = admissionBrief(item.id, decision, waits);
+			clearAreaWaitAlert(store, waitKey);
 			store.writeMeta({ [receiptKey]: JSON.stringify({ key: start.key, waits, brief }) });
 		} else if (!waits.includes(reason)) {
 			recordWatchdogAlert(
 				store,
-				{ itemId: item.id, kind: 'cos-message', reason, identity: reason },
+				{
+					itemId: item.id,
+					key: waitKey,
+					kind: 'cos-message',
+					reason,
+					identity: `${start.key}:${reason}`
+				},
 				options.now?.() ?? Date.now()
 			);
 			store.writeMeta({
@@ -141,6 +150,13 @@ export function trackerAreaDispatch(
 			return `No area check is recorded for this start. Run tracker claim ${start.run.item_id} <path...> before editing.`;
 		}
 	};
+}
+
+function clearAreaWaitAlert(store: TrackerPersistenceService, waitKey: string) {
+	const alerts = readWatchdogAlerts(store);
+	if (!(waitKey in alerts)) return;
+	delete alerts[waitKey];
+	store.writeMeta({ watchdog_alerts: JSON.stringify(alerts) });
 }
 
 export function areaDispatchServices(

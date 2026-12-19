@@ -46,11 +46,11 @@ export async function reconcileManagedRuns(
 }
 
 async function reconcileRun(
-	{ dispatcher, options, waits }: TrackerDispatchReconciliation,
+	{ repository, dispatcher, options, waits }: TrackerDispatchReconciliation,
 	run: TrackerRunReceipt,
 	signal: AbortSignal
 ) {
-	const event = await observeReservedRun(run, options, signal);
+	const event = await observeReservedRun(run, { repository, options }, signal);
 	signal.throwIfAborted();
 	if (event) {
 		const result = await dispatcher.record(run.item_id, run, event);
@@ -75,7 +75,10 @@ function reportOverdue(
 
 async function observeReservedRun(
 	run: TrackerRunReceipt,
-	options: TrackerDispatchSchedulerOptions,
+	{
+		repository,
+		options
+	}: { repository: TrackerDispatchRepository; options: TrackerDispatchSchedulerOptions },
 	signal: AbortSignal
 ) {
 	const event = await options.runner.observe(run, attemptKey(run), signal);
@@ -83,7 +86,7 @@ async function observeReservedRun(
 	if (event) return event;
 	if (await confirmedMissingRun(run, options.runner, signal))
 		return { type: 'monitor', session: 'lost' } as const;
-	return expiredStartEvent(run, options, signal);
+	return expiredStartEvent(run, { repository, options }, signal);
 }
 
 /** A running attempt can lose its entire directory. Missing inventory alone proves nothing. */
@@ -102,18 +105,24 @@ export async function confirmedMissingRun(
 function canConfirmMissingRun(run: TrackerRunReceipt, forStop: boolean) {
 	if (!run.tmux) return false;
 	if (!forStop) return run.state === 'running' && !run.host_session_id && Boolean(run.session_id);
-	const stoppable = run.state !== 'queued' && (run.state !== 'finished' || run.outcome === 'blocked');
+	const stoppable =
+		run.state !== 'queued' && (run.state !== 'finished' || run.outcome === 'blocked');
 	return stoppable && Boolean(run.session_id ?? run.host_session_id);
 }
 
 async function expiredStartEvent(
 	run: TrackerRunReceipt,
-	{ runner, policy }: TrackerDispatchSchedulerOptions,
+	{
+		repository,
+		options: { runner, policy }
+	}: { repository: TrackerDispatchRepository; options: TrackerDispatchSchedulerOptions },
 	signal: AbortSignal
 ) {
 	if (run.state !== 'queued' || run.dispatch_at === undefined) return undefined;
+	const item = repository.readSnapshot(run.item_id).item;
+	const superseded = item?.launch?.token !== run.auto_token;
 	const now = policy ? policy.now() : Date.now();
-	if (now - run.dispatch_at < launchStartupGrace) return undefined;
+	if (!superseded && now - run.dispatch_at < launchStartupGrace) return undefined;
 	const confirmed = await runner.confirmNeverStarted?.(run, signal);
 	signal.throwIfAborted();
 	return confirmed ? ({ type: 'never-started' } as const) : undefined;
