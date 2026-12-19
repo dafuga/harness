@@ -70,10 +70,7 @@ function intakeIssue(
 	record: TrackerAdapterIntakeRecord,
 	action: TrackerAdapterAction
 ) {
-	if (action.action === 'duplicate') {
-		recordDuplicateIntake(context, source, action);
-		return undefined;
-	}
+	if (action.action === 'duplicate') return void recordDuplicateIntake(context, source, action);
 	const link = commitTrackerIntake(context, source, record, action);
 	action.item_id = link.item_id;
 	return link;

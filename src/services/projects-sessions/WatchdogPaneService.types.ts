@@ -58,6 +58,7 @@ export interface WatchdogItem {
 	title: string;
 	status: 'open' | 'in_progress' | 'blocked' | 'done' | 'ignored';
 	deleted?: boolean;
+	deployGate?: boolean;
 	needsDaniel?: boolean;
 	resolved?: boolean;
 	question?: string | null;

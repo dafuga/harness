@@ -102,13 +102,7 @@ async function scanHostSessions(
 
 async function inspectHostSessions(
 	{ store, items, driver }: WatchdogSessionHost,
-	{
-		rows,
-		snapshot,
-		launch,
-		settle,
-		waking
-	}: {
+	input: {
 		rows: readonly TrackerItem[];
 		snapshot: WatchdogScan;
 		launch?: TrackerWatchdogLaunch;
@@ -117,6 +111,7 @@ async function inspectHostSessions(
 	},
 	signal: AbortSignal
 ) {
+	const { rows, snapshot, launch, settle, waking } = input;
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
 	await watchIdleCodexDrafts(store, driver, snapshot, signal);
 	await applyTrackerSessionHealth(

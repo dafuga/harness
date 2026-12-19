@@ -110,6 +110,15 @@ const ITEMS: ReadonlyArray<Record<string, SqliteValue>> = [
 	{ id: 'xyz400', title: null, status: 'blocked', due: '2026-06-01' }
 ];
 
+export const digestOpenExamples: Record<string, SqliteValue>[] = [
+	{ id: 'open123456', title: 'Unqueued project task' },
+	{ id: 'plan123456', title: 'Unstartable plan request', kind: 'plan', auto: 'old-plan' },
+	{ id: 'remind1234', title: 'Reminder', kind: 'reminder' },
+	{ id: 'later12345', title: 'Later work', parked_until: '2026-07-03T00:00:00.000Z' },
+	{ id: 'watch12345', title: 'Watch: sample' },
+	{ id: 'daniel1234', title: 'Personal to do', owner: 'Daniel' }
+];
+
 export function insertItem(database: DatabaseSync, fields: Record<string, SqliteValue>): void {
 	const row = {
 		kind: 'task',
@@ -147,6 +156,12 @@ export function trackerReadFixture() {
 }
 
 const unlinkedMap = { map: null, mapProgress: null } as const;
+const defaultItemMeta = {
+	created_at: CREATED,
+	created_by: 'fixture-author',
+	updated_at: UPDATED,
+	deleted: false
+} as const;
 
 export function publicItem(
 	id: string,
@@ -197,10 +212,7 @@ export function publicItem(
 		answered_by: null,
 		resolved: false,
 		callback: null,
-		created_at: CREATED,
-		created_by: 'fixture-author',
-		updated_at: UPDATED,
-		deleted: false,
+		...defaultItemMeta,
 		...fields
 	};
 }

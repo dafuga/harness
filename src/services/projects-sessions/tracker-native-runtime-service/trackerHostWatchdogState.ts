@@ -23,7 +23,7 @@ import { trackerStallFields } from './trackerStallEvents';
 const panesService = new WatchdogPaneService();
 
 export function sessionAlertApplies(
-	item: TrackerItem | undefined,
+	item: (Pick<TrackerItem, 'status'> & { confirm?: TrackerItem['confirm'] }) | undefined,
 	pane: WatchdogPane | undefined,
 	{ kind, identity }: { kind: string; identity: string }
 ): boolean {

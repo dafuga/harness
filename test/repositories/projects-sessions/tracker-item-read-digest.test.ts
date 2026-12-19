@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type { TrackerDigestItem } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
 import {
+	digestOpenExamples,
 	insertItem,
 	MISSED,
 	NOW,
@@ -90,14 +91,26 @@ const fixtureProject = {
 	latest_note: { id: 'abc100more', at: '1970-01-01T00:00:03.000Z', text: 'Other item note' }
 };
 
-const digestOpenExamples: Parameters<typeof insertItem>[1][] = [
-	{ id: 'open123456', title: 'Unqueued project task' },
-	{ id: 'plan123456', title: 'Unstartable plan request', kind: 'plan', auto: 'old-plan' },
-	{ id: 'remind1234', title: 'Reminder', kind: 'reminder' },
-	{ id: 'later12345', title: 'Later work', parked_until: '2026-07-03T00:00:00.000Z' },
-	{ id: 'watch12345', title: 'Watch: sample' },
-	{ id: 'daniel1234', title: 'Personal to do', owner: 'Daniel' }
-];
+const planHoldReason =
+	'item is a plan; only tasks can launch. Change it to a task before requesting launch.';
+const expectedDigestCounts = {
+	blocked: 1,
+	needs_daniel: 2,
+	daniel_decisions: 1,
+	needs_options: 1,
+	pings: 0,
+	stale_decisions: 1,
+	overdue: 2,
+	due_today: 3,
+	recurring_missed: 1,
+	queued: 0,
+	open_not_queued: 1,
+	launch_holds: 1,
+	chased_7d: 0,
+	projects: 1,
+	to_unblock: 1,
+	blocked_on_cos: 0
+};
 
 test('digest returns counts, unanswered asks and the configured local day', () => {
 	for (const fields of digestOpenExamples) insertItem(fixture.database, fields);
@@ -129,30 +142,12 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 		launch_holds: [
 			{
 				...summary('plan123456', 'Unstartable plan request', { kind: 'plan' }),
-				reason:
-					'item is a plan; only tasks can launch. Change it to a task before requesting launch.',
+				reason: planHoldReason,
 				until: null
 			}
 		],
 		chased_7d: [],
-		counts: {
-			blocked: 1,
-			needs_daniel: 2,
-			daniel_decisions: 1,
-			needs_options: 1,
-			pings: 0,
-			stale_decisions: 1,
-			overdue: 2,
-			due_today: 3,
-			recurring_missed: 1,
-			queued: 0,
-			open_not_queued: 1,
-			launch_holds: 1,
-			chased_7d: 0,
-			projects: 1,
-			to_unblock: 1,
-			blocked_on_cos: 0
-		}
+		counts: expectedDigestCounts
 	});
 });
 

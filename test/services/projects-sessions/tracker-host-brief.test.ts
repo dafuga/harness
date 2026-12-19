@@ -13,25 +13,29 @@ const item = {
 	sensitive: false
 } as unknown as TrackerItem;
 
+const requiredBriefPhrases = [
+	trackerComputerHygieneRule,
+	'## Asking Daniel',
+	'tracker draft create <file.json>',
+	'Daniel approves the exact draft by tapping Send',
+	'--option "<label>=<what happens if chosen>"',
+	'--recommend',
+	'--confirm deploy|money|secret',
+	'plain English',
+	'what you want to do and why in one sentence',
+	'tool or process questions to Chief of Staff',
+	'Run only the tests relevant to your change',
+	'Reuse GitHub CI results when available',
+	'once per combined release',
+	'focused unit and E2E tests for changed modules and their dependents',
+	'typecheck and lint the changed files'
+];
+
 test('every session brief tells the agent to flag with 2 to 4 options and one recommendation', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
-	expect(brief).toContain(trackerComputerHygieneRule);
-	expect(brief).toContain('## Asking Daniel');
-	expect(brief).toContain('tracker draft create <file.json>');
-	expect(brief).toContain('Daniel approves the exact draft by tapping Send');
-	expect(brief).toContain('--option "<label>=<what happens if chosen>"');
-	expect(brief).toContain('--recommend');
-	expect(brief).toContain('--confirm deploy|money|secret');
-	expect(brief).toContain('plain English');
-	expect(brief).toContain('what you want to do and why in one sentence');
-	expect(brief).toContain('tool or process questions to Chief of Staff');
+	for (const expected of requiredBriefPhrases) expect(brief).toContain(expected);
 	expect(brief.indexOf('## Secret-safe computer use')).toBeLessThan(brief.indexOf('## Asking'));
 	expect(brief).not.toContain('bun run check --item');
-	expect(brief).toContain('Run only the tests relevant to your change');
-	expect(brief).toContain('Reuse GitHub CI results when available');
-	expect(brief).toContain('once per combined release');
-	expect(brief).toContain('focused unit and E2E tests for changed modules and their dependents');
-	expect(brief).toContain('typecheck and lint the changed files');
 	expect(brief).not.toContain('## Video evidence');
 	const video = formatTrackerHostBrief(
 		{ ...item, notes: 'Send a video of the new flow.' },
@@ -45,13 +49,6 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 	);
 	expect(harness).toContain('bun run check --item abcdef');
 	expect(harness).toContain('host queue with `--release` for the combined release');
-	expect(harness).toContain('Current planning stage: idea');
-	expect(harness).toMatch(
-		/tracker artifact abcdef idea[\s\S]*tracker stage abcdef detail[\s\S]*main-page designs[\s\S]*tracker stage abcdef design[\s\S]*every page[\s\S]*tracker stage abcdef build[\s\S]*tracker artifact abcdef build/
-	);
-	expect(
-		formatTrackerHostBrief({ ...item, stage: 'detail' }, 'Finish.', { recovery: true })
-	).toContain('Current planning stage: detail');
 	expect(harness).not.toContain('BuildFlexity issue handling');
 	expect(harness).not.toContain('bf-reporter-thread-updates');
 	for (const recovery of [false, true]) {

@@ -59,13 +59,9 @@ const section = (on: boolean, text: string) => on && `${text}\n`;
 export function formatTrackerHostBrief(
 	item: TrackerItem,
 	completion: string,
-	{
-		recovery = false,
-		cpuBudget,
-		launch,
-		node
-	}: { recovery?: boolean; cpuBudget?: number; launch?: string; node?: string } = {}
+	options: { recovery?: boolean; cpuBudget?: number; launch?: string; node?: string } = {}
 ): string {
+	const { recovery = false, cpuBudget, launch, node } = options;
 	const id = item.id.slice(0, 6);
 	const risks = floorReasons(item);
 	const sections = trackerBriefSections(item, node);

@@ -112,8 +112,7 @@ async function stopManagedSocketSession(
 ): Promise<boolean> {
 	const probe = await managedTmuxEnvironment(tmux, socket, name, signal);
 	if (managedSessionAbsent(probe, name)) {
-		if (record && record.itemId === run.item_id && record.runId === run.id && record.tmux === name)
-			requestResourceCleanup(path);
+		cleanupAbsentManagedRun(record, run, name, path);
 		return true;
 	}
 	if (!matchesManagedStop(record, run, { name, token }, probe)) return false;
@@ -208,6 +207,16 @@ export function missingTmuxSession(stderr: string, name: string): boolean {
 			stderr.trim()
 		)
 	);
+}
+
+function cleanupAbsentManagedRun(
+	record: TrackerManagedReceipt | undefined,
+	run: TrackerRunReceipt,
+	name: string,
+	path: string
+) {
+	if (record?.itemId === run.item_id && record.runId === run.id && record.tmux === name)
+		requestResourceCleanup(path);
 }
 
 function requestResourceCleanup(attempt: string) {
