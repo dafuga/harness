@@ -76,6 +76,7 @@ export async function shootSheetPng(
 			await context.route('**/*', (route) => route.abort());
 			const page = await context.newPage();
 			await page.setContent(html, { waitUntil: 'load' });
+			await page.screenshot({ path, fullPage: typeof size === 'number', animations: 'disabled' });
 			if (rendered) {
 				const elements = await page.evaluate(() =>
 					Array.from(document.body.querySelectorAll('*'))
@@ -88,7 +89,6 @@ export async function shootSheetPng(
 				);
 				for (const element of elements) rendered.push(element);
 			}
-			await page.screenshot({ path, fullPage: typeof size === 'number' });
 		} finally {
 			await context.close();
 		}
