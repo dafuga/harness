@@ -22,7 +22,7 @@
 		findTaskAgent,
 		findTaskAsk
 	} from './builtTasksDuetActions';
-	import { builtTasksDuetView } from './builtTasksDuetView';
+	import { projectTaskBoard } from '../../lib/factories/TasksFactory';
 	import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
 
 	let {
@@ -66,26 +66,12 @@
 	});
 
 	let duetScope = $derived<DuetTaskScope>(scope === 'work' || scope === 'personal' ? scope : 'all');
-	let tasks = $derived.by(() => {
-		const raw = builtTasksDuetView({
-			openAsks: openAsks.filter((ask) => !answeredIds.includes(ask.itemId)),
-			pastDue,
-			schedule,
-			agents,
-			plans,
-			liveOverview,
-			boardCards,
-			replyPairs,
-			now
-		});
-		return raw
-			.filter((item) => !doneIds.includes(item.id))
-			.filter((item) => splitWorkPersonal || duetScope === 'all' || item.scope === duetScope)
-			.map((item) => {
-				const added = localReplies[item.id];
-				return added?.length ? { ...item, messages: [...(item.messages ?? []), ...added] } : item;
-			});
-	});
+	let tasks = $derived(
+		projectTaskBoard(
+			{ openAsks, pastDue, schedule, agents, plans, liveOverview, boardCards, replyPairs, now },
+			{ doneIds, answeredIds, localReplies }
+		)
+	);
 
 	async function post(message: HomeChatInput, pending: string, done: string) {
 		const key = JSON.stringify([message.kind, message.itemId, message.text, message.option]);
