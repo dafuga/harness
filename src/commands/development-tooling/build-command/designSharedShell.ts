@@ -149,7 +149,7 @@ export function frameDesign(
 	if (!layout)
 		return html
 			.replaceAll('{{HARNESS_MARK}}', mark())
-			.replace(/<\/head>/i, () => '<style>' + tokens + '</style></head>');
+			.replace(/<style\b|<\/head>/i, (tag) => '<style>' + tokens + '</style>' + tag);
 	if (/<nav\b|class=["'](?:hh-topbar|hs-sidebar|hs-tabbar)/i.test(body))
 		throw new ExpectedCliError('Duplicate Hub navigation in page content.');
 	const content = body.replaceAll('{{HARNESS_MARK}}', layout.logo);
