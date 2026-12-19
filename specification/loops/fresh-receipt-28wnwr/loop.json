@@ -2,7 +2,7 @@
 	"name": "fresh-receipt-28wnwr",
 	"goal": "Only fresh UI creates without a build branch reach initial write, keeping resume and invalid receipts strict",
 	"createdAt": "2026-12-19T17:31:05.960Z",
-	"updatedAt": "2026-12-19T17:33:09.136Z",
+	"updatedAt": "2026-12-19T17:37:52.401Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:34:45.591Z",
+			"evidence": "405e907a1a failed both tests. Missing live build.json blocked the fresh CLI at validate-build-request."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:35:26.505Z",
+			"evidence": "fe8181f88c binds create mode to item and source and requires absent local and origin tracking refs. Strict reads remain unchanged."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:37:52.401Z",
+			"evidence": "Matched loop record passed fe8181f88c against red 405e907a1a with unchanged CLI and routing tests."
 		},
 		{
 			"id": "siblings",
