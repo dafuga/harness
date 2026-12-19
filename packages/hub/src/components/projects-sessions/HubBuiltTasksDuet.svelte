@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import { taskUndoOffer } from '../../lib/factories/taskUndoWindow';
 	import type {
 		HomeAskConfirm,
 		HomeChatInput
@@ -52,12 +53,8 @@
 	let doneIds = $state<string[]>([]);
 	let answeredIds = $state<string[]>([]);
 	let localReplies = $state<Record<string, DuetTaskMessage[]>>({});
-	let undoBanner = $state<{
-		taskId: string;
-		title: string;
-		taskVersion: string;
-		undoOf: string;
-	} | null>(null);
+	let undoBanner = $state.raw<ReturnType<typeof taskUndoOffer> | null>(null);
+	$effect(() => undoBanner?.window.expire(() => (undoBanner = null)));
 	const inFlight = new SvelteSet<string>();
 	let latest = '';
 	let statusNotice = $state<string | null>(null);
@@ -144,19 +141,15 @@
 			return;
 		}
 		doneIds = [...doneIds, task.id];
-		undoBanner = {
-			taskId: task.id,
-			title: task.title,
-			taskVersion: msg.taskVersion,
-			undoOf: msg.id
-		};
+		undoBanner = taskUndoOffer(task, msg.taskVersion, msg.id);
 	}
 	async function handleUndo(taskId: string) {
-		if (undoBanner?.taskId !== taskId) return;
-		const msg = buildUndoMessage(taskId, undoBanner.taskVersion, undoBanner.undoOf);
+		const offer = undoBanner;
+		if (!offer || offer.taskId !== taskId || !offer.window.active()) return;
+		const msg = buildUndoMessage(taskId, offer.taskVersion, offer.undoOf);
 		if (!(await post(msg, 'Reopening task…', 'Task reopened'))) return;
 		doneIds = doneIds.filter((id) => id !== taskId);
-		if (undoBanner?.taskId === taskId) undoBanner = null;
+		if (undoBanner === offer) undoBanner = null;
 	}
 	function handleAddTask(text: string) {
 		if (!text.trim()) return;

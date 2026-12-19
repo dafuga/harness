@@ -94,7 +94,11 @@ test('shared Duet components linkify URLs safely and fold earlier steps', () => 
 
 	const composer = render(TaskBottomInput, { props: { mode: 'reply' } }).body;
 	expect(composer).toContain('Reply to task');
-	expect(composer).toContain('Add attachment');
+	expect(composer).not.toContain('Add attachment');
+	const withAttachment = render(TaskBottomInput, {
+		props: { mode: 'reply', onAttach: () => {} }
+	}).body;
+	expect(withAttachment).toContain('Add attachment');
 });
 
 const mixedTasks = [
