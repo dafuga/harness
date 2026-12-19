@@ -11,12 +11,22 @@ const plannedEnds =
 	/^(?:launch cancelled|automatic launch (?:no longer permitted|paused)|stopped by operator|item (?:deleted|inactive|missing)|linked source closed|managed tmux session ended for context handoff|handed off at the context limit)/i;
 
 /** Journal host observations with the same replication and retry semantics as the item. */
-export function trackerStallFields(kind: string, reason: string, identity: string) {
-	const event = { kind, reason: sanitizeTrackerText(reason).slice(0, 1000), identity };
+export function trackerStallFields(
+	kind: string,
+	reason: string,
+	identity: string,
+	awaitingAnswer = false
+) {
+	const event = {
+		kind,
+		reason: sanitizeTrackerText(reason).slice(0, 1000),
+		identity,
+		...(awaitingAnswer && { awaitingAnswer: true })
+	};
 	return { [incidentField]: event };
 }
 
-export function trackerTerminalStall(run: TrackerRunReceipt) {
+export function trackerTerminalStall(run: TrackerRunReceipt, awaitingAnswer = false) {
 	const { outcome, failure_reason: reason } = run;
 	if (reason && plannedEnds.test(reason)) return undefined;
 	if (
@@ -28,7 +38,8 @@ export function trackerTerminalStall(run: TrackerRunReceipt) {
 		return trackerStallFields(
 			outcome,
 			reason ?? `Run ended ${outcome} without a reason`,
-			String(run.id)
+			String(run.id),
+			awaitingAnswer && outcome === 'blocked'
 		);
 	return undefined;
 }
@@ -46,6 +57,10 @@ export function readTrackerStall(op: TrackerOperation): TrackerStallEvent | unde
 	return undefined;
 }
 
+function hasValidHold(value: object) {
+	return !('awaitingAnswer' in value) || value.awaitingAnswer === true;
+}
+
 function isTrackerStall(value: object): value is TrackerStallEvent {
 	return (
 		'kind' in value &&
@@ -56,6 +71,7 @@ function isTrackerStall(value: object): value is TrackerStallEvent {
 		value.reason.length <= 1000 &&
 		'identity' in value &&
 		typeof value.identity === 'string' &&
-		value.identity.length <= 200
+		value.identity.length <= 200 &&
+		hasValidHold(value)
 	);
 }

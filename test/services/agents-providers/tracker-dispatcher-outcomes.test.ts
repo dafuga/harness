@@ -168,6 +168,27 @@ test('missing items preserve active sessions until recovery; closing the linked 
 	});
 });
 
+test('a feedback hold reports its hold instead of the generic blocked fallback', async () => {
+	const blockedOutcome = async (awaitingAnswer: boolean) => {
+		const fixture = dispatcherFixture();
+		const { run } = await runFixture(fixture);
+		fixture.changeItem({ status: 'blocked', awaitingAnswer, blockedReason: null, question: null });
+		return recorded(
+			await fixture.service.record(sampleId, run, { type: 'monitor', session: 'live' })
+		).run;
+	};
+	expect(await blockedOutcome(true)).toMatchObject({
+		outcome: 'blocked',
+		state: 'finished',
+		failure_reason: 'awaiting answer'
+	});
+	expect(await blockedOutcome(false)).toMatchObject({
+		outcome: 'blocked',
+		state: 'finished',
+		failure_reason: 'run blocked'
+	});
+});
+
 test('a pinned model stays pinned when a completed result is rejected', async () => {
 	const fixture = dispatcherFixture({
 		item: { model: 'gpt-6.2-sol:high' },

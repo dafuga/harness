@@ -5,6 +5,7 @@ import { TrackerRecurringRepository } from '../../../src/repositories/projects-s
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerLocalApiService } from '../../../src/services/projects-sessions/TrackerLocalApiService';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
+import { verifyFeedbackHoldStall } from '../../support/trackerFeedbackHoldFixture';
 import {
 	stallRetroRuntime,
 	verifyNamedStallWait,
@@ -159,6 +160,7 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	expect(await (await mark('reopen')).json()).toMatchObject({ status: 'open' });
 	await verifyProjectFollowUp();
 	await verifyStallRetros(runtime, id, (elapsed) => (now += elapsed));
+	await verifyFeedbackHoldStall(runtime);
 	await verifyDependencyWaits(runtime, (elapsed) => (now += elapsed));
 }, 20_000);
 
