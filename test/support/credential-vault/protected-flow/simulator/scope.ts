@@ -7,7 +7,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { importSPKI, jwtVerify } from 'jose';
 import { brokerAt } from '../fixture';
 import { chrome } from '../disposable/chrome';
-import { route, pins } from '../disposable/route';
+import { route, pins, ready } from '../disposable/route';
 
 const support = process.argv[2],
 	work = process.argv[3];
@@ -121,25 +121,6 @@ async function proof(control: ReturnType<typeof controls>) {
 	};
 }
 
-async function ready() {
-	for (let i = 0; i < 8; i++) {
-		const response = await fetch('https://pb-mac.novaylo.com/pf-' + run + '/v1/device/bind', {
-			method: 'POST',
-			body: '{}',
-			redirect: 'error',
-			signal: AbortSignal.timeout(5000)
-		});
-		if (
-			response.status === 403 &&
-			response.headers.get('x-profile-test') === 'signature-required'
-		) {
-			console.log('TEST route active and unsigned traffic denied');
-			return;
-		}
-		await wait(900);
-	}
-	throw Error('Tunnel did not become ready');
-}
 function lease(port: number, control: ReturnType<typeof controls>) {
 	let active = false,
 		paired = false,
@@ -152,7 +133,7 @@ function lease(port: number, control: ReturnType<typeof controls>) {
 			if (!existsSync(file)) return;
 			active = true;
 			await provision(port, 'start', { verifier: readFileSync(file, 'utf8') });
-			await ready();
+			await ready(run);
 			writeFileSync(join(docs, 'profile-ready'), 'ok');
 		}
 		if (active && !paired && existsSync(join(work, 'private-phone.json'))) {

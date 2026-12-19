@@ -69,8 +69,28 @@ async function forward(
 	});
 	res.end(Buffer.from(await reply.arrayBuffer()));
 }
-export async function route(port: number, prefix: string, key: Proof) {
-	const server = createServer((req, res) => {
+export async function ready(run: string) {
+	for (let i = 0; i < 8; i++) {
+		const response = await fetch('https://pb-mac.novaylo.com/pf-' + run + '/v1/device/bind', {
+			method: 'POST',
+			body: '{}',
+			redirect: 'error',
+			signal: AbortSignal.timeout(5000)
+		});
+		if (
+			response.status === 403 &&
+			response.headers.get('x-profile-test') === 'signature-required'
+		) {
+			console.log('TEST route active and unsigned traffic denied');
+			return;
+		}
+		await delay(900);
+	}
+	throw Error('Tunnel did not become ready');
+}
+
+function listener(port: number, prefix: string, key: Proof) {
+	return createServer((req, res) => {
 		try {
 			const path = checked(req, prefix, key);
 			if (typeof key === 'function' && !req.headers['x-harness-test']) {
@@ -89,6 +109,9 @@ export async function route(port: number, prefix: string, key: Proof) {
 			res.end();
 		}
 	});
+}
+export async function route(port: number, prefix: string, key: Proof) {
+	const server = listener(port, prefix, key);
 	server.listen(0, '127.0.0.1');
 	await once(server, 'listening');
 	const local = server.address();
