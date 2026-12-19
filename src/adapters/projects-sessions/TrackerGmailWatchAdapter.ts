@@ -1,6 +1,6 @@
 // @harness-uid u_vo2z2t2su5
 import { z } from 'zod';
-import { matchesInboundWatch } from './MockInboundWatchAdapter';
+import { matchesInboundWatch, matchesWatchAccount } from './MockInboundWatchAdapter';
 import type {
 	InboundWatchAdapter,
 	InboundWatchMatch,
@@ -18,6 +18,7 @@ import { redactInboundWatchSummary } from '../../utils/projects-sessions/redactI
 
 const DEFAULT_TIMEOUT_MS = 12_000;
 const TOKEN_PATTERN = /^[A-Za-z0-9._~+/=-]{1,4096}$/;
+const LABEL_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 
 function gmailHttpError(status: number, retryAfterMs?: number): GmailHttpFailure {
 	return Object.assign(new Error(`Gmail API returned HTTP ${status}`), { status, retryAfterMs });
@@ -43,12 +44,19 @@ function buildSearchQuery(watch: TrackerWatch): string {
 /** Read-only Gmail inbound watch adapter using Credential Vault tokenDriver and Gmail REST. */
 export class TrackerGmailWatchAdapter implements InboundWatchAdapter {
 	readonly channel = 'gmail' as const;
+	readonly account: string;
+	readonly label?: string;
 	private readonly fetcher: typeof fetch;
 	private readonly timeoutMs: number;
 
 	constructor(private readonly config: TrackerGmailWatchAdapterConfig) {
 		if (!z.email().safeParse(config.account).success)
 			throw new TypeError('TrackerGmailWatchAdapter requires a valid email account');
+		const label = config.label?.trim();
+		if (config.label !== undefined && (!label || !LABEL_PATTERN.test(label)))
+			throw new TypeError('TrackerGmailWatchAdapter label must be a valid identifier');
+		this.account = config.account;
+		this.label = label;
 		this.fetcher = config.fetcher ?? fetch;
 		this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	}
@@ -61,7 +69,7 @@ export class TrackerGmailWatchAdapter implements InboundWatchAdapter {
 			(w) =>
 				w.state === 'active' &&
 				w.channel === 'gmail' &&
-				(!w.account || w.account.toLowerCase() === this.config.account.toLowerCase())
+				matchesWatchAccount(w.account, this.account, this.label)
 		);
 		if (!eligible.length) return { events: [], cursors: {} };
 		const timeout = AbortSignal.timeout(this.timeoutMs);
@@ -92,7 +100,10 @@ export class TrackerGmailWatchAdapter implements InboundWatchAdapter {
 		for (const watch of watches) {
 			try {
 				const messages = await this.fetchMessages(watch, root, headers, signal);
-				collectMatches(this.config.account, watch, messages, { events, cursors });
+				collectMatches({ account: this.account, label: this.label }, watch, messages, {
+					events,
+					cursors
+				});
 			} catch (error) {
 				if (isGmailHttpFailure(error) && error.status === 404) continue;
 				throw error;
@@ -151,17 +162,17 @@ export class TrackerGmailWatchAdapter implements InboundWatchAdapter {
 }
 
 function collectMatches(
-	account: string,
+	mailbox: { account: string; label?: string },
 	watch: TrackerWatch,
 	messages: readonly GmailMessageRecord[],
 	out: { events: InboundWatchMatch[]; cursors: Record<string, string> }
 ): void {
 	for (const message of messages) {
-		const event = toGmailWatchEvent(account, message);
+		const event = toGmailWatchEvent(mailbox.account, message, mailbox.label);
 		if (!matchesInboundWatch(watch, event)) continue;
 		const redacted = redactInboundWatchSummary({
 			channel: 'gmail',
-			account,
+			account: mailbox.account,
 			sender: event.sender,
 			receivedAt: event.receivedAt,
 			subject: event.subject,

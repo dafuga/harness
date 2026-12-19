@@ -53,15 +53,35 @@ async function postWatchRoute(
 	return undefined;
 }
 
-/** Handles /watches Local API routes (list, create, cancel, and mock test-event). */
+function listWatchAccounts(url: URL, watches: TrackerWatchService): Response {
+	const channel = queryParam(url, 'channel');
+	if (channel && !VALID_CHANNELS.has(channel))
+		return trackerResponse(400, { error: `invalid watch channel: ${channel}` });
+	return trackerResponse(200, watches.accounts(channel as TrackerWatchChannel | undefined));
+}
+
+function getWatchRoute(
+	request: Request,
+	parts: string[],
+	watches: TrackerWatchService
+): Response | undefined {
+	if (parts.length === 1) return listWatches(new URL(request.url), watches);
+	if (parts.length === 2 && parts[1] === 'accounts')
+		return listWatchAccounts(new URL(request.url), watches);
+	return undefined;
+}
+
+/** Handles /watches Local API routes (list, accounts, create, cancel, and mock test-event). */
 export async function trackerWatchEndpoint(
 	request: Request,
 	parts: string[],
 	watches?: TrackerWatchService
 ): Promise<Response> {
 	if (!watches) return trackerResponse(503, { error: 'inbound watches unavailable' });
-	if (request.method === 'GET' && parts.length === 1)
-		return listWatches(new URL(request.url), watches);
+	if (request.method === 'GET') {
+		const found = getWatchRoute(request, parts, watches);
+		if (found) return found;
+	}
 	if (request.method === 'DELETE' && parts.length === 2)
 		return trackerResponse(200, watches.remove(parts[1]));
 	if (request.method === 'POST') {

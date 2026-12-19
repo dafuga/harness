@@ -29,6 +29,7 @@ export const nativeTrackerWatchUsage =
 	'[--sender S] [--subject S] [--repo OWNER/REPO] [--issue N] [--slack-channel C] [--thread-ts TS] ' +
 	'[--chat ID] [--unblock|--no-unblock] [--once|--persistent] | ' +
 	'watch list [<item>] [--channel C] [--state S] | ' +
+	'watch accounts [--channel C] | ' +
 	'watch remove <watch-id> | ' +
 	'watch test-event <watch-id> --fixture <file>';
 
@@ -38,12 +39,25 @@ export function nativeTrackerWatchRequest(
 ): NativeTrackerRequest {
 	if (rest.length > 0) throw new TypeError(`usage: tracker ${nativeTrackerWatchUsage}`);
 	if (action === 'list') return listRequest(target, values);
+	if (action === 'accounts') {
+		if (target) throw new TypeError(`usage: tracker ${nativeTrackerWatchUsage}`);
+		return accountsRequest(values);
+	}
 	if (!target) throw new TypeError(`usage: tracker ${nativeTrackerWatchUsage}`);
 	if (action === 'add') return addRequest(target, values);
 	if (action === 'remove')
 		return { method: 'DELETE', path: `/watches/${encodeURIComponent(target)}` };
 	if (action === 'test-event') return testEventRequest(target, values);
 	throw new TypeError(`usage: tracker ${nativeTrackerWatchUsage}`);
+}
+
+function accountsRequest(
+	values: Record<string, string | boolean | undefined>
+): NativeTrackerRequest {
+	const params = new URLSearchParams();
+	if (typeof values.channel === 'string') params.set('channel', values.channel);
+	const suffix = params.toString();
+	return { method: 'GET', path: suffix ? `/watches/accounts?${suffix}` : '/watches/accounts' };
 }
 
 function listRequest(

@@ -167,3 +167,44 @@ it('TrackerGmailWatchAdapter matches sender and subject watches via Gmail messag
 	expect(result.events).toHaveLength(1);
 	expect(result.events[0]?.event.externalEventId).toBe('m-subj-1');
 });
+
+it('TrackerGmailWatchAdapter supports label, comma-separated multi-account, and broadcast watch selectors', async () => {
+	const fetcher = (async () =>
+		new Response(JSON.stringify(threadFixturePayload()), {
+			status: 200,
+			headers: { 'content-type': 'application/json' }
+		})) as unknown as typeof fetch;
+
+	const greymass = new TrackerGmailWatchAdapter({
+		account: 'daniel@greymass.com',
+		label: 'greymass',
+		readAccessToken: async () => 'ya29.greymass',
+		fetcher
+	});
+	expect(greymass.account).toBe('daniel@greymass.com');
+	expect(greymass.label).toBe('greymass');
+
+	const byLabel = await greymass.poll([gmailWatch({ id: 'w_label', account: 'greymass' })]);
+	expect(byLabel.events).toHaveLength(1);
+	expect(byLabel.events[0]?.event.account).toBe('daniel@greymass.com');
+	expect(byLabel.events[0]?.event.accountLabel).toBe('greymass');
+
+	const byList = await greymass.poll([
+		gmailWatch({ id: 'w_list', account: 'personal, greymass' }),
+		gmailWatch({ id: 'w_other', account: 'personal, admin' })
+	]);
+	expect(byList.events.map((e) => e.watchId)).toEqual(['w_list']);
+
+	const broadcast = await greymass.poll([gmailWatch({ id: 'w_all', account: '' })]);
+	expect(broadcast.events).toHaveLength(1);
+	expect(broadcast.events[0]?.redacted.summary).toContain('daniel@greymass.com');
+
+	expect(
+		() =>
+			new TrackerGmailWatchAdapter({
+				account: 'daniel@greymass.com',
+				label: 'bad,label',
+				readAccessToken: async () => 'ya29.greymass'
+			})
+	).toThrow('label');
+});

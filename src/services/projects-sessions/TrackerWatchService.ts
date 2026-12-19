@@ -12,10 +12,12 @@ import type {
 import { redactInboundWatchSummary } from '../../utils/projects-sessions/redactInboundWatchSummary';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
 import type {
+	TrackerWatchAccountSummary,
 	TrackerWatchAddInput,
 	TrackerWatchApplyResult,
 	TrackerWatchServiceOptions
 } from './TrackerWatchService.types';
+import type { TrackerWatchChannel } from '../../utils/projects-sessions/redactInboundWatchSummary.types';
 
 const channelSchema = z.enum(['gmail', 'messenger', 'github', 'slack', 'telegram']);
 const criteriaSchema = z
@@ -47,6 +49,7 @@ const eventSchema = z.strictObject({
 	externalEventId: z.string().trim().min(1).max(256),
 	channel: channelSchema,
 	account: z.string().trim().max(256).optional(),
+	accountLabel: z.string().trim().max(64).optional(),
 	threadId: z.string().trim().max(256).optional(),
 	sender: z.string().trim().min(1).max(256),
 	subject: z.string().max(512).optional(),
@@ -69,10 +72,15 @@ function defaultWatchId(): string {
 	return `w_${randomBytes(5).toString('hex')}`;
 }
 
+function notMatched(watch: TrackerWatch, reason: string): TrackerWatchApplyResult {
+	return { matched: false, duplicate: false, unblocked: false, watch, reason };
+}
+
 /** Manages item-level inbound watches, secret-safe redaction, and idempotent event delivery. */
 export class TrackerWatchService {
 	private readonly now: () => number;
 	private readonly createId: () => string;
+	private readonly configuredAccounts: readonly TrackerWatchAccountSummary[];
 
 	constructor(
 		private readonly store: TrackerPersistenceService,
@@ -82,6 +90,13 @@ export class TrackerWatchService {
 	) {
 		this.now = options.now ?? Date.now;
 		this.createId = options.createId ?? defaultWatchId;
+		this.configuredAccounts = options.accounts ? [...options.accounts] : [];
+	}
+
+	accounts(channel?: TrackerWatchChannel): TrackerWatchAccountSummary[] {
+		return channel
+			? this.configuredAccounts.filter((entry) => entry.channel === channel)
+			: [...this.configuredAccounts];
 	}
 
 	add(raw: TrackerWatchAddInput): TrackerWatch {
@@ -122,22 +137,9 @@ export class TrackerWatchService {
 		if (!watch) throw watchError(`watch not found: ${watchId}`, 404);
 		if (this.watches.hasEvent(watch.id, event.externalEventId))
 			return { matched: true, duplicate: true, unblocked: false, watch };
-		if (watch.state !== 'active')
-			return {
-				matched: false,
-				duplicate: false,
-				unblocked: false,
-				watch,
-				reason: `watch is ${watch.state}`
-			};
+		if (watch.state !== 'active') return notMatched(watch, `watch is ${watch.state}`);
 		if (!matchesInboundWatch(watch, event))
-			return {
-				matched: false,
-				duplicate: false,
-				unblocked: false,
-				watch,
-				reason: 'event did not match watch criteria'
-			};
+			return notMatched(watch, 'event did not match watch criteria');
 		const redacted = redactInboundWatchSummary({
 			channel: event.channel,
 			account: event.account ?? (watch.account || undefined),

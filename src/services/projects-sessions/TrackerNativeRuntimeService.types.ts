@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { InboundWatchAdapter } from '../../adapters/projects-sessions/MockInboundWatchAdapter.types';
 import type { TrackerBackupOptions } from './TrackerBackupService.types';
 import type {
 	TrackerDispatchPolicy,
@@ -72,6 +73,7 @@ export interface TrackerNativeRuntimeOptions extends Omit<
 			};
 		};
 	outgoingProvider?: TrackerOutgoingDraftServiceOptions['provider'];
+	watchAdapters?: readonly InboundWatchAdapter[];
 	syncResponder?: Omit<TrackerHubOptions, 'store'>;
 	jobs?: false | ((owns: (job: string) => boolean) => TrackerNativeRuntimeOptions);
 	guardDispatch?: (

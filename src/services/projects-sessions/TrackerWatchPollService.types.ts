@@ -25,6 +25,8 @@ export interface TrackerWatchPollOptions {
 
 export interface TrackerWatchChannelError {
 	channel: TrackerWatchChannel;
+	account?: string;
+	label?: string;
 	retryable: boolean;
 	message: string;
 	nextAllowedAt: number;

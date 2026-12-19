@@ -27,12 +27,30 @@ function matchesCriteria(criteria: TrackerWatchCriteria, event: InboundWatchEven
 	return true;
 }
 
+/** Checks whether a watch account selector (empty, single, or comma-separated emails/labels) matches. */
+export function matchesWatchAccount(
+	watchAccount: string | undefined,
+	account?: string,
+	label?: string
+): boolean {
+	const raw = watchAccount?.trim();
+	if (!raw) return true;
+	const candidates = [account, label]
+		.map((value) => value?.trim().toLowerCase())
+		.filter((value): value is string => Boolean(value));
+	if (!candidates.length) return true;
+	const targets = raw
+		.split(',')
+		.map((part) => part.trim().toLowerCase())
+		.filter(Boolean);
+	return !targets.length || targets.some((target) => candidates.includes(target));
+}
+
 /** Checks whether an inbound event matches an active watch without leaking outbound/draft items. */
 export function matchesInboundWatch(watch: TrackerWatch, event: InboundWatchEvent): boolean {
 	if (event.outbound || event.draft) return false;
 	if (watch.channel !== event.channel) return false;
-	if (watch.account && event.account && watch.account.toLowerCase() !== event.account.toLowerCase())
-		return false;
+	if (!matchesWatchAccount(watch.account, event.account, event.accountLabel)) return false;
 	return matchesCriteria(watch.criteria, event);
 }
 
