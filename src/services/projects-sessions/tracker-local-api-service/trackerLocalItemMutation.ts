@@ -156,6 +156,7 @@ export function itemMutationContext(
 		timeZone: options.timeZone,
 		launchNonce: randomUUID(),
 		candidates: items.candidates(now),
+		readJournalNotes: (id) => items.getStored(id).notes_log.map(({ text }) => text),
 		validateModel: options.validateModel,
 		planLaunch:
 			planLaunch &&
