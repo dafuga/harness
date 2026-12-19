@@ -25,5 +25,6 @@ export const trackerItemApiFields = [
 	'context_limit',
 	'sensitive',
 	'every',
-	'every_tz'
+	'every_tz',
+	'map'
 ];

@@ -83,9 +83,7 @@ export class TrackerSupervisorService {
 	}
 
 	private workers() {
-		const { scheduler, notifications, recurring, adapter, telemetry, watchdog, backups } =
-			this.runtime;
-
+		const { scheduler, notifications, recurring, telemetry, watchdog, backups } = this.runtime;
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime),
@@ -101,7 +99,7 @@ export class TrackerSupervisorService {
 					await notifications?.tick();
 				}
 			}),
-			...(adapter && { adapter: (signal: AbortSignal) => adapter.tick(signal) }),
+			...githubWorkers(this.runtime),
 			...this.options.ticks
 		};
 		return Object.entries(ticks) as [
@@ -113,6 +111,14 @@ export class TrackerSupervisorService {
 
 function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
 	return role === 'hub' && { 'dependency-release': async () => releaseTrackerDependencies(store) };
+}
+
+/** GitHub intake and Wayfinder map counts share the adapter's provider and owning node. */
+function githubWorkers({ adapter, maps }: TrackerNativeRuntimeService) {
+	return {
+		...(adapter && { adapter: (signal: AbortSignal) => adapter.tick(signal) }),
+		...(maps && { maps: async (signal: AbortSignal) => void (await maps.tick(signal)) })
+	};
 }
 
 function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {

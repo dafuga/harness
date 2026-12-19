@@ -15,6 +15,7 @@ import {
 	normalizeTrackerWorkstreamEvidence
 } from './trackerWorkstream';
 import { trackerTextFields as textFields } from './trackerTextFields';
+import { trackerMapLink } from './trackerMapLink';
 import type {
 	TrackerItemClock,
 	TrackerItemFields,
@@ -56,6 +57,7 @@ const normalizers = {
 	ignored_until: normalizeTrackerDue,
 	callback: normalizeCallback,
 	repo: normalizeRepo,
+	map: normalizeMap,
 	every: normalizeRecurrence,
 	every_tz: normalizeTimeZone,
 	occurrence: normalizeInstant,
@@ -152,6 +154,17 @@ function normalizeRepo(value: TrackerItemValue): string | null {
 		throw trackerItemError('repo must be an absolute path');
 	}
 	return repo;
+}
+
+function normalizeMap(value: TrackerItemValue): string | null {
+	const text = normalizeText(value);
+	if (!text || text.toLowerCase() === 'none') return null;
+	const link = trackerMapLink(text);
+	if (!link)
+		throw trackerItemError(
+			'map must be a GitHub issue URL, like https://github.com/<owner>/<repo>/issues/<number>, or none to clear it'
+		);
+	return link.url;
 }
 
 function normalizeRecurrence(

@@ -1,5 +1,6 @@
 // @harness-uid u_r7qgepnoax
 export type CommandFailureInput = unknown;
+import type { TrackerMapProgress } from '../../../repositories/projects-sessions/TrackerMapProgressRepository.types';
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
@@ -71,6 +72,8 @@ export interface NativeTrackerItem {
 export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	planning?: TrackerPlanning;
 	parent?: string;
+	map?: string | null;
+	mapProgress?: TrackerMapProgress | null;
 	question?: string;
 	options?: { label: string; effect: string; recommended?: true }[];
 	confirm?: string | null;

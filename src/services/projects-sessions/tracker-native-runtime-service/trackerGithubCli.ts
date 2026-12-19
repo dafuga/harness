@@ -10,6 +10,7 @@ import {
 	adapterComments,
 	adapterIssue,
 	adapterIssues,
+	adapterMapTickets,
 	adapterTimeline,
 	wayfinderMapIssues,
 	wayfinderTickets
@@ -59,6 +60,10 @@ export function trackerGithubCli(binding: {
 				)
 			);
 		},
+		readMapTickets: async ({ owner, repo, number }, signal) =>
+			adapterMapTickets.parse(
+				await read(`repos/${owner}/${repo}/issues/${number}/sub_issues?per_page=100`, signal)
+			),
 		markTracked: (source, issue, signal) =>
 			markTrackedIssue(request, { target: source.target, issue }, signal)
 	};

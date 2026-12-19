@@ -7,6 +7,7 @@ export type TrackerSupervisorWorker =
 	| 'dependency-release'
 	| 'dispatch'
 	| 'ignore-expiry'
+	| 'maps'
 	| 'messages'
 	| 'notifications'
 	| 'recurring'

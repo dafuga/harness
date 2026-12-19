@@ -97,7 +97,8 @@ export const nativeTrackerCommandOptions = new Map<
 			'remind-at': text,
 			workstream: text,
 			'workstream-evidence': text,
-			'context-limit': text
+			'context-limit': text,
+			map: text
 		}
 	],
 	['note', {}],
