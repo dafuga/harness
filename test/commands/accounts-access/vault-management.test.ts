@@ -88,6 +88,9 @@ test('Vault help keeps approval on the phone and malformed IDs never reach the s
 		'Approval happens on the iPhone with Face ID'
 	);
 	expect(vault?.commands.map((command) => command.name())).toEqual([
+		'setup',
+		'remove',
+		'status',
 		'requests',
 		'request',
 		'cancel',

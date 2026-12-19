@@ -1,5 +1,5 @@
 // @harness-uid u_mucsxl7k4y
-import { chromium, type ConnectOverCDPTransport } from 'playwright-core';
+import type { BrowserType, ConnectOverCDPTransport } from 'playwright-core';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type { VaultBrowserDockerAdapter } from '../../../adapters/accounts-access/VaultBrowserDockerAdapter';
 import type { VaultFixtureNetwork } from '../../../adapters/accounts-access/VaultBrowserDockerAdapter.types';
@@ -37,6 +37,8 @@ export async function openPrivateSignupBrowser(
 			message: (message) => transport.onmessage?.(JSON.parse(message)),
 			close: () => transport.onclose?.()
 		});
+		const playwrightModule = 'playwright-core';
+		const { chromium } = (await import(playwrightModule)) as { chromium: BrowserType };
 		const browser = await chromium.connectOverCDP(transport, { noDefaults: true, timeout: 8_000 });
 		const context = await browser.newContext({ ignoreHTTPSErrors: true, serviceWorkers: 'block' });
 		const page = await context.newPage();
