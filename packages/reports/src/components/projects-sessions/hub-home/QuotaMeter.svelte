@@ -1,0 +1,61 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import { quotaSummary } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
+	import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import '$reports/lib/styles/hub-home/opus-quota.css';
+	let { quota, now }: { quota: HomeSubscription[] | null; now: number } = $props();
+	let dialog: HTMLDialogElement;
+	const summary = $derived(quotaSummary(quota, now));
+	const names = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
+	const value = (n: number | null) => (n === null ? 'Not measured' : n + '%');
+	const label = $derived(summary.left === null ? 'Not measured' : summary.left + '% left');
+	const date = new Intl.DateTimeFormat(undefined, {
+		month: 'short',
+		day: 'numeric',
+		hour: 'numeric',
+		minute: '2-digit'
+	});
+</script>
+
+<hx-button
+	type="button"
+	class="oq-button"
+	aria-haspopup="dialog"
+	aria-label={'Quota, ' + label + (summary.low ? ', low' : '')}
+	onclick={() => dialog.showModal()}
+>
+	<hx-span
+		class="oq-ring"
+		style={'--q:' + (summary.left ?? 0) + '%'}
+		data-low={summary.low}
+		aria-hidden="true"
+	></hx-span>
+	<hx-strong>{value(summary.left)}</hx-strong><hx-span class="oq-label">quota left</hx-span>
+</hx-button>
+<hx-dialog bind:this={dialog} class="oq-dialog" aria-label="Quota">
+	<hx-div class="oq-head"
+		><hx-h2>Quota: {label}</hx-h2><hx-button
+			type="button"
+			aria-label="Close quota"
+			onclick={() => dialog.close()}>×</hx-button
+		></hx-div
+	>
+	<hx-p>The average of what is left this week.</hx-p>
+	{#each summary.rows as row}
+		<hx-section class="oq-reading">
+			<hx-strong>{names[row.provider]}{row.stale ? ' · Stale' : ''}</hx-strong>
+			{#each [{ name: 'Week', left: row.weekly, reset: row.weeklyReset }, { name: 'Session', left: row.session, reset: row.sessionReset }] as limit}
+				<hx-div class="oq-line"
+					><hx-span>{limit.name}</hx-span><hx-strong>{value(limit.left)}</hx-strong>
+					{#if limit.reset}<hx-span>Resets {date.format(new Date(limit.reset))}</hx-span
+						>{/if}</hx-div
+				>
+				{#if limit.left !== null}<hx-div class="oq-bar"
+						><hx-span style={'width:' + limit.left + '%'} data-low={limit.left < 20}
+						></hx-span></hx-div
+					>{/if}
+			{/each}
+		</hx-section>
+	{:else}<hx-p>No subscription readings available.</hx-p>{/each}
+</hx-dialog>

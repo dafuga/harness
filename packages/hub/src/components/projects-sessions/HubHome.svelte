@@ -190,6 +190,7 @@
 	{:else}
 		<hx-div data-harness-component="hub-home">
 			<HubPersonalWorkspace
+				accountName={session.actor?.name}
 				bind:this={workspace}
 				{view}
 				personal={personal.snapshot}

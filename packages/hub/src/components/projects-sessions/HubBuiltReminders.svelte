@@ -106,7 +106,7 @@
 		input={{ live: reminders, stored, scope, now }}
 		{runs}
 		open={show}
-		onNewReminder={newReminder}
+		onNewReminder={createReminder || openChat ? newReminder : undefined}
 		{actionable}
 		done={(item) => void tap(item)}
 	/>

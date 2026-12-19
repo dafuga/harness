@@ -21,3 +21,7 @@ The shared app navigation remains at the viewport top while the catalog scrolls.
 ## Future Enhancements
 
 - None in this repair.
+
+## Hub Schedules
+
+On Mac and iOS, Schedules uses the shared Hub reminders and calendar views. Read reminders and repeating jobs from the linked Tracker snapshot. Preserve the unavailable state when that snapshot is absent. Send reminder actions through the existing native bridge and use Chief of Staff chat for new requests.
