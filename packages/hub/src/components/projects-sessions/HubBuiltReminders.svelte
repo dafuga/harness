@@ -26,9 +26,9 @@
 		createReminder,
 		openChat
 	}: HubBuiltRemindersProps = $props();
-	let prototype = $state(false);
+	let useSchedules = $state(true);
 	onMount(() => {
-		prototype = new URLSearchParams(window.location.search).get('hub') === 'prototype';
+		useSchedules = new URLSearchParams(window.location.search).get('hub') !== 'legacy';
 	});
 	const view = $derived(builtRemindersView({ live: reminders, stored, scope, now }));
 	let detail = $state.raw<BuiltReminderItem | null>(null);
@@ -101,11 +101,12 @@
 	);
 </script>
 
-{#if prototype}
+{#if useSchedules}
 	<SchedulesPage
 		input={{ live: reminders, stored, scope, now }}
 		{runs}
 		open={show}
+		onNewReminder={newReminder}
 		{actionable}
 		done={(item) => void tap(item)}
 	/>

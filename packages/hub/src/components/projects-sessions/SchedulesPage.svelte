@@ -17,6 +17,7 @@
 		runs,
 		timeZone = 'Europe/Lisbon',
 		open,
+		onNewReminder,
 		done,
 		actionable
 	}: {
@@ -24,6 +25,7 @@
 		runs: HomeRun[] | null;
 		timeZone?: string;
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
+		onNewReminder?: (event: MouseEvent) => void;
 		done: (item: BuiltReminderItem) => void;
 		actionable: (item: BuiltReminderItem) => boolean;
 	} = $props();
@@ -117,6 +119,9 @@
 					)}
 				{/each}
 			</hx-div>
+		{/if}
+		{#if onNewReminder && tab !== tabs[1]}
+			<hx-button class="btn" type="button" onclick={onNewReminder}>New reminder</hx-button>
 		{/if}
 	</hx-main>
 </hx-div>
