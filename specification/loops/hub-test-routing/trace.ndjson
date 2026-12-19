@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:29:37.780Z","name":"hub-test-routing","goal":"Top-level test page, component and factory must resolve identically in full and lazy CLI help and dispatch.","template":"bug-fix","templateLineage":["bug-fix"]}
