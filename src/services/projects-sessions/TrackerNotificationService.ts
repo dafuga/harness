@@ -9,6 +9,7 @@ import { trackerNotificationStatus } from './tracker-notification-service/tracke
 import { trackerChiefChannel } from './tracker-notification-service/chiefChannel';
 
 export type {
+	TrackerChiefAlert,
 	TrackerChiefChannel,
 	TrackerChiefMessage,
 	TrackerDeliveryRequest,
