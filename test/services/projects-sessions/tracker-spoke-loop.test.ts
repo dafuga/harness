@@ -128,3 +128,41 @@ test.each([503, 401, 504])(
 		}
 	}
 );
+
+test('primary retries the identical journal batch once after a lost receipt', async () => {
+	const db = new DatabaseSync(':memory:');
+	const store = new TrackerPersistenceService(db, 'daniel-primary-mbp');
+	const stop = new AbortController();
+	const batches: string[] = [];
+	const loop = new TrackerSpokeLoopService({
+		store,
+		secret: 'synthetic-spoke-loop-key',
+		nodeScoped: true,
+		link: 'hub',
+		async transport(req, signal) {
+			if (req.method === 'POST') {
+				batches.push(req.body!);
+				if (batches.length === 1) throw new DOMException('lost receipt', 'TimeoutError');
+				expect(req.timeoutMs).toBe(2000);
+				return { ok: true, db_id: 'fixture-hub' };
+			}
+			if (!store.getMeta('hub_db_id'))
+				return { hub: 'fixture-hub', db_id: 'fixture-hub', ops: [], max: 0, last: 0 };
+			await once(signal, 'abort');
+			throw signal.reason;
+		}
+	});
+	const running = loop.run(stop.signal);
+	try {
+		await vi.waitFor(() => expect(loop.status().connected).toBe(true));
+		store.appendLocal({ itemId: 'fixture-item', fields: { title: 'fixture' } });
+		await vi.waitFor(() => expect(loop.status().pending_push).toBe(0));
+		expect(batches).toHaveLength(2);
+		expect(batches[1]).toBe(batches[0]);
+		expect(loop.status().lastError).toBeNull();
+	} finally {
+		stop.abort();
+		await running;
+		db.close();
+	}
+});

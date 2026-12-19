@@ -2,7 +2,13 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerWireValue } from './TrackerHubSyncService.types';
 import type { TrackerSpokeLoopOptions, TrackerSpokeStatus } from './TrackerSpokeLoopService.types';
-import { trackerMetaKeys, TrackerSpokeSyncService } from './TrackerSpokeSyncService';
+import { renewalFailure } from './tracker-node-service/TrackerNodeTransportError';
+import type { TrackerSpokeRequest } from './TrackerSpokeSyncService.types';
+import {
+	createTrackerSpokeRequester,
+	trackerMetaKeys,
+	TrackerSpokeSyncService
+} from './TrackerSpokeSyncService';
 
 const pushInterval = 30_000;
 const initialBackoff = 1000;
@@ -56,7 +62,10 @@ export class TrackerSpokeLoopService {
 			},
 			transport: async (request) => {
 				lifetime.throwIfAborted();
-				const response = await this.options.transport(request, lifetime);
+				const response = await this.options.transport(request, lifetime).catch((error: unknown) => {
+					if (!this.state.connected) throw error;
+					return retrySync(this.options, request, lifetime, error);
+				});
 				lifetime.throwIfAborted();
 				return response;
 			}
@@ -162,4 +171,28 @@ function pushWake(interval: number, signal: AbortSignal) {
 			pending = false;
 		}
 	};
+}
+
+// A transient long-poll failure would immediately revoke the primary's jobs.
+// Re-sign one non-waiting read or replay the same journal batch. Never retry a permit.
+function retrySync(
+	options: TrackerSpokeLoopOptions,
+	request: TrackerSpokeRequest,
+	signal: AbortSignal,
+	error: unknown
+) {
+	signal.throwIfAborted();
+	if (options.store.node !== 'daniel-primary-mbp' || !options.nodeScoped || options.link !== 'hub')
+		throw error;
+	const pull = request.method === 'GET' && request.pathAndQuery.startsWith('/sync/pull?');
+	const push = request.method === 'POST' && request.pathAndQuery === '/sync/push';
+	if ((!pull && !push) || !renewalFailure(error).retry) throw error;
+	const send = createTrackerSpokeRequester({
+		...options,
+		transport: (retry) => options.transport(retry, signal)
+	});
+	const pathAndQuery = pull
+		? request.pathAndQuery.replace(/&wait=\d+$/, '&wait=0')
+		: request.pathAndQuery;
+	return send({ method: request.method, pathAndQuery, body: request.body }, 2000);
 }
