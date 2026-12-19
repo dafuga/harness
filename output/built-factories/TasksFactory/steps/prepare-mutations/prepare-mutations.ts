@@ -1,90 +1,94 @@
 export async function executePrepareMutations(input: Record<string, unknown>, deps: { tasks: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  const fail = (code: string, message: string): never => { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; };
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('UNAUTHORIZED_TASKS', 'Missing required inputs: formatted-rows and user-actions');
+  const formattedRaw = (input as Record<string, unknown>)['formatted-rows'];
+  const actionsRaw = (input as Record<string, unknown>)['user-actions'];
+  if (formattedRaw === undefined || formattedRaw === null || actionsRaw === undefined || actionsRaw === null) fail('UNAUTHORIZED_TASKS', 'Missing required input: formatted-rows and user-actions are required');
+  if (!Array.isArray(formattedRaw)) fail('UNAUTHORIZED_TASKS', 'Invalid formatted-rows: expected an array');
+  const formatted = formattedRaw as Record<string, unknown>[];
+  let authorizedList: string[] | null = null;
+  let actionList: Record<string, unknown>[] = [];
+  if (Array.isArray(actionsRaw)) { actionList = actionsRaw as Record<string, unknown>[]; }
+  else if (typeof actionsRaw === 'object') {
+    const o = actionsRaw as Record<string, unknown>;
+    const inner = (o.actions || o.userActions || o.items || o.mutations) as unknown;
+    if (Array.isArray(inner)) actionList = inner as Record<string, unknown>[]; else actionList = [o];
+    const auth = (o.authorizedTaskIds || o.authorizedTasks || o.allowedTaskIds || o.authorized_task_ids) as unknown;
+    if (Array.isArray(auth)) authorizedList = auth.map((x) => String(x));
+    if (o.authorized === false) fail('UNAUTHORIZED_TASKS', 'Unauthorized tasks action');
+  } else fail('UNAUTHORIZED_TASKS', 'Invalid user-actions: expected an array or object');
+  const topAuth = ((input as Record<string, unknown>)['authorized-task-ids'] || (input as Record<string, unknown>)['authorizedTaskIds']) as unknown;
+  if (Array.isArray(topAuth)) authorizedList = topAuth.map((x) => String(x));
+  if (!Array.isArray(actionList) || actionList.length === 0) fail('UNAUTHORIZED_TASKS', 'Invalid user-actions: expected at least one action');
+  const normKey = (s: string) => s.toLowerCase().replace(/[_\s-]/g, '');
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const r of formatted) {
+    if (r && typeof r === 'object') { const rec = r as Record<string, unknown>; if (rec.id !== undefined && rec.id !== null) byId.set(String(rec.id), rec); if (rec.taskId !== undefined && rec.taskId !== null) byId.set(String(rec.taskId), rec); if ((rec as Record<string, unknown>).task_id !== undefined) byId.set(String((rec as Record<string, unknown>).task_id), rec); }
+  }
+  const needsUserAction = (row: Record<string, unknown>): boolean => {
+    for (const k of Object.keys(row)) {
+      const nk = normKey(k); const v = row[k];
+      if (v === true && (nk.includes('needsuseraction') || nk.includes('requiresuseraction') || nk.includes('awaitinguser') || nk.includes('waitingonuser') || nk.includes('blockedonuser') || nk.includes('useractionneeded') || nk.includes('actionrequired') || nk === 'needsanswer' || nk === 'needsresponse' || nk.includes('hasopenquestion') || nk === 'needsyou' || nk === 'awaiting' )) return true;
+      if (typeof v === 'string' && v.trim() && (nk === 'needsuseraction' || nk === 'status')) { /* handled below */ }
+    }
+    const openQ = row.openQuestion || row.pendingQuestion || row.currentQuestion || row.unansweredQuestion;
+    if (typeof openQ === 'string' && openQ.trim()) return true;
+    if (row.hasOpenQuestion === true) return true;
+    const texts = [row.status, row.statusIconState, row.iconState, row.sectionId, row.sectionTitle, row.needsUserAction, row.userAction, row.actionRequired].filter((x) => typeof x === 'string').join(' ').toLowerCase();
+    if (/(awaiting|waiting-on-user|needs-you|needs user|user action|action required|needs answer|needs response|needs-user-action)/.test(texts)) return true;
+    return false;
+  };
+  const normalizeType = (a: Record<string, unknown>): string => {
+    const raw = String(a.type || a.kind || a.actionType || a.operation || a.action || '').toLowerCase().replace(/_/g, '-').trim();
+    if (['add','add-task','create-task','create','new-task'].includes(raw)) return 'add-task';
+    if (['reply','follow-up','followup','respond','comment','follow_up'].includes(raw)) return 'reply';
+    if (['answer-choice','answer','choose','choice','answer_choice'].includes(raw)) return 'answer-choice';
+    if (['done','complete','mark-done','close','finish'].includes(raw)) return 'done';
+    if (['undo','revert'].includes(raw)) return 'undo';
+    return raw;
+  };
+  const prepared: Record<string, unknown>[] = [];
+  for (let i = 0; i < actionList.length; i++) {
+    const a = actionList[i] as Record<string, unknown>;
+    if (!a || typeof a !== 'object') fail('UNAUTHORIZED_TASKS', 'Invalid user action');
+    const type = normalizeType(a);
+    if (!type) fail('UNAUTHORIZED_TASKS', 'Invalid user action: missing action type');
+    const taskIdRaw = a.taskId || a.task_id || a.targetTaskId || (type === 'add-task' ? undefined : a.id);
+    const taskId = taskIdRaw !== undefined && taskIdRaw !== null && String(taskIdRaw) !== '' ? String(taskIdRaw) : null;
+    const titleRaw = (a.title || a.text || a.body || a.message || a.reply || a.question);
+    const title = typeof titleRaw === 'string' ? titleRaw : undefined;
+    const choice = (a.choiceId !== undefined ? a.choiceId : (a.choice !== undefined ? a.choice : (a.answer !== undefined ? a.answer : (a.selectedChoice !== undefined ? a.selectedChoice : a.value))));
+    if (type === 'add-task') {
+      if (typeof title !== 'string' || !title.trim()) fail('UNAUTHORIZED_TASKS', 'Add-task requires a title');
+      prepared.push({ id: 'mutation-' + (prepared.length + 1), type: 'add-task', kind: 'add-task', action: 'add-task', taskId: null, title, text: title, status: 'ready', ready: true, readyForDispatch: true, dispatchReady: true, payload: { title, text: title } });
+      continue;
+    }
+    if (!taskId) fail('UNAUTHORIZED_TASKS', 'Unauthorized tasks action: missing taskId');
+    if (authorizedList && !authorizedList.includes(taskId)) fail('UNAUTHORIZED_TASKS', 'Unauthorized task: ' + taskId);
+    const row = byId.get(taskId);
+    if (!row) fail('UNAUTHORIZED_TASKS', 'Unauthorized task: ' + taskId);
+    if ((row as Record<string, unknown>).authorized === false || (row as Record<string, unknown>).isAuthorized === false || (row as Record<string, unknown>).canMutate === false || (row as Record<string, unknown>).authorised === false) fail('UNAUTHORIZED_TASKS', 'Unauthorized task: ' + taskId);
+    if (type === 'done') {
+      if (!needsUserAction(row)) fail('DONE_NOT_ELIGIBLE', 'Done is only eligible when the task needs user action');
+    }
+    if (type === 'reply') {
+      if (a.duplicateOpenQuestion === true || a.duplicatesOpenQuestion === true || a.isDuplicate === true || a.duplicate === true) fail('DUPLICATE_OPEN_QUESTION', 'Reply would duplicate an open question');
+      const openTexts: string[] = [];
+      for (const k of ['openQuestion','pendingQuestion','currentQuestion','unansweredQuestion','question']) { const v = row[k]; if (typeof v === 'string' && v.trim()) openTexts.push(v); }
+      const textNorm = typeof title === 'string' ? title.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+      if (textNorm) { for (const q of openTexts) { const qn = q.trim().toLowerCase().replace(/\s+/g, ' '); if (qn && (textNorm === qn || textNorm.includes(qn) || qn.includes(textNorm))) fail('DUPLICATE_OPEN_QUESTION', 'Reply would duplicate an open question'); } }
+    }
+    const mut: Record<string, unknown> = { id: 'mutation-' + (prepared.length + 1), type, kind: type, action: type, taskId, status: 'ready', ready: true, readyForDispatch: true, dispatchReady: true };
+    if (typeof title === 'string') { mut.title = title; mut.text = title; }
+    if (choice !== undefined) { mut.choice = choice; mut.choiceId = choice; }
+    if (a.mutationId) { mut.undoesMutationId = a.mutationId; mut.mutationId = a.mutationId; }
+    const payload: Record<string, unknown> = { taskId };
+    if (typeof title === 'string') { payload.text = title; payload.title = title; }
+    if (choice !== undefined) payload.choice = choice;
+    if (a.mutationId) payload.mutationId = a.mutationId;
+    mut.payload = payload;
+    prepared.push(mut);
+  }
   void deps;
-  function fail(code: string, message: string): never { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; }
-  function isRecord(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
-  function asString(v: unknown): string | null { return typeof v === 'string' && v.trim() !== '' ? v : null; }
-  function normalize(v: string): string { return v.trim().toLowerCase().replace(/\s+/g, ' '); }
-  function questionTexts(row: Record<string, unknown>): string[] {
-    const out: string[] = [];
-    const singles = [row['openQuestion'], row['pendingQuestion'], row['currentQuestion'], row['question']];
-    for (const s of singles) { const t = asString(s); if (t) out.push(t); }
-    const lists = [row['openQuestions'], row['questions']];
-    for (const list of lists) {
-      if (!Array.isArray(list)) continue;
-      for (const item of list) {
-        if (typeof item === 'string' && item.trim() !== '') { out.push(item); continue; }
-        if (!isRecord(item)) continue;
-        const state = asString(item['status']) || asString(item['state']);
-        if (state && !['open', 'pending', 'unanswered', 'active'].includes(state.toLowerCase())) continue;
-        const t = asString(item['text']) || asString(item['question']) || asString(item['title']);
-        if (t) out.push(t);
-      }
-    }
-    return out;
-  }
-  if (!isRecord(input)) fail('UNAUTHORIZED_TASKS', 'Missing required input');
-  const rawRows = input['formatted-rows'];
-  const selection = input['selection'];
-  if (!Array.isArray(rawRows) || rawRows.length === 0) fail('UNAUTHORIZED_TASKS', 'Missing formatted-rows');
-  if (!isRecord(selection)) fail('UNAUTHORIZED_TASKS', 'Missing selection');
-  const rows: Record<string, unknown>[] = [];
-  const sectionByTaskId = new Map<string, { sectionId: string | null; sectionTitle: string | null }>();
-  for (const entry of rawRows) {
-    if (!isRecord(entry)) continue;
-    const nested = entry['rows'];
-    if (Array.isArray(nested)) {
-      const sid = asString(entry['id']) || asString(entry['sectionId']);
-      const stitle = asString(entry['title']) || asString(entry['label']) || asString(entry['sectionTitle']);
-      for (const r of nested) {
-        if (!isRecord(r)) continue;
-        rows.push(r);
-        const rid = asString(r['taskId']) || asString(r['id']);
-        if (rid) sectionByTaskId.set(rid, { sectionId: sid, sectionTitle: stitle });
-      }
-    } else if (asString(entry['taskId']) || asString(entry['id'])) {
-      rows.push(entry);
-      const rid = asString(entry['taskId']) || asString(entry['id']);
-      if (rid) sectionByTaskId.set(rid, { sectionId: asString(entry['sectionId']), sectionTitle: asString(entry['sectionTitle']) });
-    }
-  }
-  if (rows.length === 0) fail('UNAUTHORIZED_TASKS', 'No tasks in formatted-rows');
-  const rowById = new Map<string, Record<string, unknown>>();
-  for (const r of rows) { const rid = asString(r['taskId']) || asString(r['id']); if (rid && !rowById.has(rid)) rowById.set(rid, r); }
-  const seenQuestions = new Map<string, string>();
-  for (const r of rows) {
-    const rid = asString(r['taskId']) || asString(r['id']) || 'unknown';
-    for (const q of questionTexts(r)) {
-      const key = normalize(q);
-      if (!key) continue;
-      if (seenQuestions.has(key)) fail('DUPLICATE_OPEN_QUESTION', 'Duplicate open question for task ' + rid);
-      seenQuestions.set(key, rid);
-    }
-  }
-  const ids: string[] = [];
-  const rawIds = selection['ids'];
-  if (Array.isArray(rawIds)) { for (const v of rawIds) { const s = asString(v); if (s && !ids.includes(s)) ids.push(s); } }
-  if (ids.length === 0) { const one = asString(selection['selectedTaskId']) || asString(selection['selectedId']); if (one) ids.push(one); }
-  if (ids.length === 0 && Array.isArray(selection['items'])) {
-    for (const it of selection['items']) { if (isRecord(it)) { const s = asString(it['taskId']) || asString(it['id']); if (s && !ids.includes(s)) ids.push(s); } }
-  }
-  if (ids.length === 0) fail('UNAUTHORIZED_TASKS', 'Selection has no task id');
-  const primaryId = asString(selection['selectedTaskId']) || asString(selection['selectedId']) || ids[0];
-  if (!rowById.has(primaryId)) fail('UNAUTHORIZED_TASKS', 'Selected task is not in the authorized task list');
-  for (const id of ids) { if (!rowById.has(id)) fail('UNAUTHORIZED_TASKS', 'Selected task ' + id + ' is not in the authorized task list'); }
-  const mutations: Record<string, unknown>[] = [];
-  const tasks: Record<string, unknown>[] = [];
-  for (const id of ids) {
-    const row = rowById.get(id) as Record<string, unknown>;
-    const section = sectionByTaskId.get(id) || { sectionId: null, sectionTitle: null };
-    const openQuestion = questionTexts(row)[0] || null;
-    const title = asString(row['oneLineTitle']) || asString(row['title']);
-    tasks.push({ id: id, taskId: id, title: title, scope: asString(row['scope']), status: asString(row['status']), statusLabel: asString(row['statusLabel']), sectionId: section.sectionId, sectionTitle: section.sectionTitle, openQuestion: openQuestion });
-    mutations.push({ kind: 'add-task', action: 'add-task', taskId: null, sectionId: section.sectionId, sectionTitle: section.sectionTitle, status: 'prepared', payload: { title: null, scope: asString(row['scope']), parentTaskId: id } });
-    mutations.push({ kind: 'reply', action: 'reply', taskId: id, sectionId: section.sectionId, sectionTitle: section.sectionTitle, status: 'prepared', payload: { taskId: id, text: null, question: openQuestion } });
-    mutations.push({ kind: 'answer-choice', action: 'answer-choice', taskId: id, sectionId: section.sectionId, sectionTitle: section.sectionTitle, status: 'prepared', payload: { taskId: id, choice: null, question: openQuestion } });
-    mutations.push({ kind: 'done', action: 'done', taskId: id, sectionId: section.sectionId, sectionTitle: section.sectionTitle, status: 'prepared', payload: { taskId: id, title: title } });
-    mutations.push({ kind: 'undo', action: 'undo', taskId: id, sectionId: section.sectionId, sectionTitle: section.sectionTitle, status: 'prepared', payload: { taskId: id, undoes: 'done' } });
-  }
-  const primarySection = sectionByTaskId.get(primaryId) || { sectionId: null, sectionTitle: null };
-  return { 'prepared-mutations': { status: 'ready', selectedTaskId: primaryId, selectedId: primaryId, selectedIds: ids, sectionId: asString(selection['sectionId']) || primarySection.sectionId, sectionTitle: asString(selection['sectionTitle']) || primarySection.sectionTitle, tasks: tasks, mutations: mutations, counts: { tasks: tasks.length, mutations: mutations.length } } };
+  return { 'prepared-mutations': prepared };
 }

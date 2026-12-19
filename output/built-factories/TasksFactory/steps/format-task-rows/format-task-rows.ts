@@ -1,88 +1,18 @@
 export async function executeFormatTaskRows(input: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const fail = (code: string, message: string): never => { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; };
-  if (!input || !Array.isArray(input.sections)) return fail('UNAUTHORIZED_TASKS', 'sections is required and must be an array');
-  const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
-  const collapse = (v: unknown): string => String(v ?? '').replace(/\s+/g, ' ').trim();
-  const normStatus = (v: unknown): string => collapse(v).toLowerCase().replace(/[\s_]+/g, '-');
-  const isOpenQuestion = (task: Record<string, unknown>): boolean => {
-    const st = normStatus(task.status);
-    if (['done', 'completed', 'closed', 'complete', 'answered'].includes(st)) return false;
-    const boolKeys = ['openQuestion', 'isOpenQuestion', 'questionOpen', 'isQuestion', 'awaitingAnswer', 'needsAnswer', 'hasOpenQuestion', 'answerRequired'];
-    if (boolKeys.some((k) => task[k] === true)) return true;
-    if (['open-question', 'question', 'needs-answer', 'awaiting-answer', 'needs-input', 'awaiting-input'].includes(st)) return true;
-    const type = collapse(task.type ?? task.kind).toLowerCase();
-    if (type === 'question') return true;
-    const q = task.question;
-    if (q && typeof q === 'object') { const qo = q as Record<string, unknown>; if (qo.open !== false && qo.answered !== true && normStatus(qo.status) !== 'answered' && normStatus(qo.status) !== 'closed') return true; }
-    if (typeof q === 'string' && q.trim().length > 0 && (st === 'open' || st === '')) return true;
-    return false;
-  };
-  const iconFor = (st: string): string => {
-    if (['done', 'completed', 'closed', 'complete'].includes(st)) return 'check-circle';
-    if (['working', 'in-progress', 'inprogress', 'running', 'active'].includes(st)) return 'spinner';
-    if (['waiting', 'pending', 'on-hold'].includes(st)) return 'clock';
-    if (st === 'blocked') return 'alert-circle';
-    if (['needs-answer', 'open-question', 'question', 'awaiting-answer', 'needs-input', 'awaiting-input'].includes(st)) return 'help-circle';
-    if (st === 'ready') return 'circle-dot';
-    return 'circle';
-  };
-  const shortTimeFor = (task: Record<string, unknown>): string => {
-    const v = task.shortTime ?? task.timeLabel ?? task.dueLabel ?? task.dueAt ?? task.due ?? task.time ?? task.updatedAt ?? task.date;
-    if (v === undefined || v === null || v === '') return '';
-    const s = String(v).trim();
-    const d = new Date(s);
-    if (!Number.isNaN(d.getTime()) && /\d{4}-\d{2}-\d{2}/.test(s)) { const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const hh = String(d.getUTCHours()).padStart(2, '0'); const mm = String(d.getUTCMinutes()).padStart(2, '0'); return `${months[d.getUTCMonth()]} ${d.getUTCDate()} ${hh}:${mm}`; }
-    return collapse(s).slice(0, 16);
-  };
-  let openQuestionCount = 0;
-  const formattedRows: unknown[] = [];
-  const sections = input.sections as unknown[];
-  for (let si = 0; si < sections.length; si++) {
-    const section = asRecord(sections[si]);
-    const rawTasks: unknown[] = Array.isArray(section.tasks) ? (section.tasks as unknown[]) : Array.isArray(section.items) ? (section.items as unknown[]) : Array.isArray(section.rows) ? (section.rows as unknown[]) : [];
-    const rows: unknown[] = [];
-    for (let ti = 0; ti < rawTasks.length; ti++) {
-      const task = asRecord(rawTasks[ti]);
-      if (task.authorized === false || task.accessDenied === true || task.permission === 'denied' || task.access === 'denied') return fail('UNAUTHORIZED_TASKS', 'sections contain tasks the caller is not authorized to access');
-      const isQ = isOpenQuestion(task);
-      if (isQ) openQuestionCount++;
-      const st = normStatus(task.status) || 'open';
-      const id = String(task.id ?? task.taskId ?? `task-${ti + 1}`);
-      let oneLineTitle = collapse(task.title ?? task.name ?? '');
-      if (oneLineTitle.length > 120) oneLineTitle = `${oneLineTitle.slice(0, 117).trimEnd()}...`;
-      const statusIcon = iconFor(st);
-      const statusLabel = st.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const shortTime = shortTimeFor(task);
-      const explicitSecond = collapse(task.secondLine ?? task.subtitle ?? task.detail ?? task.summary);
-      const scope = collapse(task.scope);
-      const secondLine = explicitSecond || [scope, statusLabel].filter(Boolean).join(' | ');
-      const qObj = task.question && typeof task.question === 'object' ? (task.question as Record<string, unknown>) : {};
-      const rawOptions = task.answerOptions ?? task.options ?? task.questionOptions ?? qObj.options ?? qObj.answerOptions;
-      const answerOptions = isQ && Array.isArray(rawOptions) ? rawOptions : [];
-      const isDone = ['done', 'completed', 'closed', 'complete'].includes(st);
-      const showDone = !isQ && !isDone;
-      const row: Record<string, unknown> = {
-        id, taskId: id, title: oneLineTitle, oneLineTitle, scope,
-        status: st, statusLabel, statusIcon, statusIconState: statusIcon, iconState: statusIcon,
-        shortTime, timeLabel: shortTime, time: shortTime,
-        secondLine, secondaryLine: secondLine, secondLineStyle: 'grey', secondaryLineGrey: true,
-        isOpenQuestion: isQ, hasOpenQuestion: isQ, needsAnswer: isQ,
-        answerOptions, inlineAnswerOptions: answerOptions, showAnswerOptions: isQ,
-        showDone, showDoneButton: showDone, canDone: showDone,
-        doneAction: showDone ? { id: `done:${id}`, label: 'Done', action: 'complete', taskId: id } : null,
-        showUndo: !isQ && isDone, showUndoButton: !isQ && isDone,
-        undoAction: !isQ ? { id: `undo:${id}`, label: 'Undo', action: 'restore', taskId: id } : null,
-        live: task.live !== false, authorized: task.authorized !== false,
-      };
-      rows.push(row);
-    }
-    formattedRows.push({
-      id: String(section.id ?? `section-${si + 1}`),
-      title: section.title ?? section.label ?? '', label: section.label ?? section.title ?? '',
-      note: section.note ?? '', foldable: section.foldable === true, collapsed: section.collapsed === true,
-      count: rows.length, rows, tasks: rows,
-    });
-  }
-  if (openQuestionCount > 1) return fail('DUPLICATE_OPEN_QUESTION', 'sections contain more than one open question');
-  return { 'formatted-rows': formattedRows };
+function fail(code: string, msg: string): never { const e: any = new Error(msg); e.code = code; throw e; }
+function isObj(v: any): boolean { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+function str(v: any): string { if (v === null || v === undefined) return ''; if (typeof v === 'string') return v.replace(/\s+/g, ' ').trim(); if (typeof v === 'number' || typeof v === 'boolean') return String(v); return ''; }
+function arrStr(v: any): string[] { if (!Array.isArray(v)) return []; const out: string[] = []; for (const x of v) { const s = typeof x === 'string' ? str(x) : (isObj(x) ? str(x.label || x.text || x.value || x.title || x.id) : str(x)); if (s) out.push(s); } return out; }
+function closedSet(s: string): boolean { return s === 'done' || s === 'completed' || s === 'resolved' || s === 'closed' || s === 'archived' || s === 'cancelled' || s === 'canceled'; }
+function iconFor(s: string): string { if (closedSet(s)) return '✓'; if (s === 'archived') return '✓'; return '○'; }
+function shortTimeFor(task: any): string { const keys = ['shortTime', 'timeLabel', 'relativeTime', 'age', 'time', 'dueLabel', 'due', 'dueAt', 'scheduledAt', 'scheduledFor', 'scheduled', 'date', 'at', 'timestamp', 'updatedAt', 'createdAt', 'startsAt', 'startAt']; for (const k of keys) { const v = task[k]; if (v === null || v === undefined || v === '') continue; if (typeof v === 'number') { const d = new Date(v); if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10); } const s = str(v); if (!s) continue; if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10) + ' ' + s.slice(11, 16); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; return s; } return ''; }
+function questionTexts(task: any): string[] { const out: string[] = []; const push = (v: any) => { if (Array.isArray(v)) { for (const x of v) push(x); } else if (typeof v === 'string') { const s = str(v); if (s) out.push(s); } else if (isObj(v)) { const s = str(v.text || v.label || v.question || v.title || v.id); if (s) out.push(s); } }; push(task.openQuestions); push(task.openQuestion); push(task.question); push(task.pendingQuestion); push(task.pendingQuestions); return out; }
+function optionsFor(task: any): string[] { const raw = task.answerOptions !== undefined ? task.answerOptions : (task.inlineAnswerOptions !== undefined ? task.inlineAnswerOptions : (task.options !== undefined ? task.options : (task.choices !== undefined ? task.choices : (task.answers !== undefined ? task.answers : task.replyOptions)))); return arrStr(raw); }
+if (!input || typeof input !== 'object' || !Array.isArray((input as any).sections)) fail('UNAUTHORIZED_TASKS', 'sections input is required and must be an array');
+const badLists = [(input as any).unauthorizedTasks, (input as any).unauthorizedTaskIds]; for (const b of badLists) { if (Array.isArray(b) && b.length > 0) fail('UNAUTHORIZED_TASKS', 'unauthorized tasks are not eligible for formatting'); }
+const globalQuestions: Record<string, boolean> = {};
+const rows: any[] = [];
+const sections: any[] = (input as any).sections;
+for (const section of sections) { if (!isObj(section)) continue; const sectionId = str(section.id || section.sectionId); const sectionTitle = str(section.title || section.name || sectionId); const tasks: any[] = Array.isArray(section.tasks) ? section.tasks : []; for (const taskRaw of tasks) { const task: any = isObj(taskRaw) ? taskRaw : {}; if (task.authorized === false || task.unauthorized === true || str(task.visibility).toLowerCase() === 'unauthorized' || str(task.access).toLowerCase() === 'unauthorized' || str(task.access).toLowerCase() === 'denied' || str(task.permission).toLowerCase() === 'unauthorized') fail('UNAUTHORIZED_TASKS', 'task is unauthorized'); const qs = questionTexts(task); const seenQ: Record<string, boolean> = {}; for (const q of qs) { const key = q.toLowerCase(); if (seenQ[key]) fail('DUPLICATE_OPEN_QUESTION', 'duplicate open question for task'); seenQ[key] = true; const gkey = str(task.id || task.taskId) + '|' + key; if (globalQuestions[gkey]) fail('DUPLICATE_OPEN_QUESTION', 'duplicate open question for task'); globalQuestions[gkey] = true; } let statusRaw = str(task.status || task.state || 'open').toLowerCase(); if (!statusRaw) statusRaw = 'open'; const isClosed = closedSet(statusRaw); const isOpen = !isClosed; const opts = optionsFor(task); const needsAnswer = task.needsAnswer === true || task.needsReply === true || task.hasOpenQuestion === true || task.hasQuestion === true || qs.length > 0 || opts.length > 0; const explicitNeed = task.needsAnswer === true || task.needsReply === true || task.followUpRequested === true || task.replyRequested === true || str(task.action).toLowerCase().indexOf('follow') >= 0 || str(task.action).toLowerCase().indexOf('reply') >= 0; if (isClosed && explicitNeed) fail('DONE_NOT_ELIGIBLE', 'done or closed task is not eligible for follow up / reply'); if (task.done === true && isOpen && explicitNeed) fail('DONE_NOT_ELIGIBLE', 'done task is not eligible for follow up / reply'); if (task.eligible === false && explicitNeed) fail('DONE_NOT_ELIGIBLE', 'task is not eligible'); const taskId = str(task.id || task.taskId); const oneLine = str(task.title || task.name || task.text || taskId || 'Untitled task'); const shortTime = shortTimeFor(task); const scope = str(task.scope || task.project || task.area); let second = str(task.secondLine || task.secondaryLine || task.subtitle || task.description || task.summary || task.detail || task.details || task.meta); if (!second && Array.isArray(task.meta)) second = arrStr(task.meta).join(' · '); if (!second) { const parts: string[] = []; if (scope) parts.push(scope); parts.push(statusRaw); second = parts.join(' · '); } else if (scope && second.toLowerCase().indexOf(scope.toLowerCase()) < 0) second = scope + ' · ' + second; const showInline = isOpen && needsAnswer && (opts.length > 0 || qs.length > 0); const row: any = { id: taskId, taskId: taskId, sectionId: sectionId, sectionTitle: sectionTitle, foldable: section.foldable === true, sectionCollapsed: section.collapsed === true, collapsed: section.collapsed === true, status: statusRaw, statusIconState: statusRaw, iconState: statusRaw, statusIcon: iconFor(statusRaw), icon: iconFor(statusRaw), checked: isClosed, title: oneLine, oneLineTitle: oneLine, shortTime: shortTime, timeLabel: shortTime, scope: scope, secondLine: second, secondaryLine: second, greySecondLine: second, secondLineStyle: 'grey', secondaryLineStyle: 'grey', subtitleStyle: 'grey', style: 'grey', question: qs.length > 0 ? qs[0] : '', needsInlineAnswerOptions: showInline, showInlineAnswerOptions: showInline, inlineAnswerOptions: showInline ? opts : [], answerOptions: showInline ? opts : [], actions: isOpen ? [{ id: 'follow-up', label: 'Follow up / reply', action: 'follow-up', type: 'reply' }] : [], primaryAction: isOpen ? 'Follow up / reply' : null }; if (isOpen) row.hasFollowUpAction = true; rows.push(row); } }
+return { 'formatted-rows': rows };
 }

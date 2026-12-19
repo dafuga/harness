@@ -1,0 +1,96 @@
+{
+	"read-and-filter-tasks:call": {
+		"task-items": [
+			{
+				"id": "task-1",
+				"title": "Prepare client report",
+				"scope": "Work",
+				"status": "open"
+			},
+			{
+				"id": "task-2",
+				"title": "Book dentist appointment",
+				"scope": "Personal",
+				"status": "open"
+			},
+			{
+				"id": "task-3",
+				"title": "Review sprint backlog",
+				"scope": "Work",
+				"status": "open"
+			}
+		],
+		"settings": {
+			"mode": "multi-list",
+			"scope": "Both"
+		},
+		"scope-selection": "Work"
+	},
+	"read-and-filter-tasks:failure": {
+		"task-items": [
+			{
+				"id": "task-1",
+				"title": "Prepare client report",
+				"scope": "Work",
+				"status": "open",
+				"authorized": false
+			}
+		],
+		"settings": {
+			"mode": "multi-list"
+		},
+		"scope-selection": "Work"
+	},
+	"read-and-filter-tasks:failure-unauthorized-tasks": {
+		"task-items": [
+			{
+				"id": "task-1",
+				"title": "Prepare client report",
+				"scope": "Work",
+				"status": "open",
+				"authorized": false
+			}
+		],
+		"settings": {
+			"mode": "multi-list"
+		},
+		"scope-selection": "Work"
+	},
+	"read-and-filter-tasks:failure-done-not-eligible": {
+		"task-items": [
+			{
+				"id": "task-1",
+				"title": "Already finished task",
+				"scope": "Work",
+				"status": "done",
+				"eligible": false
+			}
+		],
+		"settings": {
+			"mode": "multi-list"
+		},
+		"scope-selection": "Work"
+	},
+	"read-and-filter-tasks:failure-duplicate-open-question": {
+		"task-items": [
+			{
+				"id": "q-1",
+				"question": "Which client owns the report?",
+				"type": "open-question",
+				"scope": "Work",
+				"status": "open"
+			},
+			{
+				"id": "q-2",
+				"question": "Which client owns the report?",
+				"type": "open-question",
+				"scope": "Work",
+				"status": "open"
+			}
+		],
+		"settings": {
+			"mode": "multi-list"
+		},
+		"scope-selection": "Both"
+	}
+}
