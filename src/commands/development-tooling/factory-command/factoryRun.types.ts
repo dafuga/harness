@@ -212,6 +212,7 @@ export interface FactoryStepDepsContext {
 }
 
 export interface FactoryRunCliOptions {
+	prepareUiBranch?: boolean;
 	flow?: string;
 	steps?: string;
 	plan?: string;

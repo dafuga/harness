@@ -185,3 +185,34 @@ async function checkBuildPin(root: string, env: Record<string, string>) {
 	expect(stale.exitCode).not.toBe(0);
 	expect(stale.stdout + stale.stderr).toContain('does not match the requested build');
 }
+
+test('run-factory --prepare-ui-branch stays offline in mock mode', () =>
+	withTempRepo(async ({ root, git }) => {
+		await writeFile(join(root, 'spec.json'), JSON.stringify({ name: 'UIBuildFactory', steps: [] }));
+		const result = await runHarness(
+			[
+				'build',
+				'run-factory',
+				'UIBuildFactory',
+				'--prepare-ui-branch',
+				'--plan',
+				'spec.json',
+				'--input',
+				'planCommit=invalid',
+				'--mock',
+				'--out',
+				'result',
+				'--json'
+			],
+			root,
+			false,
+			{ HARNESS_LEGACY_COMMANDS: '1' }
+		);
+		expect(result.exitCode).toBe(0);
+		expect(JSON.parse(result.stdout)).toMatchObject({
+			mode: 'mock',
+			status: 'passed',
+			paidCalls: 0
+		});
+		expect(git('branch', '--list', 'build/*')).toBe('');
+	}));
