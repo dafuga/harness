@@ -2700,7 +2700,12 @@
 			"coverage": "required",
 			"units": ["hub.page.reminders"]
 		},
-		{ "id": "hub-page-root", "title": "/", "coverage": "required", "units": ["hub.page.root"] },
+		{
+			"id": "hub-page-root",
+			"title": "/",
+			"coverage": "required",
+			"units": ["hub.page.root"]
+		},
 		{
 			"id": "hub-page-settings",
 			"title": "/settings",
@@ -9351,9 +9356,21 @@
 		}
 	],
 	"viewports": [
-		{ "id": "desktop", "width": 920, "height": 700 },
-		{ "id": "tablet", "width": 768, "height": 900 },
-		{ "id": "mobile", "width": 390, "height": 844 }
+		{
+			"id": "desktop",
+			"width": 920,
+			"height": 700
+		},
+		{
+			"id": "tablet",
+			"width": 768,
+			"height": 900
+		},
+		{
+			"id": "mobile",
+			"width": 390,
+			"height": 844
+		}
 	],
 	"tests": [
 		{
@@ -9651,10 +9668,17 @@
 				"hub-component-native-approval",
 				"hub-component-planning-collaboration-designs-header",
 				"hub-component-planning-collaboration-hosted-designs",
+				"hub-component-planning-collaboration-hub-reminders-attention-chips",
+				"hub-component-planning-collaboration-hub-reminders-helper-text",
+				"hub-component-planning-collaboration-hub-reminders-page-title",
+				"hub-component-planning-collaboration-hub-reminders-personal-reminders",
+				"hub-component-planning-collaboration-hub-reminders-summary-and-new-reminder-action",
+				"hub-component-planning-collaboration-hub-reminders-work-reminders",
 				"hub-component-project-create",
 				"hub-component-project-list",
 				"hub-component-projects-sessions-delivered-features",
 				"hub-component-projects-sessions-hub-agent-dock",
+				"hub-component-projects-sessions-hub-built-reminders",
 				"hub-component-projects-sessions-hub-home",
 				"hub-component-projects-sessions-hub-home-add-session",
 				"hub-component-projects-sessions-hub-home-agents",
@@ -9693,6 +9717,15 @@
 				"hub-component-public-site-home-hero",
 				"hub-component-public-site-home-page",
 				"hub-component-public-site-home-steps",
+				"hub-component-shared-primitives-attention-chip",
+				"hub-component-shared-primitives-card-frame",
+				"hub-component-shared-primitives-icon-action",
+				"hub-component-shared-primitives-new-reminder-button",
+				"hub-component-shared-primitives-reminder-group-card",
+				"hub-component-shared-primitives-reminder-list",
+				"hub-component-shared-primitives-reminder-meta-tag",
+				"hub-component-shared-primitives-reminder-row",
+				"hub-component-shared-primitives-section-heading",
 				"hub-page-accounts-access-devices",
 				"hub-page-invite-project-id-invitation-id",
 				"hub-page-native-handoff-id",
@@ -9701,6 +9734,7 @@
 				"hub-page-projects-project-id-harness-path",
 				"hub-page-projects-project-id-members",
 				"hub-page-public-site-about",
+				"hub-page-reminders",
 				"hub-page-root",
 				"hub-page-settings",
 				"hub-page-tracker-overview",
@@ -10295,6 +10329,8 @@
 				"reports-component-harness-harness-icon-icon-link",
 				"reports-component-harness-harness-icon-icon-change",
 				"reports-component-harness-harness-icon-icon-check-square",
+				"reports-component-harness-harness-icon-icon-mic",
+				"reports-component-harness-harness-icon-icon-stop",
 				"reports-component-harness-harness-icon-icon-empty",
 				"reports-component-harness-harness-navbar",
 				"reports-component-harness-harness-navbar-unresolved",
@@ -10451,6 +10487,7 @@
 				"reports-component-projects-sessions-hub-home-hub-personal-board-view",
 				"reports-component-projects-sessions-hub-home-hub-personal-chat-overlay",
 				"reports-component-projects-sessions-hub-home-hub-personal-workspace",
+				"reports-component-projects-sessions-hub-home-hub-reminders-page",
 				"reports-component-projects-sessions-hub-home-hub-reply-detail",
 				"reports-component-projects-sessions-hub-home-hub-reply-list-card",
 				"reports-component-projects-sessions-hub-home-hub-scope-switch",
@@ -10703,6 +10740,7 @@
 				"reports-component-shared-primitives-loading-state-long",
 				"reports-component-shared-primitives-loading-state-inline",
 				"reports-component-shared-primitives-loading-state-loading",
+				"reports-component-shared-primitives-speech-mic-button",
 				"reports-component-source-code-action",
 				"reports-component-source-code-action-unavailable",
 				"reports-component-source-content",
