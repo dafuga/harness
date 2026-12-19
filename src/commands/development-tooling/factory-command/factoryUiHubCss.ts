@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { annotatedViewSchema } from './uiWiringViews';
 import { pageRoot, pageSlot } from './factoryUiPageSlot';
 import { hubCascade, sharedHub, styleFiles } from './factoryUiStylesheet';
 
@@ -18,7 +19,18 @@ const pins = z.object({
 const plan = z.object({
 	schemaVersion: z.literal(1),
 	name: z.string().optional(),
-	sections: z.array(z.object({ id: z.string(), path: z.string() })).max(100),
+	sections: z
+		.array(
+			z.object({
+				id: z.string(),
+				path: z.string(),
+				content: z.string().optional(),
+				description: z.string().optional(),
+				sharedDependencies: z.array(z.string()).default([])
+			})
+		)
+		.max(100),
+	uiWiring: z.unknown().optional(),
 	shared: z.array(z.object({ name: z.string(), path: z.string() })).max(100)
 });
 function refuse(): never {
@@ -115,7 +127,17 @@ function hubScope(
 	const hubTarget = rows.some((r) =>
 		/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path)
 	);
-	return { page, hubTarget };
+	if (!page || !section) return { page, hubTarget };
+	const wiring = z
+		.object({ target: z.literal(page), views: z.array(annotatedViewSchema).max(60) })
+		.parse(approved.uiWiring);
+	const views = wiring.views.filter((view) => view.scope === 'page');
+	const design = {
+		views,
+		content: section.content ?? section.description,
+		sharedDependencies: section.sharedDependencies
+	};
+	return { page, hubTarget, design };
 }
 
 /** The host strips caller theme overrides and supplies only a reviewed catalog choice. */
@@ -128,13 +150,13 @@ export function hubStyles(
 	if (!shared && !selected.target.startsWith(hub)) return undefined;
 	try {
 		const info = pins.parse(request);
-		const { page, hubTarget } = hubScope(root, info, selected);
+		const { page, hubTarget, design } = hubScope(root, info, selected);
 		if (!hubTarget) return undefined;
 		const feature = shared || !!page;
 		const files = blobs(root, info.planCommit, styleFiles(feature, !!page));
 		const css = hubCascade(files, feature, !!page);
 		const slot = page ? pageSlot(files, page) : undefined;
-		return { css, theme: info.uiTheme ?? 'dark', shared: feature, slot };
+		return { css, theme: info.uiTheme ?? 'dark', shared: feature, slot, design };
 	} catch {
 		throw Object.assign(new Error('Cannot verify the pinned Hub styles or theme.'), {
 			code: 'PART_REVIEW_FAILED'

@@ -1,8 +1,14 @@
+import {
+	VIEWPORT_SIZES,
+	toDataUri
+} from '../../src/commands/development-tooling/factory-command/uiWiringViews';
+import { runFactory } from '../../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { hostOutsideAdapter } from '../../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { TemporaryRepo } from './temporary.types';
-import { syntheticPng } from './syntheticPng';
+import { PNG } from 'pngjs';
 
 export const desk = 'packages/desktop/src/lib/styles/';
 export const reports = 'packages/reports/src/lib/styles/';
@@ -129,16 +135,28 @@ export function setup(repo: TemporaryRepo, paths = [hub + 'Checkout.svelte']) {
 	};
 }
 
-export function browser(html: string[]) {
+function pageImage(width: number, height: number, wrong = false) {
+	const image = new PNG({ width, height });
+	image.data.fill(255);
+	for (let y = 60; y < 160; y++)
+		for (let x = 50; x < 250; x++)
+			image.data.writeUInt32BE(wrong ? 0xcc1111ff : 0x225588ff, (y * width + x) * 4);
+	return PNG.sync.write(image);
+}
+
+export function browser(html: string[], wrongWidth = 0) {
+	let height = 0;
 	let width = 0;
 	const page = {
 		on: () => {},
-		setViewportSize: (s: { width: number }) => {
+		setViewportSize: (s: { width: number; height: number }) => {
+			height = s.height;
 			width = s.width;
 		},
 		goto: () => {},
-		screenshot: () => syntheticPng(width, 844),
+		screenshot: () => pageImage(width, height, width === wrongWidth),
 		locator: () => ({
+			boundingBox: async () => ({ x: 20, y: 40, width: width - 20, height: height - 40 }),
 			evaluateAll: (_fn: unknown, part: string) => [
 				{ part, visible: true, meaningful: true, fits: true }
 			]
@@ -162,4 +180,35 @@ export function browser(html: string[]) {
 			close: () => {}
 		})
 	};
+}
+
+export const pageViews = Object.entries(VIEWPORT_SIZES).map(([viewport, { width, height }]) => ({
+	id: 'page-' + viewport,
+	viewport,
+	width,
+	height,
+	title: viewport,
+	scope: 'page',
+	callouts: [],
+	imageDataUri: toDataUri(pageImage(width, height))
+}));
+export async function eyeStep(
+	repo: TemporaryRepo,
+	inputs: Record<string, unknown>,
+	modelCaller: () => Promise<never>
+) {
+	const name = 'UIBuildFactory',
+		id = 'test-part-and-eye-review';
+	const spec = JSON.parse(readFileSync('designs/factories/UIBuildFactory/factory.json', 'utf8'));
+	const planPath = join(repo.root, 'factory.json'),
+		outDir = join(repo.root, 'review');
+	writeFileSync(planPath, JSON.stringify({ ...spec, flows: [{ name: 'review', steps: [id] }] }));
+	const result = await runFactory(name, {
+		outDir,
+		planPath,
+		inputs,
+		modelCaller,
+		outsideAdapter: hostOutsideAdapter(repo.root, outDir)
+	});
+	return result.steps.find((step) => step.stepId === id);
 }

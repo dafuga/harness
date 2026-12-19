@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { PNG } from 'pngjs';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
@@ -11,7 +12,15 @@ const shot = z.strictObject({
 	width: z.number(),
 	height: z.number(),
 	bytes: z.string(),
-	sha256: z.string()
+	sha256: z.string(),
+	bounds: z
+		.strictObject({
+			x: z.number(),
+			y: z.number(),
+			width: z.number().positive(),
+			height: z.number().positive()
+		})
+		.optional()
 });
 const response = z.union([
 	z.strictObject({ shots: z.array(shot) }),
@@ -68,7 +77,7 @@ export async function renderWorker(
 		root,
 		modules: [...modules],
 		part,
-		mounted: { fixture: mounted.fixture, mount: mounted.mount }
+		mounted: { fixture: mounted.fixture, mount: mounted.mount, pageSlot: mounted.pageSlot }
 	});
 	let result = await attempt(input);
 	if (
@@ -79,11 +88,33 @@ export async function renderWorker(
 		result = await attempt(input);
 	if ('error' in result)
 		throw Object.assign(Error(result.error), { stage: result.stage, code: 'PART_REVIEW_FAILED' });
-	return checked(result.shots, mounted.fixture);
+	return checked(result.shots, mounted.fixture || !!mounted.pageSlot);
 }
 
 export function render(...args: Parameters<typeof renderPart>) {
 	return process.versions.bun && import.meta.url.endsWith('.ts')
 		? renderWorker(...args)
 		: renderPart(...args);
+}
+
+export function matchesSlot(
+	bytes: Buffer,
+	reference: Buffer,
+	{ width, height }: { width: number; height: number },
+	bounds: NonNullable<z.infer<typeof shot>['bounds']>
+) {
+	const expected = PNG.sync.read(reference).data;
+	const actual = PNG.sync.read(bytes).data;
+	// The tester deliberately hides shell chrome. Compare only the visible page slot.
+	const left = Math.max(0, Math.ceil(bounds.x)),
+		right = Math.min(width, Math.floor(bounds.x + bounds.width));
+	const top = Math.max(0, Math.ceil(bounds.y)),
+		bottom = Math.min(height, Math.floor(bounds.y + bounds.height));
+	if (right <= left || bottom <= top) return false;
+	for (let y = top; y < bottom; y++) {
+		const start = 4 * (y * width + left),
+			end = 4 * (y * width + right);
+		if (!actual.subarray(start, end).equals(expected.subarray(start, end))) return false;
+	}
+	return true;
 }
