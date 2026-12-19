@@ -2,7 +2,7 @@
 	"name": "ya1xk4-duration",
 	"goal": "Reconcile live quota with trusted duration and deny explicit invalid limits",
 	"createdAt": "2026-12-19T18:49:41.329Z",
-	"updatedAt": "2026-12-19T18:50:28.163Z",
+	"updatedAt": "2026-12-19T18:53:48.436Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:52:55.753Z",
+			"evidence": "d631352450c Harness red checkpoint. Focused Hub tests had nine failing assertions on limits and duration."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:53:48.436Z",
+			"evidence": "Reserve remaining clip capacity then settle provider seconds. Only absent limits default."
 		},
 		{
 			"id": "green",

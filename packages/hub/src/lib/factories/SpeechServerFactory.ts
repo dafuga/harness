@@ -21,10 +21,8 @@ export class SpeechServerFactory {
 	) {
 		if (session?.kind !== 'browser' || session.resource !== 'projects' || !session.actor.id.trim())
 			return null;
-		const limit =
-			configuredLimit && Number.isFinite(configuredLimit) && configuredLimit >= 1
-				? Math.min(Math.floor(configuredLimit), 3600)
-				: DEFAULT_DAILY_LIMIT_SECONDS;
+		const limit = configuredLimit === undefined ? DEFAULT_DAILY_LIMIT_SECONDS : configuredLimit;
+		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 3600) return null;
 		return new SpeechServerFactory(session.actor.id, now, limit);
 	}
 

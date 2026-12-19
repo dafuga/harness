@@ -8,7 +8,8 @@ import { DEFAULT_OPENAI_MODEL, resolveSpeechProvider } from './speechProviderRes
 import type {
 	ResolvedSpeechProvider,
 	SpeechPolicyDeps,
-	SpeechTranscribeInput
+	SpeechTranscribeInput,
+	SpeechTranscribeResult
 } from './speech.types';
 import { readDailyUsage, refundDailyUsage, reserveDailyUsage } from './speechUsageStore';
 
@@ -93,32 +94,65 @@ async function transcribeWithQuota(
 	resolved: ResolvedSpeechProvider,
 	input: SpeechTranscribeInput
 ): Promise<Response> {
-	const reservation = factory.reservation(input.durationSeconds);
+	// Live callers cannot choose the size of the hold by understating clip length.
+	const used = await readDailyUsage({ db, ...factory.target() });
+	const available = Math.min(MAX_CLIP_SECONDS, factory.limit - used);
+	const denied = (total: number) =>
+		json({ error: 'daily-cap-reached', ...factory.usage(total) }, 429);
+	if (available < 1) return denied(used);
+	const reservation = factory.reservation(resolved.mock ? input.durationSeconds : available);
 	if (!reservation) return json({ error: 'invalid-input' }, 400);
-	const correlationId = crypto.randomUUID();
 	const quota = await reserveDailyUsage({ db, ...reservation });
-	const usageReceipt = { correlationId, quota };
-	if (!quota.allowed) {
-		return json({ error: 'daily-cap-reached', ...factory.usage(quota.usedSeconds) }, 429);
-	}
+	if (!quota.allowed) return denied(quota.usedSeconds);
+	const correlationId = crypto.randomUUID();
+	let result;
 	try {
-		const intent = factory.prepare(reservation.seconds, quota, correlationId);
-		if (!intent) throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
-		const result = await resolved.provider.transcribe(input);
-		const completed = factory.complete(
-			intent,
-			{ correlationId: intent.correlationId, result },
-			usageReceipt
-		);
-		if (!completed || completed.mock !== resolved.mock)
+		if (!factory.prepare(reservation.seconds, quota, correlationId))
 			throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
-		return json({ ...completed, provider: resolved.providerName, model: resolved.model });
+		result = await resolved.provider.transcribe(input);
+		if (result.mock !== resolved.mock)
+			throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
 	} catch (cause) {
 		await refundDailyUsage({ db, ...reservation });
 		if (cause instanceof SpeechProviderError)
 			return json({ error: cause.code, mock: cause.mock }, cause.status);
 		return json({ error: 'provider-unavailable', mock: resolved.mock }, 503);
 	}
+	return settleTranscript(factory, db, resolved, {
+		result,
+		held: reservation.seconds,
+		used: quota.usedSeconds,
+		correlationId
+	});
+}
+
+// Keep the hold for processed audio that cannot be safely accounted for.
+async function settleTranscript(
+	factory: SpeechServerFactory,
+	db: D1Database,
+	resolved: ResolvedSpeechProvider,
+	receipt: { result: SpeechTranscribeResult; held: number; used: number; correlationId: string }
+): Promise<Response> {
+	const { result, held, used, correlationId } = receipt;
+	const duration = resolved.mock ? held : result.durationSeconds;
+	const unavailable = () => json({ error: 'provider-unavailable', mock: resolved.mock }, 503);
+	if (!Number.isFinite(duration) || duration === undefined || duration <= 0) return unavailable();
+	if (duration > MAX_CLIP_SECONDS) return json({ error: 'invalid-input' }, 400);
+	const seconds = Math.ceil(duration);
+	if (seconds > held) return json({ error: 'daily-cap-reached', ...factory.usage(used) }, 429);
+	const unused = held - seconds;
+	if (unused)
+		await refundDailyUsage({ db, ...factory.target(), now: factory.now, seconds: unused });
+	const settled = { allowed: true, usedSeconds: await readDailyUsage({ db, ...factory.target() }) };
+	const intent = factory.prepare(seconds, settled, correlationId);
+	if (!intent) return unavailable();
+	const completed = factory.complete(
+		intent,
+		{ correlationId, result },
+		{ correlationId, quota: settled }
+	);
+	if (!completed) return unavailable();
+	return json({ ...completed, provider: resolved.providerName, model: resolved.model });
 }
 
 async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promise<Response> {

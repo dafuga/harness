@@ -1,3 +1,5 @@
 {"event":"loop.created","timestamp":"2026-12-19T18:49:41.329Z","name":"ya1xk4-duration","goal":"Reconcile live quota with trusted duration and deny explicit invalid limits","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-19T18:50:26.733Z","loop":"ya1xk4-duration","step":"spec","evidence":"A one-second claim must charge four for 3.2 measured seconds. Reject invalid explicit limits and missing live measurements."}
 {"event":"step.completed","timestamp":"2026-12-19T18:50:28.163Z","loop":"ya1xk4-duration","step":"coverage","evidence":"Speech fixtures supplied text only, hiding duration mismatches. Exercise provider receipts and invalid limits in route and factory tests."}
+{"event":"step.completed","timestamp":"2026-12-19T18:52:55.753Z","loop":"ya1xk4-duration","step":"red","evidence":"d631352450c Harness red checkpoint. Focused Hub tests had nine failing assertions on limits and duration."}
+{"event":"step.completed","timestamp":"2026-12-19T18:53:48.436Z","loop":"ya1xk4-duration","step":"implement","evidence":"Reserve remaining clip capacity then settle provider seconds. Only absent limits default."}
