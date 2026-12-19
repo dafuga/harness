@@ -151,7 +151,7 @@ function steps(flow: Fixture) {
 }
 
 export async function runPhone(binary: string, flow: Fixture) {
-	const child = spawn(binary, [], { stdio: ['pipe', 'pipe', 'ignore'], env: {}, timeout: 90000 });
+	const child = spawn(binary, [], { stdio: ['pipe', 'pipe', 'ignore'], env: {}, timeout: 210000 });
 	const closed = once(child, 'close');
 	const lines = createInterface({ input: child.stdout });
 	const check = steps(flow);

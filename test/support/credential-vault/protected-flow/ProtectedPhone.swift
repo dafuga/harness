@@ -97,12 +97,26 @@ private struct ProtectedPhone {
         _ = try exchange("check-and-lock")
     }
 
+    // A newly enrolled TEST phone can reach the Worker before its verification keys propagate.
+    func waitForPins(_ client: CloudGrants) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(90))
+        while true {
+            do {
+                _ = try await client.list(now, sign: sign)
+                return
+            } catch is TestPinsPending {
+                guard ContinuousClock.now < deadline else { throw TestPinsPending() }
+                try await Task.sleep(for: .seconds(5))
+            }
+        }
+    }
+
     func cloud() async throws {
         let client = CloudGrants { request in
             guard let path = request.url?.path, let body = request.httpBody else { throw BrokerError.invalidRequest }
             return try TestAccount.shared.post(path, body)
         }
-        _ = try await client.list(now, sign: sign)
+        try await waitForPins(client)
         let target = try JSONDecoder().decode([String: String].self, from: exchange("cloud-request"))
         func find(_ status: CloudGrant.Status) async throws -> CloudGrant {
             let rows = try await client.list(now, sign: sign)

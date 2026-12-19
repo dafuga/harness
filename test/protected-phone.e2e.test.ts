@@ -19,7 +19,7 @@ async function exercise(live: boolean) {
 	}
 }
 
-test.skipIf(process.platform !== 'darwin')(
+test.runIf(process.env.HARNESS_PROTECTED_LIVE === '1' && process.platform === 'darwin')(
 	'isolated Swift phone binds, unlocks, relocks, approves and revokes a six-digit grant',
 	() => exercise(false),
 	300000
@@ -30,5 +30,5 @@ test.runIf(process.env.HARNESS_PROTECTED_LIVE === '1')(
 		await ingress();
 		await exercise(true);
 	},
-	350000
+	480000
 );

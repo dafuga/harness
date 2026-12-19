@@ -23,6 +23,8 @@ private struct FixtureTransport: HubAccountTransport {
     }
 }
 
+struct TestPinsPending: Error {}
+
 final class TestAccount: @unchecked Sendable {
     static let shared = TestAccount()
     private var remote = false
@@ -48,8 +50,10 @@ final class TestAccount: @unchecked Sendable {
         var result: Result<HubAccountReply, HubAccountFailure>?
         session.protectedRequest(path, body: body) { result = $0; ready.signal() }
         guard ready.wait(timeout: .now() + 15) == .success, let reply = try result?.get(),
-              reply.status == 200, reply.contentType.split(separator: ";").first == "application/json",
+              reply.contentType.split(separator: ";").first == "application/json",
               reply.data.count <= 524288 else { throw HubAccountFailure.failed }
+        if remote && path == "/api/cloud-grants/list" && reply.status == 403 { throw TestPinsPending() }
+        guard reply.status == 200 else { throw HubAccountFailure.failed }
         if remote { _ = try exchange(path) }
         return reply.data
     }
