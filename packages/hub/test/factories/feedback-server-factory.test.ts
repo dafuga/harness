@@ -71,11 +71,11 @@ test('preserve unsent draft key across a failed submission, send only page key a
 });
 
 import { overviewFixture } from '../support/trackerOverviewFixture';
-import { homeRequest, sheets } from '../support/hubHomeFixture';
+import { homeRequest, sheets, payload as snapshot } from '../support/hubHomeFixture';
 import { submitFeedback } from '../../src/lib/factories/serveFeedback';
 import { deliverPublishedChat } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHubHomePublisher';
-import { chatOutcome } from '../../src/routes/api/hub-home/homePayload';
-import { claimChat, finishChat } from '../../src/routes/api/hub-home/homeChatStore';
+import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
+import { claimChat } from '../../src/routes/api/hub-home/homeChatStore';
 
 test('owner feedback goes from the Hub queue to Tracker exactly once, even after retry', async () => {
 	const { db, close } = await sheets();
@@ -97,10 +97,16 @@ test('owner feedback goes from the Hub queue to Tracker exactly once, even after
 		expect((await post({ ...payload, note: 'password=fixture' })).status).toBe(400);
 		expect((await post(payload)).status).toBe(202);
 		expect((await post(payload)).status).toBe(202);
-		const messages = await claimChat(db, deps.ownerId!, deps.now);
+		const bearer = await fixture.native();
+		const claim = await serveHubHome(homeRequest('PUT', { bearer }, '', snapshot), deps);
+		const { messages } = (await claim.json()) as {
+			messages: Awaited<ReturnType<typeof claimChat>>;
+		};
 		expect(messages).toHaveLength(1);
 		const receipt = await deliverPublishedChat(messages[0], () => true, tracker.fetcher);
-		await finishChat(db, deps.ownerId!, chatOutcome.parse(receipt));
+		expect(receipt).toEqual({ id: messages[0].id, status: 'sent' });
+		const resultPut = await serveHubHome(homeRequest('PUT', { bearer }, '/chat', receipt), deps);
+		expect(resultPut.status).toBe(200);
 		const result = await post(payload);
 		expect(result.status).toBe(201);
 		expect(await result.json()).toEqual({ received: true });

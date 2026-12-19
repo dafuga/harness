@@ -9,6 +9,7 @@ import type { NativeHostedCredential } from '../remote-http-project-adapter/Remo
 import { HostedHttpAdapter } from '../../../../adapters/networking-security/hosted-http-adapter/HostedHttpAdapter';
 import type { QuotaSource } from './codexQuotaSource.types';
 import { createHomeProviderReader } from './homeProviderReader';
+import { createHomeChatWriter } from './createHomeChatWriter';
 import { deliverHomeChat } from './homeTrackerChat';
 import { readLocalAttachment } from './readLocalAttachment';
 import type { HubHomeReply } from './createHubHomePublisher.types';
@@ -85,8 +86,14 @@ export async function deliverPublishedChat(
 	current: () => boolean,
 	fetcher: typeof fetch
 ) {
+	if (!current()) return;
+	if (message.kind === 'feedback') {
+		const { id, status } = await createHomeChatWriter(fetcher)(message, 'web');
+		return { id, status };
+	}
 	const sources = await readTrackerSources(fetcher, true).catch(() => null);
 	if (!current()) return;
 	const home = buildHomeSnapshot(sources, noProviders, Date.now());
-	return deliverHomeChat(message, home, fetcher, 'web');
+	const { id, status } = await deliverHomeChat(message, home, fetcher, 'web');
+	return { id, status };
 }
