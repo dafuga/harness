@@ -82,6 +82,7 @@
 		"scripts/tracker-shim.sh"
 	],
 	"scripts": {
+		"protected:e2e": "bun scripts/with-resources.ts agent-test -- sh -c 'HARNESS_PROTECTED_LIVE=1 vitest run test/protected-phone.e2e.test.ts'",
 		"dev": "bun run src/cli/index.ts",
 		"build": "bun scripts/with-resources.ts coding -- sh -c 'bun run --cwd packages/reports svelte-kit sync && bun run --cwd packages/desktop svelte-kit sync && bun run --cwd packages/hub svelte-kit sync && bun run build:kernel && bun run build:cli && bun run build:api && bun run --cwd packages/reports build && bun scripts/package-website.ts && bun run build:picker \"$@\"' --",
 		"check": "bun scripts/shared-checks.ts",
