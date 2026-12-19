@@ -39,7 +39,15 @@ test('a provisioned test identity cannot be claimed twice or outlive its lease',
 		);
 		const response = await login();
 		expect(response.status).toBe(200);
-		const { credential } = await response.json();
+		const data = await response.json();
+		if (
+			!data ||
+			typeof data !== 'object' ||
+			!('credential' in data) ||
+			typeof data.credential !== 'string'
+		)
+			throw new Error('Missing test session credential');
+		const { credential } = data;
 		expect((await login()).status).toBe(403);
 		expect((await protectedTestScope(call('open', proof), settings)).status).toBe(401);
 		expect((await protectedTestScope(call('unlisted', credential), settings)).status).toBe(404);

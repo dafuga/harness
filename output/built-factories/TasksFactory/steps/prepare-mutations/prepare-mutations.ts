@@ -1,5 +1,5 @@
 export async function executePrepareMutations(input: Record<string, unknown>, deps: { tasks: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const fail = (code: string, message: string): never => { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; };
+  function fail(code: string, message: string): never { const e = new Error(message) as Error & { code: string }; e.code = code; throw e; }
   if (!input || typeof input !== 'object' || Array.isArray(input)) fail('UNAUTHORIZED_TASKS', 'Missing required inputs: formatted-rows and user-actions');
   const formattedRaw = (input as Record<string, unknown>)['formatted-rows'];
   const actionsRaw = (input as Record<string, unknown>)['user-actions'];
