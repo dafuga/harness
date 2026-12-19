@@ -46,3 +46,39 @@ test('an overdue live run is not priced on every tick, only once it ends', async
 		database.close();
 	}
 });
+
+test('slow final counters cannot stall dispatch and parent cancellation still wins', async () => {
+	const database = new DatabaseSync(':memory:');
+	const { run } = await runFixture(dispatcherFixture());
+	const items = new TrackerItemReadRepository(database);
+	const scans: AbortSignal[] = [];
+	const driver: TrackerHostLaunchPort = {
+		inspect: async () => [],
+		start: async () => ({ status: 'pending' }),
+		readUsage: async (_, scan) => {
+			scans.push(scan);
+			return new Promise<undefined>(() => {});
+		}
+	};
+	const event = { type: 'monitor', session: 'exited', exitCode: 0 } as const;
+	const observe = (parent: AbortSignal) =>
+		withTrackerRunUsage(event, { driver, run, items }, parent);
+	vi.useFakeTimers();
+	try {
+		const finished = vi.fn();
+		const polling = observe(signal).then(finished);
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(finished).toHaveBeenCalledWith(event);
+		await polling;
+		expect(scans[0]?.aborted).toBe(true);
+		const stop = new AbortController();
+		const pending = observe(stop.signal);
+		stop.abort();
+		await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+		expect(scans[1]?.aborted).toBe(true);
+		expect(vi.getTimerCount()).toBe(0);
+	} finally {
+		vi.useRealTimers();
+		database.close();
+	}
+});
