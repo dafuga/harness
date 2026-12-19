@@ -8,7 +8,7 @@
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
 	import TaskDetailPane from '../../built/components/tasks-duet/TaskDetailPane.svelte';
-	import TaskUndoToast from '../../built/components/tasks-duet/TaskUndoToast.svelte';
+	import UndoMessage from '$reports/components/projects-sessions/hub-home/UndoMessage.svelte';
 	import { filterTaskBoard, resolveTaskDetail } from '../../lib/factories/TasksFactory';
 	import type { HubTasksDuetPageProps } from '../../built/pages/HubTasksDuetPage.types';
 	import type { DuetTaskScope } from '../../built/components/tasks-duet/duetTasks.types';
@@ -95,5 +95,8 @@
 			/>
 		</hx-aside>
 	{/if}
-	{#if undoBanner}<TaskUndoToast {...undoBanner} onUndo={onUndoDone} />{/if}
+	{#if undoBanner}
+		{@const id = undoBanner.taskId}
+		<UndoMessage message="Task completed" undo={onUndoDone ? () => onUndoDone?.(id) : undefined} />
+	{/if}
 </hx-div>
