@@ -7,6 +7,8 @@ import {
 } from './trackerStartError';
 import {
 	automaticQueueHold,
+	refuseQueueHold,
+	refuseStallRetroHold,
 	transferDeclinedRetry,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
@@ -16,6 +18,7 @@ import type {
 	TrackerDispatcherService,
 	TrackerLaunchIntent,
 	TrackerDispatchResult,
+	TrackerDispatchSnapshot,
 	TrackerRunReceipt
 } from '../agents-providers/TrackerDispatcherService';
 import {
@@ -99,20 +102,13 @@ export class TrackerDispatchQueue {
 		signal: AbortSignal,
 		queued?: TrackerRunReceipt
 	) {
-		const { policy, permitAutomatic } = this.options;
+		const { permitAutomatic } = this.options;
+		const snapshot = this.repository.readSnapshot(id);
+		const context = { waits: this.waits, repository: this.repository, options: this.options, id };
+		const hold = automaticAdmissionHold(this.options, snapshot, intent, queued);
+		if (hold && refuseQueueHold(context, snapshot, intent, hold)) return false;
+		if (refuseStallRetroHold(context, snapshot, intent)) return false;
 		if (!permitAutomatic) return true;
-		const now = policyNow(this.options);
-		const { item, runs, due } = this.repository.readSnapshot(id);
-		const hold = automaticQueueHold(item, { policy, intent, now, queued, runs, due });
-		if (hold) {
-			const moved = transferHeldTrackerLaunch(this.repository, this.options, {
-				item,
-				intent,
-				hold
-			});
-			this.waits.set(id, { token: intent.token, reason: moved ?? hold });
-			return false;
-		}
 		if (await takeFleetSlot(this.refusedSlots, { id, intent }, this.options, signal)) return true;
 		this.waits.set(id, {
 			token: intent.token,
@@ -166,6 +162,23 @@ async function takeFleetSlot(
 		refusedSlots.add(lane);
 	signal.throwIfAborted();
 	return !refusedSlots.has(lane);
+}
+
+function automaticAdmissionHold(
+	options: TrackerDispatchSchedulerOptions,
+	snapshot: TrackerDispatchSnapshot,
+	intent: TrackerLaunchIntent,
+	queued?: TrackerRunReceipt
+): string | null {
+	if (!options.permitAutomatic) return null;
+	return automaticQueueHold(snapshot.item, {
+		policy: options.policy,
+		intent,
+		now: policyNow(options),
+		queued,
+		runs: snapshot.runs,
+		due: snapshot.due
+	});
 }
 
 function policyNow({ policy }: TrackerDispatchSchedulerOptions) {

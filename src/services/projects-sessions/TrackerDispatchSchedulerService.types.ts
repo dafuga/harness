@@ -3,6 +3,7 @@ import type {
 	TrackerDispatchEvent,
 	TrackerDispatchPolicy,
 	TrackerDispatchItem,
+	TrackerDispatchSnapshot,
 	TrackerLaunchIntent,
 	TrackerDispatchResult,
 	TrackerDueGrant,
@@ -53,5 +54,7 @@ export interface TrackerDispatchSchedulerOptions {
 		signal: AbortSignal,
 		source: TrackerLaunchIntent['source']
 	): Promise<boolean> | boolean;
+	/** Refuse a start whose queued report a parent change made obsolete; defers operator-held parents. */
+	retroDispatchHold?(snapshot: TrackerDispatchSnapshot): string | undefined;
 	grant?(itemId: string, token: string, signal: AbortSignal): Promise<TrackerDueGrant>;
 }

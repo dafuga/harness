@@ -6,6 +6,7 @@ import { areaDispatchServices, trackerAreaDispatch } from './trackerAreaDispatch
 import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { adapterFailover } from './trackerAdapterFailover';
 import { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
+import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { trackerTimeZone } from '../../../utils/projects-sessions/normalizeTrackerDue';
 import {
 	automaticEnabled,
@@ -26,6 +27,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { liveTrackerDuePolicy, trackerAutolaunchPaused } from './nativeTrackerDuePolicy';
 import { grantsDelegation } from './trackerDueDelegation';
 import { spokeAutomaticPermit, spokeGrant } from './trackerHubPermits';
+import { stallRetroDispatchHold } from './trackerStallRetroDiscard';
 
 export function composeTrackerDispatch(
 	store: TrackerPersistenceService,
@@ -96,6 +98,10 @@ function nativeDispatch(
 			policy,
 			grant,
 			permitAutomatic: permits.automatic,
+			retroDispatchHold: stallRetroDispatchHold(
+				store,
+				new TrackerItemReadRepository(store.database, now)
+			),
 			alternateAdapterHost: role === 'hub' ? adapterFailover(options, now) : undefined
 		})
 	};

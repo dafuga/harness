@@ -9,13 +9,13 @@ import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTr
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { expectedWait } from './trackerExpectedWait';
+import { discardObsoleteStallRetros, stallRetroActor } from './trackerStallRetroDiscard';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
 import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
 const cursorKey = 'tracker_stall_retro_cursor';
-const retroActor = 'Tracker retrospective';
 const retroModel = 'gpt-6.2-sol:low';
 const retroBrief = [
 	'Identify what stalled and determine the root cause from the parent item and run evidence.',
@@ -37,7 +37,10 @@ export function watchTrackerStalls(store: TrackerPersistenceService, launch: Tra
 			let cursor = Number(store.getMeta(cursorKey));
 			while (cursor < upper) {
 				const batch = store.opsSince(cursor, 100).filter(({ seq }) => seq <= upper);
-				for (const op of batch) applyStallOperation(store, items, launch, op);
+				for (const op of batch) {
+					applyStallOperation(store, items, launch, op);
+					discardObsoleteStallRetros(store, items, op);
+				}
 				cursor = batch.at(-1)?.seq ?? upper;
 				store.writeMeta({ [cursorKey]: String(cursor) });
 			}
@@ -89,7 +92,7 @@ function applyStallOperation(
 		writeStallAlert(store, { itemId, parent, cause, reason, host: op.node }, now);
 		return {
 			result: undefined,
-			operation: { itemId, fields: { ...creation, 'note+': note }, actor: retroActor }
+			operation: { itemId, fields: { ...creation, 'note+': note }, actor: stallRetroActor }
 		};
 	});
 }
@@ -106,7 +109,7 @@ function eligibleParent(
 	if (dependencyWaitHandlesReport(store, item, store.now())) return false;
 	if (item.status === 'done') return false;
 	if (event.kind === 'failed') return true;
-	return !expectedWait(item, event);
+	return !expectedWait(store, item, event);
 }
 
 function matchingRetro(retros: readonly TrackerItem[], cause: string, now: number) {
@@ -116,7 +119,12 @@ function matchingRetro(retros: readonly TrackerItem[], cause: string, now: numbe
 			status !== 'ignored' &&
 			notes_log.some(({ text }) => text.includes(`\nStall cause ${cause}, report `))
 	);
-	return active ?? retros.find(({ created_at }) => now - Date.parse(created_at ?? '') < day);
+	return (
+		active ??
+		retros.find(
+			({ created_at, status }) => status !== 'ignored' && now - Date.parse(created_at ?? '') < day
+		)
+	);
 }
 
 function retroFields(

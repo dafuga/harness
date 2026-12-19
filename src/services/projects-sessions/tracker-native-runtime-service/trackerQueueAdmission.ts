@@ -11,6 +11,7 @@ import { trackerHostCapacityHold } from './trackerHostAdmission';
 import type {
 	TrackerDispatchEvent,
 	TrackerDispatchItem,
+	TrackerDispatchSnapshot,
 	TrackerDispatchPolicy,
 	TrackerDispatchResult,
 	TrackerDuePolicy,
@@ -187,4 +188,37 @@ export function transferDeclinedRetry(
 		reason,
 		retry: observed.retry
 	});
+}
+
+export interface QueueRefusalContext {
+	waits: Map<string, { token: string; reason: string }>;
+	repository: TrackerDispatchRepository;
+	options: TrackerDispatchSchedulerOptions;
+	id: string;
+}
+
+export function refuseQueueHold(
+	context: QueueRefusalContext,
+	snapshot: TrackerDispatchSnapshot,
+	intent: TrackerLaunchIntent,
+	hold: string
+): boolean {
+	const moved = transferHeldTrackerLaunch(context.repository, context.options, {
+		item: snapshot.item,
+		intent,
+		hold
+	});
+	context.waits.set(context.id, { token: intent.token, reason: moved ?? hold });
+	return true;
+}
+
+export function refuseStallRetroHold(
+	context: QueueRefusalContext,
+	snapshot: TrackerDispatchSnapshot,
+	intent: TrackerLaunchIntent
+): boolean {
+	const reason = context.options.retroDispatchHold?.(snapshot);
+	if (!reason) return false;
+	context.waits.set(context.id, { token: intent.token, reason });
+	return true;
 }
