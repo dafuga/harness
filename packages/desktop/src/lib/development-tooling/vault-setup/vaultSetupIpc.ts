@@ -1,4 +1,5 @@
 // @harness-uid u_qteonwy4tg
+/// <reference path="../../../../../../deploy/vault/setup/sh.d.ts" />
 import { ipcMain } from 'electron';
 import type { BrowserWindow } from 'electron';
 import type { VaultSetupBridge } from '../../../../../../deploy/vault/setup/macInstaller.types';
