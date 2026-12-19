@@ -26,21 +26,22 @@ test('the desktop landing reaches the overview, which shows the synthetic states
 	await fakeOverviewBridge(page, 'ready', overviewHomeSnapshot);
 	await page.goto('/');
 	await tasks(page, 'mac').click();
-	const progress = page.getByRole('region', { name: 'In progress', exact: true });
-	const card = progress.locator('.hb-card');
-	await expect(card).toContainText('fixture-active');
-	await expect(card).toContainText('fixture-model');
+	const list = page.getByRole('region', { name: 'Tasks list', exact: true });
+	const row = list.locator('article').first();
+	await expect(row).toContainText('Synthetic live item');
+	await expect(row).toContainText('Working');
+	await expect(row).toContainText('fixture-model');
 	await captureOverview(page, 'mac-tasks-live-grid');
-	const job = card.getByRole('button', { name: 'Synthetic live item', exact: true });
+	const job = row.getByRole('button', { name: /Synthetic live item/ });
 	await job.click();
-	const detail = page.getByRole('dialog', { name: 'Synthetic live item', exact: true });
+	const detail = page.getByRole('region', { name: 'Synthetic live item', exact: true });
 	await expect(detail).toContainText('Synthetic milestone');
-	await detail.getByRole('button', { name: 'Close viewer', exact: true }).click();
-	await expect(job).toBeFocused();
+	await expect(detail).toContainText('fixture-model');
 	await openHomeProjects(page);
 	await page.getByRole('link', { name: 'Project Overview', exact: true }).click();
 	await expect(page).toHaveURL(/\/projects$/);
 	await expect(page.getByText('fixture-needs', { exact: true }).first()).toBeVisible();
+	await expect(page.getByText('fixture-active', { exact: true }).first()).toBeVisible();
 	await expect(page.getByText('fixture-done', { exact: true }).first()).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Computers' }).getByRole('listitem')).toHaveText([
 		'fixture-computer busy',
