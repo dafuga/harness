@@ -125,6 +125,8 @@ export const commandLoaders = {
 		new m.ApiCommand().register(program);
 	},
 	vault: async (program: Command) => {
+		const { VaultSetupCommand } = await import('../commands/accounts-access/VaultSetupCommand');
+		new VaultSetupCommand().register(program);
 		const { VaultManagementCommand } =
 			await import('../commands/accounts-access/VaultManagementCommand');
 		new VaultManagementCommand().register(program);

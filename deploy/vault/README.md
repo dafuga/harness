@@ -22,6 +22,45 @@ sealed SMS or email code, verifies the account and action, and closes the login 
 The tests observe provider logout, the security log and its 15-minute recheck on a controlled clock,
 and recovery of a browser left by an interrupted supervisor.
 
+## Generated signup passwords
+
+The broker can execute a reviewed `generate-password` write action after one signed phone decision.
+The action is scoped to the Tracker item, session, project, environment, account, executor host and
+recipe digest. The executor verifies the signup form, generates a 36-character password with 192
+bits of randomness, and creates a Keychain entry before filling the reviewed fields over its private
+Chromium connection. It submits the form, verifies the account, logs out and destroys the browser.
+The broker reports status only. The flow leaves the clipboard untouched and issues no browser lease.
+
+The current executor accepts synthetic `.test` sites on an internal Docker network. Run the broker
+from the trusted executor account with browser debugging and recording disabled. Build the Keychain
+writer with `xcrun swiftc deploy/vault/store-password.swift -o <private-writer-path>` and give the
+broker an unlocked executor Keychain. Use `harness credential serve --password-config <file>` with
+the normal socket, trust, state and origin options. The settings file contains:
+
+- `keychain`, `keychainHelper`, `seccomp` and `reviewers`, as absolute paths.
+- `image`, a full local Vault image ID, and `dockerContext`, the executor's local Docker context.
+- `network`, with the full internal network `id` and an IPv4 `hosts` map for the `.test` origins.
+- `entries`, each with a `scope` object containing `project`, `environment` and `host`, and absolute
+  `recipe`, `review` and `script` paths.
+
+Each recipe declares a `generate-password` browser write action with an exact signup start path, one
+HTTPS origin, a logout path and the reviewed script SHA-256. The script names `identity`, `password`,
+`submit`, `verifiedIdentity` and an optional `confirmation` by element ID selector. It declares the
+exact same-origin `post` and `result` paths. The executor accepts standard HTML POST signup forms
+and checks the result identity against the signed recipe.
+
+Sessions request `harness credential request <recipe> generate-password` with their normal review and
+scope options. After the phone approves, `harness credential generate-password <id>` takes the
+receipt through `HARNESS_VAULT_RECEIPT`. Keep the request receipt in the session's private workflow.
+Use `harness credential status <id>` to read the final result if the execution call disconnects. A
+failure after storage may leave the password in Keychain for account recovery. The writer refuses
+to replace an existing entry. Check the scoped entry and provider state before requesting a retry.
+
+The paired native inbox needs to select `VaultApprovalIntent.generatePassword` for a reviewed
+`generate-password` request after its regular pairing and executor checks. This intent signs the
+project and environment with a null sealed payload. The broker refuses a generation decision
+carrying a sealed login credential.
+
 The Node-API peer lookup uses `getpeereid` on macOS and `SO_PEERCRED` on Linux. It requires a
 supported Node runtime with headers and compiler to build `peer.node`. Bun 1.2.18 does not expose
 the accepted socket descriptor. Missing peer credentials fail closed. The fixture runs as one host
@@ -30,25 +69,37 @@ mode-0700 lease directory and write access on its mode-0600 socket using ACLs. T
 executor-owned mode-0711 runtime directory whose ancestors the requester can traverse. The requester
 also needs the lease token and must pass `getpeereid`.
 
-## MB2 account provisioning
+## Local executor setup
 
-The provisioning script is for Daniel to review and run on MB2. Its read-only `plan` mode requires
-no sudo. The account is a hidden, non-admin local user with its own group, no login shell or usable
-password and an owner-only home. The script creates a separate Docker context in that home. The
-context points to a private socket for an independently provisioned engine. The script neither
-starts a Docker engine nor points at another account's engine.
+In the Harness or Harbor Mac app, open Settings and choose **Set up vault on this computer**.
+macOS asks for administrator approval. The same installer is available from the CLI:
 
 ```sh
-bash deploy/vault/mb2-executor-account.sh plan
-sudo bash deploy/vault/mb2-executor-account.sh provision
+harness vault setup
+harness vault status
+harness vault remove
 ```
 
-For the journaled MB2 Colima setup that reached `synthetic-checked`, check the dedicated
-executor after reboot with `bash deploy/vault/mb2-executor-engine.sh status`. If it is down,
-Daniel can run `sudo bash deploy/vault/mb2-executor-engine.sh start`. This starts the existing
-no-host-mount Colima profile and checks the dedicated Docker socket and context. Use the same
-command with `stop` to restore the stopped state. Do not rerun account provisioning after reboot.
-Engine health and the earlier synthetic fixture pass are separate from cross-user acceptance.
+On macOS, install Colima, Lima and the Docker CLI first. Setup uses the dedicated
+harness-vault account and a Colima profile with host mounts disabled. Fresh installs keep
+executor data under `/private/var/db/hv`, separate from macOS login homes. Run Setup or
+Repair again after an interruption or if you need to start the engine after reboot.
+Removal retains the private data under the root-owned journal's archive.
+
+In a dedicated Linux environment, install systemd, uidmap and matching versions
+of Docker Engine and its rootless extras.
+
+The installer starts an executor-owned rootless Docker service. A Linux host where
+agents have passwordless sudo still requires a separately controlled Vault VM.
+
+Setup reports local engine readiness. Browser sandbox, requester isolation and
+synthetic provider qualification are verified separately before provider use.
+Repair preserves the home of a journaled legacy install under `/Users`. If macOS blocks
+archiving that home, the installer stops with the original data intact. An administrator
+can retry `harness vault remove` from a terminal already authorized for Full Disk Access.
+To qualify the installer in a macOS operator session, run
+`bash test/support/vault-setup/macos-smoke.sh`. It uses a fresh temporary account
+and private VM profile, checks repair and removal, and deletes its test data.
 
 On MB2, `mb2-cross-user.sh` qualifies the existing synthetic SMS fixture on the dedicated
 engine. It runs the fixture supervisor as `harness-vault` and uses the unprivileged system test
@@ -64,17 +115,6 @@ On macOS, `bunx --no-install vitest run test/credential-vault-ios.e2e.test.ts` c
 Vault sources and checks them against the Harness broker and the standalone broker's synthetic
 `vault-add` vector from revision `cd792c0`. The test uses a disposable software signing key and no
 Keychain entries. Physical Face ID, pairing and save/reopen are acceptance checks on the iPhone.
-
-To undo, stop the dedicated engine and executor first. The script verifies the account and journal
-match, removes their Directory Services records and moves the assigned home out of `/Users`. The
-preserved copy is readable only via the root-owned journal at `/var/db/org.harness.vault-executor`.
-If either provisioning or undo stops mid-operation, inspect that journal before changing account
-records by hand. Keep the executor inactive until the dedicated engine and peer-access setup pass
-host preflight.
-
-```sh
-sudo bash deploy/vault/mb2-executor-account.sh undo
-```
 
 ## Secret-safe session setup
 

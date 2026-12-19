@@ -8,7 +8,9 @@ extension VaultModel {
         if let known = connections.first(where: { $0.configuration.origin == offer.origin }) {
             return known.machine
         }
-        return .paired(title: URL(string: offer.origin)?.host ?? offer.origin, origin: offer.origin)
+        // A built-in computer keeps its name, so the Face ID prompt shows no address.
+        let builtIn = LegacyVaultMachine.builtIn.first { $0.origin == offer.origin }
+        return .paired(title: builtIn?.title ?? URL(string: offer.origin)?.host ?? offer.origin, origin: offer.origin)
     }
 
     func pair(_ offer: PairingOffer) async throws {
