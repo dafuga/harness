@@ -1,0 +1,44 @@
+[
+	{
+		"id": "check-scope-and-project-plan:call",
+		"lane": "call",
+		"description": "Verify check-scope-and-project-plan returns declared outputs [scopedPlan] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"plan"
+		],
+		"expectedOutputFields": [
+			"scopedPlan"
+		]
+	},
+	{
+		"id": "check-scope-and-project-plan:refused-action",
+		"lane": "failure",
+		"description": "Verify check-scope-and-project-plan refuses with SCOPE_DENIED when plan is outside authorizedScope and returns no scopedPlan.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"plan"
+		]
+	},
+	{
+		"id": "check-scope-and-project-plan:failure",
+		"lane": "failure",
+		"description": "Verify check-scope-and-project-plan honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"plan"
+		]
+	}
+]

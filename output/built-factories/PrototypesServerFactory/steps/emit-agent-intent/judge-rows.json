@@ -1,0 +1,73 @@
+[
+	{
+		"id": "emit-agent-intent:call",
+		"lane": "call",
+		"description": "Verify emit-agent-intent returns declared outputs [agentIntent, waitingStatus] for valid inputs, emits agentIntent on explicit authorizedRequest when an agent is free, and propagates correlationId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"groupedComments",
+			"authorizedRequest",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"agentIntent",
+			"waitingStatus"
+		]
+	},
+	{
+		"id": "emit-agent-intent:waiting",
+		"lane": "call",
+		"description": "Verify emit-agent-intent reports waitingStatus and does not emit a launch agentIntent when no agent is available.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"groupedComments",
+			"authorizedRequest",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"waitingStatus"
+		]
+	},
+	{
+		"id": "emit-agent-intent:refused",
+		"lane": "call",
+		"description": "Verify emit-agent-intent emits no launch agentIntent without an explicit authorizedRequest.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"groupedComments",
+			"authorizedRequest",
+			"correlationId"
+		]
+	},
+	{
+		"id": "emit-agent-intent:transition",
+		"lane": "transition",
+		"description": "Verify emit-agent-intent consumes groupedComments from group-comments-by-part and transitions them to an agentIntent tagged with correlationId.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"groupedComments",
+			"authorizedRequest",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"agentIntent",
+			"waitingStatus"
+		]
+	},
+	{
+		"id": "emit-agent-intent:failure",
+		"lane": "failure",
+		"description": "Verify emit-agent-intent honors failurePolicy (stop) on error for invalid groupedComments or missing correlationId.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"groupedComments",
+			"authorizedRequest",
+			"correlationId"
+		]
+	}
+]
