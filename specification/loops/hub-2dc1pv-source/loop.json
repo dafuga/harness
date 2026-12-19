@@ -2,7 +2,7 @@
 	"name": "hub-2dc1pv-source",
 	"goal": "Native Tasks must never present sample tasks when the shared home source is absent. Distinguish loading, unavailable and live content.",
 	"createdAt": "2026-12-19T16:34:26.652Z",
-	"updatedAt": "2026-12-19T16:34:26.652Z",
+	"updatedAt": "2026-12-19T16:40:32.714Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T16:39:52.419Z",
+			"evidence": "Native Tasks must present only loading or unavailable without a live snapshot. Reproduced by rendering the route with an absent, pending or failed native store."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T16:39:55.921Z",
+			"evidence": "desktop-shell-bare-bones only checked the route imports DesktopTasksRouteView. Added SSR cases for missing context, pending read and failed read, checking status and no actions."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T16:40:14.646Z",
+			"evidence": "eb7dd21b59e loop record red. Tasks unavailable was missing and example board was rendered."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T16:40:25.643Z",
+			"evidence": "e572e4b691c checks native source and settled state before projecting live tasks."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T16:40:32.714Z",
+			"evidence": "e572e4b691c loop record green passed the unchanged committed SSR suite."
 		},
 		{
 			"id": "siblings",

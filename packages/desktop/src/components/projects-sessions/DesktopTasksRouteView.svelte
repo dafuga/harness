@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import EmptyMessage from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import { page } from '$app/state';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
 	import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
@@ -81,10 +82,12 @@
 		onDone={handleDemoDone}
 		onUndoDone={handleDemoUndo}
 	/>
-{:else if !source || (source.settled && !source.home)}
-	<hx-p role="status">Tasks unavailable</hx-p>
-{:else if !source.home}
-	<hx-p role="status">Loading tasks…</hx-p>
+{:else if !source?.home}
+	<hx-main class="tasks-source">
+		<EmptyMessage role="status" className="tasks-message" component="EmptyMessage">
+			{source && !source.settled ? 'Loading tasks…' : 'Tasks unavailable'}
+		</EmptyMessage>
+	</hx-main>
 {:else}
 	<HubBuiltTasksDuet
 		openAsks={liveData.openAsks}
@@ -99,3 +102,15 @@
 		receipt={source.receipt}
 	/>
 {/if}
+
+<style>
+	.tasks-source :global(.tasks-message) {
+		margin: var(--hx-space-16);
+		padding: 26px var(--hx-space-16);
+		text-align: center;
+		color: var(--ink3, var(--hx-color-text-muted));
+		font-size: 14px;
+		border: 1px dashed var(--line, var(--hx-color-border));
+		border-radius: 14px;
+	}
+</style>
