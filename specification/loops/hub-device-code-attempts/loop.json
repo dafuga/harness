@@ -2,7 +2,7 @@
 	"name": "hub-device-code-attempts",
 	"goal": "After three incorrect codes no subsequent approval can connect the device, including retries and concurrent submissions. One or two mistakes may be corrected.",
 	"createdAt": "2026-12-19T18:20:20.481Z",
-	"updatedAt": "2026-12-19T18:28:49.423Z",
+	"updatedAt": "2026-12-19T18:29:19.752Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:28:51.577Z",
+			"evidence": "One conditional database update for typed code attempts and success; callback exchanges require exact code."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:29:19.752Z",
+			"evidence": "Harness clean snapshot passed unchanged SQLite D1 and memory contract, 48 tests."
 		},
 		{
 			"id": "siblings",

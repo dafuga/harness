@@ -2,3 +2,5 @@
 {"event":"step.completed","timestamp":"2026-12-19T18:28:46.412Z","loop":"hub-device-code-attempts","step":"spec","evidence":"Third incorrect typed code cancels this handoff. Callback tokens are unaffected."}
 {"event":"step.completed","timestamp":"2026-12-19T18:28:47.094Z","loop":"hub-device-code-attempts","step":"coverage","evidence":"Race two and three invalid approvals, then retry correct code and claim. Same assertions for SQLite D1 and memory."}
 {"event":"step.completed","timestamp":"2026-12-19T18:28:49.423Z","loop":"hub-device-code-attempts","step":"red","evidence":"SQLite accepted correct code after three wrong attempts. Memory reference already rejects. Initial 06ddcb15dd3 reproduced both failures."}
+{"event":"step.completed","timestamp":"2026-12-19T18:28:51.577Z","loop":"hub-device-code-attempts","step":"implement","evidence":"One conditional database update for typed code attempts and success; callback exchanges require exact code."}
+{"event":"step.completed","timestamp":"2026-12-19T18:29:19.752Z","loop":"hub-device-code-attempts","step":"green","evidence":"Harness clean snapshot passed unchanged SQLite D1 and memory contract, 48 tests."}
