@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:57:43.275Z","name":"hub-plan-marks","goal":"The UI plan review step must receive the exact shared component list from plan-shared, never turning generated paths or refs into host actions.","template":"bug-fix","templateLineage":["bug-fix"]}
