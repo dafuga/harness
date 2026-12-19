@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:19:02.804Z","name":"opus-home-runtime","goal":"Render the approved Opus Home with scoped real data including missing states and actionable navigation instead of stale overview counters.","template":"bug-fix","templateLineage":["bug-fix"]}

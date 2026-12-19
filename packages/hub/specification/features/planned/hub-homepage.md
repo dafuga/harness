@@ -204,3 +204,11 @@ Hub shows unknown for missing or stale provider data. Routine freshness comes fr
 timestamp, a timestamp in the future, or a reading over an hour old is unknown. The scheduled
 view still includes current Tracker due dates. Stale quota does not contribute numbers,
 history, or warnings. Low and almost-out warnings are informational.
+
+## Opus signed-in workspace
+
+The signed-in Home page shares navigation with Tasks, Reminders, Agents and Vault.
+Its four summary buttons open those destinations. Needs you shows the current scope's
+work questions and reply drafts. Running now includes only active runs. Next reminders
+shows up to four reminders in time order. Missing inputs stay unavailable. No sample
+tasks, sessions or reminder counts replace a disconnected source.

@@ -206,3 +206,29 @@ describe('HubPersonalWorkspace page overrides', () => {
 		expect(body).toContain('Show work, personal or both');
 	});
 });
+
+test('Home shows four destination tiles and live scoped sections without sample data', () => {
+	const { body } = render(HubPersonalWorkspace, {
+		props: {
+			view,
+			personal,
+			actions,
+			open: () => {},
+			send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
+			receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' })
+		}
+	});
+	for (const id of ['tasks', 'reminders', 'agents', 'vault'])
+		expect(body).toContain('data-home-tile="' + id + '"');
+	for (const label of [
+		'Needs you',
+		'Open the board',
+		'Running now',
+		'Next reminders',
+		'Renew parking permit',
+		'Approve release'
+	])
+		expect(body).toContain(label);
+	expect(body).not.toContain('Car service');
+	expect(body).toContain('Unavailable');
+});
