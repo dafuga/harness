@@ -14,10 +14,17 @@ const CLAIM = 'WHERE id_hash = ? AND expires_at > ? RETURNING *';
 
 const EXCHANGE_COLUMNS =
 	'id, challenge, nonce_hash, code_hash, resource, audience, action, environment, origin, status, subject, parent_hash, expires_at, callback, device_name';
+// One conditional write serializes racing attempts. Only typed codes spend an attempt.
 const APPROVE_EXCHANGE = `UPDATE auth_native_exchanges
-	SET status = 'approved', subject = ?, parent_hash = ?, code_hash = COALESCE(?, code_hash),
-		expires_at = MIN(expires_at, COALESCE(?, expires_at))
-	WHERE id = ? AND status = 'pending' AND code_hash = ? AND expires_at > ? RETURNING id`;
+	SET status = CASE WHEN code_hash = ?6 THEN 'approved'
+			WHEN failed_attempts >= 2 THEN 'consumed' ELSE 'pending' END,
+		failed_attempts = failed_attempts + CASE WHEN code_hash = ?6 THEN 0 ELSE 1 END,
+		subject = CASE WHEN code_hash = ?6 THEN ?1 ELSE subject END,
+		parent_hash = CASE WHEN code_hash = ?6 THEN ?2 ELSE parent_hash END,
+		code_hash = CASE WHEN code_hash = ?6 THEN COALESCE(?3, code_hash) ELSE code_hash END,
+		expires_at = CASE WHEN code_hash = ?6 THEN MIN(expires_at, COALESCE(?4, expires_at)) ELSE expires_at END
+	WHERE id = ?5 AND status = 'pending' AND expires_at > ?7 AND (callback IS NULL OR code_hash = ?6)
+	RETURNING status`;
 
 function challenges(db: D1Like, records: AuthRecordValidator): OneTimeStore<ChallengeRecord> {
 	return {
@@ -99,8 +106,8 @@ function exchanges(db: D1Like, records: AuthRecordValidator): ExchangeStore {
 					a.codeHash,
 					a.now
 				)
-				.first();
-			return row !== null;
+				.first<{ status: string }>();
+			return row?.status === 'approved';
 		},
 		async claim(id, now) {
 			const update =

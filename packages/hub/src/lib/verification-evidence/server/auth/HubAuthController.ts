@@ -15,46 +15,28 @@ import {
 } from '../../../../utils/accounts-access/authCookies';
 import { authFail } from '../../../../utils/accounts-access/authFail';
 import {
-	authFailure,
 	authHttp,
-	authPath,
 	hasAuthorization,
 	readJson
 } from '../../../../utils/verification-evidence/authHttp';
-import type { AuthRoute } from '../../../../utils/verification-evidence/authHttp';
+import { signInServerFactory } from '../../../factories/SignInServerFactory';
 import { AuthRequestValidator } from '../../../../validators/accounts-access/AuthRequestValidator';
 
 /** HTTP entry for sign-in, account devices and GitHub connection. */
 export class HubAuthController {
 	private readonly input = new AuthRequestValidator();
-	private readonly routes: Map<string, AuthRoute>;
+	readonly handle: ReturnType<typeof signInServerFactory>;
 
 	constructor(private readonly options: HubAuthControllerOptions) {
-		this.routes = new Map<string, AuthRoute>([
-			['GET /api/auth/status', (request) => this.status(request)],
-			['POST /api/auth/challenge', (request) => this.challenge(request)],
-			['POST /api/auth/google', (request) => this.google(request)],
-			['POST /api/auth/logout', (request) => this.logout(request)],
-			...Object.entries(options.routes)
-		]);
-	}
-
-	/** Null for paths this controller does not own. Every failure becomes a coded JSON error. */
-	async handle(request: Request): Promise<Response | null> {
-		const path = authPath(request);
-		if (path === null) return null;
-		try {
-			return await this.route(request, path)(request);
-		} catch (error) {
-			return authFailure(error);
-		}
-	}
-
-	private route(request: Request, path: string): AuthRoute {
-		const route = this.routes.get(`${request.method} ${path}`);
-		if (route) return route;
-		const known = [...this.routes.keys()].some((key) => key.endsWith(` ${path}`));
-		return authFail(known ? 'method-not-allowed' : 'not-found');
+		this.handle = signInServerFactory(
+			{
+				status: (request) => this.status(request),
+				challenge: (request) => this.challenge(request),
+				google: (request) => this.google(request),
+				logout: (request) => this.logout(request)
+			},
+			options.routes
+		);
 	}
 
 	private async status(request: Request): Promise<Response> {

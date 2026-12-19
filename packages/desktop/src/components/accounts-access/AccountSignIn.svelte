@@ -3,7 +3,7 @@
 <!-- @harness-uid u_2vrw624qcu -->
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
+	import SignInPage from '$hub/components/accounts-access/SignInPage.svelte';
 	import type { NativeHostedStatus } from '../../models/projects-sessions/ProjectContext.types';
 	import { hostedAddress } from '../../utils/networking-security/hostedAddress';
 
@@ -36,10 +36,8 @@
 		</hx-div>
 	</hx-main>
 {:else}
-	<hx-main class="sign-in" data-harness-component="account-sign-in">
-		<hx-section class="sign-in-inner" aria-label="Sign in to Harness">
-			<hx-span class="sign-in-mark" role="img" aria-label="Harness"><BrandMark size={40} /></hx-span
-			>
+	<SignInPage>
+		<hx-div class="sign-in-inner" data-harness-component="account-sign-in">
 			{#if waiting}
 				{#if code}
 					<hx-p role="status">Enter this code on the Harness Hub.</hx-p>
@@ -58,11 +56,9 @@
 					aria-label="Sign in with Google"
 					onclick={() => connect(true)}
 				>
-					<hx-img src={asset('/google-sign-in.svg')} alt="" />
+					Sign in with Google
 				</hx-button>
-				<hx-p class="note"
-					>Opens Google in your browser. Use the same account on your phone and computer.</hx-p
-				>
+
 				<hx-button type="button" class="recovery" disabled={busy} onclick={() => connect(false)}>
 					Use a one-time code
 				</hx-button>
@@ -71,42 +67,42 @@
 				<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
 			{/if}
 			{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
-		</hx-section>
-	</hx-main>
+		</hx-div>
+	</SignInPage>
 {/if}
 
 <style>
-	.sign-in-mark {
-		color: var(--hx-color-primary);
-	}
-	.sign-in {
-		min-height: 100dvh;
-	}
 	.sign-in-inner {
 		display: grid;
 		justify-items: center;
 		gap: var(--hx-space-12);
 		width: min(100%, 420px);
 		margin: 0 auto;
-		padding: 22vh var(--hx-space-24) var(--hx-space-40);
+		min-width: 0;
 		text-align: center;
 		overflow-wrap: anywhere;
 	}
 	.sign-in-button {
+		min-height: 44px;
 		border: 0;
-		background: transparent;
-		padding: 0;
+		background: #f2bf3f;
+		color: #15130d;
+		border-radius: 24px;
+		font-weight: 600;
+		padding: 0 16px;
+		cursor: pointer;
 	}
-	.sign-in-button img {
-		display: block;
+	.sign-in-button:disabled {
+		opacity: 0.6;
 	}
 	.note,
 	.recovery {
 		margin: 0;
-		color: var(--hx-color-text-muted);
+		color: #a3a19a;
 		font-size: var(--hx-type-size-xs);
 	}
 	.recovery {
+		min-height: 44px;
 		border: 0;
 		background: transparent;
 	}
