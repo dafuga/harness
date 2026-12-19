@@ -3,9 +3,14 @@
 <!-- @harness-uid u_k36nzpchr3 -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { onMount, setContext, tick, type Snippet } from 'svelte';
+	import {
+		nativeAccountContext,
+		type NativeAccountContext
+	} from '../../models/development-tooling/Environment.types';
+	import { getContext, onMount, setContext, tick } from 'svelte';
 	import Modal from '$shared/Modal.svelte';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HubPageContext } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import FeedbackButton from '$hub/components/projects-sessions/FeedbackButton.svelte';
 	import { nativeFeedbackSender } from '$hub/lib/factories/FeedbackFactory';
@@ -27,7 +32,7 @@
 	import { hubSpecDocumentKey } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
-	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
+	import type { DesktopHomeProps } from '../../utils/projects-sessions/desktopHomeView.types';
 	import {
 		createNativeHomeStore,
 		sharedNativeHome
@@ -44,19 +49,7 @@
 		surface = 'mac',
 		overview = false,
 		unread
-	}: {
-		workspace: Workspace;
-		accountName?: string;
-		signOut: () => void;
-		/** Linked devices on the Mac; the connection to the computer on the iPhone. */
-		phone?: Snippet;
-		needsOnly?: boolean;
-		surface?: 'mac' | 'phone';
-		/** A paired phone offers the Project Overview only once its account may read it. */
-		overview?: boolean;
-		/** The iPhone's saved inbox, shown while its computer does not answer. */
-		unread?: Snippet;
-	} = $props();
+	}: DesktopHomeProps = $props();
 	const shared = sharedNativeHome();
 	const source =
 		shared ??
@@ -65,6 +58,7 @@
 			send: workspace.bridge?.homeChat,
 			inbox: workspace.bridge?.trackerInbox
 		}));
+	const account = getContext<NativeAccountContext>(nativeAccountContext);
 	const submitFeedback = nativeFeedbackSender(source.send, source.receipt);
 	const cosChat =
 		homeCosChat() ??
@@ -139,6 +133,7 @@
 	{:else}
 		<hx-div class="native-home" data-surface={surface} data-harness-component="desktop-home">
 			<HubPersonalWorkspace
+				accountId={account?.accountId}
 				{accountName}
 				{view}
 				actions={personalActions}
@@ -176,7 +171,7 @@
 	/>
 {/snippet}
 
-{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet
+{#snippet builtTasks({ scope, preferences }: HubPageContext)}<HubBuiltTasksDuet
 		openAsks={view.openAsks}
 		pastDue={view.pastDue}
 		schedule={view.schedule}
@@ -184,7 +179,8 @@
 		plans={view.plans}
 		liveOverview={source.home?.liveOverview}
 		{scope}
-		splitWorkPersonal={false}
+		splitWorkPersonal={preferences.split}
+		layout={preferences.layout}
 		now={view.now}
 		send={source.send}
 		receipt={source.receipt}

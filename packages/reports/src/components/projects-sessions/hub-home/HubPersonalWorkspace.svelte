@@ -4,7 +4,12 @@
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
 	import HomePage from './HomePage.svelte';
-	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
+	import SettingsPage from './SettingsPage.svelte';
+	import {
+		readTaskPreferences,
+		saveTaskPreferences,
+		type TaskPreferences
+	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import Modal from '$reports/components/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
@@ -38,6 +43,7 @@
 		receipt,
 		initialPage = 'home',
 		accountName,
+		accountId,
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
@@ -46,10 +52,25 @@
 		pageOverrides
 	}: PersonalWorkspaceProps = $props();
 
-	const { state, changeScope, navigate, openAgentDetail } = hubPersonalWorkspaceNavigation(
+	const {
+		state: navigation,
+		changeScope,
+		navigate,
+		openAgentDetail
+	} = hubPersonalWorkspaceNavigation(
 		() => personal?.scope,
 		(next) => actions.setScope(next)
 	);
+	let preferences = $state<TaskPreferences>({ split: true, layout: 'board' });
+	let saved = $state(true);
+	$effect(() => {
+		preferences = readTaskPreferences(accountId);
+		saved = true;
+	});
+	function change(next: TaskPreferences) {
+		preferences = next;
+		saved = saveTaskPreferences(accountId, next);
+	}
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
 		names
@@ -58,38 +79,39 @@
 			.join('')
 			.toUpperCase()
 	);
-	const activePage = $derived(state.chosenPage ?? initialPage);
-	const scope = $derived(state.scope);
+	const activePage = $derived(navigation.chosenPage ?? initialPage);
+	const scope = $derived(navigation.scope);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
 	const agents = $derived(mergedAgentSummaries(view, personal));
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal));
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
-	const openVault = $derived(onOpenVault ?? (() => (state.vaultOpen = true)));
-	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
+	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
+	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const chatDrafts = $derived(
 		(personal?.drafts ?? [])
-			.filter((draft) => draft.agentId === state.chatAgentId)
+			.filter((draft) => draft.agentId === navigation.chatAgentId)
 			.map(toOutgoingDraft)
 	);
 	const chatMessages = $derived(
-		(personal?.messages ?? []).filter((msg) => msg.agentId === state.chatAgentId)
+		(personal?.messages ?? []).filter((msg) => msg.agentId === navigation.chatAgentId)
 	);
 	const selectedDetail = $derived(
-		state.detailAgentId ? buildAgentDetail(state.detailAgentId, view, personal) : null
+		navigation.detailAgentId ? buildAgentDetail(navigation.detailAgentId, view, personal) : null
 	);
 	const homeReplyPair = $derived(
-		replyPairs.find((pair) => pair.task.id === state.homeReplyId) ?? null
+		replyPairs.find((pair) => pair.task.id === navigation.homeReplyId) ?? null
 	);
 
 	export function showWorkTasks(): void {
-		if (scope === 'personal') state.scope = 'both';
+		if (scope === 'personal') navigation.scope = 'both';
 		navigate('tasks');
 	}
 </script>
 
 <HubPagesShell
+	pageScope={activePage === 'tasks' && Boolean(pageOverrides?.tasks)}
 	{activePage}
 	{scope}
 	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
@@ -121,11 +143,11 @@
 			{navigate}
 			{openVault}
 			{vaultPending}
-			openReply={(id) => (state.homeReplyId = id)}
+			openReply={(id) => (navigation.homeReplyId = id)}
 		/>
 	{/snippet}
 	{#if pageOverrides?.[activePage]}
-		{@render pageOverrides[activePage]?.({ scope })}
+		{@render pageOverrides[activePage]?.({ scope, preferences })}
 	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
@@ -134,7 +156,7 @@
 			{open}
 			{send}
 			{receipt}
-			onOpenChat={(id) => (state.chatAgentId = id)}
+			onOpenChat={(id) => (navigation.chatAgentId = id)}
 			{actions}
 		/>
 	{:else if activePage === 'reminders'}
@@ -149,13 +171,13 @@
 			{agents}
 			{scope}
 			{selectedDetail}
-			onOpenChat={(id) => (state.chatAgentId = id)}
-			onSelectDetail={(id) => (state.detailAgentId = id)}
-			onClearDetail={() => (state.detailAgentId = null)}
+			onOpenChat={(id) => (navigation.chatAgentId = id)}
+			onSelectDetail={(id) => (navigation.detailAgentId = id)}
+			onClearDetail={() => (navigation.detailAgentId = null)}
 			{actions}
 		/>
 	{:else if activePage === 'settings'}
-		<hx-div class="hp-settings">
+		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
 			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
 			{#if view.quota?.length}<HubHomeQuota
 					quota={view.quota}
@@ -163,22 +185,7 @@
 					connected={view.quotaConnected}
 					reload={() => {}}
 				/>{/if}
-
-			{#if accountPanel}
-				<hx-section class="hp-settings-group" aria-label="Account">
-					<hx-h2 class="hp-settings-title">Account</hx-h2>
-					{@render accountPanel()}
-				</hx-section>
-			{/if}
-			<hx-section class="hp-settings-group" aria-label="Appearance">
-				<AppearanceSettings />
-			</hx-section>
-			{#if settingsPanel}
-				<hx-section class="hp-settings-group" aria-label="Notifications and linked computers">
-					{@render settingsPanel()}
-				</hx-section>
-			{/if}
-		</hx-div>
+		</SettingsPage>
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button
@@ -210,10 +217,10 @@
 				onSend={(version) => actions.sendDraft(version.id, version.revision)}
 				onDiscard={(version) => actions.discardDraft(version.id, version.revision)}
 				onOpenChat={(agentId) => {
-					state.homeReplyId = null;
-					state.chatAgentId = agentId;
+					navigation.homeReplyId = null;
+					navigation.chatAgentId = agentId;
 				}}
-				onClose={() => (state.homeReplyId = null)}
+				onClose={() => (navigation.homeReplyId = null)}
 			/>
 		</hx-div>
 	</hx-div>
@@ -227,7 +234,7 @@
 		messages={chatMessages}
 		onSendMessage={(agentId, text) => actions.sendChat(agentId, text)}
 		onOpenDetail={openAgentDetail}
-		onClose={() => (state.chatAgentId = null)}
+		onClose={() => (navigation.chatAgentId = null)}
 		draftActions={{
 			send: (version) => actions.sendDraft(version.id, version.revision),
 			discard: (version) => actions.discardDraft(version.id, version.revision),
@@ -237,10 +244,10 @@
 {/if}
 
 <Modal
-	isOpen={state.vaultOpen}
+	isOpen={navigation.vaultOpen}
 	title="Vault"
 	variant="section"
-	onClose={() => (state.vaultOpen = false)}
+	onClose={() => (navigation.vaultOpen = false)}
 >
 	<hx-div class="hp-vault">
 		<hx-div class="hp-vault-tiles">

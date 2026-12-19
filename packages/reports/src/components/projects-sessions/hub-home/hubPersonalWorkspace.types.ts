@@ -1,4 +1,5 @@
 // @harness-uid u_qw7hofbasq
+import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 import type { Snippet } from 'svelte';
 import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
 import type { HomeView, OpenHomeSection, SendHomeChat } from './hubHomeView.types';
@@ -127,6 +128,7 @@ export interface PersonalWorkspaceProps {
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
 	accountName?: string;
+	accountId?: string;
 	accountPanel?: Snippet;
 	/** Extra Settings sections (notifications, linked computers) supplied by the host app. */
 	settingsPanel?: Snippet;
@@ -134,5 +136,10 @@ export interface PersonalWorkspaceProps {
 	vaultPending?: number;
 	vaultError?: string;
 	/** Replaces one page's body, such as with a harness-built page; the shell stays. */
-	pageOverrides?: Partial<Record<HubPageId, Snippet<[{ scope: HubScope }]>>>;
+	pageOverrides?: Partial<Record<HubPageId, Snippet<[HubPageContext]>>>;
+}
+
+export interface HubPageContext {
+	scope: HubScope;
+	preferences: TaskPreferences;
 }
