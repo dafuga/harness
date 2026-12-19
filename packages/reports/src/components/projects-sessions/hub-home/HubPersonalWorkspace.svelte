@@ -168,6 +168,9 @@
 		/>
 	{:else if activePage === 'agents'}
 		<HubPersonalAgentsView
+			live={view.agents}
+			canAdd={Boolean(personal)}
+			openWork={(id) => open('agents', id)}
 			{agents}
 			{scope}
 			{selectedDetail}

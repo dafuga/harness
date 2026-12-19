@@ -9,7 +9,11 @@
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HubAddChannelDialog from './HubAddChannelDialog.svelte';
 	import HubAddToolDialog from './HubAddToolDialog.svelte';
-	import HubAgentCard from './HubAgentCard.svelte';
+	import AgentsPage from './AgentsPage.svelte';
+	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { hubDockRequest } from './hubDockRequest.svelte';
+	import { homeCosChat } from './hubHomeChatContext.svelte';
+	import { chiefId } from './hubHomeAgentCards';
 	import HubAgentDetailPage from './HubAgentDetailPage.svelte';
 	import HubNewAgentDialog from './HubNewAgentDialog.svelte';
 	import { defaultChannelOptions } from './hubPersonalWorkspace';
@@ -18,6 +22,9 @@
 
 	let {
 		agents,
+		live = null,
+		openWork,
+		canAdd = true,
 		scope,
 		selectedDetail = null,
 		onOpenChat,
@@ -26,6 +33,9 @@
 		actions
 	}: {
 		agents: readonly PersonalAgentSummary[];
+		live?: HomeAgent[] | null;
+		openWork?: (id: string) => void;
+		canAdd?: boolean;
 		scope: HubScope;
 		selectedDetail?: PersonalAgentDetail | null;
 		onOpenChat: (agentId: string, trigger?: HTMLElement) => void;
@@ -39,11 +49,20 @@
 	let showAddChannel = $state(false);
 
 	const visible = $derived(filterByScope(agents, scope, (agent) => agent.area));
-	const needsCount = $derived(visible.filter((a) => a.status.tone === 'needs').length);
-	const workingCount = $derived(visible.filter((a) => a.status.tone === 'working').length);
-	const summary = $derived(
-		`${visible.length} agents · ${needsCount} need you · ${workingCount} working`
-	);
+	const cos = homeCosChat();
+	function work(id: string) {
+		return live?.some((agent) => agent.id === id);
+	}
+	function detail(id: string) {
+		if (work(id) && openWork) openWork(id);
+		else onSelectDetail(id);
+	}
+	function chat(id: string, trigger: HTMLElement) {
+		if (!work(id)) onOpenChat(id, trigger);
+		else if (id === chiefId && cos) cos.open(trigger);
+		else if (hubDockRequest.available) hubDockRequest.open(id);
+		else detail(id);
+	}
 	const availableChannels = $derived(
 		defaultChannelOptions((selectedDetail?.channels ?? []).map((ch) => ch.title))
 	);
@@ -81,27 +100,13 @@
 	/>
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
-		<hx-div class="hp-section-head">
-			<hx-span class="hp-section-meta" role="status">{summary}</hx-span>
-			<hx-button
-				type="button"
-				class="hp-primary-btn"
-				aria-haspopup="dialog"
-				onclick={() => (showNew = true)}>Add agent</hx-button
-			>
-		</hx-div>
-		<hx-ul class="hp-agent-grid" aria-label="Agents list">
-			{#each visible as agent (agent.id)}
-				<hx-div class="hp-agent-item">
-					<HubAgentCard
-						{agent}
-						{scope}
-						onOpenChat={(id, trigger) => onOpenChat(id, trigger)}
-						onOpenDetail={onSelectDetail}
-					/>
-				</hx-div>
-			{/each}
-		</hx-ul>
+		<AgentsPage
+			agents={visible}
+			{live}
+			open={detail}
+			{chat}
+			add={canAdd ? () => (showNew = true) : undefined}
+		/>
 	</hx-section>
 	<HubNewAgentDialog
 		open={showNew}
