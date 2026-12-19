@@ -1,5 +1,6 @@
 // @harness-uid u_fyf7e7kyi5
 import { existsSync, realpathSync } from 'node:fs';
+import { setImmediate as yieldToHost } from 'node:timers/promises';
 import { join } from 'node:path';
 import { controlledTrackerExecutable } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerManagedLaunchConfig } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
@@ -187,17 +188,15 @@ function validStartInput(input: TrackerHostStartRequest): boolean {
 }
 
 async function inspectManagedSessions(
-	{
-		directory,
-		tmux,
-		node,
-		keys
-	}: { directory: string; tmux: string; node: string; keys: readonly string[] },
+	input: { directory: string; tmux: string; node: string; keys: readonly string[] },
 	signal: AbortSignal
 ) {
+	const { directory, tmux, node, keys } = input;
 	const sessions = [];
 	const unlisted = managedSessionListing(tmux, signal);
 	for (const key of keys) {
+		// Missing and unlisted sessions can complete entirely in microtasks.
+		await yieldToHost(undefined, { signal });
 		const session = await inspectManagedSession({ directory, tmux, node, key }, signal, unlisted);
 		if (session) sessions.push(session);
 	}

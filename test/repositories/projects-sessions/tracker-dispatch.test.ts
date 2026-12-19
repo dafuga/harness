@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
-import { onTestFinished, test } from 'vitest';
+import { TrackerDispatchSchedulerService } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService';
+import { onTestFinished, test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerRunReadRepository } from '../../../src/repositories/projects-sessions/TrackerRunReadRepository';
@@ -145,3 +146,59 @@ async function expectRetryCompletion(
 	]);
 	expect(repo.managedRuns()).toEqual([]);
 }
+
+test('dispatch skips historical blocked receipts but retains history and current answers', async () => {
+	const database = new DatabaseSync(':memory:');
+	onTestFinished(() => database.close());
+	const now = () => 1780000000000;
+	const store = new TrackerPersistenceService(database, primary, { now });
+	const repo = new TrackerDispatchRepository(store);
+	const dispatcher = new TrackerDispatcherService(repo, fixturePolicy(now));
+	const itemId = sampleId;
+	store.appendLocal({ itemId, fields: { title: 'Fixture', kind: 'task', status: 'open' } });
+	await dispatcher.request(itemId, { source: 'manual', token: sampleToken });
+	const initial = started(await dispatcher.claim(itemId, sampleToken));
+	const run = recorded(
+		await dispatcher.record(itemId, initial.run, {
+			type: 'session',
+			session: liveEvidence(initial)
+		})
+	).run;
+	store.appendLocal({
+		itemId,
+		fields: { status: 'blocked', blocked_reason: 'question', needs_daniel: 1, resolved: 0 }
+	});
+	const blocked = recorded(
+		await dispatcher.record(itemId, run, { type: 'monitor', session: 'live' })
+	).run;
+	expect(blocked.outcome).toBe('blocked');
+	expect(repo.managedRuns()).toEqual([]);
+	const observe = vi.fn(async () => undefined);
+	const scheduler = new TrackerDispatchSchedulerService(repo, dispatcher, {
+		policy: fixturePolicy(now),
+		runner: {
+			observe,
+			start: async () => undefined,
+			refresh: async () => {
+				database.exec(
+					"UPDATE items SET resolved=1, needs_daniel=0, answered_at='2026-12-19T15:00:00Z'"
+				);
+			}
+		}
+	});
+	// An answer that arrived during inventory has no evidence until the next poll.
+	await scheduler.tick(new AbortController().signal);
+	expect(observe).not.toHaveBeenCalled();
+	await scheduler.tick(new AbortController().signal);
+	expect(observe).toHaveBeenCalledOnce();
+	expect(repo.managedRuns()).toMatchObject([{ id: run.id }]);
+	for (const status of ['done', 'ignored', 'open']) {
+		database.prepare('UPDATE items SET status=?').run(status);
+		expect(repo.managedRuns()).toEqual([]);
+	}
+	database.exec("UPDATE items SET status='in_progress'");
+	expect(repo.managedRuns()).toMatchObject([{ id: run.id }]);
+	database.exec("UPDATE items SET auto='different-request'");
+	expect(repo.managedRuns()).toEqual([]);
+	expect(repo.readSnapshot(itemId).runs).toMatchObject([{ id: run.id, outcome: 'blocked' }]);
+});
