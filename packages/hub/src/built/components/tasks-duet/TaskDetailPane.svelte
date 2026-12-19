@@ -8,6 +8,7 @@
 
 <script lang="ts">
 	import { canShowTaskDone, type DuetTaskItem } from './duetTasks.types';
+	import DetailPanel from '$shared/projects-sessions/hub-home/DetailPanel.svelte';
 	import TaskBottomInput from './TaskBottomInput.svelte';
 	import TaskDetailHeader from './TaskDetailHeader.svelte';
 	import TaskMessageBubble from './TaskMessageBubble.svelte';
@@ -18,6 +19,7 @@
 		task,
 		sectionLabel = 'Important',
 		positionLabel = '',
+		panel = false,
 		showBack = false,
 		canPrev = false,
 		canNext = false,
@@ -33,6 +35,7 @@
 		task: DuetTaskItem;
 		sectionLabel?: string;
 		positionLabel?: string;
+		panel?: boolean;
 		showBack?: boolean;
 		canPrev?: boolean;
 		canNext?: boolean;
@@ -50,19 +53,46 @@
 	let showDoneButton = $derived(canShowTaskDone(task) && Boolean(onDone));
 </script>
 
-<section class="duet-detail" aria-label={task.title}>
-	<TaskDetailHeader
-		{sectionLabel}
-		{positionLabel}
-		{showBack}
-		{canPrev}
-		{canNext}
+{#if panel}
+	<DetailPanel
+		kind="task"
+		className="task-panel"
+		title={task.project || 'Task'}
+		subtitle={positionLabel}
 		{onBack}
-		{onPrev}
-		{onNext}
-	/>
+		onClose={onBack}
+		backLabel="Back to tasks"
+	>
+		{#snippet actions()}
+			<button type="button" aria-label="Previous task" disabled={!canPrev} onclick={onPrev}
+				>↑</button
+			>
+			<button type="button" aria-label="Next task" disabled={!canNext} onclick={onNext}>↓</button>
+		{/snippet}
+		{@render body()}
+		{#snippet footer()}
+			{#if onReply}{#key task.id}{@render composer()}{/key}{/if}
+		{/snippet}
+	</DetailPanel>
+{:else}
+	<section class="duet-detail" aria-label={task.title}>
+		<TaskDetailHeader
+			{sectionLabel}
+			{positionLabel}
+			{showBack}
+			{canPrev}
+			{canNext}
+			{onBack}
+			{onPrev}
+			{onNext}
+		/>
 
-	<div class="duet-detail-body">
+		{@render body()}
+		{@render composer()}
+	</section>
+{/if}
+{#snippet body()}
+	<div class="duet-detail-body" class:embedded={panel}>
 		<h1 class="duet-detail-title">{task.title}</h1>
 		{#if task.summary}
 			<p class="duet-detail-summary">{task.summary}</p>
@@ -102,11 +132,12 @@
 			</div>
 		{/if}
 	</div>
-
+{/snippet}
+{#snippet composer()}
 	<footer class="duet-detail-foot">
 		<TaskBottomInput mode="reply" onSubmit={(text) => onReply?.(task, text)} {onAttach} {onVoice} />
 	</footer>
-</section>
+{/snippet}
 
 <style>
 	.duet-detail {
@@ -127,6 +158,10 @@
 		overflow-y: auto;
 	}
 
+	.embedded {
+		padding: 0;
+		overflow: visible;
+	}
 	.duet-detail-title {
 		margin: 0;
 		font-size: var(--hx-type-size-3xl);

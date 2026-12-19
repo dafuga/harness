@@ -45,7 +45,9 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .tc .btn{position:relative;align-self:flex-start}
 .pill{overflow:hidden;text-overflow:ellipsis;display:block}
 .compact{display:grid;grid-template-columns:1fr 2fr 1fr auto;align-items:center}
-.task-panel{width:min(440px,100%);overflow:auto;background:var(--bg);border-left:1px solid var(--line);z-index:2}
+.task-panel .hx-detail-panel-actions button{width:44px;height:44px;text-align:center;font-size:20px}
+.task-panel .hx-detail-panel-actions button:disabled{opacity:.35}
+.task-panel{flex:none;width:min(440px,100%);overflow:hidden;background:var(--bg);border-left:1px solid var(--line);z-index:2}
 @container app (max-width:1180px){.task-panel{position:absolute;right:0;inset-block:0;box-shadow:var(--float)}}
 @container app (max-width:640px){
 .only-p{display:flex}.task-panel{width:100%}.compact{display:flex}

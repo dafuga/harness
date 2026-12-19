@@ -80,20 +80,19 @@
 		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
 	</hx-main>
 	{#if detail.selectedTask}
-		<hx-aside class="task-panel" aria-label="Task details">
-			<TaskDetailPane
-				task={detail.selectedTask}
-				showBack={true}
-				onBack={() => (selectedId = null)}
-				onPrev={() => step(-1)}
-				onNext={() => step(1)}
-				canPrev={detail.selectedIndex > 0}
-				canNext={detail.selectedIndex < view.rows.length - 1}
-				{onChooseOption}
-				{onDone}
-				{onReply}
-			/>
-		</hx-aside>
+		<TaskDetailPane
+			task={detail.selectedTask}
+			panel={true}
+			positionLabel={`${detail.selectedIndex + 1} of ${view.rows.length}`}
+			onBack={() => (selectedId = null)}
+			onPrev={() => step(-1)}
+			onNext={() => step(1)}
+			canPrev={detail.selectedIndex > 0}
+			canNext={detail.selectedIndex < view.rows.length - 1}
+			{onChooseOption}
+			{onDone}
+			{onReply}
+		/>
 	{/if}
 	{#if undoBanner}
 		{@const id = undoBanner.taskId}
