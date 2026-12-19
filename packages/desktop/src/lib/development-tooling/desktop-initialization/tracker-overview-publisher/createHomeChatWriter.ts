@@ -27,7 +27,7 @@ async function sourcesFor(
 	fetcher: typeof fetch
 ): Promise<TrackerSources | null> {
 	const { kind, agentId, itemId } = message;
-	if (kind === 'message' && agentId === 'cos') return null;
+	if (kind === 'reminder-create' || (kind === 'message' && agentId === 'cos')) return null;
 	if (kind === 'message' || kind === 'note') return readTrackerSources(fetcher, true);
 	const item = await readTrackerItem(fetcher, itemId);
 	return item && { items: [item], runs: [], machines: [] };

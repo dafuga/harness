@@ -17,6 +17,7 @@ export interface HomeChatInput {
 		| 'note'
 		| 'answer'
 		| 'message'
+		| 'reminder-create'
 		| 'reminder-done'
 		| 'reminder-snooze';
 	question: string | null;

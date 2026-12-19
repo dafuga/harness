@@ -1,11 +1,16 @@
 // @harness-uid u_hfjobvacay
 import type {
 	HomeChatInput,
+	HomeChatReceipt,
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { reminderGroups } from '$reports/lib/projects-sessions/hub-home/reminderGroups';
 import { reminderShortTitle } from '$reports/lib/projects-sessions/hub-home/reminderShortTitle';
-import { reminderNextTime } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
+import type { NewReminderInput } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
+import {
+	reminderAt,
+	reminderNextTime
+} from '$reports/lib/projects-sessions/hub-home/reminderTimes';
 import type { PersonalWorkspaceReminder } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 import type {
 	BuiltReminderGroupView,
@@ -103,4 +108,40 @@ export function scheduleReminders(
 		.filter((item) => Date.parse(item.reminder.at) <= end)
 		.filter((item) => scope === 'both' || (item.reminder.group ?? 'personal') === scope)
 		.sort((a, b) => Date.parse(a.reminder.at) - Date.parse(b.reminder.at));
+}
+
+/** An ambiguous write can only be checked again, never submitted as a second reminder. */
+export function reminderCreator(
+	send: (input: HomeChatInput) => Promise<HomeChatReceipt>,
+	receipt: (id: string) => Promise<HomeChatReceipt>
+) {
+	async function confirm(result: HomeChatReceipt, id: string) {
+		for (let attempt = 0; attempt < 10 && result.status === 'queued'; attempt++) {
+			await new Promise((done) => setTimeout(done, 1200));
+			result = await receipt(id);
+		}
+		return result;
+	}
+	let pending: { key: string; id: string } | undefined;
+	return async (draft: NewReminderInput) => {
+		const armed = reminderAt(draft.date, draft.time);
+		const key = JSON.stringify([draft.title, draft.area, armed]);
+		const existing = pending?.key === key ? pending : null;
+		const id = existing?.id ?? crypto.randomUUID();
+		pending = { key, id };
+		const input: HomeChatInput = {
+			id,
+			agentId: 'cos',
+			itemId: 'new:' + draft.area,
+			kind: 'reminder-create',
+			question: null,
+			text: draft.title,
+			armed
+		};
+		const result = await confirm(existing ? await receipt(id) : await send(input), id);
+		if (result.id !== id) throw new Error('Unknown reminder receipt');
+		if (result.status === 'refused') pending = undefined;
+		if (result.status !== 'sent') throw new Error('Reminder not confirmed');
+		pending = undefined;
+	};
 }

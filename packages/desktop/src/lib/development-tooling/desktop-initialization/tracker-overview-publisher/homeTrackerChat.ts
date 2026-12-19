@@ -1,5 +1,6 @@
 // @harness-uid u_zjp5ubofwd
-import { listedJob } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { homeChatInput, listedJob } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { z } from 'zod';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -24,6 +25,7 @@ export async function deliverHomeChat(
 	origin?: HomeAnswerOrigin
 ): Promise<HomeChatReceipt> {
 	if (input.kind.startsWith('task-')) return { id: input.id, status: 'refused' };
+	if (input.kind === 'reminder-create') return saveReminder(input, fetcher);
 	if (input.kind === 'message') return deliverHomeMessage(input, home, fetcher);
 	const id = input.id;
 	const write = homeWrite(input, home, origin);
@@ -142,4 +144,36 @@ function chatPath(input: HomeChatInput, agents: HomeAgent[], ask: HomeOpenAsk | 
 			: input.kind === 'note' &&
 				agents.some((entry) => entry.id === input.agentId && entry.itemId === input.itemId);
 	return open ? `/items/${input.itemId}/${input.kind}` : null;
+}
+
+async function saveReminder(input: HomeChatInput, fetcher: typeof fetch): Promise<HomeChatReceipt> {
+	const { id } = input;
+	const parsed = homeChatInput.safeParse(input);
+	if (!parsed.success) return { id, status: 'refused' };
+	const { text, armed, itemId } = parsed.data;
+	const agent = itemId === 'new:personal' ? 'personal' : 'harness';
+	try {
+		const res = await fetcher(trackerOrigin + '/items', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			credentials: 'omit',
+			redirect: 'error',
+			signal: AbortSignal.timeout(4000),
+			body: JSON.stringify({ kind: 'reminder', agent, title: text, remind_at: armed })
+		});
+		if (res.status !== 201) return { id, status: res.ok ? 'unconfirmed' : deliveryStatus(res) };
+		const saved = z
+			.object({
+				kind: z.literal('reminder'),
+				agent: z.literal(agent),
+				remind_at: z.literal(armed),
+				title: z.literal(text),
+				id: z.string().min(1)
+			})
+			.safeParse(await res.json());
+		if (saved.success) return { id, status: 'sent', messageId: saved.data.id };
+	} catch {
+		/* Unknown writes must not be reported as saved. */
+	}
+	return { id, status: 'unconfirmed' };
 }

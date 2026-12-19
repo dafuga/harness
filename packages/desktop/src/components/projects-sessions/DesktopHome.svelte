@@ -60,12 +60,10 @@
 		}));
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
 	const submitFeedback = nativeFeedbackSender(source.send, source.receipt);
-	const cosChat =
-		homeCosChat() ??
-		provideHomeCosChat(
-			() => void source.sync(),
-			() => workspace.bridge?.homeOutgoing
-		);
+	if (!homeCosChat()) provideHomeCosChat(
+		() => void source.sync(),
+		() => workspace.bridge?.homeOutgoing
+	);
 	if (!shared) setContext(hubSpecDocumentKey, source.loadDocument);
 	const personalActions = nativePersonalActions(
 		() => workspace.bridge?.homeOutgoing,
@@ -160,14 +158,13 @@
 </hx-div>
 {#snippet builtReminders({ scope }: { scope: HubScope })}
 	<HubBuiltReminders
-		runs={source.home?.scheduled ?? null}
+		runs={source.home ? [...source.home.scheduled,...(source.home.overdue??[]).filter(job=>job.recurring)] : null}
 		reminders={view.reminders}
 		stored={[]}
 		{scope}
 		now={view.now}
 		send={source.send}
 		receipt={source.receipt}
-		openChat={source.home ? cosChat.open : undefined}
 	/>
 {/snippet}
 
