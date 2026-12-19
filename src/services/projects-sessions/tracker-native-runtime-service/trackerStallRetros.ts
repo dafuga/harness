@@ -110,12 +110,28 @@ function eligibleParent(
 	return !expectedWait(item, event);
 }
 
-function expectedWait(item: TrackerItem, { kind, reason }: TrackerStallEvent) {
-	const awaiting = isTrackerAwaitingAnswer(item);
+function expectedWait(item: TrackerItem, event: TrackerStallEvent) {
+	// The hold was captured when the run finished; a later Chief of Staff answer
+	// clears the public review state before this event is read.
+	if (event.awaitingAnswer) return true;
+	const text = event.reason.trim();
+	const generic =
+		['', 'awaiting answer'].includes(text) ||
+		/^(?:run blocked|run ended blocked without a reason)$/i.test(text);
+	const pendingFeedback =
+		event.kind === 'blocked' &&
+		generic &&
+		Boolean(item.chief_answered) &&
+		item.status === 'blocked';
+	if (awaitingWait(item, event, generic) || pendingFeedback) return true;
+	return isTrackerBlockedOnDaniel(event.reason) || namedExternalWait(event.reason);
+}
+
+function awaitingWait(item: TrackerItem, { kind, reason }: TrackerStallEvent, generic: boolean) {
+	if (!isTrackerAwaitingAnswer(item)) return false;
 	const directQuestion =
 		reason === item.question || /unanswered question|without a reason$/i.test(reason);
-	if (awaiting && (directQuestion || kind === 'idle' || kind === 'overdue')) return true;
-	return isTrackerBlockedOnDaniel(reason) || namedExternalWait(reason);
+	return directQuestion || generic || kind === 'idle' || kind === 'overdue';
 }
 
 function namedExternalWait(reason: string) {

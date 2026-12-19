@@ -70,9 +70,10 @@ function operationFields(
 	writes: TrackerDispatchDecision['writes']
 ) {
 	const finished = writes?.runs?.find((run) => newlyFinished(run, snapshot.runs));
+	const awaiting = snapshot.item?.awaitingAnswer;
 	const fields = {
 		...(writes?.item && dispatchJournalFields(writes.item)),
-		...(finished && finishedRunFields(finished, snapshot.runs, writes?.recoveryPending))
+		...(finished && finishedRunFields(finished, snapshot.runs, writes?.recoveryPending, awaiting))
 	};
 	return Object.keys(fields).length ? fields : undefined;
 }
@@ -80,12 +81,13 @@ function operationFields(
 function finishedRunFields(
 	run: TrackerRunReceipt,
 	previous: readonly TrackerRunReceipt[],
-	recoveryPending: boolean | undefined
+	recoveryPending: boolean | undefined,
+	awaitingAnswer: boolean | undefined
 ) {
 	const release = previous.some((old) => old.node === run.node && old.id === run.id);
 	return {
 		...(release && { area_release: run.auto_token, area_attempt: run.attempt }),
-		...(!recoveryPending && trackerTerminalStall(run))
+		...(!recoveryPending && trackerTerminalStall(run, awaitingAnswer))
 	};
 }
 

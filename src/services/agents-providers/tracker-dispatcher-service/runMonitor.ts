@@ -151,7 +151,7 @@ function monitorBlocked(
 	const { policy, now } = clock;
 	const failure = {
 		outcome: 'blocked' as const,
-		reason: item.blockedReason ?? 'run blocked',
+		reason: blockedHoldReason(item),
 		usage: event.usage
 	};
 	const finished = finishRun(run, { ...failure, now });
@@ -160,6 +160,13 @@ function monitorBlocked(
 	if (event.session !== 'exited' && event.session !== 'lost' && event.exitCode == null)
 		return skip('held', 'waiting for the blocked worker to exit before fallback');
 	return failRun(snapshot, run, failure, clock);
+}
+
+/** A held feedback wait has its reason moved into the private review record. */
+function blockedHoldReason(item: TrackerDispatchItem) {
+	if (item.blockedReason?.trim()) return item.blockedReason;
+	if (item.question?.trim()) return item.question;
+	return item.awaitingAnswer ? 'awaiting answer' : 'run blocked';
 }
 
 function deferStallWhileRecovering(

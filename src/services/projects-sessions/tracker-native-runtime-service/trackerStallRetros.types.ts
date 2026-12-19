@@ -7,4 +7,6 @@ export interface TrackerStallEvent {
 	kind: 'blocked' | 'failed' | 'abandoned' | 'timed_out' | 'idle' | 'overdue';
 	reason: string;
 	identity: string;
+	/** The run ended in an intentional feedback hold, captured when it finished. */
+	awaitingAnswer?: boolean;
 }
