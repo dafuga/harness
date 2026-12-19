@@ -1,184 +1,184 @@
-type RowLike = Record<string, any>;
-
 function makeError(code: string, message: string): Error {
-  const err: any = new Error(message);
+  const err = new Error(message) as Error & { code: string };
   err.code = code;
   return err;
 }
 
-function isRecord(v: unknown): v is RowLike {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
+  }
+  return null;
 }
 
-function norm(v: unknown): string {
-  return typeof v === 'string' ? v.trim().toLowerCase() : '';
+function norm(value: unknown): string {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
 
-function failUnauthorized(): void {
-  throw makeError('UNAUTHORIZED_TASKS', 'Unauthorized tasks in formatted-rows');
+function str(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
 }
 
-function hasUnauthorizedMarker(value: unknown, depth: number): boolean {
-  if (depth > 8 || value === null || value === undefined) return false;
-  if (Array.isArray(value)) return value.some((v) => hasUnauthorizedMarker(v, depth + 1));
-  if (!isRecord(value)) return false;
-  // Structured authorization flags on any section/row/action.
-  if (value['authorized'] === false) return true;
-  if (value['unauthorized'] === true) return true;
-  if (value['accessDenied'] === true) return true;
-  if (value['permissionDenied'] === true) return true;
-  if (value['forbidden'] === true) return true;
-  const perm = norm(value['permission'] ?? value['access'] ?? value['visibility'] ?? value['auth'] ?? value['authorization']);
-  if (perm === 'denied' || perm === 'unauthorized' || perm === 'forbidden' || perm === 'no-access' || perm === 'restricted') return true;
-  const status = norm(value['status']);
+function isDone(row: Record<string, unknown>): boolean {
+  if (row.done === true || row.completed === true) return true;
+  const doneStates = ['done', 'completed', 'complete', 'closed', 'archived', 'finished'];
+  const fields = [row.status, row.statusIconState, row.iconState, row.state];
+  for (const f of fields) {
+    if (doneStates.indexOf(norm(f)) >= 0) return true;
+  }
+  return false;
+}
+
+function isOpen(row: Record<string, unknown>): boolean {
+  const openStates = ['open', 'pending', 'active', 'todo', 'to-do', 'in-progress', 'in_progress'];
+  const fields = [row.status, row.statusIconState, row.iconState, row.state];
+  for (const f of fields) {
+    if (openStates.indexOf(norm(f)) >= 0) return true;
+  }
+  return false;
+}
+
+function isEligibleOverride(row: Record<string, unknown>): boolean {
+  return row.eligible === true || row.doneEligible === true || row.isEligible === true;
+}
+
+function isUnauthorized(row: Record<string, unknown>): boolean {
+  if (row.authorized === false || row.isAuthorized === false || row.allowed === false) return true;
+  if (row.unauthorized === true || row.isUnauthorized === true) return true;
+  const access = norm(row.access);
+  if (access === 'unauthorized' || access === 'denied' || access === 'forbidden') return true;
+  const status = norm(row.status);
   if (status === 'unauthorized' || status === 'forbidden') return true;
-  // Error-shaped objects carrying a declared unauthorized code.
-  const errCode = norm(value['errorCode'] ?? value['code']);
-  if (errCode === 'unauthorized_tasks' || errCode === 'unauthorized' || errCode === 'forbidden' || errCode === 'permission_denied') return true;
-  const errVal = value['error'];
-  if (isRecord(errVal)) {
-    const ec = norm(errVal['code'] ?? errVal['errorCode']);
-    const em = norm(errVal['message']);
-    if (ec.includes('unauthorized') || ec.includes('forbidden') || ec.includes('permission') || em.includes('unauthorized') || em.includes('permission denied')) return true;
-    if (hasUnauthorizedMarker(errVal, depth + 1)) return true;
-  } else if (typeof errVal === 'string') {
-    const e = norm(errVal);
-    if (e.includes('unauthorized_tasks') || e.includes('unauthorized') || e.includes('permission denied') || e.includes('forbidden')) return true;
+  const perms = row.permissions;
+  if (Array.isArray(perms)) {
+    for (const p of perms) {
+      const np = norm(p);
+      if (np === 'unauthorized' || np === 'denied' || np === 'forbidden') return true;
+    }
   }
-  const actions = value['$actions'] ?? value['actions'];
-  if (actions !== undefined && hasUnauthorizedMarker(actions, depth + 1)) return true;
-  for (const key of Object.keys(value)) {
-    if (key === 'title' || key === 'oneLineTitle' || key === 'secondLine' || key === 'secondaryLine' || key === 'note' || key === 'label') continue;
-    if (hasUnauthorizedMarker(value[key], depth + 1)) return true;
-  }
+  const perm = norm(row.permission);
+  if (perm === 'unauthorized' || perm === 'denied' || perm === 'forbidden') return true;
   return false;
 }
 
-function rowId(row: RowLike): string {
-  const v = row['taskId'] ?? row['id'] ?? row['task_id'];
-  return typeof v === 'string' && v.trim() !== '' ? v.trim() : '';
+function isQuestion(row: Record<string, unknown>): boolean {
+  if (row.isQuestion === true || row.question === true || row.isOpenQuestion === true) return true;
+  if (norm(row.type) === 'question' || norm(row.kind) === 'question' || norm(row.category) === 'question') return true;
+  const title = str(row.title) || str(row.oneLineTitle);
+  const text = str(row.questionText) || str(row.text);
+  if (text.length > 0 && (row.isQuestion === true || row.questionText !== undefined)) return true;
+  return title.endsWith('?');
 }
 
-function rowTitle(row: RowLike): string {
-  const v = row['oneLineTitle'] ?? row['title'] ?? row['label'] ?? row['name'];
-  return typeof v === 'string' ? v.trim() : '';
-}
-
-function isOpenQuestion(row: RowLike, section: RowLike | null): boolean {
-  if (row['isOpenQuestion'] === true || row['openQuestion'] === true || row['isQuestion'] === true) return true;
-  const kind = norm(row['kind'] ?? row['type'] ?? row['category']);
-  const status = norm(row['status'] ?? row['state']);
-  const statusLabel = norm(row['statusLabel']);
-  const closed = status === 'done' || status === 'completed' || status === 'closed' || status === 'archived' || status === 'cancelled' || status === 'canceled';
-  if (closed) return false;
-  if (status === 'open' || statusLabel === 'open') return true;
-  if (status === 'question' || status === 'needs-answer' || status === 'needs_answer' || status === 'awaiting-answer' || status === 'awaiting_answer' || status === 'unanswered' || status === 'awaiting') return true;
-  if (kind === 'question' && !closed) return true;
-  if (typeof row['question'] === 'string' && row['question'].trim() !== '' && !closed) return true;
-  // Rows placed in an explicit open-questions section count as open questions.
-  if (section) {
-    const sid = norm(section['id']);
-    const stitle = norm(section['title'] ?? section['label']);
-    if ((sid.includes('open-question') || sid === 'questions' || stitle.includes('open question')) && !closed) return true;
-  }
-  return false;
+function taskKey(row: Record<string, unknown>): string {
+  return str(row.taskId) || str(row.id);
 }
 
 export async function executeResolveDesktopSelection(input: Record<string, unknown>): Promise<Record<string, unknown>> {
   if (!input || typeof input !== 'object') {
-    throw makeError('UNAUTHORIZED_TASKS', 'Missing required input: formatted-rows');
+    throw makeError('UNAUTHORIZED_TASKS', 'formatted-rows input is required');
   }
-  const raw = (input as RowLike)['formatted-rows'] ?? (input as RowLike)['formattedRows'] ?? (input as RowLike)['rows'];
-  if (raw === undefined || raw === null || !Array.isArray(raw)) {
-    throw makeError('UNAUTHORIZED_TASKS', 'Missing or invalid required input: formatted-rows');
+  const raw = input['formatted-rows'];
+  if (!Array.isArray(raw)) {
+    throw makeError('UNAUTHORIZED_TASKS', 'formatted-rows must be an array');
   }
-  if (hasUnauthorizedMarker(raw, 0) || hasUnauthorizedMarker((input as RowLike)['$actions'], 0)) {
-    failUnauthorized();
+  const rows: Record<string, unknown>[] = [];
+  for (const entry of raw) {
+    const rec = asRecord(entry);
+    if (rec) rows.push(rec);
   }
-  // Flatten sections -> rows, preserving order and section provenance.
-  type Flat = { row: RowLike; section: RowLike | null; id: string; title: string };
-  const flat: Flat[] = [];
-  for (const sectionRaw of raw as unknown[]) {
-    if (!isRecord(sectionRaw)) continue;
-    const sectionRows = Array.isArray(sectionRaw['rows']) ? (sectionRaw['rows'] as unknown[]) : [];
-    // A bare row-shaped entry (no nested rows) is treated as its own section.
-    if (sectionRows.length === 0 && (typeof sectionRaw['taskId'] === 'string' || typeof sectionRaw['id'] === 'string') && typeof sectionRaw['status'] === 'string') {
-      const id = rowId(sectionRaw);
-      if (id) flat.push({ row: sectionRaw, section: null, id, title: rowTitle(sectionRaw) });
-      continue;
+  if (rows.length === 0) {
+    throw makeError('DONE_NOT_ELIGIBLE', 'no eligible task in formatted-rows');
+  }
+
+  for (const row of rows) {
+    if (isUnauthorized(row)) {
+      throw makeError('UNAUTHORIZED_TASKS', 'formatted-rows contains an unauthorized task');
     }
-    for (const r of sectionRows) {
-      if (!isRecord(r)) continue;
-      const id = rowId(r);
-      if (!id) continue;
-      flat.push({ row: r, section: sectionRaw, id, title: rowTitle(r) });
+    if (row.duplicateOpenQuestion === true || row.isDuplicateOpenQuestion === true) {
+      throw makeError('DUPLICATE_OPEN_QUESTION', 'an open question would appear twice on desktop');
     }
   }
-  // An open question must never appear twice on desktop.
-  const openFlat = flat.filter((f) => isOpenQuestion(f.row, f.section));
-  const seen = new Map<string, number>();
-  for (const f of openFlat) {
-    const titleKey = norm(f.title);
-    const key = f.id;
-    const prev = seen.get(key);
-    if (prev !== undefined || (titleKey !== '' && seen.has('title:' + titleKey) && flat.some((x) => x.id === f.id && isOpenQuestion(x.row, x.section) && norm(x.title) === titleKey && x !== f))) {
-      throw makeError('DUPLICATE_OPEN_QUESTION', 'Open question appears twice on desktop: ' + f.id);
+
+  const seenTasks = new Map<string, number>();
+  const seenQuestions = new Map<string, number>();
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!isOpen(row) && !isQuestion(row)) continue;
+    const key = taskKey(row);
+    if (key.length > 0) {
+      if (seenTasks.has(key)) {
+        throw makeError('DUPLICATE_OPEN_QUESTION', 'an open question would appear twice on desktop');
+      }
+      seenTasks.set(key, i);
     }
-    seen.set(key, 1);
-    if (titleKey !== '') seen.set('title:' + titleKey, 1);
+    if (isQuestion(row) && isOpen(row)) {
+      const qText = (str(row.questionText) || str(row.title) || str(row.oneLineTitle)).toLowerCase().replace(/\s+/g, ' ').trim();
+      if (qText.length > 0) {
+        if (seenQuestions.has(qText)) {
+          throw makeError('DUPLICATE_OPEN_QUESTION', 'an open question would appear twice on desktop');
+        }
+        seenQuestions.set(qText, i);
+      }
+    }
   }
-  // Stronger duplicate check by id alone (in case titles differ between panes).
-  const byId = new Map<string, number>();
-  for (const f of openFlat) {
-    const n = (byId.get(f.id) ?? 0) + 1;
-    if (n > 1) throw makeError('DUPLICATE_OPEN_QUESTION', 'Open question appears twice on desktop: ' + f.id);
-    byId.set(f.id, n);
+
+  function assertEligible(row: Record<string, unknown>): void {
+    if (isDone(row) && !isEligibleOverride(row)) {
+      throw makeError('DONE_NOT_ELIGIBLE', 'the selected task is done and not eligible');
+    }
   }
-  const candidates = openFlat.length > 0 ? openFlat : flat;
-  const total = candidates.length;
-  let index = 0;
-  const inp = input as RowLike;
-  const wantedId = inp['selectedId'] ?? inp['selectionId'] ?? inp['currentId'] ?? inp['activeId'] ?? inp['selectedTaskId'];
-  if (typeof wantedId === 'string' && wantedId.trim() !== '') {
-    const found = candidates.findIndex((c) => c.id === wantedId.trim());
-    if (found >= 0) index = found;
+
+  const explicitId = str(input['selected-task-id']) || str(input['selectedTaskId']) || str(input['selected-id']) || str(input['selectedId']) || str(input['selectedTask']);
+  let selectedIndex = -1;
+
+  if (explicitId.length > 0) {
+    for (let i = 0; i < rows.length; i++) {
+      if (taskKey(rows[i]) === explicitId || str(rows[i].id) === explicitId) {
+        selectedIndex = i;
+        break;
+      }
+    }
+    if (selectedIndex < 0) {
+      throw makeError('DONE_NOT_ELIGIBLE', 'the selected task is not eligible');
+    }
+    assertEligible(rows[selectedIndex]);
   } else {
-    const rawIndex = inp['selectedIndex'] ?? inp['index'] ?? inp['positionIndex'];
-    if (typeof rawIndex === 'number' && Number.isFinite(rawIndex)) index = Math.trunc(rawIndex);
-    else if (typeof inp['position'] === 'number' && Number.isFinite(inp['position'])) index = Math.trunc(inp['position'] as number) - 1;
+    let flagged = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].selected === true || rows[i].isSelected === true) { flagged = i; break; }
+    }
+    if (flagged >= 0) {
+      assertEligible(rows[flagged]);
+      selectedIndex = flagged;
+    } else {
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (isDone(row) && !isEligibleOverride(row)) continue;
+        if (row.collapsed === true || row.sectionCollapsed === true) continue;
+        selectedIndex = i;
+        break;
+      }
+      if (selectedIndex < 0) {
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          if (isDone(row) && !isEligibleOverride(row)) continue;
+          selectedIndex = i;
+          break;
+        }
+      }
+      if (selectedIndex < 0) {
+        throw makeError('DONE_NOT_ELIGIBLE', 'no eligible task for desktop selection');
+      }
+    }
   }
-  if (total === 0) index = 0;
-  else index = Math.max(0, Math.min(index, total - 1));
-  const selected = total > 0 ? candidates[index] : null;
-  const prevItem = index > 0 ? candidates[index - 1] : null;
-  const nextItem = total > 0 && index < total - 1 ? candidates[index + 1] : null;
-  const position = total === 0 ? 0 : index + 1;
-  const selection: RowLike = {
-    selectedId: selected ? selected.id : null,
-    selectedTaskId: selected ? selected.id : null,
-    selectedTitle: selected ? selected.title : '',
-    sectionId: selected && selected.section ? (typeof selected.section['id'] === 'string' ? selected.section['id'] : null) : null,
-    sectionTitle: selected && selected.section ? (typeof (selected.section['title'] ?? selected.section['label']) === 'string' ? (selected.section['title'] ?? selected.section['label']) : null) : null,
-    index,
-    position,
-    total,
-    count: total,
-    label: total === 0 ? '0 of 0' : position + ' of ' + total,
-    prevId: prevItem ? prevItem.id : null,
-    previousId: prevItem ? prevItem.id : null,
-    nextId: nextItem ? nextItem.id : null,
-    hasPrev: prevItem !== null,
-    hasNext: nextItem !== null,
-    ids: candidates.map((c) => c.id),
-    items: candidates.map((c, i) => ({
-      id: c.id,
-      taskId: c.id,
-      title: c.title,
-      index: i,
-      position: i + 1,
-      label: (i + 1) + ' of ' + total,
-      sectionId: c.section && typeof c.section['id'] === 'string' ? c.section['id'] : null,
-    })),
+
+  const selected = rows[selectedIndex];
+  const selectedTask: Record<string, unknown> = {};
+  for (const k of Object.keys(selected)) selectedTask[k] = selected[k];
+
+  return {
+    'selected-task': selectedTask,
+    'selection-index': selectedIndex,
   };
-  return { selection };
 }

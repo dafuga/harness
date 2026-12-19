@@ -1,0 +1,65 @@
+[
+	{
+		"id": "read-and-filter-tasks:call",
+		"lane": "call",
+		"description": "Verify read-and-filter-tasks returns declared outputs [filtered-tasks] for valid inputs, reading authorized live task items and filtering by Work, Personal, or Both scope-selection or single-list mode from settings.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings",
+			"scope-selection"
+		],
+		"expectedOutputFields": [
+			"filtered-tasks"
+		]
+	},
+	{
+		"id": "read-and-filter-tasks:failure",
+		"lane": "failure",
+		"description": "Verify read-and-filter-tasks honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings",
+			"scope-selection"
+		]
+	},
+	{
+		"id": "read-and-filter-tasks:failure-unauthorized-tasks",
+		"lane": "failure",
+		"description": "Verify read-and-filter-tasks stops with UNAUTHORIZED_TASKS when task-items are not authorized for the selected scope.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings",
+			"scope-selection"
+		]
+	},
+	{
+		"id": "read-and-filter-tasks:failure-done-not-eligible",
+		"lane": "failure",
+		"description": "Verify read-and-filter-tasks stops with DONE_NOT_ELIGIBLE when a task item in task-items is not eligible for filtering.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings",
+			"scope-selection"
+		]
+	},
+	{
+		"id": "read-and-filter-tasks:failure-duplicate-open-question",
+		"lane": "failure",
+		"description": "Verify read-and-filter-tasks stops with DUPLICATE_OPEN_QUESTION when task-items contain a duplicate open question.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"task-items",
+			"settings",
+			"scope-selection"
+		]
+	}
+]

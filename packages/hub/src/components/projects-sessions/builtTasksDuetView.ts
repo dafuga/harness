@@ -29,6 +29,7 @@ function shortTime(iso: string, now: number): string {
 
 function askToDuetTask(ask: HomeOpenAsk, now: number): DuetTaskItem {
 	const ago = shortTime(ask.since, now);
+	const hasOptions = ask.options.length > 0;
 	return {
 		id: ask.itemId,
 		title: ask.title,
@@ -40,6 +41,7 @@ function askToDuetTask(ask: HomeOpenAsk, now: number): DuetTaskItem {
 		nextStep: ask.question,
 		timeLabel: ago,
 		updatedLabel: ago ? `Asked ${ago} ago` : 'Needs your input',
+		canDone: !hasOptions,
 		options: ask.options.map((opt, idx) => ({
 			id: `${ask.itemId}-opt-${idx + 1}`,
 			label: opt.label,
@@ -49,10 +51,21 @@ function askToDuetTask(ask: HomeOpenAsk, now: number): DuetTaskItem {
 	};
 }
 
-function pastDueState(item: HomePastDue): { state: DuetTaskState; label: string } {
-	if (item.state === 'running') return { state: 'working', label: 'Working' };
-	if (item.state === 'blocked') return { state: 'waiting', label: 'Waiting' };
-	return { state: 'ready', label: 'Ready for you' };
+function isUserOwned(agent: string | null): boolean {
+	if (!agent) return true;
+	return agent.trim().toLowerCase() === 'daniel';
+}
+
+function pastDueState(item: HomePastDue): {
+	state: DuetTaskState;
+	label: string;
+	canDone: boolean;
+} {
+	if (item.state === 'running') return { state: 'working', label: 'Working', canDone: false };
+	if (item.state === 'blocked') return { state: 'waiting', label: 'Blocked', canDone: false };
+	if (item.state === 'queued') return { state: 'waiting', label: 'To do', canDone: false };
+	if (isUserOwned(item.agent)) return { state: 'ready', label: 'Ready for you', canDone: true };
+	return { state: 'waiting', label: 'Waiting', canDone: false };
 }
 
 function pastDueToDuetTask(item: HomePastDue, now: number): DuetTaskItem {
@@ -68,7 +81,8 @@ function pastDueToDuetTask(item: HomePastDue, now: number): DuetTaskItem {
 		stateLabel: mapped.label,
 		nextStep: item.reason ?? (item.agent ? `Owner: ${item.agent}` : 'In progress'),
 		timeLabel: ago,
-		updatedLabel: ago ? `Updated ${ago} ago` : 'Active'
+		updatedLabel: ago ? `Updated ${ago} ago` : 'Active',
+		canDone: mapped.canDone
 	};
 }
 
@@ -84,7 +98,8 @@ function scheduledToDuetTask(run: HomeRun, now: number): DuetTaskItem {
 		stateLabel: run.paused ? 'Paused' : 'Scheduled',
 		nextStep: run.recurring ? 'Recurring' : 'Upcoming',
 		timeLabel: when,
-		updatedLabel: when ? `In ${when}` : 'Scheduled'
+		updatedLabel: when ? `In ${when}` : 'Scheduled',
+		canDone: false
 	};
 }
 

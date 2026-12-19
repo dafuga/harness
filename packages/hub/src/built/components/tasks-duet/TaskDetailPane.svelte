@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import type { DuetTaskItem } from './duetTasks.types';
+	import { canShowTaskDone, type DuetTaskItem } from './duetTasks.types';
 	import TaskBottomInput from './TaskBottomInput.svelte';
 	import TaskDetailHeader from './TaskDetailHeader.svelte';
 	import TaskMessageBubble from './TaskMessageBubble.svelte';
@@ -47,7 +47,7 @@
 	} = $props();
 
 	let hasOpenQuestion = $derived(Boolean(task.options && task.options.length > 0));
-	let showDoneButton = $derived(task.state === 'ready' && !hasOpenQuestion && Boolean(onDone));
+	let showDoneButton = $derived(canShowTaskDone(task) && Boolean(onDone));
 </script>
 
 <section class="duet-detail" aria-label={task.title}>

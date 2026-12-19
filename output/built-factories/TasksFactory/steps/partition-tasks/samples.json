@@ -2,33 +2,18 @@
 	"partition-tasks:call": {
 		"filtered-tasks": [
 			{
-				"id": "t1",
-				"title": "Finish quarterly report",
+				"id": "task-1",
+				"title": "Prepare client report",
 				"scope": "Work",
-				"status": "open",
-				"live": true,
-				"authorized": true
+				"status": "open"
 			},
 			{
-				"id": "t3",
-				"title": "Review budget spreadsheet",
+				"id": "task-3",
+				"title": "Review sprint backlog",
 				"scope": "Work",
-				"status": "open",
-				"live": true,
-				"authorized": true
+				"status": "open"
 			}
 		]
 	},
-	"partition-tasks:failure": {
-		"filtered-tasks": [
-			{
-				"id": "t1",
-				"title": "Finish quarterly report",
-				"scope": "Work",
-				"status": "open",
-				"live": true,
-				"authorized": false
-			}
-		]
-	}
+	"partition-tasks:failure": {}
 }

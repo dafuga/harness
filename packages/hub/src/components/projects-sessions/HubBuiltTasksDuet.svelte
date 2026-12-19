@@ -8,9 +8,10 @@
 		SendHomeChat
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
-	import type {
-		DuetTaskItem,
-		DuetTaskScope
+	import {
+		canShowTaskDone,
+		type DuetTaskItem,
+		type DuetTaskScope
 	} from '../../built/components/tasks-duet/duetTasks.types';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 	import { builtTasksDuetView } from './builtTasksDuetView';
@@ -65,6 +66,7 @@
 	}
 
 	function handleDone(task: DuetTaskItem) {
+		if (!canShowTaskDone(task)) return;
 		doneIds = [...doneIds, task.id];
 		undoBanner = { taskId: task.id, title: task.title };
 		sendMessage(`Mark task ${task.id} done: ${task.title}`);

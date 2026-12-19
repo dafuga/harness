@@ -18,7 +18,7 @@
 </script>
 
 <script lang="ts">
-	import type { DuetTaskItem } from './duetTasks.types';
+	import { canShowTaskDone, type DuetTaskItem } from './duetTasks.types';
 	import TaskOptionList from './TaskOptionList.svelte';
 	import TaskStatusIcon from './TaskStatusIcon.svelte';
 
@@ -40,7 +40,7 @@
 
 	let hasOpenQuestion = $derived(Boolean(task.options && task.options.length > 0));
 	let showInlineOptions = $derived(hasOpenQuestion && !hideInlineDecision);
-	let showDoneButton = $derived(task.state === 'ready' && !hasOpenQuestion && Boolean(onDone));
+	let showDoneButton = $derived(canShowTaskDone(task) && Boolean(onDone));
 </script>
 
 <article class="duet-row" class:selected aria-current={selected ? 'true' : undefined}>

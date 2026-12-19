@@ -2,7 +2,7 @@
 	{
 		"id": "partition-tasks:call",
 		"lane": "call",
-		"description": "Verify partition-tasks returns declared outputs [sections] for valid inputs, partitioning filtered-tasks into Important (needs answer, ready, working, waiting), Scheduled, Resolved (last 7 days), and Archived.",
+		"description": "Verify partition-tasks returns declared outputs [sections] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
@@ -15,7 +15,7 @@
 	{
 		"id": "partition-tasks:failure",
 		"lane": "failure",
-		"description": "Verify partition-tasks honors failurePolicy (stop) on error for inputs [filtered-tasks].",
+		"description": "Verify partition-tasks honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [

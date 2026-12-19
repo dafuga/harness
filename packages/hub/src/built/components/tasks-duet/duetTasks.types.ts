@@ -44,7 +44,20 @@ export interface DuetTaskItem {
 	nextStep: string;
 	timeLabel: string;
 	updatedLabel: string;
+	/** Explicit Done eligibility override; false hides Done even on otherwise ready tasks. */
+	canDone?: boolean;
 	options?: DuetTaskOption[];
 	steps?: DuetTaskStep[];
 	messages?: DuetTaskMessage[];
+}
+
+/**
+ * Show Done only on tasks that need the user (Daniel) to do something
+ * (ready-for-you or needs-input without open choices), never on agent-run,
+ * working, waiting/blocked, scheduled, or already-done tasks.
+ */
+export function canShowTaskDone(task: DuetTaskItem): boolean {
+	if (task.canDone === false) return false;
+	if (task.options && task.options.length > 0) return false;
+	return task.state === 'ready' || task.state === 'needs-input';
 }

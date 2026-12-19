@@ -96,3 +96,79 @@ test('shared Duet components linkify URLs safely and fold earlier steps', () => 
 	expect(composer).toContain('Reply to task');
 	expect(composer).toContain('Add attachment');
 });
+
+const mixedTasks = [
+	{
+		id: 't-ready',
+		title: 'Review release checklist',
+		summary: 'Waiting on your final sign-off.',
+		scope: 'work' as const,
+		section: 'important' as const,
+		state: 'ready' as const,
+		stateLabel: 'Ready for you',
+		nextStep: 'Tap Done when reviewed',
+		timeLabel: '2m',
+		updatedLabel: 'Updated 2m ago',
+		canDone: true
+	},
+	{
+		id: 't-working',
+		title: 'Build desktop bundle',
+		summary: 'Agent is building Electron app.',
+		scope: 'work' as const,
+		section: 'important' as const,
+		state: 'working' as const,
+		stateLabel: 'Working',
+		nextStep: 'Compiling native modules',
+		timeLabel: '5m',
+		updatedLabel: 'Updated 5m ago',
+		canDone: false
+	},
+	{
+		id: 't-blocked',
+		title: 'Deploy staging worker',
+		summary: 'Blocked on upstream migration.',
+		scope: 'work' as const,
+		section: 'important' as const,
+		state: 'waiting' as const,
+		stateLabel: 'Blocked',
+		nextStep: 'Waiting on migration PR',
+		timeLabel: '10m',
+		updatedLabel: 'Updated 10m ago',
+		canDone: false
+	},
+	{
+		id: 't-todo',
+		title: 'Queued agent cleanup',
+		summary: 'Queued for worker pickup.',
+		scope: 'work' as const,
+		section: 'important' as const,
+		state: 'waiting' as const,
+		stateLabel: 'To do',
+		nextStep: 'Queued',
+		timeLabel: '15m',
+		updatedLabel: 'Updated 15m ago',
+		canDone: false
+	}
+];
+
+test('Done button shows only on user-actionable tasks, never on Working, Blocked, or To do rows, while Reply stays available', () => {
+	const listHtml = render(HubTasksDuetPage, {
+		props: { tasks: mixedTasks, desktopSplit: false, selectedId: null, onDone: () => {} }
+	}).body;
+	expect(listHtml.match(/class="duet-done-btn\b/g) ?? []).toHaveLength(1);
+
+	for (const blockedId of ['t-working', 't-blocked', 't-todo']) {
+		const detail = render(HubTasksDuetPage, {
+			props: { tasks: mixedTasks, desktopSplit: true, selectedId: blockedId, onDone: () => {} }
+		}).body;
+		expect(detail).not.toContain('duet-detail-done');
+		expect(detail).toContain('Reply to task');
+	}
+
+	const readyDetail = render(HubTasksDuetPage, {
+		props: { tasks: mixedTasks, desktopSplit: true, selectedId: 't-ready', onDone: () => {} }
+	}).body;
+	expect(readyDetail).toContain('duet-detail-done');
+	expect(readyDetail).toContain('Reply to task');
+});
