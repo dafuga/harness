@@ -2,7 +2,7 @@
 	"name": "td5x4w-operator-stop-retros",
 	"goal": "Confirmed operator stops plus explicit schedule holds retain the hold and create no automatic hub retro (including replicated or reordered events), genuine unexplained lost runs still create one retro, and unconfirmed stop-message delivery reaches Chief of Staff as actionable, deduped, and distinguishable from a confirmed stop.",
 	"createdAt": "2026-12-19T19:30:36.962Z",
-	"updatedAt": "2026-12-19T19:30:36.962Z",
+	"updatedAt": "2026-12-19T19:53:52.132Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,32 +13,44 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:45:41.872Z",
+			"evidence": "Repro ma3yqx1x16 on dcnuc3 #653: unconfirmed pane-delivery alert never reached hub CoS, operator stop + schedule_never became blocked recovery in blockMissingItem and opened false retro 2d29e6e355."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:46:18.514Z",
+			"evidence": "Existing tracker-feedback-hold.test.ts and tracker-hub-messages.test.ts missed schedule_never recovery holds, reordered replicated hold blocks, and spoke-to-hub pane-delivery alert replication; extended tracker-feedback-hold.test.ts with trackerOperatorStopFixture.ts."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:47:49.843Z",
+			"evidence": "Recorded red failure at 2a4accc41df8f444df4a5e86f4428a18f2001960 with assertion 'Stall on dcnuc3 (blocked): Never auto-launch'."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:48:26.652Z",
+			"evidence": "Fixed blockMissingItem schedule-hold handling, expectedWait schedule-hold/planned-end recognition, failHubDelivery wording, and hub replication of pane-delivery alerts in 275d5ae1d6231237656e288dca289911a8a3d7dc."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:49:08.995Z",
+			"evidence": "Recorded green pass at 275d5ae1d6231237656e288dca289911a8a3d7dc on unchanged regression test."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:53:52.132Z",
+			"evidence": "siblings-4c9001d8-f226-487a-8d03-dcfe429d40fa.json"
 		},
 		{
 			"id": "verify",
