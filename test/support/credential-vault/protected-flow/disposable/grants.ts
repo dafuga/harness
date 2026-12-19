@@ -1,7 +1,7 @@
-import { POST } from '../../../../../packages/hub/src/routes/api/cloud-grants/[action]/+server';
+import { serveCloudGrant as POST } from '../../../../../packages/hub/src/lib/factories/serveCloudGrant';
 
 export default {
-	async fetch(request: Request, env: { END: string }) {
+	async fetch(request: Request, env: App.Platform['env'] & { END: string }) {
 		const match = new URL(request.url).pathname.match(
 			/^\/api\/cloud-grants\/(request|status|list|approve|revoke)$/
 		);
@@ -11,6 +11,6 @@ export default {
 			request,
 			platform: { env },
 			params: { action: match[1] }
-		} as unknown as Parameters<typeof POST>[0]);
+		});
 	}
 };

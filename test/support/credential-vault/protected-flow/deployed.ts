@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { generateKeyPair, exportPKCS8, exportSPKI } from 'jose';
-import { brokerAt, type isolatedFlow } from './fixture';
+import type { isolatedFlow } from './fixture';
 import { chrome } from './disposable/chrome';
 import { lease, worker as grantWorker } from './disposable/lease';
 import { route, pins } from './disposable/route';
@@ -29,6 +29,11 @@ export async function ingress() {
 		await request(hub + '/api/protected-browser?path=' + encodeURIComponent(path), empty, 401);
 	}
 	await request(worker + '/api/cloud-grants/list', empty, 403);
+	const broker = 'https://pb-mac.novaylo.com';
+	await request(broker + '/', {}, 404);
+	for (const path of ['/v1/device/bind', '/v1/device/challenge', '/v1/private-browser/offer']) {
+		await request(broker + path, empty, 400);
+	}
 }
 
 async function grant(path: string, body: string) {
@@ -60,6 +65,7 @@ export async function deployedFlow(
 ): Promise<Awaited<ReturnType<typeof isolatedFlow>>> {
 	if (!root || process.env.HARNESS_PROTECTED_LIVE !== '1')
 		throw Error('Missing isolated TEST run directory');
+	const { brokerAt } = await import('./fixture');
 	const keys = await generateKeyPair('ES256', { extractable: true });
 	const browser = chrome(root);
 	const clean: Array<() => Promise<unknown>> = [];
