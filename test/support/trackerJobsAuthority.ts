@@ -15,17 +15,23 @@ export function authority(now: () => number) {
 	const rows = new Map<string, { owner: string; generation: number; expiresAt: number }>();
 	const disabled = new Set<string>();
 	const state = { max: 0, online: true, loseReply: false };
-	const receipts = new Set<string>();
-	function record(input: { job: string; owner: string; generation: number; operation: string }) {
-		const row = rows.get(input.job);
+	const receipts = new Map<string, string>();
+	function record(input: {
+		job: string;
+		owner: string;
+		generation: number;
+		operation: string;
+		result?: string;
+	}) {
+		const row = rows.get(input.job) ?? { owner: '', generation: 0, expiresAt: 0 };
 		const key = JSON.stringify([input.job, input.operation]);
-		const allowed =
-			row?.owner === input.owner &&
-			row.generation === input.generation &&
-			row.expiresAt > now() &&
-			!receipts.has(key);
-		if (allowed) receipts.add(key);
-		return { ...row, allowed };
+		const valid =
+			row.owner === input.owner && row.generation === input.generation && row.expiresAt > now();
+		if (!valid) return { ...row, allowed: false };
+		const previous = receipts.get(key);
+		const value = input.result ?? input.owner;
+		if (previous === undefined) receipts.set(key, value);
+		return { ...row, allowed: previous === undefined, result: previous ?? value };
 	}
 	const transport = vi.fn(async (request: TrackerSpokeRequest) => {
 		if (!state.online) throw new Error('MOCK partition');

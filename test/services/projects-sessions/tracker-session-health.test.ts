@@ -9,6 +9,10 @@ import {
 	seedEndedReceipt,
 	verifyRecoveryRetryAlerts
 } from '../../support/trackerSessionRecoveryFixture';
+import {
+	verifyFreshStartGraceAndCosRecoveryNotice,
+	verifyOrphanReconciliationAndLaunchCorrelation
+} from '../../support/trackerLaunchAlertFixture';
 import { fixturePolicy } from '../../support/trackerDispatcherFixture';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import {
@@ -197,3 +201,9 @@ test.each([
 
 test('records retry progress and alerts only after the shared recovery budget fails', () =>
 	verifyRecoveryRetryAlerts({ host, itemId, now }));
+
+test('reconciles orphan reservations and correlates launch alerts to the current run', () =>
+	verifyOrphanReconciliationAndLaunchCorrelation());
+
+test('respects fresh-start grace and delivers actionable CoS recovery notices with observed outcome', () =>
+	verifyFreshStartGraceAndCosRecoveryNotice());
