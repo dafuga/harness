@@ -24,9 +24,10 @@ export function wayfinderRecord(
 		ticket: TrackerWayfinderTicket;
 		tickets?: TrackerWayfinderTicket[];
 		plan: TrackerWayfinderPlan;
+		parentId?: string;
 	}
 ): TrackerAdapterIntakeRecord {
-	const { map, ticket, plan } = input;
+	const { map, ticket, plan, parentId } = input;
 	const tickets = input.tickets?.length ? input.tickets : [ticket];
 	const repo = source.target.split('/')[1];
 	const launch = plan.route !== 'chief' && source.auto_launch === 'frontier';
@@ -46,7 +47,7 @@ export function wayfinderRecord(
 		syncBack: false,
 		events: [],
 		snapshotAt: Date.parse(ticket.updated_at),
-		overrides: itemOverrides(context, repo, ticket, plan),
+		overrides: itemOverrides(context, repo, ticket, { ...plan, parentId }),
 		...(plan.route !== 'chief' && {
 			acceptanceInstructions: sessionInstructions(context, source, { map, tickets, plan })
 		})
@@ -69,9 +70,10 @@ function itemOverrides(
 	context: TrackerAdapterIntakeContext,
 	repo: string,
 	ticket: TrackerWayfinderTicket,
-	{ route, reason, model, grilling }: TrackerWayfinderPlan
+	{ route, reason, model, grilling, parentId }: TrackerWayfinderPlan & { parentId?: string }
 ) {
 	return {
+		...(parentId && { parent: parentId }),
 		...(model && { model }),
 		...(route === 'chief' && {
 			owner: chiefOfStaff,

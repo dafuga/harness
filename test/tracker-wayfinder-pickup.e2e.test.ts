@@ -127,3 +127,65 @@ test('non-BuildFlexity pickup holds app UI/screen tickets and harness-command ma
 		database.close();
 	}
 });
+
+test('Charted by tracker links the map item and sets parent on created ticket items', async () => {
+	const { database, feed, poll, store } = wayfinderFixture();
+	try {
+		store.appendLocal({
+			itemId: 'w4kyx3kbs8',
+			fields: { title: 'Chart widgets backlog', status: 'open' }
+		});
+		const map = wayfinderMap([wayfinderTicket(30, 'task')], '- Charted by tracker w4kyx3kbs8.');
+		feed.maps = [map];
+		await expect(poll()).resolves.toMatchObject({
+			actions: [{ action: 'create', title: 'widgets#30: Ticket 30' }]
+		});
+		const charting = database
+			.prepare('SELECT id, status, map FROM items WHERE id = ?')
+			.get('w4kyx3kbs8') as { id: string; status: string; map: string | null };
+		expect(charting).toEqual({ id: 'w4kyx3kbs8', status: 'open', map: map.html_url });
+		const ticketRow = database
+			.prepare('SELECT parent FROM items WHERE title = ?')
+			.get('widgets#30: Ticket 30') as { parent?: string } | undefined;
+		expect(ticketRow?.parent).toBe('w4kyx3kbs8');
+	} finally {
+		database.close();
+	}
+});
+
+test('existing different map link is preserved with one note and unknown charting id records one alert', async () => {
+	const { database, feed, poll, store } = wayfinderFixture();
+	try {
+		const existingUrl = 'https://github.com/example/widgets/issues/999';
+		store.appendLocal({
+			itemId: 'charted123',
+			fields: { title: 'Existing map item', status: 'open', map: existingUrl }
+		});
+		const conflictMap = wayfinderMap(
+			[wayfinderTicket(31, 'task')],
+			'- Charted by tracker charted123.'
+		);
+		const unknownMap = wayfinderMap(
+			[wayfinderTicket(32, 'task')],
+			'- Charted by tracker missing999.'
+		);
+		unknownMap.html_url = 'https://github.com/example/widgets/issues/99';
+		feed.maps = [conflictMap, unknownMap];
+		await poll();
+		await poll();
+		const row = database.prepare('SELECT map FROM items WHERE id = ?').get('charted123') as {
+			map: string | null;
+		};
+		expect(row.map).toBe(existingUrl);
+		const notes = database
+			.prepare('SELECT text FROM item_notes WHERE item_id = ?')
+			.all('charted123') as { text: string }[];
+		expect(notes.filter(({ text }) => text.includes('not overwritten'))).toHaveLength(1);
+		const alerts = Object.values(readWatchdogAlerts(store)).filter(({ reason }) =>
+			reason.includes('missing999')
+		);
+		expect(alerts).toHaveLength(1);
+	} finally {
+		database.close();
+	}
+});
