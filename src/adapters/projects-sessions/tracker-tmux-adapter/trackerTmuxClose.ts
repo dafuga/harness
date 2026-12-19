@@ -1,4 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TrackerRunReceipt } from '../../../services/agents-providers/TrackerDispatcherService.types';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
@@ -81,7 +82,7 @@ export async function stopManagedRun(
 	const sockets = record ? [trackerSocket(node, record.socket)] : trackerTmuxSockets(node);
 	for (const socket of sockets) {
 		const stopped = await stopManagedSocketSession(
-			{ tmux, socket, name, token, run, record },
+			{ tmux, socket, name, token, path, run, record },
 			signal
 		);
 		if (!stopped) return false;
@@ -95,6 +96,7 @@ async function stopManagedSocketSession(
 		socket,
 		name,
 		token,
+		path,
 		run,
 		record
 	}: {
@@ -102,13 +104,18 @@ async function stopManagedSocketSession(
 		socket: string;
 		name: string;
 		token: string;
+		path: string;
 		run: TrackerRunReceipt;
 		record: TrackerManagedReceipt | undefined;
 	},
 	signal: AbortSignal
 ): Promise<boolean> {
 	const probe = await managedTmuxEnvironment(tmux, socket, name, signal);
-	if (probe.code === 1 && missingTmuxSession(probe.stderr, name)) return true;
+	if (managedSessionAbsent(probe, name)) {
+		if (record && record.itemId === run.item_id && record.runId === run.id && record.tmux === name)
+			requestResourceCleanup(path);
+		return true;
+	}
 	if (!matchesManagedStop(record, run, { name, token }, probe)) return false;
 	// Recheck ownership inside the tmux server before terminating the exact session.
 	const panes = await managedSessionPanes(tmux, socket, name, signal);
@@ -131,7 +138,9 @@ async function stopManagedSocketSession(
 	if (result.code !== 0 || result.stdout.trim() !== 'tracker-session-stopped') return false;
 	await terminatePaneTrees(tracked);
 	const after = await managedTmuxEnvironment(tmux, socket, name, signal);
-	return after.code === 1 && missingTmuxSession(after.stderr, name);
+	const stopped = managedSessionAbsent(after, name);
+	if (stopped) requestResourceCleanup(path);
+	return stopped;
 }
 
 async function terminatePaneTrees(trees: readonly Awaited<ReturnType<typeof snapshotPaneTree>>[]) {
@@ -199,4 +208,13 @@ export function missingTmuxSession(stderr: string, name: string): boolean {
 			stderr.trim()
 		)
 	);
+}
+
+function requestResourceCleanup(attempt: string) {
+	const directory = join(attempt, 'hygiene');
+	if (existsSync(directory)) writeFileSync(join(directory, 'closing'), '', { mode: 0o600 });
+}
+
+function managedSessionAbsent(result: { code: number; stderr: string }, name: string) {
+	return result.code === 1 && missingTmuxSession(result.stderr, name);
 }

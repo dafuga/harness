@@ -43,25 +43,34 @@ run_muse() (
 	[ "$muse_result" -ne 0 ] || /bin/rm -f "$run_dir/startup-error"
 	exit "$muse_result"
 )
+finish_worker() {
+	remove_guest_auth
+	"$HARNESS_EXECUTABLE" hygiene _finish
+}
 on_signal() {
 	sig=$1
 	trap - 0 HUP INT TERM
-	remove_guest_auth
+	finish_worker
 	[ -n "$key_stdin_file" ] || record_pane_tail
 	[ -e "$run_dir/exit" ] || { printf '%s\\n' "$sig" > "$run_dir/exit.tmp" && /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"; }
 	exit "$sig"
 }
-trap 'remove_guest_auth' 0
+trap 'finish_worker' 0
 for pair in 'HUP:129' 'INT:130' 'TERM:143'; do trap "on_signal \${pair#*:}" "\${pair%%:*}"; done
 printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
 /bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
 began=$(/bin/date +%s)
-if [ -n "$key_stdin_file" ]; then
-	run_muse "$@"
+if "$HARNESS_EXECUTABLE" hygiene _start "$$" "$HARNESS_TRACKER_MAX_RUN_MINUTES"; then
+	if [ -n "$key_stdin_file" ]; then
+		run_muse "$@"
+	else
+		"$@"
+	fi
+	result=$?
 else
-	"$@"
+	result=125
+	printf '%s\\n' 'Computer hygiene supervisor did not start' > "$run_dir/startup-error"
 fi
-result=$?
 remove_guest_auth
 if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
 	if [ -n "$key_stdin_file" ]; then

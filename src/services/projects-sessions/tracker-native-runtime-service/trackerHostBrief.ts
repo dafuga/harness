@@ -15,6 +15,7 @@ import { trackerAskOptionsRule } from './trackerAskOptionsRule';
 import { trackerAutomationBrowserRule } from './trackerAutomationBrowserRule';
 import { trackerBriefNotes } from './trackerBriefNotes';
 import { trackerBriefSections } from './trackerBriefSections';
+import { trackerComputerHygieneRule } from './trackerComputerHygieneRule';
 import { trackerDoneProofRule } from './trackerDoneProofRule';
 import { trackerSecretSafetyRule } from './trackerSecretSafetyRule';
 import { needsQueueFixRule, trackerQueueFixRule } from './trackerQueueFixRule';
@@ -71,6 +72,8 @@ export function formatTrackerHostBrief(
 	const { soft, hard } = trackerContextLimits(item.context_limit);
 	return [
 		trackerSecretSafetyRule,
+		'',
+		trackerComputerHygieneRule,
 		'',
 		trackerAskOptionsRule,
 		'',
