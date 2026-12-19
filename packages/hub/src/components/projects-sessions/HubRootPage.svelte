@@ -3,15 +3,17 @@
 <script lang="ts">
 	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
 	import LoginPanel from '../accounts-access/login-panel/LoginPanel.svelte';
+	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import HubHome from './HubHome.svelte';
 
+	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { session } = browserContext();
 </script>
 
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
-	{#key session.actor.id}<HubHome />{/key}
+	{#key session.actor.id}<HubHome {defaultPage} />{/key}
 {:else if session.status || session.error}
 	<hx-main class="sign-in" aria-label="Sign in to Harness">
 		<hx-div class="sign-in-inner">

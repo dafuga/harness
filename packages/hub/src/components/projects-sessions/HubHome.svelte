@@ -34,9 +34,12 @@
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
+	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session, projects } = browserContext();
 	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
-	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? 'home');
+	const initialPage = $derived(
+		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
+	);
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
