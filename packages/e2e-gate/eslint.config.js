@@ -24,7 +24,8 @@ export default [
 				clearInterval: 'readonly',
 				URL: 'readonly',
 				Buffer: 'readonly',
-				process: 'readonly'
+				process: 'readonly',
+				fetch: 'readonly'
 			}
 		},
 		plugins: { '@typescript-eslint': tseslint, harness },
