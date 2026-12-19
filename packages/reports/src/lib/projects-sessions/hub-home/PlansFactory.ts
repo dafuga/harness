@@ -1,3 +1,4 @@
+import type { HomeLiveOverview, HomeWorkRow } from './homeLive.types';
 import type { HomeAgent, HomePlan } from './hubHome.types';
 
 function imageCount(plan: HomePlan) {
@@ -32,4 +33,34 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
 export function planCards(plans: readonly HomePlan[], agents: readonly HomeAgent[]) {
 	const cards = plans.map((plan) => planCard(plan, agents));
 	return { cards, waiting: cards.filter((card) => card.waiting).length };
+}
+
+export type MapSummary = {
+	itemId: string;
+	title: string;
+	url: string;
+	progress?: HomeWorkRow['mapProgress'];
+};
+type MapRow = Pick<HomeWorkRow, 'map' | 'mapProgress' | 'title' | 'itemId'>;
+export function collectMaps(rows: readonly MapRow[]) {
+	const maps = new Map<string, MapSummary>();
+	for (const { map, itemId, title, mapProgress } of rows) {
+		if (!map || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*$/.test(map)) continue;
+		const previous = maps.get(itemId);
+		if (previous && (previous.progress?.checkedAt ?? '') >= (mapProgress?.checkedAt ?? ''))
+			continue;
+		maps.set(itemId, { itemId, title, url: map, progress: mapProgress });
+	}
+	return maps;
+}
+export function linkedMaps(overview?: HomeLiveOverview) {
+	const work = overview?.projects.flatMap((p) => p.rows) ?? [];
+	const board =
+		overview?.board?.cards.map(({ row, map, mapProgress }) => ({
+			itemId: row.itemId,
+			title: row.title,
+			map: map ?? row.map,
+			mapProgress: mapProgress ?? row.mapProgress
+		})) ?? [];
+	return collectMaps([...board, ...work]);
 }

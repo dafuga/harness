@@ -5,6 +5,7 @@
 <script lang="ts">
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
+	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import PlansPage from './PlansPage.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import {
@@ -91,6 +92,7 @@
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal));
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
+	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
 	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const chatDrafts = $derived(
@@ -172,6 +174,7 @@
 		/>
 	{:else if activePage === 'agents'}
 		<HubPersonalAgentsView
+			{maps}
 			live={view.agents}
 			canAdd={Boolean(personal)}
 			openWork={(id) => open('agents', id)}
@@ -191,7 +194,7 @@
 				overview={() => open('projects')}
 			/>{/key}
 	{:else if activePage === 'plans'}
-		<PlansPage plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
+		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
 		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
 			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}

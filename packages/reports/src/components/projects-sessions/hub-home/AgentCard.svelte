@@ -3,12 +3,16 @@
 <script lang="ts">
 	import type { PersonalAgentSummary } from './personalAgents.types';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import WayfinderMap from './WayfinderMap.svelte';
 	let {
+		map,
 		agent,
 		source,
 		open,
 		chat
 	}: {
+		map?: MapSummary;
 		agent: PersonalAgentSummary;
 		source?: Pick<HomeAgent, 'model' | 'machine' | 'state'>;
 		open: () => void;
@@ -41,6 +45,7 @@
 			agent.followsLabel ||
 			(agent.area === 'personal' ? 'Personal' : 'Work')}</hx-p
 	>
+	{#if map}<WayfinderMap {map} />{/if}
 	<hx-button
 		type="button"
 		class="chat"
