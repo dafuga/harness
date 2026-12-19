@@ -3,7 +3,9 @@
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
-	import TaskBottomInput from '../../built/components/tasks-duet/TaskBottomInput.svelte';
+	import TaskBottomInput, {
+		provideTaskDrafts
+	} from '../../built/components/tasks-duet/TaskBottomInput.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
@@ -25,6 +27,7 @@
 		onUndoDone,
 		layout = 'board'
 	}: HubTasksDuetPageProps & { layout?: 'board' | 'list' } = $props();
+	provideTaskDrafts();
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);

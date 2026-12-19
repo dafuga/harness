@@ -135,7 +135,8 @@
 {/snippet}
 {#snippet composer()}
 	<footer class="duet-detail-foot">
-		<TaskBottomInput mode="reply" onSubmit={(text) => onReply?.(task, text)} {onAttach} {onVoice} />
+		<!-- prettier-ignore -->
+		<TaskBottomInput mode="reply" draftKey={JSON.stringify([task.scope,task.project,task.id])} onSubmit={(text) => onReply?.(task, text)} {onAttach} {onVoice} />
 	</footer>
 {/snippet}
 

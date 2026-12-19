@@ -81,7 +81,6 @@
 			{ doneIds, answeredIds, localReplies }
 		)
 	);
-
 	async function post(message: HomeChatInput, pending: string, done: string) {
 		const key = JSON.stringify([message.kind, message.itemId, message.text, message.option]);
 		if (inFlight.has(key)) return false;
@@ -96,7 +95,6 @@
 			inFlight.delete(key);
 		}
 	}
-
 	async function submitAnswer(
 		task: DuetTaskItem,
 		optionNumber: number,
@@ -109,7 +107,6 @@
 			answeredIds = [...answeredIds, task.id];
 		}
 	}
-
 	function handleChooseOption(task: DuetTaskItem, optionId: string) {
 		const idx = task.options?.findIndex((opt) => opt.id === optionId) ?? -1;
 		const chosen = idx >= 0 ? task.options?.[idx] : undefined;
@@ -121,7 +118,6 @@
 		}
 		void submitAnswer(task, idx + 1, chosen.label, false);
 	}
-
 	function confirmPendingChoice() {
 		if (!pendingConfirm) return;
 		const { task, optionNumber, label } = pendingConfirm;
@@ -153,9 +149,8 @@
 	}
 	function handleAddTask(text: string) {
 		if (!text.trim()) return;
-		void post(buildAddTaskMessage(text.trim()), 'Adding task…', 'Task sent to Chief of Staff');
+		return post(buildAddTaskMessage(text.trim()), 'Adding task…', 'Task sent to Chief of Staff');
 	}
-
 	async function handleReply(task: DuetTaskItem, text: string) {
 		const trimmed = text.trim();
 		if (!trimmed) return;
@@ -172,8 +167,9 @@
 			findTaskAsk(openAsks, task.id),
 			findTaskAgent(agents, task.id)
 		);
-		if (!(await post(chat, 'Sending reply…', 'Reply sent to Tracker'))) return;
+		if (!(await post(chat, 'Sending reply…', 'Reply sent to Tracker'))) return false;
 		localReplies = { ...localReplies, [task.id]: [...(localReplies[task.id] ?? []), msg] };
+		return true;
 	}
 </script>
 
