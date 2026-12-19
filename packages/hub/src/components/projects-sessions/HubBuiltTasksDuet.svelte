@@ -43,10 +43,9 @@
 		receipt,
 		splitWorkPersonal = true
 	}: HubBuiltTasksDuetProps = $props();
-
-	let prototype = $state(false);
+	let legacy = $state(false);
 	onMount(() => {
-		prototype = new URLSearchParams(window.location.search).get('hub') === 'prototype';
+		legacy = new URLSearchParams(window.location.search).get('hub') === 'legacy';
 	});
 	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
@@ -131,7 +130,6 @@
 		pendingConfirm = null;
 		void submitAnswer(task, optionNumber, label, true);
 	}
-
 	async function handleDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
 		const msg = buildDoneMessage(task, findTaskAsk(openAsks, task.id));
@@ -203,7 +201,7 @@
 {#if statusNotice}
 	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
 {/if}
-{#if prototype}
+{#if !legacy}
 	<TasksPage
 		{tasks}
 		scope={duetScope}
@@ -212,6 +210,7 @@
 		onChooseOption={handleChooseOption}
 		onDone={handleDone}
 		onUndoDone={handleUndo}
+		onAddTask={handleAddTask}
 		onReply={handleReply}
 	/>
 {:else}
