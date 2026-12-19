@@ -2,7 +2,7 @@
 	"name": "target-binding-28wnwr",
 	"goal": "Carry the run pins into target preparation without accepting action overrides.",
 	"createdAt": "2026-12-19T17:46:28.974Z",
-	"updatedAt": "2026-12-19T17:46:45.553Z",
+	"updatedAt": "2026-12-19T17:49:56.399Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:48:20.879Z",
+			"evidence": "2e11b31254: missing request context defeats a valid target and masks the digest error."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:48:45.655Z",
+			"evidence": "7c52823154 forwards only the settled plan and targets with command identity and pins. An omitted source defaults to the plan commit."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T17:49:56.399Z",
+			"evidence": "Matched recorded regressions passed on 7c52823154. Unrelated tracker, wrong digest and valid command target exercised."
 		},
 		{
 			"id": "siblings",
