@@ -27,5 +27,8 @@ export const trackerItemApiFields = [
 	'sensitive',
 	'every',
 	'every_tz',
-	'map'
+	'map',
+	'blocked_on',
+	'blocked_owner',
+	'blocked_recheck_at'
 ];

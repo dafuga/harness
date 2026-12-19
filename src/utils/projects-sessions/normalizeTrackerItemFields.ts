@@ -45,6 +45,8 @@ const normalizeFlag = (value: TrackerItemValue): number =>
 	value && value !== '0' && value !== 'false' ? 1 : 0;
 
 const normalizers = {
+	blocked_on: normalizeBlockedOn,
+	blocked_recheck_at: normalizeInstant,
 	kind: normalizeKind,
 	priority: (value: TrackerItemValue) => trackerItemPriority(value),
 	status: normalizeStatus,
@@ -91,6 +93,16 @@ function normalizeField(
 	if (flagFields.has(key)) return normalizeFlag(value);
 	if (!Object.hasOwn(normalizers, key)) throw trackerItemError(`unknown field "${key}"`);
 	return normalizers[key as keyof typeof normalizers](value, clock, input);
+}
+
+/** The upstream item a blocked wait depends on, stored as the given id or unique prefix. */
+export function normalizeBlockedOn(value: TrackerItemValue): string | null {
+	const text = normalizeText(value);
+	if (text === null) return null;
+	const ref = text.toLowerCase();
+	if (!/^[a-z0-9]{6,10}$/.test(ref))
+		throw trackerItemError('blocked_on must be an item id or prefix: 6 to 10 letters or digits');
+	return ref;
 }
 
 function normalizeContextLimit(value: TrackerItemValue): number | null {

@@ -47,6 +47,9 @@ export interface NativeTrackerItem {
 	status: string;
 	stage?: TrackerStage;
 	blocked_reason?: string;
+	blocked_on?: string | null;
+	blocked_owner?: string | null;
+	blocked_recheck_at?: string | null;
 	ignored_reason?: string;
 	ignored_until?: string;
 	needs_daniel?: boolean;

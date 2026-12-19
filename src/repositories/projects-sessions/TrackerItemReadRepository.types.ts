@@ -92,6 +92,10 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		planning: TrackerPlanning;
 		start?: string | null;
 		blocked_reason: string | null;
+		/** Structured dependency wait, present only while blocked on an upstream item. */
+		blocked_on?: string | null;
+		blocked_owner?: string | null;
+		blocked_recheck_at?: string | null;
 		ignored_reason?: string | null;
 		ignored_by?: string | null;
 		ignored_at?: string | null;

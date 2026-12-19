@@ -10,6 +10,7 @@ import {
 	verifyNamedStallWait,
 	verifyStallRetros
 } from '../../support/trackerStallRetrosFixture';
+import { verifyDependencyWaits } from '../../support/trackerDependencyWaitsFixture';
 
 let database: DatabaseSync;
 let store: TrackerPersistenceService;
@@ -158,6 +159,7 @@ test('blocks, unblocks and reopens an item with durable notes', async () => {
 	expect(await (await mark('reopen')).json()).toMatchObject({ status: 'open' });
 	await verifyProjectFollowUp();
 	await verifyStallRetros(runtime, id, (elapsed) => (now += elapsed));
+	await verifyDependencyWaits(runtime, (elapsed) => (now += elapsed));
 }, 20_000);
 
 async function verifyProjectFollowUp() {

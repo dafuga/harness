@@ -13,7 +13,7 @@ import { WatchdogStartupService } from '../WatchdogStartupService';
 import type { WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
 import { hasPendingTrackerAnswer } from './trackerAnswerDelivery';
 import { publishTrackerSlotAlerts } from './trackerSlotAlerts';
-import { queueIdleWork } from './trackerWatchLaunchRequests';
+import { queueIdleWork } from './trackerQueueIdleWork';
 import { recordStartupAlerts } from './trackerHostWatchdogAlerts';
 import { applyIdleDecision, resumeIdleSessions } from './trackerHostWatchdogIdle';
 import { watchIdleCodexDrafts } from './trackerIdleCodexDrafts';

@@ -7,6 +7,7 @@ import { TrackerNativeRuntimeService } from '../../../src/services/projects-sess
 import { TrackerSupervisorService } from '../../../src/services/projects-sessions/TrackerSupervisorService';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { proveCompletedDependencies } from '../../support/trackerDependencyFixture';
+import { proveStructuredDependencyWaits } from '../../support/trackerStructuredWaitsFixture';
 import { ignoringNode, allIgnored } from '../../support/trackerIgnoreFixture';
 
 const now = () => 1780000000000;
@@ -72,6 +73,13 @@ test('the hub releases completed dependencies and launches eligible work once', 
 		'service.projects-sessions-tracker-supervisor',
 		'dependency-release',
 		proveCompletedDependencies
+	));
+
+test('the hub releases structured waits once, rechecking live runs and ambiguous refs', () =>
+	measureWorkload(
+		'service.projects-sessions-tracker-supervisor',
+		'structured-dependency-waits',
+		proveStructuredDependencyWaits
 	));
 
 test('the hub restores ignored items once their ignore expires, and a spoke leaves them', () =>

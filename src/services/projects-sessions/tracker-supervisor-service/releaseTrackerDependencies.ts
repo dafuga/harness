@@ -1,23 +1,25 @@
 // @harness-uid u_46eur7qage
 import { randomUUID } from 'node:crypto';
+import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import {
 	describeTrackerScheduleHold,
 	trackerScheduleHold
 } from '../../../utils/projects-sessions/trackerScheduleHold';
+import { resolveUpstreamId } from '../tracker-native-runtime-service/trackerDependencyWaits';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
 	TrackerDependencyBlock,
 	TrackerDependencyMatch
 } from './releaseTrackerDependencies.types';
 
-const blocked = `SELECT i.id, i.blocked_reason, i.kind, i.every, i.schedule_off, i.schedule_never,
+const blocked = `SELECT i.id, i.blocked_reason, i.blocked_on, i.kind, i.every, i.schedule_off, i.schedule_never,
 	i.schedule_hold_reason, ${trackerManualIntakeProjection}, i.clocks, i.created_at, i.updated_at,
 	i.auto, i.launch_target, i.computer
 	FROM items i WHERE i.deleted = 0 AND i.title IS NOT NULL AND i.status = 'blocked'
 	AND (i.needs_daniel = 0 OR i.resolved = 1) AND i.chief_review IS NULL
-	AND i.blocked_reason LIKE 'waiting on %'`;
+	AND (i.blocked_reason LIKE 'waiting on %' OR i.blocked_on IS NOT NULL)`;
 
 // Longer prose can describe additional prerequisites. Only a standalone item reference is actionable.
 const dependencyReason = /^waiting on (?:item )?([a-z0-9]{6,10})[.!]?$/i;
@@ -36,9 +38,16 @@ export function releaseTrackerDependencies(store: TrackerPersistenceService): vo
 			if (!row || !dependency) return { result: undefined };
 			const hold = trackerScheduleHold(row, store.now());
 			if (hold) return acknowledgeHeldRelease(database, row.id, dependency, hold);
+			// Recheck live runs at the wakeup: a waiting item that already has a live run
+			// must not be launched again, whatever released its previous attempt.
+			if (runs.list({ itemId: row.id }).some((run) => liveLaunchRun(run, store.node, store.now())))
+				return { result: undefined };
 			const fields = {
 				status: 'in_progress',
 				blocked_reason: null,
+				blocked_on: null,
+				blocked_owner: null,
+				blocked_recheck_at: null,
 				...dependencyLaunch(row, runs),
 				'note+': `unblocked: dependency ${dependency} is done`
 			};
@@ -63,15 +72,18 @@ function acknowledgeHeldRelease(
 }
 
 function completedDependency(store: TrackerPersistenceService, item: TrackerDependencyBlock) {
-	const ref = dependencyReason.exec(item.blocked_reason.trim())?.[1].toLowerCase();
+	// A structured blocked_on releases on its resolved upstream alone; a legacy free-text wait
+	// releases only for the standalone `waiting on <item-id>` reason, as before.
+	const structured = item.blocked_on?.trim().toLowerCase();
+	const legacy = dependencyReason.exec(item.blocked_reason.trim())?.[1].toLowerCase();
+	const ref = [structured, legacy].find(Boolean);
 	if (!ref) return undefined;
-	const [match, other] = store.database
-		.prepare(
-			`SELECT id, status FROM items WHERE deleted = 0 AND title IS NOT NULL
-			AND id LIKE ? || '%' ORDER BY (id = ?) DESC LIMIT 2`
-		)
-		.all(ref, ref) as TrackerDependencyMatch[];
-	return match?.status === 'done' && (match.id === ref || !other) ? String(match.id) : undefined;
+	const id = resolveUpstreamId(store.database, ref);
+	if (!id) return undefined;
+	const row = store.database.prepare('SELECT status FROM items WHERE id = ?').get(id) as
+		| TrackerDependencyMatch
+		| undefined;
+	return row?.status === 'done' ? id : undefined;
 }
 
 function dependencyLaunch(item: TrackerDependencyBlock, runs: TrackerRunReadRepository) {

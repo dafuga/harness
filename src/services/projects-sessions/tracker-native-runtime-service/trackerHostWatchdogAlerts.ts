@@ -14,6 +14,21 @@ import { trackerStallFields } from './trackerStallEvents';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
 
+/** Drop alerts of one kind that are no longer active; returns the alerts as they were. */
+export function retainLaunchAlerts(
+	store: TrackerPersistenceService,
+	kind: string,
+	active: Set<string>
+) {
+	const previous = readWatchdogAlerts(store);
+	const retained = Object.entries(previous).filter(
+		([key, alert]) => alert.kind !== kind || active.has(key)
+	);
+	if (retained.length !== Object.keys(previous).length)
+		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
+	return previous;
+}
+
 export function recordStartupAlerts(
 	store: TrackerPersistenceService,
 	snapshot: WatchdogScan,

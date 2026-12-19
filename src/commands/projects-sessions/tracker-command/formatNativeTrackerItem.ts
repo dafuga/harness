@@ -71,8 +71,14 @@ function itemStatus(item: NativeTrackerItem): string {
 			return 'IN PROGRESS';
 		case 'done':
 			return 'DONE';
-		case 'blocked':
-			return `BLOCKED: ${item.blocked_reason}`;
+		case 'blocked': {
+			const wait = [
+				item.blocked_on && `on ${item.blocked_on}`,
+				item.blocked_owner && `owner ${item.blocked_owner}`,
+				item.blocked_recheck_at && `recheck ${item.blocked_recheck_at}`
+			].filter(Boolean);
+			return `BLOCKED: ${item.blocked_reason}${wait.length ? ` (${wait.join(', ')})` : ''}`;
+		}
 		case 'ignored':
 			return `IGNORED: ${item.ignored_reason}${item.ignored_until ? ` (until ${item.ignored_until})` : ''}`;
 		default:

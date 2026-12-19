@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
-import { queueIdleWork } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
+import { queueIdleWork } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerQueueIdleWork';
 import { quotaHost, quotaNode } from '../../support/trackerQuotaPauseFixture';
 import { withTempDir } from '../../support/temporary';
 

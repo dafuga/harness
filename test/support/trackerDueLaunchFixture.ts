@@ -4,7 +4,7 @@ import { TrackerDispatchRepository } from '../../src/repositories/projects-sessi
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
 import type { TrackerDispatchRunner } from '../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
-import { queueIdleWork } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests';
+import { queueIdleWork } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerQueueIdleWork';
 import { expect } from '../verificationExpect';
 import { nativeTrackerArgs } from '../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import {

@@ -13,6 +13,7 @@ export const trackerTextFields = new Set([
 	'created_at',
 	'created_by',
 	'blocked_reason',
+	'blocked_owner',
 	'project',
 	'computer',
 	'model',
