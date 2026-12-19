@@ -1,0 +1,80 @@
+[
+	{
+		"id": "select-due-occurrences:call",
+		"lane": "call",
+		"description": "Verify select-due-occurrences returns dueOccurrences containing only current occurrences due for this minute from validatedContext, validatedSchedules, and clock.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		],
+		"expectedOutputFields": [
+			"dueOccurrences"
+		]
+	},
+	{
+		"id": "select-due-occurrences:call-overdue-once",
+		"lane": "call",
+		"description": "Verify select-due-occurrences returns an overdue occurrence once when back, idempotently, without duplicate selection on a repeat call for the same minute.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		],
+		"expectedOutputFields": [
+			"dueOccurrences"
+		]
+	},
+	{
+		"id": "select-due-occurrences:failure-stale",
+		"lane": "failure",
+		"description": "Verify select-due-occurrences refuses a stale occurrence with STALE_OCCURRENCE, selects nothing for it, and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		]
+	},
+	{
+		"id": "select-due-occurrences:failure-changed",
+		"lane": "failure",
+		"description": "Verify select-due-occurrences refuses a changed occurrence with CHANGED_OCCURRENCE, selects nothing for it, and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		]
+	},
+	{
+		"id": "select-due-occurrences:failure-duplicate",
+		"lane": "failure",
+		"description": "Verify select-due-occurrences refuses a duplicate occurrence with DUPLICATE_OCCURRENCE to preserve idempotency, and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		]
+	},
+	{
+		"id": "select-due-occurrences:failure",
+		"lane": "failure",
+		"description": "Verify select-due-occurrences honors failurePolicy (stop) on error, including NO_VALID_LEASE, SCOPE_MISMATCH, INVALID_SCHEDULE, and MISSING_RECEIPT from validatedContext, validatedSchedules, or clock.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"validatedSchedules",
+			"clock"
+		]
+	}
+]

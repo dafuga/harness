@@ -1,0 +1,97 @@
+[
+	{
+		"id": "confirm-receipted-outcomes:call",
+		"lane": "call",
+		"description": "Verify confirm-receipted-outcomes returns declared outputs [reminder-sent, job-started] only after scoped receipts confirm the current occurrence.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"runIntents",
+			"mutationIntents",
+			"sendReceipts",
+			"runReceipts",
+			"mutationReceipts"
+		],
+		"expectedOutputFields": [
+			"reminder-sent",
+			"job-started"
+		]
+	},
+	{
+		"id": "confirm-receipted-outcomes:call-send-only",
+		"lane": "call",
+		"description": "Verify confirm-receipted-outcomes emits reminder-sent only when a send receipt confirms the current occurrence and emits no job-started without a run receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"sendReceipts"
+		],
+		"expectedOutputFields": [
+			"reminder-sent"
+		]
+	},
+	{
+		"id": "confirm-receipted-outcomes:call-no-receipt",
+		"lane": "call",
+		"description": "Verify confirm-receipted-outcomes emits no reminder-sent or job-started outcome without an actual scoped receipt, failing with MISSING_RECEIPT.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"runIntents",
+			"mutationIntents"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "confirm-receipted-outcomes:failure",
+		"lane": "failure",
+		"description": "Verify confirm-receipted-outcomes honors failurePolicy (stop) on SCOPE_MISMATCH, STALE_OCCURRENCE, CHANGED_OCCURRENCE, DUPLICATE_OCCURRENCE, INVALID_SCHEDULE, NO_VALID_LEASE or MISSING_RECEIPT and emits no sent or started outcome.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"runIntents",
+			"mutationIntents",
+			"sendReceipts",
+			"runReceipts",
+			"mutationReceipts"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "confirm-receipted-outcomes:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [idle] after intents are confirmed or refused by receipts.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"runIntents",
+			"sendReceipts",
+			"runReceipts"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "confirm-receipted-outcomes:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SchedulesServerFactory from emit-typed-intents through receipt confirmation to reminder-sent and job-started.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntents",
+			"runIntents",
+			"mutationIntents",
+			"sendReceipts",
+			"runReceipts",
+			"mutationReceipts"
+		],
+		"expectedOutputFields": [
+			"reminder-sent",
+			"job-started"
+		]
+	}
+]

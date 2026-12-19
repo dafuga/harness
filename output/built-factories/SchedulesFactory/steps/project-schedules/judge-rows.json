@@ -1,0 +1,34 @@
+[
+	{
+		"id": "project-schedules:call",
+		"lane": "call",
+		"description": "Verify project-schedules returns declared outputs [today-and-later-groups, calendar-days] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"input-receipts"
+		],
+		"expectedOutputFields": [
+			"today-and-later-groups",
+			"calendar-days"
+		]
+	},
+	{
+		"id": "project-schedules:failure",
+		"lane": "failure",
+		"description": "Verify project-schedules honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"input-receipts"
+		]
+	}
+]

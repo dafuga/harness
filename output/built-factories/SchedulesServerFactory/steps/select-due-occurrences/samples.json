@@ -1,0 +1,422 @@
+{
+	"select-due-occurrences:call": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory"
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseReceiptId": "lease-receipt-20261220-001",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261220-1200",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261220-1200",
+					"occurrenceId": "occurrence-20261220-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"scheduledAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	},
+	"select-due-occurrences:call-overdue-once": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1150",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory"
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseReceiptId": "lease-receipt-20261220-001",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1150",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261220-1150",
+					"dueAt": "2026-12-20T11:50:00.000Z",
+					"status": "pending",
+					"overdue": true
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261220-1150",
+					"occurrenceId": "occurrence-20261220-1150",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T11:50:00.000Z",
+					"scheduledAt": "2026-12-20T11:50:00.000Z",
+					"status": "pending",
+					"overdue": true,
+					"missedWhileDown": true,
+					"idempotencyKey": "occurrence-20261220-1150"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	},
+	"select-due-occurrences:failure-stale": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261218-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory",
+			"stale": true
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseReceiptId": "lease-receipt-20261220-001",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261218-1200",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"stale": true,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261218-1200",
+					"dueAt": "2026-12-18T12:00:00.000Z",
+					"status": "stale",
+					"stale": true
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261218-1200",
+					"occurrenceId": "occurrence-20261218-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-18T12:00:00.000Z",
+					"scheduledAt": "2026-12-18T12:00:00.000Z",
+					"status": "stale",
+					"stale": true,
+					"supersededBy": "occurrence-20261220-1200"
+				},
+				{
+					"id": "occurrence-20261220-1200",
+					"occurrenceId": "occurrence-20261220-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"scheduledAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	},
+	"select-due-occurrences:failure-changed": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory"
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseReceiptId": "lease-receipt-20261220-001",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1201",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"changed": true,
+			"occurrenceChanged": true,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261220-1201",
+					"dueAt": "2026-12-20T12:01:00.000Z",
+					"status": "pending"
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261220-1201",
+					"occurrenceId": "occurrence-20261220-1201",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:01:00.000Z",
+					"scheduledAt": "2026-12-20T12:01:00.000Z",
+					"status": "pending"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	},
+	"select-due-occurrences:failure-duplicate": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory"
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseReceiptId": "lease-receipt-20261220-001",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261220-1200",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261220-1200",
+					"occurrenceId": "occurrence-20261220-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"scheduledAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				},
+				{
+					"id": "occurrence-20261220-1200",
+					"occurrenceId": "occurrence-20261220-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"scheduledAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	},
+	"select-due-occurrences:failure": {
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-serverfactory"
+		},
+		"validatedSchedules": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"timezone": null,
+			"schedules": [
+				{
+					"id": "schedule-serverfactory-default",
+					"scheduleId": "schedule-serverfactory-default",
+					"timezone": null,
+					"enabled": true
+				}
+			],
+			"reminders": [
+				{
+					"id": "reminder-1",
+					"scheduleId": "schedule-serverfactory-default",
+					"occurrenceId": "occurrence-20261220-1200",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			],
+			"occurrences": [
+				{
+					"id": "occurrence-20261220-1200",
+					"occurrenceId": "occurrence-20261220-1200",
+					"scheduleId": "schedule-serverfactory-default",
+					"dueAt": "2026-12-20T12:00:00.000Z",
+					"scheduledAt": "2026-12-20T12:00:00.000Z",
+					"status": "pending"
+				}
+			]
+		},
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"currentMinute": "2026-12-20T12:00:00.000Z",
+			"timezone": "UTC"
+		}
+	}
+}

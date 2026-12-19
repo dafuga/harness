@@ -1,0 +1,47 @@
+{
+	"validate-lease-and-scope:call": {
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowIso": "2026-12-20T12:00:00.000Z",
+			"epochMs": 1797768000000
+		},
+		"leaseReceipt": {
+			"receiptId": "lease-receipt-20261220-001",
+			"leaseId": "lease-20261220-001",
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"issuer": "schedules-lock-owner",
+			"trusted": true,
+			"verified": true,
+			"signature": "sig_9f2c_example",
+			"status": "valid",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200"
+		},
+		"accountScope": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default"
+		}
+	},
+	"validate-lease-and-scope:failure": {
+		"clock": {
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowIso": "2026-12-20T12:00:00.000Z",
+			"epochMs": 1797768000000
+		},
+		"accountScope": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"scheduleId": "schedule-serverfactory-default"
+		}
+	}
+}

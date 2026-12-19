@@ -1,0 +1,481 @@
+{
+  "schemaVersion": 1,
+  "name": "SchedulesServerFactory",
+  "summary": "SchedulesServerFactory on the Server side of Harness Hub. Wakes every minute, sends what is due and starts repeating jobs through pure typed intents confirmed by scoped receipts.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "test",
+    "actsFor": "owner",
+    "readableData": [
+      "timer_reminders",
+      "timer_recurring"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "validate-lease-and-scope",
+      "summary": "Check account and scope before any read or write and require a trusted account-scoped lease receipt input from the real lock owner; never derive authority from time and never fall back to sample data.",
+      "kind": "code",
+      "inputs": [
+        "clock",
+        "leaseReceipt",
+        "accountScope"
+      ],
+      "outputs": [
+        "validatedContext"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "validate-schedules",
+      "summary": "Validate reminders and jobs as arrays, distinguish reminder and recurring job ids, and preserve timezone and recurrence for every schedule.",
+      "kind": "code",
+      "inputs": [
+        "validatedContext",
+        "reminders",
+        "jobs"
+      ],
+      "outputs": [
+        "validatedSchedules"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-lease-and-scope"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "select-due-occurrences",
+      "summary": "Select current due occurrences for this minute, requiring current occurrence and idempotency, never acting on a stale or changed occurrence, and sending an overdue occurrence once when back.",
+      "kind": "code",
+      "inputs": [
+        "validatedContext",
+        "validatedSchedules",
+        "clock"
+      ],
+      "outputs": [
+        "dueOccurrences"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-schedules"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "emit-typed-intents",
+      "summary": "Emit only typed intents for the GET /api/schedules read path, reminder sends, POST /api/schedules/[id]/run starts, and guarded POST /api/schedules mutations recording last-ran times; no direct network, IO, or external adapter calls.",
+      "kind": "code",
+      "inputs": [
+        "dueOccurrences",
+        "validatedContext"
+      ],
+      "outputs": [
+        "readIntents",
+        "sendIntents",
+        "runIntents",
+        "mutationIntents"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "select-due-occurrences"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "confirm-receipted-outcomes",
+      "summary": "Consume explicit send, run, and mutation receipts and report reminder sent or job started only after an actual scoped receipt confirms the current occurrence; without a receipt emit no sent or started outcome.",
+      "kind": "code",
+      "inputs": [
+        "sendIntents",
+        "runIntents",
+        "mutationIntents",
+        "sendReceipts",
+        "runReceipts",
+        "mutationReceipts"
+      ],
+      "outputs": [
+        "reminder-sent",
+        "job-started"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "emit-typed-intents"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "clock",
+        "type": "string",
+        "description": "Current time supplied by the calling handler on the every-minute wake."
+      },
+      {
+        "name": "leaseReceipt",
+        "type": "object",
+        "description": "Trusted account-scoped lease receipt from the real lock owner; authority is never derived from time."
+      },
+      {
+        "name": "accountScope",
+        "type": "object",
+        "description": "Account and scope to check before every read and write."
+      },
+      {
+        "name": "reminders",
+        "type": "array",
+        "description": "Reminder schedules from timer_reminders, including ids, timezone, recurrence, and last-ran time."
+      },
+      {
+        "name": "jobs",
+        "type": "array",
+        "description": "Recurring job schedules from timer_recurring, including ids, timezone, recurrence, and last-ran time."
+      },
+      {
+        "name": "sendReceipts",
+        "type": "array",
+        "description": "Scoped receipts confirming reminder sends for current occurrences."
+      },
+      {
+        "name": "runReceipts",
+        "type": "array",
+        "description": "Scoped receipts confirming recurring job runs for current occurrences."
+      },
+      {
+        "name": "mutationReceipts",
+        "type": "array",
+        "description": "Scoped receipts confirming guarded last-ran mutations for POST /api/schedules."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "readIntents",
+        "type": "array",
+        "description": "Typed GET /api/schedules read intents for the calling handler to execute."
+      },
+      {
+        "name": "sendIntents",
+        "type": "array",
+        "description": "Typed reminder-send intents for current due occurrences, for the calling handler to execute."
+      },
+      {
+        "name": "runIntents",
+        "type": "array",
+        "description": "Typed POST /api/schedules/[id]/run intents for current due recurring jobs, for the calling handler to execute."
+      },
+      {
+        "name": "mutationIntents",
+        "type": "array",
+        "description": "Typed guarded POST /api/schedules mutation intents recording when each schedule last ran."
+      },
+      {
+        "name": "reminder-sent",
+        "type": "string",
+        "description": "Confirmed reminder sent after an actual scoped send receipt."
+      },
+      {
+        "name": "job-started",
+        "type": "string",
+        "description": "Confirmed job started after an actual scoped run receipt."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NO_VALID_LEASE",
+        "when": "No trusted account-scoped lease receipt from the real lock owner is supplied; only the lock holder may act."
+      },
+      {
+        "code": "SCOPE_MISMATCH",
+        "when": "The account or scope does not match the lease receipt or schedules."
+      },
+      {
+        "code": "STALE_OCCURRENCE",
+        "when": "An occurrence is no longer current and must not be acted on."
+      },
+      {
+        "code": "CHANGED_OCCURRENCE",
+        "when": "A schedule or occurrence changed since selection and must not be acted on."
+      },
+      {
+        "code": "DUPLICATE_OCCURRENCE",
+        "when": "The same occurrence and idempotency key would be sent or started twice."
+      },
+      {
+        "code": "INVALID_SCHEDULE",
+        "when": "A reminder or recurring job has an invalid timezone, recurrence, or mismatched id kind."
+      },
+      {
+        "code": "MISSING_RECEIPT",
+        "when": "No actual scoped send or run receipt confirms the occurrence, so no sent or started outcome is reported."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "idle"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Woken every minute and waiting to validate the lease and scope."
+      },
+      {
+        "id": "blocked",
+        "description": "No valid lease held by this computer or scope mismatch; no reads, intents, sends, or runs are emitted."
+      },
+      {
+        "id": "lease-validated",
+        "description": "Trusted account-scoped lease from the real lock owner checked; only this holder may act."
+      },
+      {
+        "id": "schedules-validated",
+        "description": "Reminder and recurring job arrays validated, ids distinguished, timezone and recurrence preserved, with no sample-data fallback."
+      },
+      {
+        "id": "due-selected",
+        "description": "Current due occurrences selected idempotently; stale or changed occurrences excluded and overdue occurrences selected once."
+      },
+      {
+        "id": "intents-emitted",
+        "description": "Typed read, send, run, and guarded mutation intents emitted for the calling handler that owns real IO."
+      },
+      {
+        "id": "confirmed",
+        "description": "Actual scoped send and run receipts received for current occurrences."
+      },
+      {
+        "id": "idle",
+        "description": "Nothing current is due or outcomes are confirmed; waiting for the next minute."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "lease-validated",
+        "on": "valid-trusted-lease-receipt-and-scope-match"
+      },
+      {
+        "from": "waiting",
+        "to": "blocked",
+        "on": "lease-held-by-another-or-scope-mismatch"
+      },
+      {
+        "from": "blocked",
+        "to": "waiting",
+        "on": "next-minute-tick"
+      },
+      {
+        "from": "lease-validated",
+        "to": "schedules-validated",
+        "on": "schedules-validated"
+      },
+      {
+        "from": "lease-validated",
+        "to": "idle",
+        "on": "nothing-due"
+      },
+      {
+        "from": "schedules-validated",
+        "to": "due-selected",
+        "on": "current-due-occurrences-selected"
+      },
+      {
+        "from": "schedules-validated",
+        "to": "idle",
+        "on": "nothing-current-due"
+      },
+      {
+        "from": "due-selected",
+        "to": "intents-emitted",
+        "on": "typed-intents-emitted"
+      },
+      {
+        "from": "intents-emitted",
+        "to": "confirmed",
+        "on": "scoped-send-and-run-receipts-received"
+      },
+      {
+        "from": "intents-emitted",
+        "to": "idle",
+        "on": "no-receipt-no-outcome"
+      },
+      {
+        "from": "confirmed",
+        "to": "idle",
+        "on": "outcomes-recorded"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "minute-tick-with-lease",
+      "steps": [
+        "validate-lease-and-scope",
+        "validate-schedules",
+        "select-due-occurrences",
+        "emit-typed-intents",
+        "confirm-receipted-outcomes"
+      ],
+      "description": "Every minute, the lock holder validates account and scope, reads reminder and job arrays, selects current due occurrences, emits typed intents for the handler, and confirms sent or started outcomes only from scoped receipts."
+    },
+    {
+      "name": "no-lease-no-action",
+      "steps": [
+        "validate-lease-and-scope"
+      ],
+      "description": "When two computers wake at once, only the one holding the lock sends; without a trusted lease receipt from the real owner no intents are emitted."
+    },
+    {
+      "name": "overdue-send-once",
+      "steps": [
+        "validate-lease-and-scope",
+        "validate-schedules",
+        "select-due-occurrences",
+        "emit-typed-intents",
+        "confirm-receipted-outcomes"
+      ],
+      "description": "If the factory was down at the due time, the overdue current occurrence is selected and sent or started once on return, guarded by occurrence and idempotency checks."
+    },
+    {
+      "name": "read-and-guarded-mutation",
+      "steps": [
+        "validate-lease-and-scope",
+        "validate-schedules",
+        "emit-typed-intents"
+      ],
+      "description": "Include the GET /api/schedules read path and guarded POST /api/schedules mutation path as typed intents, checked against account and scope, executed by the calling handler."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-lease-and-scope",
+      "failure": "Two computers wake at once and another computer holds the lock.",
+      "handling": "Emit no read, send, run, or mutation intents; only the verified lock holder acts in that minute."
+    },
+    {
+      "action": "validate-lease-and-scope",
+      "failure": "Lease receipt is missing, untrusted, expired as authority evidence, or for a different account or scope.",
+      "handling": "Stop before any read or write, never derive authority from time, and never fall back to sample data."
+    },
+    {
+      "action": "validate-schedules",
+      "failure": "Reminder and recurring job ids are conflated or timezone or recurrence is invalid.",
+      "handling": "Reject the affected schedule, distinguish timer_reminders ids from timer_recurring ids, and preserve timezone and recurrence for valid schedules."
+    },
+    {
+      "action": "select-due-occurrences",
+      "failure": "Occurrence is stale, changed, or already acted on.",
+      "handling": "Exclude it and emit no intent, requiring the current occurrence and an unused idempotency key."
+    },
+    {
+      "action": "select-due-occurrences",
+      "failure": "The factory was down at the due time.",
+      "handling": "Select the overdue occurrence once on the next valid leased tick rather than repeatedly."
+    },
+    {
+      "action": "emit-typed-intents",
+      "failure": "A step would need direct network, IO, or an external adapter call.",
+      "handling": "Emit only a typed intent; the existing calling handler owns all real IO and executes GET, POST /api/schedules, and POST /api/schedules/[id]/run."
+    },
+    {
+      "action": "confirm-receipted-outcomes",
+      "failure": "No actual scoped send or run receipt arrives for an emitted intent.",
+      "handling": "Report neither reminder sent nor job started for that occurrence until a receipt confirms it."
+    }
+  ],
+  "data": [
+    {
+      "name": "timer_reminders",
+      "owner": "harness-hub",
+      "fields": [
+        "id",
+        "accountId",
+        "scope",
+        "occurrenceId",
+        "dueAt",
+        "timezone",
+        "recurrence",
+        "lastRanAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "timer_recurring",
+      "owner": "harness-hub",
+      "fields": [
+        "id",
+        "accountId",
+        "scope",
+        "occurrenceId",
+        "dueAt",
+        "timezone",
+        "recurrence",
+        "lastRanAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "schedule-lock",
+      "owner": "harness-hub",
+      "fields": [
+        "holderId",
+        "accountId",
+        "scope",
+        "leaseReceiptId",
+        "occurrenceId"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "typed-intents",
+      "owner": "harness-hub",
+      "fields": [
+        "kind",
+        "scheduleKind",
+        "scheduleId",
+        "occurrenceId",
+        "accountId",
+        "scope",
+        "idempotencyKey"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "schedules-receipts",
+      "owner": "harness-hub",
+      "fields": [
+        "kind",
+        "scheduleId",
+        "occurrenceId",
+        "accountId",
+        "scope",
+        "idempotencyKey",
+        "status"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
