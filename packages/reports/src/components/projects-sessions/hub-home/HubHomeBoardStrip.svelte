@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ycw5bstr23 -->
 <script lang="ts">
+	import ListRow from './ListRow.svelte';
 	import { tick } from 'svelte';
 	import { compareOverviewMachines } from '$reports/lib/projects-sessions/project-overview/projectOverviewItems';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
@@ -92,13 +93,15 @@
 								chosen = machine.name;
 							}}
 						>
-							<hx-span class="hb-meter-head">
-								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
-								<hx-span class="hb-word">{state.word}</hx-span>
+							<hx-div class="hb-meter-head" title={state.name}>
+								<ListRow
+									title={boardComputerName(state.name) ?? state.name}
+									quietLine={state.word}
+								/>
 								{#if state.activity}
 									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
 								{/if}
-							</hx-span>
+							</hx-div>
 							{@render resource('CPU', state.cpu)}
 							{@render resource('RAM', state.ram)}
 						</hx-button>
@@ -163,3 +166,24 @@
 		</hx-span>
 	</hx-span>
 {/snippet}
+
+<style>
+	.hb-computer :global(.li),
+	.hb-computer :global(.t) {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		gap: inherit;
+		padding: 0;
+		border: none;
+	}
+	.hb-computer[data-state='ok'] :global(.sub) {
+		color: var(--hx-color-success);
+	}
+	.hb-computer:is([data-state='busy'], [data-state='overloaded']) :global(.sub) {
+		color: var(--home-accent);
+	}
+	.hb-computer[data-state='offline'] :global(.sub) {
+		color: var(--hx-color-error);
+	}
+</style>

@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_wppzl5o65z -->
 <script lang="ts">
+	import ListRow from './ListRow.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { slide } from 'svelte/transition';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
@@ -105,9 +106,12 @@
 		<hx-button
 			type="button"
 			class="hh-reminder-title"
+			aria-label={title}
 			aria-haspopup="dialog"
-			onclick={(event) => (detail = event.currentTarget)}>{title}</hx-button
+			onclick={(event) => (detail = event.currentTarget)}
 		>
+			<ListRow {title} dotColor={next.due ? 'warn' : undefined} />
+		</hx-button>
 		<hx-span class="hh-reminder-meta">
 			<hx-span class="hh-reminder-chip" data-tone={next.tone}>{next.label}</hx-span>
 			{#if facts}<hx-span class="hh-reminder-facts">{facts}</hx-span>{/if}
@@ -148,3 +152,24 @@
 		/>
 	{/if}
 </hx-li>
+
+<style>
+	.hh-reminder-title :global(.li) {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		padding: 0;
+		border: none;
+	}
+	.hh-reminder-title :global(.t) {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.hh-reminder-title :global(.dot) {
+		flex: none;
+		width: var(--hx-space-8);
+		height: var(--hx-space-8);
+		border-radius: var(--hx-radius-round);
+		background: var(--home-accent);
+	}
+</style>
