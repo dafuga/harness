@@ -79,3 +79,8 @@ export function scheduledChatItem(run: HomeRun): HomeChatItemContext {
 			.join(' · ')
 	};
 }
+
+/** Switching a run on the same item must not redirect a draft or a pending send. */
+export function conversationKey(agent: Pick<HomeAgent, 'id' | 'itemId' | 'runId'>) {
+	return agent.id === 'cos' ? 'cos' : JSON.stringify([agent.id, agent.itemId, agent.runId]);
+}

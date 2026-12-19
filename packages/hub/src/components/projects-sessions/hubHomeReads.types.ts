@@ -29,6 +29,7 @@ export interface HubHomeReadOptions {
 export interface HubHomeReads {
 	read: () => Promise<void>;
 	/** A linked computer that showed the item takes the write itself; otherwise the Hub queues it. */
+	receipt: (id: string) => Promise<HomeChatReceipt>;
 	send: (message: HomeChatInput) => Promise<HomeChatReceipt>;
 	readDocument: LoadSpecDocument;
 	computers: () => Promise<void>;

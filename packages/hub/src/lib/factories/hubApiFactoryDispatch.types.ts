@@ -7,6 +7,7 @@ export type HubWorkerApiFactoryName =
 	| 'QuotaServerFactory'
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
+	| 'ChatServerFactory'
 	| 'AgentsFactory'
 	| 'TasksServerFactory'
 	| 'PersonalApiFactory'
