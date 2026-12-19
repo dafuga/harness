@@ -46,7 +46,7 @@ function buildSessionMessage(
 	now: number
 ): { message: string; askKeys: string[] } | undefined {
 	const parsed = JSON.parse(body) as DigestSessionPayload;
-	if (parsed.event === 'hub_message' && parsed.text) {
+	if ((parsed.event === 'hub_message' || parsed.event === 'watchdog_alert') && parsed.text) {
 		return { message: oneLine(parsed.text).slice(0, messageLimit), askKeys: [] };
 	}
 	if (Array.isArray(parsed.items)) {
