@@ -1,0 +1,45 @@
+{
+	"name": "modules-status",
+	"goal": "Both CLIs and Hub report the same traceable Harness and Harbor module progress, with a seconds-fast CLI and explicit gaps for missing evidence.",
+	"createdAt": "2026-11-29T21:55:23.718Z",
+	"updatedAt": "2026-11-29T22:25:41.816Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:02:18.970Z",
+			"evidence": "specification/features/planned/modules-status.md"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:25:40.093Z",
+			"evidence": "Both CLI entry points, Git-backed reader, and encrypted linked Hub Home are implemented."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-29T22:25:41.816Z",
+			"evidence": "Nine focused CLI and collector tests plus nine Hub tests pass on MB2. Built Hub browser fixture passed five cases in the prior run."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-contract-review",
+	"uid": "u_2q6d7hur2b",
+	"kind": "service",
+	"title": "contractReview",
+	"responsibility": "Recognizes a dated passing contract verdict from Opus or Neon.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/contractReview.ts"],
+		"symbols": ["passedContractReview"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "passedContractReview.value",
+				"type": "unknown",
+				"required": true,
+				"description": "Review metadata, a formatted review line, or an array of verdicts.",
+				"unknownReason": "Receives raw committed review metadata and validates its shape at runtime."
+			}
+		],
+		"outputs": [
+			{
+				"name": "passedContractReview",
+				"type": "boolean",
+				"description": "True when at least one verdict is a dated pass by an accepted reviewer."
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "passedContractReview",
+				"inputs": [
+					{
+						"name": "passedContractReview.value",
+						"type": "unknown",
+						"required": true,
+						"description": "Review metadata, a formatted review line, or an array of verdicts.",
+						"unknownReason": "Receives raw committed review metadata and validates its shape at runtime."
+					}
+				],
+				"outputs": [
+					{
+						"name": "passedContractReview",
+						"type": "boolean",
+						"description": "True when at least one verdict is a dated pass by an accepted reviewer."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/contractReview.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/contractReview.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
