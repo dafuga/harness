@@ -144,7 +144,12 @@ function controls(node: AST.RegularElement, seen: Set<string>, issues: string[])
 function sourceBindings(source: string, expected: Set<string>) {
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const props = declared(source);
+	let props: Set<string>;
+	try {
+		props = declared(source);
+	} catch {
+		return ['Only type declarations and direct $props() destructuring are supported.'];
+	}
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	walk(doc.fragment, (n) => {
