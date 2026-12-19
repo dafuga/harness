@@ -1,0 +1,98 @@
+[
+	{
+		"id": "emit-handler-read-intents:call",
+		"lane": "call",
+		"description": "Verify emit-handler-read-intents returns declared outputs [typedIntents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:call:code-design",
+		"lane": "call",
+		"description": "Verify emit-handler-read-intents emits a typed intent for the calling handler to read code and designs in git via GET /api/explore.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:call:screenshot",
+		"lane": "call",
+		"description": "Verify emit-handler-read-intents emits a typed intent for the calling handler to read screenshots via GET /api/explore/screenshot/[file].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:call:measures",
+		"lane": "call",
+		"description": "Verify emit-handler-read-intents emits a typed intent for the calling handler to read measurements via GET /api/explore/measures.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:no-io",
+		"lane": "call",
+		"description": "Verify emit-handler-read-intents performs no IO and calls no tools, emitting only typedIntents for the calling handler.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:failure",
+		"lane": "failure",
+		"description": "Verify emit-handler-read-intents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:failure:scope-denied",
+		"lane": "failure",
+		"description": "Verify emit-handler-read-intents stops on SCOPE_DENIED when scopedRequest is out of scope and emits no typedIntents.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:failure:handler-data-unavailable",
+		"lane": "failure",
+		"description": "Verify emit-handler-read-intents stops on HANDLER_DATA_UNAVAILABLE and emits no typedIntents.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		]
+	}
+]

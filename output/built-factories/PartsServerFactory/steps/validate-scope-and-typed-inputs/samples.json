@@ -1,0 +1,99 @@
+{
+	"validate-scope-and-typed-inputs:call": {
+		"project": "parts-server-factory",
+		"version": "1.0.0",
+		"actor": "alice.parts",
+		"authorizedScope": {
+			"actors": [
+				"alice.parts"
+			],
+			"projects": [
+				"parts-server-factory"
+			],
+			"versions": [
+				"1.0.0"
+			]
+		},
+		"correlationId": "corr-2026-0001",
+		"typedInputRecords": [
+			{
+				"name": "quantity",
+				"type": "integer",
+				"value": 3
+			},
+			{
+				"name": "enabled",
+				"type": "boolean",
+				"value": true
+			},
+			{
+				"name": "label",
+				"type": "string",
+				"value": "standard shipment"
+			},
+			{
+				"name": "weightKg",
+				"type": "number",
+				"value": 12.5
+			}
+		]
+	},
+	"validate-scope-and-typed-inputs:refused-action": {
+		"project": "parts-server-factory",
+		"version": "2.1.0",
+		"actor": "bob.parts",
+		"authorizedScope": {
+			"actors": [
+				"bob.parts"
+			],
+			"projects": [
+				"parts-server-factory"
+			],
+			"versions": [
+				"2.1.0"
+			]
+		},
+		"correlationId": "corr-2026-0002",
+		"typedInputRecords": [
+			{
+				"name": "quantity",
+				"type": "integer",
+				"value": 7
+			},
+			{
+				"name": "priority",
+				"type": "enum",
+				"value": "normal"
+			},
+			{
+				"name": "notes",
+				"type": "string",
+				"value": "awaiting inspection"
+			}
+		]
+	},
+	"validate-scope-and-typed-inputs:failure": {
+		"project": "parts-server-factory",
+		"version": "1.0.0",
+		"actor": "alice.parts",
+		"authorizedScope": {
+			"actors": [
+				"alice.parts"
+			],
+			"projects": [
+				"parts-server-factory"
+			],
+			"versions": [
+				"1.0.0"
+			]
+		},
+		"correlationId": "",
+		"typedInputRecords": [
+			{
+				"name": "quantity",
+				"type": "integer",
+				"value": 3
+			}
+		]
+	}
+}

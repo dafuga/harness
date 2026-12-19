@@ -1,0 +1,189 @@
+{
+	"assemble-parts-inventory:call": {
+		"typedIntents": [
+			{
+				"scope": {
+					"project": "parts-server-factory",
+					"version": "1.0.0",
+					"actor": "alice.parts",
+					"actors": [
+						"alice.parts"
+					],
+					"projects": [
+						"parts-server-factory"
+					],
+					"versions": [
+						"1.0.0"
+					]
+				},
+				"correlationId": "corr-2026-0001",
+				"typedInputRecords": [
+					{
+						"name": "quantity",
+						"type": "integer",
+						"value": 3
+					},
+					{
+						"name": "enabled",
+						"type": "boolean",
+						"value": true
+					},
+					{
+						"name": "label",
+						"type": "string",
+						"value": "standard shipment"
+					},
+					{
+						"name": "weightKg",
+						"type": "number",
+						"value": 12.5
+					}
+				],
+				"name": "read-code-and-designs",
+				"type": "handler.read",
+				"kind": "code-designs",
+				"handlerData": {
+					"revision": "1.0.0",
+					"parts": [
+						{
+							"id": "drive-unit",
+							"name": "Drive Unit",
+							"revision": "1.0.0",
+							"code": "export const drive = 42;",
+							"contract": {
+								"id": "drive-contract",
+								"revision": "1.0.0",
+								"schema": "DriveInput/DriveOutput"
+							},
+							"screenshots": [
+								{
+									"id": "drive-front",
+									"revision": "1.0.0",
+									"url": "https://example.invalid/drive-front.png"
+								}
+							]
+						},
+						{
+							"id": "sensor-array",
+							"name": "Sensor Array",
+							"revision": "1.0.0",
+							"code": "export const sensor = 7;",
+							"contract": {
+								"id": "sensor-contract",
+								"revision": "1.0.0",
+								"schema": "SensorInput/SensorOutput"
+							},
+							"screenshots": [
+								{
+									"id": "sensor-top",
+									"revision": "1.0.0",
+									"url": "https://example.invalid/sensor-top.png"
+								}
+							]
+						},
+						{
+							"id": "legacy-panel",
+							"name": "Legacy Panel",
+							"revision": "0.9.0",
+							"code": "export const legacy = 1;",
+							"contract": {
+								"id": "legacy-contract",
+								"revision": "0.9.0"
+							},
+							"screenshots": [
+								{
+									"id": "legacy-shot",
+									"revision": "0.9.0",
+									"url": "https://example.invalid/legacy.png"
+								}
+							]
+						}
+					],
+					"measurements": [
+						{
+							"revision": "0.9.0",
+							"sizeBytes": 9999,
+							"durationMs": 999
+						}
+					]
+				}
+			}
+		],
+		"hostReceipt": {
+			"receiptId": "receipt-2026-0001",
+			"status": "ok",
+			"correlationId": "corr-2026-0001"
+		},
+		"correlationId": "corr-2026-0001"
+	},
+	"assemble-parts-inventory:failure": {
+		"typedIntents": [
+			{
+				"scope": {
+					"project": "parts-server-factory",
+					"version": "1.0.0",
+					"actor": "alice.parts",
+					"actors": [
+						"alice.parts"
+					],
+					"projects": [
+						"parts-server-factory"
+					],
+					"versions": [
+						"1.0.0"
+					]
+				},
+				"correlationId": "corr-2026-0001",
+				"typedInputRecords": [
+					{
+						"name": "quantity",
+						"type": "integer",
+						"value": 3
+					},
+					{
+						"name": "enabled",
+						"type": "boolean",
+						"value": true
+					},
+					{
+						"name": "label",
+						"type": "string",
+						"value": "standard shipment"
+					},
+					{
+						"name": "weightKg",
+						"type": "number",
+						"value": 12.5
+					}
+				],
+				"name": "read-code-and-designs",
+				"type": "handler.read",
+				"kind": "code-designs",
+				"handlerData": {
+					"revision": "1.0.0",
+					"parts": [
+						{
+							"id": "drive-unit",
+							"name": "Drive Unit",
+							"revision": "1.0.0",
+							"code": "export const drive = 42;",
+							"contract": {
+								"id": "drive-contract",
+								"revision": "1.0.0",
+								"schema": "DriveInput/DriveOutput"
+							},
+							"screenshots": [
+								{
+									"id": "drive-front",
+									"revision": "1.0.0",
+									"url": "https://example.invalid/drive-front.png"
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"correlationId": "corr-2026-0001"
+	}
+}

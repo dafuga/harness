@@ -1,0 +1,308 @@
+{
+	"emit-handler-read-intents:call": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:call:code-design": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:call:screenshot": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:call:measures": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:no-io": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:failure": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:failure:scope-denied": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "bob.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": [
+				{
+					"name": "quantity",
+					"type": "integer",
+					"value": 3
+				},
+				{
+					"name": "enabled",
+					"type": "boolean",
+					"value": true
+				},
+				{
+					"name": "label",
+					"type": "string",
+					"value": "standard shipment"
+				},
+				{
+					"name": "weightKg",
+					"type": "number",
+					"value": 12.5
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:failure:handler-data-unavailable": {
+		"scopedRequest": {
+			"project": "parts-server-factory",
+			"version": "1.0.0",
+			"actor": "alice.parts",
+			"authorizedScope": {
+				"actors": [
+					"alice.parts"
+				],
+				"projects": [
+					"parts-server-factory"
+				],
+				"versions": [
+					"1.0.0"
+				]
+			},
+			"correlationId": "corr-2026-0001",
+			"typedInputRecords": null
+		}
+	}
+}

@@ -1,0 +1,33 @@
+[
+	{
+		"id": "assemble-parts-inventory:call",
+		"lane": "call",
+		"description": "Verify assemble-parts-inventory returns declared outputs [parts, contracts, screenshots, size, speed] for valid inputs, assembling every part from handler-supplied code with its contract and screenshots at the exact requested revision, and reporting Not measured for size and speed when no measurement exists for this version without substituting other revisions.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed"
+		]
+	},
+	{
+		"id": "assemble-parts-inventory:failure",
+		"lane": "failure",
+		"description": "Verify assemble-parts-inventory honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipt",
+			"correlationId"
+		]
+	}
+]

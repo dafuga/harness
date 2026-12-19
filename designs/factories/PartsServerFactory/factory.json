@@ -1,0 +1,361 @@
+{
+	"schemaVersion": 1,
+	"name": "PartsServerFactory",
+	"summary": "Reads every part from the code with its contract, screenshots, size and speed for a project version, using existing Hub handler contracts and reporting Not measured when no measurement exists.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "authenticated-actor",
+		"readableData": [
+			"code",
+			"designs",
+			"screenshots",
+			"measurements"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-scope-and-typed-inputs",
+			"summary": "Check the actor account and authorized scope for the project and version and validate typed input records and the correlation id; reject arbitrary paths and command execution and never output secrets.",
+			"kind": "code",
+			"inputs": [
+				"project",
+				"version",
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"typedInputRecords"
+			],
+			"outputs": [
+				"scopedRequest"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": [],
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "emit-handler-read-intents",
+			"summary": "Emit scoped typed intents for the calling handler to read code and designs in git via GET /api/explore, screenshots via GET /api/explore/screenshot/[file] and measurements via GET /api/explore/measures; this step performs no IO.",
+			"kind": "code",
+			"inputs": [
+				"scopedRequest"
+			],
+			"outputs": [
+				"typedIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-scope-and-typed-inputs"
+			],
+			"outsideActions": [],
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "assemble-parts-inventory",
+			"summary": "Assemble every part from the handler-supplied code with its contract, screenshots, size and speed, saying Not measured for size and speed when no measurement exists for this version. Require exact requested revision for source, design, screenshots and checks. Mark absent measurements as Not measured; do not substitute other revisions.",
+			"kind": "code",
+			"inputs": [
+				"typedIntents",
+				"hostReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"parts",
+				"contracts",
+				"screenshots",
+				"size",
+				"speed"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-handler-read-intents"
+			],
+			"outsideActions": [],
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "verify-receipt-before-reporting",
+			"summary": "Require a matching trusted host receipt for the correlation id and typed intents before reporting success, with no fallback to sample data if handler data is unavailable.",
+			"kind": "code",
+			"inputs": [
+				"parts",
+				"contracts",
+				"screenshots",
+				"size",
+				"speed",
+				"hostReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"parts",
+				"contracts",
+				"screenshots",
+				"size",
+				"speed"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"assemble-parts-inventory"
+			],
+			"outsideActions": [],
+			"failurePolicy": "stop"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "project",
+				"type": "string",
+				"description": "Project whose parts are read from code and designs in git."
+			},
+			{
+				"name": "version",
+				"type": "string",
+				"description": "Version of the code to read parts for."
+			},
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Actor account requesting the read; the account is checked before every read."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope for the project and version; scope is checked on every read, and no arbitrary paths or command execution are allowed."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id linking the request, typed input records, typed intents and host receipts."
+			},
+			{
+				"name": "typedInputRecords",
+				"type": "object",
+				"description": "Typed input records for the project and version supplied by the calling handler."
+			},
+			{
+				"name": "hostReceipt",
+				"type": "object",
+				"description": "Every required trusted host receipt matching the correlation id and typed intents; success is reported only after a matching trusted host receipt is received."
+			}
+		],
+		"outputs": [
+			{
+				"name": "parts",
+				"type": "array",
+				"description": "Every part read from the code for the project and version."
+			},
+			{
+				"name": "contracts",
+				"type": "array",
+				"description": "The contract for each part, from GET /api/explore."
+			},
+			{
+				"name": "screenshots",
+				"type": "array",
+				"description": "Screenshots for the parts, via GET /api/explore/screenshot/[file] supplied by the calling handler."
+			},
+			{
+				"name": "size",
+				"type": "array",
+				"description": "Size of each part from measurements via GET /api/explore/measures, or Not measured when no measurement exists for this version."
+			},
+			{
+				"name": "speed",
+				"type": "array",
+				"description": "Speed of each part from measurements via GET /api/explore/measures, or Not measured when no measurement exists for this version."
+			}
+		],
+		"errors": [
+			{
+				"code": "SCOPE_DENIED",
+				"when": "The actor account or authorized scope does not permit reading the project and version."
+			},
+			{
+				"code": "HOST_RECEIPT_MISSING",
+				"when": "A matching trusted host receipt for the correlation id and typed intents has not been received."
+			},
+			{
+				"code": "HANDLER_DATA_UNAVAILABLE",
+				"when": "The calling handler supplies no explore, screenshot or measures data; no fallback to sample data is used."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"ready",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for project, version, actor, authorized scope, typed input records and correlation id."
+			},
+			{
+				"id": "checking-scope",
+				"description": "Checking the actor account and authorized scope and validating typed input records and the correlation id; no arbitrary paths, command execution or secrets output."
+			},
+			{
+				"id": "emitting-intents",
+				"description": "Emitting scoped typed intents for the calling handler, which owns all real IO."
+			},
+			{
+				"id": "waiting-for-receipt",
+				"description": "Waiting for a matching trusted host receipt for the correlation id and typed intents."
+			},
+			{
+				"id": "assembling",
+				"description": "Assembling parts, contracts, screenshots, size and speed from handler-supplied data, with Not measured when no measurement exists."
+			},
+			{
+				"id": "ready",
+				"description": "Verified parts inventory is ready to report after a matching trusted host receipt."
+			},
+			{
+				"id": "failed",
+				"description": "Scope denied, host receipt missing or mismatched, or handler data unavailable; no fallback to sample data."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "checking-scope",
+				"on": "request-received"
+			},
+			{
+				"from": "checking-scope",
+				"to": "emitting-intents",
+				"on": "scope-and-inputs-valid"
+			},
+			{
+				"from": "checking-scope",
+				"to": "failed",
+				"on": "scope-denied-or-input-invalid"
+			},
+			{
+				"from": "emitting-intents",
+				"to": "waiting-for-receipt",
+				"on": "typed-intents-emitted"
+			},
+			{
+				"from": "waiting-for-receipt",
+				"to": "assembling",
+				"on": "matching-trusted-host-receipt-received"
+			},
+			{
+				"from": "waiting-for-receipt",
+				"to": "failed",
+				"on": "host-receipt-missing-or-mismatched"
+			},
+			{
+				"from": "assembling",
+				"to": "ready",
+				"on": "parts-assembled-and-receipt-verified"
+			},
+			{
+				"from": "assembling",
+				"to": "failed",
+				"on": "handler-data-unavailable"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "read-parts-for-version",
+			"steps": [
+				"validate-scope-and-typed-inputs",
+				"emit-handler-read-intents",
+				"assemble-parts-inventory",
+				"verify-receipt-before-reporting"
+			],
+			"description": "Check account and authorized scope, emit scoped typed intents for GET /api/explore, GET /api/explore/screenshot/[file] and GET /api/explore/measures, assemble every part with contract, screenshots, size and speed, and report success only after a matching trusted host receipt."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-scope-and-typed-inputs",
+			"failure": "Actor account or authorized scope does not permit the read, or typed input records or correlation id are invalid.",
+			"handling": "Stop and report failure; emit no typed intents, use no arbitrary paths or command execution, and never output secrets."
+		},
+		{
+			"action": "emit-handler-read-intents",
+			"failure": "Calling handler cannot supply data for GET /api/explore, GET /api/explore/screenshot/[file] or GET /api/explore/measures.",
+			"handling": "Stop and report failure; do not fall back to sample data."
+		},
+		{
+			"action": "assemble-parts-inventory",
+			"failure": "No measurement exists for this version.",
+			"handling": "Report size and speed as Not measured while still returning parts, contracts and screenshots."
+		},
+		{
+			"action": "verify-receipt-before-reporting",
+			"failure": "Matching trusted host receipt for the correlation id is missing or mismatched.",
+			"handling": "Do not report success; stop and report failure until a matching trusted host receipt is received."
+		}
+	],
+	"data": [
+		{
+			"name": "parts",
+			"owner": "harness-hub",
+			"fields": [
+				"project",
+				"version",
+				"part",
+				"contract"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "screenshots",
+			"owner": "harness-hub",
+			"fields": [
+				"project",
+				"version",
+				"part",
+				"file"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "measurements",
+			"owner": "harness-hub",
+			"fields": [
+				"project",
+				"version",
+				"part",
+				"size",
+				"speed",
+				"measurementStatus"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "hostReceipts",
+			"owner": "calling-handler",
+			"fields": [
+				"correlationId",
+				"typedIntent",
+				"receipt"
+			],
+			"persistence": "memory"
+		}
+	]
+}

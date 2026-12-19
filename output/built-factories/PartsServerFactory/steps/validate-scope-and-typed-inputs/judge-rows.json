@@ -1,0 +1,50 @@
+[
+	{
+		"id": "validate-scope-and-typed-inputs:call",
+		"lane": "call",
+		"description": "Verify validate-scope-and-typed-inputs returns scopedRequest for a valid actor and authorized scope for the project and version with valid typedInputRecords and correlationId, without outputting secrets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		],
+		"expectedOutputFields": [
+			"scopedRequest"
+		]
+	},
+	{
+		"id": "validate-scope-and-typed-inputs:refused-action",
+		"lane": "call",
+		"description": "Verify validate-scope-and-typed-inputs refuses an actor outside authorizedScope for the project and version, and rejects arbitrary paths and command execution in typedInputRecords instead of producing scopedRequest.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		]
+	},
+	{
+		"id": "validate-scope-and-typed-inputs:failure",
+		"lane": "failure",
+		"description": "Verify validate-scope-and-typed-inputs honors failurePolicy stop on error for invalid typedInputRecords or correlationId and does not produce scopedRequest.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		]
+	}
+]

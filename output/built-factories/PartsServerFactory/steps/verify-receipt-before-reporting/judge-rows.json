@@ -1,0 +1,73 @@
+[
+	{
+		"id": "verify-receipt-before-reporting:call",
+		"lane": "call",
+		"description": "Verify verify-receipt-before-reporting returns declared outputs [parts, contracts, screenshots, size, speed] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:failure",
+		"lane": "failure",
+		"description": "Verify verify-receipt-before-reporting honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PartsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	}
+]

@@ -1,0 +1,115 @@
+{
+	"verify-receipt-before-reporting:call": {
+		"parts": [
+			{
+				"id": "gear-001",
+				"name": "drive gear",
+				"quantity": 4
+			}
+		],
+		"contracts": [
+			{
+				"id": "contract-001",
+				"title": "Parts supply agreement",
+				"status": "active"
+			}
+		],
+		"screenshots": [
+			{
+				"id": "shot-001",
+				"path": "assets/gear-001.png",
+				"width": 1280,
+				"height": 720
+			}
+		],
+		"size": "18.4 KB",
+		"speed": "85 ms",
+		"hostReceipt": {
+			"receiptId": "receipt-001",
+			"correlationId": "corr-verify-001",
+			"trusted": true,
+			"intents": [
+				"verify-receipt-before-reporting"
+			]
+		},
+		"correlationId": "corr-verify-001"
+	},
+	"verify-receipt-before-reporting:failure": {
+		"parts": [
+			{
+				"id": "gear-001",
+				"name": "drive gear",
+				"quantity": 4
+			}
+		],
+		"contracts": [
+			{
+				"id": "contract-001",
+				"title": "Parts supply agreement",
+				"status": "active"
+			}
+		],
+		"screenshots": [
+			{
+				"id": "shot-001",
+				"path": "assets/gear-001.png",
+				"width": 1280,
+				"height": 720
+			}
+		],
+		"size": "18.4 KB",
+		"speed": "85 ms",
+		"correlationId": "corr-verify-001"
+	},
+	"verify-receipt-before-reporting:transition": {
+		"parts": [
+			{
+				"id": "gear-002",
+				"name": "drive gear",
+				"quantity": 2
+			}
+		],
+		"contracts": [
+			{
+				"id": "contract-002",
+				"title": "Parts supply agreement",
+				"status": "active"
+			}
+		],
+		"screenshots": [
+			{
+				"id": "shot-002",
+				"path": "assets/gear-002.png",
+				"width": 1280,
+				"height": 720
+			}
+		],
+		"size": "17.9 KB",
+		"speed": "92 ms",
+		"hostReceipt": {
+			"receiptId": "receipt-002",
+			"correlationId": "corr-verify-002",
+			"trusted": true,
+			"intents": [
+				"verify-receipt-before-reporting"
+			]
+		},
+		"correlationId": "corr-verify-002"
+	},
+	"verify-receipt-before-reporting:flow-replay": {
+		"parts": [],
+		"contracts": [],
+		"screenshots": [],
+		"size": "Not measured",
+		"speed": "Not measured",
+		"hostReceipt": {
+			"receiptId": "receipt-003",
+			"correlationId": "corr-verify-003",
+			"trusted": true,
+			"intents": [
+				"verify-receipt-before-reporting"
+			]
+		},
+		"correlationId": "corr-verify-003"
+	}
+}
