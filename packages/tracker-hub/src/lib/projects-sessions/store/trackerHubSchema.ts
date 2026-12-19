@@ -1,3 +1,20 @@
+// Remember any Ember authorship and the most recent run for review checks.
+// Keep only a reference so subsequent state changes are read from the original run.
+function reviewProjection(source: 'NEW.' | '') {
+	const field = (key: string) => `json_extract(${source}payload,'$.${key}')`;
+	const newer = 'excluded.started IS NOT NULL AND (started IS NULL OR excluded.started > started)';
+	return `INSERT INTO review_runs(item,latest,started,ember)
+ SELECT ${field('item_id')},${source}id,${field('started_at')},
+ coalesce(${field('model')}='muse-ember-1.1' AND ${field('started_at')} IS NOT NULL,0)
+ ${source ? '' : 'FROM runs'} WHERE ${field('item_id')} IS NOT NULL
+ ${source ? '' : 'AND rowid>? AND rowid<=?'}
+ ON CONFLICT(item) DO UPDATE SET
+ latest=CASE WHEN ${newer} THEN excluded.latest ELSE latest END,
+ started=CASE WHEN ${newer} THEN excluded.started ELSE started END,
+ ember=max(ember,excluded.ember)
+ WHERE excluded.ember>ember OR (${newer});`;
+}
+
 const trackerHubSchemaSql = `
 CREATE TABLE IF NOT EXISTS start_peers(node TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, sample TEXT NOT NULL, received INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS job_owners(
@@ -54,6 +71,13 @@ CREATE TABLE IF NOT EXISTS runs(
 	payload TEXT NOT NULL,
 	updated_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS review_runs(
+ item TEXT PRIMARY KEY, latest TEXT NOT NULL, started, ember INTEGER NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS review_backfill(
+ singleton INTEGER PRIMARY KEY, cursor INTEGER NOT NULL, ceiling INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO review_backfill VALUES(1,0,coalesce((SELECT max(rowid) FROM runs),0));
 CREATE TABLE IF NOT EXISTS started_runs(
  item TEXT NOT NULL, token TEXT NOT NULL, PRIMARY KEY(item,token)
 ) WITHOUT ROWID;
@@ -64,6 +88,10 @@ INSERT OR IGNORE INTO start_backfill VALUES(1,0,coalesce((SELECT max(rowid) FROM
 ${['INSERT', 'UPDATE OF payload']
 	.map(
 		(event, index) => `
+CREATE TRIGGER IF NOT EXISTS remember_review_${index} AFTER ${event} ON runs
+BEGIN
+ ${reviewProjection('NEW.')}
+END;
 CREATE TRIGGER IF NOT EXISTS remember_start_${index} AFTER ${event} ON runs
 WHEN json_extract(NEW.payload,'$.auto_token') IS NOT NULL AND json_extract(NEW.payload,'$.item_id') IS NOT NULL
 BEGIN
@@ -101,7 +129,7 @@ export function backfillStarts(storage: DurableObjectStorage): boolean {
 		const { cursor, ceiling } = sql
 			.exec<{ cursor: number; ceiling: number }>('SELECT cursor,ceiling FROM start_backfill')
 			.one();
-		if (cursor >= ceiling) return false;
+		if (cursor >= ceiling) return backfillReviews(sql);
 		const end = Math.min(ceiling, cursor + 4096);
 		sql.exec(
 			`INSERT OR IGNORE INTO started_runs
@@ -115,6 +143,19 @@ export function backfillStarts(storage: DurableObjectStorage): boolean {
 		sql.exec('UPDATE start_backfill SET cursor=?', end);
 		if (end === ceiling || cursor % 409600 === 0)
 			console.log('Tracker start backfill', end, ceiling, sql.databaseSize);
-		return end < ceiling;
+		return true;
 	});
+}
+
+function backfillReviews(sql: SqlStorage) {
+	const { cursor, ceiling } = sql
+		.exec<{ cursor: number; ceiling: number }>('SELECT cursor,ceiling FROM review_backfill')
+		.one();
+	if (cursor >= ceiling) return false;
+	const end = Math.min(cursor + 4096, ceiling);
+	sql.exec(reviewProjection(''), cursor, end);
+	sql.exec('UPDATE review_backfill SET cursor=?', end);
+	if (end === ceiling || cursor % 409600 === 0)
+		console.log('Tracker review backfill', end, ceiling, sql.databaseSize);
+	return end < ceiling;
 }

@@ -195,6 +195,12 @@ test('MOCK Ember work needs a completed independent review for the checked head'
 				'note+': 'Original title: ' + title + a.checked.head + '\n\nMOCK'
 			})
 		);
+		const next = { ...review, id: 'newer', started_at: 3 };
+		await result(
+			f.send('beta', '/sync/machine', { runs: [{ ...next, state: 'running' }, review] })
+		);
+		expect((await a.authorize()).allowed).toBe(false);
+		await result(f.send('beta', '/sync/machine', { runs: [next] }));
 		expect((await a.authorize()).allowed).toBe(true);
 	} finally {
 		await f.stop();
