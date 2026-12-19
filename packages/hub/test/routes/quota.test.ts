@@ -42,7 +42,7 @@ test('an owner sees only measured headroom and reset data from the published sna
 	await storeHome(
 		deps.bucket!,
 		OWNER.id,
-		{ ...payload, providers: { routines: [], quota: [sub] } },
+		{ ...payload, agents: [], providers: { routines: [], quota: [sub] } },
 		deps.now
 	);
 	for (const auth of [{ cookie: await f.browser() }, { bearer: await f.native() }]) {
