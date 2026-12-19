@@ -85,3 +85,11 @@ export {
 	loadPerfBaselines,
 	writeBudgetReportArtifacts
 } from './services/verification-evidence/e2eBudgetIo';
+export type {
+	BudgetCliArgs,
+	EntrypointSummary,
+	GateCliArgs
+} from './workflows/execution-runtimes/e2eCli.types';
+export { parseGateCliArgs, runGateCli } from './workflows/execution-runtimes/runGateCli';
+export { parseBudgetCliArgs, runBudgetCli } from './workflows/execution-runtimes/runBudgetCli';
+export { runEntrypointCli } from './workflows/execution-runtimes/runEntrypointCli';
