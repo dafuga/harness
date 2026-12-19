@@ -47,7 +47,7 @@ test('stale design is read only and an empty write response is not a receipt', a
 test('confirmed comment stays pinned to the preview', async () => {
 	const api = client();
 	const requestId = crypto.randomUUID();
-	api.submit.mockResolvedValue(
+	api.submit.mockImplementation(async () =>
 		Response.json({
 			collaborationCommit: 'c'.repeat(40),
 			requestId,

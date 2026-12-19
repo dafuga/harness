@@ -22,11 +22,18 @@ function partCategory(value: string) {
 export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 	return snapshot.entities
 		.filter(
-			(row) => row.category === 'pages' || row.category === 'components' || row.kind === 'factory'
+			(row) =>
+				row.category === 'pages' ||
+				row.category === 'components' ||
+				row.category === 'layouts' ||
+				row.kind === 'factory'
 		)
 		.map((row) => ({
 			id: row.id,
-			version: row.latestVersion ?? undefined,
+			version:
+				!row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
+					? (row.latestVersion ?? undefined)
+					: undefined,
 			title: row.title,
 			category: partCategory(row.kind === 'factory' ? 'factory' : row.category),
 			status: row.planned ? 'Planned' : row.verification,

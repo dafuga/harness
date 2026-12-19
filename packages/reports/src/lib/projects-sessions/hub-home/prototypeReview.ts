@@ -1,14 +1,16 @@
 import { z } from 'zod';
-import { PrototypesFactory } from '../../../../../hub/src/lib/factories/PrototypesFactory';
+import { PrototypesFactory } from './PrototypesFactory';
 import type { Selection, Review } from './prototypeReview.types';
 
 const preview = PrototypesFactory.scope.extend({
 	part: PrototypesFactory.part,
 	preview: z.string().regex(/^[a-f0-9]{64}$/),
 	current: z.boolean(),
+	canComment: z.boolean().optional(),
 	consumers: z.array(z.string()),
 	threads: z.array(
 		z.object({
+			id: z.uuid(),
 			messages: z.array(
 				z.object({
 					id: z.string(),
@@ -31,6 +33,7 @@ const preview = PrototypesFactory.scope.extend({
 	})
 });
 const receipt = z.object({
+	requestId: z.uuid(),
 	collaborationCommit: z.string().min(1),
 	thread: z.object({ id: z.string().min(1), messages: z.array(z.object({ text: z.string() })) })
 });
@@ -51,7 +54,9 @@ export async function readPrototype(
 	return {
 		images: view.design.images,
 		consumers: view.consumers,
-		messages: view.threads.flatMap((thread) => thread.messages),
+		messages: view.threads.flatMap((thread) =>
+			thread.messages.map((message) => ({ ...message, threadId: thread.id }))
+		),
 		image: async (image) => {
 			const { commit, branch, version, projectId } = scope;
 			const params = new URLSearchParams({
@@ -63,21 +68,27 @@ export async function readPrototype(
 			});
 			return '/api/projects/' + encodeURIComponent(projectId) + '/image?' + params;
 		},
-		comment: view.current
-			? async (text, requestId) => {
-					const result = await client.submit(part, {
-						...scope,
-						action: 'comment',
-						text,
-						requestId,
-						preview: view.preview
-					});
-					if (!result.ok) throw Error('Comment not confirmed');
-					const saved = receipt.parse(await result.json());
-					if (!saved.thread.messages.some((m) => m.text === text.trim()))
-						throw Error('Missing comment');
-					return 'shared';
-				}
-			: undefined
+		comment:
+			view.current && view.canComment
+				? async (text, requestId, threadId) => {
+						const result = await client.submit(part, {
+							...scope,
+							action: 'comment',
+							threadId,
+							text,
+							requestId,
+							preview: view.preview
+						});
+						if (!result.ok) throw Error('Comment not confirmed');
+						const saved = receipt.parse(await result.json());
+						if (
+							saved.requestId !== requestId ||
+							(threadId && saved.thread.id !== threadId) ||
+							!saved.thread.messages.some((m) => m.text === text.trim())
+						)
+							throw Error('Missing comment');
+						return 'shared';
+					}
+				: undefined
 	};
 }

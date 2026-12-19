@@ -1,3 +1,4 @@
+import { hostedCapabilities } from '../../../../desktop/src/utils/networking-security/hostedCapabilities';
 import type { Actor } from 'collaboration';
 import type { z } from 'zod';
 import { HubAgentController } from '../../routes/api/[...path]/hub-api-controller/HubAgentController';
@@ -35,6 +36,7 @@ async function read(c: Context) {
 	const design = detail.versions.find((d) => d.version === version);
 	if (!design) return hubFail('revision-mismatch');
 	const consumers = await affected(c);
+	const canComment = hostedCapabilities(await api.getProject(actor, projectId), projectId).comments;
 	const threads = App.threads(
 		await api.listThreads(actor, { projectId, entityId: part, commit }),
 		part,
@@ -60,7 +62,7 @@ async function read(c: Context) {
 			threads
 		])
 	);
-	return { part, ...scope, design, consumers, threads, current, preview };
+	return { part, ...scope, design, consumers, threads, current, canComment, preview };
 }
 
 async function comment(c: Context, action: Extract<Change, { action: 'comment' }>) {
@@ -96,7 +98,10 @@ async function comment(c: Context, action: Extract<Change, { action: 'comment' }
 		)
 	)
 		return hubFail('unavailable');
-	return hubHttp({ thread, collaborationCommit: result.collaborationCommit }, 201);
+	return hubHttp(
+		{ thread, requestId: action.requestId, collaborationCommit: result.collaborationCommit },
+		201
+	);
 }
 
 function agentBody(

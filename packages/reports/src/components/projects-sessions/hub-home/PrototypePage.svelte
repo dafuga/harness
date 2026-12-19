@@ -13,6 +13,7 @@
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
+	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
 	let notice = $state('');
@@ -36,10 +37,12 @@
 		if (!post || !text || sending) return;
 		sending = true;
 		try {
-			const state = await post(text, crypto.randomUUID());
+			const state = await post(text, crypto.randomUUID(), replying);
 			draft = '';
+			replying = undefined;
 			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
 			await refresh();
+			if (error) notice += ' Reload to see the latest discussion.';
 		} catch {
 			notice = 'Comment not confirmed. Check the latest comments before sending again.';
 			review = undefined;
@@ -79,8 +82,19 @@
 						{#each review.messages as message (message.id)}
 							<hx-strong>{message.authorName || 'Contributor'}</hx-strong><hx-p>{message.text}</hx-p
 							>
+							{#if review.comment}<hx-button
+									type="button"
+									disabled={sending}
+									aria-pressed={replying === message.threadId}
+									onclick={() => (replying = message.threadId)}>Reply</hx-button
+								>{/if}
 						{:else}<hx-p>No comments yet.</hx-p>{/each}
 						{#if review.comment}
+							{#if replying}<hx-button
+									type="button"
+									disabled={sending}
+									onclick={() => (replying = undefined)}>Cancel reply</hx-button
+								>{/if}
 							<hx-textarea
 								bind:value={draft}
 								maxlength={12000}
@@ -89,7 +103,7 @@
 								disabled={sending}
 							></hx-textarea>
 							<hx-button type="button" disabled={sending || !draft.trim()} onclick={send}
-								>{sending ? 'Sending…' : 'Send comment'}</hx-button
+								>{sending ? 'Sending…' : replying ? 'Send reply' : 'Send comment'}</hx-button
 							>
 						{:else}<hx-p>This design is read-only.</hx-p>{/if}
 					</hx-section>
