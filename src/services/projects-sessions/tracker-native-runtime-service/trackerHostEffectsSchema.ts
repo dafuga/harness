@@ -46,6 +46,22 @@ const watchdogPolicy = {
 };
 const checkpoint = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/);
 
+const capabilityId = z.string().regex(/^[a-z0-9][a-z0-9._:-]{0,79}$/);
+const capabilityProfile = z
+	.strictObject({
+		providerCapabilities: z
+			.strictObject({
+				codex: z.array(capabilityId).max(20).optional(),
+				claude: z.array(capabilityId).max(20).optional(),
+				gemini: z.array(capabilityId).max(20).optional(),
+				muse: z.array(capabilityId).max(20).optional(),
+				'*': z.array(capabilityId).max(20).optional()
+			})
+			.optional(),
+		hostCapabilities: z.array(capabilityId).max(20).optional()
+	})
+	.optional();
+
 const launchPolicy = {
 	maxConcurrent: z.int().positive().max(500).optional(),
 	nonHarborSessionLimit: z.int().positive().max(500).optional(),
@@ -67,7 +83,8 @@ const launchPolicy = {
 		})
 	),
 	due: z.boolean().optional(),
-	codexPausedUntil: z.iso.datetime({ offset: true }).optional()
+	codexPausedUntil: z.iso.datetime({ offset: true }).optional(),
+	capabilities: capabilityProfile
 };
 const egressHost = z.string().trim().min(1).max(253);
 const egressPilot = z

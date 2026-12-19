@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerRelayConfig } from './trackerRelayHealth.types';
+import type { TrackerWorkerCapabilityProfile } from './trackerWorkerCapabilities';
 import type { TrackerEgressPolicy } from '../../../utils/projects-sessions/trackerEgressPolicy.types';
 import type { TrackerGithubFollowUpPolicy } from '../TrackerAdapterPollService.types';
 import type {
@@ -48,6 +49,8 @@ export type TrackerHostLaunchConfig = TrackerHostResourceLimits & {
 	codexPausedUntil?: string;
 	/** Due tasks launch at their time unless this is false. */
 	due?: boolean;
+	/** Verified worker capabilities for this host and its provider profiles. */
+	capabilities?: TrackerWorkerCapabilityProfile;
 	maxRetries?: number;
 	defaultEtaMinutes?: number;
 	stallMinutes?: number;

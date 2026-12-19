@@ -35,8 +35,16 @@ import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { hasLocalMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
+import {
+	preflightTrackerCapabilities,
+	type TrackerWorkerCapabilityProfile
+} from './trackerWorkerCapabilities';
 
 const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
+const verifyFor =
+	(repositories: ReadonlyMap<string, TrackerHostRepository>) =>
+	(run: { source_repo?: string | null }) =>
+		[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify;
 
 type TrackerHostLaunchEffects = {
 	tmuxExecutable?: string;
@@ -49,6 +57,7 @@ type TrackerHostLaunchEffects = {
 	now?: () => number;
 	ladderConfig?: TrackerLadderConfig;
 	hostResources?: TrackerHostResources;
+	capabilities?: TrackerWorkerCapabilityProfile;
 };
 
 export function trackerHostLaunch(
@@ -70,8 +79,7 @@ export function trackerHostLaunch(
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
-		verifyCommand: (run) =>
-			[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify,
+		verifyCommand: verifyFor(repositories),
 		now,
 		automaticEnabled,
 		paused,
@@ -100,6 +108,8 @@ export function trackerHostLaunch(
 				checkoutBusy: driver.checkoutBusy
 			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
+			preflightCapabilities: (item, target) =>
+				preflightTrackerCapabilities(item, target, effects.capabilities ?? config.capabilities),
 			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 		},
 		...hostDueSchedule(config, adapter)
@@ -123,18 +133,14 @@ function trackerCapacityRunner(
 	host: ReturnType<typeof trackerHostRunner>,
 	store: TrackerPersistenceService,
 	config: TrackerHostLaunchConfig,
-	{
-		repositories,
-		hostResources,
-		routeFor,
-		now = Date.now
-	}: {
+	deps: {
 		repositories: ReadonlyMap<string, TrackerHostRepository>;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
 	}
 ) {
+	const { repositories, hostResources, routeFor, now = Date.now } = deps;
 	const agy = 'managed' in config ? config.managed.native?.agy : undefined;
 	const refreshQuota = trackerAntigravityQuotaRefresh(store, agy, {
 		now,
@@ -142,13 +148,7 @@ function trackerCapacityRunner(
 	});
 	return {
 		...host.runner,
-		start: guardStartResources(host.runner.start, {
-			store,
-			config,
-			routeFor,
-			hostResources,
-			now
-		}),
+		start: guardStartResources(host.runner.start, { store, config, routeFor, hostResources, now }),
 		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
 			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
 			await host.runner.refresh(...tick);

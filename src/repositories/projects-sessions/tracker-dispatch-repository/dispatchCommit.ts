@@ -19,6 +19,7 @@ import type { TrackerPersistenceService } from '../../../services/projects-sessi
 import { legacyUnstarted, persistDispatchRun } from './dispatchRunRows';
 import { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import type { TrackerListedRun } from '../TrackerRunReadRepository.types';
+import { recordWatchdogAlert } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import {
 	trackerStallFields,
 	trackerTerminalStall
@@ -46,11 +47,22 @@ export function commitDecision(
 		}
 		for (const run of writes?.runs ?? []) persistDispatchRun(store, run, node);
 		recordLaunchEvents(store.database, { snapshot, writes }, now());
-		if (writes?.lastDueStartAt !== undefined)
-			store.writeMeta({ [dueStartKey]: String(writes.lastDueStartAt) });
+		persistDecisionMeta(store, itemId, writes, now());
 		const fields = operationFields(snapshot, writes);
 		return { result, operation: fields && { itemId, fields } };
 	});
+}
+
+function persistDecisionMeta(
+	store: TrackerPersistenceService,
+	itemId: string,
+	writes: TrackerDispatchDecision['writes'],
+	at: number
+) {
+	if (writes?.lastDueStartAt !== undefined)
+		store.writeMeta({ [dueStartKey]: String(writes.lastDueStartAt) });
+	if (writes?.cosAlert)
+		recordWatchdogAlert(store, { ...writes.cosAlert, itemId, localOnly: true }, at);
 }
 
 function operationFields(

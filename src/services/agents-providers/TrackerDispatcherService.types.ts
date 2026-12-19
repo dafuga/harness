@@ -6,6 +6,14 @@ import type {
 import type { TrackerCheckoutSpec } from '../../utils/projects-sessions/trackerCheckout.types';
 
 import type { TrackerRunReceipt } from './tracker-dispatcher-service/runReceipt.types';
+import type {
+	TrackerCapabilityPreflightFailure,
+	TrackerDispatchCosAlert
+} from './tracker-dispatcher-service/capabilityPreflight.types';
+export type {
+	TrackerCapabilityPreflightFailure,
+	TrackerDispatchCosAlert
+} from './tracker-dispatcher-service/capabilityPreflight.types';
 export type {
 	TrackerDispatchEvent,
 	TrackerReceiptUsage,
@@ -126,6 +134,11 @@ export interface TrackerDispatchPolicy {
 		intent: TrackerLaunchIntent,
 		rung: TrackerLaunchRung | null
 	): string | null;
+	/** Verify required read-only input and host capabilities before dispatch or provider fallback. */
+	preflightCapabilities?(
+		item: TrackerDispatchItem,
+		target: { node: string; rung: TrackerLaunchRung | null }
+	): TrackerCapabilityPreflightFailure | null;
 	/** Why this computer may not start the provider now. */
 	providerHold?(cli: string, model?: string): string | null;
 	pickModel(item: TrackerDispatchItem, target?: string): TrackerLaunchPick | { error: string };
@@ -185,6 +198,8 @@ export interface TrackerDispatchWrites {
 	failedRunId?: number;
 	/** The watchdog will report the incident if it cannot recover the ended session. */
 	recoveryPending?: boolean;
+	/** One deduplicated owner/CoS handoff alert recorded atomically with the dispatch decision. */
+	cosAlert?: TrackerDispatchCosAlert;
 }
 
 export type TrackerDispatchResult =
