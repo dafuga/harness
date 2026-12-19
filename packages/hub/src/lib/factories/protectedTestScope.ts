@@ -29,31 +29,40 @@ async function forward(run: string, path: string, body: string, key: string) {
 	});
 }
 
-export async function protectedTestScope(request: Request, settings: Record<string, unknown>) {
+function configuration(request: Request, settings: Record<string, unknown>) {
 	const url = new URL(request.url);
-	const match = /^test\/([a-f0-9]{32})\/(.+)$/.exec(url.searchParams.get('path') ?? '');
+	const match = /^test\/([a-f0-9]{32})\/(.+)$/.exec(String(url.searchParams.get('path')));
 	const key = settings.BROWSER_SIGNING_KEY;
 	if (
 		!match ||
 		url.origin !== 'https://dafuga-harness.pages.dev' ||
 		url.pathname !== '/api/protected-browser' ||
 		request.method !== 'POST' ||
-		url.searchParams.size !== 1 ||
+		url.searchParams.size !== 1
+	)
+		return null;
+	if (
 		typeof settings.HARNESS_SESSION_SECRET !== 'string' ||
 		!settings.DB ||
 		typeof key !== 'string' ||
 		settings.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID === testActor.id
 	)
-		return failure(403);
+		return null;
+	return {
+		url,
+		match,
+		key,
+		db: settings.DB as D1Database,
+		secret: settings.HARNESS_SESSION_SECRET
+	};
+}
+export async function protectedTestScope(request: Request, settings: Record<string, unknown>) {
+	const config = configuration(request, settings);
+	if (!config) return failure(403);
+	const { url, match, key } = config;
 	const run = match[1]!,
 		path = match[2]!;
-	const session = await testSession(
-		settings.DB as D1Database,
-		settings.HARNESS_SESSION_SECRET,
-		run,
-		request,
-		path === 'login'
-	);
+	const session = await testSession(config, run, request, path === 'login');
 	if (session instanceof Response) return session;
 	const body = await readOverviewText(request, 512 * 1024);
 	if (controls.has(path)) {

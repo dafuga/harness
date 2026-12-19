@@ -9,7 +9,7 @@ export const testActor = {
 	id: 'google-110000000000000000001',
 	email: 'protected-browser-e2e@example.invalid',
 	name: 'Protected browser TEST',
-	emailVerified: true
+	emailVerified: true as const
 };
 
 function testStore(db: D1Database, run: string, verifier: string): SessionStore {
@@ -51,26 +51,23 @@ function testStore(db: D1Database, run: string, verifier: string): SessionStore 
 }
 
 export async function testSession(
-	db: D1Database,
-	secret: string,
+	{ db, secret }: { db: D1Database; secret: string },
 	run: string,
 	request: Request,
 	login: boolean
 ) {
 	if (!/^[a-f0-9]{32}$/.test(run) || !secret) return failure(403);
 	const secrets = authSecrets('protected-browser-test/' + run + '/' + secret);
+	const proof = request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+	if (!proof) return failure(401);
 	if (!login) {
-		const bearer = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get('Authorization') ?? '');
-		if (!bearer) return failure(401);
 		const repository = new SessionRepository({
 			store: testStore(db, run, ''),
 			secrets,
 			now: Date.now
 		});
-		return (await repository.find(bearer[1]!)) ?? failure(401);
+		return (await repository.find(proof)) ?? failure(401);
 	}
-	const proof = request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
-	if (!proof) return failure(401);
 	const verifier = base64url.encode(
 		new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof)))
 	);
