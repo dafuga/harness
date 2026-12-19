@@ -22,7 +22,8 @@ export const trackerRunnerSample = z.object({
 			),
 			capabilities: z
 				.object({
-					museKey: z.boolean().optional()
+					museKey: z.boolean().optional(),
+					dockerDaemon: z.boolean().optional()
 				})
 				.optional()
 		})

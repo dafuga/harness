@@ -7,6 +7,7 @@ import type { z } from 'zod';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { trackerMachineSample, type trackerRunnerSample } from './nativeTrackerLinks';
 import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
+import { trackerTaskNeedsDockerDaemon } from './trackerWorkerCapabilities';
 
 export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () => number) {
 	const machines = options.syncResponder?.machines;
@@ -16,6 +17,7 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 		const project = (item.project ?? item.agent)?.toLowerCase();
 		if (!project) return undefined;
 		const requiresMuseKey = trackerTaskNeedsMuseKey(item);
+		const requiresDockerDaemon = trackerTaskNeedsDockerDaemon(item);
 
 		return machines
 			.latestSamples()
@@ -24,10 +26,22 @@ export function adapterFailover(options: TrackerNativeRuntimeOptions, now: () =>
 				(host) =>
 					host &&
 					currentAdapterHost(host, options.node, now()) &&
-					(!requiresMuseKey || host.runner.capacity?.capabilities?.museKey === true) &&
+					adapterCapabilitiesFit(host, requiresMuseKey, requiresDockerDaemon) &&
 					adapterDiskFits(host.runner.capacity, project, thresholds)
 			)?.node;
 	};
+}
+
+function adapterCapabilitiesFit(
+	host: NonNullable<ReturnType<typeof trackerMachineSample.safeParse>['data']>,
+	requiresMuseKey: boolean,
+	requiresDockerDaemon: boolean
+): boolean {
+	const capabilities = host.runner.capacity?.capabilities;
+	return (
+		(!requiresMuseKey || capabilities?.museKey === true) &&
+		(!requiresDockerDaemon || capabilities?.dockerDaemon === true)
+	);
 }
 
 function currentAdapterHost(
