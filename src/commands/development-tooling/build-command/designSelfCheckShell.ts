@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { checkReference, referencePath } from './designReference';
 import { createHash } from 'node:crypto';
 import type { FactoryLoadedStep } from '../factory-command/factoryRunLoad.types';
 import { designInstructions, frameDesign, loadSharedShell } from './designSharedShell';
@@ -153,7 +154,7 @@ function hasReviewIssues(report: Record<string, unknown>) {
 				!board ||
 				board.passed === false ||
 				board.clean === false ||
-				(board.status && !['clean', 'passed', 'ok'].includes(board.status)) ||
+				(Boolean(board.status) && !['clean', 'passed', 'ok'].includes(board.status)) ||
 				(Array.isArray(board.issues) && board.issues.length)
 		)
 	)
@@ -179,10 +180,11 @@ function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 			report.passed === false ||
 			hasReviewIssues(report)
 		) {
-			if (!shell?.snapshot) return execute(input, deps);
+			if (!shell?.snapshot && !referencePath(root, input)) return execute(input, deps);
 			fail('SELF_CHECK_NOT_CLEAN', 'Resolve the Hub review findings before saving.');
 		}
 		checkDesign(input, shell);
+		await checkReference(root, input, devices);
 		return { 'revised-artboards': [], 'revised-html': input['desktop-html'] };
 	};
 }
@@ -201,7 +203,9 @@ export function prepareDesignStep(
 		loaded.fn = async (input, deps) => {
 			// Keep the built step's admission, budget, mock and browser checks. The command owns page structure.
 			await execute({ ...input, continueOnError: true }, deps);
-			return checkDesign(input, loadSharedShell(root, input));
+			const checked = checkDesign(input, loadSharedShell(root, input));
+			await checkReference(root, input, devices);
+			return checked;
 		};
 	}
 	if (id === 'redraw-problem-layouts') preserveReviewedSnapshot(root, loaded);

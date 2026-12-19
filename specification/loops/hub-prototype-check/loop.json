@@ -2,7 +2,7 @@
 	"name": "hub-prototype-check",
 	"goal": "Block design approval when any viewport differs from the approved prototype or its reference is missing.",
 	"createdAt": "2026-12-19T19:03:02.705Z",
-	"updatedAt": "2026-12-19T19:03:02.705Z",
+	"updatedAt": "2026-12-19T19:05:01.045Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:04:30.132Z",
+			"evidence": "HomePage and AppShell outputs passed despite differences in colors, layout and controls."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:04:32.544Z",
+			"evidence": "Tests now change a phone background after approval and also remove the reference entirely."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:05:01.045Z",
+			"evidence": "Three false clean results at 3f9018612ab."
 		},
 		{
 			"id": "implement",
