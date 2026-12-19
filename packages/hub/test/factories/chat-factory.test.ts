@@ -1,3 +1,4 @@
+import { isPending } from '../../../reports/src/components/projects-sessions/hub-home/hubHomeMessages';
 import { expect, test } from 'vitest';
 import { ChatFactory as chat } from '../../src/lib/factories/chatFactory';
 import { ChatServerFactory as server } from '../../src/lib/factories/chatServerFactory';
@@ -76,4 +77,14 @@ test('invalid or ambiguous targets never become a save intent', () => {
 		expect(server.prepare('owner', { ...intent, scope: { ...scope, ...invalid } })).toBeNull();
 	expect(server.prepare('owner', { ...intent, id: '' })).toBeNull();
 	expect(server.prepare('owner', { ...intent, actor: 'owner' })).toBeNull();
+});
+
+test('a pending message stays on the exact item and run it was sent to', () => {
+	const saved = server.prepare(scope.accountId, { scope, id, text: 'hello' })!;
+	const entry = { message: saved.message, receipt: { id, status: 'queued' as const } };
+	const agent = { id: scope.agentId, itemId: scope.itemId, runId: scope.instanceId, messages: [] };
+	expect(isPending(entry, agent)).toBe(true);
+	expect(isPending(entry, { ...agent, runId: 'mb2#105' })).toBe(false);
+	expect(isPending(entry, { ...agent, itemId: 'another-task' })).toBe(false);
+	expect(isPending(entry, { ...agent, runId: null })).toBe(false);
 });
