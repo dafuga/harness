@@ -87,10 +87,15 @@ export function registerPrototypePlan(plan: Command) {
 		.action(async (file, id, options) => {
 			if (process.env.HARNESS_BUILD_MOCK === '1')
 				throw new Error('Live planning disabled in mock mode.');
-			const page = readBundle(file).design.pages.find((p) => p.id === id);
+			const bundle = readBundle(file);
+			const page = bundle.design.pages.find((p) => p.id === id);
 			if (!page) throw new Error('Unknown prototype page.');
 			console.log(
-				JSON.stringify(await planPrototypePage(page, process.cwd(), options.model), null, 2)
+				JSON.stringify(
+					await planPrototypePage(page, process.cwd(), options.model, bundle.plans),
+					null,
+					2
+				)
 			);
 		});
 }

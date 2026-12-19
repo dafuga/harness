@@ -43,21 +43,27 @@ function page(id: string) {
 		]
 	};
 }
-function replies(id: string) {
+function replies(id: string, response: typeof plan & { reuse?: string[] } = plan) {
 	call
 		.mockResolvedValueOnce({
 			model: 'muse-ember-1.1',
 			costUsd: 0,
 			data: { title: 'Hub', pages: [page(id)] }
 		})
-		.mockResolvedValueOnce({ model: 'muse-ember-1.1', costUsd: 0, data: { needs: 'Work', plan } });
+		.mockResolvedValueOnce({
+			model: 'muse-ember-1.1',
+			costUsd: 0,
+			data: { needs: 'Work', plan: response }
+		});
 }
 
 it('runs new and extend through built steps and plans only the changed page', async () => {
 	replies('tasks');
 	const first = await createPrototype(process.cwd(), 'Tasks');
-	replies('projects');
+	replies('projects', { ...plan, components: [], reuse: ['TaskCard'] });
 	const next = await createPrototype(process.cwd(), 'Add Projects', first);
+	expect(call.mock.calls[3][0].prompt).toContain('shared detail dialog');
+	expect(call.mock.calls[3][0].prompt).toContain('"responsibility":"Show tasks"');
 	expect(next.changedPageIds).toEqual(['projects']);
 	expect(next.plans.tasks).toEqual(first.plans.tasks);
 	expect(next.parent).toBe(first.revision);
@@ -159,4 +165,40 @@ it('preserves separate section layouts and card previews through the built facto
 	const output = await createPrototype(process.cwd(), 'Dashboard');
 	expect(output.design.pages[0]).toEqual(dashboard);
 	expect(call.mock.calls.at(-1)?.[0].prompt).toContain('work=Work');
+});
+
+it('shares in order within a new design and drops all stale changed contracts before redrawing', async () => {
+	const draw = (subtitle: string) => {
+		const pages = ['tasks', 'projects'].map((id) => ({ ...page(id), subtitle }));
+		call.mockResolvedValueOnce({
+			model: 'muse-ember-1.1',
+			costUsd: 0,
+			data: { title: 'Hub', pages }
+		});
+	};
+	const answer = (name: string) => {
+		const result = { model: 'muse-ember-1.1', costUsd: 0 };
+		call
+			.mockResolvedValueOnce({
+				...result,
+				data: { needs: 'Work', plan: { ...plan, components: [{ ...part, name }] } }
+			})
+			.mockResolvedValueOnce({
+				...result,
+				data: {
+					needs: 'Work',
+					plan: { ...plan, components: [{ ...part, name: 'CompactRow' }], reuse: [name] }
+				}
+			});
+	};
+	draw('first');
+	answer('RecordCard');
+	const first = await createPrototype(process.cwd(), 'Both');
+	expect(first.plans.projects.components).toEqual(first.plans.tasks.components);
+	draw('second');
+	answer('WorkCard');
+	const second = await createPrototype(process.cwd(), 'Revise both', first);
+	expect(call.mock.calls.at(-2)?.[0].prompt).toContain('"otherPages":[]');
+	expect(call.mock.calls.at(-1)?.[0].prompt).not.toContain('RecordCard');
+	expect(second.plans.projects.components).toEqual([{ ...part, name: 'WorkCard' }]);
 });
