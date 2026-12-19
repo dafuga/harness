@@ -1,0 +1,498 @@
+{
+	"self-review-design:call": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype ready for review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-gallery",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-gallery",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-request": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-schema": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "kanban",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-broken-navigation": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype",
+									"navigateTo": "missing-page"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-missing-mock-action": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": ""
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-duplicate-ids": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-board",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-lost-pages": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype ready for review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-gallery",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-no-change": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:transition": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-gallery",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:flow-replay": {
+		"draftDesign": {
+			"title": "Prototype Factory Dashboard",
+			"pages": [
+				{
+					"id": "prototype-board",
+					"title": "Board",
+					"subtitle": "Work in progress across the factory",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In progress",
+							"records": [
+								{
+									"title": "Dashboard redesign",
+									"project": "Prototype Factory",
+									"meta": "Board - In progress",
+									"detail": "Mock prototype moving through review",
+									"action": "Open prototype"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "prototype-gallery",
+					"title": "Gallery",
+					"subtitle": "Recent prototype previews",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Latest prototypes",
+							"records": [
+								{
+									"title": "Onboarding flow",
+									"project": "Prototype Factory",
+									"meta": "Gallery - Latest",
+									"detail": "Preview cards for recent prototypes",
+									"action": "Preview prototype"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	}
+}

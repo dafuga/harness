@@ -51,7 +51,7 @@ export function registerFactoryBuild(build: Command): void {
 						.map((s) => `Tracker item for ${s.stepId}: ${s.issue?.id}`),
 					receipt.pr
 						? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
-						: `PR: none (${receipt.status === 'partial' ? 'partial run' : 'build failed'})`,
+						: `PR: none (${receipt.status === 'failed' ? 'build failed' : 'local --parts run'})`,
 					`Build sheet: ${receipt.sheet.desktopPng ?? receipt.sheet.htmlPath}`,
 					`Receipt: ${receipt.receiptPath}`
 				].join('\n')

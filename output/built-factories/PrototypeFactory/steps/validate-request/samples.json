@@ -1,0 +1,9 @@
+{
+	"validate-request:call": {
+		"requestText": "Design a prototype factory dashboard with board, gallery and list pages",
+		"previousDesign": null
+	},
+	"validate-request:failure": {
+		"requestText": "Design a prototype factory dashboard"
+	}
+}

@@ -106,7 +106,9 @@ export function factoryCommandModel(options: { model?: string; mock?: boolean })
 	const model = options.model ?? 'gpt-6-luna';
 	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
 	if (model === 'gemini-helium-high') return 'gemini-helium:high';
-	const gemini = /^(gemini-4-(?:hydrogen|neon)|gemini-helium)(?::(low|medium|high|xhigh))?$/.exec(model);
+	const gemini = /^(gemini-4-(?:hydrogen|neon)|gemini-helium)(?::(low|medium|high|xhigh))?$/.exec(
+		model
+	);
 	if (gemini) return `${gemini[1]}:${gemini[2] ?? 'medium'}`;
 	const muse = /^(muse-ember-[\w.-]+)(?::(none|minimal|low|medium|high|xhigh|max|ultra))?$/i.exec(
 		model

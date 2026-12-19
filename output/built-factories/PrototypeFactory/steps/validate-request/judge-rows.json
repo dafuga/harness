@@ -1,0 +1,27 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify validate-request returns declared outputs [validatedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requestText",
+			"previousDesign"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-request:failure",
+		"lane": "failure",
+		"description": "Verify validate-request honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestText",
+			"previousDesign"
+		]
+	}
+]

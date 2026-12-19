@@ -1,0 +1,132 @@
+{
+	"draw-pages:ai-success": {
+		"validatedRequest": {
+			"requestText": "Draw a project dashboard and a project list page.",
+			"previousDesign": null
+		},
+		"$model": {
+			"reply": {
+				"draftDesign": {
+					"title": "Project Hub",
+					"pages": [
+						{
+							"id": "dashboard",
+							"title": "Dashboard",
+							"subtitle": "Overview of active work",
+							"layout": "board",
+							"sections": [
+								{
+									"title": "In progress",
+									"records": [
+										{
+											"title": "Website redesign",
+											"project": "Atlas",
+											"meta": "Due Friday",
+											"detail": "Homepage and pricing pages",
+											"action": "Open project"
+										},
+										{
+											"title": "Mobile onboarding",
+											"project": "Atlas",
+											"meta": "Due Monday",
+											"detail": "Three-step sign up flow",
+											"action": "Open project"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "projects",
+							"title": "Projects",
+							"subtitle": "All projects",
+							"layout": "list",
+							"sections": [
+								{
+									"title": "Active",
+									"records": [
+										{
+											"title": "Atlas rebrand",
+											"project": "Atlas",
+											"meta": "Active",
+											"detail": "Identity and landing page",
+											"action": "Open project"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	"draw-pages:ai-refused": {
+		"validatedRequest": {
+			"requestText": "Update the dashboard page records.",
+			"previousDesign": {
+				"title": "Project Hub",
+				"pages": [
+					{
+						"id": "dashboard",
+						"title": "Dashboard",
+						"subtitle": "Overview of active work",
+						"layout": "board",
+						"sections": [
+							{
+								"title": "In progress",
+								"records": [
+									{
+										"title": "Website redesign",
+										"project": "Atlas",
+										"meta": "Due Friday",
+										"detail": "Homepage and pricing pages",
+										"action": "Open project"
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		},
+		"$model": {
+			"reply": {
+				"draftDesign": {
+					"title": "Project Hub",
+					"pages": [
+						{
+							"id": "dashboard",
+							"title": "Dashboard",
+							"subtitle": "Overview of active work",
+							"layout": "board",
+							"sections": [
+								{
+									"title": "In progress",
+									"records": [
+										{
+											"title": "Website redesign",
+											"project": "Atlas",
+											"meta": "Due Friday",
+											"detail": "Homepage and pricing pages",
+											"action": ""
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	"draw-pages:ai-failure": {
+		"validatedRequest": {
+			"requestText": "Draw a gallery page for recent work.",
+			"previousDesign": null
+		},
+		"$model": {
+			"error": "MODEL_FAILURE"
+		}
+	}
+}
