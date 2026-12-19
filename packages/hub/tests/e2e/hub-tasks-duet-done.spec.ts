@@ -19,7 +19,7 @@ for (const vp of VIEWPORTS) {
 		page.on('pageerror', (err) => errors.push(err.message));
 
 		await page.setViewportSize({ width: vp.width, height: vp.height });
-		await page.goto('/tasks');
+		await page.goto('/tasks?demo=1');
 		await expect(page.getByRole('heading', { name: 'All tasks', exact: true })).toBeVisible();
 
 		// Done button shows only on the two "Ready for you" tasks.
