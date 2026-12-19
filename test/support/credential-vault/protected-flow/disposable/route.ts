@@ -19,24 +19,40 @@ export function pins(root: string) {
 	return { signingKey, decisionKey };
 }
 
-function checked(req: IncomingMessage, prefix: string, key: string) {
+type Proof = string | ((path: string, body: string, header: unknown) => Promise<unknown>);
+function checked(req: IncomingMessage, prefix: string, key: Proof) {
 	const path = req.url?.slice(prefix.length);
 	if (
 		req.method !== 'POST' ||
-		!req.url?.startsWith(prefix + '/v1/') ||
-		req.headers['x-harness-test'] !== key ||
+		!req.url?.startsWith(prefix + '/') ||
+		(typeof key === 'string' && (!key || req.headers['x-harness-test'] !== key)) ||
 		!path ||
-		!/^\/v1\/(device|private-browser)\/[a-z-]+$/.test(path)
+		(!(typeof key === 'function' && /^\/control\/[a-z]+$/.test(path)) &&
+			!/^\/v1\/(device|private-browser)\/[a-z-]+$/.test(path))
 	)
 		throw Error('unexpected route');
 	return path;
 }
 
-async function forward(req: IncomingMessage, res: ServerResponse, port: number, path: string) {
+async function forward(
+	req: IncomingMessage,
+	res: ServerResponse,
+	port: number,
+	path: string,
+	key: Proof
+) {
 	let body = '';
 	for await (const chunk of req) {
 		body += chunk;
 		if (body.length > 524288) throw Error('too large');
+	}
+	if (typeof key === 'function') {
+		const result = await key(path, body, req.headers['x-harness-test']);
+		if (path.startsWith('/control/')) {
+			res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+			res.end(JSON.stringify(result));
+			return;
+		}
 	}
 	const reply = await fetch('http://127.0.0.1:' + port + path, {
 		method: 'POST',
@@ -44,17 +60,19 @@ async function forward(req: IncomingMessage, res: ServerResponse, port: number, 
 		redirect: 'manual',
 		headers: { 'content-type': 'application/json' }
 	});
+	if (typeof key === 'function' && reply.status !== 200)
+		console.log('Broker response', path, reply.status);
 	res.writeHead(reply.status, {
 		'content-type': reply.headers.get('content-type') ?? '',
 		'cache-control': 'no-store'
 	});
 	res.end(Buffer.from(await reply.arrayBuffer()));
 }
-export async function route(port: number, prefix: string, key: string) {
+export async function route(port: number, prefix: string, key: Proof) {
 	const server = createServer((req, res) => {
 		try {
 			const path = checked(req, prefix, key);
-			void forward(req, res, port, path).catch(() => {
+			void forward(req, res, port, path, key).catch(() => {
 				res.writeHead(502);
 				res.end();
 			});

@@ -49,6 +49,12 @@ export function chrome(root: string) {
 	return {
 		container,
 		running,
+		display(source: string, action: string) {
+			return host.docker(
+				['exec', ...(action === 'serve' ? ['-d'] : []), name, 'python3', '-c', source, action],
+				9000
+			);
+		},
 		async dispose() {
 			await container.stop();
 			const found = await host.docker(['volume', 'ls', '-q', '--filter', 'name=^' + volume + '$']);

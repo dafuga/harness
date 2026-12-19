@@ -26,6 +26,9 @@ class HarnessViewController: CAPBridgeViewController {
     override open func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard #available(iOS 17.0, *), presentedViewController == nil else { return }
+        #if targetEnvironment(simulator)
+        if ProtectedLive.enabled { return ProtectedLive.present(self) }
+        #endif
         // A computer that launched the app with a pairing offer gets the review screen without a scan.
         if let offer = PairingHandoff.take() {
             return HarnessVaultPlugin.present(on: self, pairing: offer)

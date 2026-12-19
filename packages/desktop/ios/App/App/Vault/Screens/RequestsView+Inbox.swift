@@ -5,6 +5,9 @@ extension RequestsView {
     func inbox(_ connections: [BrokerConnection]) -> some View {
         let pending = pendingItems(connections)
         return List {
+            #if targetEnvironment(simulator)
+            if ProtectedLive.enabled { ProfileControls() }
+            #endif
             CloudGrantSection(model: model, connections: connections)
             ProtectedBrowserSection(model: model)
             Section("Brokers") {

@@ -22,59 +22,44 @@ final class Flow: XCTestCase {
     func testLiveApp() throws {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.dafuga.harness")
+        app.launchEnvironment["PROFILE_RUN"] = "PROFILE_ID"
         app.launch()
         step("app-launched")
-        let signIn = app.buttons["Sign in with Google"]
-        if signIn.waitForExistence(timeout: 15) {
-            step("harness-login")
-            signIn.tap()
-            let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Continue"]
-            if allow.waitForExistence(timeout: 4) { allow.tap() }
+        func tap(_ name: String, _ marker: String, _ timeout: Double = 16) {
+            let button = app.buttons[name]
+            XCTAssertTrue(button.waitForExistence(timeout: timeout))
+            button.tap()
+            step(marker)
         }
-        // Only an independently authenticated TEST account may proceed. Never type credentials
-        // or authorize a new device on behalf of an existing owner.
-        let vault = app.buttons["Vault"]
-        guard vault.waitForExistence(timeout: 15) else {
-            step("test-account-required")
-            return XCTFail("Harness TEST sign-in did not reach Vault")
+        tap("Sign in to Harness TEST", "login", 45)
+        tap("connect-protected-browser", "connect")
+        let spring = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for owner in [spring,app] {
+            for choice in ["OK", "Don’t Allow"] {
+                let button = owner.alerts.buttons[choice]
+                if button.waitForExistence(timeout: 1) { button.tap() }
+            }
         }
-        vault.tap()
-        XCTAssertTrue(app.navigationBars["Requests"].waitForExistence(timeout: 10))
-        step("requests")
-        if app.buttons["connect-protected-browser"].exists {
-            step("isolated-enrollment-required")
-            return XCTFail("Do not occupy the personal broker's phone slot")
-        }
-        try exercise(app)
-    }
-
-    @MainActor
-    private func exercise(_ app: XCUIApplication) throws {
-        let request = app.buttons["Request browser access"]
-        XCTAssertTrue(request.waitForExistence(timeout: 5))
-        request.tap()
-        let row = app.staticTexts["Private browser entry"]
-        XCTAssertTrue(row.waitForExistence(timeout: 15))
+        tap("Request browser access", "requested", 25)
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Private browser entry")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
         row.tap()
-        let unlock = app.buttons["Unlock with Face ID"]
-        XCTAssertTrue(unlock.waitForExistence(timeout: 5))
-        step("approve-profile")
-        unlock.tap()
-        XCTAssertTrue(app.staticTexts["Private entry completed"].waitForExistence(timeout: 12))
-        app.buttons["Done"].tap()
-        let live = app.buttons["Live view"]
-        XCTAssertTrue(live.waitForExistence(timeout: 10))
-        live.tap()
-        let takeover = app.buttons["Take over"]
-        XCTAssertTrue(takeover.waitForExistence(timeout: 10))
-        takeover.tap()
-        let address = app.textFields["Browser address"]
-        XCTAssertTrue(address.waitForExistence(timeout: 10))
-        address.tap()
-        address.typeText("https://example.com/\n")
-        XCTAssertTrue(app.staticTexts["Example Domain"].waitForExistence(timeout: 15))
-        app.buttons["Lock browser"].tap()
-        XCTAssertTrue(app.staticTexts["Browser locked"].waitForExistence(timeout: 10))
+        tap("Unlock with Face ID", "approve-profile")
+        XCTAssertTrue(app.staticTexts["Private entry completed"].waitForExistence(timeout: 25))
+        tap("Done", "unlocked")
+        tap("Live view", "view")
+        XCTAssertTrue(app.images["Chrome frame"].waitForExistence(timeout: 15))
+        tap("Take over", "takeover")
+        tap("Open test page", "navigate")
+        tap("Control page", "click")
+        tap("Lock browser", "lock")
+        XCTAssertTrue(app.staticTexts["Browser locked"].waitForExistence(timeout: 15))
         step("locked")
+        let code = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{6}")).firstMatch
+        XCTAssertTrue(code.waitForExistence(timeout: 20))
+        tap("Approve", "cloud-request")
+        XCTAssertTrue(app.buttons["Revoke"].waitForExistence(timeout: 15))
+        step("cloud-approved")
+        sleep(4)
     }
 }
