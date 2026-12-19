@@ -12,68 +12,92 @@
 </script>
 
 <script lang="ts">
+	import ChoiceList from '$reports/components/projects-sessions/hub-home/ChoiceList.svelte';
+	import { orderedChoices } from '$reports/components/projects-sessions/hub-home/hubHomeChoices';
 	import type { DuetTaskOption } from './duetTasks.types';
 
 	let {
 		options,
-		onChoose
+		onChoose,
+		busy = false
 	}: {
 		options: DuetTaskOption[];
 		onChoose?: (optionId: string) => void;
+		busy?: boolean;
 	} = $props();
+
+	const choices = $derived(
+		orderedChoices({
+			options: options.map(({ label, explanation, recommended }) => ({
+				label,
+				effect: explanation,
+				recommended: recommended ? (true as const) : undefined
+			}))
+		})
+	);
 </script>
 
-<div class="duet-options" aria-label="Choices">
-	{#each options as option (option.id)}
-		<button type="button" class="duet-option" onclick={() => onChoose?.(option.id)}>
-			<span class="duet-option-head">
-				<strong>{option.label}</strong>
-				{#if option.recommended}
-					<em class="duet-recommended">Recommended</em>
-				{/if}
-			</span>
-			<span class="duet-option-desc">{option.explanation}</span>
-		</button>
-	{/each}
+<div class="duet-options">
+	<ChoiceList
+		{choices}
+		busy={busy || !onChoose}
+		onpick={(number) => onChoose?.(options[number - 1].id)}
+	/>
 </div>
 
 <style>
 	.duet-options {
-		display: grid;
-		gap: var(--hx-space-8);
 		margin-top: var(--hx-space-10);
 	}
-
-	.duet-option {
+	.duet-options :global(.hh-choices) {
 		display: grid;
-		gap: var(--hx-space-2);
+		gap: var(--hx-space-8);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	@media (max-width: 560px) {
+		.duet-options :global(.hh-choices) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.duet-options :global(.hh-choice) {
+		display: grid;
+		align-content: start;
+		justify-items: start;
+		gap: var(--hx-space-4);
+		min-width: 0;
+		overflow-wrap: anywhere;
 		min-height: var(--hx-space-44);
-		padding: var(--hx-space-10) var(--hx-space-14);
-		border: 0;
-		border-radius: var(--hx-radius-sheet);
-		background: var(--hx-color-bubble);
+		padding: var(--hx-space-8) var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-surface);
 		color: var(--hx-color-text);
 		text-align: left;
+		font: inherit;
+	}
+	.duet-options :global(.hh-choice[data-recommended]) {
+		border-color: var(--hx-color-primary-line);
+	}
+	.duet-options :global(button.hh-choice:enabled) {
 		cursor: pointer;
 	}
-
-	.duet-option-head {
-		display: flex;
-		align-items: center;
-		gap: var(--hx-space-8);
-		font-size: var(--hx-type-size-sm);
+	.duet-options :global(button.hh-choice:active:enabled) {
+		background: var(--hx-color-selected);
 	}
-
-	.duet-recommended {
-		font-style: var(--hx-style-font-normal);
-		font-size: var(--hx-type-size-xs);
+	.duet-options :global(.hh-choice:disabled) {
+		opacity: var(--hx-opacity-disabled);
+	}
+	.duet-options :global(.hh-choice-badge) {
+		order: -1;
+		padding-inline: var(--hx-space-4);
+		border-radius: var(--hx-radius-compact);
+		background: var(--hx-color-primary-soft);
+		color: var(--hx-color-primary);
+		font-size: var(--hx-type-size-2xs);
 		font-weight: var(--hx-style-weight-semibold);
-		color: var(--hx-color-primary-ink);
 	}
-
-	.duet-option-desc {
-		font-size: var(--hx-type-size-compact);
-		line-height: var(--hx-style-leading-snug);
-		color: var(--hx-color-text-supporting);
+	.duet-options :global(.hh-choice-effect) {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
 	}
 </style>
