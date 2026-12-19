@@ -79,7 +79,7 @@
 		gap: 8px 12px;
 	}
 	.contract :global(dt),
-	.contract :global(dd) span {
+	.contract :global(dd span) {
 		color: var(--oh-muted, var(--hx-color-text-muted));
 	}
 	.links {
