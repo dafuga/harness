@@ -142,3 +142,27 @@ test('numeric run replays update once per machine without scanning archived copi
 		await hub.stop();
 	}
 });
+
+test('MOCK launch checks use a compact replay ledger even with duplicate legacy runs', async () => {
+	const hub = await startHubWorker({ nodeSecrets: { TRACKER_NODE_SECRET_ALPHA: 'mock-alpha' } });
+	try {
+		await hub.send({
+			method: 'POST',
+			path: '/sync/machine',
+			node: 'alpha',
+			secret: 'mock-alpha',
+			text: '{}'
+		});
+		await hub.query(`WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<5000)
+			INSERT INTO runs SELECT n,'alpha','{"item_id":"old","auto_token":"repeat"}',1 FROM seq`);
+		await hub.query(
+			`UPDATE runs SET payload='{"item_id":"new","auto_token":"changed"}' WHERE id='1'`
+		);
+		expect(await hub.query('SELECT item,token FROM started_runs ORDER BY item')).toEqual([
+			{ item: 'new', token: 'changed' },
+			{ item: 'old', token: 'repeat' }
+		]);
+	} finally {
+		await hub.stop();
+	}
+});
