@@ -1,0 +1,118 @@
+[
+	{
+		"id": "verify-host-receipt-and-report:call",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report returns declared outputs [answered, sentToDaniel] for valid inputs with matching correlationId, authorizedScope, and a trusted host receipt, and outputs no secrets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		],
+		"expectedOutputFields": [
+			"answered",
+			"sentToDaniel"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:call:out-of-scope",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report refuses with OUT_OF_SCOPE when typedIntent authorizedScope does not match the receipt scope and reports no success.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:call:missing-host-receipt",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report refuses with MISSING_HOST_RECEIPT when no matching trusted host receipt (ackReceipt/tickReceipt) exists for the correlationId and reports no success.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:call:missing-correlation-id",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report fails with MISSING_CORRELATION_ID when typedIntent correlationId is absent and reports no success.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:call:empty-question",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report fails with EMPTY_QUESTION when the typed intent question is empty and reports no success.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:call:chief-of-staff-away",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-report fails with CHIEF_OF_STAFF_AWAY when the host receipt indicates Chief of Staff is away and reports no success as answered.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:failure",
+		"lane": "failure",
+		"description": "Verify verify-host-receipt-and-report honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [answered, sent-to-daniel].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-report:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against DecisionsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntent",
+			"ackReceipt",
+			"tickReceipt"
+		],
+		"expectedOutputFields": [
+			"answered",
+			"sentToDaniel"
+		]
+	}
+]

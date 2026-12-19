@@ -1,0 +1,29 @@
+[
+	{
+		"id": "chief-of-staff-check:call",
+		"lane": "call",
+		"description": "Verify chief-of-staff-check returns declared outputs [triageDecision] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedQuestion",
+			"chiefReview",
+			"now"
+		],
+		"expectedOutputFields": [
+			"triageDecision"
+		]
+	},
+	{
+		"id": "chief-of-staff-check:failure",
+		"lane": "failure",
+		"description": "Verify chief-of-staff-check honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedQuestion",
+			"chiefReview",
+			"now"
+		]
+	}
+]

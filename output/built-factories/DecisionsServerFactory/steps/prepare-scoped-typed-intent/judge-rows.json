@@ -1,0 +1,117 @@
+[
+	{
+		"id": "prepare-scoped-typed-intent:call",
+		"lane": "call",
+		"description": "Verify prepare-scoped-typed-intent returns declared outputs [typedIntent] for a valid triageDecision.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		],
+		"expectedOutputFields": [
+			"typedIntent"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:call-ack-intent",
+		"lane": "call",
+		"description": "Verify an answer triageDecision emits a scoped typedIntent for POST /sync/chief/ack to write to chief_outbox, with no arbitrary paths or command execution.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"triageDecision"
+		],
+		"expectedOutputFields": [
+			"typedIntent"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:call-tick-intent",
+		"lane": "call",
+		"description": "Verify a real-decision triageDecision emits a scoped typedIntent for POST /sync/chief/tick to send to Daniel, with no arbitrary paths or command execution.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"triageDecision"
+		],
+		"expectedOutputFields": [
+			"typedIntent"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:call-chief-away-hold",
+		"lane": "call",
+		"description": "Verify a triageDecision when Chief of Staff is away emits a scoped typedIntent to hold and alert after a while instead of sending immediately.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		],
+		"expectedOutputFields": [
+			"typedIntent"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:transition",
+		"lane": "transition",
+		"description": "Verify prepare-scoped-typed-intent runs after chief-of-staff-check, consumes triageDecision, and emits typedIntent as a pure data transformation.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		],
+		"expectedOutputFields": [
+			"typedIntent"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:failure-out-of-scope",
+		"lane": "failure",
+		"description": "Verify an action outside the scoped ack/tick intents is refused with OUT_OF_SCOPE and emits no typedIntent, honoring failurePolicy stop.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:failure-missing-correlation-id",
+		"lane": "failure",
+		"description": "Verify a triageDecision without a correlation id fails with MISSING_CORRELATION_ID and emits no typedIntent, honoring failurePolicy stop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:failure-empty-question",
+		"lane": "failure",
+		"description": "Verify a triageDecision for a real decision with an empty question fails with EMPTY_QUESTION and emits no typedIntent, honoring failurePolicy stop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:failure-missing-host-receipt",
+		"lane": "failure",
+		"description": "Verify a triageDecision without a host receipt fails with MISSING_HOST_RECEIPT and emits no typedIntent, honoring failurePolicy stop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		]
+	},
+	{
+		"id": "prepare-scoped-typed-intent:failure-chief-away",
+		"lane": "failure",
+		"description": "Verify a triageDecision requiring immediate sending while Chief of Staff is away fails with CHIEF_OF_STAFF_AWAY and emits no immediate-send typedIntent, honoring failurePolicy stop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"triageDecision"
+		]
+	}
+]

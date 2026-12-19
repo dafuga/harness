@@ -1,0 +1,563 @@
+{
+	"verify-host-receipt-and-report:call": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:call:out-of-scope": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"harness-hub:other"
+			],
+			"authorizedScope": [
+				"harness-hub:other"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"harness-hub:other"
+			],
+			"authorizedScope": [
+				"harness-hub:other"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:call:missing-host-receipt": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-unrelated-999",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-unrelated-999",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:call:missing-correlation-id": {
+		"typedIntent": {
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:call:empty-question": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:call:chief-of-staff-away": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "away",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": true,
+			"presence": "away",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:failure": {
+		"typedIntent": {
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:transition": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	},
+	"verify-host-receipt-and-report:flow-replay": {
+		"typedIntent": {
+			"correlationId": "corr-validate-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"scope": [
+				"harness-hub:sync"
+			],
+			"scopes": [
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"kind": "chief_ack",
+			"intentType": "chief_ack",
+			"type": "chief_ack",
+			"tool": "harness-hub.sync",
+			"operation": "POST /sync/chief/ack",
+			"method": "POST",
+			"endpoint": "/sync/chief/ack",
+			"path": "/sync/chief/ack",
+			"target": "chief_inbox"
+		},
+		"ackReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "ack",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		},
+		"tickReceipt": {
+			"correlationId": "corr-validate-001",
+			"trusted": true,
+			"verified": true,
+			"status": "tick",
+			"kind": "host_receipt",
+			"issuedBy": "trusted-host",
+			"receivedAt": "2026-12-20T00:00:00.000Z",
+			"chiefOfStaffAway": false,
+			"presence": "present",
+			"scope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			]
+		}
+	}
+}

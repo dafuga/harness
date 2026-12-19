@@ -1,0 +1,335 @@
+{
+	"schemaVersion": 1,
+	"name": "DecisionsServerFactory",
+	"summary": "DecisionsServerFactory on the Server side of Harness Hub: Chief of Staff checks each question first, answers what it can, and only real decisions reach Daniel (you), and not at night.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"chief_inbox"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.2
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-actor-scope-and-question",
+			"summary": "Pure data transformation in harness-hub: check account and scope before every read and write, use real existing Hub handler ports, take waiting questions (chief_inbox) via a GET /sync/chief/pickup typed intent, require correlationId on the typed input record, and produce a scopedQuestion; no fallback to sample data.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"question"
+			],
+			"outputs": [
+				"scopedQuestion"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "chief-of-staff-check",
+			"summary": "Pure data transformation in harness-hub: Chief of Staff checks each question first and triages it as answerable by Chief of Staff, a real decision for Daniel, or held while Chief of Staff is away or at night.",
+			"kind": "code",
+			"inputs": [
+				"scopedQuestion",
+				"chiefReview",
+				"now"
+			],
+			"outputs": [
+				"triageDecision"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-actor-scope-and-question"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "prepare-scoped-typed-intent",
+			"summary": "Pure data transformation in harness-hub: emit scoped typed intents for actions instead of direct IO, using POST /sync/chief/ack to write an answer to chief_outbox or POST /sync/chief/tick to send a real decision to Daniel or hold and alert after a while when Chief of Staff is away; no arbitrary paths or command execution.",
+			"kind": "code",
+			"inputs": [
+				"triageDecision"
+			],
+			"outputs": [
+				"typedIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"chief-of-staff-check"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "verify-host-receipt-and-report",
+			"summary": "Pure data transformation in harness-hub: consume receipts, require a matching trusted host receipt before reporting success for correlationId and authorizedScope, and only then report answered or sent to Daniel; never output secrets.",
+			"kind": "code",
+			"inputs": [
+				"typedIntent",
+				"ackReceipt",
+				"tickReceipt"
+			],
+			"outputs": [
+				"answered",
+				"sentToDaniel"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"prepare-scoped-typed-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Actor identity of the agent submitting a question from an agent; check account and scope before every read and write, and never expose secrets for this actor."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope for the actor over chief_inbox and chief_outbox; check scope on reads and carry the authorized scope in scoped typed intents for writes."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id, one of the correlation ids for this run, matching the typed input record, chief_inbox and chief_outbox entries, typed intent, and every required host receipt."
+			},
+			{
+				"name": "question",
+				"type": "object",
+				"description": "Typed input record: a waiting question from an agent read from waiting questions (chief_inbox) through the real existing Hub handler port GET /sync/chief/pickup, with questionId, actor, authorizedScope, correlationId, text, and submittedAt."
+			},
+			{
+				"name": "ackReceipt",
+				"type": "object",
+				"description": "Trusted host receipt from POST /sync/chief/ack matching correlationId and authorizedScope; one of every required host receipt, required before reporting answered."
+			},
+			{
+				"name": "tickReceipt",
+				"type": "object",
+				"description": "Trusted host receipt from POST /sync/chief/tick matching correlationId and authorizedScope; one of every required host receipt, required before reporting sent to Daniel or a held alert outcome."
+			},
+			{
+				"name": "chiefReview",
+				"type": "object",
+				"description": "Trusted Chief review or absence with original enqueue time and prior alerts; never infer approval."
+			},
+			{
+				"name": "now",
+				"type": "string",
+				"description": "Current trusted timestamp for 22:00–08:00 Europe/Lisbon delivery hold and escalation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "typedIntent",
+				"type": "object",
+				"description": "Scoped typed intent for the calling handler, which owns all real IO, to execute GET /sync/chief/pickup, POST /sync/chief/ack, or POST /sync/chief/tick for chief_inbox and chief_outbox; output typed intents and consume receipts instead of declaring external adapter calls, with no arbitrary paths or command execution, and never output secrets."
+			},
+			{
+				"name": "answered",
+				"type": "object",
+				"description": "Answered outcome: the Chief of Staff answer recorded in chief_outbox, reported only with a matching trusted host receipt (ackReceipt) for correlationId within authorizedScope."
+			},
+			{
+				"name": "sentToDaniel",
+				"type": "object",
+				"description": "Sent to you outcome: a real decision sent to Daniel (you) and recorded as what was sent in chief_outbox, reported only with a matching trusted host receipt (tickReceipt) for correlationId within authorizedScope, and never at night."
+			}
+		],
+		"errors": [
+			{
+				"code": "OUT_OF_SCOPE",
+				"when": "Actor account or authorized scope does not permit a read from chief_inbox or a write to chief_outbox."
+			},
+			{
+				"code": "MISSING_CORRELATION_ID",
+				"when": "The correlation id is missing from the typed input record or does not match across question, typed intent, and host receipt."
+			},
+			{
+				"code": "EMPTY_QUESTION",
+				"when": "The question from an agent is empty."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "No matching trusted host receipt (ackReceipt or tickReceipt) is supplied for correlationId and authorizedScope."
+			},
+			{
+				"code": "CHIEF_OF_STAFF_AWAY",
+				"when": "Chief of Staff is away or it is night, so the question is held and alerts after a while instead of being answered or sent to Daniel."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting-for-question",
+		"terminal": [
+			"answered",
+			"sent-to-daniel"
+		],
+		"nodes": [
+			{
+				"id": "waiting-for-question",
+				"description": "Waiting for a question from an agent in waiting questions (chief_inbox) via GET /sync/chief/pickup."
+			},
+			{
+				"id": "checking-scope",
+				"description": "Check account and scope before every read and write and require correlationId on the typed input record."
+			},
+			{
+				"id": "chief-of-staff-review",
+				"description": "Chief of Staff checks each question first; only real decisions reach Daniel (you), and not at night."
+			},
+			{
+				"id": "answered",
+				"description": "Question answered by Chief of Staff and recorded in chief_outbox after a matching trusted host receipt."
+			},
+			{
+				"id": "held",
+				"description": "Chief of Staff is away: holds the question and alerts after a while; also used at night until a real decision can be sent."
+			},
+			{
+				"id": "sent-to-daniel",
+				"description": "Real decision sent to Daniel (you) and recorded as what was sent in chief_outbox after a matching trusted host receipt."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting-for-question",
+				"to": "checking-scope",
+				"on": "question-received"
+			},
+			{
+				"from": "checking-scope",
+				"to": "chief-of-staff-review",
+				"on": "scope-and-account-verified"
+			},
+			{
+				"from": "chief-of-staff-review",
+				"to": "answered",
+				"on": "chief-of-staff-answer-receipt-matched"
+			},
+			{
+				"from": "chief-of-staff-review",
+				"to": "sent-to-daniel",
+				"on": "real-decision-receipt-matched"
+			},
+			{
+				"from": "chief-of-staff-review",
+				"to": "held",
+				"on": "chief-of-staff-away-or-nighttime"
+			},
+			{
+				"from": "held",
+				"to": "chief-of-staff-review",
+				"on": "alert-after-a-while"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "answered-by-chief-of-staff",
+			"steps": [
+				"validate-actor-scope-and-question",
+				"chief-of-staff-check",
+				"prepare-scoped-typed-intent",
+				"verify-host-receipt-and-report"
+			],
+			"description": "Chief of Staff answers the checked question, writes the answer to chief_outbox via a POST /sync/chief/ack typed intent, and reports answered only after the matching ackReceipt."
+		},
+		{
+			"name": "real-decision-sent-to-daniel",
+			"steps": [
+				"validate-actor-scope-and-question",
+				"chief-of-staff-check",
+				"prepare-scoped-typed-intent",
+				"verify-host-receipt-and-report"
+			],
+			"description": "Only a real decision reaches Daniel (you), sent via a POST /sync/chief/tick typed intent and recorded in chief_outbox, never at night, and reported only after the matching tickReceipt."
+		},
+		{
+			"name": "held-while-chief-of-staff-is-away",
+			"steps": [
+				"validate-actor-scope-and-question",
+				"chief-of-staff-check",
+				"prepare-scoped-typed-intent"
+			],
+			"description": "When Chief of Staff is away or it is night, the question is held in chief_inbox, a POST /sync/chief/tick typed intent alerts after a while, and nothing is sent to Daniel at night."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-actor-scope-and-question",
+			"failure": "Actor account check or authorized scope check fails, or correlationId is missing, so scope on reads cannot be verified for chief_inbox.",
+			"handling": "Stop before reading data, emit no typed intent, return OUT_OF_SCOPE or MISSING_CORRELATION_ID, and use no fallback to sample data."
+		},
+		{
+			"action": "chief-of-staff-check",
+			"failure": "The question is empty, or it is not a real decision and Chief of Staff cannot answer it yet.",
+			"handling": "Return EMPTY_QUESTION for empty text, or keep the question held for Chief of Staff review instead of sending a non-decision to Daniel."
+		},
+		{
+			"action": "prepare-scoped-typed-intent",
+			"failure": "Chief of Staff is away or it is night.",
+			"handling": "Hold the question, emit scoped typed intents for actions through POST /sync/chief/tick, alert after a while, check account and scope before every read and write, and do not send a real decision at night."
+		},
+		{
+			"action": "verify-host-receipt-and-report",
+			"failure": "No matching trusted host receipt for correlationId and authorizedScope, covering every required host receipt (ackReceipt or tickReceipt as applicable).",
+			"handling": "Require a matching trusted host receipt before reporting success: do not report answered or sent to Daniel, keep the outcome pending, and never output secrets."
+		}
+	],
+	"data": [
+		{
+			"name": "chief_inbox",
+			"owner": "harness-hub",
+			"fields": [
+				"questionId",
+				"correlationId",
+				"actor",
+				"authorizedScope",
+				"question",
+				"submittedAt",
+				"status"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "chief_outbox",
+			"owner": "harness-hub",
+			"fields": [
+				"outboxId",
+				"correlationId",
+				"actor",
+				"authorizedScope",
+				"kind",
+				"answer",
+				"sentQuestion",
+				"recipient",
+				"hostReceiptId",
+				"createdAt"
+			],
+			"persistence": "database"
+		}
+	]
+}

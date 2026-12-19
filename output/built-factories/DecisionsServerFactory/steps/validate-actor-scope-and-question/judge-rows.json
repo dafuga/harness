@@ -1,0 +1,57 @@
+[
+	{
+		"id": "validate-actor-scope-and-question:call",
+		"lane": "call",
+		"description": "Verify validate-actor-scope-and-question returns declared outputs [scopedQuestion] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"question"
+		],
+		"expectedOutputFields": [
+			"scopedQuestion"
+		]
+	},
+	{
+		"id": "validate-actor-scope-and-question:refused-action",
+		"lane": "call",
+		"description": "Verify validate-actor-scope-and-question refuses an actor acting outside authorizedScope with OUT_OF_SCOPE and produces no scopedQuestion.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"question"
+		]
+	},
+	{
+		"id": "validate-actor-scope-and-question:missing-correlation-id",
+		"lane": "failure",
+		"description": "Verify validate-actor-scope-and-question honors failurePolicy (stop) with MISSING_CORRELATION_ID when correlationId is absent or empty.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"question"
+		]
+	},
+	{
+		"id": "validate-actor-scope-and-question:empty-question",
+		"lane": "failure",
+		"description": "Verify validate-actor-scope-and-question honors failurePolicy (stop) with EMPTY_QUESTION when question is empty and produces no scopedQuestion from sample data.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"question"
+		]
+	}
+]

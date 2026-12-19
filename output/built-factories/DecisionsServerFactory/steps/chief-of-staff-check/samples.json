@@ -1,0 +1,62 @@
+{
+	"chief-of-staff-check:call": {
+		"scopedQuestion": {
+			"text": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"actor": "chief-of-staff",
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"correlationId": "corr-validate-001",
+			"pickupIntent": "GET /sync/chief/pickup",
+			"source": "chief_inbox",
+			"checkedBeforeReadWrite": true,
+			"requestedScope": [
+				"chief_inbox:read"
+			]
+		},
+		"chiefReview": {
+			"verdict": "answerable",
+			"answerableByChiefOfStaff": true,
+			"needsDaniel": false,
+			"rationale": "The question only asks for a read of the chief inbox pickup, which is inside the authorized scope.",
+			"hostReceipt": {
+				"checkedBeforeReadWrite": true,
+				"checker": "chief-of-staff",
+				"receivedAt": "2026-12-20T11:58:00.000Z"
+			}
+		},
+		"now": "2026-12-20T12:00:00.000Z"
+	},
+	"chief-of-staff-check:failure": {
+		"scopedQuestion": {
+			"text": "Delete the waiting chief_inbox question about the Hub sync pickup handler.",
+			"question": "Delete the waiting chief_inbox question about the Hub sync pickup handler.",
+			"actor": "chief-of-staff",
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"correlationId": "corr-validate-002",
+			"pickupIntent": "GET /sync/chief/pickup",
+			"source": "chief_inbox",
+			"checkedBeforeReadWrite": true,
+			"requestedScope": [
+				"chief_inbox:delete"
+			]
+		},
+		"chiefReview": {
+			"verdict": "answerable",
+			"answerableByChiefOfStaff": true,
+			"needsDaniel": false,
+			"rationale": "The review was recorded, but the requested scope is not authorized.",
+			"hostReceipt": {
+				"checkedBeforeReadWrite": true,
+				"checker": "chief-of-staff",
+				"receivedAt": "2026-12-20T11:58:00.000Z"
+			}
+		},
+		"now": "2026-12-20T12:00:00.000Z"
+	}
+}

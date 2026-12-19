@@ -1,0 +1,52 @@
+{
+	"validate-actor-scope-and-question:call": {
+		"actor": {
+			"id": "chief-of-staff",
+			"account": "harness-hub",
+			"requestedScope": "chief_inbox:read"
+		},
+		"authorizedScope": [
+			"chief_inbox:read",
+			"harness-hub:sync"
+		],
+		"correlationId": "corr-validate-001",
+		"question": "Review the waiting chief_inbox question about the Hub sync pickup handler."
+	},
+	"validate-actor-scope-and-question:refused-action": {
+		"actor": {
+			"id": "external-actor",
+			"account": "external-actor",
+			"requestedScope": "admin:write"
+		},
+		"authorizedScope": [
+			"chief_inbox:read"
+		],
+		"correlationId": "corr-validate-refused-001",
+		"question": "Attempt an admin write outside the authorized chief_inbox scope."
+	},
+	"validate-actor-scope-and-question:missing-correlation-id": {
+		"actor": {
+			"id": "chief-of-staff",
+			"account": "harness-hub",
+			"requestedScope": "chief_inbox:read"
+		},
+		"authorizedScope": [
+			"chief_inbox:read",
+			"harness-hub:sync"
+		],
+		"question": "Review the waiting chief_inbox question about the Hub sync pickup handler."
+	},
+	"validate-actor-scope-and-question:empty-question": {
+		"actor": {
+			"id": "chief-of-staff",
+			"account": "harness-hub",
+			"requestedScope": "chief_inbox:read"
+		},
+		"authorizedScope": [
+			"chief_inbox:read",
+			"harness-hub:sync"
+		],
+		"correlationId": "corr-validate-empty-001",
+		"question": ""
+	}
+}

@@ -1,0 +1,249 @@
+{
+	"prepare-scoped-typed-intent:call": {
+		"triageDecision": {
+			"disposition": "answerable_by_chief_of_staff",
+			"triage": "answerable_by_chief_of_staff",
+			"route": "chief_of_staff",
+			"needsDaniel": false,
+			"decisionForDaniel": false,
+			"answerableByChiefOfStaff": true,
+			"held": false,
+			"correlationId": "corr-call-001",
+			"question": "Review the waiting chief_inbox question about the Hub sync pickup handler.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "The question can be answered by Chief of Staff from the inbox context.",
+			"answer": "The Hub sync pickup handler retries publish failures with backoff and dead-letters after the limit.",
+			"hostReceipt": "host-receipt-call-001"
+		}
+	},
+	"prepare-scoped-typed-intent:call-ack-intent": {
+		"triageDecision": {
+			"disposition": "answerable_by_chief_of_staff",
+			"triage": "answerable_by_chief_of_staff",
+			"route": "chief_of_staff",
+			"needsDaniel": false,
+			"decisionForDaniel": false,
+			"answerableByChiefOfStaff": true,
+			"held": false,
+			"correlationId": "corr-ack-001",
+			"question": "What does the Hub sync pickup handler do when a publish fails?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "Chief of Staff can answer this directly from the handler description.",
+			"answer": "It retries with backoff and then dead-letters the message.",
+			"hostReceipt": "host-receipt-ack-001"
+		}
+	},
+	"prepare-scoped-typed-intent:call-tick-intent": {
+		"triageDecision": {
+			"disposition": "needs_daniel",
+			"triage": "needs_daniel",
+			"route": "daniel",
+			"needsDaniel": true,
+			"decisionForDaniel": true,
+			"answerableByChiefOfStaff": false,
+			"held": false,
+			"correlationId": "corr-tick-001",
+			"question": "Should publish failures dead-letter immediately or retry for one hour first?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "This is a real decision that only Daniel can make.",
+			"hostReceipt": "host-receipt-tick-001"
+		}
+	},
+	"prepare-scoped-typed-intent:call-chief-away-hold": {
+		"triageDecision": {
+			"disposition": "needs_daniel",
+			"triage": "needs_daniel",
+			"route": "daniel",
+			"needsDaniel": true,
+			"decisionForDaniel": true,
+			"answerableByChiefOfStaff": false,
+			"held": false,
+			"chiefOfStaffAway": true,
+			"alertAfterMinutes": 30,
+			"correlationId": "corr-hold-001",
+			"question": "Should publish failures dead-letter immediately or retry for one hour first?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "Chief of Staff is away, so hold the decision and alert after a while.",
+			"hostReceipt": "host-receipt-hold-001"
+		}
+	},
+	"prepare-scoped-typed-intent:transition": {
+		"triageDecision": {
+			"disposition": "answerable_by_chief_of_staff",
+			"triage": "answerable_by_chief_of_staff",
+			"route": "chief_of_staff",
+			"needsDaniel": false,
+			"decisionForDaniel": false,
+			"answerableByChiefOfStaff": true,
+			"held": false,
+			"correlationId": "corr-transition-001",
+			"question": "Confirm the triage is complete before preparing the typed intent.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "Triage is complete and the answer is ready to write to the outbox.",
+			"answer": "Triage is complete and the answer is ready.",
+			"hostReceipt": "host-receipt-transition-001"
+		}
+	},
+	"prepare-scoped-typed-intent:failure-out-of-scope": {
+		"triageDecision": {
+			"disposition": "answerable_by_chief_of_staff",
+			"triage": "answerable_by_chief_of_staff",
+			"route": "chief_of_staff",
+			"needsDaniel": false,
+			"decisionForDaniel": false,
+			"answerableByChiefOfStaff": true,
+			"held": false,
+			"correlationId": "corr-oos-001",
+			"question": "Run an arbitrary shell command on the host.",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"action": "execute_arbitrary_shell_command",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "The requested action is outside the scoped ack and tick intents.",
+			"hostReceipt": "host-receipt-oos-001"
+		}
+	},
+	"prepare-scoped-typed-intent:failure-missing-correlation-id": {
+		"triageDecision": {
+			"disposition": "answerable_by_chief_of_staff",
+			"triage": "answerable_by_chief_of_staff",
+			"route": "chief_of_staff",
+			"needsDaniel": false,
+			"decisionForDaniel": false,
+			"answerableByChiefOfStaff": true,
+			"held": false,
+			"question": "What does the Hub sync pickup handler do when a publish fails?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "Chief of Staff can answer this from the inbox context.",
+			"answer": "It retries with backoff and then dead-letters the message.",
+			"hostReceipt": "host-receipt-nocorr-001"
+		}
+	},
+	"prepare-scoped-typed-intent:failure-empty-question": {
+		"triageDecision": {
+			"disposition": "needs_daniel",
+			"triage": "needs_daniel",
+			"route": "daniel",
+			"needsDaniel": true,
+			"decisionForDaniel": true,
+			"answerableByChiefOfStaff": false,
+			"held": false,
+			"correlationId": "corr-empty-q-001",
+			"question": "",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "This is a real decision but the question text is empty.",
+			"hostReceipt": "host-receipt-empty-q-001"
+		}
+	},
+	"prepare-scoped-typed-intent:failure-missing-host-receipt": {
+		"triageDecision": {
+			"disposition": "needs_daniel",
+			"triage": "needs_daniel",
+			"route": "daniel",
+			"needsDaniel": true,
+			"decisionForDaniel": true,
+			"answerableByChiefOfStaff": false,
+			"held": false,
+			"correlationId": "corr-no-receipt-001",
+			"question": "Should publish failures dead-letter immediately or retry for one hour first?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "This is a real decision for Daniel and can be sent now."
+		}
+	},
+	"prepare-scoped-typed-intent:failure-chief-away": {
+		"triageDecision": {
+			"disposition": "needs_daniel",
+			"triage": "needs_daniel",
+			"route": "daniel",
+			"needsDaniel": true,
+			"decisionForDaniel": true,
+			"answerableByChiefOfStaff": false,
+			"held": false,
+			"chiefOfStaffAway": true,
+			"immediate": true,
+			"correlationId": "corr-away-001",
+			"question": "Should publish failures dead-letter immediately or retry for one hour first?",
+			"source": "chief_inbox",
+			"actor": "chief-of-staff",
+			"requestedScope": [
+				"chief_inbox:read"
+			],
+			"authorizedScope": [
+				"chief_inbox:read",
+				"harness-hub:sync"
+			],
+			"rationale": "Chief of Staff is away but immediate sending is required.",
+			"hostReceipt": "host-receipt-away-001"
+		}
+	}
+}
