@@ -25,7 +25,6 @@ const statusLabels: Record<SendCardPhase, string> = {
 };
 
 const editablePhases: readonly SendCardPhase[] = ['draft', 'editing', 'edited', 'failed'];
-const discardablePhases: readonly SendCardPhase[] = [...editablePhases, 'unconfirmed'];
 
 /** Returns the URL only when it is a well-formed https address. */
 export function verifiedHttpsLink(value?: string): string | undefined {
@@ -52,26 +51,31 @@ export function fieldsFor(draft: HomeOutgoingDraft, body: string): HomeOutgoingF
 	return { to, cc, subject, body };
 }
 
+export function hasDeliveryReceipt(draft: HomeOutgoingDraft): boolean {
+	return draft.status === 'sent' && draft.delivery === 'idle' && !!draft.receipt;
+}
+
 function phaseOf(
 	draft: HomeOutgoingDraft,
 	local: SendCardLocalState,
 	changed: boolean
 ): SendCardPhase {
-	if (draft.status === 'sent') return 'sent';
+	if (draft.status === 'sent') return hasDeliveryReceipt(draft) ? 'sent' : 'unconfirmed';
 	if (draft.status === 'discarded') return 'discarded';
-	if (draft.delivery === 'unconfirmed' || local.uncertainRevision === draft.revision) {
+	if (local.uncertainRevision === draft.revision) {
 		return 'unconfirmed';
 	}
-	if (draft.delivery === 'failed') return 'failed';
-	if (draft.delivery === 'sending' || local.sendingRevision === draft.revision) return 'sending';
+
+	if (local.sendingRevision === draft.revision) return 'sending';
+	if (draft.delivery !== 'idle') return draft.delivery;
 	if (local.focused) return 'editing';
 	return changed ? 'edited' : 'draft';
 }
 
 function hintFor(phase: SendCardPhase): string | undefined {
 	if (phase === 'editing') return 'Send uses exactly this text';
-	if (phase === 'edited') return 'Your version will be sent';
-	if (phase === 'draft') return 'Tap the text to change it';
+	if (phase === 'edited') return 'Save changes before reviewing this version';
+	if (phase === 'draft') return 'Choose Edit to change the text';
 	return undefined;
 }
 
@@ -106,7 +110,7 @@ function permissionsFor(phase: SendCardPhase, unlocked: boolean) {
 	return {
 		canEdit,
 		canSend: canEdit && unlocked,
-		canDiscard: discardablePhases.includes(phase),
+		canDiscard: canEdit,
 		canRetry: phase === 'failed' && unlocked
 	};
 }
@@ -162,6 +166,7 @@ async function saveAndSend(
 		if (!actions.edit) return 'not-saved';
 		try {
 			await actions.edit(version, fieldsFor(draft, local.text ?? draft.message.body));
+			return 'saved';
 		} catch {
 			return 'not-saved';
 		}
@@ -175,7 +180,7 @@ async function saveAndSend(
 	}
 }
 
-/** Saves any unsaved edit, then sends once. Ignored while a send is already in flight. */
+/** Saves edits for fresh review or sends the reviewed host version once. Ignored while a send is already in flight. */
 export async function commitSend(
 	draft: HomeOutgoingDraft,
 	local: SendCardLocalState,
@@ -205,4 +210,10 @@ export async function undoChanges(
 	if (draft.message.body !== local.originalBody) {
 		await edit({ id: draft.id, revision: draft.revision }, fieldsFor(draft, local.originalBody));
 	}
+}
+
+/** Remount local edits and confirmation whenever the reviewed message or authority changes. */
+export function draftScope(draft: HomeOutgoingDraft) {
+	const { id, revision, message, canSend, status, delivery } = draft;
+	return JSON.stringify([id, revision, message, canSend, status, delivery]);
 }

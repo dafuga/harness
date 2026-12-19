@@ -5,6 +5,7 @@ import type {
 } from '../../src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import {
 	commitSend,
+	draftScope,
 	deriveSendCardState,
 	undoChanges
 } from '../../src/components/projects-sessions/hub-home/hubSendCardState';
@@ -38,7 +39,7 @@ describe('Send card transitions', () => {
 		const draft = draftOf();
 		const local = localOf();
 		expect(deriveSendCardState(draft, local).phase).toBe('draft');
-		expect(deriveSendCardState(draft, local).hint).toBe('Tap the text to change it');
+		expect(deriveSendCardState(draft, local).hint).toBe('Choose Edit to change the text');
 
 		local.focused = true;
 		expect(deriveSendCardState(draft, local).phase).toBe('editing');
@@ -53,7 +54,7 @@ describe('Send card transitions', () => {
 		const blurred = deriveSendCardState(draft, local);
 		expect(blurred.phase).toBe('edited');
 		expect(blurred.chipLabel).toBe('Edited by you');
-		expect(blurred.hint).toBe('Your version will be sent');
+		expect(blurred.hint).toBe('Save changes before reviewing this version');
 		expect(blurred.body).toBe('Bring the chess clock and the bag.');
 
 		await undoChanges(draft, local, async () => undefined);
@@ -117,7 +118,7 @@ describe('Send card double-send lock', () => {
 });
 
 describe('Send card save and failure', () => {
-	test('edits are saved and sent with the same revision', async () => {
+	test('a saved edit requires fresh confirmation and never sends the old revision', async () => {
 		const draft = draftOf();
 		const local = localOf({ focused: false, text: 'Bring the chess clock, please.' });
 		const versions: { step: string; revision: number }[] = [];
@@ -129,11 +130,8 @@ describe('Send card save and failure', () => {
 				versions.push({ step: 'send', revision: version.revision });
 			}
 		});
-		expect(result).toBe('requested');
-		expect(versions).toEqual([
-			{ step: 'edit', revision: 3 },
-			{ step: 'send', revision: 3 }
-		]);
+		expect(result).toBe('saved');
+		expect(versions).toEqual([{ step: 'edit', revision: 3 }]);
 	});
 
 	test('a thrown send is unconfirmed and cannot be retried', async () => {
@@ -157,6 +155,7 @@ describe('Send card receipt labels', () => {
 		const view = deriveSendCardState(
 			draftOf({
 				status: 'sent',
+				receipt: {},
 				message: { ...draftOf().message, body: 'Edited text' }
 			}),
 			localOf({ settledAt: sentAt })
@@ -190,6 +189,45 @@ describe('Send card receipt labels', () => {
 		expect(view.phase).toBe('unconfirmed');
 		expect(view.canRetry).toBe(false);
 		expect(view.canSend).toBe(false);
-		expect(view.canDiscard).toBe(true);
+		expect(view.canDiscard).toBe(false);
 	});
+});
+
+test('a rejected save keeps text available for retry and never calls send', async () => {
+	const local = localOf({ text: 'New wording' });
+	const sent: string[] = [];
+	const actions = {
+		edit: async () => {
+			throw Error('offline');
+		},
+		send: () => {
+			sent.push('send');
+		}
+	};
+	expect(await commitSend(draftOf(), local, actions)).toBe('not-saved');
+	expect(local.text).toBe('New wording');
+	expect(await commitSend(draftOf(), local, { ...actions, edit: async () => {} })).toBe('saved');
+	expect(sent).toEqual([]);
+});
+
+test('confirmation is invalidated by version, channel, account, thread, recipients, or body changes', () => {
+	const draft = draftOf();
+	const scope = draftScope(draft);
+	for (const patch of [
+		{ id: 'other' },
+		{ revision: 4 },
+		{ canSend: false },
+		{ delivery: 'sending' as const }
+	])
+		expect(draftScope({ ...draft, ...patch })).not.toBe(scope);
+	for (const patch of [
+		{ channel: 'sms' as const },
+		{ account: 'work' },
+		{ thread: { label: 'other' } },
+		{ to: ['Mom'] },
+		{ cc: ['Mom'] },
+		{ body: 'different' }
+	]) {
+		expect(draftScope({ ...draft, message: { ...draft.message, ...patch } })).not.toBe(scope);
+	}
 });

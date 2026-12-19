@@ -1,3 +1,4 @@
+import HubHomeOutgoingDraftCard from '../../src/components/projects-sessions/hub-home/HubHomeOutgoingDraftCard.svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import HubChessBoard from '../../src/components/projects-sessions/hub-home/HubChessBoard.svelte';
@@ -42,12 +43,13 @@ const drawCard = (draft: HomeOutgoingDraft) =>
 	render(HubSendCard, { props: { draft, send: noop, discard: noop, edit: noop } }).body;
 
 describe('HubSendCard rendered states', () => {
-	test('draft shows channel, recipient, account, text and the tap hint', () => {
+	test('draft shows channel, recipient, account, text and explicit edit and copy controls', () => {
 		const html = drawCard(draftOf());
 		expect(html).toContain('iMessage to Dad');
 		expect(html).toContain('From your iMessage');
 		expect(html).toContain('Bring the old chess clock.');
-		expect(html).toContain('Tap the text to change it');
+		expect(html).toContain('data-action="edit"');
+		expect(html).toContain('data-action="copy"');
 		expect(html).toContain('Discard');
 		expect(html).toContain('>Send<');
 	});
@@ -172,7 +174,7 @@ describe('Send card email receipts', () => {
 		);
 		expect(email('http://example.com/x').receiptHref).toBeUndefined();
 		expect(email('javascript:alert(1)').receiptHref).toBeUndefined();
-		expect(email().statusLabel).toBe('Sent email');
+		expect(email().statusLabel).toBe('Delivery unconfirmed');
 	});
 });
 
@@ -190,4 +192,17 @@ test('initial local state keeps the agent draft as the Undo target', () => {
 		originalBody: 'Bring the old chess clock.',
 		focused: false
 	});
+});
+
+test('Chief of Staff shows the whole reviewed message and all recipient fields', () => {
+	const draft = draftOf();
+	draft.message.cc = ['second@example.com'];
+	draft.message.body = 'First line\n'.repeat(25) + 'Last line';
+	const html = render(HubHomeOutgoingDraftCard, {
+		props: { draft, send: noop, discard: noop, edit: noop }
+	}).body;
+	expect(html).toContain('second@example.com');
+	expect(html).toContain('Last line');
+	for (const action of ['edit', 'copy', 'send', 'discard'])
+		expect(html).toContain('data-action="' + action + '"');
 });

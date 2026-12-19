@@ -58,7 +58,7 @@ export interface SendCardViewState {
 	receiptHref?: string;
 }
 
-export type SendCommitResult = 'ignored' | 'not-saved' | 'requested' | 'unconfirmed';
+export type SendCommitResult = 'saved' | 'ignored' | 'not-saved' | 'requested' | 'unconfirmed';
 
 export interface SendCardActions {
 	edit?: HomeOutgoingActions['edit'];

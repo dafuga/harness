@@ -106,7 +106,9 @@ describe('list card summary: Send appears only when the whole draft fits in thre
 	});
 
 	test('a sent or discarded draft never offers a quick Send', () => {
-		expect(replyListSummary(task(), draft({ status: 'sent' })).showQuickSend).toBe(false);
+		expect(replyListSummary(task(), draft({ status: 'sent', receipt: {} })).showQuickSend).toBe(
+			false
+		);
 		expect(replyListSummary(task(), draft({ status: 'discarded' })).showQuickSend).toBe(false);
 	});
 
@@ -119,7 +121,7 @@ describe('list card summary: Send appears only when the whole draft fits in thre
 
 describe('replyTaskColumn: sent and discarded tasks leave Needs you for Done', () => {
 	test('sent-or-discarded-reply-leaves-needs-you-for-done', () => {
-		const sent = replyTaskColumn(task(), draft({ status: 'sent' }));
+		const sent = replyTaskColumn(task(), draft({ status: 'sent', receipt: {} }));
 		expect(sent.column).toBe('done');
 		expect(sent.label.startsWith('Sent')).toBe(true);
 
@@ -195,7 +197,7 @@ describe('HubReplyDetail markup', () => {
 		expect(html).toContain('Your reply');
 		expect(html).toContain('Send uses exactly this text');
 		expect(html).toContain('Nothing is sent until you tap Send.');
-		expect(html).toContain('Undo changes');
+		expect(html).toContain('>Edit<');
 		expect(html).toContain('>Send<');
 		expect(html).toContain('History');
 		expect(html).toContain('Family drafted the reply');
@@ -203,7 +205,7 @@ describe('HubReplyDetail markup', () => {
 	});
 
 	test('renders-sent-done-state-after-send', () => {
-		const html = detail(task({ editedByUser: true }), draft({ status: 'sent' }));
+		const html = detail(task({ editedByUser: true }), draft({ status: 'sent', receipt: {} }));
 		expect(html).toContain('Done');
 		expect(html).toContain('Sent exactly as shown. The item moved to Done.');
 		expect(html).toContain('edited by you');
@@ -216,4 +218,15 @@ describe('HubReplyDetail markup', () => {
 		expect(html).toContain('Discarded. The item moved to Done.');
 		expect(html).not.toContain('Undo changes');
 	});
+});
+
+test('a missing receipt never completes a reply or permits a duplicate send', () => {
+	const missing = draft({ status: 'sent' });
+	expect(replyTaskColumn(task(), missing).column).toBe('needs');
+	expect(detail(task(), missing)).not.toContain('Sent exactly');
+	for (const delivery of ['sending', 'unconfirmed'] as const) {
+		const pending = draft({ delivery });
+		expect(listCard(task(), pending)).not.toContain('>Send<');
+		expect(detail(task(), pending)).not.toContain('Sent exactly');
+	}
 });

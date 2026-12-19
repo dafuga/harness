@@ -1,4 +1,5 @@
 // @harness-uid u_sg3zuxiaot
+import { hasDeliveryReceipt } from './hubSendCardState';
 import type { HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 import type {
 	HubReplyArea,
@@ -15,7 +16,7 @@ export const replyListMaxLines = 3;
 export const replyListMaxChars = 180;
 
 export const replyHelperCopy =
-	'Nothing is sent until you tap Send. Send closes this item; Discard closes it without sending.';
+	'Nothing is sent until you tap Send. Review the recipient and confirm before delivery.';
 
 export const replyAreaLabels: Record<HubReplyArea, string> = {
 	work: 'Work',
@@ -37,7 +38,10 @@ function truncatedPreview(body: string): string {
 /** Builds the compact list-card summary for a reply-ready task. */
 export function replyListSummary(task: HubReplyTask, draft: HomeOutgoingDraft): ReplyListSummary {
 	const fits = replyBodyFits(draft.message.body);
-	const sendable = draft.status === 'draft' && draft.canSend !== false;
+	const sendable =
+		draft.status === 'draft' &&
+		draft.canSend !== false &&
+		['idle', 'failed'].includes(draft.delivery);
 	return {
 		title: task.title,
 		preview: fits ? draft.message.body : truncatedPreview(draft.message.body),
@@ -50,7 +54,7 @@ export function replyListSummary(task: HubReplyTask, draft: HomeOutgoingDraft): 
 /** Places a reply task in Needs you while it is a draft, and in Done once it is sent or discarded. */
 export function replyTaskColumn(task: HubReplyTask, draft: HomeOutgoingDraft): ReplyTaskState {
 	const id = task.id;
-	if (draft.status === 'sent') return { id, column: 'done', label: 'Sent' };
+	if (hasDeliveryReceipt(draft)) return { id, column: 'done', label: 'Sent' };
 	if (draft.status === 'discarded') return { id, column: 'done', label: 'Discarded' };
 	return { id, column: 'needs', label: 'Reply ready' };
 }

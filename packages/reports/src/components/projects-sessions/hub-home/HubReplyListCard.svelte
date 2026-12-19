@@ -3,7 +3,9 @@
 <!-- @harness-uid u_5rr43vn4s2 -->
 <script lang="ts">
 	import '../../../lib/styles/hub-home/personal-replies.css';
-	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
+	import DraftCard from './DraftCard.svelte';
+	import { draftScope } from './hubSendCardState';
+
 	import type { HomeOutgoingDraft, HomeOutgoingVersion } from './hubHomeOutgoingDraft.types';
 	import { replyAreaTag, replyListSummary, replyTaskColumn } from './hubReplyTasks';
 	import type { HubReplyScope, HubReplyTask } from './hubReplyTasks.types';
@@ -28,17 +30,6 @@
 	const placed = $derived(replyTaskColumn(task, draft));
 	const area = $derived(replyAreaTag(task, scope));
 	const chip = $derived(placed.column === 'done' ? placed.label : summary.chip);
-	let pending = $state(false);
-
-	async function quickSend() {
-		if (pending || !summary.showQuickSend) return;
-		pending = true;
-		try {
-			await send({ id: draft.id, revision: draft.revision });
-		} finally {
-			pending = false;
-		}
-	}
 </script>
 
 <hx-article class="reply-card" aria-labelledby={titleId} data-column={placed.column}>
@@ -47,13 +38,15 @@
 		{#if area}<hx-span class="reply-area">{area}</hx-span>{/if}
 	</hx-div>
 	<hx-h3 id={titleId} class="reply-card-title">{summary.title}</hx-h3>
-	<hx-p class="reply-card-preview"><LinkifiedText text={summary.preview} /></hx-p>
-	<hx-footer class="reply-card-actions">
-		<hx-button type="button" class="reply-open" onclick={() => open(task)}>Open</hx-button>
-		{#if summary.showQuickSend}
-			<hx-button type="button" class="reply-send" disabled={pending} onclick={quickSend}
-				>{pending ? 'Sending' : 'Send'}</hx-button
-			>
-		{/if}
-	</hx-footer>
+
+	{#if task.id === draft.id}
+		{#key draftScope(draft)}
+			<DraftCard
+				{draft}
+				send={summary.showQuickSend ? send : undefined}
+				preview={summary.preview}
+				open={() => open(task)}
+			/>
+		{/key}
+	{:else}<hx-p>Reply unavailable</hx-p>{/if}
 </hx-article>
