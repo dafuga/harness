@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { taskUsage } from '../../agents-providers/module-task-runner-adapter/taskUsage';
 import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { CodexCounters } from './trackerManagedCodexUsage.types';
-import { trackerManagedToken } from './trackerManagedLaunchReceipt';
+import { trackerManagedToken, trackerManagedWorkingDirectory } from './trackerManagedLaunchReceipt';
 import type { TrackerHostLaunchPort } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type { TrackerReceiptUsage } from '../../../services/agents-providers/TrackerDispatcherService.types';
 
@@ -28,7 +28,8 @@ export function trackerManagedCodexUsage(
 		const attempt = trackerManagedToken(run.node, attemptKey(run));
 		if (run.cli !== 'codex' || run.started_at === null || run.session_id !== attempt)
 			return undefined;
-		return ownedRolloutUsage(roots, join(directory, attempt, 'worktree'), run.started_at, signal);
+		const worktree = trackerManagedWorkingDirectory(directory, run.node, attemptKey(run));
+		return ownedRolloutUsage(roots, worktree, run.started_at, signal);
 	};
 }
 

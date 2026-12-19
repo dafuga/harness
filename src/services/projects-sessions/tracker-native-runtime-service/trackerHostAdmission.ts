@@ -27,23 +27,20 @@ import { trackerTaskTable } from './trackerTaskTable';
 import { trackerMuseKeyAdmissionHold } from '../../../utils/projects-sessions/trackerMuseKey';
 
 export const trackerHostCapacityHold = 'Tracker host is at session capacity';
+export const trackerHostCheckoutHold = 'waiting for another repository checkout on this computer';
 
 export function trackerHostAdmission(
 	store: TrackerPersistenceService,
-	{
-		config,
-		adapter,
-		routeFor,
-		hostResources,
-		now = Date.now
-	}: {
+	options: {
 		config: TrackerHostLaunchConfig;
 		adapter?: TrackerHostAdapterConfig;
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
+		checkoutBusy?: () => boolean;
 		now?: () => number;
 	}
 ): TrackerDispatchPolicy['admit'] {
+	const { config, adapter, routeFor, hostResources, checkoutBusy, now = Date.now } = options;
 	const cap = trackerHostSessionCap(store.node, config);
 	const hostHold = trackerHostResourceAdmission(store, config, {
 		resources: hostResources,
@@ -53,7 +50,8 @@ export function trackerHostAdmission(
 		const route = routeFor(item);
 		if (!route || !configuredLane(config, route))
 			return 'no approved Tracker repository or platform for this node';
-		if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
+		const busy = hostSlotHold(store, cap, { item, route, checkoutBusy });
+		if (busy) return busy;
 		const unavailable =
 			trackerMuseKeyAdmissionHold(item) ??
 			providerAdmissionHold(store, rung, now(), { config, route, item });
@@ -63,6 +61,22 @@ export function trackerHostAdmission(
 		const adapterDue = intent.source === 'due' && item.adapterDueOwner === store.node;
 		return adapterDue ? adapterDueDiskHold({ config, route, dueDisk: adapter?.dueDisk }) : null;
 	};
+}
+
+function hostSlotHold(
+	store: TrackerPersistenceService,
+	cap: number,
+	{
+		item,
+		route,
+		checkoutBusy
+	}: { item: TrackerDispatchItem; route: TrackerHostTarget; checkoutBusy?: () => boolean }
+): string | null {
+	if (occupiedHostSlots(store) >= cap) return trackerHostCapacityHold;
+	if (!checkoutBusy?.() || !('repo' in route) || item.checkout?.mode === 'none') return null;
+	return trackerRouteBackend(route) === 'native' && route.worktree === false
+		? null
+		: trackerHostCheckoutHold;
 }
 
 export function trackerHostSessionCap(node: string, config: TrackerHostLaunchConfig): number {

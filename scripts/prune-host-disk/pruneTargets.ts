@@ -81,7 +81,10 @@ function scanAttemptWorktrees(
 	for (const child of readdirSync(attemptPath, { withFileTypes: true })) {
 		if (!child.isDirectory()) continue;
 		const candidate = join(attemptPath, child.name);
-		if (!existsSync(join(candidate, '.git'))) continue;
+		if (!existsSync(join(candidate, '.git'))) {
+			if (child.name === 'workspace') reclaimedWorktrees.push(candidate);
+			continue;
+		}
 		const verdict = isCleanRemoteWorktree(candidate);
 		if (verdict.ok) reclaimedWorktrees.push(candidate);
 		else skippedWorktrees.push({ path: candidate, reason: verdict.reason });

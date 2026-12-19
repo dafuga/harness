@@ -16,6 +16,7 @@ import {
 } from './trackerWorkstream';
 import { trackerTextFields as textFields } from './trackerTextFields';
 import { trackerMapLink } from './trackerMapLink';
+import { normalizeTrackerCheckout } from './trackerCheckout';
 import type {
 	TrackerItemClock,
 	TrackerItemFields,
@@ -58,6 +59,7 @@ const normalizers = {
 	callback: normalizeCallback,
 	repo: normalizeRepo,
 	map: normalizeMap,
+	checkout: normalizeTrackerCheckout,
 	every: normalizeRecurrence,
 	every_tz: normalizeTimeZone,
 	occurrence: normalizeInstant,

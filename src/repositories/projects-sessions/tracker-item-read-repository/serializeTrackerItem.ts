@@ -1,4 +1,5 @@
 // @harness-uid u_xba7ieg4je
+import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import { isPrivateTrackerReviewNote } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
 import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerAnswerFields } from './trackerAnswerFields';
@@ -49,6 +50,7 @@ export function serializeTrackerItem(
 		auto: nullIfEmpty(row.auto),
 		project: nullIfEmpty(row.project),
 		repo: nullIfEmpty(row.repo),
+		...(row.checkout && { checkout: readTrackerCheckout(row.checkout) }),
 		computer: nullIfEmpty(row.computer),
 		...launchFields(row, now),
 		model: nullIfEmpty(row.model),

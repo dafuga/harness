@@ -30,6 +30,16 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal, options?: La
 	const git = (...args: string[]) => runner.command('git', args);
 	return {
 		async checkout() {
+			const sparse = await runner.tryCommand('git', [
+				'config',
+				'--bool',
+				'--get',
+				'core.sparseCheckout'
+			]);
+			if (sparse.ok && sparse.stdout === 'true')
+				throw new ExpectedCliError(
+					'Landing from a sparse checkout is not supported. Run `git sparse-checkout disable` or land from a full checkout.'
+				);
 			const branch = await git('symbolic-ref', '--short', 'HEAD');
 			if (
 				['main', 'master', 'dev', 'staging', 'preprod', 'production'].includes(branch) ||

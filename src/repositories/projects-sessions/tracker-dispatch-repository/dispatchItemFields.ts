@@ -1,5 +1,6 @@
 // @harness-uid u_ksy76trvsj
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
+import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import {
 	describeTrackerScheduleHold,
 	trackerScheduleHold
@@ -46,6 +47,7 @@ export function dispatchItem(
 		start: row.start,
 		project: row.project,
 		repo: row.repo,
+		...(readTrackerCheckout(row.checkout) && { checkout: readTrackerCheckout(row.checkout) }),
 		computer: row.computer,
 		model: row.model,
 		explicit_model: row.explicit_model,

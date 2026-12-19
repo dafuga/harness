@@ -94,6 +94,7 @@ export async function startTrackerHost(
 		cpuBudget?: number;
 		sessionName?: string;
 		resume?: TrackerHostStartRequest['resume'];
+		checkout?: TrackerHostStartRequest['checkout'];
 	},
 	signal: AbortSignal
 ): Promise<TrackerDispatchEvent | undefined> {
@@ -104,7 +105,8 @@ export async function startTrackerHost(
 		brief,
 		cpuBudget,
 		sessionName,
-		resume
+		resume,
+		checkout
 	} = input;
 	const result = await driver.start(
 		{
@@ -119,6 +121,7 @@ export async function startTrackerHost(
 			queuedAt: run.queued_at,
 			...(cpuBudget && { cpuBudget }),
 			...(resume && { resume }),
+			...(checkout && { checkout }),
 			sessionName
 		},
 		signal

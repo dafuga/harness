@@ -7,6 +7,7 @@ import type { TrackerTaskType } from '../../utils/agents-providers/classifyTrack
 import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAttachment.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAskOption } from '../../utils/projects-sessions/trackerAskOptions.types';
+import type { TrackerCheckoutSpec } from '../../utils/projects-sessions/trackerCheckout.types';
 import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
 import type { TrackerMapFields, TrackerMapProgressRow } from './TrackerMapProgressRepository.types';
 import type {
@@ -17,7 +18,7 @@ import type {
 import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 
-type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit';
+type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit' | 'checkout';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 
@@ -98,6 +99,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		auto: string | null;
 		project: string | null;
 		repo: string | null;
+		checkout?: TrackerCheckoutSpec;
 		computer: string | null;
 		launch_target: string | null;
 		launch_source: string | null;

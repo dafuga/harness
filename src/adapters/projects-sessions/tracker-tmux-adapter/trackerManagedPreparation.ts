@@ -123,10 +123,19 @@ function checkoutLocation(
 	{ cwd, detached, resumed }: TrackerCheckoutPlace
 ) {
 	if (resumed)
-		return `Tracker is resuming the crashed session in its checkout at ${cwd}. Keep its branch and uncommitted changes, and preserve other sessions’ changes.`;
-	return detached && 'repo' in input
-		? `The host created a private git worktree at ${cwd}, detached from the checkout at ${input.repo}. Create your branch in the task checkout with \`git switch -c <branch>\` and leave the source checkout to its owner.`
-		: `This task runs in place at ${cwd}. Preserve other sessions’ changes.`;
+		return input.checkout?.mode === 'none'
+			? `Tracker is resuming the crashed session in its private working folder at ${cwd}.`
+			: `Tracker is resuming the crashed session in its checkout at ${cwd}. Keep its branch and uncommitted changes, and preserve other sessions’ changes.`;
+	if (input.checkout?.mode === 'none')
+		return `The host created an empty private working folder at ${cwd} with no repository checkout.`;
+	if (detached && 'repo' in input) {
+		const sparse =
+			input.checkout?.mode === 'sparse'
+				? `sparse git worktree at ${cwd} (paths: ${input.checkout.paths.join(', ')})`
+				: `git worktree at ${cwd}`;
+		return `The host created a private ${sparse}, detached from the checkout at ${input.repo}. Create your branch in the task checkout with \`git switch -c <branch>\` and leave the source checkout to its owner.`;
+	}
+	return `This task runs in place at ${cwd}. Preserve other sessions’ changes.`;
 }
 
 async function checkoutInstructions(
@@ -136,7 +145,7 @@ async function checkoutInstructions(
 ) {
 	const location = checkoutLocation(input, place);
 	const { cwd } = place;
-	if (!('repo' in input)) return location;
+	if (!('repo' in input) || input.checkout?.mode === 'none') return location;
 	// Ask Git to match the owner locally. Only config key names can reach stdout.
 	const remote = await runTrackerHostCommand(
 		'/usr/bin/git',

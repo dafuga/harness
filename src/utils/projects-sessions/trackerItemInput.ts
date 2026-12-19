@@ -15,6 +15,7 @@ import { trackerModelChoiceFields } from './trackerModelChoiceFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerItemApiFields as apiFields } from './trackerItemApiFields';
+import { normalizeSparsePaths } from './trackerCheckout';
 
 export function trackerItemInput(
 	body: TrackerItemInput,
@@ -121,8 +122,23 @@ function applyAliases(
 	if (body.callback !== undefined) fields.callback = body.callback;
 	if (body.callback_url) fields.callback = { url: body.callback_url, node };
 	if (body.callback_cmd) fields.callback = { cmd: body.callback_cmd, node };
+	applyCheckoutAliases(fields, body);
 	if (body.flag || body.question) fields.needs_daniel = 1;
 	if (fields.needs_daniel) fields.resolved = 0;
+}
+
+function applyCheckoutAliases(
+	fields: Record<string, TrackerItemValue>,
+	body: TrackerItemInput
+): void {
+	const noRepo = body.no_repo === true;
+	const sparse = body.sparse;
+	const hasSparse = Array.isArray(sparse) ? sparse.length > 0 : Boolean(sparse);
+	if (noRepo && hasSparse) throw trackerItemError('--no-repo conflicts with --sparse');
+	if ((noRepo || hasSparse) && body.checkout !== undefined)
+		throw trackerItemError('--checkout conflicts with --no-repo and --sparse');
+	if (noRepo) fields.checkout = { mode: 'none' };
+	else if (hasSparse) fields.checkout = { mode: 'sparse', paths: normalizeSparsePaths(sparse) };
 }
 
 export function trackerNextStepFields(value: TrackerItemValue): TrackerItemInput {

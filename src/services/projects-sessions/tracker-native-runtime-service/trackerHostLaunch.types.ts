@@ -13,6 +13,7 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
 import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
+import type { TrackerCheckoutSpec } from '../../../utils/projects-sessions/trackerCheckout.types';
 import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
 
 export type ClaudeStartupFailure = z.infer<typeof claudeStartupFailure>;
@@ -61,6 +62,8 @@ export type TrackerHostStartRequest = TrackerHostTarget & {
 	sessionName?: string;
 	/** The crashed attempt on this computer whose checkout and conversation this one continues. */
 	resume?: { key: string };
+	/** Task-level repository checkout mode: empty workspace (`none`) or sparse paths (`sparse`). */
+	checkout?: TrackerCheckoutSpec;
 };
 
 export interface TrackerHostLaunchPort {
@@ -87,6 +90,8 @@ export interface TrackerHostLaunchPort {
 		signal: AbortSignal
 	): Promise<number>;
 	confirmNeverStarted?: TrackerDispatchRunner['confirmNeverStarted'];
+	/** Whether a git worktree checkout is currently in progress on this computer. */
+	checkoutBusy?(): boolean;
 }
 
 export interface TrackerVerifyResult {

@@ -189,6 +189,7 @@ async function launchApprovedItem(
 			reservation,
 			cpuBudget,
 			resume: trackerHostResume(store, item, reservation.run),
+			...(item.checkout && { checkout: item.checkout }),
 			sessionName: trackerRouteSessionName(item, route),
 			brief: formatTrackerHostBrief(item, instructions, {
 				launch: trackerLaunchContext(store, item, reservation.run, { route, ...launchClock }),
