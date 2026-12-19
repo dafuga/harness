@@ -116,33 +116,33 @@ describe('HubSendCard sending and chess', () => {
 	});
 });
 
-describe('HubChessBoard', () => {
-	test('personal chat renders one board only for the agent who owns the position', () => {
-		const chat = (agentId: string) =>
-			render(HubPersonalChatOverlay, {
-				props: {
-					agent: {
-						id: 'dad',
-						name: 'Dad',
-						area: 'personal',
-						status: { label: 'Your move', tone: 'needs' },
-						activity: 'Chess',
-						followsLabel: 'Dad'
-					},
-					chess: { agentId, fen: fenAfterBf5, lastMove: { from: 'c8', to: 'f5', san: 'Bf5' } },
-					drafts: [],
-					onSendMessage: noop,
-					onOpenDetail: noop,
-					onClose: noop,
-					draftActions: { send: noop, discard: noop, edit: noop }
-				}
-			}).body;
-		const html = chat('dad');
-		expect(html.match(/class="chess-square"/g)).toHaveLength(64);
-		expect(html).toContain('Chess board, white to move, after Bf5.');
-		expect(chat('other')).not.toContain('chess-figure');
-	});
+test('personal chat renders one board only for the agent who owns the position', () => {
+	const chat = (agentId: string) =>
+		render(HubPersonalChatOverlay, {
+			props: {
+				agent: {
+					id: 'dad',
+					name: 'Dad',
+					area: 'personal',
+					status: { label: 'Your move', tone: 'needs' },
+					activity: 'Chess',
+					followsLabel: 'Dad'
+				},
+				chess: { agentId, fen: fenAfterBf5, lastMove: { from: 'c8', to: 'f5', san: 'Bf5' } },
+				drafts: [],
+				onSendMessage: noop,
+				onOpenDetail: noop,
+				onClose: noop,
+				draftActions: { send: noop, discard: noop, edit: noop }
+			}
+		}).body;
+	const html = chat('dad');
+	expect(html.match(/class="chess-square"/g)).toHaveLength(64);
+	expect(html).toContain('Chess board, white to move, after Bf5.');
+	expect(chat('other')).not.toContain('chess-figure');
+});
 
+describe('HubChessBoard', () => {
 	test('parses the FEN into 64 squares with Unicode pieces and marks the last move', () => {
 		const html = render(HubChessBoard, {
 			props: {
