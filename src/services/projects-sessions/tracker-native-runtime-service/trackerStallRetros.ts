@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerSequencedOperation } from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
+import { heldBlockReason } from '../../agents-providers/tracker-dispatcher-service/runMonitor';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { isTrackerBlockedOnDaniel } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
@@ -111,6 +112,8 @@ function eligibleParent(
 }
 
 function expectedWait(item: TrackerItem, { kind, reason }: TrackerStallEvent) {
+	// The dispatcher saw the hold; the answer may have arrived before the hub reads this.
+	if (reason === heldBlockReason) return true;
 	const awaiting = isTrackerAwaitingAnswer(item);
 	const directQuestion =
 		reason === item.question || /unanswered question|without a reason$/i.test(reason);

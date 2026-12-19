@@ -54,7 +54,8 @@ function monitorLost(
 	const reason = 'Managed tmux session disappeared';
 	const lost = finishRun(run, { outcome: 'abandoned', reason, now: clock.now, usage: event.usage });
 	const route = item && clock.policy.mapFallback?.(item, lost);
-	if (item?.status === 'blocked' && route) return monitorBlocked(snapshot, run, event, clock);
+	if (item?.status === 'blocked' && (route || (item.awaitingAnswer && !item.blockedReason)))
+		return monitorBlocked(snapshot, run, event, clock);
 	if (item && route !== undefined && item.status !== 'blocked')
 		return failRun(snapshot, run, { outcome: 'abandoned', reason, usage: event.usage }, clock);
 	return {
@@ -141,6 +142,9 @@ function finishExitedRun(
 	return failRun(snapshot, run, failure, clock);
 }
 
+/** A held ask keeps its reason private; the receipt records the wait without its text. */
+export const heldBlockReason = 'held for an answer';
+
 function monitorBlocked(
 	snapshot: TrackerDispatchSnapshot,
 	run: TrackerRunReceipt,
@@ -151,7 +155,7 @@ function monitorBlocked(
 	const { policy, now } = clock;
 	const failure = {
 		outcome: 'blocked' as const,
-		reason: item.blockedReason ?? 'run blocked',
+		reason: item.blockedReason ?? (item.awaitingAnswer ? heldBlockReason : 'run blocked'),
 		usage: event.usage
 	};
 	const finished = finishRun(run, { ...failure, now });
