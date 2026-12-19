@@ -17,6 +17,7 @@ import {
 	synthetic402Policy
 } from '../../support/trackerJobsAuthority';
 import { mockRelayHub } from '../../support/trackerMacStartPermitsFixture';
+import { setupJobsRuntimeStartGuard } from '../../support/trackerJobsStartGuardFixture';
 
 const otherSpoke = 'dcnuc3';
 
@@ -187,5 +188,31 @@ test('MOCK attempt-level start receipts admit one fallback after synthetic 402 a
 		});
 	} finally {
 		await data.close();
+	}
+});
+
+test('MOCK trackerJobsRuntime admits attempt 1 and fallback attempt 2 once, blocks duplicate replay, and reports lease denial distinctly', async () => {
+	const env = await setupJobsRuntimeStartGuard();
+	try {
+		await env.runFallback('x97gkt4834', 'tok-4834');
+		expect(env.started).toEqual([
+			{ itemId: 'x97gkt4834', token: 'tok-4834', attempt: 1 },
+			{ itemId: 'x97gkt4834', token: 'tok-4834', attempt: 2 }
+		]);
+		const dupId = env.replayLatest('x97gkt4834');
+		await env.tick();
+		expect(env.started).toHaveLength(2);
+		const dupReason = env.failureOf('x97gkt4834', dupId);
+		expect(dupReason).toMatch(/duplicate|already recorded/i);
+		expect(dupReason).toContain(primary);
+		expect(dupReason).not.toMatch(/lease denied/i);
+		env.clock.stepHub(35_000);
+		env.seedDue('leasedeny1', 'tok-lease-deny');
+		await env.tick();
+		expect(env.started).toHaveLength(2);
+		expect(env.failureOf('leasedeny1')).toMatch(/lease denied/i);
+		expect(env.failureOf('leasedeny1')).not.toMatch(/duplicate|already recorded/i);
+	} finally {
+		await env.close();
 	}
 });
