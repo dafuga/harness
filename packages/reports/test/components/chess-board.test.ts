@@ -48,6 +48,15 @@ describe('ChessBoard rendered contract', () => {
 		expect(html).toContain('data-move-san="e3"');
 	});
 
+	test('hides a stale or explicitly rejected pick even when still suggested', () => {
+		for (const yourMove of ['Nc3', { san: 'Ke2', legal: false }]) {
+			const props = { position: fenKingsOnly, yourMove, suggestedMoves: [yourMove] };
+			const html = render(ChessBoard, { props }).body;
+			expect(html).not.toContain('Your move:');
+			expect(html).toContain('aria-pressed="false"');
+		}
+	});
+
 	test('accepts the HubChessBoard fen prop alias when position is omitted', () => {
 		const html = render(ChessBoard, {
 			props: {
