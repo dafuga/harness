@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_idmjszhc22 -->
 <script lang="ts">
+	import { reminderDraft } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
 	import { SvelteMap } from 'svelte/reactivity';
 	import SchedulesPage from './SchedulesPage.svelte';
 	import { onMount, tick } from 'svelte';
@@ -177,6 +178,17 @@
 		{busy}
 		status={status?.key === detail.key ? status.text : ''}
 		actions={actionable(detail)}
+		change={async (draft) => {
+			if (!detail || busy) throw new Error('Reminder unavailable');
+			const item = detail;
+			busy = true;
+			try {
+				await saveReminder(draft ?? reminderDraft(item.reminder), item.reminder, !draft);
+				status = { key: item.key, text: draft ? 'Reminder saved' : 'Reminder cancelled' };
+			} finally {
+				busy = false;
+			}
+		}}
 		tap={(until) => detail && void tap(detail, until)}
 		close={() => void closeDetail()}
 	/>

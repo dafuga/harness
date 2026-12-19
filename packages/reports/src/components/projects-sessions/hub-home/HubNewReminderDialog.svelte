@@ -11,12 +11,15 @@
 		NewReminderInput
 	} from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
 
+	import { untrack } from 'svelte';
 	let {
+		initial,
 		scope,
 		date,
 		onSubmit,
 		onClose
 	}: {
+		initial?: NewReminderInput;
 		scope: HubScope;
 		/** The Lisbon date the reminder starts on: the selected day. */
 		date: string;
@@ -24,8 +27,8 @@
 		onClose: () => void;
 	} = $props();
 
-	let title = $state('');
-	let time = $state('');
+	let title = $state(untrack(() => initial?.title ?? ''));
+	let time = $state(untrack(() => initial?.time ?? ''));
 	let pickedArea = $state<HubCalendarArea | null>(null);
 	let pickedDate = $state<string | null>(null);
 	let busy = $state(false);
@@ -58,7 +61,7 @@
 	}
 </script>
 
-<Modal isOpen title="New reminder" variant="section" {onClose}>
+<Modal isOpen title={initial ? 'Edit reminder' : 'New reminder'} variant="section" {onClose}>
 	<hx-form class="hc-new-form" onsubmit={save} data-harness-component="new-reminder">
 		<hx-label class="hc-field">
 			<hx-span class="hc-label">Reminder</hx-span>
@@ -108,7 +111,7 @@
 		<hx-div class="hc-form-actions">
 			<hx-button class="hc-secondary" type="button" onclick={onClose}>Cancel</hx-button>
 			<hx-button class="hc-primary" type="submit" disabled={!canSave || busy}
-				>Add reminder</hx-button
+				>{initial ? 'Save changes' : 'Add reminder'}</hx-button
 			>
 		</hx-div>
 	</hx-form>

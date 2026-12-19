@@ -1,4 +1,5 @@
 // @harness-uid u_qhdifpyhqs
+import { scheduleTarget } from './homeChatInput';
 import type {
 	HomeAgent,
 	HomeAgentTask,
@@ -106,12 +107,8 @@ export function homeShowsDecision(
 	input: HomeChatInput
 ): boolean {
 	if (!snapshot) return false;
-	if (input.armed)
-		return (
-			snapshot.reminders?.some(
-				(entry) => entry.itemId === input.itemId && entry.at === input.armed
-			) ?? false
-		);
+	const scheduled = scheduleTarget(snapshot, input);
+	if (scheduled !== undefined) return scheduled;
 	const ask = completeHomeSnapshot(snapshot).openAsks.find(
 		(entry) =>
 			entry.itemId === input.itemId &&

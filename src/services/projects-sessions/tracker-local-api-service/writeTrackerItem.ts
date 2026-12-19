@@ -19,6 +19,9 @@ import {
 import { trackerResponse } from './trackerLocalResponse';
 import {
 	actionableSchedule,
+	reminderChange,
+	scheduleActions,
+	jobActionFields,
 	guardTrackerLaunchOverlap,
 	isTrackerLaunchCancellation,
 	isTrackerManualLaunch,
@@ -32,7 +35,7 @@ export async function writeTrackerItem(
 	[, id, verb]: string[],
 	ports: TrackerLocalApiDependencies
 ): Promise<Response | undefined> {
-	if (['POST/job-pause', 'POST/job-resume', 'POST/job-run'].includes(request.method + '/' + verb))
+	if (scheduleActions.has(request.method + '/' + verb))
 		return writeSchedule(request, id, verb, ports);
 	const route = itemRoute(request.method, { id, verb }, ports);
 	if (!route) return undefined;
@@ -185,6 +188,14 @@ async function writeSchedule(
 	const input = await readItemBody(request);
 	request.signal.throwIfAborted();
 	const { store, items, options } = ports;
+	if (verb.startsWith('reminder-')) {
+		const action = verb === 'reminder-edit' ? 'update' : 'ignore';
+		const route: TrackerItemRoute = { id, verb, action, manual: false, release: false };
+		return applyItemWrite(ports, route, {
+			actor: readActor(request.headers),
+			input: reminderChange(items, id, verb, input)
+		});
+	}
 	const job = items.getStored(id);
 	const resume = verb === 'job-resume';
 	if (
@@ -195,12 +206,7 @@ async function writeSchedule(
 	)
 		return trackerResponse(409, { error: 'job-changed' });
 	const now = (options.now ?? store.now)();
-	const pause = {
-		schedule_off: resume ? 0 : 1,
-		schedule_never: resume ? '0' : '1',
-		schedule_hold_reason: null
-	};
-	const fields = verb === 'job-run' ? { due: new Date(now).toISOString() } : pause;
+	const fields = jobActionFields(verb, now);
 	store.appendLocal({
 		itemId: id,
 		actor: readActor(request.headers),

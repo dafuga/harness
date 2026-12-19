@@ -1,9 +1,8 @@
-import { listedJob } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeAgent,
 	HomeChatInput,
 	HomeOpenAsk,
-	HomeReminder,
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { Actor } from 'collaboration';
@@ -179,14 +178,7 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 	);
 }
 function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	if (message.kind === 'reminder-create') return Array.isArray(snapshot.reminders);
-	if (message.jobVersion)
-		return listedJob(message, snapshot.scheduled) || listedJob(message, snapshot.overdue);
-	if (message.armed) return matchesListedReminder(message, snapshot.reminders);
-	return matchesCurrentItem(message, snapshot);
-}
-function matchesListedReminder(message: HomeChatInput, reminders: HomeReminder[] = []) {
-	return reminders.some((entry) => entry.itemId === message.itemId && entry.at === message.armed);
+	return scheduleTarget(snapshot, message) ?? matchesCurrentItem(message, snapshot);
 }
 
 function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {

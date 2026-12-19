@@ -77,6 +77,7 @@ export interface HomeOpenAsk {
 
 /** One upcoming reminder or dated to-do of Daniel's, listed under Upcoming reminders. */
 export interface HomeReminder {
+	editable?: true;
 	itemId: string;
 	title: string;
 	/** The listed time. Done and snooze name it, so a stale tap changes nothing. */

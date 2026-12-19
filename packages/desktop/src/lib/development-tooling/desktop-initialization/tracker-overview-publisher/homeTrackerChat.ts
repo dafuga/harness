@@ -1,5 +1,9 @@
 // @harness-uid u_zjp5ubofwd
-import { homeChatInput, listedJob } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import {
+	homeChatInput,
+	listedJob,
+	listedEdit
+} from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import { z } from 'zod';
 import type {
 	HomeChatInput,
@@ -52,6 +56,7 @@ function homeWrite(
 	home: Parameters<typeof deliverHomeChat>[1],
 	origin?: HomeAnswerOrigin
 ) {
+	if (input.reminderVersion) return reminderEdit(input, home.reminders);
 	if (input.kind.startsWith('job-'))
 		return jobWrite(input, [...(home.scheduled ?? []), ...(home.overdue ?? [])]);
 	return input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home, origin);
@@ -176,4 +181,12 @@ async function saveReminder(input: HomeChatInput, fetcher: typeof fetch): Promis
 		/* Unknown writes must not be reported as saved. */
 	}
 	return { id, status: 'unconfirmed' };
+}
+
+function reminderEdit(input: HomeChatInput, reminders?: HomeReminder[]) {
+	if (!listedEdit(input, reminders) || !homeChatInput.safeParse(input).success) return null;
+	return {
+		path: '/items/' + input.itemId + '/' + input.kind,
+		body: { expected_updated_at: input.reminderVersion, title: input.text, remind_at: input.until }
+	};
 }

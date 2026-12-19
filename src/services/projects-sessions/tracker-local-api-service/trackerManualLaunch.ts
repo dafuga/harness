@@ -134,3 +134,55 @@ export function actionableSchedule(
 		(!resume || job.schedule_hold?.reason === 'Never auto-launch')
 	);
 }
+
+export const scheduleActions = new Set([
+	'POST/job-pause',
+	'POST/job-resume',
+	'POST/job-run',
+	'POST/reminder-edit',
+	'POST/reminder-cancel'
+]);
+
+export function jobActionFields(verb: string, now: number) {
+	const resume = verb === 'job-resume';
+	const pause = {
+		schedule_off: resume ? 0 : 1,
+		schedule_never: resume ? '0' : '1',
+		schedule_hold_reason: null
+	};
+	return verb === 'job-run' ? { due: new Date(now).toISOString() } : pause;
+}
+
+/** Only a dedicated reminder may be changed via Home. Preserve owner, launch policy and recurrence. */
+export function reminderChange(
+	items: TrackerLocalApiDependencies['items'],
+	id: string,
+	verb: string,
+	body: TrackerItemInput
+): TrackerItemInput {
+	const item = items.getStored(id);
+	const { sensitive, needs_daniel, confirm, auto, review_status } = item;
+	const held = [sensitive, needs_daniel, confirm, auto, review_status === 'pending'];
+	if (
+		item.id !== id ||
+		item.kind !== 'reminder' ||
+		item.status !== 'open' ||
+		held.some(Boolean) ||
+		!item.updated_at ||
+		item.updated_at !== body.expected_updated_at
+	)
+		throw trackerItemError('Reminder changed', 409);
+	if (verb === 'reminder-cancel') return { reason: 'Cancelled in Hub' };
+	const { title, remind_at } = body;
+	if (!validReminderFields(title, remind_at)) throw trackerItemError('Missing reminder details');
+	return { title, remind_at };
+}
+
+function validReminderFields(title: unknown, at: unknown) {
+	return (
+		typeof title === 'string' &&
+		title.trim().length > 0 &&
+		typeof at === 'string' &&
+		Number.isFinite(Date.parse(at))
+	);
+}

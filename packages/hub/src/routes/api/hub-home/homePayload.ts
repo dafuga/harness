@@ -102,6 +102,7 @@ export const openAskPayload = z.object({
 });
 
 const reminder = z.object({
+	editable: z.literal(true).optional(),
 	itemId: id,
 	title,
 	at: time,

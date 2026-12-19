@@ -67,6 +67,7 @@ test('personal items are listed only as reminders, soonest first', () => {
 		},
 		{
 			itemId: 'plant-1',
+			editable: true,
 			title: 'Water the sample plant',
 			at,
 			repeats: 'Weekly',

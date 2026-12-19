@@ -22,7 +22,12 @@ export type { HubHomeSource } from './hubHomeSource.types';
 const sourceKey = Symbol('hub-home-source');
 
 function needsDecisionRefresh(message: HomeChatInput, state: Readings) {
-	return (message.kind === 'answer' || Boolean(message.armed)) && state.cached && !state.fresh;
+	return (
+		(message.kind === 'answer' ||
+			Boolean(message.armed || message.jobVersion || message.reminderVersion)) &&
+		state.cached &&
+		!state.fresh
+	);
 }
 
 function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading) {

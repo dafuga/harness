@@ -1,4 +1,5 @@
 // @harness-uid u_shlebgkfvv
+import type { HomeChatInput, OwnerHomeSnapshot } from './hubHome.types';
 import { z } from 'zod';
 import {
 	deliveryReviewKind,
@@ -37,6 +38,8 @@ export const homeChatInput = z
 			'note',
 			'answer',
 			'message',
+			'reminder-edit',
+			'reminder-cancel',
 			'reminder-create',
 			'reminder-done',
 			'reminder-snooze'
@@ -47,6 +50,7 @@ export const homeChatInput = z
 		confirmed: z.literal(true).optional(),
 		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
 		runId: homeRunId.optional(),
+		reminderVersion: z.string().datetime().optional(),
 		jobVersion: z.string().datetime().optional(),
 		taskVersion: z.string().datetime().optional(),
 		undoOf: chatId.optional(),
@@ -101,8 +105,26 @@ export const homeChatInput = z
 			value.kind !== 'message' ||
 			(value.agentId === 'cos' ? value.itemId === 'cos' && !value.runId : Boolean(value.runId))
 	)
-	.refine((value) => value.kind.startsWith('reminder-') === (value.armed !== undefined))
-	.refine((value) => (value.kind === 'reminder-snooze') === (value.until !== undefined));
+	.refine(
+		(v) => ['reminder-edit', 'reminder-cancel'].includes(v.kind) === Boolean(v.reminderVersion)
+	)
+	.refine(
+		(v) =>
+			!v.reminderVersion ||
+			(v.agentId === 'cos' &&
+				v.question === null &&
+				/^[a-z0-9-]{1,100}$/i.test(v.itemId) &&
+				v.text.length <= 300 &&
+				!/[\r\n]/.test(v.text))
+	)
+	.refine(
+		(v) =>
+			['reminder-create', 'reminder-snooze', 'reminder-done'].includes(v.kind) === Boolean(v.armed)
+	)
+	.refine(
+		(value) =>
+			['reminder-snooze', 'reminder-edit'].includes(value.kind) === (value.until !== undefined)
+	);
 
 type ListedJob = {
 	id: string;
@@ -127,5 +149,24 @@ export function listedJob(
 				job.jobVersion === message.jobVersion &&
 				job.paused === (message.kind === 'job-resume')
 		)
+	);
+}
+
+/** Undefined means a different write family, so callers can continue with their own checks. */
+export function scheduleTarget(snapshot: OwnerHomeSnapshot, input: HomeChatInput) {
+	if (input.jobVersion)
+		return listedJob(input, snapshot.scheduled) || listedJob(input, snapshot.overdue);
+	if (input.kind === 'reminder-create') return Array.isArray(snapshot.reminders);
+	if (input.reminderVersion) return listedEdit(input, snapshot.reminders);
+	if (input.armed)
+		return Boolean(
+			snapshot.reminders?.some((item) => item.itemId === input.itemId && item.at === input.armed)
+		);
+	return undefined;
+}
+
+export function listedEdit(input: HomeChatInput, reminders: OwnerHomeSnapshot['reminders'] = []) {
+	return reminders.some(
+		(r) => r.editable && r.itemId === input.itemId && r.updatedAt === input.reminderVersion
 	);
 }
