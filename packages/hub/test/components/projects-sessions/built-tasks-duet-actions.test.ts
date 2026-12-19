@@ -121,3 +121,17 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 	expect(html).toContain('Call dentist');
 	expect(html).not.toContain('Task work-1');
 });
+
+test.each(['queued', 'refused', 'unconfirmed', 'unrelated'] as const)(
+	'Tasks never commits a %s receipt',
+	async (status) => {
+		const message = buildAddTaskMessage('Review work');
+		const send = vi.fn(async () =>
+			status === 'unrelated' ? { id: 'other', status: 'sent' as const } : { id: message.id, status }
+		);
+		const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Saved' });
+		expect(outcome.ok, 'Only a matching final receipt confirms a task').toBe(false);
+		expect(outcome.notice).not.toBe('Saved');
+		expect(send).toHaveBeenCalledTimes(1);
+	}
+);
