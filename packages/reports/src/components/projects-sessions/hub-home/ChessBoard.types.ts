@@ -1,9 +1,16 @@
-import type { ChessPieceType } from './hubChessFen.types';
+import type { ChessPieceType, ChessPosition } from './hubChessFen.types';
 
 /** Internal board coordinates for move validation. */
 export interface ChessSquareCoords {
 	file: number;
 	rank: number;
+}
+
+/** Parsed FEN board position, castling rights, and en-passant target. */
+export interface ChessBoardState {
+	pos: ChessPosition;
+	castling: string;
+	ep?: ChessSquareCoords;
 }
 
 /** Parsed Standard Algebraic Notation query for move validation. */

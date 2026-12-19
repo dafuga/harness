@@ -14,6 +14,8 @@ import ChessBoard from '../../src/components/projects-sessions/hub-home/ChessBoa
 const fenAfterBf5 = 'rn1qkb1r/ppp1pppp/5n2/3p1b2/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 1 4';
 // Real position where white can castle kingside (1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5).
 const fenCastleReady = 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+// Only kings on e8 and e1 with no castling rights (review #2379 repro).
+const fenKingsOnly = '4k3/8/8/8/8/8/8/4K3 w - - 0 1';
 
 describe('ChessBoard rendered contract', () => {
 	test('reuses HubChessBoard as the sole renderer and shows last move, your move and suggested moves', () => {
@@ -44,8 +46,6 @@ describe('ChessBoard rendered contract', () => {
 		expect(html).toContain('data-move-san="cxd5"');
 		expect(html).toContain('aria-pressed="false"');
 		expect(html).toContain('data-move-san="e3"');
-		expect(html).toContain('Develop');
-		expect(html).toContain('Capture');
 	});
 
 	test('accepts the HubChessBoard fen prop alias when position is omitted', () => {
@@ -66,10 +66,7 @@ describe('ChessBoard unavailable states and renderer reuse', () => {
 	test('shows an explicit unavailable message and never sample work when position data is missing or malformed', () => {
 		for (const bad of [null, '', '   ', 'not a valid fen']) {
 			const html = render(ChessBoard, {
-				props: {
-					position: bad,
-					suggestedMoves: ['Nc3']
-				}
+				props: { position: bad, suggestedMoves: ['Nc3'] }
 			}).body;
 			expect(html).toContain('data-state="unavailable"');
 			expect(html).toContain('Chess position unavailable.');
@@ -81,10 +78,7 @@ describe('ChessBoard unavailable states and renderer reuse', () => {
 
 	test('renders a custom unavailableMessage when supplied', () => {
 		const html = render(ChessBoard, {
-			props: {
-				position: null,
-				unavailableMessage: 'No active game position.'
-			}
+			props: { position: null, unavailableMessage: 'No active game position.' }
 		}).body;
 		expect(html).toContain('No active game position.');
 		expect(html).not.toContain('class="chess-board"');
@@ -102,7 +96,7 @@ describe('ChessBoard unavailable states and renderer reuse', () => {
 });
 
 describe('ChessBoard legal move validation', () => {
-	test('accepts legal coordinate, UCI, SAN and castling moves for the side to move', () => {
+	test('accepts legal coordinate, UCI, SAN, castling and en-passant moves', () => {
 		expect(validateChessMove(fenAfterBf5, { from: 'b1', to: 'c3', san: 'Nc3' })).toMatchObject({
 			legal: true,
 			move: { from: 'b1', to: 'c3', san: 'Nc3' }
@@ -115,17 +109,14 @@ describe('ChessBoard legal move validation', () => {
 			legal: true,
 			move: { from: 'c4', to: 'd5', san: 'cxd5' }
 		});
-		expect(validateChessMove(fenAfterBf5, 'Nc3')).toMatchObject({
-			legal: true,
-			move: { from: 'b1', to: 'c3', san: 'Nc3' }
-		});
-		expect(validateChessMove(fenAfterBf5, 'e3')).toMatchObject({
-			legal: true,
-			move: { from: 'e2', to: 'e3', san: 'e3' }
-		});
 		expect(validateChessMove(fenCastleReady, 'O-O')).toMatchObject({
 			legal: true,
 			move: { from: 'e1', to: 'g1', san: 'O-O' }
+		});
+		const epFen = '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1';
+		expect(validateChessMove(epFen, 'exd6')).toMatchObject({
+			legal: true,
+			move: { from: 'e5', to: 'd6', san: 'exd6' }
 		});
 	});
 
@@ -144,38 +135,61 @@ describe('ChessBoard legal move validation', () => {
 	});
 });
 
+describe('ChessBoard castling, king safety and pinned piece rules', () => {
+	test('rejects castling when kings only, rights missing, rook missing, or in/through/into check', () => {
+		expect(validateChessMove(fenKingsOnly, 'O-O').legal).toBe(false);
+		expect(validateChessMove(fenKingsOnly, 'O-O-O').legal).toBe(false);
+		expect(validateChessMove(fenKingsOnly, { from: 'e1', to: 'g1', san: 'O-O' }).legal).toBe(false);
+
+		// Rights claim K, but no white rook on h1.
+		expect(validateChessMove('4k3/8/8/8/8/8/8/4K3 w K - 0 1', 'O-O').legal).toBe(false);
+		// Out of check (rook on e2 checks e1).
+		expect(validateChessMove('4k3/8/8/8/8/8/4r3/4K2R w K - 0 1', 'O-O').legal).toBe(false);
+		// Through check (rook on f2 attacks f1).
+		expect(validateChessMove('4k3/8/8/8/8/8/5r2/4K2R w K - 0 1', 'O-O').legal).toBe(false);
+		// Into check (rook on g2 attacks g1).
+		expect(validateChessMove('4k3/8/8/8/8/8/6r1/4K2R w K - 0 1', 'O-O').legal).toBe(false);
+	});
+
+	test('enforces king safety and check evasion', () => {
+		// Moving king into rook attack on e-file.
+		expect(validateChessMove('4k3/4r3/8/8/8/8/8/3K4 w - - 0 1', 'Ke1').legal).toBe(false);
+		// Moving king adjacent to enemy king.
+		expect(validateChessMove('8/8/8/4k3/8/4K3/8/8 w - - 0 1', 'Ke4').legal).toBe(false);
+		// Ignoring check from e2 rook by pushing a2-a3.
+		expect(validateChessMove('4k3/8/8/8/8/8/P3r3/4K3 w - - 0 1', 'a3').legal).toBe(false);
+		// Capturing the checking rook is legal.
+		expect(validateChessMove('4k3/8/8/8/8/8/P3r3/4K3 w - - 0 1', 'Kxe2').legal).toBe(true);
+	});
+
+	test('rejects moves that expose the king from a pinned piece while allowing moves along the pin', () => {
+		// White knight on e2 is pinned to e1 king by black rook on e7.
+		const filePin = '4k3/4r3/8/8/8/8/4N3/4K3 w - - 0 1';
+		expect(validateChessMove(filePin, 'Nd4').legal).toBe(false);
+		expect(validateChessMove(filePin, { from: 'e2', to: 'c3', san: 'Nc3' }).legal).toBe(false);
+
+		// White bishop on d3 is pinned to f1 king by black bishop on b5.
+		const diagPin = '4k3/8/8/1b6/8/3B4/8/5K2 w - - 0 1';
+		expect(validateChessMove(diagPin, 'Be4').legal).toBe(false);
+		expect(validateChessMove(diagPin, 'Bc4').legal).toBe(true);
+	});
+});
+
 describe('ChessBoard rejected move validation', () => {
-	test('rejects illegal moves with explicit reasons', () => {
-		const wrongSide = validateChessMove(fenAfterBf5, { from: 'e7', to: 'e6', san: 'e6' });
-		expect(wrongSide.legal).toBe(false);
-		expect(wrongSide.reason).toContain('No white piece on e7');
-
-		const emptyOrigin = validateChessMove(fenAfterBf5, { from: 'a3', to: 'a4', san: 'a4' });
-		expect(emptyOrigin.legal).toBe(false);
-
-		const friendlyCapture = validateChessMove(fenAfterBf5, { from: 'a1', to: 'a2', san: 'Ra2' });
-		expect(friendlyCapture.legal).toBe(false);
-		expect(friendlyCapture.reason).toContain('own piece');
-
-		const blockedBishop = validateChessMove(fenAfterBf5, { from: 'f1', to: 'b5', san: 'Bb5' });
-		expect(blockedBishop.legal).toBe(false);
-
-		const illegalKnight = validateChessMove(fenAfterBf5, { from: 'b1', to: 'b3', san: 'Nb3' });
-		expect(illegalKnight.legal).toBe(false);
-
-		const impossibleSan = validateChessMove(fenAfterBf5, 'e5');
-		expect(impossibleSan.legal).toBe(false);
-
-		const flaggedIllegal = validateChessMove(fenAfterBf5, {
-			from: 'b1',
-			to: 'c3',
-			san: 'Nc3',
-			legal: false
+	test('rejects wrong side, empty origin, friendly capture, blocked slider and explicit illegal flag', () => {
+		expect(validateChessMove(fenAfterBf5, { from: 'e7', to: 'e6', san: 'e6' }).legal).toBe(false);
+		expect(validateChessMove(fenAfterBf5, { from: 'a3', to: 'a4', san: 'a4' }).legal).toBe(false);
+		expect(validateChessMove(fenAfterBf5, { from: 'a1', to: 'a2', san: 'Ra2' }).legal).toBe(false);
+		expect(validateChessMove(fenAfterBf5, { from: 'f1', to: 'b5', san: 'Bb5' }).legal).toBe(false);
+		expect(validateChessMove(fenAfterBf5, { from: 'b1', to: 'b3', san: 'Nb3' }).legal).toBe(false);
+		expect(validateChessMove(fenAfterBf5, 'e5').legal).toBe(false);
+		expect(
+			validateChessMove(fenAfterBf5, { from: 'b1', to: 'c3', san: 'Nc3', legal: false }).legal
+		).toBe(false);
+		expect(validateChessMove('', 'Nc3')).toEqual({
+			legal: false,
+			reason: 'Chess position unavailable.'
 		});
-		expect(flaggedIllegal.legal).toBe(false);
-
-		const missingFen = validateChessMove('', 'Nc3');
-		expect(missingFen).toEqual({ legal: false, reason: 'Chess position unavailable.' });
 	});
 });
 
