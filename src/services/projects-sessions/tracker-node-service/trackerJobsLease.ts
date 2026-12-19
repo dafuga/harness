@@ -1,10 +1,13 @@
 // @harness-uid u_gvqtr5mdwv
+import { renewalFailure } from './TrackerNodeTransportError';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import { z } from 'zod';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
+
+import { jobDecision as decision } from './trackerMacStartPermits';
+export { recordTrackerStart } from './trackerMacStartPermits';
 
 export const macJobs = [
 	'starts',
@@ -21,15 +24,30 @@ export const macJobs = [
 	'model-status',
 	'phone-replica'
 ] as const;
-const decision = z.object({
-	allowed: z.boolean(),
-	generation: z.int().nonnegative(),
-	expiresAt: z.int().nonnegative().default(0)
-});
-
 type Link = NonNullable<TrackerNativeRuntimeOptions['links']>[number];
 type Term = ReturnType<typeof incarnation>;
 type Grant = { job: string; generation: number; expiresAt: number };
+
+// A push can beat any request to the hub. Retry cursor denials only after new ops.
+async function* cursors(
+	store: TrackerNativeRuntimeService['store'],
+	db_id: string,
+	signal: AbortSignal,
+	term?: Term
+) {
+	let previous = -1;
+	for (const wait of [0, 50, 150, 300, 500, 1000]) {
+		if (wait) await delay(wait, undefined, { signal });
+		if (term && !term.valid()) return;
+		const value = store.getMeta('pull_cursor');
+		if (value === null || store.getMeta('hub_db_id') !== db_id)
+			throw new Error('Tracker journal changed');
+		const cursor = Number(value);
+		if (cursor <= previous) continue;
+		previous = cursor;
+		yield cursor;
+	}
+}
 
 /** A denied acquire supplies the generation for the next CAS, never authority to renew. */
 function fenceClient(
@@ -43,33 +61,26 @@ function fenceClient(
 
 	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
-			link.transport(request, signal);
+			link.transport(request, term?.signal ?? signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
-		// A push can beat any request to the hub. Retry only with newly applied ops.
-		async function* cursors() {
-			let previous = -1;
-			for (const wait of [0, 50, 150, 300, 500, 1000]) {
-				if (wait) await delay(wait, undefined, { signal });
-				if (term && !term.valid()) return;
-				const value = store.getMeta('pull_cursor');
-				if (value === null || store.getMeta('hub_db_id') !== db_id)
-					throw new Error('Tracker journal changed');
-				const cursor = Number(value);
-				if (cursor <= previous) continue;
-				previous = cursor;
-				yield cursor;
-			}
-		}
 		const post = async (job: string) => {
 			const held = term?.grants.get(job);
 			const generation = held ?? lastGeneration(job);
 			const action = held === undefined ? 'acquire' : 'renew';
-			for await (const cursor of cursors()) {
+			const attempt = (cursor: number) => {
 				const operation = randomUUID();
 				const body = JSON.stringify({ job, action, operation, owner, generation, db_id, cursor });
-				const reply = decision.parse(
-					await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
-				);
+				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 10_000);
+			};
+			let retried = false;
+			for await (const cursor of cursors(store, db_id, signal, term)) {
+				const result = await attempt(cursor).catch((error: unknown) => {
+					if (retried || held === undefined || !renewalFailure(error).retry || !term?.valid())
+						throw error;
+					retried = true;
+					return attempt(cursor);
+				});
+				const reply = decision.parse(result);
 				known.set(job, reply.generation);
 				if (!reply.allowed) {
 					if (reply.generation !== held || !reply.expiresAt) return undefined;
@@ -124,7 +135,14 @@ export function trackerJobsLease(
 			const deadline = Math.min(started + 30000, ...grants.map((g) => g.expiresAt));
 			if (!grants.length || !connected(db, signal) || now() >= deadline) return stop();
 			return accept(grants, signal, db, deadline);
-		} catch {
+		} catch (error) {
+			if (!signal.aborted)
+				console.error(
+					'tracker:',
+					'jobs refresh failed',
+					renewalFailure(error).reason,
+					now() - started
+				);
 			return stop();
 		}
 	}
@@ -178,43 +196,17 @@ export async function runTrackerJobs(
 	let previous: Term | undefined;
 	try {
 		while (!signal.aborted) {
+			const next = performance.now() + 10_000;
 			const term = await lease.refresh(signal);
 			if (previous !== term) {
 				await work;
 				previous = term;
 				if (term?.valid()) work = start(term).catch(onError).finally(term.abort);
 			}
-			await delay(10000, undefined, { signal }).catch(() => {});
+			await delay(Math.max(250, next - performance.now()), undefined, { signal }).catch(() => {});
 		}
 	} finally {
 		lease.stop();
 		await work;
 	}
-}
-
-/** A signed receipt consumes the same start key as a Worker permit, including after handoff. */
-export function recordTrackerStart(
-	data: TrackerNativeRuntimeService,
-	link: Link,
-	owner: string,
-	term: Term
-) {
-	const generation = term.grants.get('starts');
-	return async (id: string, token: string, signal: AbortSignal) => {
-		if (!term.valid() || !generation) return false;
-		const lifetime = AbortSignal.any([signal, term.signal]);
-		const send = createTrackerSpokeRequester({
-			...link,
-			store: data.store,
-			transport: (request) => link.transport(request, lifetime)
-		});
-		const operation = JSON.stringify(['start', id, token]);
-		const result = data.store.node;
-		const job = 'starts';
-		const body = JSON.stringify({ job, owner, generation, action: 'record', operation, result });
-		const reply = decision.parse(
-			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
-		);
-		return reply.allowed && reply.generation === generation && !lifetime.aborted && term.valid();
-	};
 }

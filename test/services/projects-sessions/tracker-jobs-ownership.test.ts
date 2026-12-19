@@ -8,35 +8,29 @@ import { TrackerSupervisorService } from '../../../src/services/projects-session
 import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeConfig';
 import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
-import {
-	trackerJobsLease,
-	recordTrackerStart
-} from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
+import * as leases from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
 import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
 import { withTempDir } from '../../support/temporary';
 
-import {
-	scheduledJobs,
-	authority,
-	synced,
-	node,
-	secret,
-	raceJobs
-} from '../../support/trackerJobsAuthority';
-test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
+import * as fixtures from '../../support/trackerJobsAuthority';
+const { scheduledJobs, authority, synced, node, secret, raceJobs } = fixtures;
+async function racingProcesses() {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
 	const data = await synced(f.now);
-	const process = () => trackerJobsLease(data.runtime, hub.link, f.now);
-	const a = process(),
-		b = process();
+	const process = () => leases.trackerJobsLease(data.runtime, hub.link, f.now);
 	const refresh = (client: ReturnType<typeof process>) => client.refresh(data.signal);
+	return { f, hub, data, process, a: process(), b: process(), refresh };
+}
+
+test('MOCK primary processes race, lose renewal, catch up and transfer individual jobs', async () => {
+	const { f, hub, data, process, a, b, refresh } = await racingProcesses();
 	try {
 		const results = await Promise.all([refresh(a), refresh(b)]);
 		expect(results.filter(Boolean)).toHaveLength(1);
 		const first = results[0]!;
 		expect(first.grants.get('starts')).toBe(1);
-		const record = recordTrackerStart(data.runtime, hub.link, a.owner, first);
+		const record = leases.recordTrackerStart(data.runtime, hub.link, a.owner, first);
 		expect(await record('task', 'attempt', data.signal)).toBe(true);
 		expect(await record('task', 'attempt', data.signal)).toBe(false);
 		f.at(f.now() + 10000);
@@ -50,6 +44,11 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		});
 		expect(await refresh(a)).toBe(first);
 		expect(await record('task', 'after-push', data.signal)).toBe(true);
+		fixtures.slowRenewal(hub);
+		expect(await refresh(a), 'single renewal timeout then slow reply').toBe(first);
+		const reset = Object.assign(new Error('interrupted connection'), { code: 'ECONNRESET' });
+		hub.link.transport.mockRejectedValueOnce(reset);
+		expect(await refresh(a), 'transient connection reset').toBe(first);
 		hub.disabled.add('starts');
 		const partial = (await refresh(a))!;
 		expect(first.valid()).toBe(false);

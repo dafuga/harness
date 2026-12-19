@@ -77,3 +77,36 @@ async function answerRequests(
 		);
 	}
 }
+
+export const jobDecision = z.object({
+	allowed: z.boolean(),
+	generation: z.int().nonnegative(),
+	expiresAt: z.int().nonnegative().default(0)
+});
+
+/** A signed receipt consumes the same start key as a Worker permit, including after handoff. */
+export function recordTrackerStart(
+	data: TrackerNativeRuntimeService,
+	link: Link,
+	owner: string,
+	term: LeaseTerm
+) {
+	const generation = term.grants.get('starts');
+	return async (id: string, token: string, signal: AbortSignal) => {
+		if (!term.valid() || !generation) return false;
+		const lifetime = AbortSignal.any([signal, term.signal]);
+		const send = createTrackerSpokeRequester({
+			...link,
+			store: data.store,
+			transport: (request) => link.transport(request, lifetime)
+		});
+		const operation = JSON.stringify(['start', id, token]);
+		const result = data.store.node;
+		const job = 'starts';
+		const body = JSON.stringify({ job, owner, generation, action: 'record', operation, result });
+		const reply = jobDecision.parse(
+			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
+		);
+		return reply.allowed && reply.generation === generation && !lifetime.aborted && term.valid();
+	};
+}
