@@ -42,6 +42,7 @@ export function createHomeChatWriter(fetcher: typeof fetch = fetch) {
 	return async (input: unknown, origin: HomeAnswerOrigin = 'mac') => {
 		const message = homeChatInput.safeParse(input);
 		if (!message.success) throw new RemoteFailure('invalid-message');
+		if (message.data.kind === 'feedback') return saveFeedback(message.data, fetcher);
 		const sources = await sourcesFor(message.data, fetcher).catch(() => null);
 		if (message.data.taskVersion) {
 			return writeTask(message.data, sources?.items[0], completed, fetcher);
@@ -141,4 +142,39 @@ function taskReceipt(value: unknown, itemId: string, undoOf?: string) {
 			updated_at: z.string().datetime()
 		})
 		.parse(value);
+}
+
+async function saveFeedback(
+	{ id, text }: HomeChatInput,
+	fetcher: typeof fetch
+): Promise<HomeChatReceipt> {
+	try {
+		const response = await fetcher('http://127.0.0.1:7701/items', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ title: text, agent: 'harness', owner: 'Hub feedback' })
+		});
+		if (response.status === 201) {
+			const result = z
+				.object({
+					id: z.string().min(1),
+					agent: z.literal('harness'),
+					title: z.string(),
+					notes_log: z.array(z.object({ text: z.string() })).optional()
+				})
+				.refine(
+					(task) =>
+						task.title === text ||
+						task.notes_log?.some((entry) => entry.text === 'Original title: ' + text)
+				)
+				.safeParse(await response.json());
+			if (result.success) return { id, status: 'sent', messageId: result.data.id };
+		}
+		return {
+			id,
+			status: response.status >= 400 && response.status < 500 ? 'refused' : 'unconfirmed'
+		};
+	} catch {
+		return { id, status: 'unconfirmed' };
+	}
 }

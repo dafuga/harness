@@ -15,7 +15,7 @@ export type HubWorkerApiFactoryName =
 	| 'DownloadsFactory'
 	| 'AccountSyncFactory'
 	| 'ProtectedBrowserFactory'
-	| 'FeedbackFactory';
+	| 'FeedbackServerFactory';
 
 export type HubNodeApiFactoryName = 'ExplorerFactory';
 

@@ -8,6 +8,7 @@ export interface HomeChatInput {
 	itemId: string;
 	/** `message` is typed into Chief of Staff's or one live run's prompt; a note is only stored. */
 	kind:
+		| 'feedback'
 		| 'task-done'
 		| 'task-reopen'
 		| 'note'

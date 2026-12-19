@@ -84,7 +84,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['POST']
 	},
 	{
-		factory: 'FeedbackFactory',
+		factory: 'FeedbackServerFactory',
 		routes: ['/api/feedback'],
 		methods: ['POST']
 	},
@@ -111,7 +111,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 		serveDownloadAsset(event, event.request.method === 'HEAD' ? 'HEAD' : 'GET'),
 	AccountSyncFactory: serveAccountSyncRoute,
 	ProtectedBrowserFactory: serveProtectedBrowserRoute,
-	FeedbackFactory: serveFeedback
+	FeedbackServerFactory: serveFeedback
 };
 
 /** Dispatches a SvelteKit API event through its registered Harness factory. */

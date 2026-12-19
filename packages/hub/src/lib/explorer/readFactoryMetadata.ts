@@ -15,7 +15,8 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
-	FeedbackFactory: ['FeedbackWidget', '/api/feedback'],
+	FeedbackFactory: ['FeedbackWidget'],
+	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: [
 		'HubHomePage',
 		'/api/hub-home',
@@ -55,7 +56,7 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'DownloadsFactory',
 	'AccountSyncFactory',
 	'ProtectedBrowserFactory',
-	'FeedbackFactory',
+	'FeedbackServerFactory',
 	'ExplorerFactory'
 ]);
 
