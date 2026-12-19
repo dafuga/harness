@@ -1,3 +1,8 @@
+import { writeFileSync, readFileSync } from 'node:fs';
+import { loadCliProgram } from '../../../src/cli/loadCliProgram';
+import * as design from '../../../src/commands/planning-collaboration/design-command/factoryDesignViaFactory';
+import * as plan from '../../../src/commands/development-tooling/factory-command/factoryPlanRunner';
+import * as build from '../../../src/commands/development-tooling/factory-command/factoryBuildRunner';
 import { existsSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
@@ -126,4 +131,85 @@ test('TestFactory exercises both host factory lines with their real stage output
 	expect(report.results).toHaveLength(2);
 	for (const entry of report.results)
 		expect(entry).toMatchObject({ passed: true, paidCalls: 0, costUsd: 0 });
+}, 30000);
+
+async function route(args: string[]) {
+	const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+	try {
+		const program = await loadCliProgram(args);
+		program.commands
+			.find((c) => c.name() === args[0])!
+			.exitOverride()
+			.configureOutput({ writeErr: () => {} });
+		await program.parseAsync([...args, '--mock', '--json'], { from: 'user' });
+		return JSON.parse(log.mock.calls.at(-1)![0]);
+	} finally {
+		log.mockRestore();
+	}
+}
+
+test.each(['design', 'plan', 'build'])('%s factory forwards the native receipt', async (verb) => {
+	const result = { name: 'Demo', mode: 'mock', receiptPath: 'saved.json', status: 'passed' };
+	const run = {
+		design: () => vi.spyOn(design, 'runDesignViaFactory'),
+		plan: () => vi.spyOn(plan, 'runFactoryPlan'),
+		build: () => vi.spyOn(build, 'runFactoryBuild')
+	}[verb]!();
+	try {
+		run.mockResolvedValue(result as never);
+		expect(await route([verb, 'factory', 'Demo'])).toEqual(result);
+		expect(run).toHaveBeenCalledExactlyOnceWith(
+			'Demo',
+			expect.objectContaining({ mock: true, root: process.cwd() })
+		);
+	} finally {
+		run.mockRestore();
+	}
+});
+
+test.each(['page', 'component'])('offline test checks the actual %s bundle', async (kind) =>
+	inWorkspace(async () => {
+		const path = 'src/Demo.svelte';
+		const content = '<main data-part="demo">Demo</main>';
+		const row = {
+			path,
+			target: path,
+			part: 'demo',
+			componentName: 'Demo',
+			content,
+			sharedDependencies: [],
+			planSha256: 'a'.repeat(64)
+		};
+		const source = JSON.stringify({ files: [{ path, content }] });
+		const inputs = {
+			'ui-part-code': source,
+			'prepared-targets': [row],
+			'judge-rows': [{ ...row, status: 'pending-review' }]
+		};
+		writeFileSync('inputs.json', JSON.stringify(inputs));
+		const args = ['build', 'test', kind, path, '--inputs', 'inputs.json'];
+		const result = await route(args);
+		expect(result).toMatchObject({
+			kind,
+			targetPath: path,
+			name: 'TestFactory',
+			mode: 'mock',
+			status: 'passed',
+			paidCalls: 0,
+			costUsd: 0
+		});
+		expect(JSON.parse(readFileSync(result.receiptPath, 'utf8'))).toMatchObject({
+			status: 'passed',
+			flow: 'mock-test'
+		});
+		await expect(
+			route(['build', 'test', kind, 'src/Other.svelte', '--inputs', 'inputs.json'])
+		).rejects.toThrow(/target/i);
+	})
+);
+
+test('offline factory test replays built judge rows', async () => {
+	const result = await route(['build', 'test', 'factory', 'DesignFactory']);
+	expect(result).toMatchObject({ name: 'DesignFactory', kind: 'factory', passed: true });
+	expect(result.parts.length).toBeGreaterThan(0);
 }, 30000);
