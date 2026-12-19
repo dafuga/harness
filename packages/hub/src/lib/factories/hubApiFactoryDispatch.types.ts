@@ -8,6 +8,7 @@ export type HubWorkerApiFactoryName =
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
 	| 'AgentsFactory'
+	| 'TasksServerFactory'
 	| 'PersonalApiFactory'
 	| 'PushNotificationsFactory'
 	| 'SpeechServerFactory'
@@ -17,7 +18,7 @@ export type HubWorkerApiFactoryName =
 	| 'DownloadsFactory'
 	| 'AccountSyncFactory'
 	| 'SecureBrowserServerFactory'
-	| 'FeedbackFactory';
+	| 'FeedbackServerFactory';
 
 export type LegacyServerFactoryName =
 	| 'CloudGrantsFactory'
@@ -32,6 +33,7 @@ export type HubApiFactoryName = HubWorkerApiFactoryName | HubNodeApiFactoryName;
 export type HubApiFactoryOperation =
 	| 'default'
 	| 'deliveries'
+	| 'personal'
 	| 'download-get'
 	| 'download-head'
 	| 'explore-parts'

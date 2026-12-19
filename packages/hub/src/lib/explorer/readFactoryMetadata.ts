@@ -17,7 +17,8 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
-	FeedbackFactory: ['FeedbackWidget', '/api/feedback'],
+	FeedbackFactory: ['FeedbackWidget'],
+	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: [
 		'HubHomePage',
 		'/api/hub-home',
@@ -33,10 +34,13 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	HubApiGatewayFactory: ['/api/[...path]'],
-	PersonalApiFactory: ['/api/hub-personal'],
+	TasksServerFactory: [
+		'/api/hub-personal',
+		'/api/tracker-overview',
+		'/api/tracker-overview/deliveries'
+	],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
 	SpeechServerFactory: ['/api/speech'],
-	TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
 	DownloadsFactory: ['/downloads/[asset]'],
@@ -50,16 +54,15 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'QuotaServerFactory',
 	'HomeFactory',
 	'AgentsFactory',
-	'PersonalApiFactory',
+	'TasksServerFactory',
 	'PushNotificationsFactory',
 	'SpeechServerFactory',
-	'TrackerOverviewFactory',
 	'MessagesServerFactory',
 	'VaultServerFactory',
 	'DownloadsFactory',
 	'AccountSyncFactory',
 	'SecureBrowserServerFactory',
-	'FeedbackFactory',
+	'FeedbackServerFactory',
 	'ExplorerFactory'
 ]);
 

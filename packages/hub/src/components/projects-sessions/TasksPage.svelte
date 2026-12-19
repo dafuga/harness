@@ -1,0 +1,99 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_z6rmao5242 -->
+<script lang="ts">
+	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
+	import TaskBottomInput from '../../built/components/tasks-duet/TaskBottomInput.svelte';
+	import PageHeader from '../shared-primitives/PageHeader.svelte';
+	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
+	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
+	import TaskDetailPane from '../../built/components/tasks-duet/TaskDetailPane.svelte';
+	import TaskUndoToast from '../../built/components/tasks-duet/TaskUndoToast.svelte';
+	import { filterTaskBoard, resolveTaskDetail } from '../../lib/factories/TasksFactory';
+	import type { HubTasksDuetPageProps } from '../../built/pages/HubTasksDuetPage.types';
+	import type { DuetTaskScope } from '../../built/components/tasks-duet/duetTasks.types';
+	import '../shared-primitives/tasks.css';
+	let {
+		tasks,
+		scope = 'all',
+		splitWorkPersonal = true,
+		undoBanner,
+		onChooseOption,
+		onDone,
+		onReply,
+		onAddTask,
+		onUndoDone,
+		layout = 'board'
+	}: HubTasksDuetPageProps & { layout?: 'board' | 'list' } = $props();
+	let query = $state('');
+	let project = $state<string | null>(null);
+	let selectedId = $state<string | null>(null);
+	let chosen = $state<DuetTaskScope | null>(null);
+	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
+	const scoped = $derived(
+		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
+	);
+	const view = $derived(filterTaskBoard(scoped, project, query));
+	const detail = $derived(
+		resolveTaskDetail({ tasks: view.rows, scope: 'all', selectedId, desktopSplit: false })
+	);
+	function step(delta: number) {
+		selectedId = view.rows[detail.selectedIndex + delta]?.id ?? null;
+	}
+</script>
+
+<hx-div class="opus-tasks" data-harness-component="tasks-page">
+	<hx-main class="page fit">
+		<PageHeader title="Tasks" summary={view.summary} bind:search={query} placeholder="Find a task">
+			{#if splitWorkPersonal}<ScopeSwitch
+					scope={active}
+					onChange={(s) => {
+						chosen = s;
+						project = null;
+						selectedId = null;
+					}}
+				/>{/if}
+		</PageHeader>
+		<hx-div class="chips" role="group" aria-label="Projects">
+			{#each [null, ...view.projects] as name (name)}
+				<hx-button
+					type="button"
+					class="project-filter"
+					aria-pressed={view.selected === name}
+					onclick={() => {
+						project = name;
+						selectedId = null;
+					}}
+					><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
+					></hx-button
+				>
+			{/each}
+		</hx-div>
+		<TaskBoard
+			columns={view.columns}
+			{layout}
+			{query}
+			{selectedId}
+			onOpen={(task) => (selectedId = task.id)}
+			{onDone}
+		/>
+		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
+	</hx-main>
+	{#if detail.selectedTask}
+		<hx-aside class="task-panel" aria-label="Task details">
+			<TaskDetailPane
+				task={detail.selectedTask}
+				showBack={true}
+				onBack={() => (selectedId = null)}
+				onPrev={() => step(-1)}
+				onNext={() => step(1)}
+				canPrev={detail.selectedIndex > 0}
+				canNext={detail.selectedIndex < view.rows.length - 1}
+				{onChooseOption}
+				{onDone}
+				{onReply}
+			/>
+		</hx-aside>
+	{/if}
+	{#if undoBanner}<TaskUndoToast {...undoBanner} onUndo={onUndoDone} />{/if}
+</hx-div>

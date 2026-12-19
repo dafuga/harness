@@ -1,4 +1,5 @@
 // @harness-uid u_vqnqshfas2
+import type { ModelChatSessionAdapter } from '../../adapters/agents-providers/AgyChatSessionAdapter.types';
 import type { TrackerNotificationState } from './tracker-notification-service/notificationState.types';
 
 export interface TrackerDestination {
@@ -88,7 +89,7 @@ export interface TrackerDeliveryRequest {
 }
 
 export type TrackerDeliveryResult =
-	| { status: 'sent' }
+	| { status: 'sent'; reply?: string }
 	/** `busy` means the target cannot take a message right now, so a digest retries soon. */
 	| { status: 'rejected'; error: string; busy?: boolean };
 
@@ -109,9 +110,17 @@ export interface TrackerChiefMessage {
 	text: string;
 }
 
+/** One formatted watchdog alert batch for Chief of Staff. */
+export interface TrackerChiefAlert {
+	id: string;
+	text: string;
+}
+
 export interface TrackerChiefChannel {
 	/** Sends once per message id; the destination dedupes a retry by its idempotency key. */
 	send(message: TrackerChiefMessage): Promise<{ attempt: string; result: TrackerDeliveryResult }>;
+	/** Sends one watchdog alert batch through the same serialized Chief of Staff queue. */
+	sendAlert?(alert: TrackerChiefAlert): Promise<{ attempt: string; result: TrackerDeliveryResult }>;
 }
 
 export type TrackerWebhookEvent =
@@ -150,6 +159,8 @@ export interface TrackerNotificationOptions {
 	now: () => number;
 	role: 'hub' | 'spoke';
 	chiefOfStaff?: TrackerDestination;
+	/** Active structured chat adapter when Chief of Staff runs on agy/claude/codex stream-json. */
+	chiefSession?: () => ModelChatSessionAdapter | undefined;
 	scheduledReminders?: TrackerDestination;
 	scheduledOnly?: boolean;
 	ownsJob?: (job: string) => boolean;

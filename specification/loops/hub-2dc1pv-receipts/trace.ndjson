@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T16:43:46.830Z","name":"hub-2dc1pv-receipts","goal":"Only matching final task receipts commit UI changes. Keep queued, refused or unrelated tasks visible.","template":"bug-fix","templateLineage":["bug-fix"]}

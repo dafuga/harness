@@ -5,6 +5,7 @@ import type { TrackerItemReadRepository } from '../../../repositories/projects-s
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import type { TrackerChiefChannel } from '../TrackerNotificationService.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 
 export interface WatchdogSessionHost {
@@ -38,4 +39,6 @@ export type HostWatchdogOptions = Pick<
 	| 'autolaunchPaused'
 	| 'slotCap'
 	| 'dispatchAlerts'
->;
+> & {
+	chiefChannel?: () => TrackerChiefChannel | undefined;
+};

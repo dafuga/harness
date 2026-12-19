@@ -36,9 +36,12 @@ for (const [verb, factory] of Object.entries({
 		async (kind) => {
 			vi.stubEnv('HARNESS_LEGACY_COMMANDS', '1');
 			vi.stubEnv('HARNESS_BUILD_MOCK', '1');
-			vi.spyOn(console, 'log').mockImplementation(() => {});
 			const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
-			await cli().parseAsync([verb, kind, 'Demo', '--mock', '--budget-usd', '1'], { from: 'user' });
+			const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+			await cli().parseAsync([verb, kind, 'Demo', '--mock', '--json', '--budget-usd', '1'], {
+				from: 'user'
+			});
+			expect(JSON.parse(log.mock.calls[0][0])).toEqual({ status: 'passed' });
 			expect(runFactory).toHaveBeenCalledExactlyOnceWith(
 				factory,
 				expect.objectContaining({
@@ -210,4 +213,11 @@ test('rejects missing, stale or mismatched selections and invalid artboard recta
 	await expect(
 		cropFields({ ...cropFacts, 'plan-shared output': [{ name: 'NEEDS-YOU' }] })
 	).rejects.toThrow(/duplicate/i);
+});
+
+test.each(['design', 'plan', 'build', 'build test'])('%s rejects unknown kinds', async (verb) => {
+	await expect(
+		cli().parseAsync([...verb.split(' '), 'unknown', 'Demo', '--mock'], { from: 'user' })
+	).rejects.toThrow(/unknown command/);
+	expect(runFactory).not.toHaveBeenCalled();
 });

@@ -57,24 +57,24 @@ test('every bound backend API factory has a registered design and appears in Exp
 	}
 });
 
-test('dispatches FeedbackFactory and CloudGrantsFactory through hubApiFactoryDispatch', async () => {
-	const badFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+test('dispatches FeedbackServerFactory and CloudGrantsFactory through hubApiFactoryDispatch', async () => {
+	const badFeedback = await dispatchHubApiFactory('FeedbackServerFactory', {
 		request: new Request('https://hub.example/api/feedback', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ note: '', category: 'bug' })
 		})
 	});
-	expect(badFeedback.status).toBe(400);
+	expect(badFeedback.status).toBe(403);
 
-	const okFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+	const okFeedback = await dispatchHubApiFactory('FeedbackServerFactory', {
 		request: new Request('https://hub.example/api/feedback', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ note: 'Factory dispatch works', category: 'idea', route: '/explore' })
 		})
 	});
-	expect(okFeedback.status).toBe(201);
+	expect(okFeedback.status).toBe(403);
 
 	const unconfiguredGrant = await dispatchHubApiFactory('CloudGrantsFactory', {
 		request: new Request('https://hub.example/api/cloud-grants/request', { method: 'POST' }),
@@ -115,4 +115,36 @@ test('server contracts own speech, draft, grant and protected browser URLs', () 
 	expect(routes.get('/api/outgoing-drafts')).toBe('MessagesServerFactory');
 	expect(routes.get('/api/cloud-grants/[action]')).toBe('VaultServerFactory');
 	expect(routes.get('/api/protected-browser')).toBe('SecureBrowserServerFactory');
+});
+
+test('Tasks server keeps separate methods for overview, deliveries and personal operations', async () => {
+	const bindings = HUB_API_FACTORY_BINDINGS.filter(
+		(entry) => entry.factory === 'TasksServerFactory'
+	);
+	expect(bindings.map(({ routes, methods }) => [routes[0], methods])).toEqual([
+		['/api/hub-personal', ['GET', 'POST']],
+		['/api/tracker-overview', ['GET', 'PUT']],
+		['/api/tracker-overview/deliveries', ['GET', 'HEAD']]
+	]);
+	const event = { request: new Request('https://hub.example/api/tracker-overview') };
+	expect((await dispatchHubApiFactory('TasksServerFactory', event, 'download-get')).status).toBe(
+		404
+	);
+});
+
+test('Tasks routes preserve unauthenticated denial before reading or writing', async () => {
+	const overview = await import('../../src/routes/api/tracker-overview/+server');
+	const deliveries = await import('../../src/routes/api/tracker-overview/deliveries/+server');
+	const personal = await import('../../src/routes/api/hub-personal/+server');
+	const platform = { env: { HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: 'owner' } } as App.Platform;
+	for (const [path, handlers] of [
+		['tracker-overview', { GET: overview.GET, PUT: overview.PUT }],
+		['tracker-overview/deliveries', { GET: deliveries.GET, HEAD: deliveries.HEAD }],
+		['hub-personal', { GET: personal.GET, POST: personal.POST }]
+	] as const) {
+		for (const [method, handle] of Object.entries(handlers)) {
+			const request = new Request('https://hub.example/api/' + path, { method });
+			expect((await handle({ request, platform })).status, method + ' ' + path).toBe(401);
+		}
+	}
 });
