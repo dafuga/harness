@@ -48,13 +48,13 @@
 				"name": "HostPairingService.constructor.options",
 				"type": "HostPairingOptions",
 				"required": true,
-				"description": "The host's identity and P-256 key pair: hostId and keys.publicKey are bound into the envelope's key derivation, and keys.privateKey performs the key agreement with each phone's ephemeralKey. Optional now, ttlMs and attempts are read on every call: now defaults to Date.now(), ttlMs defaults to remoteLimits.pairingTtlMs (300000 ms) and attempts defaults to remoteLimits.pairingAttempts (5)."
+				"description": "The host's identity and P-256 key pair: hostId and keys.publicKey are bound into the envelope's key derivation, and keys.privateKey performs the key agreement with each phone's ephemeralKey. Optional now is read on every call and defaults to Date.now()."
 			},
 			{
 				"name": "HostPairingService.receive.frame",
 				"type": "HostPairingFrame",
 				"required": true,
-				"description": "The relay's pairing-request frame: pairingId must equal the open offer's pairingId, ephemeralKey is the phone's ephemeral P-256 public point in base64url, sealed is the phone's base64url request envelope, and challenge must equal the challenge sealed inside it. A frame for another pairingId, or one that arrives after the offer already holds a request, is ignored and receive resolves to null.",
+				"description": "The relay's verified account pairing-request frame: account must be true, expiresAt must fall within the pairing TTL window, ephemeralKey is the device's ephemeral P-256 public point in base64url, sealed is the base64url request envelope, and challenge must equal the challenge sealed inside it. Distinct pairingIds hold concurrent live offers up to remoteLimits.pendingRequests; a duplicate frame for a pairingId that already holds a request is ignored and receive resolves to null.",
 				"examples": [
 					{
 						"pairingId": "5e1c0b9a7f3d24e8a6b0c71d9f48e2a3",
@@ -68,7 +68,7 @@
 				"name": "HostPairingService.approve.pairingId",
 				"type": "string",
 				"required": true,
-				"description": "The pairingId of the request to approve: it must match the live offer, and that offer must already hold a request, or approve throws.",
+				"description": "The pairingId of the request to approve: it must match a live offer that already holds a decrypted request, or approve throws.",
 				"examples": ["5e1c0b9a7f3d24e8a6b0c71d9f48e2a3", "c04a7e19d6f2835b1e0a94c7d3f6b218"]
 			},
 			{
@@ -111,7 +111,7 @@
 				"name": "HostPairingService.deny.pairingId",
 				"type": "string",
 				"required": true,
-				"description": "The pairingId of the request to deny: deny returns false unless the live offer holds a request with this pairingId, and a match closes the offer.",
+				"description": "The pairingId of the request to deny: deny returns false unless a live offer holds a request with this pairingId, and a match removes only that offer.",
 				"examples": ["5e1c0b9a7f3d24e8a6b0c71d9f48e2a3", "c04a7e19d6f2835b1e0a94c7d3f6b218"]
 			}
 		],
@@ -149,7 +149,7 @@
 			{
 				"name": "HostPairingService.requests",
 				"type": "RemotePairingRequest[]",
-				"description": "The requests of the live offer: an empty array when no offer is open or no phone has been received, otherwise a single entry with the offer's pairingId and expiresAt and the phone's deviceId, deviceName, platform and requestedAt. The phone's deviceKey, challenge and approvalKey are never included.",
+				"description": "All decrypted requests from live offers after pruning expired ones: an empty array when no live offer holds a request, otherwise one entry per waiting pairingId with its expiresAt and the device's deviceId, deviceName, platform and requestedAt. The device's deviceKey, challenge and approvalKey are never included.",
 				"examples": [
 					[],
 					[
@@ -167,7 +167,7 @@
 			{
 				"name": "HostPairingService.receive",
 				"type": "Promise<RemotePairingRequest | null>",
-				"description": "Resolves to the request the live offer now holds, or to null when the frame is ignored, fails to open and prove the code, or lands after the offer was closed or replaced or already holds another request. Each frame that fails to open or prove the code counts as a miss, and the offer closes once misses reach attempts (remoteLimits.pairingAttempts, 5 by default).",
+				"description": "Resolves to the decrypted request held for this pairingId, or to null when the frame is not a verified account frame, its expiresAt is outside the TTL window, live offers are at remoteLimits.pendingRequests capacity, it fails to open and prove an empty code and matching challenge, or it lands after the offer expired, was closed, or already holds a request.",
 				"examples": [
 					{
 						"pairingId": "5e1c0b9a7f3d24e8a6b0c71d9f48e2a3",
@@ -183,7 +183,7 @@
 			{
 				"name": "HostPairingService.approve",
 				"type": "Promise<HostPairingApproved>",
-				"description": "Resolves to the phone's deviceId, deviceKey, deviceName, platform and challenge (the request the relay binds the approval to), plus sealed: the approval encrypted with this request's approval key. The offer is closed before sealing begins, so it stops working even when sealing fails.",
+				"description": "Resolves to the phone's deviceId, deviceKey, deviceName, platform and challenge (the request the relay binds the approval to), plus sealed: the approval encrypted with this request's approval key. Only this pairingId's offer is removed before sealing begins, so it stops working even when sealing fails while other concurrent offers remain live.",
 				"examples": [
 					{
 						"deviceId": "a71f3c9e05b2d4864f1e0c7a93b5d2e68f0c4a1d",
@@ -198,13 +198,13 @@
 			{
 				"name": "HostPairingService.deny",
 				"type": "boolean",
-				"description": "true when the live offer held a request with this pairingId, and that offer is now closed; false otherwise.",
+				"description": "true when a live offer held a request with this pairingId and that offer was removed; false otherwise.",
 				"examples": [true, false]
 			},
 			{
 				"name": "HostPairingService.close",
 				"type": "void",
-				"description": "Closes the current offer, if any, and discards any request it held; it returns nothing and may be called when no offer is open."
+				"description": "Closes all live offers and discards any requests they held; it returns nothing and may be called when no offers are open."
 			}
 		],
 		"errors": [
@@ -233,7 +233,7 @@
 					{
 						"name": "HostPairingService.requests",
 						"type": "RemotePairingRequest[]",
-						"description": "The requests of the live offer: an empty array when no offer is open or no phone has been received, otherwise a single entry with the offer's pairingId and expiresAt and the phone's deviceId, deviceName, platform and requestedAt. The phone's deviceKey, challenge and approvalKey are never included.",
+						"description": "All decrypted requests from live offers after pruning expired ones: an empty array when no live offer holds a request, otherwise one entry per waiting pairingId with its expiresAt and the device's deviceId, deviceName, platform and requestedAt. The device's deviceKey, challenge and approvalKey are never included.",
 						"examples": [
 							[],
 							[
@@ -274,7 +274,7 @@
 					{
 						"name": "HostPairingService.receive",
 						"type": "Promise<RemotePairingRequest | null>",
-						"description": "Resolves to the request the live offer now holds, or to null when the frame is ignored, fails to open and prove the code, or lands after the offer was closed or replaced or already holds another request. Each frame that fails to open or prove the code counts as a miss, and the offer closes once misses reach attempts (remoteLimits.pairingAttempts, 5 by default).",
+						"description": "Resolves to the decrypted request held for this pairingId, or to null when the frame is not a verified account frame, its expiresAt is outside the TTL window, live offers are at remoteLimits.pendingRequests capacity, it fails to open and prove an empty code and matching challenge, or it lands after the offer expired, was closed, or already holds a request.",
 						"examples": [
 							{
 								"pairingId": "5e1c0b9a7f3d24e8a6b0c71d9f48e2a3",
@@ -298,7 +298,7 @@
 						"name": "HostPairingService.approve.pairingId",
 						"type": "string",
 						"required": true,
-						"description": "The pairingId of the request to approve: it must match the live offer, and that offer must already hold a request, or approve throws.",
+						"description": "The pairingId of the request to approve: it must match a live offer that already holds a decrypted request, or approve throws.",
 						"examples": ["5e1c0b9a7f3d24e8a6b0c71d9f48e2a3", "c04a7e19d6f2835b1e0a94c7d3f6b218"]
 					},
 					{
@@ -342,7 +342,7 @@
 					{
 						"name": "HostPairingService.approve",
 						"type": "Promise<HostPairingApproved>",
-						"description": "Resolves to the phone's deviceId, deviceKey, deviceName, platform and challenge (the request the relay binds the approval to), plus sealed: the approval encrypted with this request's approval key. The offer is closed before sealing begins, so it stops working even when sealing fails.",
+						"description": "Resolves to the phone's deviceId, deviceKey, deviceName, platform and challenge (the request the relay binds the approval to), plus sealed: the approval encrypted with this request's approval key. Only this pairingId's offer is removed before sealing begins, so it stops working even when sealing fails while other concurrent offers remain live.",
 						"examples": [
 							{
 								"deviceId": "a71f3c9e05b2d4864f1e0c7a93b5d2e68f0c4a1d",
@@ -381,7 +381,7 @@
 						"name": "HostPairingService.deny.pairingId",
 						"type": "string",
 						"required": true,
-						"description": "The pairingId of the request to deny: deny returns false unless the live offer holds a request with this pairingId, and a match closes the offer.",
+						"description": "The pairingId of the request to deny: deny returns false unless a live offer holds a request with this pairingId, and a match removes only that offer.",
 						"examples": ["5e1c0b9a7f3d24e8a6b0c71d9f48e2a3", "c04a7e19d6f2835b1e0a94c7d3f6b218"]
 					}
 				],
@@ -389,7 +389,7 @@
 					{
 						"name": "HostPairingService.deny",
 						"type": "boolean",
-						"description": "true when the live offer held a request with this pairingId, and that offer is now closed; false otherwise.",
+						"description": "true when a live offer held a request with this pairingId and that offer was removed; false otherwise.",
 						"examples": [true, false]
 					}
 				],
@@ -403,7 +403,7 @@
 					{
 						"name": "HostPairingService.close",
 						"type": "void",
-						"description": "Closes the current offer, if any, and discards any request it held; it returns nothing and may be called when no offer is open."
+						"description": "Closes all live offers and discards any requests they held; it returns nothing and may be called when no offers are open."
 					}
 				],
 				"errors": [],
@@ -425,7 +425,7 @@
 					{
 						"name": "HostPairingService.constructor",
 						"type": "HostPairingService",
-						"description": "The HostPairingService instance itself, which starts with no offer open until open() is called."
+						"description": "The HostPairingService instance itself, which starts with no live account offers."
 					}
 				],
 				"errors": [],

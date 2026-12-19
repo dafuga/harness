@@ -126,3 +126,66 @@ test('denying removes the request and nothing can be approved afterwards', async
 		f.host.approve(pairingId, { hostName: 'Fixture Mac', generation: 1, grant })
 	).rejects.toThrow();
 });
+test('concurrent account requests with distinct pairingIds approve and deny independently', async () => {
+	const f = await setup(),
+		firstId = 'b'.repeat(32),
+		secondId = 'c'.repeat(32),
+		thirdId = 'd'.repeat(32);
+	const [first, second, third] = await Promise.all([
+		f.frame(firstId, { deviceName: 'Hub tab one' }),
+		f.frame(secondId, { deviceName: 'Hub tab two' }),
+		f.frame(thirdId, { deviceName: 'Hub tab three' })
+	]);
+	const [receivedFirst, receivedSecond] = await Promise.all([
+		f.host.receive(first.frame),
+		f.host.receive(second.frame)
+	]);
+	expect(receivedFirst).toMatchObject({ pairingId: firstId, deviceName: 'Hub tab one' });
+	expect(receivedSecond).toMatchObject({ pairingId: secondId, deviceName: 'Hub tab two' });
+	const receivedThird = await f.host.receive(third.frame);
+	expect(receivedThird).toMatchObject({ pairingId: thirdId, deviceName: 'Hub tab three' });
+	expect(f.host.requests().map((item) => item.pairingId)).toEqual([firstId, secondId, thirdId]);
+	const approvedFirst = await f.host.approve(firstId, {
+		hostName: 'Fixture Mac',
+		generation: 1,
+		grant
+	});
+	const openedFirst = (await openPairing(
+		first.envelope.approval,
+		'approval',
+		approvedFirst.sealed
+	)) as PairingApproval;
+	expect(openedFirst.generation).toBe(1);
+	expect(f.host.deny(thirdId)).toBe(true);
+	expect(f.host.requests().map((item) => item.pairingId)).toEqual([secondId]);
+	const approvedSecond = await f.host.approve(secondId, {
+		hostName: 'Fixture Mac',
+		generation: 2,
+		grant
+	});
+	const openedSecond = (await openPairing(
+		second.envelope.approval,
+		'approval',
+		approvedSecond.sealed
+	)) as PairingApproval;
+	expect(openedSecond.generation).toBe(2);
+	expect(f.host.requests()).toEqual([]);
+});
+test('expired account requests are pruned without dropping newer live ones', async () => {
+	const f = await setup(),
+		firstId = 'b'.repeat(32),
+		secondId = 'c'.repeat(32),
+		thirdId = 'd'.repeat(32);
+	await f.host.receive((await f.frame(firstId)).frame);
+	f.clock.now += 100000;
+	await f.host.receive((await f.frame(secondId)).frame);
+	f.clock.now += 200001;
+	expect(f.host.requests().map((item) => item.pairingId)).toEqual([secondId]);
+	await expect(
+		f.host.approve(firstId, { hostName: 'Fixture Mac', generation: 1, grant })
+	).rejects.toThrow();
+	await f.host.receive((await f.frame(thirdId)).frame);
+	expect(f.host.requests().map((item) => item.pairingId)).toEqual([secondId, thirdId]);
+	f.host.close();
+	expect(f.host.requests()).toEqual([]);
+});

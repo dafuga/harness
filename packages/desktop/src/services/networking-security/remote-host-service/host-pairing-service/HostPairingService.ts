@@ -69,20 +69,24 @@ async function openRequest(
 
 /** The computer receives requests only from the verified account frames of its relay. */
 export class HostPairingService {
-	private account: Offer | null = null;
+	private readonly accounts = new Map<string, Offer>();
 	constructor(private readonly options: HostPairingOptions) {}
 	requests(): RemotePairingRequest[] {
-		const request = this.live()?.request;
-		if (!request) return [];
-		const { pairingId, deviceId, deviceName, platform, requestedAt, expiresAt } = request;
-		return [{ pairingId, deviceId, deviceName, platform, requestedAt, expiresAt }];
+		this.prune();
+		const waiting: RemotePairingRequest[] = [];
+		for (const offer of this.accounts.values()) {
+			if (!offer.request) continue;
+			const { pairingId, deviceId, deviceName, platform, requestedAt, expiresAt } = offer.request;
+			waiting.push({ pairingId, deviceId, deviceName, platform, requestedAt, expiresAt });
+		}
+		return waiting;
 	}
 	/** A relay-authenticated account request uses an empty code, sealed to this Mac's key. */
 	async receive(frame: HostPairingFrame): Promise<RemotePairingRequest | null> {
 		const offer = frame.account === true ? this.accountOffer(frame) : null;
 		if (!offer || offer.pairingId !== frame.pairingId || offer.request) return null;
 		const request = await this.opened(offer, frame).catch(() => null);
-		if (this.live() !== offer || offer.request) return null;
+		if (this.live(offer.pairingId) !== offer || offer.request) return null;
 		if (!request) return this.miss(offer);
 		offer.request = request;
 		return this.requests().find((item) => item.pairingId === frame.pairingId) ?? null;
@@ -92,47 +96,55 @@ export class HostPairingService {
 		pairingId: string,
 		approval: { hostName: string; generation: number; grant: RemoteGrant; deviceId?: string }
 	): Promise<HostPairingApproved> {
-		const request = this.requested(pairingId)?.request;
+		const request = this.live(pairingId)?.request;
 		if (!request) throw new PairingRequestNotFoundError('There is no pairing request to approve.');
 		const { deviceId: shown, ...granted } = approval;
 		if (shown !== undefined && shown !== request.deviceId)
 			throw new PairingPhoneMismatchError('This is not the phone that was shown.');
-		this.account = null;
+		this.accounts.delete(pairingId);
 		const { deviceId, deviceKey, deviceName, platform, challenge } = request;
 		const sealed = await sealPairing(request.approvalKey, 'approval', { deviceId, ...granted });
 		return { deviceId, deviceKey, deviceName, platform, sealed, challenge };
 	}
 	deny(pairingId: string): boolean {
-		if (!this.requested(pairingId)?.request) return false;
-		this.account = null;
+		if (!this.live(pairingId)?.request) return false;
+		this.accounts.delete(pairingId);
 		return true;
 	}
 	close(): void {
-		this.account = null;
-	}
-	private requested(pairingId: string): Offer | undefined {
-		const offer = this.live();
-		return offer?.pairingId === pairingId ? offer : undefined;
+		this.accounts.clear();
 	}
 	private accountOffer({ pairingId, expiresAt }: HostPairingFrame): Offer | null {
 		const now = this.now(),
 			end = Date.parse(expiresAt ?? '');
 		if (!expiresAt || !(end > now && end <= now + remoteLimits.pairingTtlMs + 60_000)) return null;
-		return this.live() ?? (this.account = { pairingId, expiresAt, request: null });
+		this.prune(now);
+		const existing = this.accounts.get(pairingId);
+		if (existing) return existing;
+		if (this.accounts.size >= remoteLimits.pendingRequests) return null;
+		const offer: Offer = { pairingId, expiresAt, request: null };
+		this.accounts.set(pairingId, offer);
+		return offer;
 	}
 	private opened(offer: Offer, frame: HostPairingFrame): Promise<Requested | null> {
 		return openRequest(this.options, offer, frame, this.now());
 	}
 	/** An account request that does not prove itself is dropped; a new one may follow. */
 	private miss(offer: Offer): null {
-		if (this.account === offer) this.account = null;
+		if (this.accounts.get(offer.pairingId) === offer) this.accounts.delete(offer.pairingId);
 		return null;
 	}
-	private live(): Offer | null {
-		const offer = this.account;
-		if (!offer || Date.parse(offer.expiresAt) > this.now()) return offer;
-		this.account = null;
+	private live(pairingId: string): Offer | null {
+		const offer = this.accounts.get(pairingId);
+		if (!offer) return null;
+		if (Date.parse(offer.expiresAt) > this.now()) return offer;
+		this.accounts.delete(pairingId);
 		return null;
+	}
+	private prune(now = this.now()): void {
+		for (const [pairingId, offer] of this.accounts) {
+			if (Date.parse(offer.expiresAt) <= now) this.accounts.delete(pairingId);
+		}
 	}
 	private now(): number {
 		return this.options.now?.() ?? Date.now();
