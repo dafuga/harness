@@ -54,6 +54,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	agent?: string | null;
 	owner?: string | null;
 	due?: string | null;
+	start?: string | null;
 	createdBy?: string;
 	adapterDueOwner?: string | null;
 	recurring?: boolean;

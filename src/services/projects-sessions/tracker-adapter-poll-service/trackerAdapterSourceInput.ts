@@ -11,23 +11,24 @@ import { trackerItemError } from '../../../utils/projects-sessions/trackerItemEr
 const kinds = ['task', 'plan', 'goal', 'recurring'];
 const buildflexity = 'dafuga/buildflexity';
 
-/** Validate a proposed GitHub source. Activation starts on a whole second, as GitHub times do. */
+/** Validate a proposed GitHub or Wayfinder source. Activation starts on a whole second, as GitHub times do. */
 export function trackerAdapterSourceInput(
 	input: TrackerAdapterSourceFields,
 	now: number
 ): TrackerAdapterSource & { enabled_at: number } {
-	if (input.type !== 'github') throw trackerItemError('unknown adapter type');
+	const type = input.type;
+	if (type !== 'github' && type !== 'wayfinder') throw trackerItemError('unknown adapter type');
 	const agent = word(input, 'agent');
 	if (!agent) throw trackerItemError('adapter requires an agent');
 	const project = word(input, 'project') || agent;
 	const target = githubTarget(word(input, 'target').toLowerCase(), project);
 	return {
-		id: `github:${target}`,
-		type: 'github',
+		id: `${type}:${target}`,
+		type,
 		target,
 		agent,
 		project,
-		...workSettings(input, now),
+		...(type === 'wayfinder' ? wayfinderSettings(input) : workSettings(input, now)),
 		computer: computerName(input),
 		owner: word(input, 'owner') || null,
 		model: word(input, 'model') || null,
@@ -61,6 +62,31 @@ function workSettings(input: TrackerAdapterSourceFields, now: number) {
 	if (kind !== 'task' && autoLaunch !== 'never')
 		throw trackerItemError('only tasks can auto-launch');
 	return { kind, auto_launch: autoLaunch, ...schedule(input, kind, now) };
+}
+
+/** A Wayfinder source always makes tasks from the frontier, whatever their other labels. */
+function wayfinderSettings(input: TrackerAdapterSourceFields) {
+	const autoLaunch = word(input, 'auto_launch') || 'frontier';
+	if (!['never', 'frontier'].includes(autoLaunch))
+		throw trackerItemError('wayfinder auto-launch must be never or frontier');
+	const unused = ['kind', 'every', 'every_tz', 'include_labels', 'exclude_labels'];
+	if (unused.some((key) => word(input, key)))
+		throw trackerItemError('wayfinder adapters take no kind, schedule or label filters');
+	const cap = maxConcurrent(input);
+	return {
+		kind: 'task',
+		auto_launch: autoLaunch,
+		...(cap !== undefined && { max_concurrent: cap })
+	};
+}
+
+function maxConcurrent(input: TrackerAdapterSourceFields): number | undefined {
+	const raw = word(input, 'max_concurrent');
+	if (!raw) return undefined;
+	const value = Number(raw);
+	if (!Number.isInteger(value) || value < 1)
+		throw trackerItemError('max-concurrent must be a positive integer');
+	return value;
 }
 
 function schedule(input: TrackerAdapterSourceFields, kind: string, now: number) {

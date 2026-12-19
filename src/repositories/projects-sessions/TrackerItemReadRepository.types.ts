@@ -88,6 +88,7 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 	TrackerChase & {
 		stage: TrackerStage;
 		planning: TrackerPlanning;
+		start?: string | null;
 		blocked_reason: string | null;
 		ignored_reason?: string | null;
 		ignored_by?: string | null;

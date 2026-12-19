@@ -43,6 +43,7 @@ export function serializeTrackerItem(
 		...(row.next_step && { next_step: row.next_step }),
 		...(row.parked_until && { parked_until: row.parked_until }),
 		due: row.due,
+		start: nullIfEmpty(row.start),
 		remind_at: nullIfEmpty(row.remind_at),
 		auto: nullIfEmpty(row.auto),
 		project: nullIfEmpty(row.project),

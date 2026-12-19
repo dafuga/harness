@@ -17,6 +17,7 @@ export const trackerItemFields = [
 	'title',
 	'status',
 	'due',
+	'start',
 	'remind_at',
 	'priority',
 	'next_step',

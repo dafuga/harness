@@ -10,7 +10,9 @@ import {
 	adapterComments,
 	adapterIssue,
 	adapterIssues,
-	adapterTimeline
+	adapterTimeline,
+	wayfinderMapIssues,
+	wayfinderTickets
 } from './trackerHostAdapterSchema';
 
 const tracked = 'tracked';
@@ -48,6 +50,7 @@ export function trackerGithubCli(binding: {
 				await read(`repos/${target}/issues/${issue}/timeline?per_page=100`, signal)
 			);
 		},
+		readFrontier: ({ target }, signal) => readWayfinderMaps(read, target, signal),
 		async *readComments({ target }, { since, signal }) {
 			yield* adapterComments.parse(
 				await read(
@@ -59,6 +62,24 @@ export function trackerGithubCli(binding: {
 		markTracked: (source, issue, signal) =>
 			markTrackedIssue(request, { target: source.target, issue }, signal)
 	};
+}
+
+async function readWayfinderMaps(
+	read: (endpoint: string, signal: AbortSignal) => Promise<unknown[]>,
+	target: string,
+	signal: AbortSignal
+) {
+	const base = `repos/${target}/issues`;
+	const label = encodeURIComponent('wayfinder:map');
+	const maps = wayfinderMapIssues.parse(
+		await read(`${base}?state=open&labels=${label}&per_page=100`, signal)
+	);
+	const frontier = [];
+	for (const map of maps) {
+		const children = await read(`${base}/${map.number}/sub_issues?per_page=100`, signal);
+		frontier.push({ ...map, tickets: wayfinderTickets.parse(children) });
+	}
+	return frontier;
 }
 
 export function trackerGithubRequest(binding: { executable: string; configDirectory: string }) {

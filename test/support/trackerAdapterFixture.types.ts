@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { TrackerWayfinderMap } from '../../src/services/projects-sessions/tracker-adapter-poll-service/readWayfinderIntake.types';
 import type {
 	TrackerAdapterLease,
 	TrackerAdapterPollDependencies,
@@ -20,6 +21,7 @@ export interface TrackerAdapterFeed {
 	issues: TrackerGithubIssue[];
 	timeline: TrackerGithubTimelineEvent[];
 	comments: TrackerGithubComment[];
+	maps: TrackerWayfinderMap[];
 	failRead: boolean;
 	started: boolean;
 	failWrite: boolean;
