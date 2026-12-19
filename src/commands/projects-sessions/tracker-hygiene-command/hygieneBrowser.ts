@@ -42,6 +42,7 @@ export async function openHygieneBrowser(
 	const blank = 'about:blank#harness-' + basename(entry);
 	const response = await browserMessage({ browser, origin }, 'Target.createTarget', {
 		url: blank,
+		hidden: true,
 		newWindow: kind === 'window'
 	});
 	const target = targetId.parse(response.targetId);
