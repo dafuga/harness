@@ -63,7 +63,11 @@ export function cancelQueuedDispatchRuns(
 	for (const run of managedDispatchRuns(store.database, node)) {
 		if (run.item_id !== itemId || run.revision < 0 || !neverDispatched(run)) continue;
 		const reason = 'launch cancelled before startup';
-		persistDispatchRun(store, finishRun(run, { outcome: 'abandoned', reason, now }), node);
+		persistDispatchRun(
+			store,
+			finishRun(run, { outcome: 'abandoned', reason, now, startupPhase: 'cancelled' }),
+			node
+		);
 	}
 }
 

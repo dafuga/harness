@@ -8,7 +8,10 @@ import { liveOverdueSuffix } from '../agents-providers/tracker-dispatcher-servic
 import type { TrackerDispatchReconciliation } from './trackerDispatchObservations.types';
 import { TrackerDispatchFailures } from './trackerDispatchFailures';
 import { attemptKey } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
-import { launchStartupGrace } from '../agents-providers/tracker-dispatcher-service/runClaim';
+import {
+	launchStartupGrace,
+	launchStartupWarningAfter
+} from '../agents-providers/tracker-dispatcher-service/runClaim';
 import type {
 	TrackerDispatchRunner,
 	TrackerDispatchSchedulerOptions
@@ -59,12 +62,38 @@ async function reconcileRun(
 		const result = await dispatcher.record(run.item_id, run, event);
 		signal.throwIfAborted();
 		reportOverdue(run, result, options);
-	} else if (run.state === 'queued' && !waits.has(run.item_id))
-		waits.set(run.item_id, {
-			token: run.auto_token,
-			reason: 'waiting for host startup evidence'
-		});
+	} else if (run.state === 'queued' && run.dispatch_at !== undefined) {
+		if (!waits.has(run.item_id))
+			waits.set(run.item_id, {
+				token: run.auto_token,
+				reason: 'waiting for host startup evidence'
+			});
+		await recordStartupProgress(run, dispatcher, options, signal);
+	}
 	return true;
+}
+
+/**
+ * Persist the no-evidence phase on the receipt (and warn once before expiry).
+ * Skips the dispatcher call while the recorded phase already says the same thing.
+ */
+async function recordStartupProgress(
+	run: TrackerRunReceipt,
+	dispatcher: TrackerDispatchReconciliation['dispatcher'],
+	{ policy }: TrackerDispatchSchedulerOptions,
+	signal: AbortSignal
+) {
+	const now = policy ? policy.now() : Date.now();
+	const dispatchedAt = run.dispatch_at ?? now;
+	const stalled = now - dispatchedAt >= launchStartupWarningAfter;
+	if (run.startup_phase === 'startup-stalled') return;
+	if (
+		!stalled &&
+		(run.startup_phase === 'awaiting-evidence' || run.startup_phase === 'startup-failed')
+	)
+		return;
+	await dispatcher.record(run.item_id, run, { type: 'startup-progress' });
+	signal.throwIfAborted();
 }
 
 function reportOverdue(

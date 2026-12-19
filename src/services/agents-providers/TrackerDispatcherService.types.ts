@@ -18,7 +18,8 @@ export type {
 	TrackerDispatchEvent,
 	TrackerReceiptUsage,
 	TrackerRunReceipt,
-	TrackerSessionEvidence
+	TrackerSessionEvidence,
+	TrackerStartupPhase
 } from './tracker-dispatcher-service/runReceipt.types';
 
 export type TrackerLaunchSource = 'manual' | 'automatic' | 'due' | 'recovery';
