@@ -20,7 +20,7 @@
 	import QuotaMeter from './QuotaMeter.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
 	import HubHomeUsage from './HubHomeUsage.svelte';
-	import HubPagesShell from './HubPagesShell.svelte';
+	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
@@ -54,6 +54,7 @@
 		onOpenVault,
 		vaultPending,
 		vaultError = '',
+		pageHeaders = [],
 		pageOverrides
 	}: PersonalWorkspaceProps = $props();
 
@@ -116,8 +117,8 @@
 	}
 </script>
 
-<HubPagesShell
-	pageScope={activePage === 'tasks' && Boolean(pageOverrides?.tasks)}
+<AppShell
+	pageScope={pageHeaders.includes(activePage) && Boolean(pageOverrides?.[activePage])}
 	{activePage}
 	{scope}
 	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
@@ -212,7 +213,7 @@
 			>
 		</hx-section>
 	{/if}
-</HubPagesShell>
+</AppShell>
 
 {#if !view.native && view.agents && (activePage !== 'tasks' || scope === 'personal')}
 	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />

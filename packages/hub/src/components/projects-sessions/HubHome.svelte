@@ -205,6 +205,7 @@
 				send={source.send}
 				receipt={source.receipt}
 				{initialPage}
+				pageHeaders={['tasks', 'reminders']}
 				pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
 			>
 				{#snippet accountPanel()}<AccountMenu />{/snippet}

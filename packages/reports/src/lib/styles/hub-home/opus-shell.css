@@ -1,0 +1,118 @@
+.hs-sidebar .hs-nav-item {
+	justify-content: flex-start;
+	gap: 12px;
+	border-radius: 12px;
+	font-size: 14px;
+	font-weight: 600;
+}
+.hs-sidebar .hs-nav-item[aria-current='page'] .oh-icon {
+	color: var(--hx-color-primary);
+}
+.hs-sidebar .hs-badge {
+	margin-left: auto;
+	background: var(--hx-color-selected);
+	color: inherit;
+}
+.hs-sidebar .hs-nav-tail {
+	border: 0;
+}
+.hs-page-title {
+	font-size: 24px;
+	letter-spacing: -0.025em;
+}
+.hs-content {
+	padding-bottom: 108px;
+}
+.oh-actions {
+	display: flex;
+	position: fixed;
+	right: 22px;
+	bottom: calc(20px + var(--hh-dock-band, 0px));
+	gap: 12px;
+	z-index: var(--hx-layer-tabbar);
+}
+.oh-actions button {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	cursor: pointer;
+	color: var(--hx-color-text);
+	background: var(--hx-color-surface-raised);
+	border: 1px solid var(--hx-color-border);
+	box-shadow: 0 3px 12px #0003;
+}
+.oh-actions button.chat,
+.oh-actions button span {
+	background: #f7c435;
+	color: #221908;
+}
+.oh-actions button span {
+	position: absolute;
+	top: -5px;
+	right: -3px;
+	border-radius: 16px;
+	line-height: 20px;
+	padding: 0 6px;
+	font-weight: 650;
+	font-size: 12px;
+}
+.oh-notices {
+	display: grid;
+	gap: 8px;
+}
+.oh-notices button {
+	min-height: 48px;
+	text-align: left;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 12px;
+	cursor: pointer;
+	background: var(--hx-color-surface-raised);
+	color: inherit;
+	font: inherit;
+}
+@media (min-width: 1100px) {
+	.hs-shell {
+		grid-template-columns: 216px minmax(0, 1fr);
+	}
+	.hs-sidebar {
+		padding: 12px;
+		position: sticky;
+		top: 0;
+		box-sizing: border-box;
+		max-height: 100dvh;
+		overflow: auto;
+	}
+}
+@media (min-width: 720px) and (max-width: 1099px) {
+	.hs-sidebar .hs-nav-item {
+		justify-content: center;
+	}
+	.hs-sidebar .hs-badge {
+		margin-left: 24px;
+	}
+}
+@media (max-width: 719px) {
+	.oh-actions {
+		right: 14px;
+		bottom: calc(var(--hs-tabbar-height) + var(--hh-dock-band, 0px) + 12px);
+	}
+	.hs-page-title {
+		font-size: 19px;
+	}
+	.hs-tabbar .hs-nav-item[aria-current='page'] {
+		color: var(--hx-color-primary);
+	}
+}
+
+.oh-summary {
+	position: absolute;
+	clip-path: inset(50%);
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+}

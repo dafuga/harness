@@ -140,6 +140,7 @@ export interface PersonalWorkspaceProps {
 	vaultPending?: number;
 	vaultError?: string;
 	/** Replaces one page's body, such as with a harness-built page; the shell stays. */
+	pageHeaders?: readonly HubPageId[];
 	pageOverrides?: Partial<Record<HubPageId, Snippet<[HubPageContext]>>>;
 }
 

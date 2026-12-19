@@ -143,11 +143,10 @@ const actions: PersonalWorkspaceActions = {
 	discardDraft: async () => {}
 };
 
+const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
+const sharedProps = { view, personal, actions, open: () => {}, send: receipt, receipt };
 function renderHome(accountName?: string) {
-	const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
-	return render(HubPersonalWorkspace, {
-		props: { view, personal, actions, accountName, open: () => {}, send: receipt, receipt }
-	});
+	return render(HubPersonalWorkspace, { props: { ...sharedProps, accountName } });
 }
 describe('hubPersonalWorkspace projection and assembly', () => {
 	test('alerts always count both work and personal, and tiles split work and personal counts', () => {
@@ -181,15 +180,7 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 
 describe('HubPersonalWorkspace page overrides', () => {
 	test('a page override replaces that page body, gets the scope and keeps the shell', () => {
-		const props = {
-			view,
-			personal,
-			actions,
-			open: () => {},
-			send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
-			receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
-			initialPage: 'reminders' as const
-		};
+		const props = { ...sharedProps, initialPage: 'reminders' as const };
 		const built = createRawSnippet((context: () => { scope: string }) => ({
 			render: () => `<p>built reminders ${context().scope}</p>`
 		}));
@@ -201,6 +192,12 @@ describe('HubPersonalWorkspace page overrides', () => {
 		expect(body).toContain(`built reminders ${personal.scope}`);
 		expect(body).not.toContain('data-harness-component="calendar-page"');
 		expect(body).toContain('Show work, personal or both');
+		const embedded = render(HubPersonalWorkspace, {
+			props: { ...props, pageHeaders: ['reminders'], pageOverrides: { reminders: built } }
+		}).body;
+		expect(embedded).not.toContain('Show work, personal or both');
+		expect(embedded).not.toContain('data-harness-component="page-header"');
+		expect(embedded).toContain('Notifications, ');
 	});
 });
 
