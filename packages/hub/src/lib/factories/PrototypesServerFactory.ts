@@ -178,9 +178,13 @@ export class PrototypesServerFactory {
 			executor: this.runtime.agent,
 			request
 		}).handle();
-		if (!result.ok) return result;
-		const receipt = (await result.json()) as { runId?: unknown };
-		if (typeof receipt?.runId !== 'string' || !receipt.runId.trim()) return hubFail('unavailable');
-		return hubHttp({ runId: receipt.runId, version: view.version, part: view.part }, 202);
+		return launchReceipt(result, view);
 	}
+}
+
+async function launchReceipt(result: Response, view: Awaited<ReturnType<typeof read>>) {
+	if (!result.ok) return result;
+	const receipt = (await result.json()) as { runId?: unknown };
+	if (typeof receipt?.runId !== 'string' || !receipt.runId.trim()) return hubFail('unavailable');
+	return hubHttp({ runId: receipt.runId, version: view.version, part: view.part }, 202);
 }
