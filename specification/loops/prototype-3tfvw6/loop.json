@@ -1,0 +1,29 @@
+{
+	"name": "prototype-3tfvw6",
+	"goal": "Generate and extend a validated prototype through Ember and verify offline interactions",
+	"createdAt": "2026-12-19T14:14:38.811Z",
+	"updatedAt": "2026-12-19T14:16:33.272Z",
+	"completion": {
+		"version": 1,
+		"kind": "coding"
+	},
+	"steps": [
+		{
+			"id": "design",
+			"title": "Validate design factory specification and review sheet",
+			"status": "complete",
+			"completedAt": "2026-12-19T14:16:33.272Z",
+			"evidence": "c2b7f6d934f sheet inspected, schema and design flow checked, 15 tests pass"
+		},
+		{
+			"id": "proof",
+			"title": "Show Ember creation and page addition with automatic page planning and offline interactions",
+			"status": "pending"
+		},
+		{
+			"id": "compare",
+			"title": "Compare Ember Tasks and Projects against Opus screenshots, parts, contracts and recommendations",
+			"status": "pending"
+		}
+	]
+}
