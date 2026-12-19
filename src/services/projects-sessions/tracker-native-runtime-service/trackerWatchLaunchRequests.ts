@@ -1,112 +1,25 @@
 // @harness-uid u_bl6xl2h4a3
-import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
-import { randomUUID } from 'node:crypto';
 import { dispatchLaunchSource } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
-import type {
-	TrackerItem,
-	TrackerItemRow
-} from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
-import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
-import { watchdogManualPrefix } from '../WatchdogPaneService';
-import type { WatchdogScan } from '../WatchdogPaneService.types';
-import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
-import {
-	canonicalNode,
-	finalReportHold
-} from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
+import type { TrackerItemRow } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert, urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
-import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import {
+	recordWatchdogAlert,
+	retainLaunchAlerts,
+	urgentQueueAlertKind
+} from './trackerHostWatchdogAlerts';
+import { requestGrace } from './trackerQueueIdleWork';
 import { abandonedRunAlertKind, overdueAbandonedRuns } from './trackerWatchAbandonedRuns';
 
 export const launchWithoutRunKind = 'launch-without-run';
-const requestGrace = 60_000;
 const overdueQueueGrace = 30 * requestGrace;
 const urgentQueueGrace = 15 * requestGrace;
 const launchQueueStuckKind = 'launch-queue-stuck';
-const idleWorkAlert = 'idle-work-unassigned';
-
-export async function queueIdleWork(
-	store: TrackerPersistenceService,
-	{
-		rows,
-		snapshot,
-		dispatch,
-		minutes
-	}: {
-		rows: readonly TrackerItem[];
-		snapshot: WatchdogScan;
-		dispatch: TrackerDispatcherService;
-		minutes: number;
-	},
-	signal: AbortSignal
-) {
-	const { now } = snapshot;
-	const unchangedSince = now - minutes * requestGrace;
-	const runs = new TrackerRunReadRepository(store.database, store.node);
-	const active = new Set<string>();
-	for (const item of rows) {
-		signal.throwIfAborted();
-		if (!untouchedTask(item, unchangedSince) || attachedWork(store, item, snapshot)) continue;
-		if (existingWork(item, runs)) continue;
-		const result = await dispatch.request(item.id, {
-			source: 'automatic',
-			token: randomUUID(),
-			unchangedSince
-		});
-		if (result.status !== 'held' || !/computer|repository|workdir/i.test(result.reason)) continue;
-		const key = `${item.id}:${idleWorkAlert}`;
-		active.add(key);
-		recordWatchdogAlert(
-			store,
-			{
-				itemId: item.id,
-				key,
-				kind: idleWorkAlert,
-				identity: item.updated_at ?? item.id,
-				reason: `Idle task could not be placed: ${result.reason}. Chief of Staff, please assign a computer or resolve its launch route.`,
-				localOnly: true
-			},
-			now
-		);
-	}
-	retainLaunchAlerts(store, idleWorkAlert, active);
-}
-
-function existingWork(item: TrackerItem, runs: TrackerRunReadRepository) {
-	const history = runs.list({ itemId: item.id });
-	if (item.auto && !history.some((run) => run.auto_token === item.auto)) return true;
-	const latest = history.at(-1);
-	if (latest && finalReportHold(latest, Date.parse(item.answered_at ?? '') || 0)) return true;
-	// The dropped-session policy already owns recovery after a started attempt.
-	return item.status === 'in_progress' && history.some((run) => run.started_at != null);
-}
-
-function untouchedTask(item: TrackerItem, cutoff: number): boolean {
-	return (
-		item.kind === 'task' &&
-		!item.recurring &&
-		!item.schedule_off &&
-		(item.status === 'open' || item.status === 'in_progress') &&
-		!isTrackerAwaitingAnswer(item) &&
-		Date.parse(item.updated_at ?? '') <= cutoff
-	);
-}
-
-function attachedWork(store: TrackerPersistenceService, item: TrackerItem, snapshot: WatchdogScan) {
-	return snapshot.panes.some(({ live, name }) => {
-		if (!live) return false;
-		const [, prefix, runId] = /^auto-([a-z0-9]{6,10})(?:-r([1-9][0-9]*))?$/.exec(name) ?? [];
-		const owner = prefix ?? watchdogManualPrefix(name);
-		if (owner && item.id.startsWith(owner)) return true;
-		return Boolean(runId && store.getMeta(`${trackerSessionItemPrefix}${runId}:${item.id}`));
-	});
-}
 
 /** Track the current launch request even when the target host has no attached tmux pane. */
 export function watchLaunchRequests(
@@ -151,18 +64,28 @@ export function watchLaunchRequests(
 	return added;
 }
 
+type LaunchRequest = ReturnType<typeof unclaimedRequests>[number];
+
 function launchWaitReason(
-	{ auto, due, held, computer }: ReturnType<typeof unclaimedRequests>[number],
+	request: LaunchRequest,
 	kind: string,
 	minutes: number,
 	run?: ReturnType<TrackerRunReadRepository['list']>[number]
 ) {
+	const { auto, due, heldReason, checkpoint, computer } = request;
+	const detail = [
+		heldReason ?? (checkpoint ? 'dependency wait' : null),
+		checkpoint && `next checkpoint ${checkpoint}`
+	]
+		.filter(Boolean)
+		.join('; ');
+	const heldSuffix = detail ? ` Held: ${detail}.` : '';
 	if (kind === launchWithoutRunKind)
-		return `Launch request has had no run on ${computer} for at least 60 seconds.`;
+		return `Launch request has had no run on ${computer} for at least 60 seconds.${heldSuffix}`;
 	if (!auto && !due)
-		return `Urgent task has had no started run for more than ${minutes} minutes${held ? ' (auto-launch paused)' : ''}.`;
+		return `Urgent task has had no started run for more than ${minutes} minutes.${heldSuffix}`;
 	const tag = run ? ` (run #${run.id}${run.failure_reason ? `: ${run.failure_reason}` : ''})` : '';
-	return `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run${tag}.`;
+	return `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run${tag}.${heldSuffix}`;
 }
 
 function classifyLaunchWait(
@@ -182,16 +105,6 @@ function classifyLaunchWait(
 		kind: launchWithoutRunKind,
 		reason: launchWaitReason(request, launchWithoutRunKind, 1)
 	};
-}
-
-function retainLaunchAlerts(store: TrackerPersistenceService, kind: string, active: Set<string>) {
-	const previous = readWatchdogAlerts(store);
-	const retained = Object.entries(previous).filter(
-		([key, alert]) => alert.kind !== kind || active.has(key)
-	);
-	if (retained.length !== Object.keys(previous).length)
-		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
-	return previous;
 }
 
 type LaunchRequestRow = TrackerItemRow & {
@@ -221,12 +134,45 @@ function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 const launchReady = (auto: string | null, due: string | null, now: number) =>
 	Boolean(auto) || !due || Date.parse(due) <= now;
 
+function claimableRequest(row: LaunchRequestRow, held: boolean, at: number, now: number): boolean {
+	const ready = !held || row.priority === 'urgent';
+	return (
+		ready &&
+		Boolean(row.clock) &&
+		Boolean(at) &&
+		launchReady(row.auto, row.due, now) &&
+		now - at >= requestGrace
+	);
+}
+
 function toUnclaimedRequest(row: LaunchRequestRow, now: number) {
-	const { id, auto, clock, target, source, priority, due } = row;
-	const held = source !== 'manual' && Boolean(trackerScheduleHold(row, now));
+	const { id, auto, due, clock, source, priority, target } = row;
+	const hold = source !== 'manual' ? trackerScheduleHold(row, now) : null;
+	const held = Boolean(hold);
 	const at = trackerClockMilliseconds(clock ?? '');
-	const ready = !held || priority === 'urgent';
-	if (!ready || !clock || !at || !launchReady(auto, due, now) || now - at < requestGrace) return [];
+	if (!claimableRequest(row, held, at, now) || !clock) return [];
 	const computer = canonicalNode(target, {});
-	return [{ id, auto, due, clock, source, priority, held, age: now - at, computer }];
+	const checkpoint = launchCheckpoint(row, hold);
+	return [
+		{
+			id,
+			auto,
+			due,
+			clock,
+			source,
+			priority,
+			held,
+			heldReason: hold?.reason ?? null,
+			checkpoint,
+			age: now - at,
+			computer
+		}
+	];
+}
+
+function launchCheckpoint(
+	row: LaunchRequestRow,
+	hold: ReturnType<typeof trackerScheduleHold>
+): string | null {
+	return hold?.until ?? row.blocked_recheck_at ?? null;
 }

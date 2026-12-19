@@ -6,6 +6,7 @@ import type {
 	TrackerSupervisorWorker
 } from './TrackerSupervisorService.types';
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
+import { sweepDependencyWaits } from './tracker-native-runtime-service/trackerDependencyWaits';
 import { releaseTrackerDependencies } from './tracker-supervisor-service/releaseTrackerDependencies';
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
@@ -110,7 +111,14 @@ export class TrackerSupervisorService {
 }
 
 function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
-	return role === 'hub' && { 'dependency-release': async () => releaseTrackerDependencies(store) };
+	return (
+		role === 'hub' && {
+			'dependency-release': async () => {
+				releaseTrackerDependencies(store);
+				sweepDependencyWaits(store);
+			}
+		}
+	);
 }
 
 /** GitHub intake and Wayfinder map counts share the adapter's provider and owning node. */

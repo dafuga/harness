@@ -9,6 +9,7 @@ import { isTrackerBlockedOnDaniel } from '../../../utils/projects-sessions/isTra
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
 import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
@@ -61,7 +62,7 @@ function applyStallOperation(
 	const event = readTrackerStall(op);
 	if (!event) return;
 	const parent = items.getStored(op.item_id);
-	if (!eligibleParent(parent, event)) return;
+	if (!eligibleParent(store, parent, event)) return;
 	const now = store.now();
 	const reason = hubMessageLine(sanitizeTrackerText(event.reason));
 	const cause = stallCause(event.kind, reason);
@@ -94,11 +95,18 @@ function applyStallOperation(
 	});
 }
 
-function eligibleParent(item: TrackerItem, event: TrackerStallEvent): boolean {
+function eligibleParent(
+	store: TrackerPersistenceService,
+	item: TrackerItem,
+	event: TrackerStallEvent
+): boolean {
 	if (!item.title || item.title.startsWith('Retro: ') || item.deleted || item.status === 'ignored')
 		return false;
+	// A verified dependency wait owns both the block and the run-exit report (see the waits
+	// module). A closed item (done) never retros, duplicate or canonical.
+	if (dependencyWaitHandlesReport(store, item, store.now())) return false;
+	if (item.status === 'done') return false;
 	if (event.kind === 'failed') return true;
-	if (event.kind !== 'blocked' && item.status === 'done') return false;
 	return !expectedWait(item, event);
 }
 

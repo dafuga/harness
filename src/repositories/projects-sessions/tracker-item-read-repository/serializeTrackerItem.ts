@@ -40,6 +40,7 @@ export function serializeTrackerItem(
 		stage: trackerPlanningStage(row),
 		planning: trackerPlanning(row),
 		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
+		...blockedWaitFields(row),
 		...ignoredFields(row),
 		...trackerChaseFields(row),
 		...(row.next_step && { next_step: row.next_step }),
@@ -164,6 +165,15 @@ function attachmentListing(row: TrackerItemRow) {
 
 function askedAt(row: TrackerItemRow) {
 	return trackerAskAge(row, 0).asked_at;
+}
+
+function blockedWaitFields(row: TrackerItemRow) {
+	if (row.status !== 'blocked' || !row.blocked_on) return {};
+	return {
+		blocked_on: row.blocked_on,
+		blocked_owner: nullIfEmpty(row.blocked_owner),
+		blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at)
+	};
 }
 
 function ignoredFields(row: TrackerItemRow) {

@@ -123,7 +123,10 @@ export const nativeTrackerCommandOptions = new Map<
 	['priority', {}],
 	['park', { until: text }],
 	['move-on', {}],
-	['block', { force: flag, 'needs-daniel': flag, note: text }],
+	[
+		'block',
+		{ force: flag, 'needs-daniel': flag, note: text, on: text, owner: text, recheck: text }
+	],
 	['unblock', { note: text }],
 	['ignore', { reason: text, until: text }],
 	['unignore', { note: text }],
