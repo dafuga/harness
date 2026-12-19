@@ -19,6 +19,8 @@ export interface TrackerItemSnapshot extends TrackerMatchRow {
 	readonly blocked_on?: string | null;
 	readonly blocked_owner?: string | null;
 	readonly blocked_recheck_at?: string | null;
+	readonly blocked_gates?: string | null;
+	readonly blocked_parked?: number | boolean | string | null;
 	readonly options?: string | null;
 	readonly confirm?: string | null;
 	readonly attachments?: string | null;

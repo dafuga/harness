@@ -20,8 +20,7 @@ async function action(
 	runtime: TrackerNativeRuntimeService,
 	id: string,
 	name: string,
-	body: Record<string, unknown>,
-	expectedStatus = 200
+	body: Record<string, unknown>
 ) {
 	const result = await runtime.items.handle(
 		new Request(`http://tracker.test/items/${id}/${name}`, {
@@ -29,8 +28,7 @@ async function action(
 			body: JSON.stringify(body)
 		})
 	);
-	expect(result.status).toBe(expectedStatus);
-	return result.json();
+	expect(result.status).toBe(200);
 }
 
 async function seedStructuredWaits(runtime: TrackerNativeRuntimeService, database: DatabaseSync) {
@@ -82,6 +80,7 @@ function structuredRuntime(start: TrackerDispatchRunner['start']) {
 		node: primary,
 		role: 'hub',
 		now,
+		manualLaunch: true,
 		dispatch: { policy: fixturePolicy(now), runner: { start, observe: async () => undefined } }
 	});
 	return { database, runtime };
@@ -121,10 +120,7 @@ export async function proveStructuredDependencyWaits() {
 		// the ambiguous waiter never resolves, even with one prefix match done.
 		expect(items.get(liveWaiter).status).toBe('blocked');
 		expect(startedFor(liveWaiter)).toBe(0);
-		expect(items.get(gatedWaiter).status).toBe('blocked');
-		expect(startedFor(gatedWaiter)).toBe(0);
-		const refusedLaunch = await action(runtime, gatedWaiter, 'launch', {}, 409);
-		expect(refusedLaunch.error).toContain(gateItem);
+		await verifyGatedLaunchRefused(runtime, items, startedFor);
 		expect(items.get(ambiguousWaiter).status).toBe('blocked');
 		database
 			.prepare(
@@ -143,4 +139,21 @@ export async function proveStructuredDependencyWaits() {
 		await running;
 		database.close();
 	}
+}
+
+async function verifyGatedLaunchRefused(
+	runtime: TrackerNativeRuntimeService,
+	items: TrackerItemReadRepository,
+	startedFor: (id: string) => number
+) {
+	expect(items.get(gatedWaiter).status).toBe('blocked');
+	expect(startedFor(gatedWaiter)).toBe(0);
+	const refusedLaunch = await runtime.items.handle(
+		new Request(`http://tracker.test/items/${gatedWaiter}/launch`, {
+			method: 'POST',
+			body: '{}'
+		})
+	);
+	expect(refusedLaunch.status).toBe(409);
+	expect((await refusedLaunch.json()).error).toContain(gateItem);
 }

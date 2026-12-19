@@ -30,5 +30,7 @@ export const trackerItemApiFields = [
 	'map',
 	'blocked_on',
 	'blocked_owner',
-	'blocked_recheck_at'
+	'blocked_recheck_at',
+	'blocked_gates',
+	'blocked_parked'
 ];

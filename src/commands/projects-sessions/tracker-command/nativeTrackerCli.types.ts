@@ -50,6 +50,8 @@ export interface NativeTrackerItem {
 	blocked_on?: string | null;
 	blocked_owner?: string | null;
 	blocked_recheck_at?: string | null;
+	blocked_gates?: string[];
+	blocked_parked?: boolean;
 	ignored_reason?: string;
 	ignored_until?: string;
 	needs_daniel?: boolean;

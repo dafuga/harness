@@ -52,6 +52,8 @@ export const trackerItemFields = [
 	'blocked_on',
 	'blocked_owner',
 	'blocked_recheck_at',
+	'blocked_gates',
+	'blocked_parked',
 	'auto',
 	'project',
 	'repo',

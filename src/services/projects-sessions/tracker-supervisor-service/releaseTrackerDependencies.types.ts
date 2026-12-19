@@ -5,6 +5,9 @@ export interface TrackerDependencyBlock extends TrackerScheduleFields {
 	id: string;
 	blocked_reason: string;
 	blocked_on: string | null;
+	blocked_gates?: string | null;
+	blocked_parked?: number | string | null;
+	parked_until?: string | null;
 	kind: string | null;
 	every: string | null;
 	auto: string | null;

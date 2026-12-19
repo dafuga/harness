@@ -12,6 +12,10 @@ import type { TrackerItemMutationContext } from '../../../utils/projects-session
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
 import { trackerLaunchOverlap } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
+import {
+	formatPendingGates,
+	pendingBlockedGates
+} from '../tracker-native-runtime-service/trackerDependencyWaits';
 
 export function isTrackerManualLaunch(verb: string | undefined): boolean {
 	return verb === 'launch' || verb === 'schedule-on' || isTrackerLaunchCancellation(verb);
@@ -21,12 +25,20 @@ export function isTrackerLaunchCancellation(verb: string | undefined): boolean {
 	return verb === 'unlaunch' || verb === 'unlaunch-never';
 }
 
-/** Reuse the current item's request, but refuse overlapping work on a related item. */
+/** Reuse the current item's request, but refuse overlapping work or unmet gates. */
 export function guardTrackerLaunchOverlap(
 	{ store, options }: TrackerLocalApiDependencies,
 	item: TrackerItemSnapshot,
 	force: boolean
 ) {
+	if (!force && item.status === 'blocked') {
+		const pending = pendingBlockedGates(store.database, item.blocked_gates);
+		if (pending.length > 0)
+			throw trackerItemError(
+				`remaining gates not done: ${formatPendingGates(pending)}. Check gates first or use --force to override.`,
+				409
+			);
+	}
 	const reason = trackerLaunchOverlap(store, item.id, { now: (options.now ?? store.now)() });
 	if (reason && !force) throw trackerItemError(`${reason}. Use --force to override.`, 409);
 	return Boolean(reason);
@@ -92,7 +104,12 @@ function planTrackerExplicitLaunch(
 			normalizeTrackerItemFields(
 				{
 					status: 'open',
-					needs_daniel: 0
+					needs_daniel: 0,
+					blocked_on: null,
+					blocked_owner: null,
+					blocked_recheck_at: null,
+					blocked_gates: null,
+					blocked_parked: 0
 				},
 				context
 			)

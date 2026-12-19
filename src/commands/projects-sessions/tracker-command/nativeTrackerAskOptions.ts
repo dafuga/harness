@@ -114,7 +114,9 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		...(values.note !== undefined && { note: values.note }),
 		...(values.on !== undefined && { on: values.on }),
 		...(values.owner !== undefined && { owner: values.owner }),
-		...(values.recheck !== undefined && { recheck: values.recheck })
+		...(values.recheck !== undefined && { recheck: values.recheck }),
+		...(values.gate !== undefined && { gates: values.gate }),
+		...(values.park !== undefined && { park: values.park })
 	};
 }
 

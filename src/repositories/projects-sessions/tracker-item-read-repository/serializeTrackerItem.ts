@@ -22,6 +22,7 @@ import {
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerTaskTypeFields } from './trackerTaskTypeFields';
 import { trackerMapFields } from './trackerMapFields';
+import { parseBlockedGates } from '../../../utils/projects-sessions/normalizeBlockedGates';
 
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
@@ -168,11 +169,18 @@ function askedAt(row: TrackerItemRow) {
 }
 
 function blockedWaitFields(row: TrackerItemRow) {
-	if (row.status !== 'blocked' || !row.blocked_on) return {};
+	if (row.status !== 'blocked') return {};
+	const gates = parseBlockedGates(row.blocked_gates);
+	const parked = Boolean(Number(row.blocked_parked ?? 0));
+	if (!row.blocked_on && !gates.length && !parked) return {};
 	return {
-		blocked_on: row.blocked_on,
-		blocked_owner: nullIfEmpty(row.blocked_owner),
-		blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at)
+		...(row.blocked_on && {
+			blocked_on: row.blocked_on,
+			blocked_owner: nullIfEmpty(row.blocked_owner),
+			blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at)
+		}),
+		...(gates.length && { blocked_gates: gates }),
+		...(parked && { blocked_parked: true })
 	};
 }
 

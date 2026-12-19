@@ -27,6 +27,7 @@ import {
 } from './trackerItemInput';
 import { trackerResolveItem } from './trackerResolveItem';
 import { finishTrackerOccurrence, finishTrackerReminder } from './finishTrackerOccurrence';
+import { blockedWaitFields, clearedBlockedWait as clearedWait } from './trackerBlockedWaitFields';
 const start = { status: 'in_progress' };
 
 export const trackerItemTransitions: Record<
@@ -62,8 +63,8 @@ export const trackerItemTransitions: Record<
 	unignore: unignoreItem
 };
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
-function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
-	const wait = blockedWaitFields(body);
+function blockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+	const wait = blockedWaitFields(item, body);
 	const reason =
 		String(trackerItemValueOr(body.reason, '')).trim() ||
 		(wait.blocked_on ? `waiting on ${wait.blocked_on}` : '');
@@ -73,44 +74,6 @@ function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemC
 		appendNote: `blocked: ${reason}`
 	};
 }
-
-/**
- * Structured dependency wait from a block body: `--on`/`blocked_on` upstream item, `--owner`/
- * `blocked_owner` designated owner, `--recheck`/`blocked_recheck_at` checkpoint. A plain
- * re-block clears any earlier wait, so a superseded upstream can no longer release the item.
- */
-function blockedWaitFields(body: TrackerItemInput): {
-	blocked_on: string | null;
-	blocked_owner: string | null;
-	blocked_recheck_at: string | null;
-} {
-	const on = blockedOnFrom(body);
-	const owner = String(trackerItemValueOr(body.blocked_owner ?? body.owner, '')).trim();
-	const recheck = blockedRecheckFrom(body);
-	return {
-		blocked_on: on,
-		blocked_owner: on && owner ? owner.slice(0, 200) : null,
-		blocked_recheck_at: on && recheck ? recheck : null
-	};
-}
-
-function blockedOnFrom(body: TrackerItemInput): string | null {
-	const on = String(trackerItemValueOr(body.blocked_on ?? body.on, ''))
-		.trim()
-		.toLowerCase();
-	if (on && !/^[a-z0-9]{6,10}$/.test(on))
-		throw trackerItemError('--on must be an item id or prefix: 6 to 10 letters or digits');
-	return on || null;
-}
-
-function blockedRecheckFrom(body: TrackerItemInput): string {
-	const recheck = String(trackerItemValueOr(body.blocked_recheck_at ?? body.recheck, '')).trim();
-	if (recheck && Number.isNaN(Date.parse(recheck)))
-		throw trackerItemError('--recheck must be a date and time, like 2026-12-19T15:00:00Z');
-	return recheck;
-}
-
-const clearedWait = { blocked_on: null, blocked_owner: null, blocked_recheck_at: null };
 
 function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	if (item.status !== 'blocked') {
