@@ -9,6 +9,7 @@ export interface InboundWatchEvent {
 	externalEventId: string;
 	channel: TrackerWatchChannel;
 	account?: string;
+	accountLabel?: string;
 	threadId?: string;
 	sender: string;
 	subject?: string;
@@ -38,5 +39,7 @@ export interface InboundWatchPollResult {
 
 export interface InboundWatchAdapter {
 	readonly channel: TrackerWatchChannel;
+	readonly account?: string;
+	readonly label?: string;
 	poll(watches: readonly TrackerWatch[], signal?: AbortSignal): Promise<InboundWatchPollResult>;
 }

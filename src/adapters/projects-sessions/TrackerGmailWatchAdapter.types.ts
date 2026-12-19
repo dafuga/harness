@@ -1,6 +1,7 @@
 // @harness-uid u_vo2z2t2su5
 export interface TrackerGmailWatchAdapterConfig {
 	account: string;
+	label?: string;
 	readAccessToken(signal: AbortSignal): Promise<string>;
 	fetcher?: typeof fetch;
 	timeoutMs?: number;

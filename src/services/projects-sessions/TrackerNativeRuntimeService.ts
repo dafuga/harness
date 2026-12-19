@@ -157,7 +157,7 @@ function composeItemApi(
 		runs,
 		machines: runtime.machines,
 		jobs: recurring?.jobs,
-		watches: composeTrackerWatches(store, items, runtimeNow),
+		watches: composeTrackerWatches(store, items, runtimeNow, options.watchAdapters),
 		recurring: {
 			role: options.role,
 			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
