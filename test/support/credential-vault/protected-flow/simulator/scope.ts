@@ -9,8 +9,8 @@ import { brokerAt } from '../fixture';
 import { chrome } from '../disposable/chrome';
 import { route, pins } from '../disposable/route';
 
-const support = process.argv[2]!,
-	work = process.argv[3]!;
+const support = process.argv[2],
+	work = process.argv[3];
 const run = randomBytes(16).toString('hex');
 const pem = readFileSync(join(support, 'hub-public.pem'), 'utf8');
 const browser = chrome(work);
@@ -116,6 +116,51 @@ async function proof(control: ReturnType<typeof controls>) {
 				throw Error('Control failed');
 			});
 		console.log('Signed broker route', path);
+		return null;
+	};
+}
+
+function lease(port: number, control: ReturnType<typeof controls>) {
+	let active = false,
+		paired = false,
+		redeemed = false;
+	let pair: { id: string; pollToken: string } | undefined;
+	async function update() {
+		if (!active && existsSync(join(work, 'docs'))) {
+			const docs = readFileSync(join(work, 'docs'), 'utf8').trim();
+			const file = join(docs, 'profile-verifier');
+			if (!existsSync(file)) return;
+			active = true;
+			await provision(port, 'start', { verifier: readFileSync(file, 'utf8') });
+			writeFileSync(join(docs, 'profile-ready'), 'ok');
+		}
+		if (active && !paired && existsSync(join(work, 'private-phone.json'))) {
+			await provision(port, 'pins', pins(work));
+			paired = true;
+		}
+
+		await poll();
+	}
+	async function poll() {
+		if (paired && control.locked() && !pair) {
+			const publicKey = createECDH('prime256v1').generateKeys().toString('base64url');
+			const row = await grant('request', { publicKey });
+			if (!/^\d{6}$/.test(row.code)) throw Error('Six digits absent');
+			pair = { id: row.id, pollToken: row.pollToken };
+			console.log('TEST six-digit request created');
+		} else if (pair && !redeemed) {
+			const row = await grant('status', pair);
+			redeemed = row.status === 'approved' && !!row.sealed?.data;
+			if (redeemed) console.log('TEST grant redeemed');
+			await wait(500);
+		}
+	}
+	return {
+		update,
+		passed: () => redeemed && control.locked(),
+		finish: async () => {
+			if (active) await provision(port, 'finish');
+		}
 	};
 }
 
@@ -125,47 +170,20 @@ async function phone(pin: string, port: number, control: ReturnType<typeof contr
 		stdio: 'inherit'
 	});
 	const closed = once(child, 'close');
-	let active = false,
-		paired = false,
-		redeemed = false;
-	let pair: { id: string; pollToken: string } | undefined;
+	const session = lease(port, control);
 	const stop = () => child.kill('SIGTERM');
 	process.once('SIGTERM', stop);
 	process.once('SIGINT', stop);
 	try {
 		while (child.exitCode === null && child.signalCode === null) {
 			await wait(400);
-			if (!active && existsSync(join(work, 'docs'))) {
-				const docs = readFileSync(join(work, 'docs'), 'utf8').trim();
-				const file = join(docs, 'profile-verifier');
-				if (!existsSync(file)) continue;
-				active = true;
-				await provision(port, 'start', { verifier: readFileSync(file, 'utf8') });
-				writeFileSync(join(docs, 'profile-ready'), 'ok');
-			}
-			if (active && !paired && existsSync(join(work, 'private-phone.json'))) {
-				await provision(port, 'pins', pins(work));
-				paired = true;
-			}
-			if (paired && control.locked() && !pair) {
-				const publicKey = createECDH('prime256v1').generateKeys().toString('base64url');
-				const row = await grant('request', { publicKey });
-				if (!/^\d{6}$/.test(row.code)) throw Error('Six digits absent');
-				pair = { id: row.id, pollToken: row.pollToken };
-				console.log('TEST six-digit request created');
-			} else if (pair && !redeemed) {
-				const row = await grant('status', pair);
-				redeemed = row.status === 'approved' && !!row.sealed?.data;
-				if (redeemed) console.log('TEST grant redeemed');
-				await wait(500);
-			}
+			await session.update();
 		}
-		if ((await closed)[0] !== 0 || !redeemed || !control.locked())
-			throw Error('Incomplete Simulator checks');
+		if ((await closed)[0] !== 0 || !session.passed()) throw Error('Incomplete Simulator checks');
 	} finally {
 		if (child.exitCode === null) stop();
 		await closed;
-		if (active) await provision(port, 'finish');
+		await session.finish();
 	}
 }
 

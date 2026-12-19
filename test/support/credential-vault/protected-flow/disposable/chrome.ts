@@ -13,16 +13,6 @@ export function chrome(root: string) {
 	const name = 'pf-test-' + randomUUID();
 	const volume = name + '-profile';
 	// Keep the reviewed hostname signed into the offer. Never address the personal container or volume.
-	function target(arg: string) {
-		if (arg === '--name=' + label) return '--name=' + name;
-		if (arg === label) return name;
-		if (arg === 'name=^/' + label + '$') return 'name=^/' + name + '$';
-		if (arg === '--mount=type=volume,source=' + label + '-profile,target=/profile')
-			return '--mount=type=volume,source=' + volume + ',target=/profile';
-		if (arg.includes(label) && arg !== '--hostname=' + label)
-			throw Error('Unexpected Docker argument');
-		return arg;
-	}
 	const container = new ProtectedBrowserAdapter(
 		{
 			profile: 'google-slack',
@@ -34,8 +24,12 @@ export function chrome(root: string) {
 			seccomp: resolve('deploy/vault/seccomp.json')
 		},
 		{
-			docker: (args, ms) => host.docker(args.map(target), ms),
-			stream: (args) => host.stream(args.map(target))
+			docker: (args, ms) =>
+				host.docker(
+					args.map((arg) => target(arg, label, name, volume)),
+					ms
+				),
+			stream: (args) => host.stream(args.map((arg) => target(arg, label, name, volume)))
 		}
 	);
 	async function running() {
@@ -61,4 +55,15 @@ export function chrome(root: string) {
 			if (found === volume) await host.docker(['volume', 'rm', volume]);
 		}
 	};
+}
+
+function target(arg: string, label: string, name: string, volume: string) {
+	if (arg === '--name=' + label) return '--name=' + name;
+	if (arg === label) return name;
+	if (arg === 'name=^/' + label + '$') return 'name=^/' + name + '$';
+	if (arg === '--mount=type=volume,source=' + label + '-profile,target=/profile')
+		return '--mount=type=volume,source=' + volume + ',target=/profile';
+	if (arg.includes(label) && arg !== '--hostname=' + label)
+		throw Error('Unexpected Docker argument');
+	return arg;
 }

@@ -20,12 +20,15 @@ export function pins(root: string) {
 }
 
 type Proof = string | ((path: string, body: string, header: unknown) => Promise<unknown>);
+function unauthorized(req: IncomingMessage, key: Proof) {
+	return typeof key === 'string' && (!key || req.headers['x-harness-test'] !== key);
+}
 function checked(req: IncomingMessage, prefix: string, key: Proof) {
 	const path = req.url?.slice(prefix.length);
 	if (
 		req.method !== 'POST' ||
 		!req.url?.startsWith(prefix + '/') ||
-		(typeof key === 'string' && (!key || req.headers['x-harness-test'] !== key)) ||
+		unauthorized(req, key) ||
 		!path ||
 		(!(typeof key === 'function' && /^\/control\/[a-z]+$/.test(path)) &&
 			!/^\/v1\/(device|private-browser)\/[a-z-]+$/.test(path))
@@ -37,9 +40,7 @@ function checked(req: IncomingMessage, prefix: string, key: Proof) {
 async function forward(
 	req: IncomingMessage,
 	res: ServerResponse,
-	port: number,
-	path: string,
-	key: Proof
+	{ port, path, key }: { port: number; path: string; key: Proof }
 ) {
 	let body = '';
 	for await (const chunk of req) {
@@ -72,7 +73,7 @@ export async function route(port: number, prefix: string, key: Proof) {
 	const server = createServer((req, res) => {
 		try {
 			const path = checked(req, prefix, key);
-			void forward(req, res, port, path, key).catch(() => {
+			void forward(req, res, { port, path, key }).catch(() => {
 				res.writeHead(502);
 				res.end();
 			});
