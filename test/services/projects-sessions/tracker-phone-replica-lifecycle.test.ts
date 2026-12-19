@@ -11,8 +11,10 @@ function intentId(): string {
 }
 
 async function current(fixture: LifecycleFixture): Promise<LifecycleRow> {
-	const body = await (await fixture.pull()).json();
-	return body.rows[0] as LifecycleRow;
+	const body = (await (await fixture.pull()).json()) as { rows: LifecycleRow[] };
+	const row = body.rows.find(({ id }) => id === 'fixture001');
+	if (!row) throw new Error('fixture001 missing from phone replica pull');
+	return row;
 }
 
 /** A phone write that names the revision and status it was showing. */
