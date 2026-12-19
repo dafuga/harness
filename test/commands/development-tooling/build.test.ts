@@ -137,7 +137,10 @@ async function route(args: string[]) {
 	const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 	try {
 		const program = await loadCliProgram(args);
-		program.exitOverride().configureOutput({ writeErr: () => {} });
+		program.commands
+			.find((c) => c.name() === args[0])!
+			.exitOverride()
+			.configureOutput({ writeErr: () => {} });
 		await program.parseAsync([...args, '--mock', '--json'], { from: 'user' });
 		return JSON.parse(log.mock.calls.at(-1)![0]);
 	} finally {
