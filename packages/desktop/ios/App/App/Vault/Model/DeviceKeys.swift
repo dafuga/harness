@@ -120,6 +120,11 @@ extension DeviceKeys {
     }
 
     private func accessControl(_ flags: SecAccessControlCreateFlags) throws -> SecAccessControl {
+        #if targetEnvironment(simulator)
+        // The Simulator matches Face ID in LAContext but cannot bind the key to a hardware
+        // enrollment set. Only the isolated TEST run uses simulated key storage.
+        let flags: SecAccessControlCreateFlags = ProtectedLive.enabled ? .privateKeyUsage : flags
+        #endif
         var error: Unmanaged<CFError>?
         guard let access = SecAccessControlCreateWithFlags(
             nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, flags, &error
