@@ -1,3 +1,4 @@
+import { backfillStarts } from './lib/projects-sessions/store/trackerHubSchema';
 import type { TimerDispatcherOptions } from './lib/projects-sessions/timers/timerInternals.types';
 import { DurableObject } from 'cloudflare:workers';
 import {
@@ -45,7 +46,26 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 		this.#router = new TrackerHubRouter(store, Date.now, this.#chief);
 	}
 
+	#indexing = false;
+	#indexed = false;
+
+	async #indexStarts() {
+		this.#indexing = true;
+		try {
+			for (let i = 0; i < 50; i++) {
+				if (!backfillStarts(this.ctx.storage)) {
+					this.#indexed = true;
+					return;
+				}
+				await new Promise((resolve) => setTimeout(resolve, 30));
+			}
+		} finally {
+			this.#indexing = false;
+		}
+	}
+
 	async fetch(request: Request): Promise<Response> {
+		if (!this.#indexed && !this.#indexing) this.ctx.waitUntil(this.#indexStarts());
 		const response = await workerJobs(
 			request,
 			{ state: this.ctx, store: this.#store, env: this.env },

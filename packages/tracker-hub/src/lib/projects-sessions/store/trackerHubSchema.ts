@@ -54,6 +54,24 @@ CREATE TABLE IF NOT EXISTS runs(
 	payload TEXT NOT NULL,
 	updated_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS started_runs(
+ item TEXT NOT NULL, token TEXT NOT NULL, PRIMARY KEY(item,token)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS start_backfill(
+ singleton INTEGER PRIMARY KEY, cursor INTEGER NOT NULL, ceiling INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO start_backfill VALUES(1,0,coalesce((SELECT max(rowid) FROM runs),0));
+${['INSERT', 'UPDATE OF payload']
+	.map(
+		(event, index) => `
+CREATE TRIGGER IF NOT EXISTS remember_start_${index} AFTER ${event} ON runs
+WHEN json_extract(NEW.payload,'$.auto_token') IS NOT NULL AND json_extract(NEW.payload,'$.item_id') IS NOT NULL
+BEGIN
+ INSERT INTO started_runs VALUES(json_extract(NEW.payload,'$.item_id'),json_extract(NEW.payload,'$.auto_token'))
+ ON CONFLICT DO NOTHING;
+END;`
+	)
+	.join('')}
 `;
 
 /** Create missing tables and return the hub's lasting database id. */
@@ -73,5 +91,30 @@ export function initializeTrackerHub(
 		sql.exec("INSERT INTO meta(k, v) VALUES ('db_id', ?)", dbId);
 		sql.exec("INSERT OR IGNORE INTO meta(k, v) VALUES ('created_at', ?)", String(now));
 		return dbId;
+	});
+}
+
+// Each chunk commits independently. Never authorize against a partial history.
+export function backfillStarts(storage: DurableObjectStorage): boolean {
+	return storage.transactionSync(() => {
+		const { sql } = storage;
+		const { cursor, ceiling } = sql
+			.exec<{ cursor: number; ceiling: number }>('SELECT cursor,ceiling FROM start_backfill')
+			.one();
+		if (cursor >= ceiling) return false;
+		const end = Math.min(ceiling, cursor + 4096);
+		sql.exec(
+			`INSERT OR IGNORE INTO started_runs
+    SELECT json_extract(payload,'$.item_id'),json_extract(payload,'$.auto_token')
+    FROM runs WHERE rowid>? AND rowid<=?
+    AND json_extract(payload,'$.auto_token') IS NOT NULL
+    AND json_extract(payload,'$.item_id') IS NOT NULL`,
+			cursor,
+			end
+		);
+		sql.exec('UPDATE start_backfill SET cursor=?', end);
+		if (end === ceiling || cursor % 409600 === 0)
+			console.log('Tracker start backfill', end, ceiling, sql.databaseSize);
+		return end < ceiling;
 	});
 }
