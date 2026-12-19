@@ -131,3 +131,23 @@ test('confirm long feedback only if the complete original is journaled', async (
 		tracker.close();
 	}
 });
+
+test('native feedback reuses the pending draft key and requires the linked Mac receipt', async () => {
+	const { nativeFeedbackSender } = await import('../../src/lib/factories/FeedbackFactory');
+	const ids: string[] = [];
+	const submit = nativeFeedbackSender(
+		async (message) => {
+			ids.push(message.id);
+			return { id: message.id, status: 'queued' };
+		},
+		async (id) => ({ id: ids.length === 1 ? 'other' : id, status: 'sent', messageId: 'confirmed' }),
+		async () => {}
+	);
+	const draft = { ...payload, theme: 'dark' as const, viewportWidth: 390 };
+	await expect(submit(draft)).rejects.toThrow();
+	await submit(draft);
+	expect(ids).toHaveLength(2);
+	expect(ids[0]).toBe(ids[1]);
+	await expect(submit({ ...draft, note: '' })).rejects.toThrow();
+	expect(ids).toHaveLength(2);
+});

@@ -72,3 +72,13 @@ test('feedback cannot submit without a writer', async () => {
 	const { body } = render(FeedbackDialog, { props: {} });
 	expect(body).toMatch(/type="submit"[^>]*disabled/);
 });
+
+test('Settings offers a single action with a clear destination for feedback', async () => {
+	const { render } = await import('svelte/server');
+	const { default: FeedbackButton } =
+		await import('../../src/components/projects-sessions/FeedbackButton.svelte');
+	const { body } = render(FeedbackButton, { props: {} });
+	expect(body).toContain('Your agent saves it as a task.');
+	expect(body.match(/Send feedback/g)).toHaveLength(1);
+	expect(body).not.toContain('role="dialog"');
+});
