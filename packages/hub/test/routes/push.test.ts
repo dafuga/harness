@@ -9,6 +9,9 @@ import {
 	vapidAuthorization
 } from '../../../../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
 import { webPushBrowser } from '../../../../test/support/webPushBrowser';
+import { servePush } from '../../src/lib/factories/NotificationsServerFactory';
+import { servePush as legacyPolicy } from '../../src/routes/api/push/pushPolicy';
+import { saveSubscription, listSubscriptions } from '../../src/routes/api/push/pushStore';
 import { ORIGIN } from '../support/authFixture';
 import { mac, pushHub } from '../support/pushFixture';
 import { NOW, OTHER } from '../support/trackerOverviewFixture';
@@ -127,6 +130,31 @@ test('the sender path takes only a fresh signature of the configured key', async
 	}
 });
 
+test('signed reports affect only the configured owner and cannot restore a removed device', async () => {
+	expect(legacyPolicy).toBe(servePush);
+	const hub = await pushHub();
+	try {
+		const owner = await hub.sessions.browser();
+		const { target } = webPushBrowser(mac);
+		const other = { db: hub.db, actor: OTHER.id };
+		await saveSubscription(other, target, NOW);
+		await hub.serve(hub.browser('POST', '/subscription', owner, { body: target }));
+		const report = (at: number, delivered: string[], gone: string[]) =>
+			hub.serve(hub.sender(hubSenderAuthorization(hub.config, at), 'POST', { delivered, gone }));
+		expect((await report(NOW - 600_000, [], [mac])).status).toBe(401);
+		expect(await (await hub.serve(hub.browser('GET', '', owner))).json()).toMatchObject({
+			browsers: [{ deliveredAt: null }]
+		});
+		expect((await report(NOW, [], [mac])).status).toBe(200);
+		expect((await report(NOW, [mac], [])).status).toBe(200);
+		const view = await hub.serve(hub.sender(hubSenderAuthorization(hub.config, NOW)));
+		expect(await view.json()).toMatchObject({ subscriptions: [] });
+		expect(await listSubscriptions(other)).toMatchObject([{ delivered_at: null }]);
+	} finally {
+		await hub.close();
+	}
+});
+
 test('the Tracker sender reaches a subscribed browser through the real Hub routes', async () => {
 	const hub = await pushHub();
 	const folder = mkdtempSync(join(tmpdir(), 'hub-web-push-'));
@@ -151,12 +179,18 @@ test('the Tracker sender reaches a subscribed browser through the real Hub route
 				return new Response(null, { status: 201 });
 			}
 		});
+		const quiet = { enabled: true, start: '07:30', end: '08:01' };
+		expect((await hub.serve(hub.browser('POST', '', owner, { body: { quiet } }))).status).toBe(200);
+		await sender.tick();
+		expect(shown).toEqual([]);
+		hub.advance(60_000);
+		await sender.tick();
 		await sender.tick();
 		expect(shown).toEqual([{ title: 'harbor needs you', body: 'Ship it?', needs: 'item-1' }]);
 		const after = (await (await hub.serve(hub.browser('GET', '', owner))).json()) as {
 			browsers: { deliveredAt: number | null }[];
 		};
-		expect(after.browsers).toEqual([{ id: expect.any(String), deliveredAt: NOW }]);
+		expect(after.browsers).toEqual([{ id: expect.any(String), deliveredAt: hub.clock() }]);
 		const stored = await hub.db.prepare('SELECT * FROM web_push_subscriptions').all();
 		expect(JSON.stringify(stored.results)).not.toContain('Ship it?');
 	} finally {

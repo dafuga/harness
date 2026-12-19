@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { generateWebPushKeys } from '../../../../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
-import { servePush } from '../../src/routes/api/push/pushPolicy';
+import { vi } from 'vitest';
+import * as settings from '../../src/routes/api/push/+server';
+import * as subscriptions from '../../src/routes/api/push/subscription/+server';
+import * as senderRoutes from '../../src/routes/api/push/sender/+server';
+import * as overview from '../../src/routes/api/tracker-overview/trackerOverviewPolicy';
+import type { HubApiFactoryHandler } from '../../src/lib/factories/hubApiFactoryDispatch.types';
 import { SESSION_COOKIE } from '../../src/utils/accounts-access/authCookies';
 import { ORIGIN } from './authFixture';
 import { sheets } from './hubHomeFixture';
@@ -13,22 +18,56 @@ const migration = readFileSync(
 	'utf8'
 );
 
-export /** The real push routes on a real D1, with the sender's real tokens. */
-async function pushHub() {
+const routes: Record<string, HubApiFactoryHandler> = {
+	'GET /api/push': settings.GET,
+	'POST /api/push': settings.POST,
+	'POST /api/push/subscription': subscriptions.POST,
+	'DELETE /api/push/subscription': subscriptions.DELETE,
+	'GET /api/push/sender': senderRoutes.GET,
+	'POST /api/push/sender': senderRoutes.POST
+};
+
+/** Exercise the route exports with local D1, fixture sessions and synthetic sender keys. */
+export async function pushHub() {
 	const { db, close } = await sheets(migration);
 	const sessions = overviewFixture();
 	const keys = generateWebPushKeys();
 	const config = { version: 1 as const, hubOrigin: ORIGIN, ...keys };
 	let now = NOW;
-	const serve = (request: Request, publicKey: string | null = keys.publicKey) =>
-		servePush(request, {
-			...sessions.homeDeps(),
-			ownerId: sessions.owner,
-			publicKey: publicKey ?? undefined,
-			origin: ORIGIN,
-			db,
-			now
-		});
+	const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+	const resolver = vi
+		.spyOn(overview, 'overviewSessions')
+		.mockReturnValue(sessions.homeDeps().sessions);
+	const serve = (request: Request, publicKey: string | null = keys.publicKey) => {
+		const route = routes[request.method + ' ' + new URL(request.url).pathname];
+		const env = {
+			DB: db,
+			HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: sessions.owner,
+			HARNESS_PUSH_PUBLIC_KEY: publicKey ?? undefined,
+			HARNESS_PUBLIC_ORIGIN: ORIGIN
+		};
+		return route({ request, platform: { env } });
+	};
+	return {
+		db,
+		close() {
+			clock.mockRestore();
+			resolver.mockRestore();
+			return close();
+		},
+		sessions,
+		keys,
+		config,
+		serve,
+		...pushRequests(),
+		clock: () => now,
+		advance(ms: number) {
+			now += ms;
+		}
+	};
+}
+
+function pushRequests() {
 	/** A browser's own request: `origin` stands in for another site's page when it differs. */
 	const browser = (
 		method: string,
@@ -51,18 +90,5 @@ async function pushHub() {
 			headers: { authorization },
 			body: body === undefined ? null : JSON.stringify(body)
 		});
-	return {
-		db,
-		close,
-		sessions,
-		keys,
-		config,
-		serve,
-		browser,
-		sender,
-		clock: () => now,
-		advance(ms: number) {
-			now += ms;
-		}
-	};
+	return { browser, sender };
 }
