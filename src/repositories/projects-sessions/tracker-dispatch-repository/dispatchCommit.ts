@@ -19,7 +19,6 @@ import type { TrackerPersistenceService } from '../../../services/projects-sessi
 import { legacyUnstarted, persistDispatchRun } from './dispatchRunRows';
 import { TrackerRunReadRepository } from '../TrackerRunReadRepository';
 import type { TrackerListedRun } from '../TrackerRunReadRepository.types';
-import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import {
 	trackerStallFields,
 	trackerTerminalStall

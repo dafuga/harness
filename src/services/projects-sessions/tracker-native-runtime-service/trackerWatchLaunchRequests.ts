@@ -141,7 +141,11 @@ export function watchLaunchRequests(
 		const { id, computer, clock, kind, reason } = request;
 		const key = keyFor(request);
 		if (previous[key]?.identity === clock) continue;
-		recordWatchdogAlert(store, { itemId: id, host: computer, kind, key, identity: clock, reason }, now);
+		recordWatchdogAlert(
+			store,
+			{ itemId: id, host: computer, kind, key, identity: clock, reason },
+			now
+		);
 		added = true;
 	}
 	return added;
@@ -191,6 +195,14 @@ function retainLaunchAlerts(store: TrackerPersistenceService, kind: string, acti
 	return previous;
 }
 
+type LaunchRequestRow = TrackerItemRow & {
+	auto: string | null;
+	clock: string | null;
+	target: string;
+	source: string;
+	priority: string | null;
+};
+
 function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 	const rows = store.database
 		.prepare(
@@ -199,40 +211,23 @@ function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 				WHEN due IS NOT NULL THEN json_extract(clocks, '$.due')
 				ELSE coalesce(json_extract(clocks, '$.priority'), json_extract(clocks, '$.status')) END AS clock,
 			coalesce(nullif(launch_target,'auto'),nullif(computer,'auto'),created_by,?) AS target
-		FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (
-			auto IS NOT NULL OR priority = 'urgent'
-		)
+		FROM items i WHERE deleted = 0 AND title IS NOT NULL AND (auto IS NOT NULL OR priority = 'urgent')
 		AND status IN ('open','in_progress') AND coalesce(kind, 'task') = 'task'
 		AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL`
 		)
-		.all(store.node) as (TrackerItemRow & {
-		auto: string | null;
-		clock: string | null;
-		target: string;
-		source: string;
-		priority: string | null;
-	})[];
+		.all(store.node) as LaunchRequestRow[];
 	return rows.flatMap((row) => toUnclaimedRequest(row, now));
 }
 
 const launchReady = (auto: string | null, due: string | null, now: number) =>
 	Boolean(auto) || !due || Date.parse(due) <= now;
 
-function toUnclaimedRequest(
-	row: TrackerItemRow & {
-		auto: string | null;
-		clock: string | null;
-		target: string;
-		source: string;
-		priority: string | null;
-	},
-	now: number
-) {
+function toUnclaimedRequest(row: LaunchRequestRow, now: number) {
 	const { id, auto, clock, target, source, priority, due } = row;
 	const held = source !== 'manual' && Boolean(trackerScheduleHold(row, now));
-	if (held && priority !== 'urgent') return [];
 	const at = trackerClockMilliseconds(clock ?? '');
-	if (!clock || !at || !launchReady(auto, due, now) || now - at < requestGrace) return [];
+	const ready = !held || priority === 'urgent';
+	if (!ready || !clock || !at || !launchReady(auto, due, now) || now - at < requestGrace) return [];
 	const computer = canonicalNode(target, {});
 	return [{ id, auto, due, clock, source, priority, held, age: now - at, computer }];
 }

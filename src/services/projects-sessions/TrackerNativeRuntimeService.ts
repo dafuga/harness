@@ -98,10 +98,8 @@ export class TrackerNativeRuntimeService {
 			configured && options.guardDispatch ? options.guardDispatch(configured) : configured;
 		const composed = composeTrackerDispatch(store, { ...options, dispatch }, this);
 		this.coordination = composed.coordination;
-		this.dispatch = composed.dispatch;
-		this.scheduler = composed.scheduler;
-		this.permitDue = composed.permitDue;
-		this.permitAutomatic = composed.permitAutomatic;
+		({ dispatch: this.dispatch, scheduler: this.scheduler } = composed);
+		({ permitDue: this.permitDue, permitAutomatic: this.permitAutomatic } = composed);
 		this.duePreview = composed.duePreview;
 		const fleet = composeTrackerFleet(runs, { ...options, dispatch }, this);
 		({ tick: this.telemetry, samples: this.fleetSamples } = fleet);
@@ -139,17 +137,7 @@ export class TrackerNativeRuntimeService {
 function composeItemApi(
 	runtime: TrackerNativeRuntimeService,
 	runs: TrackerRunReadRepository,
-	{
-		now,
-		timeZone,
-		ladderConfig,
-		validateModel,
-		planLaunch,
-		role,
-		manualLaunch,
-		ownsJob,
-		phoneWrite
-	}: TrackerNativeRuntimeOptions,
+	options: TrackerNativeRuntimeOptions,
 	{
 		recurring,
 		dispatch
@@ -160,28 +148,38 @@ function composeItemApi(
 ) {
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
-	const retroLaunch = runtime.watchdog?.chiefOfStaff ? planLaunch : undefined;
-	if (role === 'hub' && !runtime.hostEffectsHeld)
-		watchTrackerStalls(store, { planLaunch: retroLaunch, validateModel });
+	startStallWatcher(runtime, options);
 	return new TrackerLocalApiService(store, items, {
-		now,
-		phoneReplica:
-			role === 'hub' && ownsJob?.('phone-replica') !== false
-				? new TrackerPhoneReplicaService(store, runtime.now, phoneWrite)
-				: undefined,
-		timeZone,
-		ladderConfig,
-		validateModel,
-		planLaunch,
-		manualLaunch,
+		...options,
+		phoneReplica: composePhoneReplica(runtime, options),
 		...trackerItemViews(runtime, dispatch?.policy.pickModel),
 		reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
 		runs,
 		machines: runtime.machines,
 		jobs: recurring?.jobs,
 		watches: composeTrackerWatches(store, items, runtimeNow),
-		recurring: { role, history: recurring && ((id, limit) => recurring.repo.history(id, limit)) }
+		recurring: {
+			role: options.role,
+			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
+		}
 	});
+}
+
+function startStallWatcher(
+	runtime: TrackerNativeRuntimeService,
+	{ role, planLaunch, validateModel }: TrackerNativeRuntimeOptions
+) {
+	if (role !== 'hub' || runtime.hostEffectsHeld) return;
+	const retroLaunch = runtime.watchdog?.chiefOfStaff ? planLaunch : undefined;
+	watchTrackerStalls(runtime.store, { planLaunch: retroLaunch, validateModel });
+}
+
+function composePhoneReplica(
+	runtime: TrackerNativeRuntimeService,
+	{ role, ownsJob, phoneWrite }: TrackerNativeRuntimeOptions
+) {
+	if (role !== 'hub' || ownsJob?.('phone-replica') === false) return undefined;
+	return new TrackerPhoneReplicaService(runtime.store, runtime.now, phoneWrite);
 }
 
 function validateLinks({

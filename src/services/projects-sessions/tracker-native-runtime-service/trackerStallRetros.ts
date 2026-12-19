@@ -190,7 +190,7 @@ function writeStallAlert(
 			kind: stallAlertKind,
 			key: `${parent.id}:${stallAlertKind}:${cause}`,
 			reason: `${reason} · Retro ${itemId.slice(0, 6)}`,
-			identity: itemId,
+			identity: `${itemId}:${reason}`,
 			host,
 			localOnly: true,
 			persist: () => store.writeMeta({ [stallAlertWake]: randomUUID() })

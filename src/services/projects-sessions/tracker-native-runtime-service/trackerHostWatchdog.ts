@@ -199,7 +199,7 @@ function inspectHostWatchdog(
 		return {
 			computer: store.node,
 			available: true,
-			context: item ? trackerContextLimits(item.context_limit) : undefined,
+			context: item ? trackerContextLimits(Number(item.context_limit) || null) : undefined,
 			slots: { ...slots.report, violations: slots.violations },
 			sessions: new WatchdogIdleService().plan({ ...snapshot, itemId }).actions,
 			startup: new WatchdogStartupService().plan({ ...snapshot, itemId }).actions,

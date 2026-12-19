@@ -90,16 +90,26 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 		},
 		async send(alerts, signal, queue) {
 			const now = Date.now();
-			const privateBatch = chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
+			const privateBatch = isPrivateUrgentBatch(chiefOfStaff, alerts);
 			if (!privateBatch && !canSendRegularCos(alerts, now, nextCosTick)) return false;
 			const panes = await tmux.scan(signal, /^cos$/);
 			if (panes.length !== 1 || queue?.stillCurrent?.() === false) return false;
-			const message = cosMessage(alerts);
-			const sent = await tmux.nudge({ pane: panes[0], cli: 'claude', message }, signal);
-			if (sent && !privateBatch) nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
+			const sent = await tmux.nudge(
+				{ pane: panes[0], cli: 'claude', message: cosMessage(alerts) },
+				signal
+			);
+			if (sent && !privateBatch) nextCosTick = now + cosRetryInterval(queue);
 			return sent;
 		}
 	};
+}
+
+function isPrivateUrgentBatch(chiefOfStaff: boolean, alerts: readonly TrackerWatchdogAlert[]) {
+	return chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
+}
+
+function cosRetryInterval(queue?: { backlog?: boolean }) {
+	return queue?.backlog ? backlogInterval : cosInterval;
 }
 
 function isPrivateUrgentAlert({ kind }: TrackerWatchdogAlert) {

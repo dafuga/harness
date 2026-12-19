@@ -1,6 +1,5 @@
 // @harness-uid u_r7qgepnoax
 import { formatNativeTrackerLinks } from './formatNativeTrackerLinks';
-import type { TrackerAdapterPollResult } from '../../../services/projects-sessions/TrackerAdapterPollService.types';
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
 import {
 	formatNativeTrackerMachines,

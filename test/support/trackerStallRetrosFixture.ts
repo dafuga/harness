@@ -138,7 +138,7 @@ function stallDeliveryPane(root: string, store: TrackerPersistenceService, signa
 			expect(id).toBeDefined();
 			await expect.poll(delivered, wait).toContain(id);
 			expect(delivered()).not.toContain(routine.id);
-			expect(delivered()).not.toContain(decision.id);
+			expect(readCosPrompts(root).join(' ')).not.toContain(decision.reason);
 		}
 	};
 }
