@@ -35,14 +35,13 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		expect(await record('task', 'attempt', data.signal)).toBe(false);
 		f.at(f.now() + 10000);
 		// A primary push races the supervisor, before the reply arrives.
-		const send = hub.link.transport.getMockImplementation()!;
+
 		hub.state.max = 1;
-		hub.link.transport.mockImplementationOnce(async (request) => {
-			const reply = await send(request);
-			data.runtime.store.writeMeta({ pull_cursor: '1' });
-			return reply;
-		});
+		// The in-flight long poll has not returned. Only an explicit wake can advance the cursor.
+		const wake = vi.fn(() => data.runtime.store.writeMeta({ pull_cursor: '1' }));
+		Object.assign(hub.link, { interruptPull: wake });
 		expect(await refresh(a)).toBe(first);
+		expect(wake).toHaveBeenCalledOnce();
 		expect(await record('task', 'after-push', data.signal)).toBe(true);
 		fixtures.slowRenewal(hub);
 		expect(await refresh(a), 'single renewal timeout then slow reply').toBe(first);
