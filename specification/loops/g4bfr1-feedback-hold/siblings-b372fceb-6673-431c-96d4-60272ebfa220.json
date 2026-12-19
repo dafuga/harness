@@ -1,0 +1,3298 @@
+{
+	"schemaVersion": 1,
+	"revision": "9d5f103bfc1dfc5248154ac44e82d66c80923400",
+	"bugClass": {
+		"id": "lost-hold-intent",
+		"title": "Private blocked reason erases intentional hold state",
+		"cause": "Intentional holds are represented only by a blocked-reason string. When that text is cleared or made private, downstream code interprets the empty value as an unexplained stall and records the wrong state or triggers stall handling.",
+		"criteria": "A site exhibits this cause if an intentional wait or review hold can have its reason text cleared, hidden, or omitted, and downstream logic uses the presence or absence of that text to distinguish a deliberate hold from a stall. Each condition is sufficient: loss of hold intent can cause incorrect blocked-run classification, or can trigger stall retrospectives or equivalent recovery actions.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "blocked_reason",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blockedReason",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blocked_reason ||",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "blockedReason ||",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "if (!blockedReason)",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "if (!blocked_reason)",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "run blocked",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "createStallRetro",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "isEmpty",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"blocked_reason",
+			"blockedreason",
+			"hold",
+			"stall",
+			"retro",
+			"reason",
+			"blocked"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/tracker-hub/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			}
+		]
+	},
+	"model": "gpt-6-luna",
+	"scannedFiles": 12685,
+	"skipped": [],
+	"candidates": [
+		{
+			"id": "46ccf5e917003104c32a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 13–18 select legacy rows with blocked status and a non-NULL blocked_reason, then pass them to holdLegacyAsk. The excerpt does not show how that function uses the reason or whether clearing/private text erases hold intent downstream."
+		},
+		{
+			"id": "afb37f48f68d384adfb3",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents.ts",
+			"line": 39,
+			"lastLine": 39,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 33–39 treat a blocked operation with a string blocked_reason as a blocked stall event, sanitizing and storing that text. The excerpt does not show an intentional-hold representation or downstream text-based distinction that triggers incorrect classification or recovery."
+		},
+		{
+			"id": "d08f573aa536240b9f97",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyCommit.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 20–22 select blocked_reason alongside schedule and review fields, but the excerpt shows no downstream check that relies on reason presence to distinguish an intentional hold from a stall."
+		},
+		{
+			"id": "52c1bdbc5df7f87bb70f",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.ts",
+			"line": 73,
+			"lastLine": 75,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 69–75 use `blockedReason` as a clock when evaluating an answer and resuming a run, but do not show how the reason can be cleared or hidden, or that its absence triggers stall handling or incorrect blocked classification."
+		},
+		{
+			"id": "f6fe200d347d01550266",
+			"path": "packages/tracker-hub/src/lib/projects-sessions/chief/chiefScanner.ts",
+			"line": 92,
+			"lastLine": 92,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 2,
+			"evidence": "Lines 88–92 use the reason's text to match waiting-on patterns when deciding a chief alert, while `needs_daniel` is an independent alert condition. The excerpt does not show intentional holds being cleared or hidden, nor stall handling based on an empty reason."
+		},
+		{
+			"id": "0223a38a22693fce2498",
+			"path": "src/services/projects-sessions/tracker-adapter-poll-service/applyTrackerIntakeEvents.ts",
+			"line": 123,
+			"lastLine": 123,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 111–123 find a block note by matching its text to the current blocked_reason, then compare its timestamp with a comment. This makes the lookup depend on reason text, but the excerpt does not show reason clearing, how missing matches are handled downstream, or any stall classification or recovery action."
+		},
+		{
+			"id": "8b8c2ca42eeb2c9806c6",
+			"path": "src/services/projects-sessions/tracker-local-api-service/writeTrackerItem.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 101–113 append an adjacent note when supplied and pass the planned blocked_reason to a dependency warning for block actions. The excerpt does not show whether intentional holds can omit or clear the reason, or any downstream stall classification or recovery behavior."
+		},
+		{
+			"id": "397510b0cc7a0809f94e",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 152–158 show recovery alerts apply only when the item is blocked and its reason starts with `Tracker recovery:`; otherwise the code checks whether the item is active. No hold-reason clearing or stall handling path is shown."
+		},
+		{
+			"id": "4a5ad4064b9b5ec2bde0",
+			"path": "src/services/projects-sessions/tracker-notification-service/attentionTransitions.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 48–53 copy `item.blocked_reason` into a blocked transition's `reason`. The excerpt does not establish that an intentional hold reason can be cleared or that downstream code interprets its absence as a stall."
+		},
+		{
+			"id": "729c12bd347f42f680b7",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyRecheck.types.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 37–41 define a nullable `blockedReason` field on shared-check chain nodes. No reason-clearing trigger or downstream hold-versus-stall logic appears in the excerpt."
+		},
+		{
+			"id": "65a3c6b28266edec3b34",
+			"path": "src/services/projects-sessions/TrackerNotificationService.types.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "The excerpt at line 35 only declares `blocked_reason: string | null` in a notification type. It shows no hold clearing or downstream logic that classifies a missing reason as a stall."
+		},
+		{
+			"id": "e6d9772f280e6dffd4f4",
+			"path": "src/services/projects-sessions/WatchdogRecoveryService.types.ts",
+			"line": 69,
+			"lastLine": 71,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 69–71 declare optional blocked-reason fields and a matching clock. The type excerpt does not establish any clearing path or downstream interpretation of a missing reason."
+		},
+		{
+			"id": "4ea6ef16a3be1f277e48",
+			"path": "packages/tracker-hub/src/lib/projects-sessions/chief/chiefDigest.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Line 69 copies a string-valued `blocked_reason` into a digest field, or `null` otherwise. This excerpt shows no hold-clearing trigger or stall/recovery logic that uses the missing reason."
+		},
+		{
+			"id": "9893cfdac05d116fabec",
+			"path": "packages/tracker-hub/src/lib/projects-sessions/phone-replica/phoneReplicaActions.ts",
+			"line": 109,
+			"lastLine": 109,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "At line 109, a user action sets status to `blocked` and assigns `intent.text` to `blocked_reason`. This shows a hold reason can be empty, but the excerpt does not show downstream logic interpreting an absent reason as a stall or triggering recovery."
+		},
+		{
+			"id": "5cae2ff6174b5df5e485",
+			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 1,
+			"evidence": "Lines 68–80 format a blocked item by displaying `blocked_reason` alongside optional wait details. No downstream classification or stall handling is visible, so the excerpt does not establish the candidate cause."
+		},
+		{
+			"id": "643f57ab6de910568116",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyStore.ts",
+			"line": 155,
+			"lastLine": 155,
+			"score": 28,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 143–155 copy `row.blocked_reason` into the dependency-chain node. The excerpt shows no intentional-hold creation or downstream logic that treats a missing reason as a stall."
+		},
+		{
+			"id": "583f7ff255a3bb5a0e5e",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"line": 68,
+			"lastLine": 68,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 56–68 serialize `row.blocked_reason` as `blockedReason`; this is field mapping only. No hold-reason clearing or downstream stall classification is shown."
+		},
+		{
+			"id": "746c91d85093a68eb0a4",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.ts",
+			"line": 209,
+			"lastLine": 215,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 197–215 clear `blocked_reason` only when `blockedReason` starts with `auto-launch gave up after`, while reopening the item and clearing `needs_daniel` and `question`. This is a specific recovery path; the excerpt does not show an intentional hold being erased or downstream stall handling."
+		},
+		{
+			"id": "fe7ef35f3223191d72b3",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchJournalFields.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 31–43 persist `blockedReason` and `awaitingAnswer` into separate journal fields, but do not show that hold intent can be cleared or that downstream logic infers a stall from an empty reason."
+		},
+		{
+			"id": "0630600dcf929da7144f",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
+			"line": 236,
+			"lastLine": 236,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 224–236 define a blocked-wait row containing `blocked_reason` and describe sweep behavior, but the excerpt does not show reason removal or a stall decision based on its absence."
+		},
+		{
+			"id": "1af40c0179193a5c8833",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 107,
+			"lastLine": 107,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 95–107 add a `blocked_reason` when a watchdog hold exists and generate stall fields for idle or overdue alerts. The excerpt does not establish that clearing or hiding the reason removes hold intent or triggers stall handling."
+		},
+		{
+			"id": "77d7a6174ddb506bcae6",
+			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"line": 79,
+			"lastLine": 79,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 67–79 declare `blockedReason` and `awaitingAnswer` as separate optional fields. The type declaration does not establish hold-reason clearing or downstream classification based on reason presence."
+		},
+		{
+			"id": "c5c4492ad339fb287c3f",
+			"path": "src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.types.ts",
+			"line": 5,
+			"lastLine": 5,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 1–9 only declare BlockedWaiterRow fields, including blocked_reason and structured blocked_on. They show no clearing path or downstream logic that classifies holds versus stalls."
+		},
+		{
+			"id": "f0612b72777a5268ed4d",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerChiefReviewQueue.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 26–38 derive a review alert kind from question or blocked_reason text and review mode. This shows text-based review labeling, but no clearing path or downstream stall classification or recovery action."
+		},
+		{
+			"id": "72fb0051d0ba14c07cdc",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCosAcknowledged.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 78–90 read a review request from question or blocked_reason and compare review identity and mode. The excerpt does not show a reason-clearing path or logic that mistakes a deliberate hold for a stall."
+		},
+		{
+			"id": "413e15e01f213b99126b",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogItemStates.types.ts",
+			"line": 5,
+			"lastLine": 9,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 5–9 define `blocked_reason` as a nullable string field in the watchdog state type. The excerpt contains no downstream interpretation, hold-reason clearing path, or stall handling."
+		},
+		{
+			"id": "425849bb032e1441a520",
+			"path": "packages/hub/tests/e2e/hub-home-board-fixture.ts",
+			"line": 95,
+			"lastLine": 95,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Line 95 supplies a nonempty blocked reason for an E2E fixture. This setup excerpt shows no clearing, privacy behavior, or downstream stall classification."
+		},
+		{
+			"id": "26d88e924322a4892577",
+			"path": "packages/hub/tests/e2e/hub-home-live-fixture.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Line 58 sets a synthetic blocked item's reason to `Waiting on Daniel`. The fixture excerpt shows no way the reason is cleared or omitted and no downstream logic interpreting an empty value as a stall."
+		},
+		{
+			"id": "3bf01fc3da91a3ad574e",
+			"path": "src/commands/projects-sessions/tracker-command/nativeTrackerCli.types.ts",
+			"line": 49,
+			"lastLine": 49,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 37–49 declare `blocked_reason` as an optional string field. The type alone does not establish that hold intent can be lost or that downstream logic treats a missing reason as a stall."
+		},
+		{
+			"id": "227c65cb21f42fa6e15a",
+			"path": "packages/tracker-hub/test/reviewed-asks-and-drafts.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 48–60 seed `blocked_reason` inside chief-review fields, but the excerpt does not show clearing or privacy transformation of the reason, nor downstream stall classification or recovery."
+		},
+		{
+			"id": "76bf547dbce0cd349f23",
+			"path": "src/adapters/agents-providers/TrackerNoteAdapter.ts",
+			"line": 13,
+			"lastLine": 13,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 1–13 define `blocked_reason` as an optional field on `CommentTarget`. The excerpt does not show how comments alter it or any downstream logic that uses its presence to detect stalls."
+		},
+		{
+			"id": "1a64f03391561561ab81",
+			"path": "src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 39–51 list `blocked_reason` among tracker schema fields. This is schema enumeration only; no hold clearing, classification, or stall-handling mechanism is visible."
+		},
+		{
+			"id": "c76496f7a25f54c559e4",
+			"path": "packages/hub/test/support/recordedTracker.types.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "unconfirmed",
+			"impact": 0,
+			"evidence": "Lines 6–18 declare `blocked_reason` as an optional nullable field in recorded test data. No triggering path or downstream interpretation is shown."
+		},
+		{
+			"id": "561047ce00fcfe1d240c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
+			"line": 247,
+			"lastLine": 250,
+			"score": 24,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2575333d27ff2c5d93c6",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runBlocked.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89a4dd5775589d52d695",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.ts",
+			"line": 47,
+			"lastLine": 47,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "268c85d1061adc4500d0",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyCommit.ts",
+			"line": 141,
+			"lastLine": 141,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5cbcaedd5bcf2dacdcfa",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyStore.ts",
+			"line": 166,
+			"lastLine": 174,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "36fcb96eba942025c6ca",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runGiveUp.ts",
+			"line": 145,
+			"lastLine": 145,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bf04b074cc60c968f958",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runResume.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8232cbe50a6a06d414a1",
+			"path": "src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c0a982c3d49972703f25",
+			"path": "src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b83a880d72ff77ceeba6",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews.ts",
+			"line": 46,
+			"lastLine": 54,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9b6784d074f5c787d36c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/migrateTrackerChiefReviews.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5cc4341c6426b4b71602",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
+			"line": 17,
+			"lastLine": 17,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d4f8772de92781a6f9b4",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
+			"line": 53,
+			"lastLine": 53,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6c6b920c813b9de489fd",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
+			"line": 179,
+			"lastLine": 179,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0fd06a19005075b7128c",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogItemStates.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8d6e1e159cc8687afa67",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.ts",
+			"line": 78,
+			"lastLine": 78,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a6ab82c3d14157d37a99",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyRecheck.types.ts",
+			"line": 101,
+			"lastLine": 101,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "029abf62fd87cf5e8e69",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyStore.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d56163e1db9050f1c05a",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyStore.ts",
+			"line": 182,
+			"lastLine": 183,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7e5565126bedac618d75",
+			"path": "packages/tracker-hub/src/lib/projects-sessions/chief/chiefScanner.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 21,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e87d62967c7a96d9365f",
+			"path": "src/adapters/agents-providers/TrackerNoteAdapter.ts",
+			"line": 83,
+			"lastLine": 83,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "306152b9397fde8900e2",
+			"path": "src/adapters/projects-sessions/TrackerSchemaAdapter.ts",
+			"line": 97,
+			"lastLine": 97,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "bb507a0c47be489130cf",
+			"path": "packages/hub/test/utils/hub-home-board-view.test.ts",
+			"line": 27,
+			"lastLine": 27,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "78fdb70da82eff5debd4",
+			"path": "packages/hub/test/utils/hub-home-board.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "17e408be0828e2323e76",
+			"path": "packages/hub/test/utils/hub-home-live-overview.test.ts",
+			"line": 103,
+			"lastLine": 103,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9ef4e4a644694ac38c8d",
+			"path": "packages/hub/test/utils/hub-home-schedule.test.ts",
+			"line": 54,
+			"lastLine": 54,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4b3b155dd9f9833a49db",
+			"path": "packages/hub/test/utils/hub-home-work-now.test.ts",
+			"line": 41,
+			"lastLine": 41,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "61a59e55764f09842827",
+			"path": "packages/hub/test/utils/hub-home-work-now.test.ts",
+			"line": 51,
+			"lastLine": 51,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c3419bae77df575a47d4",
+			"path": "packages/hub/test/utils/hub-linked-ask-privacy.test.ts",
+			"line": 74,
+			"lastLine": 74,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3023bb18b07ecd3facbb",
+			"path": "packages/hub/test/utils/hub-linked-privacy.test.ts",
+			"line": 73,
+			"lastLine": 75,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4814037d86dc55c75bbd",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2a78c8116fddff2d9e3d",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeItemWork.ts",
+			"line": 59,
+			"lastLine": 59,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2e5c6ed25f16926a8873",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeSchedule.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d9a7d53dfb0308c21fb2",
+			"path": "packages/tracker-hub/test/chief-alerts-and-webhooks.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2cb1f909b79491b1a915",
+			"path": "scripts/needs-you-canary/recordRelease.ts",
+			"line": 32,
+			"lastLine": 32,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2c438fba13a2aa017bc8",
+			"path": "scripts/needs-you-canary/recordRelease.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "68325c1d239e2ec655e3",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
+			"line": 44,
+			"lastLine": 44,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0db71923c08e6b07cb8c",
+			"path": "src/utils/projects-sessions/trackerTextFields.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 19,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "dd70a51409be4ef7a52a",
+			"path": "packages/reports/src/lib/projects-sessions/hub-home/homeWorkNow.ts",
+			"line": 52,
+			"lastLine": 52,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d7bb2984ff73bc087590",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/parseTrackerItem.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9072b5070f2f8a1cdd03",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts",
+			"line": 157,
+			"lastLine": 157,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "12e8dfab76e87c66cff7",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewSnapshot.ts",
+			"line": 166,
+			"lastLine": 166,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ce8b71a7220d72badd9",
+			"path": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types.ts",
+			"line": 30,
+			"lastLine": 30,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "764aa6fb51d8de59e655",
+			"path": "scripts/needs-you-canary/canary.types.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a8e184f3090c27cb1bc0",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d8b95e367d5ddce87c2",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
+			"line": 142,
+			"lastLine": 142,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "396d2543344284ad4e3e",
+			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchEvents.ts",
+			"line": 82,
+			"lastLine": 82,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65c9f2e6d14e5d181e4d",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/buildTrackerDigest.ts",
+			"line": 132,
+			"lastLine": 132,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4c0747b792d41ea57f94",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.ts",
+			"line": 121,
+			"lastLine": 124,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e6a49bcc552e87616473",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"line": 125,
+			"lastLine": 131,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "298d69673f83f86c219d",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f7d79aea4a3722d6d213",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
+			"line": 172,
+			"lastLine": 172,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "945a97e330b9b5d1974f",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
+			"line": 32,
+			"lastLine": 40,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "beefc727e575dc261707",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
+			"line": 41,
+			"lastLine": 44,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "94b3abbbf900494c49a2",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/readHomeItems.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "12eb100e72ae2b198ce5",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
+			"line": 14,
+			"lastLine": 21,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3558d542cda40373b904",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/serializeTrackerItem.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d6787d692531f8a8f740",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/splitTrackerAsks.ts",
+			"line": 38,
+			"lastLine": 38,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b76ea287e335692d2a7e",
+			"path": "src/repositories/projects-sessions/tracker-item-read-repository/trackerWorkstreamHistory.ts",
+			"line": 47,
+			"lastLine": 55,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "927e5c2f4c375168e419",
+			"path": "src/repositories/projects-sessions/tracker-operation-repository/chiefReviewFields.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f53c0a1e635e58464a90",
+			"path": "src/repositories/projects-sessions/tracker-operation-repository/heldChiefReviewFields.ts",
+			"line": 55,
+			"lastLine": 56,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "89800b5f637a6d4fa58a",
+			"path": "src/repositories/projects-sessions/tracker-operation-repository/readPendingTrackerQuestion.ts",
+			"line": 11,
+			"lastLine": 11,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "83fc2270e0b365863c92",
+			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5afb853519d79a59f90",
+			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
+			"line": 158,
+			"lastLine": 158,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b0fd4c368489baa4a006",
+			"path": "src/utils/projects-sessions/trackerItemTransitions.ts",
+			"line": 72,
+			"lastLine": 72,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1b1ce33d30ddfa1d82bd",
+			"path": "test/services/projects-sessions/tracker-feedback-hold.test.ts",
+			"line": 29,
+			"lastLine": 29,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "484054ca514b5b6df8fa",
+			"path": "test/support/trackerStallRetrosFixture.ts",
+			"line": 199,
+			"lastLine": 199,
+			"score": 18,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "62d0f52ae26cb5d3e2eb",
+			"path": "packages/desktop/tests/e2e/app-board-sample-work.ts",
+			"line": 120,
+			"lastLine": 125,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "470f6086739b111c19c4",
+			"path": "packages/desktop/tests/e2e/support/projectOverviewElectronFixture.ts",
+			"line": 63,
+			"lastLine": 63,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3cb6a8789ef2ba475b5c",
+			"path": "packages/reports/test/utils/project-overview-item-fixtures.ts",
+			"line": 53,
+			"lastLine": 56,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6033e0c0295d20ff7121",
+			"path": "test/needs-you-canary.test.ts",
+			"line": 122,
+			"lastLine": 122,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "65252102135a2aa20c64",
+			"path": "test/repositories/projects-sessions/tracker-digest-cos-blocked.test.ts",
+			"line": 27,
+			"lastLine": 34,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e4ffe8e3ba43edfacc13",
+			"path": "test/services/agents-providers/tracker-dispatcher-outcomes.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "acb65183cb0fcfdbc832",
+			"path": "test/services/projects-sessions/tracker-run-liveness.test.ts",
+			"line": 110,
+			"lastLine": 110,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e94e1cac4c4c20340136",
+			"path": "test/support/trackerDependencyFixture.ts",
+			"line": 76,
+			"lastLine": 77,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e16e25a6e7706329bde2",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 147,
+			"lastLine": 147,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a67a30746394cb67a42f",
+			"path": "test/support/trackerRecoveryFixture.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 17,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "158c88ac7172849896d7",
+			"path": "packages/reports/test/utils/project-overview-item-fixtures.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4832a2c5031e744238af",
+			"path": "packages/reports/test/utils/project-overview-item-fixtures.ts",
+			"line": 110,
+			"lastLine": 117,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa614275cbf225f766bd",
+			"path": "packages/reports/test/utils/project-overview-state.test.ts",
+			"line": 91,
+			"lastLine": 91,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2d8950f2e6900474f192",
+			"path": "test/adapters/agents-providers/tracker-note.test.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c9bb2f8464b712465200",
+			"path": "test/adapters/projects-sessions/tracker-github-watch-adapter.test.ts",
+			"line": 144,
+			"lastLine": 144,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b08e7a71672828464a0b",
+			"path": "test/adapters/projects-sessions/tracker-telegram-watch-adapter.test.ts",
+			"line": 133,
+			"lastLine": 133,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fa0e8ba1a11ea16a90a0",
+			"path": "test/commands/projects-sessions/native-tracker-watch-request.test.ts",
+			"line": 80,
+			"lastLine": 80,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f3d27b1b55b6d1f998a1",
+			"path": "test/commands/projects-sessions/tracker-cli-compat.test.ts",
+			"line": 21,
+			"lastLine": 21,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3e310b7281f33b3753bb",
+			"path": "test/commands/projects-sessions/tracker-flag-structured.test.ts",
+			"line": 46,
+			"lastLine": 46,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1d1e6bda0bd18edcf330",
+			"path": "test/commands/projects-sessions/tracker-flag-structured.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e03d0ffdc0ce4f318ce8",
+			"path": "test/examples/reports.module.projects-sessions-hub-home-home-work-now.test.ts",
+			"line": 18,
+			"lastLine": 18,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "432696d8a7ae9ab1f59a",
+			"path": "test/needs-you-canary.test.ts",
+			"line": 66,
+			"lastLine": 66,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ca4bc24abe49bc99a90f",
+			"path": "test/needs-you-canary.test.ts",
+			"line": 146,
+			"lastLine": 146,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "a32a93e8af5952f3bfca",
+			"path": "test/repositories/projects-sessions/tracker-digest-cos-blocked.test.ts",
+			"line": 50,
+			"lastLine": 50,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "90736042d01afd5ef183",
+			"path": "test/repositories/projects-sessions/tracker-dispatch.test.ts",
+			"line": 169,
+			"lastLine": 169,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6b22048815ab1abf2a9c",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest-projects.test.ts",
+			"line": 96,
+			"lastLine": 102,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "582a28b7c15e5b00d3eb",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest-projects.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3a73a813c56167f775e9",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest.test.ts",
+			"line": 42,
+			"lastLine": 42,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "69068abbd066c3f11de2",
+			"path": "test/repositories/projects-sessions/tracker-item-read-digest.test.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "538f6729f4b8af87a7d8",
+			"path": "test/repositories/projects-sessions/tracker-item-read.test.ts",
+			"line": 24,
+			"lastLine": 24,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4fbe09084b28096db9ff",
+			"path": "test/repositories/projects-sessions/tracker-item-read.test.ts",
+			"line": 191,
+			"lastLine": 191,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "aa84daf0059bb8b4bdb7",
+			"path": "test/repositories/projects-sessions/trackerItemReadFixture.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "ac2e3ddef79b3bad340c",
+			"path": "test/repositories/projects-sessions/trackerItemReadFixture.ts",
+			"line": 75,
+			"lastLine": 75,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "023e01fea20295ea6668",
+			"path": "test/repositories/projects-sessions/trackerItemReadFixture.ts",
+			"line": 180,
+			"lastLine": 180,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6847d950320b6abcd2e3",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 143,
+			"lastLine": 143,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "2db2eb89726447f168fd",
+			"path": "test/services/agents-providers/tracker-dispatcher-lifecycle.test.ts",
+			"line": 169,
+			"lastLine": 169,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6753d6bd8b476e1e19a3",
+			"path": "test/services/agents-providers/tracker-dispatcher-outcomes.test.ts",
+			"line": 94,
+			"lastLine": 94,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fcdb08b4cd52b2b9cce7",
+			"path": "test/services/projects-sessions/tracker-attention-delivery.test.ts",
+			"line": 20,
+			"lastLine": 20,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "646d6e8b0a86e2911c60",
+			"path": "test/services/projects-sessions/tracker-chief-review-queue.test.ts",
+			"line": 40,
+			"lastLine": 40,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5381ad4e3d4267795212",
+			"path": "test/services/projects-sessions/tracker-chief-review-released.test.ts",
+			"line": 44,
+			"lastLine": 52,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "1c15850ab544cd004459",
+			"path": "test/services/projects-sessions/tracker-cos-answer-notice.test.ts",
+			"line": 15,
+			"lastLine": 15,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8dd7ba5ca733069258f8",
+			"path": "test/services/projects-sessions/tracker-cos-delivery.test.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "075ede100442a7230fdb",
+			"path": "test/services/projects-sessions/tracker-cos-delivery.test.ts",
+			"line": 163,
+			"lastLine": 163,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "31a2cb3297c6d6d0f7c4",
+			"path": "test/services/projects-sessions/tracker-cos-freshness.test.ts",
+			"line": 136,
+			"lastLine": 136,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "04dc23730d4c421b19bf",
+			"path": "test/services/projects-sessions/tracker-digest-quiet.test.ts",
+			"line": 121,
+			"lastLine": 121,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f682356ff172bec54400",
+			"path": "test/services/projects-sessions/tracker-launch-events.test.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a201e0f353ed3e82996",
+			"path": "test/services/projects-sessions/tracker-notification/fixture.ts",
+			"line": 69,
+			"lastLine": 69,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8c1556e5900e86be8fd4",
+			"path": "test/services/projects-sessions/tracker-session-health.test.ts",
+			"line": 195,
+			"lastLine": 195,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "fd66139d9353359e8f84",
+			"path": "test/services/projects-sessions/tracker-shared-check-recheck.test.ts",
+			"line": 104,
+			"lastLine": 104,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0bff5d4d1453c1765cdc",
+			"path": "test/services/projects-sessions/tracker-watch-poll.test.ts",
+			"line": 28,
+			"lastLine": 28,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d5b727af4b07f8c0d8b5",
+			"path": "test/services/projects-sessions/tracker-watch.test.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "0b86cf3dc16d5f9ee90f",
+			"path": "test/services/projects-sessions/tracker-watchdog-alert-items.test.ts",
+			"line": 23,
+			"lastLine": 23,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3ed821342d80563e434e",
+			"path": "test/services/projects-sessions/tracker-webhook-delivery.test.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8496de03dcfd36f71ba8",
+			"path": "test/services/projects-sessions/tracker-worker-capability-preflight.test.ts",
+			"line": 46,
+			"lastLine": 47,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "4ac708d227646305e4dd",
+			"path": "test/services/projects-sessions/tracker-worker-capability-preflight.test.ts",
+			"line": 60,
+			"lastLine": 60,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "9356a883d11a7cfc44e3",
+			"path": "test/services/projects-sessions/tracker-worker-capability-preflight.test.ts",
+			"line": 93,
+			"lastLine": 93,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "f6498992f0499621dca4",
+			"path": "test/services/projects-sessions/watchdog-recovery.test.ts",
+			"line": 189,
+			"lastLine": 190,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7a7f32d383ea100d0448",
+			"path": "test/support/trackerClaudeStartupFixture.ts",
+			"line": 73,
+			"lastLine": 78,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "e56c4965cde417092a82",
+			"path": "test/support/trackerCosBacklogFixture.ts",
+			"line": 151,
+			"lastLine": 151,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c878555628492e5c8593",
+			"path": "test/support/trackerDependencyFixture.ts",
+			"line": 43,
+			"lastLine": 43,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "d018af3cd52a28203dbf",
+			"path": "test/support/trackerDependencyFixture.ts",
+			"line": 56,
+			"lastLine": 56,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "18a5e42a91e85a477035",
+			"path": "test/support/trackerObservedRunFixture.ts",
+			"line": 50,
+			"lastLine": 52,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "883d102ca6c6e4ea7b18",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 43,
+			"lastLine": 47,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "c713f0ba8c7ac0c93a56",
+			"path": "test/support/trackerRecoveryAssertions.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "00141b6b6a25db4eea8f",
+			"path": "test/support/trackerSharedCheckFixture.ts",
+			"line": 22,
+			"lastLine": 22,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "92bdf16b05e2566e4f39",
+			"path": "test/support/trackerSharedCheckFixture.ts",
+			"line": 33,
+			"lastLine": 33,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "6d7b99b5db25b21ea497",
+			"path": "test/support/trackerSharedCheckFixture.ts",
+			"line": 58,
+			"lastLine": 59,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "3007167494f3963df38a",
+			"path": "test/support/trackerUrgentWorkstreamFixture.ts",
+			"line": 35,
+			"lastLine": 35,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "7d8bef0405103285cae8",
+			"path": "test/tracker-map-fallback.test.ts",
+			"line": 140,
+			"lastLine": 140,
+			"score": 16,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "b5390d854a6a8a54bda6",
+			"path": "test/services/projects-sessions/tracker-feedback-hold.test.ts",
+			"line": 52,
+			"lastLine": 54,
+			"score": 9,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "run blocked",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "5916319d57503841fc2a",
+			"path": "src/utils/agents-providers/trackerMapEmberRoute.ts",
+			"line": 77,
+			"lastLine": 77,
+			"score": 8,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "run blocked",
+					"weight": 2
+				}
+			],
+			"verdict": "not-reviewed",
+			"impact": 0,
+			"evidence": "Literal or syntax evidence only. This site has no evaluator verdict."
+		},
+		{
+			"id": "8a27e2cb0d5d69e49389",
+			"path": "src/services/projects-sessions/tracker-local-api-service/trackerDefaultBranchResume.ts",
+			"line": 169,
+			"lastLine": 171,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "Lines 165–171 classify an item as an explicit hold only when its status is blocked and blocked_reason matches a hold pattern; missing text returns null. This helper uses the reason to classify an existing blocker, with no visible stall handling or recovery action triggered by cleared text."
+		},
+		{
+			"id": "e048c6988424325bb948",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.ts",
+			"line": 17,
+			"lastLine": 22,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "Lines 17–22 query blocked items whose reason begins “waiting on” or whose blocked_on field is set; dependency matching also requires an actionable standalone item reference (lines 24–25). The separate blocked_on field provides a reason-independent dependency signal, and no stall recovery is shown."
+		},
+		{
+			"id": "b7223c64c0a4a9a6dfcb",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/capabilityPreflight.ts",
+			"line": 131,
+			"lastLine": 131,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "Lines 119–131 set status to blocked and assign a failure reason when capability preflight fails. This excerpt shows creation of a blocking reason, not intentional-hold text being cleared or used to trigger stall handling."
+		},
+		{
+			"id": "feba3e40e9a439c7cbb3",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runClaim.ts",
+			"line": 228,
+			"lastLine": 228,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 1,
+			"evidence": "Lines 224–228 create a blocked decision with awaitingAnswer set and a nonempty “auto-launch” reason after an invalid pick. The visible path records the block reason and provides no evidence that its absence erases intentional hold state."
+		},
+		{
+			"id": "912027624f4064015ff4",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runBlocked.ts",
+			"line": 25,
+			"lastLine": 25,
+			"score": 25,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				},
+				{
+					"kind": "text",
+					"value": "run blocked",
+					"weight": 2
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–25 explicitly use `item.awaitingAnswer` to choose the held reason when `blockedReason` is absent, and return without fallback when awaiting an answer. That separate intent guard prevents the excerpted path from relying on reason text alone."
+		},
+		{
+			"id": "6148804d9bd603a40f9c",
+			"path": "src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.types.ts",
+			"line": 6,
+			"lastLine": 6,
+			"score": 23,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 4–12 define a data shape containing blocked_reason and blocked_on, but show no behavior that clears, hides, or interprets hold text."
+		},
+		{
+			"id": "984d209d583ce870e8b1",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runGiveUp.ts",
+			"line": 113,
+			"lastLine": 113,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 101–113 set status to blocked and explicitly populate awaitingAnswer, answeredCurrentBlock, blockedReason, and question when automatic launch attempts are exhausted. This records hold intent rather than relying on an empty reason; no clearing or downstream stall handling is shown."
+		},
+		{
+			"id": "f10e7847010e1da42e8b",
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runResume.ts",
+			"line": 58,
+			"lastLine": 58,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blockedReason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 46–58 resume a run by setting state to running and explicitly clearing blockedReason. The shown path is resumption after an answer, not loss of intentional hold state that downstream code mistakes for a stall."
+		},
+		{
+			"id": "77f1ab72c2cfb9fd84af",
+			"path": "src/services/projects-sessions/tracker-local-api-service/notifyBlockedWaitersOnDone.ts",
+			"line": 29,
+			"lastLine": 30,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 17–30 query blocked items with blocked_reason IS NOT NULL and use structured blocked_on when present, falling back to a reason-text mention match for legacy waits. This is waiter notification matching, with no shown conversion of a cleared reason into a stall."
+		},
+		{
+			"id": "4f8fcf18343bcae3702a",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
+			"line": 100,
+			"lastLine": 100,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 98–101 map any blocked item to its reason or the explicit fallback `item is blocked`. This launch-wait classification does not treat a missing reason as a stall; no hold-clearing trigger is shown."
+		},
+		{
+			"id": "ace3d8ced911537ed116",
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogItemStates.ts",
+			"line": 10,
+			"lastLine": 10,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 13–21 read active item state and retain `blocked_reason` only when status is `blocked`. This is a state projection; the excerpt shows no distinction between deliberate holds and stalls or any reaction to an empty reason."
+		},
+		{
+			"id": "afdbb9957752f53926aa",
+			"path": "src/services/projects-sessions/tracker-notification-service/attentionBatch.ts",
+			"line": 201,
+			"lastLine": 202,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 193–202 detect blocked items whose reason text references the current item, for notification waiting-item matching. No missing-reason or stall interpretation is visible."
+		},
+		{
+			"id": "735f8833c5e2ed70547a",
+			"path": "src/services/projects-sessions/tracker-notification-service/webhookEvents.ts",
+			"line": 62,
+			"lastLine": 62,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 56–62 include `blocked_reason` in webhook data only for items whose status is `blocked`; other statuses receive null. This is event serialization, with no downstream stall decision shown."
+		},
+		{
+			"id": "1ca88128c68ffee4f551",
+			"path": "src/services/projects-sessions/TrackerWatchService.ts",
+			"line": 173,
+			"lastLine": 173,
+			"score": 22,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 169–173 clear `blocked_reason` only when a watch reply triggers an explicit unblock: status becomes `open`. Otherwise the update adds a note and preserves status and reason, so this path does not erase hold intent while leaving a blocked item."
+		},
+		{
+			"id": "a45817795a8e6b6c489a",
+			"path": "packages/hub/test/utils/hub-linked-board.test.ts",
+			"line": 90,
+			"lastLine": 90,
+			"score": 20,
+			"matches": [
+				{
+					"kind": "text",
+					"value": "blocked_reason",
+					"weight": 5
+				}
+			],
+			"verdict": "dismissed",
+			"impact": 0,
+			"evidence": "Lines 78–90 show a test asserting that a review hold is represented as a blocked card with `held: true`, while hidden reason text is omitted from serialized output. This visible guard preserves the hold classification when the reason is private."
+		}
+	],
+	"errors": [],
+	"classPath": "specification/bug-classes/lost-hold-intent.json"
+}
