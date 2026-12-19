@@ -2,7 +2,7 @@
 	"name": "ui-module-28wnwr",
 	"goal": "Run module tests with exact generated code and target evidence.",
 	"createdAt": "2026-12-19T18:09:20.112Z",
-	"updatedAt": "2026-12-19T18:09:21.864Z",
+	"updatedAt": "2026-12-19T18:11:39.160Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:10:02.496Z",
+			"evidence": "faba68f9e5 failed Expected the generated UI part with the fixture shortcut removed. Prompt omitted data-part."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:10:49.213Z",
+			"evidence": "0b5099d3fe binds the module action to run data and requests literal data-part markers."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:11:39.160Z",
+			"evidence": "Matched faba68f9e5 to 0b5099d3fe. Real compilation and both child receipts passed. A mismatched digest stopped at module tests."
 		},
 		{
 			"id": "siblings",
