@@ -114,3 +114,29 @@ test.each([
 		});
 	}
 );
+
+test('UIPlan inventories rendered sign-in controls across sizes without hidden viewer inputs', async () => {
+	await withTempDir('plan-sign-in-', async (root) => {
+		const host = hostOutsideAdapter(root, root);
+		const markup = `<style>@media(max-width:400px){.wide{display:none}}</style>
+			<button class="signin">Sign in with Google</button>
+			<input type="file" id="pvfile" multiple hidden="">
+			<div style="display:none"><button id="viewer">Upload</button></div>
+			<input id="device" class="wide"><button disabled id="pending">Waiting</button>`;
+		const result = await capture(
+			{
+				artboards: [390, 768].map((width) => ({
+					id: String(width),
+					width,
+					height: 844,
+					html: markup
+				}))
+			},
+			(action, req) => host('playwright.launch', action, req)
+		);
+		const rows = result['DOM element inventory'] as Row[];
+		expect(
+			rows.filter((row) => ['input', 'button'].includes(String(row.tag))).map((row) => row.selector)
+		).toEqual(['button.signin', 'button#pending', 'input#device.wide']);
+	});
+}, 30000);
