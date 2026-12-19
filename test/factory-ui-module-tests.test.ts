@@ -38,6 +38,7 @@ const parts = prepared.map((r) => r.part);
 const verdict = { testerPassed: true, eyeReviewPassed: true };
 const results = prepared.map(({ part, target }) => ({ part, target, ...verdict }));
 const inputs = {
+	target: 'component',
 	'ui-part-code': code,
 	'prepared-targets': prepared,
 	'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
@@ -174,13 +175,7 @@ test('the generated steps consume both real child gates once and retain each rec
 	const { receipt, outputs, trace } = await build(root);
 	expect(receipt.steps.filter((s) => s.status === 'failed')).toEqual([]);
 	expect(receipt.status).toBe('passed');
-	const order = [
-		'run-module-unit-tests',
-		'land-wave',
-		'review',
-		'run-test-factory',
-		'finish-build'
-	];
+	const order = 'run-module-unit-tests land-wave review run-test-factory finish-build'.split(' ');
 	expect(trace).toEqual(order);
 	expect(outputs['landed-parts']).toMatchObject({ paths: [header, footer], target: header });
 	const completed = { status: 'completed', target: 'component', pushed: false };
@@ -191,14 +186,8 @@ test('the generated steps consume both real child gates once and retain each rec
 	for (const mode of ['mock', 'live']) {
 		const path = join(root, 'out/sub-factories/TestFactory', mode, 'run-receipt.json');
 		const child = JSON.parse(readFileSync(path, 'utf8'));
-		const childResult = {
-			name: 'TestFactory',
-			mode,
-			status: 'passed',
-			paidCalls: 0,
-			modelCalls: 0
-		};
-		expect(child).toMatchObject(childResult);
+		expect(child).toMatchObject({ name: 'TestFactory', mode, status: 'passed' });
+		expect(child).toMatchObject({ paidCalls: 0, modelCalls: 0 });
 		const passed = child.steps.filter((step: { status: string }) => step.status === 'passed');
 		expect(passed).toHaveLength(8);
 		expect(
