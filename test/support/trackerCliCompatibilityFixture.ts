@@ -40,6 +40,21 @@ export async function verifyTrackerReminderScheduling(run: ReturnType<typeof obs
 	return at;
 }
 
+export async function verifyTrackerContextLimit(run: ReturnType<typeof observeCommand>) {
+	const result = await run('update', 'taskfi', '--context-limit', '200000', '--json');
+	expect(result).toMatchObject({ code: 0, err: '' });
+	expect(JSON.parse(result.out)).toMatchObject({ context_limit: 200_000 });
+	expect((await run('show', 'taskfi')).out).toContain('context limit 200,000 tokens');
+
+	expect(await run('update', 'taskfi', '--context-limit', '200001')).toMatchObject({
+		code: 1,
+		err: expect.stringContaining('from 1 to 200000')
+	});
+	const cleared = await run('update', 'taskfi', '--context-limit', 'default', '--json');
+	expect(cleared).toMatchObject({ code: 0, err: '' });
+	expect(JSON.parse(cleared.out)).toMatchObject({ context_limit: null });
+}
+
 export async function verifyNativeLaunchReceipts({
 	run,
 	route

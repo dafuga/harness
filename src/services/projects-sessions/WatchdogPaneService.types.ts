@@ -41,6 +41,8 @@ export interface WatchdogPane {
 	contextTokens?: number;
 	/** When the last ScheduleWakeup the session recorded is due. */
 	wakeupAt?: number;
+	/** When Tracker last cleared this pane; earlier conversations and stop notes are over. */
+	contextSince?: number;
 	model?: string;
 	effort?: string;
 }
@@ -68,7 +70,7 @@ export interface WatchdogRun {
 	id: number;
 	itemId: string;
 	state: 'queued' | 'running' | 'verifying' | 'finished' | 'observed';
-	cli: WatchdogCli;
+	cli: WatchdogCli | 'gemini';
 	tmux?: string | null;
 	watchPane?: string | null;
 	startedAt?: number | null;
