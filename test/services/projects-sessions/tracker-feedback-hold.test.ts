@@ -12,6 +12,11 @@ import {
 	sampleToken,
 	started
 } from '../../support/trackerDispatcherFixture';
+import {
+	verifyHubReceivesUnconfirmedStopDelivery,
+	verifyOperatorStopRetainsHoldWithoutRetro,
+	verifyReorderedHoldAndLostRunRetro
+} from '../../support/trackerOperatorStopFixture';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
 
 const itemId = 'holditem01';
@@ -54,6 +59,15 @@ test('a blocked run that nothing explains still creates a retro', async () => {
 		{ title: 'Retro: Synthetic prototype', notes: expect.stringContaining('run blocked') }
 	]);
 });
+
+test('confirmed operator stop with explicit schedule hold retains the hold and creates no retro', () =>
+	verifyOperatorStopRetainsHoldWithoutRetro(itemId));
+
+test('replicated or reordered schedule-hold blocks create no retro while unexplained lost runs still create one', () =>
+	verifyReorderedHoldAndLostRunRetro());
+
+test('unconfirmed stop-message delivery on a spoke reaches Chief of Staff on the hub as actionable, deduped, and not confirmed stopped', () =>
+	verifyHubReceivesUnconfirmedStopDelivery());
 
 async function runningItem() {
 	const database = new DatabaseSync(':memory:');
