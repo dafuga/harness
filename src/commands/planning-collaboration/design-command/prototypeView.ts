@@ -1,3 +1,4 @@
+import { galleryScript, galleryStyles } from './prototypeGallery';
 import type { PrototypeBundle } from './prototypeSchema';
 
 const styles = `
@@ -18,8 +19,11 @@ section h2{padding:5px 3px 14px}.card{width:100%;text-align:left;border-radius:1
 .preview .mini{flex:1;font-size:10px;padding:4px}.mini strong{color:#ffcb32}.strip{display:flex;gap:4px;margin-top:8px}.strip div{flex:1;min-width:0}.preview i{display:block;height:26px;background:#272726;margin-bottom:4px;border-top:3px solid #434341;font:7px system-ui;overflow:hidden;color:#ccc}
 dialog{background:#202020;color:inherit;border:1px solid #383838;border-radius:18px;width:min(480px,94%);max-height:90vh;padding:22px}
 dialog::backdrop{background:#0008}dialog button{float:right}dialog p,details{margin:14px 0}summary{font-weight:bold}
-#plans{flex:0 0 340px;padding:20px;background:#212121;overflow:auto}#plans p{margin:6px 0}#plans h2{color:#ffcb32;margin:16px 0}
-aside{flex-shrink:0}aside small{margin-top:auto;padding:12px;border:1px dashed #45433a;border-radius:15px}
+#plans{flex:0 0 340px;padding:20px;background:#212121;overflow:auto}#plans{overflow-wrap:anywhere}#plans p{margin:6px 0}#plans h2{color:#ffcb32;margin:16px 0}
+aside{flex-shrink:0}.layouts{margin-top:24px;border-top:1px solid #383838;padding-top:15px;display:grid;gap:4px}
+.layouts button{text-transform:capitalize;background:transparent;color:#bcbab6}.layouts button.active{background:#343431;color:#ffcb32}
+.layouts button::before{content:"▥"}.layouts button:nth-child(2)::before{content:"☷"}.layouts button:nth-child(3)::before{content:"▦"}
+aside small{margin-top:auto;padding:12px;border:1px dashed #45433a;border-radius:15px}
 aside strong::before{content:"▦";color:#ffcb32;font-size:24px;margin-right:12px}
 aside button::before{content:"◫";margin-right:14px}aside button.active{color:white;font-weight:650}
 .board h2{display:flex;gap:8px;align-items:center}.board h2::before,.card small::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot,#ffcb32)}
@@ -29,7 +33,7 @@ section:nth-child(2){--dot:#aaa}section:nth-child(3){--dot:#89bfff}section:nth-c
 .tile:has(.quick){background:#242423;border-radius:14px;margin-bottom:10px}.tile:has(.quick) .card{margin:0;border:0}
 #tabs{background:#232323;width:fit-content;border-radius:22px;margin:0 0 18px;max-width:100%}
 #tabs button{background:none;border:none}#tabs .active{color:white;background:#353535}
-@media(max-width:800px){body{display:block;overflow:auto}aside{flex-direction:row;align-items:center;width:100%;min-width:0;overflow:auto;padding:10px;white-space:nowrap}aside strong{padding:0}main{padding:16px}input{width:100%}#plans{width:100%}}
+@media(max-width:800px){.layouts{display:flex;margin:0;padding:0;border:0}body{display:block;overflow:auto}aside{flex-direction:row;align-items:center;width:100%;min-width:0;overflow:auto;padding:10px;white-space:nowrap}aside strong{padding:0}main{padding:16px}input{width:100%}#plans{width:100%}}
 `;
 
 const script = `
@@ -39,7 +43,8 @@ function el(parent,tag,text,cls){
  const n=document.createElement(tag);n.textContent=text||'';n.className=cls||'';parent.append(n);return n
 }
 function button(parent,label,fn,cls){const n=el(parent,'button',label,cls);n.onclick=fn;return n}
-let page=design.pages.at(-1),filter='',tab=0;
+let page=design.pages.at(-1),filter='',tab=0,mode='';
+const modes=['board','list'];
 const done=new Set();
 function openItem(record){
  const d=$('detail');d.replaceChildren();
@@ -47,29 +52,12 @@ function openItem(record){
  button(d,done.has(record)?'Undo':record.action,()=>{if(done.has(record))done.delete(record);else done.add(record);d.close();render()});
  d.showModal()
 }
-function thumbnail(parent,record){
- const preview=el(parent,'div','','preview');preview.setAttribute('aria-hidden','true');
- const sample=design.pages.find(p=>p.title.toLowerCase()===record.title.toLowerCase());
- const side=el(preview,'div','','rail');el(side,'b',design.title);
- for(const item of design.pages)el(side,'p',item.title);
- const canvas=el(preview,'div','','mini');el(canvas,'b',record.title);
- if(!sample){
- el(canvas,'p','Mock preview');
- el(canvas,'strong',record.meta);
- el(canvas,'p',record.detail.slice(0,140));
- return;
- }
- const strip=el(canvas,'div','','strip');
- for(const group of sample.sections.slice(0,5)){
- const col=el(strip,'div');el(col,'b',group.title);
- for(const item of group.records.slice(0,4))el(col,'i',item.title)
- }
-}
+${galleryScript}
 function card(parent,r){
  const tile=el(parent,'div','','tile');const n=button(tile,'',()=>openItem(r),'card');
- if(page.layout==='gallery')thumbnail(n,r);
+ n.dataset.initial=r.title[0];if(r.preview||parent.classList.contains('gallery'))thumbnail(n,r);
  el(n,'span',r.project,'tag');el(n,'b',r.title);el(n,'small',done.has(r)?'✓ '+r.action:r.meta);
- if(page.layout==='board'&&parent===parent.parentElement.firstChild)button(tile,done.has(r)?'Undo':'✓ '+r.action,()=>{if(done.has(r))done.delete(r);else done.add(r);render()},'quick');
+ if(parent.parentElement.className==='board'&&parent===parent.parentElement.firstChild)button(tile,done.has(r)?'Undo':'✓ '+r.action,()=>{if(done.has(r))done.delete(r);else done.add(r);render()},'quick');
 }
 function drawPlan(){
  const host=$('plans');host.replaceChildren();el(host,'h1',page.title+' plan');el(host,'p','Proposed contracts · Verify reuse against source before building.');
@@ -77,26 +65,37 @@ function drawPlan(){
  el(host,'h2',title);
  for(const part of plans[page.id][key]){
  const d=el(host,'details');el(d,'summary',part.name);
+ for(const source of plans[page.id].evidence||[]){
+ if(!part.sources.includes(source.name))continue;
+ el(d,'strong',source.file);
+ for(const key of ['props','choices','labels','children'])if(source[key].length)el(d,'p',key+' · '+source[key].join(', '))
+ }
  for(const [k,v] of Object.entries(part))if(k!=='name')el(d,'p',k+' · '+(Array.isArray(v)?v.join(', ')||'New':v))
  }}
 }
 function render(){
  const nav=$('pages');nav.replaceChildren();el(nav,'strong',design.title);
- for(const p of design.pages)button(nav,p.title,()=>{page=p;filter='';tab=0;$('q').value='';render()},page===p?'active':'');
+ for(const p of design.pages)button(nav,p.title,()=>{page=p;filter='';tab=0;mode='';$('q').value='';render()},page===p?'active':'');
+ if(page.layout==='board'){
+ const layouts=el(nav,'div','','layouts');
+ for(const choice of modes)button(layouts,choice,()=>{mode=choice;render()},(mode||page.layout)===choice?'active':'')
+ }
  el(nav,'small','Mock data · '+revision.slice(0,7),'accent');
  $('title').textContent=page.title;$('sub').textContent=page.subtitle;
  const filters=$('filters');filters.replaceChildren();
  for(const label of ['',...new Set(page.sections.flatMap(s=>s.records.map(r=>r.project)))])
  button(filters,label||'All',()=>{filter=label;render()},filter===label?'active':'');
- const tabs=$('tabs');tabs.replaceChildren();tabs.hidden=page.layout!=='gallery';
- const grid=$('grid');grid.replaceChildren();grid.className=page.layout;
+ const tabs=$('tabs');tabs.replaceChildren();const tabbed=['gallery','tabs'].includes(page.layout);tabs.hidden=!tabbed;
+ const grid=$('grid');grid.replaceChildren();grid.className=mode||(page.layout==='gallery'?'tabs':page.layout);
  drawPlan();const state=$('state').value;
  if(state!=='Filled'){el(grid,'p',state==='Loading'?'Loading…':state==='Error'?'Unable to load records.':'No records.');button(grid,'Reset',()=>{$('state').value='Filled';render()});return}
  page.sections.forEach((s,i)=>{
- if(page.layout==='gallery'){button(tabs,s.title,()=>{tab=i;render()},tab===i?'active':'');if(tab!==i)return}
+ if(tabbed){button(tabs,s.title,()=>{tab=i;render()},tab===i?'active':'');if(tab!==i)return}
  const records=s.records.filter(r=>(!filter||r.project===filter)&&r.title.toLowerCase().includes($('q').value.toLowerCase()));
- const parent=page.layout==='gallery'?grid:el(grid,'section');
- if(parent!==grid)el(el(parent,'h2',s.title),'span',String(records.length),'tag');
+ const view=mode&&mode!=='board'?mode:s.view||(page.layout==='gallery'?'gallery':'');
+ const previews=view==='cards'&&s.records.some(record=>record.preview);
+ const parent=el(grid,'section','',previews?'gallery':view);
+ if(!tabbed)el(el(parent,'h2',s.title),'span',String(records.length),'tag');
  records.forEach(r=>card(parent,r))
  });
  if(!grid.querySelector('.card'))el(grid,'p','No matches.');
@@ -119,7 +118,7 @@ render()
 export function prototypeHtml(bundle: PrototypeBundle) {
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
- <title>Prototype review</title><style>${styles}</style>
+ <title>Prototype review</title><style>${styles}${galleryStyles}</style>
  <aside id="pages"></aside><main><header><div><h1 id="title"></h1><p id="sub"></p></div>
  <input type="search" aria-label="Search" placeholder="Find a record" id="q"><select aria-label="State" id="state"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
  <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters"></nav><nav id="tabs"></nav><div id="grid"></div></main>

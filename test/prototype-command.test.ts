@@ -61,7 +61,7 @@ it('runs new and extend through built steps and plans only the changed page', as
 	expect(next.changedPageIds).toEqual(['projects']);
 	expect(next.plans.tasks).toEqual(first.plans.tasks);
 	expect(next.parent).toBe(first.revision);
-	expect(next.plans.projects).toEqual(plan);
+	expect(next.plans.projects).toEqual({ ...plan, evidence: [] });
 	expect(call.mock.calls.map(([r]) => r.stepId)).toEqual([
 		'draw-pages',
 		'infer-data',
@@ -125,4 +125,38 @@ it('binds an offline review comment to the exact revision and rejects stale feed
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
+});
+
+it('grounds suggestions in the actual scope control without sending its example or script', async () => {
+	const { prototypeInventory } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeSources');
+	const scope = prototypeInventory(process.cwd()).components.find((c) => c.name === 'TaskScopeBar');
+	expect(scope?.choices).toEqual(['work=Work', 'personal=Personal', 'all=Both']);
+	expect(scope?.props).toEqual([
+		'scope: DuetTaskScope',
+		'onChange: (scope: DuetTaskScope) => void'
+	]);
+	expect(JSON.stringify(scope)).not.toMatch(/search|layout|example|<script/i);
+});
+
+it('preserves separate section layouts and card previews through the built factory', async () => {
+	const dashboard = {
+		...page('overview'),
+		layout: 'split',
+		sections: ['metrics', 'timeline'].map((view) => ({ ...page('a').sections[0], view }))
+	};
+	dashboard.sections[0].records = dashboard.sections[0].records.map((r) => ({
+		...r,
+		preview: { view: 'calendar', items: ['Monday'] }
+	}));
+	call
+		.mockResolvedValueOnce({
+			model: 'muse-ember-1.1',
+			costUsd: 0,
+			data: { title: 'Hub', pages: [dashboard] }
+		})
+		.mockResolvedValueOnce({ model: 'muse-ember-1.1', costUsd: 0, data: { needs: 'Work', plan } });
+	const output = await createPrototype(process.cwd(), 'Dashboard');
+	expect(output.design.pages[0]).toEqual(dashboard);
+	expect(call.mock.calls.at(-1)?.[0].prompt).toContain('work=Work');
 });

@@ -1,122 +1,253 @@
-function fail(code: string): Error {
-  const e: any = new Error(code);
-  e.code = code;
-  return e;
+function fail(code: string): never {
+  const error = new Error(code) as Error & { code: string };
+  error.code = code;
+  throw error;
 }
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function isNonEmptyString(v: unknown): v is string {
-  return typeof v === 'string' && v.trim().length > 0;
+
+function hasOwn(value: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(value, key);
 }
-function isString(v: unknown): v is string {
-  return typeof v === 'string';
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
 }
-function hasExactKeys(v: Record<string, unknown>, keys: string[]): boolean {
-  const ks = Object.keys(v);
-  if (ks.length !== keys.length) return false;
-  return keys.every((k) => Object.prototype.hasOwnProperty.call(v, k));
-}
-function canonical(v: unknown): string {
-  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
-  if (isRecord(v)) {
-    const ks = Object.keys(v).sort();
-    return '{' + ks.map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) {
+    return "[" + value.map((item) => canonical(item)).join(",") + "]";
   }
-  const s = JSON.stringify(v);
-  return s === undefined ? 'undefined' : s;
+  if (isRecord(value)) {
+    const keys = Object.keys(value).sort();
+    const parts: string[] = [];
+    for (const key of keys) {
+      parts.push(JSON.stringify(key) + ":" + canonical(value[key]));
+    }
+    return "{" + parts.join(",") + "}";
+  }
+  return JSON.stringify(value) ?? "null";
 }
-function validDesign(v: unknown): boolean {
-  if (!isRecord(v) || !hasExactKeys(v, ['title', 'pages'])) return false;
-  if (!isNonEmptyString(v.title)) return false;
-  if (!Array.isArray(v.pages) || v.pages.length === 0) return false;
-  for (const page of v.pages) {
-    if (!isRecord(page) || !hasExactKeys(page, ['id', 'title', 'subtitle', 'layout', 'sections'])) return false;
-    if (!isNonEmptyString(page.id) || !isNonEmptyString(page.title) || !isString(page.subtitle)) return false;
-    if (page.layout !== 'board' && page.layout !== 'gallery' && page.layout !== 'list') return false;
-    if (!Array.isArray(page.sections) || page.sections.length === 0) return false;
-    for (const section of page.sections) {
-      if (!isRecord(section) || !hasExactKeys(section, ['title', 'records'])) return false;
-      if (!isNonEmptyString(section.title)) return false;
-      if (!Array.isArray(section.records) || section.records.length === 0) return false;
-      for (const record of section.records) {
-        if (!isRecord(record) || !hasExactKeys(record, ['title', 'project', 'meta', 'detail', 'action'])) return false;
-        if (!isNonEmptyString(record.title) || !isNonEmptyString(record.project) || !isNonEmptyString(record.meta) || !isNonEmptyString(record.detail) || !isNonEmptyString(record.action)) return false;
+
+const LAYOUTS: string[] = ["board", "gallery", "list", "stack", "split", "tabs", "grid"];
+const NAV_KEYS: string[] = [
+  "navigation",
+  "nav",
+  "links",
+  "link",
+  "target",
+  "targetpage",
+  "targetpageid",
+  "pageid",
+  "goto",
+  "route",
+  "href",
+  "navtarget",
+  "page",
+  "to"
+];
+
+function collectTargetStrings(value: unknown, out: string[]): void {
+  if (typeof value === "string") {
+    out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectTargetStrings(item, out);
+    return;
+  }
+  if (isRecord(value)) {
+    const targetKeys = ["target", "targetPageId", "targetPage", "pageId", "page_id", "to", "id"];
+    let found = false;
+    for (const key of targetKeys) {
+      if (typeof value[key] === "string") {
+        out.push(value[key] as string);
+        found = true;
       }
     }
+    if (!found) {
+      for (const key of Object.keys(value)) collectTargetStrings(value[key], out);
+    }
   }
-  return true;
 }
-const NAV_KEYS = new Set(['href', 'link', 'url', 'route', 'navigate', 'navigateto', 'navigation', 'nav', 'target', 'pageid', 'destination', 'redirect', 'to']);
-function hasBrokenNavigation(v: unknown, pageIds: Set<string>): boolean {
-  if (Array.isArray(v)) return v.some((item) => hasBrokenNavigation(item, pageIds));
-  if (!isRecord(v)) return false;
-  for (const key of Object.keys(v)) {
-    const val = (v as Record<string, unknown>)[key];
-    if (NAV_KEYS.has(key.toLowerCase())) {
-      if (typeof val === 'string') {
-        const target = val.trim().replace(/^#\/?/, '').replace(/^\//, '');
-        if (target.length > 0 && !pageIds.has(target) && !pageIds.has(val)) return true;
-      } else if (Array.isArray(val)) {
-        for (const item of val) {
-          if (typeof item === 'string' && item.trim().length > 0 && !pageIds.has(item) && !pageIds.has(item.trim().replace(/^#\/?/, '').replace(/^\//, ''))) return true;
+
+function scanNavigation(value: unknown, pageIds: Set<string>): void {
+  if (Array.isArray(value)) {
+    for (const item of value) scanNavigation(item, pageIds);
+    return;
+  }
+  if (!isRecord(value)) return;
+  for (const key of Object.keys(value)) {
+    if (NAV_KEYS.indexOf(key.toLowerCase()) >= 0) {
+      const targets: string[] = [];
+      collectTargetStrings(value[key], targets);
+      for (const raw of targets) {
+        const trimmed = raw.trim();
+        if (trimmed.length === 0) fail("BROKEN_NAVIGATION");
+        let candidate = trimmed;
+        if (candidate.indexOf("#") === 0) candidate = candidate.slice(1);
+        if (candidate.indexOf("/") >= 0) {
+          const parts = candidate.split("/").filter((part) => part.length > 0);
+          candidate = parts.length > 0 ? parts[parts.length - 1] : candidate;
+        }
+        if (!pageIds.has(candidate) && !pageIds.has(trimmed)) {
+          fail("BROKEN_NAVIGATION");
+        }
+      }
+    } else {
+      scanNavigation(value[key], pageIds);
+    }
+  }
+}
+
+function scanMissingActions(draft: Record<string, unknown>): void {
+  const pages = draft["pages"];
+  if (!Array.isArray(pages)) return;
+  for (const page of pages) {
+    if (!isRecord(page)) continue;
+    const sections = page["sections"];
+    if (!Array.isArray(sections)) continue;
+    for (const section of sections) {
+      if (!isRecord(section)) continue;
+      const records = section["records"];
+      if (!Array.isArray(records)) continue;
+      for (const record of records) {
+        if (!isRecord(record)) continue;
+        if (!hasOwn(record, "action") || !isNonEmptyString(record["action"])) {
+          fail("MISSING_MOCK_ACTION");
         }
       }
     }
-    if (hasBrokenNavigation(val, pageIds)) return true;
   }
-  return false;
 }
+
+function rejectExtraKeys(value: Record<string, unknown>, allowed: string[]): void {
+  for (const key of Object.keys(value)) {
+    if (allowed.indexOf(key) < 0) fail("INVALID_SCHEMA");
+  }
+}
+
+function requireKeys(value: Record<string, unknown>, required: string[]): void {
+  for (const key of required) {
+    if (!hasOwn(value, key)) fail("INVALID_SCHEMA");
+  }
+}
+
+function validateSchema(draft: Record<string, unknown>): void {
+  rejectExtraKeys(draft, ["title", "pages"]);
+  requireKeys(draft, ["title", "pages"]);
+  if (!isNonEmptyString(draft["title"])) fail("INVALID_SCHEMA");
+  const pages = draft["pages"];
+  if (!Array.isArray(pages) || pages.length === 0) fail("INVALID_SCHEMA");
+  for (const pageValue of pages) {
+    if (!isRecord(pageValue)) fail("INVALID_SCHEMA");
+    rejectExtraKeys(pageValue, ["id", "title", "subtitle", "layout", "sections"]);
+    requireKeys(pageValue, ["id", "title", "subtitle", "layout", "sections"]);
+    if (!isNonEmptyString(pageValue["id"])) fail("INVALID_SCHEMA");
+    if (!isNonEmptyString(pageValue["title"])) fail("INVALID_SCHEMA");
+    if (!isNonEmptyString(pageValue["subtitle"])) fail("INVALID_SCHEMA");
+    if (typeof pageValue["layout"] !== "string" || LAYOUTS.indexOf(pageValue["layout"]) < 0) {
+      fail("INVALID_SCHEMA");
+    }
+    const sections = pageValue["sections"];
+    if (!Array.isArray(sections)) fail("INVALID_SCHEMA");
+    for (const sectionValue of sections) {
+      if (!isRecord(sectionValue)) fail("INVALID_SCHEMA");
+      rejectExtraKeys(sectionValue, ["title", "view", "records"]);
+      requireKeys(sectionValue, ["title", "records"]);
+      if (!isNonEmptyString(sectionValue["title"])) fail("INVALID_SCHEMA");
+      if (hasOwn(sectionValue, "view") && !isNonEmptyString(sectionValue["view"])) {
+        fail("INVALID_SCHEMA");
+      }
+      const records = sectionValue["records"];
+      if (!Array.isArray(records)) fail("INVALID_SCHEMA");
+      for (const recordValue of records) {
+        if (!isRecord(recordValue)) fail("INVALID_SCHEMA");
+        rejectExtraKeys(recordValue, ["title", "project", "meta", "detail", "action", "preview"]);
+        requireKeys(recordValue, ["title", "project", "meta", "detail", "action"]);
+        if (!isNonEmptyString(recordValue["title"])) fail("INVALID_SCHEMA");
+        if (!isNonEmptyString(recordValue["project"])) fail("INVALID_SCHEMA");
+        if (!isNonEmptyString(recordValue["meta"])) fail("INVALID_SCHEMA");
+        if (!isNonEmptyString(recordValue["detail"])) fail("INVALID_SCHEMA");
+        if (!isNonEmptyString(recordValue["action"])) fail("INVALID_SCHEMA");
+        if (hasOwn(recordValue, "preview")) {
+          const preview = recordValue["preview"];
+          if (!isRecord(preview)) fail("INVALID_SCHEMA");
+          rejectExtraKeys(preview, ["view", "items"]);
+          requireKeys(preview, ["view", "items"]);
+          if (!isNonEmptyString(preview["view"])) fail("INVALID_SCHEMA");
+          const items = preview["items"];
+          if (!Array.isArray(items)) fail("INVALID_SCHEMA");
+          for (const item of items) {
+            if (typeof item !== "string") fail("INVALID_SCHEMA");
+          }
+        }
+      }
+    }
+  }
+}
+
+function validatePrevious(previous: unknown): void {
+  if (previous === null) return;
+  if (!isRecord(previous)) fail("INVALID_REQUEST");
+  if (!isNonEmptyString(previous["title"])) fail("INVALID_REQUEST");
+  const pages = previous["pages"];
+  if (!Array.isArray(pages)) fail("INVALID_REQUEST");
+  for (const page of pages) {
+    if (!isRecord(page) || !isNonEmptyString(page["id"])) fail("INVALID_REQUEST");
+  }
+}
+
 export async function executeSelfReviewDesign(input: Record<string, unknown>, deps: { ai: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
   void deps;
-  if (!isRecord(input)) throw fail('INVALID_REQUEST');
-  if (!Object.prototype.hasOwnProperty.call(input, 'draftDesign') || !Object.prototype.hasOwnProperty.call(input, 'previousDesign')) throw fail('INVALID_REQUEST');
-  const draftDesign: unknown = input.draftDesign;
-  const previousDesign: unknown = input.previousDesign;
-  if (draftDesign === undefined || draftDesign === null || !isRecord(draftDesign)) throw fail('INVALID_REQUEST');
-  if (previousDesign === undefined) throw fail('INVALID_REQUEST');
-  if (previousDesign !== null && !isRecord(previousDesign)) throw fail('INVALID_REQUEST');
-  if (previousDesign !== null && !validDesign(previousDesign)) throw fail('INVALID_REQUEST');
-  const rawPages: unknown = (draftDesign as Record<string, unknown>).pages;
+  if (!isRecord(input)) fail("INVALID_REQUEST");
+  if (!hasOwn(input, "draftDesign") || !hasOwn(input, "previousDesign")) fail("INVALID_REQUEST");
+  const draftDesign = input["draftDesign"];
+  const previousDesign = input["previousDesign"];
+  if (!isRecord(draftDesign)) fail("INVALID_REQUEST");
+  if (previousDesign !== null && !isRecord(previousDesign)) fail("INVALID_REQUEST");
+  validatePrevious(previousDesign);
+  const pagesValue = draftDesign["pages"];
+  if (Array.isArray(pagesValue) && pagesValue.length === 0) fail("BROKEN_NAVIGATION");
   const pageIds = new Set<string>();
-  const idList: string[] = [];
-  if (Array.isArray(rawPages)) {
-    for (const p of rawPages) {
-      if (isRecord(p) && typeof p.id === 'string') { pageIds.add(p.id); idList.push(p.id); }
-    }
-  }
-  if (Array.isArray(rawPages) && rawPages.length === 0) throw fail('BROKEN_NAVIGATION');
-  if (hasBrokenNavigation(draftDesign, pageIds)) throw fail('BROKEN_NAVIGATION');
-  const seen = new Set<string>();
-  for (const id of idList) {
-    if (seen.has(id)) throw fail('DUPLICATE_IDS');
-    seen.add(id);
-  }
-  if (Array.isArray(rawPages)) {
-    for (const p of rawPages) {
-      if (!isRecord(p) || !Array.isArray(p.sections)) continue;
-      for (const s of p.sections) {
-        if (!isRecord(s) || !Array.isArray(s.records)) continue;
-        for (const r of s.records) {
-          if (isRecord(r) && (!Object.prototype.hasOwnProperty.call(r, 'action') || typeof r.action !== 'string' || r.action.trim().length === 0)) throw fail('MISSING_MOCK_ACTION');
-        }
+  if (Array.isArray(pagesValue)) {
+    for (const page of pagesValue) {
+      if (isRecord(page) && typeof page["id"] === "string") {
+        const id = page["id"] as string;
+        if (id.trim().length === 0) fail("BROKEN_NAVIGATION");
+        if (pageIds.has(id)) fail("DUPLICATE_IDS");
+        pageIds.add(id);
       }
     }
   }
-  if (!validDesign(draftDesign)) throw fail('INVALID_SCHEMA');
-  const draft = draftDesign as { title: string; pages: Array<{ id: string }> };
-  const draftIds = draft.pages.map((p) => p.id);
-  const draftIdSet = new Set<string>(draftIds);
-  const previousPages: Array<Record<string, unknown>> = previousDesign === null ? [] : ((previousDesign as { pages: Array<Record<string, unknown>> }).pages as Array<Record<string, unknown>>);
-  for (const prev of previousPages) {
-    if (typeof prev.id === 'string' && !draftIdSet.has(prev.id)) throw fail('LOST_PAGES');
+  scanNavigation(draftDesign, pageIds);
+  scanMissingActions(draftDesign);
+  validateSchema(draftDesign);
+  const previousPages: Record<string, unknown>[] = [];
+  if (isRecord(previousDesign) && Array.isArray(previousDesign["pages"])) {
+    for (const page of previousDesign["pages"] as unknown[]) {
+      if (isRecord(page)) previousPages.push(page);
+    }
+  }
+  const previousById = new Map<string, Record<string, unknown>>();
+  for (const page of previousPages) {
+    if (typeof page["id"] === "string") previousById.set(page["id"], page);
+  }
+  const draftPages = draftDesign["pages"] as Record<string, unknown>[];
+  for (const previousPage of previousPages) {
+    const id = previousPage["id"];
+    if (typeof id === "string" && !pageIds.has(id)) fail("LOST_PAGES");
   }
   const changedPageIds: string[] = [];
-  for (const page of draft.pages as unknown as Array<Record<string, unknown>>) {
-    const id = page.id as string;
-    const prev = previousPages.find((p) => p.id === id);
-    if (!prev || canonical(prev) !== canonical(page)) changedPageIds.push(id);
+  for (const page of draftPages) {
+    const id = page["id"] as string;
+    const previousPage = previousById.get(id);
+    if (!previousPage || canonical(previousPage) !== canonical(page)) {
+      changedPageIds.push(id);
+    }
   }
-  if (previousDesign !== null && (canonical(previousDesign) === canonical(draftDesign) || changedPageIds.length === 0)) throw fail('NO_CHANGE');
-  return { approvedDesign: draftDesign, changedPageIds };
+  if (previousDesign !== null && changedPageIds.length === 0) fail("NO_CHANGE");
+  return { approvedDesign: draftDesign, changedPageIds: changedPageIds };
 }

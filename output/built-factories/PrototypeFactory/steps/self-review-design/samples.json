@@ -1,43 +1,58 @@
 {
 	"self-review-design:call": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype ready for review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
 								}
 							]
 						}
 					]
 				},
 				{
-					"id": "prototype-gallery",
+					"id": "gallery",
 					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
+					"subtitle": "Project gallery",
 					"layout": "gallery",
 					"sections": [
 						{
-							"title": "Latest prototypes",
+							"title": "Projects",
 							"records": [
 								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
 								}
 							]
 						}
@@ -46,43 +61,24 @@
 			]
 		},
 		"previousDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
-								}
-							]
-						}
-					]
-				},
-				{
-					"id": "prototype-gallery",
-					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
-					"layout": "gallery",
-					"sections": [
-						{
-							"title": "Latest prototypes",
-							"records": [
-								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Old homepage detail",
+									"action": "Open project"
 								}
 							]
 						}
@@ -93,23 +89,24 @@
 	},
 	"self-review-design:failure-invalid-request": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
@@ -120,23 +117,24 @@
 	},
 	"self-review-design:failure-invalid-schema": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
-					"layout": "kanban",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "banana",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
@@ -148,24 +146,30 @@
 	},
 	"self-review-design:failure-broken-navigation": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
+			"navigation": [
+				{
+					"label": "Missing",
+					"target": "missing-page"
+				}
+			],
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype",
-									"navigateTo": "missing-page"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
@@ -177,22 +181,22 @@
 	},
 	"self-review-design:failure-missing-mock-action": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
 									"action": ""
 								}
 							]
@@ -205,43 +209,43 @@
 	},
 	"self-review-design:failure-duplicate-ids": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
 					]
 				},
 				{
-					"id": "prototype-board",
-					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
-					"layout": "gallery",
+					"id": "board",
+					"title": "Duplicate",
+					"subtitle": "Duplicate page",
+					"layout": "list",
 					"sections": [
 						{
-							"title": "Latest prototypes",
+							"title": "Items",
 							"records": [
 								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
+									"title": "Other",
+									"project": "Marketing Site",
+									"meta": "Today",
+									"detail": "Other detail",
+									"action": "Open project"
 								}
 							]
 						}
@@ -253,23 +257,23 @@
 	},
 	"self-review-design:failure-lost-pages": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype ready for review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Updated homepage detail",
+									"action": "Open project"
 								}
 							]
 						}
@@ -278,43 +282,43 @@
 			]
 		},
 		"previousDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
 					]
 				},
 				{
-					"id": "prototype-gallery",
-					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
-					"layout": "gallery",
+					"id": "archive",
+					"title": "Archive",
+					"subtitle": "Archived projects",
+					"layout": "list",
 					"sections": [
 						{
-							"title": "Latest prototypes",
+							"title": "Archived",
 							"records": [
 								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
+									"title": "Old Site",
+									"project": "Marketing Site",
+									"meta": "Done",
+									"detail": "Archived detail",
+									"action": "Open project"
 								}
 							]
 						}
@@ -325,23 +329,24 @@
 	},
 	"self-review-design:failure-no-change": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
@@ -350,23 +355,24 @@
 			]
 		},
 		"previousDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
 								}
 							]
 						}
@@ -377,115 +383,58 @@
 	},
 	"self-review-design:transition": {
 		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
+			"title": "Projects Dashboard",
 			"pages": [
 				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
 					"layout": "board",
 					"sections": [
 						{
-							"title": "In progress",
+							"title": "In Progress",
+							"view": "kanban",
 							"records": [
 								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
 								}
 							]
 						}
 					]
 				},
 				{
-					"id": "prototype-gallery",
+					"id": "gallery",
 					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
+					"subtitle": "Project gallery",
 					"layout": "gallery",
 					"sections": [
 						{
-							"title": "Latest prototypes",
+							"title": "Projects",
 							"records": [
 								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		"previousDesign": {
-			"title": "Prototype Factory Dashboard",
-			"pages": [
-				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
-					"layout": "board",
-					"sections": [
-						{
-							"title": "In progress",
-							"records": [
-								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
-								}
-							]
-						}
-					]
-				}
-			]
-		}
-	},
-	"self-review-design:flow-replay": {
-		"draftDesign": {
-			"title": "Prototype Factory Dashboard",
-			"pages": [
-				{
-					"id": "prototype-board",
-					"title": "Board",
-					"subtitle": "Work in progress across the factory",
-					"layout": "board",
-					"sections": [
-						{
-							"title": "In progress",
-							"records": [
-								{
-									"title": "Dashboard redesign",
-									"project": "Prototype Factory",
-									"meta": "Board - In progress",
-									"detail": "Mock prototype moving through review",
-									"action": "Open prototype"
-								}
-							]
-						}
-					]
-				},
-				{
-					"id": "prototype-gallery",
-					"title": "Gallery",
-					"subtitle": "Recent prototype previews",
-					"layout": "gallery",
-					"sections": [
-						{
-							"title": "Latest prototypes",
-							"records": [
-								{
-									"title": "Onboarding flow",
-									"project": "Prototype Factory",
-									"meta": "Gallery - Latest",
-									"detail": "Preview cards for recent prototypes",
-									"action": "Preview prototype"
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
 								}
 							]
 						}
@@ -494,5 +443,93 @@
 			]
 		},
 		"previousDesign": null
+	},
+	"self-review-design:flow-replay": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "gallery",
+					"title": "Gallery",
+					"subtitle": "Project gallery",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Projects",
+							"records": [
+								{
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Old homepage detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
 	}
 }

@@ -68,9 +68,9 @@ export function sharedDocShapeLines(names: string[]): string[] {
 	if (names.includes('previousDesign') || names.includes('draftDesign')) {
 		return [
 			'PrototypeFactory data contract: validatedRequest = {requestText:string,previousDesign:Design|null}. A NEW design MUST accept previousDesign:null. Missing field is invalid. Use null in one passing new-design sample.',
-			'Design = {title:string,pages:[{id:string,title:string,subtitle:string,layout:"board"|"gallery"|"list",sections:[{title:string,records:[{title:string,project:string,meta:string,detail:string,action:string}]}]}]}. This is the entire shape. No other keys, IDs, paths or links required.',
+			'Design = {title:string,pages:[{id:string,title:string,subtitle:string,layout:"board"|"gallery"|"list"|"stack"|"split"|"tabs"|"grid",sections:[{title:string,view?:string,records:[{title:string,project:string,meta:string,detail:string,action:string,preview?:{view:string,items:string[]}}]}]}]}. Allow optional view on each section and optional preview on any record. These may be omitted. Preserve both exactly when present. No other keys, IDs, paths or links required.',
 			'The model returns {draftDesign:Design}. Preserve all fields. Navigation is implicit by page ID. Action is a nonempty local label on each record, never code. Compare stable page values against previousDesign?.pages ?? []. All pages change on new.',
-			'Use explicit type guards and function declarations for fail helpers (function fail(code:string):never, never a const arrow as TS cannot narrow unknown after it). Keep it short. Do not require elements, mockRecords, routes, section IDs, or action objects.'
+			'Use explicit type guards and function declarations for fail helpers (function fail(code:string):never, never a const arrow as TS cannot narrow unknown after it). Write readable multiline code. Do not require elements, mockRecords, routes, section IDs, or action objects.'
 		];
 	}
 	return [...new Set(names)]
