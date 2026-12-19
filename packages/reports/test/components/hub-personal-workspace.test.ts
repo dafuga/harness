@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
 import {
@@ -224,4 +224,29 @@ test('Home greets the active account and exposes its profile without assuming an
 	const named = renderHome('Jo Rivera').body.replace(/<!--.*?-->/g, '');
 	for (const label of [', Jo', 'Jo Rivera, profile', '>JR<']) expect(named).toContain(label);
 	expect(renderHome().body).not.toContain('Jo Rivera');
+});
+
+test('restores account-specific scope in the shared page even when the live snapshot says both', () => {
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => (key === 'harness.hub.scope.alice' ? 'personal' : null)
+	});
+	try {
+		const reminders = createRawSnippet((context: () => { scope: string }) => ({
+			render: () => `<p>scope ${context().scope}</p>`
+		}));
+		const page = (accountId: string) =>
+			render(HubPersonalWorkspace, {
+				props: {
+					...sharedProps,
+					personal: { ...personal, mock: false },
+					accountId,
+					initialPage: 'reminders',
+					pageOverrides: { reminders }
+				}
+			}).body;
+		expect(page('alice')).toContain('scope personal');
+		expect(page('bob')).toContain('scope both');
+	} finally {
+		vi.unstubAllGlobals();
+	}
 });
