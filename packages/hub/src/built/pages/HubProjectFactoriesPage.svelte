@@ -4,20 +4,11 @@
 		factories: [
 			{
 				name: 'ExplorerFactory',
-				summary:
-					'Supplies live project exploration data, real Used by links, and dark screenshots.',
+				summary: 'Supplies live project exploration data.',
 				group: 'hub-operations' as const,
 				status: 'Complete' as const,
 				stepCount: 5,
 				usedBy: ['HubProjectFactoriesPage']
-			},
-			{
-				name: 'UIBuildFactory',
-				summary: 'Builds approved UI components and pages in dependency waves.',
-				group: 'build-pipeline' as const,
-				status: 'Complete' as const,
-				stepCount: 12,
-				usedBy: ['Harness CLI']
 			}
 		]
 	};
@@ -45,9 +36,9 @@
 <main class="pf" aria-label="{project} factories">
 	<nav aria-label="Breadcrumb">
 		<ol class="pf-crumb">
-			<li>Projects <span aria-hidden="true">/</span></li>
-			<li>{project} <span aria-hidden="true">/</span></li>
-			<li>Parts <span aria-hidden="true">/</span></li>
+			<li>Projects /</li>
+			<li>{project} /</li>
+			<li>Parts /</li>
 			<li aria-current="page">Factories</li>
 		</ol>
 	</nav>
@@ -56,17 +47,15 @@
 
 	<nav class="pf-tabs" aria-label="Project parts">
 		<button type="button" class="pf-tab" onclick={() => onSelectTab?.('pages')}>Pages</button>
-		<button type="button" class="pf-tab" onclick={() => onSelectTab?.('components')}>
-			Components
-		</button>
+		<button type="button" class="pf-tab" onclick={() => onSelectTab?.('components')}
+			>Components</button
+		>
 		<button
 			type="button"
 			class="pf-tab"
 			aria-current="page"
-			onclick={() => onSelectTab?.('factories')}
+			onclick={() => onSelectTab?.('factories')}>Factories</button
 		>
-			Factories
-		</button>
 	</nav>
 
 	{#each [['Hub operations', hubOps], ['Build pipeline', pipeline]] as const as [heading, list] (heading)}
@@ -85,7 +74,7 @@
 								<h3>{item.name}</h3>
 								<span class="pf-status" data-status={item.status}>{item.status}</span>
 							</div>
-							<p class="pf-summary">{item.summary}</p>
+							<p class="pf-summary" title={item.summary}>{item.summary}</p>
 							<p class="pf-used">
 								Used by: {item.usedBy.length > 0 ? item.usedBy.join(', ') : 'Not recorded'}
 							</p>
@@ -148,6 +137,7 @@
 	}
 	.pf-section {
 		display: grid;
+		min-width: 0;
 		gap: var(--hx-space-12);
 	}
 	.pf-section-head {
@@ -174,6 +164,7 @@
 	.pf-card {
 		display: grid;
 		align-content: start;
+		min-width: 0;
 		gap: var(--hx-space-8);
 		padding: var(--hx-space-16);
 		border-radius: var(--hx-radius-large);
@@ -188,10 +179,12 @@
 		justify-content: space-between;
 		align-items: baseline;
 		gap: var(--hx-space-8);
+		min-width: 0;
 	}
 	.pf-card-top h3 {
 		margin: 0;
 		font-size: var(--hx-type-size-base);
+		overflow-wrap: anywhere;
 	}
 	.pf-status {
 		padding: var(--hx-space-2) var(--hx-space-8);
@@ -212,8 +205,16 @@
 		font-size: var(--hx-type-size-sm);
 		color: var(--hx-color-text-supporting);
 	}
+	.pf-summary {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
 	.pf-used {
 		font-size: var(--hx-type-size-xs);
 		color: var(--hx-color-text-muted);
+		overflow-wrap: anywhere;
 	}
 </style>

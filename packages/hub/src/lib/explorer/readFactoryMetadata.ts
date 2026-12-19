@@ -59,6 +59,8 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'ExplorerFactory'
 ]);
 
+const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);
+
 /** @pure Resolves declared UI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
 	return FACTORY_CONSUMERS[name] ?? (group === 'build-pipeline' ? ['Harness CLI'] : []);
@@ -67,6 +69,16 @@ export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGrou
 /** @pure Returns true when a factory is actively wired to a live Hub API route. */
 export function isWiredApiFactory(name: string): boolean {
 	return WIRED_API_FACTORY_NAMES.has(name);
+}
+
+/** @pure Returns true when a factory is actively wired to a live Harness CLI command runner. */
+export function isWiredCommandFactory(name: string): boolean {
+	return WIRED_CLI_FACTORY_NAMES.has(name);
+}
+
+/** @pure Returns true when a factory is actively wired to a live Hub API route or CLI runner. */
+export function isWiredFactory(name: string): boolean {
+	return WIRED_API_FACTORY_NAMES.has(name) || WIRED_CLI_FACTORY_NAMES.has(name);
 }
 
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */

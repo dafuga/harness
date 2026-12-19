@@ -163,6 +163,7 @@
 	}
 	.exp-main {
 		display: grid;
+		min-width: 0;
 		gap: var(--hx-space-20);
 		padding: var(--hx-space-24);
 	}
@@ -206,6 +207,8 @@
 	.exp-card,
 	.exp-detail {
 		display: grid;
+		align-content: start;
+		min-width: 0;
 		gap: var(--hx-space-8);
 		padding: var(--hx-space-16);
 		border-radius: var(--hx-radius-large);
@@ -219,7 +222,9 @@
 	}
 	.exp-thumb {
 		width: 100%;
-		height: auto;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top;
 		border-radius: var(--hx-radius-small);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 	}
@@ -228,6 +233,11 @@
 		justify-content: space-between;
 		align-items: baseline;
 		gap: var(--hx-space-8);
+		min-width: 0;
+	}
+	.exp-card-top strong {
+		overflow-wrap: anywhere;
+		min-width: 0;
 	}
 	.exp-pill {
 		padding: var(--hx-space-2) var(--hx-space-8);
@@ -241,5 +251,6 @@
 		margin: 0;
 		font-size: var(--hx-type-size-xs);
 		color: var(--hx-color-text-muted);
+		overflow-wrap: anywhere;
 	}
 </style>
