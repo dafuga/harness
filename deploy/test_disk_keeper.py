@@ -57,6 +57,11 @@ class Keeper(unittest.TestCase):
         (self.home / '.gitignore').write_text('ignored\n# stash\n')
         git('-c', 'user.email=test@example.org', '-c', 'user.name=test', 'stash', 'push', '-m', 'main-stash')
         self.assertTrue(keeper.eligible(self.tree))
+        # A locked worktree must never be eligible for cleanup
+        git('worktree', 'lock', str(self.tree))
+        self.assertFalse(keeper.eligible(self.tree))
+        git('worktree', 'unlock', str(self.tree))
+        self.assertTrue(keeper.eligible(self.tree))
         # Gitignored files do not make a linked worktree ineligible, untracked files do
         ignored = self.plant(self.tree / 'ignored')
         self.assertTrue(keeper.eligible(self.tree))

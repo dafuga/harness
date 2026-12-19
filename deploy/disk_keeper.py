@@ -78,11 +78,21 @@ def git_cmd(tree, *args, timeout=30):
                    '-c', 'core.hooksPath=/dev/null', *args, timeout=timeout)
 
 
+def is_locked(tree):
+    try:
+        git_dir = Path(git_cmd(tree, 'rev-parse', '--absolute-git-dir'))
+        return (git_dir / 'locked').exists()
+    except (OSError, subprocess.SubprocessError):
+        return True
+
+
 def eligible(tree):
-    """Require a linked checkout without hidden tracked/untracked changes or private HEAD history."""
+    """Require an unlocked linked checkout without hidden tracked/untracked changes or private HEAD history."""
     if not (tree / '.git').is_file() or (tree / '.git').is_symlink():
         return False
     if tree.resolve() != tree or git_cmd(tree, 'rev-parse', '--show-toplevel') != str(tree):
+        return False
+    if is_locked(tree):
         return False
     if git_cmd(tree, 'status', '--porcelain', '-unormal', '--ignore-submodules=none'):
         return False
@@ -137,6 +147,8 @@ def attempts(home, cutoff, ps_out=''):
             continue
         if tree.is_dir() and (tree / '.git').exists():
             try:
+                if is_locked(tree):
+                    continue
                 if eligible(tree):
                     yield 'worktree', tree
                 else:
