@@ -62,12 +62,24 @@ export async function withTrackerRunUsage(
 	if (event?.type !== 'monitor' || run.cli === 'none' || !driver.readUsage) return event;
 	if (event.session === 'live' && event.exitCode == null && itemActive(items, run.item_id))
 		return event;
+	// Optional final counters must not consume the dispatch deadline and leave a run open.
+	signal.throwIfAborted();
+	const stop = new AbortController();
+	const scan = AbortSignal.any([signal, stop.signal]);
+	const timeout = globalThis.setTimeout(() => stop.abort(), 5000);
+	const cancelled = new Promise<undefined>((resolve) => {
+		scan.addEventListener('abort', () => resolve(undefined), { once: true });
+	});
 	try {
-		const usage = await driver.readUsage(run, signal);
+		const usage = await Promise.race([cancelled, driver.readUsage(run, scan)]);
+		signal.throwIfAborted();
 		return usage ? { ...event, usage } : event;
 	} catch {
 		signal.throwIfAborted();
 		return event;
+	} finally {
+		globalThis.clearTimeout(timeout);
+		stop.abort();
 	}
 }
 
