@@ -90,10 +90,12 @@ export async function createPrototype(
 	const { planner, selected } = selectModels(options, Boolean(prior));
 	const design = await draw(request, prior?.design, selected);
 	const changedPageIds = reviewDesign(design, prior?.design);
-	const plans = { ...prior?.plans };
+	const plans: PrototypeBundle['plans'] = Object.fromEntries(
+		Object.entries(prior?.plans ?? {}).filter(([id]) => !changedPageIds.includes(id))
+	);
 	for (const page of design.pages) {
 		if (!changedPageIds.includes(page.id)) continue;
-		plans[page.id] = await planPrototypePage(page, root, planner);
+		plans[page.id] = await planPrototypePage(page, root, planner, plans);
 	}
 	const data = {
 		version: 1 as const,

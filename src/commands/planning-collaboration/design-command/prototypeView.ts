@@ -59,12 +59,16 @@ function card(parent,r){
  el(n,'span',r.project,'tag');el(n,'b',r.title);el(n,'small',done.has(r)?'✓ '+r.action:r.meta);
  if(parent.parentElement.className==='board'&&parent===parent.parentElement.firstChild)button(tile,done.has(r)?'Undo':'✓ '+r.action,()=>{if(done.has(r))done.delete(r);else done.add(r);render()},'quick');
 }
+function sharing(part){
+ const others=design.pages.filter(p=>p!==page&&plans[p.id].components.some(c=>c.name===part.name&&JSON.stringify(c)===JSON.stringify(part)));
+ return others.length?' · Shared with '+others.map(p=>p.title).join(', '):'';
+}
 function drawPlan(){
  const host=$('plans');host.replaceChildren();el(host,'h1',page.title+' plan');el(host,'p','Proposed contracts · Verify reuse against source before building.');
  for(const [key,title] of [['components','Components'],['app','App factories'],['server','Server factories']]){
  el(host,'h2',title);
  for(const part of plans[page.id][key]){
- const d=el(host,'details');el(d,'summary',part.name);
+ const d=el(host,'details');el(d,'summary',part.name+(key==='components'?sharing(part):''));
  for(const source of plans[page.id].evidence||[]){
  if(!part.sources.includes(source.name))continue;
  el(d,'strong',source.file);
