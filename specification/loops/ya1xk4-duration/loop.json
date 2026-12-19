@@ -1,0 +1,69 @@
+{
+	"name": "ya1xk4-duration",
+	"goal": "Reconcile live quota with trusted duration and deny explicit invalid limits",
+	"createdAt": "2026-12-19T18:49:41.329Z",
+	"updatedAt": "2026-12-19T18:59:59.043Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:50:26.733Z",
+			"evidence": "A one-second claim must charge four for 3.2 measured seconds. Reject invalid explicit limits and missing live measurements."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:50:28.163Z",
+			"evidence": "Speech fixtures supplied text only, hiding duration mismatches. Exercise provider receipts and invalid limits in route and factory tests."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:52:55.753Z",
+			"evidence": "d631352450c Harness red checkpoint. Focused Hub tests had nine failing assertions on limits and duration."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:53:48.436Z",
+			"evidence": "Reserve remaining clip capacity then settle provider seconds. Only absent limits default."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:57:05.802Z",
+			"evidence": "Harness unchanged Hub factory and route regression passed d5ad1c88574 after red d631352450c. Both snapshots ran Reports and Hub SvelteKit sync."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:59:59.043Z",
+			"evidence": "siblings-2d335ade-cdf4-4d25-a3f0-a7d87ab9e98c.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -30,6 +30,13 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 			if (!session) continue;
 			if ('refused' in session) {
 				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, session.refused));
+				if (session.endedRun)
+					surfaceUndeliveredHubMessage(store, {
+						itemId,
+						message,
+						endedRun: session.endedRun,
+						at: now()
+					});
 				continue;
 			}
 			if (!driver.deliver) return;
@@ -46,6 +53,23 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 				},
 				signal
 			);
+			const endedDuringDelivery =
+				result === 'delivered'
+					? endedTargetAfterDelivery(store, message.target, session.name)
+					: undefined;
+			if (endedDuringDelivery) {
+				// The run ended between send and confirmation: never receipt a terminal run as
+				// delivered. The refused receipt plus the brief preserve the handoff instead.
+				const reason = `run ${endedDuringDelivery.runId} on ${endedDuringDelivery.node} has ended; it was not sent to any other session`;
+				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
+				surfaceUndeliveredHubMessage(store, {
+					itemId,
+					message,
+					endedRun: endedDuringDelivery,
+					at: now()
+				});
+				continue;
+			}
 			if (result === 'delivered')
 				recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
 			if (result === 'failed')
@@ -76,11 +100,52 @@ function failHubDelivery(
 	);
 }
 
+type EndedRun = { runId: number; node: string; tmux?: string | null };
+
+/** Content-free Chief of Staff alert for a run-scoped handoff its run ended before delivery. */
+function surfaceUndeliveredHubMessage(
+	store: TrackerPersistenceService,
+	{
+		itemId,
+		message,
+		endedRun,
+		at
+	}: { itemId: string; message: HubThreadMessage; endedRun: EndedRun; at: number }
+) {
+	const reason = `Hub message ${message.id} for item ${itemId} was addressed to run ${endedRun.runId} on ${endedRun.node}, which ended before delivery, so it was not sent to any other session. It is preserved on the item for its successor; Chief of Staff, check the recovery checkpoint.`;
+	recordWatchdogAlert(
+		store,
+		{
+			itemId,
+			kind: 'pane-delivery',
+			key: `${itemId}:pane-delivery:${message.id}`,
+			session: endedRun.tmux,
+			identity: message.id,
+			reason
+		},
+		at
+	);
+}
+
+/** Re-read the target run after a send: a terminal run must never be receipted delivered. */
+function endedTargetAfterDelivery(
+	store: TrackerPersistenceService,
+	target: HubThreadMessage['target'],
+	tmux: string
+): EndedRun | undefined {
+	if (target.kind !== 'run') return undefined;
+	const run = store.database
+		.prepare('SELECT state, ended_at FROM runs WHERE id = ?')
+		.get(target.runId) as { state: string; ended_at: number | null } | undefined;
+	if (run?.ended_at === null && run?.state === 'running') return undefined;
+	return { runId: target.runId, node: target.node, tmux };
+}
+
 function deliverySession(
 	store: TrackerPersistenceService,
 	itemId: string,
 	{ target }: HubThreadMessage
-): Destination | { refused: string } | null {
+): Destination | { refused: string; endedRun?: EndedRun } | null {
 	if (target.kind === 'cos' || target.node !== store.node) return null;
 	const run = store.database
 		.prepare('SELECT item_id, state, ended_at, tmux, cli, started_at FROM runs WHERE id = ?')
@@ -89,7 +154,10 @@ function deliverySession(
 	if (run?.item_id !== itemId)
 		return { refused: `${label} is not this item's session; it was not sent anywhere else` };
 	if (run.ended_at !== null || run.state !== 'running')
-		return { refused: `${label} has ended; it was not sent to any other session` };
+		return {
+			refused: `${label} has ended; it was not sent to any other session`,
+			endedRun: { runId: target.runId, node: target.node, tmux: run.tmux }
+		};
 	const { tmux, started_at: startedAt, cli } = run;
 	if (!tmux || startedAt == null || !isAddressedTrackerCli(cli))
 		return { refused: `${label} has no supported terminal composer` };

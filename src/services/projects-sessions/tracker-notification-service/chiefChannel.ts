@@ -1,29 +1,47 @@
 // @harness-uid u_vqnqshfas2
 import type {
+	TrackerChiefAlert,
 	TrackerChiefChannel,
 	TrackerChiefMessage,
-	TrackerNotificationOptions
+	TrackerDestination,
+	TrackerNotificationOptions,
+	TrackerPayloadFields
 } from '../TrackerNotificationService.types';
+import { sendChiefChatTurn } from './chiefChatTurn';
 import { webhookRequest } from './deliveryRequest';
 import { isoTime } from './notificationRules';
 
 /**
- * Chief of Staff's channel on the hub: the destination the digest and needs-Daniel alerts use,
- * or the Chief of Staff callback. Undefined when neither is configured and available here.
+ * Chief of Staff's channel on the hub: delivers serialized turns to an active chat session
+ * adapter when configured, or to the digest/Chief of Staff destination. Undefined when none is
+ * configured and available here.
  */
 export function trackerChiefChannel(
 	options: TrackerNotificationOptions
 ): TrackerChiefChannel | undefined {
-	const { role, webhook, chiefOfStaff, destinations, queue, source, now } = options;
+	const { role, webhook, chiefOfStaff, chiefSession, destinations, queue, source, now } = options;
 	if (role !== 'hub') return undefined;
 	const destination = [webhook?.destination, chiefOfStaff].find(
 		(candidate) => candidate && destinations.available(candidate)
 	);
-	if (!destination) return undefined;
+	if (!chiefSession && !destination) return undefined;
+	const deliver = (
+		attempt: string,
+		text: string,
+		payload: TrackerPayloadFields & { event_id: string; event: string }
+	) =>
+		// One delivery at a time: Hub messages, digests and watchdog alerts never collide.
+		queue.exclusive(async () => {
+			const adapter = chiefSession?.();
+			if (adapter || !destination)
+				return { attempt, result: await sendChiefChatTurn(adapter, text) };
+			return sendDestination(destinations, destination, payload);
+		});
 	return {
 		send: (message: TrackerChiefMessage) => {
-			const request = webhookRequest(destination, {
-				event_id: `hub_message|${message.id}`,
+			const attempt = `hub_message|${message.id}`;
+			return deliver(attempt, message.text, {
+				event_id: attempt,
 				event: 'hub_message',
 				to: 'chief_of_staff',
 				message_id: message.id,
@@ -32,11 +50,27 @@ export function trackerChiefChannel(
 				node: source.node,
 				sent_at: isoTime(now())
 			});
-			// One delivery at a time per destination: never typed over a digest being sent.
-			return queue.exclusive(async () => ({
-				attempt: request.id,
-				result: await destinations.send(request)
-			}));
+		},
+		sendAlert: (alert: TrackerChiefAlert) => {
+			const attempt = `watchdog_alert|${alert.id}`;
+			return deliver(attempt, alert.text, {
+				event_id: attempt,
+				event: 'watchdog_alert',
+				to: 'chief_of_staff',
+				alert_id: alert.id,
+				text: alert.text,
+				node: source.node,
+				sent_at: isoTime(now())
+			});
 		}
 	};
+}
+
+async function sendDestination(
+	destinations: TrackerNotificationOptions['destinations'],
+	destination: TrackerDestination,
+	payload: TrackerPayloadFields & { event_id: string; event: string }
+) {
+	const request = webhookRequest(destination, payload);
+	return { attempt: request.id, result: await destinations.send(request) };
 }

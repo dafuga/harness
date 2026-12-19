@@ -1,0 +1,47 @@
+{
+	"name": "se6y7f-cos",
+	"goal": "Switch a single simulated Chief of Staff safely and recover failed transitions",
+	"createdAt": "2026-12-12T04:48:41.218Z",
+	"updatedAt": "2026-12-12T04:53:41.711Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:49:00.769Z",
+			"evidence": "Tracker se6y7f #1072 draft only. Mock single-owner switch, rollback, restart and handoff. No live bindings."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:53:40.437Z",
+			"evidence": "Injected lifecycle with exclusive ownership, validated provider plans and rollback, no live binding."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T04:53:41.711Z",
+			"evidence": "Red 07db79821c4. Mock provider cases and three existing pure supervisor cases passed. Excluded process tests."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

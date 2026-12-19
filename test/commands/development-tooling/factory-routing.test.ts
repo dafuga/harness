@@ -36,6 +36,7 @@ for (const [verb, factory] of Object.entries({
 		async (kind) => {
 			vi.stubEnv('HARNESS_LEGACY_COMMANDS', '1');
 			vi.stubEnv('HARNESS_BUILD_MOCK', '1');
+			const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
 			const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 			await cli().parseAsync([verb, kind, 'Demo', '--mock', '--json', '--budget-usd', '1'], {
 				from: 'user'
@@ -49,9 +50,30 @@ for (const [verb, factory] of Object.entries({
 					inputs: expect.objectContaining({ name: 'Demo', kind: kind === 'ui' ? 'page' : kind })
 				})
 			);
+			if (kind === 'ui') expect(warn).not.toHaveBeenCalled();
+			else {
+				expect(warn).toHaveBeenCalledTimes(1);
+				expect(warn.mock.calls[0]?.[0]).toContain(`harness ${verb} ui <name>`);
+			}
 		}
 	);
 }
+
+test('ui accepts --kind component and prints no legacy alias hint', async () => {
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
+	await cli().parseAsync(['build', 'ui', 'Picker', '--kind', 'component', '--mock'], {
+		from: 'user'
+	});
+	expect(runFactory).toHaveBeenCalledExactlyOnceWith(
+		'UIBuildFactory',
+		expect.objectContaining({
+			mock: true,
+			inputs: expect.objectContaining({ name: 'Picker', kind: 'component' })
+		})
+	);
+	expect(warn).not.toHaveBeenCalled();
+});
 
 test.each([
 	['--design', 'UIDesignFactory'],

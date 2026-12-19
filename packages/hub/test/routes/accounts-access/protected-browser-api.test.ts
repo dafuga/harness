@@ -4,7 +4,7 @@ import { relay } from '../../../src/routes/(accounts-access)/api/protected-brows
 
 const actor = {
 	id: 'google-123456789012345',
-	emailVerified: true,
+	emailVerified: true as const,
 	email: 'owner@example.test',
 	name: 'Owner'
 };
@@ -66,7 +66,15 @@ test('bind assertion is short lived and scoped to the phone nonce', async () => 
 		{ ...settings, BROWSER_SIGNING_KEY: await exportPKCS8(keys.privateKey) },
 		vi.fn()
 	);
-	const { id_token } = await response.json();
+	const data = await response.json();
+	if (
+		!data ||
+		typeof data !== 'object' ||
+		!('id_token' in data) ||
+		typeof data.id_token !== 'string'
+	)
+		throw new Error('Missing test assertion');
+	const { id_token } = data;
 	const { payload } = await jwtVerify(id_token, keys.publicKey, {
 		issuer: 'harness-phone-v1',
 		audience: 'https://pb-mac.novaylo.com',

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "name": "QuotaFactory",
+  "summary": "Turns each subscription into one number and a breakdown, with reset times, projecting only readings scoped to this account and writing nothing.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readings"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "deduplicate-subscriptions",
+      "summary": "Deduplicate subscriptions across machines by opaque subscription ID using the newest timestamp, projecting only readings scoped to this account.",
+      "kind": "code",
+      "inputs": [
+        "readings"
+      ],
+      "outputs": [
+        "deduplicated-readings"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "compute-headline-number",
+      "summary": "Round the unweighted mean of fresh weekly percentages to the nearest integer; an empty eligible list means Not measured, never zero, and never substitute a session for a week.",
+      "kind": "code",
+      "inputs": [
+        "deduplicated-readings"
+      ],
+      "outputs": [
+        "headline-number"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "deduplicate-subscriptions"
+      ]
+    },
+    {
+      "id": "build-breakdown",
+      "summary": "List session, weekly and next reset per subscription, flagging low as under 20 percent and showing Not measured for unreadable subscriptions left out of the number.",
+      "kind": "code",
+      "inputs": [
+        "deduplicated-readings"
+      ],
+      "outputs": [
+        "breakdown",
+        "reset-times"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "compute-headline-number"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "readings",
+        "type": "array",
+        "description": "Array of already-scoped sanitized readings supplied by the host, sourced upstream from QuotaServerFactory."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "headline-number",
+        "type": "integer",
+        "description": "Rounded unweighted mean of fresh weekly percentages, or Not measured when the eligible list is empty."
+      },
+      {
+        "name": "breakdown",
+        "type": "array",
+        "description": "Per-subscription session and weekly percentages, with low flagged under 20 percent and Not measured for unreadable subscriptions."
+      },
+      {
+        "name": "reset-times",
+        "type": "array",
+        "description": "Next reset per subscription."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NOT_MEASURED",
+        "when": "The eligible list of fresh weekly percentages is empty; show Not measured, never zero."
+      },
+      {
+        "code": "SUBSCRIPTION_NOT_MEASURED",
+        "when": "A subscription cannot be read; show Not measured for it and leave it out of the number."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "not-measured"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for already-scoped sanitized readings supplied by the host."
+      },
+      {
+        "id": "ready",
+        "description": "Headline number, breakdown and reset times projected."
+      },
+      {
+        "id": "not-measured",
+        "description": "Not measured: no eligible fresh weekly percentages, shown instead of zero."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "readings-projected"
+      },
+      {
+        "from": "waiting",
+        "to": "not-measured",
+        "on": "empty-eligible-list"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "project-quota",
+      "steps": [
+        "deduplicate-subscriptions",
+        "compute-headline-number",
+        "build-breakdown"
+      ],
+      "description": "Deduplicate by opaque subscription ID using the newest timestamp, compute the rounded mean of fresh weekly percentages, and list session, weekly and next reset per subscription."
+    }
+  ],
+  "failures": [
+    {
+      "action": "project-subscription",
+      "failure": "A subscription cannot be read",
+      "handling": "Show Not measured for that subscription and leave it out of the number."
+    },
+    {
+      "action": "compute-headline-number",
+      "failure": "Empty eligible list of fresh weekly percentages",
+      "handling": "Show Not measured, never zero, and do not substitute a session percentage for a week."
+    },
+    {
+      "action": "project-readings",
+      "failure": "Reading outside this account or containing credentials",
+      "handling": "Project only already-scoped sanitized readings; never read or emit credentials, never use a sample fallback and never infer a dollar allowance."
+    }
+  ],
+  "data": [
+    {
+      "name": "readings",
+      "owner": "host",
+      "fields": [
+        "subscriptionId",
+        "timestamp",
+        "sessionPercent",
+        "weeklyPercent",
+        "nextReset"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "quota-projection",
+      "owner": "QuotaFactory",
+      "fields": [
+        "headlineNumber",
+        "breakdown",
+        "resetTimes"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

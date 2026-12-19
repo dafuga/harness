@@ -1,4 +1,5 @@
 // @harness-uid u_gvqtr5mdwv
+import type { ModelChatSessionAdapter } from '../../../adapters/agents-providers/AgyChatSessionAdapter.types';
 import type { TrackerNativeNotificationOptions } from '../TrackerNativeRuntimeService.types';
 import type {
 	TrackerDeliveryRequest,
@@ -13,7 +14,8 @@ import { TrackerNodeTransportError } from './TrackerNodeTransportError';
 
 export function trackerNodeNotifications(
 	config: TrackerNodeConfig,
-	jobs = false
+	jobs = false,
+	chiefSession?: () => ModelChatSessionAdapter | undefined
 ): TrackerNativeNotificationOptions | undefined {
 	const { notifications, node, role } = config;
 	if (!notifications) return undefined;
@@ -40,6 +42,7 @@ export function trackerNodeNotifications(
 		log: (message) => console.error(message),
 		legacyDestinations: { urls: new Map(itemCallbacks.map((id) => [http(id).raw, id])) },
 		chiefOfStaff: chiefOfStaff ? destination(chiefOfStaff) : undefined,
+		chiefSession,
 		webhook: digestWebhook(notifications, destination),
 		destinations: {
 			available: ({ kind, id }) => targets.get(id)?.kind === kind,

@@ -1,3 +1,5 @@
+import { SpeechProviderError } from '../../src/routes/api/speech/SpeechProviderError';
+import { OTHER } from '../support/trackerOverviewFixture';
 import { expect, test } from 'vitest';
 import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
 import { speechHub } from '../support/speechFixture';
@@ -134,7 +136,7 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 			auth: headers.get('authorization'),
 			model: String(form.get('model') ?? '')
 		});
-		return Response.json({ text: 'Hello from OpenAI' });
+		return Response.json({ text: 'Hello from OpenAI', usage: { type: 'duration', seconds: 4 } });
 	};
 	const provider = createOpenAiSpeechProvider({
 		apiKey: 'sk-project-key',
@@ -146,7 +148,7 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 		durationSeconds: 4,
 		lang: 'en-US'
 	});
-	expect(result).toEqual({ text: 'Hello from OpenAI', mock: false });
+	expect(result).toEqual({ text: 'Hello from OpenAI', durationSeconds: 4, mock: false });
 	expect(calls).toEqual([
 		{
 			url: 'https://api.openai.com/v1/audio/transcriptions',
@@ -154,4 +156,65 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 			model: 'gpt-4o-mini-transcribe'
 		}
 	]);
+});
+
+test('concurrent recordings share only their own browser account quota and expose no recording', async () => {
+	const hub = await speechHub({ dailyLimitSeconds: 5 });
+	try {
+		const owner = await hub.sessions.browser();
+		const other = await hub.sessions.browser(OTHER);
+		const submit = () =>
+			hub.serve(
+				hub.postAudio(owner, {
+					durationSeconds: 4.1,
+					bytes: new TextEncoder().encode('private-audio')
+				})
+			);
+		const responses = await Promise.all([submit(), submit()]);
+		expect(responses.map((r) => r.status).sort()).toEqual([200, 429]);
+		for (const response of responses) {
+			expect(response.headers.get('cache-control')).toContain('no-store');
+			const body = await response.json();
+			expect(body).toMatchObject({
+				usedSeconds: 5,
+				remainingSeconds: 0,
+				resetAt: '2026-11-22T00:00:00.000Z'
+			});
+			expect(JSON.stringify(body)).not.toMatch(/private-audio|clip.webm|actorId|correlationId/);
+			if (response.status === 429) expect(body).not.toHaveProperty('text');
+		}
+		expect(hub.logs).toHaveLength(1);
+		expect(hub.logs.join('')).not.toContain('private-audio');
+		expect(await (await hub.serve(hub.getStatus(other))).json()).toMatchObject({
+			usedSeconds: 0,
+			remainingSeconds: 5,
+			resetAt: '2026-11-22T00:00:00.000Z'
+		});
+		expect(hub.liveFactoryCalls()).toBe(0);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('live holds are atomic and provider failures release the reservation', async () => {
+	const hub = await speechHub({ mock: false, apiKey: 'fake', dailyLimitSeconds: 5 });
+	try {
+		const owner = await hub.sessions.browser();
+		const post = () => hub.postAudio(owner, { durationSeconds: 1 });
+
+		const failed = await hub.serve(post(), {
+			createLiveProvider: () => ({
+				async transcribe() {
+					const competing = await hub.serve(post());
+					expect(competing.status).toBe(429);
+					throw new SpeechProviderError('provider-timeout', 504);
+				}
+			})
+		});
+		expect(failed.status).toBe(504);
+
+		expect((await hub.serve(post())).status).toBe(200);
+	} finally {
+		await hub.close();
+	}
 });
