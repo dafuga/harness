@@ -152,10 +152,12 @@ test('a revoked computer pairing leaves the signed-in Hub overview available', a
 	expect(calls.length).toBe(before);
 	await setPairedState(page, 'online');
 	await page.getByRole('link', { name: 'Back to Harness' }).click();
-	const account = page.getByRole('button', { name: 'Account', exact: true });
-	await expect(account).toBeVisible();
+	const tabs = page.getByRole('navigation', { name: 'Main tabs', exact: true });
+	await expect(tabs).toBeVisible();
 	await setPairedState(page, 'offline');
-	await account.click();
+	await tabs.getByText('More', { exact: true }).click();
+	await tabs.getByRole('button', { name: 'Settings', exact: true }).click();
+	await expect(page.getByRole('region', { name: 'Account', exact: true })).toBeVisible();
 	const inbox = page.getByRole('link', { name: 'Needs you inbox', exact: true });
 	if (process.env.TAKE_SCREENSHOT === 'true') {
 		await expect(inbox).toBeVisible();
