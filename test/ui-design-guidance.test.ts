@@ -68,3 +68,24 @@ test('redraws unresolved and contradictory reviews', async () => {
 		expect(await redraw(report)).toBe('redrawn');
 	}
 });
+
+test.each(['desktop', 'tablet', 'phone'])('passes the actual design goal to %s', async (device) => {
+	const goal = 'Show one question and two to four choices';
+	const step = {
+		actions: {},
+		fn: async (_input: Record<string, unknown>, deps?: unknown) => {
+			const { model } = deps as { model: (request: object) => Promise<unknown> };
+			return model({ prompt: 'Draw a component', facts: {} });
+		}
+	};
+	prepareDesignStep('UIDesignFactory', process.cwd(), 'draw-' + device + '-artboard', step);
+	await step.fn(
+		{ goal, 'page-name': 'ChoiceList' },
+		{
+			model: async ({ facts }: { facts: Record<string, unknown> }) => {
+				expect(facts.goal).toBe(goal);
+				return { [device + '-html']: html };
+			}
+		}
+	);
+});
