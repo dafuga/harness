@@ -1,0 +1,127 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
+<!-- @harness-uid u_awziwoycg4 -->
+<script lang="ts">
+	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
+	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
+	import PageHeader from '../shared-primitives/PageHeader.svelte';
+	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
+	import ScheduleCalendar from '../shared-primitives/ScheduleCalendar.svelte';
+	import { projectSchedules } from '../../lib/factories/SchedulesFactory';
+	import type { BuiltReminderItem, BuiltRemindersInput } from './builtRemindersView.types';
+	import '../shared-primitives/tasks.css';
+	import '../shared-primitives/schedules.css';
+	let {
+		input,
+		runs,
+		timeZone = 'Europe/Lisbon',
+		open,
+		onNewReminder,
+		done,
+		actionable
+	}: {
+		input: BuiltRemindersInput;
+		runs: HomeRun[] | null;
+		timeZone?: string;
+		open: (item: BuiltReminderItem, event: MouseEvent) => void;
+		onNewReminder?: (event: MouseEvent) => void;
+		done: (item: BuiltReminderItem) => void;
+		actionable: (item: BuiltReminderItem) => boolean;
+	} = $props();
+	const tabs = ['Reminders', 'Repeating jobs', 'Calendar'];
+	let tab = $state('Reminders');
+	let selected = $state<string>();
+	let filter = $state<BuiltRemindersInput['scope']>();
+	const scope = $derived(filter ?? input.scope);
+	const model = $derived(projectSchedules({ ...input, scope, runs, timeZone, selected }));
+	const summary = $derived(
+		tab === tabs[1]
+			? model.active + ' repeating jobs on · ' + (model.jobs.length - model.active) + ' paused'
+			: model.due + ' due now · ' + (model.reminders.length - model.due) + ' coming up'
+	);
+	const areas = $derived(scope === 'both' ? ['work', 'personal'] : [scope]);
+	function pick(day: string) {
+		selected = day;
+	}
+</script>
+
+{#snippet list(title: string, rows: typeof model.selectedRows, empty: string)}
+	{@const due = rows.filter((row) => row.item?.dueNow).length}
+	<hx-section class="card">
+		<hx-div class="sec"
+			><hx-h2>{title}</hx-h2>
+			{#if due}<Pill variant="compact" tone="warn">{due} due now</Pill>{/if}
+		</hx-div>
+		{#each rows as row (row.key)}
+			{@const item = row.item}
+			{#if item}
+				<ListRow
+					title={item.title}
+					quietLine={[item.dueLabel, item.sourceLabel].filter(Boolean).join(' · ')}
+					dotColor={item.dueNow ? 'warn' : undefined}
+					open={(event) => open(item, event)}
+					buttons={actionable(item) ? [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }] : []}
+					buttonTapped={(index, event) => (index === 0 ? open(item, event) : done(item))}
+				/>
+			{:else if row.job}
+				<ListRow
+					title={row.title}
+					quietLine={(row.job.paused ? 'Paused' : 'On') +
+						' · ' +
+						new Date(row.at).toLocaleString('en-GB', { timeZone })}
+					dotColor={row.job.paused ? undefined : 'ok'}
+				/>
+			{/if}
+		{:else}
+			<hx-p class="sub">{empty}</hx-p>
+		{/each}
+	</hx-section>
+{/snippet}
+<hx-div class="opus-tasks schedules" data-harness-component="schedules-page">
+	<hx-main class="page">
+		<PageHeader title="Schedules" {summary}
+			><ScopeSwitch
+				scope={scope === 'both' ? 'all' : scope}
+				onChange={(value) => (filter = value === 'all' ? 'both' : value)}
+			/></PageHeader
+		>
+		<hx-div class="row"
+			><hx-div class="seg" role="group" aria-label="Schedule view">
+				{#each tabs as name (name)}<hx-button
+						type="button"
+						class={tab === name ? 'on' : ''}
+						aria-pressed={tab === name}
+						onclick={() => (tab = name)}>{name}</hx-button
+					>{/each}
+			</hx-div></hx-div
+		>
+		{#if input.live === null && tab !== tabs[1]}<hx-p class="sub" role="status"
+				>Live reminders unavailable.</hx-p
+			>{/if}
+		{#if tab === tabs[2]}
+			<ScheduleCalendar {model} onDayPicked={pick} onMonthChanged={pick}>
+				{@render list(model.dayHeading, model.selectedRows, 'Nothing on this day.')}
+			</ScheduleCalendar>
+		{:else if tab === tabs[1]}
+			{@render list(
+				'Repeating jobs',
+				model.jobs,
+				runs === null ? 'Repeating jobs unavailable.' : 'No repeating jobs here.'
+			)}
+		{:else}
+			<hx-div class={scope === 'both' ? 'two' : ''}>
+				{#each areas as area (area)}
+					{@render list(
+						area === 'work' ? 'Work' : 'Personal',
+						model.reminders.filter((row) => row.area === area),
+						'No reminders here.'
+					)}
+				{/each}
+			</hx-div>
+		{/if}
+		{#if onNewReminder && tab !== tabs[1]}
+			<hx-button class="btn" type="button" onclick={onNewReminder}>New reminder</hx-button>
+		{/if}
+	</hx-main>
+</hx-div>
