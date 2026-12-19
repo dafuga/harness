@@ -70,3 +70,23 @@ test('one reading serves Home and the dock, and a sent message keeps its receipt
 	expect(await store.receipt('message-2')).toEqual({ id: 'message-2', status: 'unconfirmed' });
 	stop();
 });
+
+test('native sign-in uses the Hub card and keeps both native sign-in paths', async () => {
+	const { render } = await import('svelte/server');
+	const { default: AccountSignIn } =
+		await import('../../../src/components/accounts-access/AccountSignIn.svelte');
+	const { body } = render(AccountSignIn, {
+		props: {
+			status: { state: 'signed-out', configured: true },
+			error: '',
+			busy: false,
+			connect: vi.fn(),
+			retry: vi.fn(),
+			cancel: vi.fn()
+		}
+	});
+	expect(body).toContain('Harness Hub');
+	expect(body).toContain('See what your agents are doing');
+	expect(body).toContain('Sign in with Google');
+	expect(body).toContain('Use a one-time code');
+});

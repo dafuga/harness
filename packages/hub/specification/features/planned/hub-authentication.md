@@ -44,3 +44,7 @@ or relay a fixed phone operation. Keep Access credentials server-side. Reject
 redirects, arbitrary destinations, browser sessions and revoked sessions. Preserve
 signed challenges and decision signatures. TEST cloud requests use only the isolated
 Duet worker. Verify denials offline before the physical phone check.
+
+## Native sign-in surface
+
+Mac and iOS use the same centered Harness Hub sign-in card as the web. The native bridge still owns Google browser handoff, device-code recovery, cancel and retry. A disconnected build cannot offer a login it cannot complete.
