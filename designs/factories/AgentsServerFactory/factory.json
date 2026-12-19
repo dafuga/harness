@@ -1,0 +1,617 @@
+{
+	"schemaVersion": 1,
+	"name": "AgentsServerFactory",
+	"summary": "Starts, pauses and resumes agent sessions on the right computer, and reports what they do, on the Server side of Harness Hub.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "account-owner",
+		"readableData": [
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-request",
+			"summary": "Check actor, account, authorized scope, task and host identity and correlation id before every read and write using real existing Hub handler ports; reject missing identity, out-of-scope access, arbitrary paths or command execution, never output secrets and use no fallback to sample data.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorized-scope",
+				"account",
+				"task",
+				"host-identity",
+				"correlation-id",
+				"run-id",
+				"action"
+			],
+			"outputs": [
+				"validated-request"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "project-live-status",
+			"summary": "Independently and purely project runs, run_feed and machines into the run and live status, checking account and scope on reads; name the asleep computer when waiting-for-computer and mark stalled when a run stops answering.",
+			"kind": "code",
+			"inputs": [
+				"validated-request",
+				"runs",
+				"run_feed",
+				"machines"
+			],
+			"outputs": [
+				"run",
+				"live-status"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-request"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "plan-start",
+			"summary": "Emit a scoped typed start intent for the calling handler, which owns all real IO, using POST /api/hub-home/agents, DELETE /api/hub-home/agents, POST /sync/starts/poll, POST /sync/starts/result, POST /sync/machine and POST /sync/permit-automatic; if the computer is asleep keep waiting-for-computer and name which computer.",
+			"kind": "code",
+			"inputs": [
+				"validated-request",
+				"live-status",
+				"computer-status"
+			],
+			"outputs": [
+				"start-intent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"project-live-status"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "plan-pause",
+			"summary": "Emit a scoped typed pause intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/pause for the identified account, task, host and correlation id.",
+			"kind": "code",
+			"inputs": [
+				"validated-request",
+				"run"
+			],
+			"outputs": [
+				"pause-intent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"project-live-status"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "plan-resume",
+			"summary": "Emit a scoped typed resume intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/resume for the identified account, task, host and correlation id, including resuming a stalled run that keeps its place.",
+			"kind": "code",
+			"inputs": [
+				"validated-request",
+				"run",
+				"live-status"
+			],
+			"outputs": [
+				"resume-intent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"project-live-status"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "consume-host-receipt",
+			"summary": "Consume host receipts instead of declaring external adapter calls and require a matching trusted host receipt by correlation id, account, task and host identity before reporting success; do not guess a start succeeded, and mark a run stalled keeping its place when it stops answering.",
+			"kind": "code",
+			"inputs": [
+				"start-intent",
+				"pause-intent",
+				"resume-intent",
+				"host-receipt"
+			],
+			"outputs": [
+				"run",
+				"live-status"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"plan-start",
+				"plan-pause",
+				"plan-resume"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "report-run-status",
+			"summary": "Report the run and live status only after a matching trusted host receipt, naming the awaited computer in waiting-for-computer and the stalled place for a stalled run, with account and scope checked and no secrets output.",
+			"kind": "code",
+			"inputs": [
+				"run",
+				"live-status"
+			],
+			"outputs": [
+				"run",
+				"live-status"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"consume-host-receipt",
+				"project-live-status"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Actor identity making the request; checked with the authorized scope before every read and write."
+			},
+			{
+				"name": "account",
+				"type": "string",
+				"description": "Account identity that owns the task and run; required for every operation."
+			},
+			{
+				"name": "authorized-scope",
+				"type": "string",
+				"description": "Authorized scope for the actor and account; required for every operation, with no fallback to sample data."
+			},
+			{
+				"name": "task",
+				"type": "object",
+				"description": "Typed input record describing the task to start, pause or resume, including the task identity; required for every operation."
+			},
+			{
+				"name": "host-identity",
+				"type": "string",
+				"description": "Host identity of the computer that must hold the run, including the machine identity; required for every operation."
+			},
+			{
+				"name": "correlation-id",
+				"type": "string",
+				"description": "Correlation id linking the task, typed intents and every required host receipt for this operation."
+			},
+			{
+				"name": "run-id",
+				"type": "string",
+				"description": "Run identity for pause and resume operations and for reporting the run."
+			},
+			{
+				"name": "computer-status",
+				"type": "object",
+				"description": "Typed input record for the target computer (machine), including whether it is asleep, waiting-for-computer naming which computer, or woke via computer-woke."
+			},
+			{
+				"name": "host-receipt",
+				"type": "object",
+				"description": "Every required trusted host receipt: the matching receipts for the start, pause and resume intents, matched by correlation id, account, task and host identity before success is reported; the calling handler owns all real IO and this factory only outputs typed intents and consumes receipts."
+			},
+			{
+				"name": "runs",
+				"type": "array",
+				"description": "Authorized runs records from the host, filtered by requested account and machine"
+			},
+			{
+				"name": "run_feed",
+				"type": "array",
+				"description": "Authorized run_feed records from the host, filtered by requested account and machine"
+			},
+			{
+				"name": "machines",
+				"type": "array",
+				"description": "Authorized machines records from the host, filtered by requested account and machine"
+			},
+			{
+				"name": "run",
+				"type": "object",
+				"description": "Authorized active run at its current version"
+			},
+			{
+				"name": "action",
+				"type": "string",
+				"description": "User requested read, start, pause or resume; select exactly one flow"
+			}
+		],
+		"outputs": [
+			{
+				"name": "run",
+				"type": "object",
+				"description": "The run after a matching trusted host receipt, identified by account, task, host and correlation id."
+			},
+			{
+				"name": "live-status",
+				"type": "object",
+				"description": "Live status projected from runs, run_feed and machines, including waiting-for-computer naming the computer or the stalled state."
+			},
+			{
+				"name": "start-intent",
+				"type": "object",
+				"description": "Optional scoped start intent for the existing host. No automatic changes on a read."
+			},
+			{
+				"name": "pause-intent",
+				"type": "object",
+				"description": "Optional scoped pause intent for the existing host. No automatic changes on a read."
+			},
+			{
+				"name": "resume-intent",
+				"type": "object",
+				"description": "Optional scoped resume intent for the existing host. No automatic changes on a read."
+			}
+		],
+		"errors": [
+			{
+				"code": "MISSING_IDENTITY",
+				"when": "Account, task or host identity, actor or correlation id is missing for an operation."
+			},
+			{
+				"code": "SCOPE_UNAUTHORIZED",
+				"when": "The actor is outside the authorized scope for the account, task or host."
+			},
+			{
+				"code": "WAITING_FOR_COMPUTER",
+				"when": "The computer is asleep; the start keeps waiting-for-computer and names which computer is awaited."
+			},
+			{
+				"code": "HOST_RECEIPT_MISSING",
+				"when": "No matching trusted host receipt has arrived for the correlation id; a start, pause or resume must not be reported as succeeded by guessing."
+			},
+			{
+				"code": "RUN_STALLED",
+				"when": "A run stops answering; it is marked stalled and keeps its place."
+			}
+		]
+	},
+	"states": {
+		"initial": "requested",
+		"terminal": [
+			"completed",
+			"failed",
+			"cancelled"
+		],
+		"nodes": [
+			{
+				"id": "requested",
+				"description": "A task to start, pause or resume was received with account, task and host identity."
+			},
+			{
+				"id": "queued",
+				"description": "The operation is queued for the identified computer."
+			},
+			{
+				"id": "waiting-for-computer",
+				"description": "The computer is asleep; the start keeps waiting and names which computer is awaited."
+			},
+			{
+				"id": "starting",
+				"description": "A scoped typed start intent was emitted and a matching trusted host receipt is awaited."
+			},
+			{
+				"id": "running",
+				"description": "The agent session is running on its computer."
+			},
+			{
+				"id": "paused",
+				"description": "The run is paused after a matching trusted host receipt for the pause intent."
+			},
+			{
+				"id": "resuming",
+				"description": "A scoped typed resume intent was emitted and a matching trusted host receipt is awaited."
+			},
+			{
+				"id": "stalled",
+				"description": "A run stops answering; it is marked stalled and keeps its place."
+			},
+			{
+				"id": "completed",
+				"description": "The run completed after a matching trusted host receipt."
+			},
+			{
+				"id": "failed",
+				"description": "The operation failed validation or its host receipt was rejected."
+			},
+			{
+				"id": "cancelled",
+				"description": "The operation was cancelled."
+			}
+		],
+		"transitions": [
+			{
+				"from": "requested",
+				"to": "queued",
+				"on": "validated-request"
+			},
+			{
+				"from": "requested",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "requested",
+				"to": "failed",
+				"on": "validation-failed"
+			},
+			{
+				"from": "queued",
+				"to": "waiting-for-computer",
+				"on": "computer-asleep"
+			},
+			{
+				"from": "queued",
+				"to": "starting",
+				"on": "start-intent-emitted"
+			},
+			{
+				"from": "queued",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "waiting-for-computer",
+				"to": "queued",
+				"on": "computer-woke"
+			},
+			{
+				"from": "waiting-for-computer",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "starting",
+				"to": "running",
+				"on": "host-receipt-matched"
+			},
+			{
+				"from": "starting",
+				"to": "waiting-for-computer",
+				"on": "computer-asleep"
+			},
+			{
+				"from": "starting",
+				"to": "stalled",
+				"on": "run-stops-answering"
+			},
+			{
+				"from": "starting",
+				"to": "failed",
+				"on": "host-receipt-rejected"
+			},
+			{
+				"from": "starting",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "running",
+				"to": "paused",
+				"on": "pause-host-receipt-matched"
+			},
+			{
+				"from": "running",
+				"to": "stalled",
+				"on": "run-stops-answering"
+			},
+			{
+				"from": "running",
+				"to": "completed",
+				"on": "run-completed"
+			},
+			{
+				"from": "running",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "paused",
+				"to": "resuming",
+				"on": "resume-intent-emitted"
+			},
+			{
+				"from": "paused",
+				"to": "stalled",
+				"on": "run-stops-answering"
+			},
+			{
+				"from": "paused",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "resuming",
+				"to": "running",
+				"on": "host-receipt-matched"
+			},
+			{
+				"from": "resuming",
+				"to": "stalled",
+				"on": "run-stops-answering"
+			},
+			{
+				"from": "resuming",
+				"to": "cancelled",
+				"on": "cancel"
+			},
+			{
+				"from": "stalled",
+				"to": "resuming",
+				"on": "resume-intent-emitted"
+			},
+			{
+				"from": "stalled",
+				"to": "running",
+				"on": "run-answering-again"
+			},
+			{
+				"from": "stalled",
+				"to": "cancelled",
+				"on": "cancel"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "start",
+			"steps": [
+				"validate-request",
+				"project-live-status",
+				"plan-start",
+				"consume-host-receipt",
+				"report-run-status"
+			],
+			"description": "Explicit start flow: validate account, task, host identity and scope, project status, emit a scoped typed start intent via the calling handler, and report the run only after a matching trusted host receipt; if the computer is asleep keep waiting-for-computer naming which computer."
+		},
+		{
+			"name": "pause",
+			"steps": [
+				"validate-request",
+				"project-live-status",
+				"plan-pause",
+				"consume-host-receipt",
+				"report-run-status"
+			],
+			"description": "Explicit pause flow: validate account, task, host identity and scope, project status, emit a scoped typed pause intent via POST /api/runs/[id]/pause, and report the run only after a matching trusted host receipt."
+		},
+		{
+			"name": "resume",
+			"steps": [
+				"validate-request",
+				"project-live-status",
+				"plan-resume",
+				"consume-host-receipt",
+				"report-run-status"
+			],
+			"description": "Explicit resume flow: validate account, task, host identity and scope, project status, emit a scoped typed resume intent via POST /api/runs/[id]/resume, and report the run only after a matching trusted host receipt."
+		},
+		{
+			"name": "projection",
+			"steps": [
+				"validate-request",
+				"project-live-status",
+				"report-run-status"
+			],
+			"description": "Independent pure projection of runs, run_feed and machines into the run and live status, with account and scope checked on reads and no fallback to sample data."
+		}
+	],
+	"failures": [
+		{
+			"action": "start",
+			"failure": "The computer is asleep",
+			"handling": "Keep the start waiting-for-computer, say which computer is awaited, and transition on computer-woke to queued or on cancel to cancelled."
+		},
+		{
+			"action": "start",
+			"failure": "No matching trusted host receipt for the correlation id arrives",
+			"handling": "Do not guess a start succeeded; require a matching trusted host receipt by account, task, host and correlation id before reporting success."
+		},
+		{
+			"action": "pause",
+			"failure": "No matching trusted host receipt for the pause intent arrives",
+			"handling": "Keep the run unconfirmed and report live status without claiming the pause succeeded."
+		},
+		{
+			"action": "resume",
+			"failure": "No matching trusted host receipt for the resume intent arrives",
+			"handling": "Keep the run unconfirmed and report live status without claiming the resume succeeded."
+		},
+		{
+			"action": "project-live-status",
+			"failure": "A run stops answering",
+			"handling": "Mark it stalled and keep its place, then resume only via a scoped typed resume intent and a matching trusted host receipt."
+		},
+		{
+			"action": "validate-request",
+			"failure": "Account, task or host identity is missing, the actor is out of scope, or a secret would be output",
+			"handling": "Reject before any read or write, with no fallback to sample data, no arbitrary paths or command execution and no secrets output."
+		}
+	],
+	"data": [
+		{
+			"name": "runs",
+			"owner": "harness-hub",
+			"fields": [
+				"run-id",
+				"account",
+				"actor",
+				"authorized-scope",
+				"task",
+				"host-identity",
+				"computer",
+				"correlation-id",
+				"status"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "run_feed",
+			"owner": "harness-hub",
+			"fields": [
+				"run-id",
+				"correlation-id",
+				"status",
+				"event",
+				"updated-at"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "machines",
+			"owner": "harness-hub",
+			"fields": [
+				"host-identity",
+				"computer",
+				"status",
+				"asleep",
+				"last-seen-at"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "computer-holds",
+			"owner": "harness-hub",
+			"fields": [
+				"run-id",
+				"account",
+				"task",
+				"host-identity",
+				"computer",
+				"correlation-id"
+			],
+			"persistence": "database"
+		}
+	]
+}

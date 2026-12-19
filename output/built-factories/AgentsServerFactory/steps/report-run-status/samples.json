@@ -1,0 +1,126 @@
+{
+	"report-run-status:call": {
+		"run": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "RUNNING",
+			"state": "RUNNING",
+			"host-receipt": "host-receipt-001",
+			"receipt-status": "received",
+			"received-at": "2026-12-20T00:00:00.000Z"
+		},
+		"live-status": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "live",
+			"state": "live",
+			"live": true,
+			"answering": true,
+			"place": "kept",
+			"kept-place": true,
+			"position": "validate-request",
+			"received-at": "2026-12-20T00:00:00.000Z",
+			"last-receipt-at": "2026-12-20T00:00:00.000Z",
+			"host-receipt": "host-receipt-001"
+		}
+	},
+	"report-run-status:failure": {
+		"run": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "WAITING_FOR_COMPUTER",
+			"state": "WAITING_FOR_COMPUTER",
+			"awaited-computer": "secondary-mac",
+			"waiting-for-computer": "secondary-mac"
+		},
+		"live-status": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "waiting-for-computer",
+			"state": "waiting-for-computer",
+			"awaited-computer": "secondary-mac",
+			"waiting-for-computer": "secondary-mac",
+			"live": false,
+			"answering": false,
+			"place": "kept",
+			"kept-place": true,
+			"position": "validate-request",
+			"received-at": "2026-12-20T00:00:00.000Z",
+			"last-receipt-at": "2026-12-20T00:00:00.000Z"
+		}
+	},
+	"report-run-status:transition": {
+		"run": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "COMPLETED",
+			"state": "COMPLETED",
+			"host-receipt": "host-receipt-001",
+			"receipt-status": "received",
+			"received-at": "2026-12-20T00:00:00.000Z"
+		},
+		"live-status": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "completed",
+			"state": "completed",
+			"live": false,
+			"answering": false,
+			"place": "kept",
+			"kept-place": true,
+			"position": "validate-request",
+			"received-at": "2026-12-20T00:00:00.000Z",
+			"last-receipt-at": "2026-12-20T00:00:00.000Z",
+			"host-receipt": "host-receipt-001"
+		}
+	},
+	"report-run-status:flow-replay": {
+		"run": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "RUNNING",
+			"state": "RUNNING",
+			"host-receipt": "host-receipt-001",
+			"receipt-status": "received",
+			"received-at": "2026-12-20T00:00:00.000Z"
+		},
+		"live-status": {
+			"run-id": "run-2026-001",
+			"correlation-id": "corr-2026-001",
+			"account": "daniel-account",
+			"task": "validate-request",
+			"host-id": "primary-mac",
+			"status": "live",
+			"state": "live",
+			"live": true,
+			"answering": true,
+			"place": "kept",
+			"kept-place": true,
+			"position": "validate-request",
+			"received-at": "2026-12-20T00:00:00.000Z",
+			"last-receipt-at": "2026-12-20T00:00:00.000Z",
+			"host-receipt": "host-receipt-001"
+		}
+	}
+}

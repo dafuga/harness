@@ -1,0 +1,50 @@
+[
+	{
+		"id": "report-run-status:call",
+		"lane": "call",
+		"description": "Verify report-run-status returns declared outputs [run, live-status] only after a matching trusted host receipt, with account and scope checked and no secrets output, for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"run",
+			"live-status"
+		],
+		"expectedOutputFields": [
+			"run",
+			"live-status"
+		]
+	},
+	{
+		"id": "report-run-status:failure",
+		"lane": "failure",
+		"description": "Verify report-run-status fails closed on MISSING_IDENTITY, SCOPE_UNAUTHORIZED, HOST_RECEIPT_MISSING, WAITING_FOR_COMPUTER (naming the awaited computer), or RUN_STALLED (naming the stalled place), outputting no secrets.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"run",
+			"live-status"
+		]
+	},
+	{
+		"id": "report-run-status:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed, cancelled] for run and live-status.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"run",
+			"live-status"
+		]
+	},
+	{
+		"id": "report-run-status:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against AgentsServerFactory after consume-host-receipt and project-live-status, reporting only run and live-status.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"run",
+			"live-status"
+		]
+	}
+]

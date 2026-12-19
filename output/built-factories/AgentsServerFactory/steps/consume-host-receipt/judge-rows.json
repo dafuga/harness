@@ -1,0 +1,77 @@
+[
+	{
+		"id": "consume-host-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-host-receipt returns declared outputs [run, live-status] for valid inputs when a matching trusted host receipt by correlation id, account, task and host identity is present.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"start-intent",
+			"pause-intent",
+			"resume-intent",
+			"host-receipt"
+		],
+		"expectedOutputFields": [
+			"run",
+			"live-status"
+		]
+	},
+	{
+		"id": "consume-host-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-host-receipt honors failurePolicy (stop) on error with HOST_RECEIPT_MISSING when no matching trusted host receipt is present and does not guess a start succeeded.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"start-intent",
+			"host-receipt"
+		]
+	},
+	{
+		"id": "consume-host-receipt:missing-identity",
+		"lane": "failure",
+		"description": "Verify consume-host-receipt fails with MISSING_IDENTITY when correlation id, account, task or host identity is missing from host-receipt.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"host-receipt"
+		]
+	},
+	{
+		"id": "consume-host-receipt:scope-unauthorized",
+		"lane": "call",
+		"description": "Verify consume-host-receipt fails with SCOPE_UNAUTHORIZED when host-receipt account, task or host identity does not match the intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"start-intent",
+			"host-receipt"
+		]
+	},
+	{
+		"id": "consume-host-receipt:waiting-for-computer",
+		"lane": "failure",
+		"description": "Verify consume-host-receipt fails with WAITING_FOR_COMPUTER when no host receipt has arrived yet for resume-intent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"resume-intent",
+			"host-receipt"
+		]
+	},
+	{
+		"id": "consume-host-receipt:run-stalled",
+		"lane": "transition",
+		"description": "Verify consume-host-receipt marks run RUN_STALLED and returns live-status keeping its place when the host stops answering instead of reporting success.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"pause-intent",
+			"host-receipt"
+		],
+		"expectedOutputFields": [
+			"run",
+			"live-status"
+		]
+	}
+]

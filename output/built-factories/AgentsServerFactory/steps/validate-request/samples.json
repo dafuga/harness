@@ -1,0 +1,154 @@
+{
+	"validate-request:call": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": "host-receipt-001",
+			"confirmed": true,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "read",
+			"resource": "task",
+			"scope": "hub:read"
+		}
+	},
+	"validate-request:failure-missing-identity": {
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": "host-receipt-001",
+			"confirmed": true,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "read",
+			"resource": "task",
+			"scope": "hub:read"
+		}
+	},
+	"validate-request:failure-scope-unauthorized": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": "host-receipt-001",
+			"confirmed": true,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "write",
+			"resource": "account",
+			"scope": "account:write"
+		}
+	},
+	"validate-request:failure-arbitrary-path-command": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": "host-receipt-001",
+			"confirmed": true,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "exec",
+			"command": "cat /etc/passwd",
+			"path": "/etc/passwd"
+		}
+	},
+	"validate-request:failure-waiting-for-computer": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "read",
+			"resource": "task",
+			"scope": "hub:read"
+		}
+	},
+	"validate-request:failure-host-receipt-missing": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": null,
+			"confirmed": false,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-2026-001",
+		"action": {
+			"type": "read",
+			"resource": "task",
+			"scope": "hub:read"
+		}
+	},
+	"validate-request:failure-run-stalled": {
+		"actor": "daniel",
+		"authorized-scope": [
+			"hub:read",
+			"hub:write"
+		],
+		"account": "daniel-account",
+		"task": "validate-request",
+		"host-identity": {
+			"id": "primary-mac",
+			"receipt": "host-receipt-001",
+			"confirmed": true,
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-stalled-2026-001"
+		},
+		"correlation-id": "corr-2026-001",
+		"run-id": "run-stalled-2026-001",
+		"action": {
+			"type": "read",
+			"resource": "task",
+			"scope": "hub:read"
+		}
+	}
+}

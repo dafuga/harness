@@ -1,0 +1,371 @@
+{
+	"plan-start:call": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"live-status": {
+			"status": "running",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": true,
+			"stalled": false,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"host-receipt": "host-receipt-001",
+			"receipt": "host-receipt-001",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "awake",
+			"state": "awake",
+			"awake": true,
+			"asleep": false,
+			"sleeping": false,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	},
+	"plan-start:missing-identity": {
+		"validated-request": {
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": false,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": false
+		},
+		"live-status": {
+			"status": "running",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": true,
+			"stalled": false,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"host-receipt": "host-receipt-001",
+			"receipt": "host-receipt-001",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "awake",
+			"state": "awake",
+			"awake": true,
+			"asleep": false,
+			"sleeping": false,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	},
+	"plan-start:scope-unauthorized": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "create",
+				"resource": "agents",
+				"scope": "hub:write"
+			},
+			"checks": {
+				"identity": true,
+				"scope": false,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"live-status": {
+			"status": "running",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": true,
+			"stalled": false,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"host-receipt": "host-receipt-001",
+			"receipt": "host-receipt-001",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "awake",
+			"state": "awake",
+			"awake": true,
+			"asleep": false,
+			"sleeping": false,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	},
+	"plan-start:waiting-for-computer": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"live-status": {
+			"status": "running",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": true,
+			"stalled": false,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"host-receipt": "host-receipt-001",
+			"receipt": "host-receipt-001",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "asleep",
+			"state": "asleep",
+			"power": "asleep",
+			"awake": false,
+			"asleep": true,
+			"sleeping": true,
+			"waiting-for-computer": true,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	},
+	"plan-start:host-receipt-missing": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"live-status": {
+			"status": "running",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": true,
+			"stalled": false,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "awake",
+			"state": "awake",
+			"awake": true,
+			"asleep": false,
+			"sleeping": false,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	},
+	"plan-start:run-stalled": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"live-status": {
+			"status": "stalled",
+			"run-status": "stalled",
+			"run-id": "run-2026-001",
+			"running": true,
+			"responding": false,
+			"stalled": true,
+			"machine": "primary-mac",
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"host-id": "primary-mac",
+			"host-receipt": "host-receipt-001",
+			"receipt": "host-receipt-001",
+			"last-seen": "2026-12-20T12:00:00Z",
+			"feed-entries": 1,
+			"account": "daniel-account"
+		},
+		"computer-status": {
+			"status": "awake",
+			"state": "awake",
+			"awake": true,
+			"asleep": false,
+			"sleeping": false,
+			"computer": "Primary Mac (primary-mac)",
+			"machine-name": "Primary Mac",
+			"machine": "primary-mac",
+			"host-id": "primary-mac",
+			"id": "primary-mac",
+			"name": "Primary Mac",
+			"last-seen": "2026-12-20T12:00:00Z"
+		}
+	}
+}
