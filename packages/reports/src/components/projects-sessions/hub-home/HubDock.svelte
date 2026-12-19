@@ -3,6 +3,7 @@
 <!-- @harness-uid u_dk4m7qzr2a -->
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
+	import { conversationKey } from './hubHomeMessages';
 	import { tick } from 'svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
@@ -26,6 +27,7 @@
 	import '$reports/lib/styles/hub-home/dock-list.css';
 	import '$reports/lib/styles/hub-home/dock-chat.css';
 
+	let drafts = $state<Record<string, string>>({});
 	let {
 		source,
 		now,
@@ -191,8 +193,11 @@
 			>
 		</hx-header>
 		{#if chatAgent}
-			{#key chatAgent.id}
-				<HubDockChat agent={chatAgent} asks={source.openAsks} {now} {send} {receipt} />
+			{@const threadKey = conversationKey(chatAgent)}
+			{#key threadKey}
+				<HubDockChat
+					bind:draft={() => drafts[threadKey] ?? '', (text) => (drafts[threadKey] = text)}
+					agent={chatAgent} asks={source.openAsks} {now} {send} {receipt} />
 			{/key}
 		{:else if view.name === 'pick'}
 			<HubDockPick agents={model.reachable} pick={chat} />

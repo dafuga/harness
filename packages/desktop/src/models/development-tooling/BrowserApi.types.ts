@@ -4,6 +4,7 @@ import type { AttestedMedia } from '../verification-evidence/DesktopEvidence.typ
 export type Query = Record<string, string | null | undefined>;
 
 export interface BrowserApi {
+	scopedChat?<T>(mode: 'scoped' | 'receipt', body: unknown): Promise<T>;
 	media(path: string, query?: Query): Promise<AttestedMedia>;
 	get<T>(path: string, query?: Query): Promise<T>;
 	send<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T>;

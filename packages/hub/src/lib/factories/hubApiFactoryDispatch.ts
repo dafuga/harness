@@ -1,3 +1,4 @@
+import { serveChat } from './chatServerFactory';
 import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
@@ -30,7 +31,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	},
 	{
 		factory: 'HomeFactory',
-		routes: ['/api/hub-home', '/api/hub-home/chat', '/api/hub-home/design', '/api/hub-home/doc'],
+		routes: ['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+		methods: ['GET', 'POST', 'PUT']
+	},
+	{
+		factory: 'ChatServerFactory',
+		routes: ['/api/hub-home/chat'],
 		methods: ['GET', 'POST', 'PUT']
 	},
 	{
@@ -98,6 +104,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HubApiGatewayFactory: serveHubApiGateway,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	ChatServerFactory: serveChat,
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	PersonalApiFactory: serveHubPersonal,
 	PushNotificationsFactory: (event) =>

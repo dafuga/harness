@@ -36,11 +36,13 @@ export function composerFeedback(
 /** A send of this chat that the Tracker's thread does not show yet. */
 export function isPending(
 	entry: { message: HomeChatInput; receipt: HomeChatReceipt },
-	agent: HomeAgent
+	agent: Pick<HomeAgent, 'id' | 'itemId' | 'runId' | 'messages'>
 ): boolean {
 	const { message, receipt } = entry;
 	if (message.agentId !== agent.id) return false;
-	if (message.kind !== 'message' && message.itemId !== agent.itemId) return false;
+	const direct = message.kind === 'message' && message.agentId !== 'cos';
+	if (direct && (!message.runId || message.runId !== agent.runId)) return false;
+	if ((direct || message.kind !== 'message') && message.itemId !== agent.itemId) return false;
 	return !agent.messages.some((known) =>
 		receipt.messageId
 			? known.messageId === receipt.messageId
@@ -76,4 +78,9 @@ export function scheduledChatItem(run: HomeRun): HomeChatItemContext {
 			.filter(Boolean)
 			.join(' · ')
 	};
+}
+
+/** Switching a run on the same item must not redirect a draft or a pending send. */
+export function conversationKey(agent: Pick<HomeAgent, 'id' | 'itemId' | 'runId'>) {
+	return agent.id === 'cos' ? 'cos' : JSON.stringify([agent.id, agent.itemId, agent.runId]);
 }
