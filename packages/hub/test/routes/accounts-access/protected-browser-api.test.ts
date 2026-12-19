@@ -53,7 +53,7 @@ test('only the owner native session reaches a fixed broker path without leaking 
 	expect((await relay(call(path), session, settings, send)).ok).toBe(true);
 	const [url, init] = send.mock.calls[0]!;
 	expect(url).toBe('https://pb-mac.novaylo.com' + path);
-	expect(init.redirect).toBe('error');
+	expect(init.redirect).toBe('manual');
 	expect(new Headers(init.headers).has('authorization')).toBe(false);
 	expect(new Headers(init.headers).get('CF-Access-Client-Id')).toBe('fixture');
 });
@@ -116,4 +116,22 @@ test('native endpoint rechecks the session and refuses Access HTML instead of sh
 	} finally {
 		vi.unstubAllGlobals();
 	}
+});
+
+test('workerd never follows an Access redirect on either protected route', async () => {
+	const send = vi.fn(async (_url: string, init: RequestInit) => {
+		expect(init.redirect).toBe('manual');
+		return Response.redirect('https://access.example.test/', 302);
+	});
+	for (const path of ['/v1/device/bind', '/api/cloud-grants/list']) {
+		const reply = await relay(
+			call(path),
+			session,
+			{ ...settings, BROWSER_CLOUD_TEST: 'enabled' },
+			send
+		);
+		expect(reply.status).toBe(502);
+		expect(reply.headers.has('location')).toBe(false);
+	}
+	expect(send).toHaveBeenCalledTimes(2);
 });
