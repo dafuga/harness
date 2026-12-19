@@ -1,5 +1,12 @@
+import { listHomeSchedule } from '../../../reports/src/lib/projects-sessions/hub-home/homeSchedule';
+import { homeRunPayload } from '../../../reports/src/lib/projects-sessions/hub-home/homeProviderPayload';
 import { expect, test } from 'vitest';
-import { projectSchedules, scheduleMonth } from '../../src/lib/factories/SchedulesFactory';
+import {
+	projectSchedules,
+	scheduleMonth,
+	jobCommand,
+	jobSummary
+} from '../../src/lib/factories/SchedulesFactory';
 const instant = '2026-12-31T17:15:00Z';
 const input = {
 	now: Date.parse(instant),
@@ -50,4 +57,64 @@ test('no demo data or one-shot jobs, display the full chosen month', () => {
 	});
 	expect(next.selectedRows.map((row) => row.key)).toEqual(['live-2']);
 	expect(next.jobs).toEqual([]);
+});
+
+test('job actions require the current tracker version and never invent a last run', () => {
+	const paused = { ...input.runs[0], jobVersion: instant };
+	expect(jobCommand(paused, 0, 'id')).toBeNull();
+	expect(jobCommand(paused, 1, 'id')?.kind).toBe('job-resume');
+	const live = { ...paused, paused: false };
+	expect(jobCommand(live, 0, 'id')).toMatchObject({
+		itemId: '1',
+		kind: 'job-run',
+		jobVersion: instant
+	});
+	expect(jobCommand(live, 1, 'id')?.kind).toBe('job-pause');
+	expect(jobCommand({ ...live, source: 'claude' }, 0, 'id')).toBeNull();
+	expect(jobCommand(input.runs[0], 1, 'id')).toBeNull();
+	expect(jobSummary(live, 'UTC')).toContain('Last: Not reported');
+	expect(jobSummary({ ...live, lastRunAt: instant }, 'UTC')).toContain('17:15');
+});
+
+test('next due and most recent real run survive the home payload without exposing reminders or a busy job action', () => {
+	const job = {
+		id: 'job001',
+		agent: 'harness',
+		status: 'open' as const,
+		title: 'Test',
+		updated_at: instant,
+		due: '2027-02-01T00:00:00Z',
+		occurrence: '2026-12-30T17:15:00Z',
+		recurring: true,
+		every: '@daily'
+	};
+	const run = {
+		id: 1,
+		item_id: job.id,
+		state: 'finished',
+		started_at: input.now,
+		ended_at: input.now
+	};
+	const schedule = listHomeSchedule(
+		{
+			items: [job, { ...job, id: 'reminder', kind: 'reminder' }],
+			runs: [run, { ...run, id: 2, started_at: input.now - 10000 }]
+		},
+		[],
+		input.now
+	);
+	expect(schedule.scheduled).toHaveLength(1);
+	const listed = homeRunPayload.parse(schedule.scheduled[0]);
+	expect(listed).toMatchObject({
+		at: new Date(job.due).toISOString(),
+		lastRunAt: new Date(instant).toISOString(),
+		jobVersion: instant,
+		scheduleText: '@daily'
+	});
+	const busy = listHomeSchedule(
+		{ items: [job], runs: [{ ...run, state: 'running', ended_at: null }] },
+		[],
+		input.now
+	);
+	expect(busy.scheduled[0].jobVersion).toBeUndefined();
 });

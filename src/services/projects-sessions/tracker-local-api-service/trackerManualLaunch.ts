@@ -113,3 +113,24 @@ function guardManualLaunch(item: TrackerItemSnapshot) {
 			409
 		);
 }
+
+export function actionableSchedule(
+	job: ReturnType<TrackerLocalApiDependencies['items']['getStored']>,
+	resume: boolean
+) {
+	const held = [
+		job.sensitive,
+		job.needs_daniel,
+		job.confirm,
+		job.auto,
+		job.review_status === 'pending'
+	];
+	return (
+		job.status === 'open' &&
+		Boolean(job.every) &&
+		job.kind !== 'reminder' &&
+		!held.some(Boolean) &&
+		job.schedule_off === resume &&
+		(!resume || job.schedule_hold?.reason === 'Never auto-launch')
+	);
+}
