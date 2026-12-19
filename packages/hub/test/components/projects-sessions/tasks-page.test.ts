@@ -33,3 +33,12 @@ test('Tasks separates paused from waiting work, filters by project and searches 
 	expect(filterTaskBoard(tasks, 'Two', 'LATER').rows).toEqual([tasks[1]]);
 	expect(filterTaskBoard([], 'Two', '').summary).toBe('0 open across 0 projects');
 });
+
+test('Undo is offered only with an available undo handler', () => {
+ const props={tasks:[],undoBanner:{taskId:'t',title:'Finished'}};
+ expect(render(TasksPage,{props}).body).not.toContain('>Undo<');
+ const html=render(TasksPage,{props:{...props,onUndoDone:()=>{}}}).body;
+ expect(html).toContain('data-harness-component="undo-message"');
+ expect(html).toContain('Task completed');
+ expect(html).toContain('>Undo<');
+});
