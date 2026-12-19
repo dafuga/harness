@@ -82,7 +82,7 @@ function buildInputs(
 	kind: BuildKind
 ) {
 	return {
-		from: supplied.from ?? 'HEAD',
+		from: supplied.from ?? supplied.planCommit ?? 'HEAD',
 		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
@@ -127,10 +127,21 @@ function uiHost(
 	const cwd = process.cwd();
 	const host = hostOutsideAdapter(cwd, outDir);
 	const adapter = inputs['no-publish'] ? localHost(host) : host;
-	if (mode !== 'build' || inputs.mode !== 'create') return adapter;
+	if (mode !== 'build') return adapter;
+	const { item, name: buildName, planPath, planCommit, planSha256, approvedPlan } = inputs;
+	const pins = { item, buildName, planPath, planCommit, planSha256, approvedPlan };
 	return async (family, action, request) => {
+		if (family === 'target' && action === 'prepare') {
+			const { targets, plan } = request;
+			return adapter(family, action, { targets, plan, ...pins });
+		}
 		// The validator sends only item and source. Report fresh status without inventing a receipt.
-		if (family === 'receipt' && action === 'read' && freshStart(cwd, inputs, request))
+		if (
+			inputs.mode === 'create' &&
+			family === 'receipt' &&
+			action === 'read' &&
+			freshStart(cwd, inputs, request)
+		)
 			return { ok: true, status: 'fresh' };
 		return adapter(family, action, request);
 	};
