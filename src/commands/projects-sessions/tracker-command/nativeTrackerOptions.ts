@@ -125,7 +125,16 @@ export const nativeTrackerCommandOptions = new Map<
 	['move-on', {}],
 	[
 		'block',
-		{ force: flag, 'needs-daniel': flag, note: text, on: text, owner: text, recheck: text }
+		{
+			force: flag,
+			'needs-daniel': flag,
+			note: text,
+			on: text,
+			owner: text,
+			recheck: text,
+			gate: words,
+			park: flag
+		}
 	],
 	['unblock', { note: text }],
 	['ignore', { reason: text, until: text }],
@@ -181,29 +190,11 @@ export const nativeTrackerCommandOptions = new Map<
 	['ensure', {}]
 ]);
 
-export const nativeTrackerIdVerbs = new Set([
-	'show',
-	'update',
-	'rm',
-	'history',
-	'launch',
-	'unlaunch',
-	'start',
-	'reopen',
-	'reject',
-	'note',
-	'alert',
-	'progress',
-	'flag',
-	'release',
-	'chase',
-	'block',
-	'unblock',
-	'answer',
-	'resolve',
-	'done',
-	'unflag'
-]);
+export const nativeTrackerIdVerbs = new Set(
+	'show update rm history launch unlaunch start reopen reject note alert progress flag release chase block unblock answer resolve done unflag'.split(
+		' '
+	)
+);
 
 export function launchAction(
 	path: string,

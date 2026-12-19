@@ -14,16 +14,9 @@ import {
 } from './trackerSupersededWaitsFixture';
 import { verifyParkedAndGatedWaits } from './trackerParkedWaitsFixture';
 
-const minute = 60_000;
-const hour = 60 * minute;
-const U1 = 'upstrm01';
-const U2 = 'upstrm02';
-const D1 = 'downstrm1';
-const D2 = 'downstrm2';
-const D3 = 'downstrm3';
-const D4 = 'downstrm4';
-const D5 = 'downstrm5';
-const DUP = 'dupitem01';
+const [minute, hour] = [60_000, 3_600_000];
+const [U1, U2, D1, D2, D3, D4, D5, DUP] =
+	'upstrm01 upstrm02 downstrm1 downstrm2 downstrm3 downstrm4 downstrm5 dupitem01'.split(' ');
 
 interface WaitItem {
 	status?: string;

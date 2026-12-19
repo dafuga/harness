@@ -71,19 +71,24 @@ function itemStatus(item: NativeTrackerItem): string {
 			return 'IN PROGRESS';
 		case 'done':
 			return 'DONE';
-		case 'blocked': {
-			const wait = [
-				item.blocked_on && `on ${item.blocked_on}`,
-				item.blocked_owner && `owner ${item.blocked_owner}`,
-				item.blocked_recheck_at && `recheck ${item.blocked_recheck_at}`
-			].filter(Boolean);
-			return `BLOCKED: ${item.blocked_reason}${wait.length ? ` (${wait.join(', ')})` : ''}`;
-		}
+		case 'blocked':
+			return blockedStatusLabel(item);
 		case 'ignored':
 			return `IGNORED: ${item.ignored_reason}${item.ignored_until ? ` (until ${item.ignored_until})` : ''}`;
 		default:
 			return 'open';
 	}
+}
+
+function blockedStatusLabel(item: NativeTrackerItem): string {
+	const wait = [
+		item.blocked_on && `on ${item.blocked_on}`,
+		item.blocked_owner && `owner ${item.blocked_owner}`,
+		item.blocked_recheck_at && `recheck ${item.blocked_recheck_at}`,
+		item.blocked_gates?.length && `gates ${item.blocked_gates.join(', ')}`,
+		item.blocked_parked && 'parked'
+	].filter(Boolean);
+	return `BLOCKED: ${item.blocked_reason}${wait.length ? ` (${wait.join(', ')})` : ''}`;
 }
 
 const commandPrefixes = new Map([

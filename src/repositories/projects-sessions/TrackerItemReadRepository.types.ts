@@ -18,7 +18,13 @@ import type {
 import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 
-type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit' | 'checkout';
+type OptionalFields =
+	| 'schedule_hold_reason'
+	| 'schedule_never'
+	| 'context_limit'
+	| 'checkout'
+	| 'blocked_gates'
+	| 'blocked_parked';
 
 type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
 
@@ -96,6 +102,8 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		blocked_on?: string | null;
 		blocked_owner?: string | null;
 		blocked_recheck_at?: string | null;
+		blocked_gates?: string[];
+		blocked_parked?: boolean;
 		ignored_reason?: string | null;
 		ignored_by?: string | null;
 		ignored_at?: string | null;

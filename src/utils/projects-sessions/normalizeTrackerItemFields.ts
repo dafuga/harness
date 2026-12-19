@@ -17,6 +17,7 @@ import {
 import { trackerTextFields as textFields } from './trackerTextFields';
 import { trackerMapLink } from './trackerMapLink';
 import { normalizeTrackerCheckout } from './trackerCheckout';
+import { normalizeBlockedGates } from './normalizeBlockedGates';
 import type {
 	TrackerItemClock,
 	TrackerItemFields,
@@ -34,6 +35,7 @@ const flagFields = new Set([
 	'deleted',
 	'sensitive',
 	'schedule_off',
+	'blocked_parked',
 	'adapter_closed'
 ]);
 
@@ -47,6 +49,7 @@ const normalizeFlag = (value: TrackerItemValue): number =>
 const normalizers = {
 	blocked_on: normalizeBlockedOn,
 	blocked_recheck_at: normalizeInstant,
+	blocked_gates: normalizeBlockedGates,
 	kind: normalizeKind,
 	priority: (value: TrackerItemValue) => trackerItemPriority(value),
 	status: normalizeStatus,
