@@ -1,0 +1,49 @@
+{
+	"name": "ya1xk4-chat",
+	"goal": "Order scoped history and retain drafts until confirmed with same-id retries through authenticated Home",
+	"createdAt": "2026-12-19T18:03:48.440Z",
+	"updatedAt": "2026-12-19T18:12:59.255Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:04:16.598Z",
+			"evidence": "Issue 2303 and Ember 1f40372cdd8. Prove scoped ordering, draft recovery, receipts and authenticated queue with local Miniflare under one minute at zero cost."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:07:10.757Z",
+			"evidence": "ChatFactory pure transitions and scoped ChatServerFactory POST through existing Home policy."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:09:11.784Z",
+			"evidence": "Scoped contract tests and authenticated D1 integration with browser and native sessions in packages/hub/test/factories."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:12:59.255Z",
+			"evidence": "10/10 focused Hub tests with --testTimeout=30000, including Miniflare D1 (24.8s). Changed ESLint passed. Workspace tsc diagnostics outside chat remain. Shared check submitted separately."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
