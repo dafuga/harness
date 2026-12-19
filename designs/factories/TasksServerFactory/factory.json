@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "name": "TasksServerFactory",
+  "summary": "Hub server contract for existing Tracker tasks that serves authorized tasks, changes since a cursor, and durable receipts by reusing the existing Tracker service and database.",
+  "context": {
+    "app": "tracker",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "items",
+      "item_notes",
+      "ops"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "tracker",
+      "limits": {
+        "maxPerRun": 1000
+      }
+    },
+    {
+      "action": "tracker:write",
+      "scope": "tracker",
+      "limits": {
+        "maxPerRun": 1000
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "authenticate-and-authorize",
+      "summary": "Authenticate the caller and preserve personal scope checks; reject unauthorized changes explicitly.",
+      "kind": "code",
+      "inputs": [
+        "authenticated-scoped-request"
+      ],
+      "outputs": [
+        "authorized-request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "pull-tasks-and-changes",
+      "summary": "Map GET /api/tracker-overview, GET /api/tracker-overview/deliveries, GET /sync/pull and phone-replica/v1 read to existing handlers; return authorized tasks and changes since the last-seen cursor.",
+      "kind": "code",
+      "inputs": [
+        "authorized-request",
+        "last-seen-cursor"
+      ],
+      "outputs": [
+        "authorized-tasks",
+        "changes-since-cursor"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "authenticate-and-authorize"
+      ],
+      "outsideActions": [
+        "tracker:read"
+      ]
+    },
+    {
+      "id": "accept-task-changes",
+      "summary": "Map PUT /api/tracker-overview, POST /sync/push and phone-replica/v1 write to existing handlers; reject invalid changes explicitly and keep writes in existing Tracker persistence.",
+      "kind": "code",
+      "inputs": [
+        "authorized-request",
+        "scoped-task-changes"
+      ],
+      "outputs": [
+        "accepted-changes"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "authenticate-and-authorize"
+      ],
+      "outsideActions": [
+        "tracker:write"
+      ]
+    },
+    {
+      "id": "deduplicate-and-project",
+      "summary": "Deduplicate repeated operations, retain both conflicting operations, and project the newest according to existing Tracker ordering while preserving legacy callers.",
+      "kind": "code",
+      "inputs": [
+        "accepted-changes"
+      ],
+      "outputs": [
+        "projected-tasks"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "accept-task-changes"
+      ],
+      "outsideActions": [
+        "tracker:write"
+      ]
+    },
+    {
+      "id": "issue-durable-receipts",
+      "summary": "Return durable receipts for accepted changes from existing Tracker persistence; never return sample data and never start another hub.",
+      "kind": "code",
+      "inputs": [
+        "projected-tasks"
+      ],
+      "outputs": [
+        "durable-receipts",
+        "authorized-tasks",
+        "changes-since-cursor"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "deduplicate-and-project",
+        "pull-tasks-and-changes"
+      ],
+      "outsideActions": [
+        "tracker:read",
+        "tracker:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "authenticated-scoped-request",
+        "type": "string",
+        "description": "Authenticated scoped request mapped from GET and PUT /api/tracker-overview, GET /api/tracker-overview/deliveries, GET /sync/pull, POST /sync/push and phone-replica/v1."
+      },
+      {
+        "name": "last-seen-cursor",
+        "type": "string",
+        "description": "Last-seen cursor for changes since cursor."
+      },
+      {
+        "name": "scoped-task-changes",
+        "type": "string",
+        "description": "Authenticated scoped task changes to validate and persist."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "authorized-tasks",
+        "type": "string",
+        "description": "Authorized tasks read from items, item_notes and ops."
+      },
+      {
+        "name": "changes-since-cursor",
+        "type": "string",
+        "description": "Changes since the last-seen cursor."
+      },
+      {
+        "name": "durable-receipts",
+        "type": "string",
+        "description": "Durable receipts for accepted operations."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_CHANGE",
+        "when": "A submitted change is invalid."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The caller is not authorized for the requested personal scope."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "served",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated scoped request."
+      },
+      {
+        "id": "authenticating",
+        "description": "Authenticating the caller and checking personal scope."
+      },
+      {
+        "id": "serving",
+        "description": "Serving authorized tasks, changes since cursor, or durable receipts."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected as invalid or unauthorized."
+      },
+      {
+        "id": "served",
+        "description": "Authorized response or durable receipt returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "authenticating",
+        "on": "authenticated-scoped-request"
+      },
+      {
+        "from": "authenticating",
+        "to": "serving",
+        "on": "authorized"
+      },
+      {
+        "from": "authenticating",
+        "to": "rejected",
+        "on": "invalid-or-unauthorized"
+      },
+      {
+        "from": "serving",
+        "to": "served",
+        "on": "response-ready"
+      },
+      {
+        "from": "served",
+        "to": "waiting",
+        "on": "request-complete"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "pull-sync",
+      "steps": [
+        "authenticate-and-authorize",
+        "pull-tasks-and-changes",
+        "issue-durable-receipts"
+      ],
+      "description": "Serve authorized tasks and changes since cursor via tracker-overview, deliveries, sync/pull and phone-replica/v1 read."
+    },
+    {
+      "name": "push-sync",
+      "steps": [
+        "authenticate-and-authorize",
+        "accept-task-changes",
+        "deduplicate-and-project",
+        "issue-durable-receipts"
+      ],
+      "description": "Accept validated changes via tracker-overview PUT, sync/push and phone-replica/v1 write, deduplicate, project newest, and return durable receipts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "accept-task-changes",
+      "failure": "Invalid change submitted.",
+      "handling": "Reject the invalid change explicitly and do not persist it."
+    },
+    {
+      "action": "authenticate-and-authorize",
+      "failure": "Unauthorized access outside personal scope.",
+      "handling": "Reject explicitly without returning unauthorized tasks or sample data."
+    },
+    {
+      "action": "deduplicate-and-project",
+      "failure": "Repeated operation received.",
+      "handling": "Deduplicate the repeated operation and return the existing durable receipt."
+    },
+    {
+      "action": "deduplicate-and-project",
+      "failure": "Conflicting operations received.",
+      "handling": "Retain both conflicting operations and project the newest according to existing Tracker ordering."
+    },
+    {
+      "action": "tracker:read",
+      "failure": "Tracker read fails or returns data outside the authorized personal scope.",
+      "handling": "Reject explicitly or return only authorized tasks and changes since the last-seen cursor from existing Tracker persistence; never return sample data."
+    },
+    {
+      "action": "tracker:write",
+      "failure": "Tracker write is invalid, unauthorized, duplicated, or cannot be persisted durably.",
+      "handling": "Reject invalid or unauthorized changes explicitly and do not persist them; deduplicate repeated operations and return durable receipts only from existing Tracker persistence."
+    }
+  ],
+  "data": [
+    {
+      "name": "items",
+      "owner": "tracker",
+      "fields": [
+        "id",
+        "task fields"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "item_notes",
+      "owner": "tracker",
+      "fields": [
+        "id",
+        "item id",
+        "note fields"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "ops",
+      "owner": "tracker",
+      "fields": [
+        "id",
+        "operation",
+        "cursor"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "durable-receipts",
+      "owner": "tracker",
+      "fields": [
+        "operation id",
+        "status",
+        "cursor"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
