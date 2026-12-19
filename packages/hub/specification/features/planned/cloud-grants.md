@@ -24,3 +24,10 @@ its ephemeral ECDH private key. No operator transfers credentials to Duet.
   uses a different key. Host effects and automatic launches stay off.
 - Synthetic SQLite, Web Crypto and CLI tests exercise the protocol before real pairing.
   See docs/operations/tracker-duet.md for the release and device evidence gates.
+
+## Independent approvals
+
+- A device may list only public pairing fields. Only the phone can sign a decision.
+- Confirm a decision only for the matching single-use database write while both deadlines remain open.
+- A cloud approval cannot authorize a private browser action. Require the live native owner and a route-specific broker proof. Keep signature verification and nonce consumption at the broker.
+- Forward only known browser destinations and return only expected receipt fields. Refuse redirects, malformed receipts and expired offers.

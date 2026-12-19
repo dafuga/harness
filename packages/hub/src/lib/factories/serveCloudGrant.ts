@@ -25,7 +25,10 @@ export async function serveCloudGrant({
 	const env = platform?.env as (App.Platform['env'] & GrantEnv) | undefined;
 	if (!isGrantEnvReady(env) || !env?.CLOUD_GRANTS) return syncProblem(503, 'unavailable');
 	try {
-		return await cloudGrant(request, params?.action ?? '', env.CLOUD_GRANTS, env);
+		const action = params?.action ?? '';
+		if (new URL(request.url).pathname !== '/api/cloud-grants/' + action)
+			return syncProblem(400, 'invalid-input');
+		return await cloudGrant(request, action, env.CLOUD_GRANTS, env);
 	} catch {
 		return syncProblem(503, 'unavailable');
 	}

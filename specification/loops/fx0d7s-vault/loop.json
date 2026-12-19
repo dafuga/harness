@@ -1,0 +1,17 @@
+{
+	"name": "fx0d7s-vault",
+	"goal": "Reject expired Vault receipts and independent browser authority through Hub routes",
+	"createdAt": "2026-12-19T18:55:34.863Z",
+	"updatedAt": "2026-12-19T18:55:51.287Z",
+	"completion": {
+		"version": 1,
+		"kind": "coding"
+	},
+	"steps": [
+		{
+			"id": "verify",
+			"title": "Verify expiry, receipt, and capability isolation with local Hub fixtures",
+			"status": "pending"
+		}
+	]
+}
