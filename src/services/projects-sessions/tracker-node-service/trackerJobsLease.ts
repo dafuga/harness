@@ -84,6 +84,8 @@ function fenceClient(
 				known.set(job, reply.generation);
 				if (!reply.allowed) {
 					if (reply.generation !== held || !reply.expiresAt) return undefined;
+					// A stranded 25s poll can outlive the cursor retry window.
+					wakeStalledPull(link, store, cursor);
 					continue;
 				}
 				if (reply.generation !== generation + Number(action === 'acquire'))
@@ -96,6 +98,10 @@ function fenceClient(
 		if (!primary) return [];
 		return [primary, ...(await Promise.all(jobs.map(post))).filter((g) => g !== undefined)];
 	};
+}
+
+function wakeStalledPull(link: Link, store: TrackerNativeRuntimeService['store'], cursor: number) {
+	if (store.getMeta('pull_cursor') === String(cursor)) link.interruptPull?.();
 }
 
 function sameGrants(held: ReadonlyMap<string, number>, grants: Grant[]) {
