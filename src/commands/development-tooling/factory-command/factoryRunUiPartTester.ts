@@ -1,12 +1,15 @@
 // @harness-uid u_kw7hf3onif
+import type { FactoryOutsideAdapter } from './factoryRun.types';
+import type { FactoryRunContext } from './factoryRunRunner.types';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { VIEWPORT_SIZES } from './uiWiringViews';
 import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
-import { render } from './factoryRunUiBrowser';
+import { matchesSlot, render } from './factoryRunUiBrowser';
 import { saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
@@ -51,7 +54,7 @@ function candidate(req: Record<string, unknown>) {
 	const { files } = z.strictObject({ files: z.array(file) }).parse(JSON.parse(code));
 	const { part, target, planSha256 } = selected;
 	const rowSha256 = hash(JSON.stringify(rows[prepared.indexOf(selected)]));
-	return { files, prepared, proof: { part, target, planSha256, codeSha256, rowSha256 } };
+	return { files, prepared, selected, proof: { part, target, planSha256, codeSha256, rowSha256 } };
 }
 
 function checkPath(root: string, path: string) {
@@ -93,6 +96,55 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
+// Bind only tester inputs from the current run. The built step supplies just the selection.
+export function bindPartTester({ bag, outsideAdapter }: FactoryRunContext): FactoryOutsideAdapter {
+	return (family, action, request) => {
+		if (family !== 'part-tester' || action !== 'run')
+			return outsideAdapter(family, action, request);
+		const pins = ['item', 'planCommit', 'planPath', 'planSha256', 'visualFixture', 'uiTheme'];
+		const evidence = ['prepared-targets', 'judge-rows', 'ui-part-code', 'module-test-result'];
+		const { part, target } = request;
+		const bound = Object.fromEntries([...pins, ...evidence].map((key) => [key, bag[key]]));
+		return outsideAdapter(family, action, { part, target, ...bound });
+	};
+}
+
+function comparePage(
+	design: NonNullable<NonNullable<ReturnType<typeof hubStyles>>['design']>,
+	shots: Awaited<ReturnType<typeof render>>,
+	selected: z.infer<typeof row>
+) {
+	requireProof(
+		design.content === selected.content &&
+			isDeepStrictEqual(design.sharedDependencies, selected.sharedDependencies),
+		'Page differs from pinned plan'
+	);
+	requireProof(design.views.length === 3 && shots.length === 3, 'Incomplete page comparison');
+	return shots.map(({ width, height, bytes, bounds }) => {
+		const matches = design.views.filter((view) => VIEWPORT_SIZES[view.viewport].width === width);
+		const [view] = matches;
+		requireProof(
+			matches.length === 1 && view.width === width && view.height >= height && bounds,
+			'Missing approved viewport'
+		);
+		const reference = Buffer.from(
+			view.imageDataUri.slice('data:image/png;base64,'.length),
+			'base64'
+		);
+		requireProof(
+			view.height * width <= 32000000 &&
+				reference.readUInt32BE(16) === width &&
+				reference.readUInt32BE(20) === view.height,
+			'Invalid design dimensions'
+		);
+		requireProof(
+			matchesSlot(bytes, reference, { width, height }, bounds),
+			'Design mismatch at ' + width + 'px'
+		);
+		return { width, height, designSha256: hash(reference), captureSha256: hash(bytes) };
+	});
+}
+
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(
 	root: string,
@@ -125,9 +177,21 @@ export async function runUiPartTester(
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
-		const shots = await render(root, modules, input.proof.part, mounted);
+		const shots = await render(root, modules, input.proof.part, {
+			...mounted,
+			pageSlot: !!styles?.slot
+		});
 		const screenshots = saveUiPart(outDir, shots, input.proof);
-		return { ok: true, passed: true, ...input.proof, screenshots };
+		const comparisons = styles?.design
+			? comparePage(styles.design, shots, input.selected)
+			: undefined;
+		return {
+			ok: true,
+			passed: true,
+			...input.proof,
+			screenshots,
+			...(comparisons ? { comparisons } : {})
+		};
 	} catch (error) {
 		forgetUiRuntime(outDir);
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
