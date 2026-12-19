@@ -3,6 +3,7 @@
 <!-- @harness-uid u_p9agview01 -->
 <!-- @harness-uid u_nrnvkk6bdm -->
 <script lang="ts">
+	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import '$reports/lib/styles/hub-home/personal-agents.css';
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
@@ -21,6 +22,7 @@
 	import type { PersonalAgentDetail, PersonalAgentSummary } from './personalAgents.types';
 
 	let {
+		maps,
 		agents,
 		live = null,
 		openWork,
@@ -33,6 +35,7 @@
 		actions
 	}: {
 		agents: readonly PersonalAgentSummary[];
+		maps?: ReadonlyMap<string, MapSummary>;
 		live?: HomeAgent[] | null;
 		openWork?: (id: string) => void;
 		canAdd?: boolean;
@@ -101,6 +104,7 @@
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
 		<AgentsPage
+			{maps}
 			agents={visible}
 			{live}
 			open={detail}

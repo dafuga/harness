@@ -1,19 +1,26 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import AgentCard from './AgentCard.svelte';
 	import type { PersonalAgentSummary } from './personalAgents.types';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
+		maps,
 		agents,
 		live,
 		open,
 		chat,
 		add
 	}: {
+		maps?: ReadonlyMap<string, MapSummary>;
 		agents: readonly PersonalAgentSummary[];
-		live: readonly Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'>[] | null;
+		live:
+			| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
+					itemId?: string | null;
+			  })[]
+			| null;
 		open: (id: string) => void;
 		chat: (id: string, trigger: HTMLElement) => void;
 		add?: () => void;
@@ -57,6 +64,7 @@
 	<hx-div class="cards">
 		{#each cards as { agent, source } (agent.id)}
 			<AgentCard
+				map={source?.itemId ? maps?.get(source.itemId) : undefined}
 				{agent}
 				{source}
 				open={() => open(agent.id)}
