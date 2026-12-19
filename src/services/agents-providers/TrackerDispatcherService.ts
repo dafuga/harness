@@ -9,6 +9,7 @@ import type {
 	TrackerDueGrant,
 	TrackerLaunchRequest
 } from './TrackerDispatcherService.types';
+import { gateCapabilityPreflight } from './tracker-dispatcher-service/capabilityPreflight';
 import { canonicalNode, skip } from './tracker-dispatcher-service/launchEligibility';
 import { requestLaunch } from './tracker-dispatcher-service/launchIntent';
 import { claimLaunch, prepareRetry } from './tracker-dispatcher-service/runClaim';
@@ -23,15 +24,27 @@ export class TrackerDispatcherService {
 	) {}
 
 	request(itemId: string, request: TrackerLaunchRequest): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) =>
-			requestLaunch(snapshot, request, this.policy, this.policy.now())
-		);
+		return this.store.update(itemId, (snapshot) => {
+			const now = this.policy.now();
+			return gateCapabilityPreflight(
+				snapshot,
+				requestLaunch(snapshot, request, this.policy, now),
+				this.policy,
+				now
+			);
+		});
 	}
 
 	claim(itemId: string, token: string, grant?: TrackerDueGrant): Promise<TrackerDispatchResult> {
-		return this.store.update(itemId, (snapshot) =>
-			claimLaunch(snapshot, { token, grant }, this.policy, this.policy.now())
-		);
+		return this.store.update(itemId, (snapshot) => {
+			const now = this.policy.now();
+			return gateCapabilityPreflight(
+				snapshot,
+				claimLaunch(snapshot, { token, grant }, this.policy, now),
+				this.policy,
+				now
+			);
+		});
 	}
 
 	prepare(
@@ -42,7 +55,13 @@ export class TrackerDispatcherService {
 		return this.store.update(itemId, (snapshot) => {
 			const run = this.currentRun(snapshot, attempt);
 			if (!run) return skip('ignored', 'attempt changed or is not owned by this computer');
-			return prepareRetry(snapshot, { run, grant }, this.policy, this.policy.now());
+			const now = this.policy.now();
+			return gateCapabilityPreflight(
+				snapshot,
+				prepareRetry(snapshot, { run, grant }, this.policy, now),
+				this.policy,
+				now
+			);
 		});
 	}
 
@@ -54,7 +73,13 @@ export class TrackerDispatcherService {
 		return this.store.update(itemId, (snapshot) => {
 			const run = this.currentRun(snapshot, attempt);
 			if (!run) return skip('ignored', 'attempt changed or is not owned by this computer');
-			return transitionRun(snapshot, run, event, { policy: this.policy, now: this.policy.now() });
+			const now = this.policy.now();
+			return gateCapabilityPreflight(
+				snapshot,
+				transitionRun(snapshot, run, event, { policy: this.policy, now }),
+				this.policy,
+				now
+			);
 		});
 	}
 
@@ -79,6 +104,8 @@ export class TrackerDispatcherService {
 
 export type {
 	TrackerAttemptVersion,
+	TrackerCapabilityPreflightFailure,
+	TrackerDispatchCosAlert,
 	TrackerDispatchDecision,
 	TrackerDispatchEvent,
 	TrackerDispatchItem,
