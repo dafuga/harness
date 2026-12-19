@@ -18,7 +18,7 @@ export type HubWorkerApiFactoryName =
 	| 'DownloadsFactory'
 	| 'AccountSyncFactory'
 	| 'SecureBrowserServerFactory'
-	| 'FeedbackFactory';
+	| 'FeedbackServerFactory';
 
 export type LegacyServerFactoryName =
 	| 'CloudGrantsFactory'

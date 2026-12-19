@@ -1,33 +1,45 @@
-import { json } from '@sveltejs/kit';
+import type { HomeDeps } from '../../routes/api/hub-home/homePolicy.types';
+import { env } from '$env/dynamic/private';
+import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
+import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
+import { queueChat } from '../../routes/api/hub-home/homeChatStore';
+import { ringAccount } from '../../routes/api/sync/syncAccount';
+import { prepareFeedback, feedbackResult } from './FeedbackServerFactory';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
-const VALID_CATEGORIES = new Set(['bug', 'design', 'idea']);
+const reply = (status: number, received = false) =>
+	Response.json({ received }, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
-/** FeedbackFactory handler: validates and acknowledges Hub feedback submissions. */
-export async function serveFeedback({ request }: HubApiFactoryEvent): Promise<Response> {
-	let body: Record<string, unknown>;
+export async function serveFeedback({ request, platform }: HubApiFactoryEvent): Promise<Response> {
+	const config = hubEnvConfig({ ...env, ...platform?.env });
+	return submitFeedback(request, {
+		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
+		sessions: overviewSessions(config),
+		db: config.DB,
+		accounts: config.ACCOUNT_SYNC,
+		now: Date.now()
+	});
+}
+
+export async function submitFeedback(
+	request: Request,
+	deps: Pick<HomeDeps, 'ownerId' | 'sessions' | 'db' | 'accounts' | 'now'>
+) {
+	let input: unknown;
 	try {
-		body = (await request.json()) as Record<string, unknown>;
+		input = JSON.parse(await readOverviewText(request, 8192));
 	} catch {
-		return json({ ok: false, error: 'Invalid JSON body.' }, { status: 400 });
+		return reply(400);
 	}
-	const note = typeof body.note === 'string' ? body.note.trim() : '';
-	const category = typeof body.category === 'string' ? body.category : '';
-	const route = typeof body.route === 'string' ? body.route : '/';
-	if (!note) {
-		return json({ ok: false, error: 'Feedback note is required.' }, { status: 400 });
-	}
-	if (!VALID_CATEGORIES.has(category)) {
-		return json({ ok: false, error: 'Invalid feedback category.' }, { status: 400 });
-	}
-	return json(
-		{
-			ok: true,
-			id: `fb_${Date.now().toString(36)}`,
-			receivedAt: new Date().toISOString(),
-			category,
-			route
-		},
-		{ status: 201 }
-	);
+	const session = await deps.sessions?.resolve(request);
+	if (!session || session.actor.id !== deps.ownerId) return reply(403);
+	const actor = session.actor.id;
+	const intent = await prepareFeedback(input, actor);
+	if (!intent) return reply(400);
+	if (!deps.db) return reply(503);
+	const receipt = await queueChat(deps.db, actor, intent, deps.now);
+	if (receipt?.status === 'queued') await ringAccount(deps.accounts ?? null, actor, 'chat');
+	const result = feedbackResult(intent, receipt);
+	return reply(result.status, result.received);
 }
