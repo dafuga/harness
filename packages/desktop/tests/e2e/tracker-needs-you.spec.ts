@@ -7,6 +7,7 @@ import {
 	verifyScheduledChat
 } from './support/trackerWorkEvidence';
 import { openHomeNeeds } from './support/homeNeeds';
+import { openHomeAccount } from './support/homeProjects';
 import { trackerWorkFixture } from './support/trackerWorkFixture';
 import { macSpecPage, phoneSpecPage, specItem, specTracker } from './support/viewSpecInboxFixture';
 
@@ -55,9 +56,9 @@ for (const name of ['mac', 'iphone'] as const)
 			const messages = await trackerWorkFixture(page, name, () => waiting);
 			await blockedSection(page, name);
 			await page.goto('/');
-			const home = await openHomeNeeds(page);
+			let home = await openHomeNeeds(page);
 			if (name === 'iphone') {
-				await expect(home.count).toHaveText('1');
+				expect(home.countText).toBe('1');
 				await expect(home.waiting).toBeVisible();
 				await expect(home.waiting).toContainText('Approve the service spec');
 				await capturePlanWork(page, name, 'home');
@@ -68,15 +69,14 @@ for (const name of ['mac', 'iphone'] as const)
 				expect(cleared.ok).toBe(true);
 				waiting.length = 0;
 				await page.reload();
-				await openHomeNeeds(page);
+				home = await openHomeNeeds(page);
 			}
-			await expect(home.count).toHaveText('0');
-			await expect(home.numbers).toContainText('Nothing waiting');
+			expect(home.countText).toBe('0');
 			await expect(home.waiting).toHaveCount(0);
 			await capturePlanWork(page, name, 'home-empty');
 			if (name === 'iphone') {
-				await page.getByRole('button', { name: 'Account', exact: true }).click();
-				await page.getByRole('link', { name: 'Plans and schedule', exact: true }).click();
+				const account = await openHomeAccount(page);
+				await account.getByRole('link', { name: 'Plans and schedule', exact: true }).click();
 			}
 			if (name === 'mac') await verifyBoardPages(page, messages);
 			else {

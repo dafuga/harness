@@ -1,4 +1,5 @@
 import { expect, type Page } from '../../../../test/support/browserTest';
+import { openHomeAccount } from './support/homeProjects';
 import type { Call, Phone } from './ui-remote-phone.spec.types';
 
 export const made = async (page: Page, op: string) =>
@@ -16,9 +17,8 @@ export const fits = (page: Page) =>
 	page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 export const home = (page: Page) => page.getByRole('heading', { name: 'Home', exact: true });
 export async function openConnection(page: Page) {
-	const account = page.getByRole('button', { name: 'Account', exact: true });
-	if ((await account.getAttribute('aria-expanded')) !== 'true') await account.click();
-	await page.getByRole('button', { name: 'Connection', exact: true }).click();
+	const account = await openHomeAccount(page);
+	await account.getByRole('button', { name: 'Connection', exact: true }).click();
 	return page.getByRole('dialog', { name: 'Connection', exact: true });
 }
 

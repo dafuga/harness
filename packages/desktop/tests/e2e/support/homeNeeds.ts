@@ -1,16 +1,17 @@
-import type { Page } from '../../../../../test/support/browserTest';
+import { expect, type Page } from '../../../../../test/support/browserTest';
 
-/** Opens Tasks and presses its Needs you count to show the waiting items. */
+/** Reads the Needs you summary count on Home, then opens Duet Tasks to inspect waiting items. */
 export async function openHomeNeeds(page: Page) {
+	const summary = page.getByRole('list', { name: 'Summary', exact: true });
+	const needs = summary.getByRole('listitem').filter({ hasText: /^Needs you\b/ });
+	await expect(needs).toBeVisible();
+	const countText = ((await needs.textContent()) ?? '').replace(/\D+/g, '');
 	await page.getByRole('button', { name: /^Tasks(?: \d+)?$/ }).click();
-	const numbers = page.getByRole('region', { name: 'Overall numbers', exact: true });
-	const stat = numbers.locator('.hb-stat-needs');
-	await stat.click();
+	const list = page.getByRole('region', { name: 'Tasks list', exact: true });
+	await expect(list).toBeVisible();
 	return {
-		numbers,
-		count: stat.locator('.hb-number'),
-		waiting: page
-			.getByRole('region', { name: 'Needs you', exact: true })
-			.locator('.hb-card[data-needs]')
+		countText,
+		list,
+		waiting: list.locator('article').filter({ hasText: 'Needs input' })
 	};
 }

@@ -1,7 +1,7 @@
 import type { Call, Event } from './ui-hosted.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { todayIso } from '../../../reports/src/lib/projects-sessions/hub-home/hubCalendarModel';
-import { openHomeProjects } from './support/homeProjects';
+import { openHomeAccount, openHomeProjects } from './support/homeProjects';
 import { tasks } from './app-board-fixture';
 import {
 	alpha,
@@ -33,11 +33,10 @@ async function expectSignedInHome(page: Page) {
 	await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
 	await captureSignedInHome(page);
 	await tasks(page, 'mac').click();
-	const asked = page.getByRole('region', { name: 'Needs you', exact: true });
-	await expect(
-		asked.locator('.hb-card[data-needs]').filter({ hasText: 'Review the launch plan' })
-	).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Overall numbers' })).toContainText('Needs you');
+	const list = page.getByRole('region', { name: 'Tasks list', exact: true });
+	await expect(list.locator('article').filter({ hasText: 'Review the launch plan' })).toContainText(
+		'Needs input'
+	);
 	await expect(page.getByRole('heading', { name: 'Harness', exact: true })).toHaveCount(0);
 	const projects = await openHomeProjects(page);
 	await expect(projects.getByRole('button', { name: 'Open Gamma', exact: true })).toBeVisible();
@@ -88,8 +87,8 @@ test('desktop Google sign-in gates direct links and lands on Home', async ({ pag
 	await expect(projects.getByRole('link', { name: 'Open Tracker Orion' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(projects).toHaveCount(0);
-	await page.getByRole('button', { name: 'Account', exact: true }).click();
-	await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+	const account = await openHomeAccount(page);
+	await account.getByRole('button', { name: 'Sign out', exact: true }).click();
 	await expect(google).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toHaveCount(0);
 });
