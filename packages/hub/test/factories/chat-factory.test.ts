@@ -1,0 +1,79 @@
+import { expect, test } from 'vitest';
+import { ChatFactory as chat } from '../../src/lib/factories/chatFactory';
+import { ChatServerFactory as server } from '../../src/lib/factories/chatServerFactory';
+import type { ChatScope } from '../../src/lib/factories/chatFactory.types';
+
+const scope: ChatScope = {
+	accountId: 'owner',
+	instanceId: 'mb2#104',
+	target: 'agent',
+	agentId: 'harbor',
+	itemId: 'task-1'
+};
+const id = '548e9822-86b2-4b55-9a7f-beedac7525b8';
+const draft = chat.edit([], scope, id, 'hello')[0];
+const message = { id: 'a', text: 'one', at: '2026-12-01T01:00:00Z', from: 'you' as const };
+const history = {
+	scope,
+	messages: [{ ...message, id: 'c', at: '2026-12-01T02:00:00Z' }, message, { ...message, id: 'b' }]
+};
+
+test('stable chronology without mutating history or inventing unavailable messages', () => {
+	expect(server.read(scope, history)?.map((m) => m.id)).toEqual(['a', 'b', 'c']);
+	expect(history.messages[0].id).toBe('c');
+	expect(chat.project(scope, null, []).messages).toBeNull();
+	expect(chat.project(scope, { scope, messages: [] }, []).messages).toEqual([]);
+});
+
+test.each([
+	{ accountId: 'other' },
+	{ instanceId: 'mb2#105' },
+	{ agentId: 'other' },
+	{ itemId: 'other' },
+	{ target: 'task' as const }
+])('switching %o isolates drafts, receipts and history', (change) => {
+	const other = { ...scope, ...change };
+	const drafts = chat.edit([draft], other, 'other', 'second');
+	expect(chat.project(other, history, drafts)).toMatchObject({
+		messages: null,
+		draft: { text: 'second' }
+	});
+	expect(chat.project(scope, history, drafts).draft).toEqual(draft);
+	expect(server.read(other, history)).toBeNull();
+	const sending = chat.send(draft)!.draft;
+	expect(chat.receive(sending, { scope: other, id, status: 'sent' })).toBe(sending);
+	expect(chat.transcribe(draft, { ...draft, scope: other }, 'speech')).toBe(draft);
+});
+
+test('speech binds to the original draft and failed sends retry the same immutable intent', () => {
+	const speech = chat.speech(draft)!;
+	const edited = chat.edit([draft], scope, 'ignored', 'new')[0];
+	expect(chat.transcribe(edited, speech, 'late')).toBe(edited);
+	const merged = chat.transcribe(draft, speech, 'there');
+	expect(merged).toMatchObject({ text: 'hello there', id });
+	const first = chat.send(merged)!;
+	const queued = chat.receive(first.draft, { scope, id, status: 'queued' })!;
+	expect(queued.state).toBe('accepted');
+	expect(chat.send(queued)).toBeNull();
+	expect(chat.receive(queued, { scope, id: 'other', status: 'sent' })).toBe(queued);
+	for (const status of ['refused', 'unconfirmed'] as const) {
+		const failed = chat.receive(queued, { scope, id, status })!;
+		expect(chat.edit([failed], scope, 'new', 'changed')).toEqual([failed]);
+		expect(chat.send(failed)).toEqual(first);
+	}
+	expect(chat.receive(queued, { scope, id, status: 'sent' })).toBeNull();
+});
+
+test('invalid or ambiguous targets never become a save intent', () => {
+	const intent = chat.send(draft)!.intent;
+	for (const invalid of [
+		{ accountId: 'other' },
+		{ instanceId: '' },
+		{ agentId: 'cos' },
+		{ target: 'both' },
+		{ itemId: ' ' }
+	])
+		expect(server.prepare('owner', { ...intent, scope: { ...scope, ...invalid } })).toBeNull();
+	expect(server.prepare('owner', { ...intent, id: '' })).toBeNull();
+	expect(server.prepare('owner', { ...intent, actor: 'owner' })).toBeNull();
+});
