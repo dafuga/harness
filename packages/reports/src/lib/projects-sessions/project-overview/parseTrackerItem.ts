@@ -20,6 +20,7 @@ import {
 	requiredTime
 } from './trackerFieldValues';
 import { ITEM_STATUSES } from './trackerReadTargets';
+import { isIncludedItem } from './projectOverviewPrivacy';
 
 /** One Tracker item with only the fields the overview reads. Rejects a malformed one. */
 export function parseTrackerItem(
@@ -27,7 +28,7 @@ export function parseTrackerItem(
 	includeHomeFields: boolean
 ): Tracker.TrackerItemRecord {
 	const row = asRecord(value, 'item');
-	return {
+	const item: Tracker.TrackerItemRecord = {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
 		...itemStatus(row.status, includeHomeFields),
@@ -45,6 +46,11 @@ export function parseTrackerItem(
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
+	if (!includeHomeFields && row.stage !== undefined && isIncludedItem(item)) {
+		item.stage = trackerStageSchema.safeParse(row.stage).data ?? null;
+		item.planning = trackerPlanningSchema.safeParse(row.planning).data;
+	}
+	return item;
 }
 
 /** On Home an unknown status must not hide the item, or fail the whole list: it counts as open. */
