@@ -1,0 +1,356 @@
+{
+	"schemaVersion": 1,
+	"name": "VaultServerFactory",
+	"summary": "On the Server side of Harness Hub, carries an agent's request to the owner's phone and the signed answer back via POST /api/cloud-grants/[action], without ever seeing a secret.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"requests"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-request-and-emit-read-intent",
+			"summary": "Check account and authorized scope on the typed request record and correlation id, and emit a scoped typed read intent for requests in cloud_grants through POST /api/cloud-grants/[action]; no fallback to sample data, no arbitrary paths or command execution, and never see or output a secret.",
+			"kind": "code",
+			"inputs": [
+				"request",
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId"
+			],
+			"outputs": [
+				"validatedRequest",
+				"readIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "consume-read-receipt",
+			"summary": "Require a matching trusted host receipt for the read intent before trusting the stored request, then emit a scoped typed delivery intent for the calling Hub handler to carry the request to the phone; the handler owns the real IO.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"readIntent",
+				"readReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"storedRequest",
+				"deliveryIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-request-and-emit-read-intent"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "verify-signed-answer",
+			"summary": "Check account and authorized scope again, verify the signed answer matches the stored request and correlation id, and refuse any answer not signed by the phone; emit a scoped typed write intent only for a verified signed answer, never outputting a secret. Fail closed on mismatched host verification, replay or expiry. Never trust a client verified flag.",
+			"kind": "code",
+			"inputs": [
+				"signedAnswer",
+				"storedRequest",
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId",
+				"verificationReceipt"
+			],
+			"outputs": [
+				"verifiedAnswer",
+				"writeIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"consume-read-receipt"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "record-outcome-after-write-receipt",
+			"summary": "Require a matching trusted host receipt for the write intent before reporting success; emit the intent for the calling handler to record the request and signed answer, then report approved, denied or expired, granting nothing if nobody answers in time.",
+			"kind": "code",
+			"inputs": [
+				"verifiedAnswer",
+				"writeIntent",
+				"writeReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"approved",
+				"denied",
+				"expired"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"verify-signed-answer"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "request",
+				"type": "object",
+				"description": "Typed agent request record to carry to the phone; contains no secret."
+			},
+			{
+				"name": "signedAnswer",
+				"type": "object",
+				"description": "Typed signed answer record returned from the phone for the same correlationId."
+			},
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Actor making the request or signing the answer; checked against the account and authorized scope."
+			},
+			{
+				"name": "account",
+				"type": "string",
+				"description": "Account checked before every read and write; no fallback to sample data."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope checked before every read and write and attached to every scoped typed intent."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id matching the request, signed answer, typed intents and host receipts."
+			},
+			{
+				"name": "readReceipt",
+				"type": "object",
+				"description": "Trusted host receipt matching the scoped read intent and correlationId, required before trusting the stored request."
+			},
+			{
+				"name": "writeReceipt",
+				"type": "object",
+				"description": "Trusted host receipt matching the scoped write intent and correlationId, required before reporting success."
+			},
+			{
+				"name": "verificationReceipt",
+				"type": "object",
+				"description": "Trusted host signature verification bound to request, actor, account, answer digest, expiry, one-use status and correlation id."
+			}
+		],
+		"outputs": [
+			{
+				"name": "approved",
+				"type": "string",
+				"description": "Outcome when the phone signs approval and a matching write receipt is received."
+			},
+			{
+				"name": "denied",
+				"type": "string",
+				"description": "Outcome when the phone signs denial, or an unsigned answer is refused."
+			},
+			{
+				"name": "expired",
+				"type": "string",
+				"description": "Outcome when nobody answers in time; the request ends and nothing is granted."
+			},
+			{
+				"name": "readIntent",
+				"type": "object",
+				"description": "Scoped typed read intent for the calling Hub handler to read the request from cloud_grants."
+			},
+			{
+				"name": "deliveryIntent",
+				"type": "object",
+				"description": "Scoped typed delivery intent for the calling Hub handler to carry the request to the phone."
+			},
+			{
+				"name": "writeIntent",
+				"type": "object",
+				"description": "Scoped typed write intent for the calling Hub handler to record the request and verified signed answer."
+			}
+		],
+		"errors": [
+			{
+				"code": "UNSIGNED_ANSWER",
+				"when": "The answer is not signed by your phone."
+			},
+			{
+				"code": "REQUEST_EXPIRED",
+				"when": "Nobody answers in time; the request ends and nothing is granted."
+			},
+			{
+				"code": "SCOPE_CHECK_FAILED",
+				"when": "The account or authorized scope does not match the actor or request."
+			},
+			{
+				"code": "HOST_RECEIPT_MISMATCH",
+				"when": "A trusted host receipt is missing or does not match the intent and correlationId."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"approved",
+			"denied",
+			"expired"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Request carried to the phone and waiting for a signed answer; no secret is seen."
+			},
+			{
+				"id": "approved",
+				"description": "Signed answer approves and the matching write receipt is received."
+			},
+			{
+				"id": "denied",
+				"description": "Signed answer denies, or an unsigned answer is refused."
+			},
+			{
+				"id": "expired",
+				"description": "Nobody answers in time; the request ends and nothing is granted."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "approved",
+				"on": "signed answer approved with matching trusted host receipt"
+			},
+			{
+				"from": "waiting",
+				"to": "denied",
+				"on": "signed answer denied with matching trusted host receipt"
+			},
+			{
+				"from": "waiting",
+				"to": "denied",
+				"on": "signed answer is not signed by the phone and is refused"
+			},
+			{
+				"from": "waiting",
+				"to": "expired",
+				"on": "nobody answers in time"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "approved",
+			"steps": [
+				"validate-request-and-emit-read-intent",
+				"consume-read-receipt",
+				"verify-signed-answer",
+				"record-outcome-after-write-receipt"
+			],
+			"description": "The agent request is validated and carried to the phone, the signed approval is verified, and approved is reported only after a matching write receipt."
+		},
+		{
+			"name": "denied",
+			"steps": [
+				"validate-request-and-emit-read-intent",
+				"consume-read-receipt",
+				"verify-signed-answer",
+				"record-outcome-after-write-receipt"
+			],
+			"description": "The phone signs a denial; the verified denial is recorded through a scoped write intent and denied is reported only after a matching write receipt."
+		},
+		{
+			"name": "expired",
+			"steps": [
+				"validate-request-and-emit-read-intent",
+				"consume-read-receipt"
+			],
+			"description": "The request is carried to the phone but nobody answers in time; it ends as expired and nothing is granted."
+		},
+		{
+			"name": "unsigned-answer-refused",
+			"steps": [
+				"validate-request-and-emit-read-intent",
+				"consume-read-receipt",
+				"verify-signed-answer"
+			],
+			"description": "The returned answer is not signed by the phone, so it is refused, no write intent is emitted, and nothing is granted."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-request-and-emit-read-intent",
+			"failure": "The account or authorized scope does not match the actor or request.",
+			"handling": "Refuse before any read intent is emitted; no fallback to sample data."
+		},
+		{
+			"action": "consume-read-receipt",
+			"failure": "The read receipt is missing or does not match the read intent and correlationId.",
+			"handling": "Do not trust the stored request and do not emit a delivery intent."
+		},
+		{
+			"action": "verify-signed-answer",
+			"failure": "The answer is not signed by your phone.",
+			"handling": "Refuse it, grant nothing, emit no write intent, and report denied."
+		},
+		{
+			"action": "consume-read-receipt",
+			"failure": "Nobody answers in time.",
+			"handling": "Expire the request, end it as expired, and grant nothing."
+		},
+		{
+			"action": "record-outcome-after-write-receipt",
+			"failure": "The write receipt is missing or does not match the write intent and correlationId.",
+			"handling": "Do not report success; stop with a host receipt mismatch."
+		}
+	],
+	"data": [
+		{
+			"name": "requests",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"actor",
+				"account",
+				"authorizedScope",
+				"request",
+				"status"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "signedAnswers",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"actor",
+				"account",
+				"authorizedScope",
+				"signedAnswer",
+				"decision",
+				"writeReceipt"
+			],
+			"persistence": "database"
+		}
+	]
+}

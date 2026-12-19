@@ -33,13 +33,13 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	HubApiGatewayFactory: ['/api/[...path]'],
 	PersonalApiFactory: ['/api/hub-personal'],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
-	SpeechTranscriptionFactory: ['/api/speech'],
+	SpeechServerFactory: ['/api/speech'],
 	TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries'],
-	OutgoingDraftsFactory: ['/api/outgoing-drafts'],
-	CloudGrantsFactory: ['/api/cloud-grants/[action]'],
+	MessagesServerFactory: ['/api/outgoing-drafts'],
+	VaultServerFactory: ['/api/cloud-grants/[action]'],
 	DownloadsFactory: ['/downloads/[asset]'],
 	AccountSyncFactory: ['/api/sync/v1/[...path]'],
-	ProtectedBrowserFactory: ['/api/protected-browser']
+	SecureBrowserServerFactory: ['/api/protected-browser']
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
@@ -48,13 +48,13 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'AgentsFactory',
 	'PersonalApiFactory',
 	'PushNotificationsFactory',
-	'SpeechTranscriptionFactory',
+	'SpeechServerFactory',
 	'TrackerOverviewFactory',
-	'OutgoingDraftsFactory',
-	'CloudGrantsFactory',
+	'MessagesServerFactory',
+	'VaultServerFactory',
 	'DownloadsFactory',
 	'AccountSyncFactory',
-	'ProtectedBrowserFactory',
+	'SecureBrowserServerFactory',
 	'FeedbackFactory',
 	'ExplorerFactory'
 ]);
