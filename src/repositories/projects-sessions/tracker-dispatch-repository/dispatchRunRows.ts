@@ -95,8 +95,7 @@ export function legacyDispatchRuns(database: SqliteDatabase, node: string, cutof
 	return localRows(
 		database,
 		`WHERE m.k IS NULL AND r.auto_token IS NOT NULL
-		AND r.cli IN ('codex','claude')
-		AND ((r.state IN ('running','verifying') AND r.tmux IS NOT NULL AND r.started_at IS NOT NULL)
+		AND ((r.cli IN ('codex','claude') AND r.state IN ('running','verifying') AND r.tmux IS NOT NULL AND r.started_at IS NOT NULL)
 			OR (${legacyUnstarted} AND r.queued_at <= ?))`,
 		cutoff
 	).map((row) => receipt(row, node));

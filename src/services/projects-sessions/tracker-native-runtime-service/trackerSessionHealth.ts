@@ -58,7 +58,11 @@ function itemHealth(
 		return pending && overdueLaunch(snapshot, item, pending);
 	if (pending && waitingForPriorRequest(item, snapshot.now - pending.at)) return undefined;
 	const issue = missingIssue(snapshot, item, history);
-	return target === snapshot.host
+	return issue && assignTarget(issue, target, snapshot.host);
+}
+
+function assignTarget(issue: TrackerSessionHealthIssue, target: string, host: string) {
+	return target === host
 		? issue
 		: {
 				...issue,
@@ -111,6 +115,7 @@ function pendingLaunch(
 			(run) =>
 				run.node === snapshot.host &&
 				run.state === 'queued' &&
+				(!item.auto || run.auto_token === item.auto) &&
 				!snapshot.panes.some(({ name, live }) => live && name === run.tmux)
 		)
 		.at(-1);
@@ -140,28 +145,38 @@ function stalledIssue(
 	{ at, run }: { at: number; run?: TrackerListedRun },
 	recovering: boolean
 ): TrackerSessionHealthIssue {
+	const cause = run?.failure_reason ? ` (${run.failure_reason})` : '';
 	return {
 		item_id: item.id,
 		host,
 		kind: 'launch-stuck',
 		session: run?.tmux ?? null,
 		reason: run
-			? `Tracker run #${run.id} has been queued for over ${recovering ? 30 : 10} minutes without a live session.`
+			? `Tracker run #${run.id} has been queued for over ${recovering ? 30 : 10} minutes without a live session${cause}.`
 			: 'Launch already requested for over 10 minutes without a run.',
 		identity: `${run?.id ?? 'request'}:${at}`
 	};
+}
+
+function localActiveRun(history: readonly TrackerListedRun[], host: string) {
+	return history
+		.filter(({ node, state }) => node === host && ['running', 'verifying'].includes(state))
+		.at(-1);
+}
+
+function withinStartGrace(run: TrackerListedRun | undefined, now: number) {
+	return run?.started_at != null && now - run.started_at < 5 * recoveryPollInterval;
 }
 
 function missingIssue(
 	{ host, now, scheduleAt }: TrackerSessionHealthSnapshot,
 	item: TrackerItem,
 	history: readonly TrackerListedRun[]
-): TrackerSessionHealthIssue {
-	const localActive = history.some(
-		({ node, state }) => node === host && ['running', 'verifying'].includes(state)
-	);
-	const latest = history.at(-1);
-	const changedAt = scheduleAt(item.id);
+): TrackerSessionHealthIssue | undefined {
+	const activeRun = localActiveRun(history, host);
+	if (withinStartGrace(activeRun, now)) return undefined;
+	const latest = activeRun ?? history.at(-1);
+	const changedAt = activeRun?.started_at ?? scheduleAt(item.id);
 	const hasBrief = hasRecoveryBrief(item, latest);
 	const hold = recoveryHold(item, latest, { changedAt, now });
 	const aged = eligibleRecoveryAge(item, latest, now - changedAt);
@@ -170,9 +185,9 @@ function missingIssue(
 		host,
 		kind: 'missing',
 		session: latest?.tmux ?? null,
-		reason: missingReason({ localActive, hasBrief, hold }),
+		reason: missingReason({ activeRun, hasBrief, hold }),
 		identity: `${latest?.id ?? 'no-run'}:${changedAt}`,
-		...missingDisposition({ localActive, aged, hasBrief, hold })
+		...missingDisposition({ localActive: Boolean(activeRun), aged, hasBrief, hold })
 	};
 }
 
@@ -202,16 +217,16 @@ function eligibleRecoveryAge(item: TrackerItem, latest: TrackerListedRun | undef
 }
 
 function missingReason({
-	localActive,
+	activeRun,
 	hasBrief,
 	hold
 }: {
-	localActive: boolean;
+	activeRun?: TrackerListedRun;
 	hasBrief: boolean;
 	hold: string | null;
 }) {
-	if (localActive)
-		return 'Tracker run has no live tmux session. The launcher has not settled the run.';
+	if (activeRun)
+		return `Tracker run #${activeRun.id} has no live tmux session. The launcher has not settled the run.`;
 	const reason = 'In-progress item has no live run or session.';
 	if (hold) return reason + ` Recovery held: ${hold}.`;
 	if (!hasBrief) return reason + ' No launch brief is available.';

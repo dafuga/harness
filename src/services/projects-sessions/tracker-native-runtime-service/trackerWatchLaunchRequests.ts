@@ -151,19 +151,18 @@ export function watchLaunchRequests(
 	return added;
 }
 
-function launchWaitReason({
-	auto,
-	due,
-	held,
-	kind,
-	computer,
-	minutes
-}: ReturnType<typeof unclaimedRequests>[number] & { kind: string; minutes: number }) {
+function launchWaitReason(
+	{ auto, due, held, computer }: ReturnType<typeof unclaimedRequests>[number],
+	kind: string,
+	minutes: number,
+	run?: ReturnType<TrackerRunReadRepository['list']>[number]
+) {
 	if (kind === launchWithoutRunKind)
 		return `Launch request has had no run on ${computer} for at least 60 seconds.`;
 	if (!auto && !due)
 		return `Urgent task has had no started run for more than ${minutes} minutes${held ? ' (auto-launch paused)' : ''}.`;
-	return `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run.`;
+	const tag = run ? ` (run #${run.id}${run.failure_reason ? `: ${run.failure_reason}` : ''})` : '';
+	return `Launch on ${computer} has been queued for more than ${minutes} minutes without a started run${tag}.`;
 }
 
 function classifyLaunchWait(
@@ -172,17 +171,17 @@ function classifyLaunchWait(
 ) {
 	const urgent = request.priority === 'urgent';
 	const wait = urgent ? urgentQueueGrace : overdueQueueGrace;
-	const stillQueued = !attempts.length || attempts.some((run) => run.state === 'queued');
-	if (request.age > wait && stillQueued && !attempts.some((run) => run.started_at != null)) {
+	const run = attempts.filter((attempt) => attempt.state === 'queued').at(-1);
+	const blocked = (!attempts.length || run) && !attempts.some((r) => r.started_at != null);
+	if (request.age > wait && blocked) {
 		const kind = urgent ? urgentQueueAlertKind : launchQueueStuckKind;
-		return { kind, reason: launchWaitReason({ ...request, kind, minutes: wait / requestGrace }) };
+		return { kind, reason: launchWaitReason(request, kind, wait / requestGrace, run) };
 	}
-	if (request.source === 'manual' && !attempts.length)
-		return {
-			kind: launchWithoutRunKind,
-			reason: launchWaitReason({ ...request, kind: launchWithoutRunKind, minutes: 1 })
-		};
-	return undefined;
+	if (request.source !== 'manual' || attempts.length) return undefined;
+	return {
+		kind: launchWithoutRunKind,
+		reason: launchWaitReason(request, launchWithoutRunKind, 1)
+	};
 }
 
 function retainLaunchAlerts(store: TrackerPersistenceService, kind: string, active: Set<string>) {

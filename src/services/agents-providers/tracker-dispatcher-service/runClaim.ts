@@ -14,6 +14,7 @@ import {
 	continuesStartedRun,
 	dueItemHold,
 	hasOpenSession,
+	inactive,
 	matchesRequest,
 	minute,
 	ownsLaunch,
@@ -59,7 +60,7 @@ export function prepareRetry(
 	if (!awaitingRetry(run)) {
 		return skip('ignored', 'attempt is no longer awaiting dispatch');
 	}
-	if (!item || item.launch?.token !== run.auto_token)
+	if (!item || item.launch?.token !== run.auto_token || inactive(item))
 		return retireUnstartedRun(snapshot, run, { policy, now });
 	const itemHold = schedulingHold(item, now);
 	if (itemHold)
@@ -95,11 +96,12 @@ export function retireUnstartedRun(
 	const { now, policy } = clock;
 	if (!unstartedRun(snapshot, run))
 		return skip('ignored', 'attempt is no longer an unstarted launch');
-	if (item?.launch?.token !== run.auto_token)
+	if (cancelledBeforeStart(item, run))
 		return recordRun(
 			finishRun(run, { outcome: 'abandoned', reason: 'launch cancelled before startup', now })
 		);
 	if (
+		!item ||
 		!matchesRequest(item, run, policy) ||
 		now - (run.dispatch_at ?? run.queued_at) < launchStartupGrace
 	)
@@ -108,6 +110,10 @@ export function retireUnstartedRun(
 	if (run.dispatch_at !== undefined && startable(item))
 		return failRun(snapshot, run, { ...failure, startup: true }, clock);
 	return recordRun(finishRun(run, failure), { launch: null });
+}
+
+function cancelledBeforeStart(item: TrackerDispatchItem | null, run: TrackerRunReceipt) {
+	return !item || inactive(item) || item.launch?.token !== run.auto_token;
 }
 
 function expiredStart({ failure_reason: cause }: TrackerRunReceipt, now: number) {
