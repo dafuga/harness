@@ -2,7 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
-	import LoginPanel from './login-panel/LoginPanel.svelte';
+	import type { Snippet } from 'svelte';
+	let { children }: { children: Snippet } = $props();
 </script>
 
 <hx-main class="gate" aria-label="Sign in to Harness">
@@ -10,7 +11,7 @@
 		<hx-span class="logo"><BrandMark size={36} label="Harness" /></hx-span>
 		<hx-h1 class="title">Harness Hub</hx-h1>
 		<hx-p class="hint">See what your agents are doing, answer what they ask, from any device.</hx-p>
-		<LoginPanel compact />
+		{@render children()}
 		<hx-p class="hint">Use the same Google account on your phone and computer.</hx-p>
 	</hx-div>
 </hx-main>
