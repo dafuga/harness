@@ -56,8 +56,11 @@ final class Flow: XCTestCase {
         tap("Lock browser", "lock")
         XCTAssertTrue(app.staticTexts["Browser locked"].waitForExistence(timeout: 15))
         step("locked")
-        let code = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{6}")).firstMatch
-        XCTAssertTrue(code.waitForExistence(timeout: 20))
+        let approve = app.buttons["Approve"]
+        XCTAssertTrue(approve.waitForExistence(timeout: 25))
+        step("cloud-visible")
+        let code = app.descendants(matching: .any).matching(NSPredicate(format: "label MATCHES %@", "(?s).*(?<![0-9])[0-9]{6}(?![0-9]).*")).firstMatch
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
         tap("Approve", "cloud-request")
         XCTAssertTrue(app.buttons["Revoke"].waitForExistence(timeout: 15))
         step("cloud-approved")

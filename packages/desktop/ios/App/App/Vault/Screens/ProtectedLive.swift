@@ -10,6 +10,14 @@ enum ProtectedLive {
     static let origin = URL(string: "https://dafuga-harness.pages.dev")!
     static let session = HubAccountSession(origin: origin, vault: HubAccountKeychain(service: "com.dafuga.harness.test." + run))
     static let documents = URL.documentsDirectory
+    static func cloud(_ status: Int, _ data: Data) {
+        guard enabled else { return }
+        let value = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let count = (value?["requests"] as? [Any])?.count ?? -1
+        let stage = "cloud-\(status)-rows-\(count)"
+        try? Data(stage.utf8).write(to: documents.appending(path: "cloud-stage"), options: .atomic)
+    }
+
     static func trace(_ stage: String) {
         guard enabled else { return }
         try? Data(stage.utf8).write(to: documents.appending(path: "profile-stage"), options: .atomic)
