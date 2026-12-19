@@ -47,6 +47,7 @@ device=$(xcrun simctl create "Harness protected live $$" com.apple.CoreSimulator
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" >/dev/null
 xcrun simctl install "$device" "$app"
+bash "$support/probe.sh" "$support" "$device"
 notify() { xcrun simctl spawn "$device" notifyutil "$@"; }
 event=com.apple.BiometricKit.enrollmentChanged
 notify -s "$event" 1 -p "$event"

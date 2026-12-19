@@ -1,25 +1,21 @@
 import XCTest
-import LocalAuthentication
-import CryptoKit
 
 final class Flow: XCTestCase {
     private func step(_ name: String) { print("PHONE_STEP " + name) }
 
     @MainActor
-    func testBiometry() async throws {
-        let auth = LAContext()
-        auth.localizedFallbackTitle = ""
-        guard auth.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
-              auth.biometryType == .faceID else {
-            step("face-id-unavailable")
-            return XCTFail("Face ID enrollment was not observed")
-        }
+    func testBiometry() {
+        continueAfterFailure = false
+        let probe = XCUIApplication(bundleIdentifier: "com.harness.SimBiometry")
+        probe.launch()
+        defer { probe.terminate() }
+        let prompt = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["OK"]
+        if prompt.waitForExistence(timeout: 4) { prompt.tap() }
+        if probe.alerts.buttons["OK"].exists { probe.alerts.buttons["OK"].tap() }
+        XCTAssertTrue(probe.staticTexts["Enrolled"].waitForExistence(timeout: 5))
         step("face-id-enrolled")
-        step(SecureEnclave.isAvailable ? "enclave-available" : "enclave-unavailable")
-        let matched = try await auth.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
-                                                   localizedReason: "Verify Simulator Face ID")
-        XCTAssertTrue(matched)
-        if matched { step("face-id-matched") }
+        XCTAssertTrue(probe.staticTexts["Matched"].waitForExistence(timeout: 10))
+        step("face-id-matched")
     }
 
     @MainActor

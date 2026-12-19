@@ -1,7 +1,10 @@
 import { serveCloudGrant as POST } from '../../../../../packages/hub/src/lib/factories/serveCloudGrant';
 
 export default {
-	async fetch(request: Request, env: App.Platform['env'] & { END: string }) {
+	async fetch(
+		request: Request,
+		env: NonNullable<Parameters<typeof POST>[0]['platform']>['env'] & { END: string }
+	) {
 		const match = new URL(request.url).pathname.match(
 			/^\/api\/cloud-grants\/(request|status|list|approve|revoke)$/
 		);
