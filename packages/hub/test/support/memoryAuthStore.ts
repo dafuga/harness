@@ -130,12 +130,14 @@ function grants(rows: Rows<GrantState>): GrantStore {
 }
 
 function exchanges(rows: Rows<NativeExchangeRecord>): ExchangeStore {
+	const failures = new Map<string, number>();
 	const live = (id: string, now: number, status: string) => {
 		const record = rows.get(id);
 		return record && record.status === status && record.expiresAt > now ? record : null;
 	};
 	return {
 		async create(record) {
+			failures.delete(record.id);
 			rows.set(record.id, structuredClone(record));
 		},
 		async find(id) {
@@ -143,7 +145,14 @@ function exchanges(rows: Rows<NativeExchangeRecord>): ExchangeStore {
 		},
 		async approve(approval) {
 			const record = live(approval.id, approval.now, 'pending');
-			if (!record || record.codeHash !== approval.codeHash) return false;
+			if (!record) return false;
+			if (record.codeHash !== approval.codeHash) {
+				if (record.callback !== undefined) return false;
+				const count = (failures.get(record.id) ?? 0) + 1;
+				failures.set(record.id, count);
+				if (count >= 3) record.status = 'consumed';
+				return false;
+			}
 			Object.assign(record, {
 				status: 'approved',
 				subject: approval.subject,

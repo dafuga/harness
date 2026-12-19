@@ -97,6 +97,21 @@ function sessionTests(name: string, create: () => Promise<AuthStore>): void {
 function exchangeTests(name: string, create: () => Promise<AuthStore>): void {
 	const approval = { id: 'handoff-a', codeHash: 'code-hash', subject: actor.id, now: 2000 };
 
+	test.each([2, 3])(
+		`${name}: device code stops working on the third error (%i attempts)`,
+		async (wrong) => {
+			const { exchanges } = await create();
+			await exchanges.create(exchangeRecord());
+			const request = { ...approval, parentHash: 'session-a' };
+			const requests = Array.from({ length: wrong }, () =>
+				exchanges.approve({ ...request, codeHash: 'incorrect' })
+			);
+			expect(await Promise.all(requests)).toEqual(Array(wrong).fill(false));
+			expect(await exchanges.approve(request)).toBe(wrong < 3);
+			expect((await exchanges.claim(approval.id, approval.now)) !== null).toBe(wrong < 3);
+		}
+	);
+
 	test(`${name}: an exchange needs the matching code to be approved, once`, async () => {
 		const store = await create();
 		await store.exchanges.create(exchangeRecord());

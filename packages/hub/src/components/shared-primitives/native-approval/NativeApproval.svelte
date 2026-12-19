@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_xj7a4ijomv -->
 <script lang="ts">
+	import { deviceApproval } from '../../../lib/factories/SignInFactory';
 	import { onMount } from 'svelte';
 	import { browserAuth } from '../../../utils/accounts-access/browserAuth';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
@@ -9,7 +10,7 @@
 	let { handoffId }: { handoffId: string } = $props();
 	const { api, projects, session } = browserContext();
 	const auth = browserAuth(api);
-	let request = $state<'reading' | 'pending' | 'approved' | 'expired'>('reading');
+	let request = $state<'reading' | 'pending' | 'approved' | 'expired' | 'unavailable'>('reading');
 	let scope = $state('');
 	let code = $state('');
 	let error = $state('');
@@ -23,19 +24,18 @@
 			const asked = await auth.nativeRequest(handoffId);
 			scope = await nativeScope(asked.resource, projects);
 			request = asked.status;
-		} catch (cause) {
-			scope = await nativeScope(null, projects);
-			error = String(cause);
-			request = 'pending';
+		} catch {
+			request = 'unavailable';
 		}
 	});
 	/** The code is typed here and sent in a body. It is never part of an address. */
 	async function approve() {
-		if (busy || !code.trim()) return;
+		const approvedCode = deviceApproval(request, code, busy || framed || done);
+		if (!approvedCode) return;
 		busy = true;
 		error = '';
 		try {
-			await auth.nativeApprove(handoffId, code.trim().toUpperCase());
+			await auth.nativeApprove(handoffId, approvedCode);
 			done = true;
 			code = '';
 		} catch (cause) {
@@ -52,7 +52,9 @@
 			<hx-strong>Approved.</hx-strong> Return to your Harness device; it connects within a few seconds.
 			Signing out here also disconnects it.
 		</hx-p>{:else if request === 'reading'}<hx-p class="muted">Reading the request…</hx-p>
-	{:else if request === 'expired'}<hx-p>
+	{:else if request === 'unavailable'}<hx-p role="alert"
+			>Could not read the request. Reopen the link from your device to try again.</hx-p
+		>{:else if request === 'expired'}<hx-p>
 			<hx-strong>This request has expired.</hx-strong> Start again on your Harness device to get a new
 			code.
 		</hx-p>
@@ -91,7 +93,9 @@
 					spellcheck="false"
 				/></hx-label
 			>
-			<hx-button class="primary" disabled={busy || !code.trim()}>Approve this device</hx-button>
+			<hx-button class="primary" disabled={!deviceApproval(request, code, busy || framed || done)}
+				>Approve this device</hx-button
+			>
 			{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 		</hx-form>{/if}
 </hx-section>

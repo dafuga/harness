@@ -20,7 +20,8 @@ const files = [
 	'0003-auth-grant-generations.sql',
 	'0004-auth-email-proofs.sql',
 	'0006-account-devices.sql',
-	'0007-browser-session-devices.sql'
+	'0007-browser-session-devices.sql',
+	'0013-device-code-attempts.sql'
 ];
 const migrations = files.map((file) =>
 	readFileSync(new URL(`../../db/migrations/${file}`, import.meta.url), 'utf8')
@@ -129,7 +130,7 @@ test.skipIf(!sqlite)(
 		]) {
 			await store.sessions.create(browser);
 		}
-		engine.exec(migrations.at(-1)!);
+		engine.exec(migrations[files.indexOf('0007-browser-session-devices.sql')]!);
 		const [browser] = await store.sessions.devices(row.actor.id, now);
 		expect(browser).toEqual({
 			id: expect.stringMatching(/^[a-f0-9]{32}$/),

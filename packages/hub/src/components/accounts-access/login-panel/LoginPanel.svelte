@@ -3,6 +3,7 @@
 <!-- @harness-uid u_eet4jbpzn4 -->
 <script lang="ts">
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
+	import { signInState } from '../../../lib/factories/SignInFactory';
 	import { googleButton } from './googleButton';
 	import EmailProofPanel from '../../verification-evidence/EmailProofPanel.svelte';
 	let {
@@ -15,12 +16,13 @@
 	const status = $derived(session.status);
 	/** While an address waits for its code there is no Google button: the person finishes or cancels. */
 	const proof = $derived(session.emailProof);
+	const view = $derived(signInState(status, Boolean(proof)));
 	/**
 	 * Every rendering of the button has its own challenge: the nonce goes to Google, the CSRF
 	 * value returns with the credential. Where sign-in is not configured nothing is loaded.
 	 */
 	$effect(() => {
-		const clientId = status?.configured && !status.actor && !proof ? status.clientId : null;
+		const clientId = view.screen === 'google' ? view.clientId : null;
 		const element = holder;
 		if (!clientId || !element) return;
 		let stale = false;
@@ -46,13 +48,15 @@
 </script>
 
 <hx-section class={compact ? 'login-panel' : 'hub-card login-panel'}>
-	{#if !status}<hx-p class="muted" role={session.error ? 'alert' : undefined}>
+	{#if view.screen === 'checking'}<hx-p class="muted" role={session.error ? 'alert' : undefined}>
 			{session.error || 'Checking sign-in…'}
-		</hx-p>{:else if !status.configured}<hx-h2>Sign-in is not configured</hx-h2>
+		</hx-p>{:else if view.screen === 'unavailable'}<hx-h2>Sign-in is not configured</hx-h2>
 		<hx-p>
 			Google sign-in is not configured for this deployment. An administrator sets a Google client ID
 			and a session secret; until then nobody can sign in and no project is shown.
-		</hx-p>{:else if proof}<EmailProofPanel {proof} />{:else}
+		</hx-p>{:else if view.screen === 'email-proof' && proof}<EmailProofPanel
+			{proof}
+		/>{:else if view.screen === 'google'}
 		{#if !compact}<hx-h2>Sign in to Harness</hx-h2>
 			<hx-p>{reason}</hx-p>
 			<hx-p class="muted">

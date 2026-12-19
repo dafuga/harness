@@ -1,0 +1,67 @@
+{
+	"name": "hub-device-code-attempts",
+	"goal": "After three incorrect codes no subsequent approval can connect the device, including retries and concurrent submissions. One or two mistakes may be corrected.",
+	"createdAt": "2026-12-19T18:20:20.481Z",
+	"updatedAt": "2026-12-19T18:29:19.752Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:28:46.412Z",
+			"evidence": "Third incorrect typed code cancels this handoff. Callback tokens are unaffected."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:28:47.094Z",
+			"evidence": "Race two and three invalid approvals, then retry correct code and claim. Same assertions for SQLite D1 and memory."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:28:49.423Z",
+			"evidence": "SQLite accepted correct code after three wrong attempts. Memory reference already rejects. Initial 06ddcb15dd3 reproduced both failures."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:28:51.577Z",
+			"evidence": "One conditional database update for typed code attempts and success; callback exchanges require exact code."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:29:19.752Z",
+			"evidence": "Harness clean snapshot passed unchanged SQLite D1 and memory contract, 48 tests."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
