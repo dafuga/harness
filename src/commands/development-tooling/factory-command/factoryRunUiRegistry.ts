@@ -1,7 +1,10 @@
 // @harness-uid u_hnfeo3mve5
 import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
-import type { FactoryJsonRecord } from './factoryBuild.types';
+import { isDeepStrictEqual } from 'node:util';
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import type { FactoryJsonRecord, FactoryStepFn } from './factoryBuild.types';
 
 const SAFE_PART_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
 
@@ -44,4 +47,72 @@ export function updateUiRegistry(
 		);
 	}
 	return { ok: true, updated: parts.length, parts };
+}
+
+const record = z.record(z.string(), z.unknown());
+const row = z.looseObject({ part: z.string().min(1), target: z.string().min(1) });
+const reviewed = row.extend({ testerPassed: z.literal(true), eyeReviewPassed: z.literal(true) });
+
+function checkedWave(input: FactoryJsonRecord) {
+	const tests = record.parse(input['module-test-result']);
+	const source = z.string().parse(input['ui-part-code']);
+	const rows = z.array(row).nonempty().parse(input['judge-rows']);
+	const review = record.parse(input['part-review-result']);
+	const results = z.array(reviewed).parse(review.results);
+	const paths = [...new Set(rows.map((r) => r.target))];
+	const parts = rows.map((r) => r.part);
+	if (
+		tests.ok !== true ||
+		tests.passed !== true ||
+		tests.codeSha256 !== createHash('sha256').update(source).digest('hex') ||
+		!isDeepStrictEqual(tests.paths, paths) ||
+		!isDeepStrictEqual(tests.parts, parts) ||
+		results.length !== rows.length ||
+		rows.some(({ part, target }) => !results.some((r) => r.part === part && r.target === target))
+	)
+		badRequest('Reviewed parts must match the tested UI files');
+	return { paths, parts, review, results };
+}
+
+function landWave(fn: FactoryStepFn): FactoryStepFn {
+	return async (input, deps) => {
+		const { paths, parts, review, results } = checkedWave(input);
+		const ordered = parts.map((part) => results.find((r) => r.part === part));
+		const output = record.parse(
+			await fn({ ...input, 'part-review-result': { ...review, results: ordered } }, deps)
+		);
+		const landed = record.parse(output['landed-parts']);
+		if (landed.target !== paths[0] || !isDeepStrictEqual(landed.parts, parts))
+			badRequest('Landed UI parts differ from review');
+		return { ...output, 'landed-parts': { ...landed, paths } };
+	};
+}
+
+// TestFactory checks actual file paths. The final receipt names the original build target.
+function finishBuild(fn: FactoryStepFn): FactoryStepFn {
+	return async (input, deps) => {
+		const initial = record.parse(input['initial-receipt']);
+		const landed = record.parse(input['landed-parts']);
+		const tests = record.parse(input['module-test-result']);
+		const factory = record.parse(input['test-factory-result']);
+		const target = z.string().min(1).parse(initial.target);
+		const paths = z.array(z.string().min(1)).nonempty().parse(tests.paths);
+		if (
+			landed.target !== paths[0] ||
+			!isDeepStrictEqual(landed.paths, paths) ||
+			landed.branch !== initial.branch ||
+			target !== input.target ||
+			(target !== landed.target && !['component', 'page', 'feature'].includes(target)) ||
+			!tests.codeSha256 ||
+			factory.codeSha256 !== tests.codeSha256
+		)
+			badRequest('Final UI target differs from tested files');
+		return fn({ ...input, 'landed-parts': { ...landed, target } }, deps);
+	};
+}
+
+export function bindUiDelivery(operation: string, fn: FactoryStepFn): FactoryStepFn {
+	if (operation === 'UIBuildFactory/land-wave') return landWave(fn);
+	if (operation === 'UIBuildFactory/finish-build') return finishBuild(fn);
+	return fn;
 }

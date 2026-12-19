@@ -12,6 +12,7 @@ import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from '
 import { planUi, uiStates, wiring } from './uiWiringPlan';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
+import { bindUiDelivery } from './factoryRunUiRegistry';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
@@ -188,6 +189,7 @@ export function wireStep(
 		const { fn } = loaded;
 		const root = options.uiProjectRoot ?? cfg.root;
 		const operation = cfg.spec.name + '/' + step;
+		if (!cfg.mock) loaded.fn = bindUiDelivery(operation, fn);
 		if (operation === 'UIPlanFactory/load-and-capture') {
 			loaded.fn = (input, deps) => {
 				const hydrated = {
