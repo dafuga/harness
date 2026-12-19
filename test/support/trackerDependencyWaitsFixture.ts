@@ -12,6 +12,7 @@ import {
 	verifyAgedLaunchAlert,
 	verifySupersededAndDuplicate
 } from './trackerSupersededWaitsFixture';
+import { verifyParkedAndGatedWaits } from './trackerParkedWaitsFixture';
 
 const minute = 60_000;
 const hour = 60 * minute;
@@ -120,6 +121,7 @@ export async function verifyDependencyWaits(
 	await verifyActivePairAndMissedEta(world, base);
 	await verifyExitedAndFailedWaits(world);
 	await verifySupersededAndDuplicate(world);
+	await verifyParkedAndGatedWaits(world);
 	await verifyAgedLaunchAlert(world);
 }
 

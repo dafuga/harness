@@ -21,6 +21,24 @@ test('block accepts --no-needs-daniel and points --needs-daniel at flag', async 
 		blocked_reason: 'waiting on CI',
 		needs_daniel: false
 	});
+	const parked = await run(
+		'block',
+		'taskfi',
+		'parked: waits on Hub rebuild',
+		'--on',
+		'2dc1pv',
+		'--owner',
+		'Chief of Staff',
+		'--recheck',
+		'2026-12-20T12:00:00Z',
+		'--gate',
+		'yv3x73',
+		'--park'
+	);
+	expect(parked).toMatchObject({ code: 0, err: '' });
+	expect(parked.out).toContain('on 2dc1pv');
+	expect(parked.out).toContain('gates yv3x73');
+	expect(parked.out).toContain('parked');
 });
 
 test('add prints the model pick and how to launch a task', () =>
