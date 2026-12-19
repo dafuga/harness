@@ -1,5 +1,6 @@
 // @harness-uid u_46eur7qage
 import type { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
+import type { SharedCheckDependencyRecheckPort } from './tracker-supervisor-service/sharedCheckDependencyRecheck.types';
 export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
@@ -11,6 +12,7 @@ export type TrackerSupervisorWorker =
 	| 'messages'
 	| 'notifications'
 	| 'recurring'
+	| 'shared-check-recheck'
 	| 'telemetry'
 	| 'sealedSync'
 	| 'watchdog'
@@ -30,6 +32,7 @@ export interface TrackerSupervisorOptions {
 	ticks?: Partial<Record<TrackerSupervisorWorker, (signal: AbortSignal) => Promise<void>>>;
 	onError?(worker: TrackerSupervisorWorker, error: unknown): void;
 	views?: () => Partial<TrackerSupervisorViews>;
+	sharedCheckRecheck?: SharedCheckDependencyRecheckPort;
 }
 
 export interface TrackerSupervisorViews {

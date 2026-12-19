@@ -7,6 +7,7 @@ import type {
 } from './TrackerSupervisorService.types';
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
 import { releaseTrackerDependencies } from './tracker-supervisor-service/releaseTrackerDependencies';
+import { recheckSharedCheckDependencies } from './tracker-supervisor-service/sharedCheckDependencyRecheck';
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
 import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
@@ -87,6 +88,7 @@ export class TrackerSupervisorService {
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime),
+			...sharedCheckRecheckWorker(this.runtime, this.options),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -111,6 +113,20 @@ export class TrackerSupervisorService {
 
 function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
 	return role === 'hub' && { 'dependency-release': async () => releaseTrackerDependencies(store) };
+}
+
+function sharedCheckRecheckWorker(
+	{ role, store, now }: TrackerNativeRuntimeService,
+	{ sharedCheckRecheck }: TrackerSupervisorOptions
+) {
+	return (
+		role === 'hub' &&
+		sharedCheckRecheck && {
+			'shared-check-recheck': async (signal: AbortSignal) => {
+				await recheckSharedCheckDependencies(store, sharedCheckRecheck, { now, signal });
+			}
+		}
+	);
 }
 
 /** GitHub intake and Wayfinder map counts share the adapter's provider and owning node. */
