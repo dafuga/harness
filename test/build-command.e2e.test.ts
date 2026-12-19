@@ -185,3 +185,33 @@ async function checkBuildPin(root: string, env: Record<string, string>) {
 	expect(stale.exitCode).not.toBe(0);
 	expect(stale.stdout + stale.stderr).toContain('does not match the requested build');
 }
+
+test('fresh component reaches initial receipt and still rejects an unrelated tracker item', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-qm', 'source');
+		await writeFile(join(root, 'tracker'), '#!/bin/sh\necho unrelated-item\n', { mode: 0o755 });
+		const result = await runHarness(
+			[
+				'build',
+				'component',
+				'ListRow',
+				'--parts',
+				'ListRow',
+				'--item',
+				'UI-1042',
+				'--no-publish',
+				'--json',
+				'--out',
+				'result'
+			],
+			root,
+			false,
+			{ PATH: root + ':' + process.env.PATH, HARNESS_BUILD_MOCK: '0' }
+		);
+		expect(result.exitCode).toBe(1);
+		const run = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
+		expect(run.stoppedAt).toBe('write-initial-receipt');
+		expect(run).toMatchObject({ status: 'failed', modelCalls: 0, paidCalls: 0 });
+		expect(git('branch', '--list', 'build/UI-1042')).toBe('');
+	});
+});
