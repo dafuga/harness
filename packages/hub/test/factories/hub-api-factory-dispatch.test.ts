@@ -106,3 +106,13 @@ test('dispatches DownloadsFactory, HubApiGatewayFactory, and ExplorerFactory thr
 	const payload = (await exploreRes.json()) as { factories: { name: string }[] };
 	expect(payload.factories.some((f) => f.name === 'HubApiGatewayFactory')).toBe(true);
 });
+
+test('server contracts own speech, draft, grant and protected browser URLs', () => {
+	const routes = new Map(
+		HUB_API_FACTORY_BINDINGS.flatMap((b) => b.routes.map((r) => [r, b.factory] as const))
+	);
+	expect(routes.get('/api/speech')).toBe('SpeechServerFactory');
+	expect(routes.get('/api/outgoing-drafts')).toBe('MessagesServerFactory');
+	expect(routes.get('/api/cloud-grants/[action]')).toBe('VaultServerFactory');
+	expect(routes.get('/api/protected-browser')).toBe('SecureBrowserServerFactory');
+});

@@ -3,6 +3,7 @@ import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
 import type {
 	HubApiFactoryEvent,
+	LegacyServerFactoryName,
 	HubApiFactoryHandler,
 	HubApiFactoryOperation,
 	HubApiFactoryRouteBinding,
@@ -49,7 +50,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST', 'DELETE']
 	},
 	{
-		factory: 'SpeechTranscriptionFactory',
+		factory: 'SpeechServerFactory',
 		routes: ['/api/speech'],
 		methods: ['GET', 'POST']
 	},
@@ -59,12 +60,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'PUT', 'HEAD']
 	},
 	{
-		factory: 'OutgoingDraftsFactory',
+		factory: 'MessagesServerFactory',
 		routes: ['/api/outgoing-drafts'],
 		methods: ['GET', 'POST']
 	},
 	{
-		factory: 'CloudGrantsFactory',
+		factory: 'VaultServerFactory',
 		routes: ['/api/cloud-grants/[action]'],
 		methods: ['POST']
 	},
@@ -79,7 +80,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST', 'PUT']
 	},
 	{
-		factory: 'ProtectedBrowserFactory',
+		factory: 'SecureBrowserServerFactory',
 		routes: ['/api/protected-browser'],
 		methods: ['POST']
 	},
@@ -102,21 +103,33 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	PersonalApiFactory: serveHubPersonal,
 	PushNotificationsFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),
-	SpeechTranscriptionFactory: (event) =>
+	SpeechServerFactory: (event) =>
 		handleSpeech({ request: event.request, platform: event.platform }),
 	TrackerOverviewFactory: serveTrackerOverviewRoute,
-	OutgoingDraftsFactory: serveOutgoingDraftsRoute,
-	CloudGrantsFactory: serveCloudGrant,
+	MessagesServerFactory: serveOutgoingDraftsRoute,
+	VaultServerFactory: serveCloudGrant,
 	DownloadsFactory: (event) =>
 		serveDownloadAsset(event, event.request.method === 'HEAD' ? 'HEAD' : 'GET'),
 	AccountSyncFactory: serveAccountSyncRoute,
-	ProtectedBrowserFactory: serveProtectedBrowserRoute,
+	SecureBrowserServerFactory: serveProtectedBrowserRoute,
 	FeedbackFactory: serveFeedback
 };
 
+const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
+	CloudGrantsFactory: 'VaultServerFactory',
+	OutgoingDraftsFactory: 'MessagesServerFactory',
+	ProtectedBrowserFactory: 'SecureBrowserServerFactory',
+	SpeechTranscriptionFactory: 'SpeechServerFactory'
+};
+function currentName(name: HubWorkerApiFactoryName | LegacyServerFactoryName) {
+	return Object.hasOwn(priorNames, name)
+		? priorNames[name as LegacyServerFactoryName]
+		: (name as HubWorkerApiFactoryName);
+}
+
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
-	factory: HubWorkerApiFactoryName,
+	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
@@ -129,12 +142,12 @@ export async function dispatchHubApiFactory(
 	if (factory === 'DownloadsFactory' && operation === 'download-head') {
 		return serveDownloadAsset(event, 'HEAD');
 	}
-	return WORKER_HANDLERS[factory](event);
+	return WORKER_HANDLERS[currentName(factory)](event);
 }
 
 /** Creates a thin bare-bones SvelteKit RequestHandler bound to a registered Harness factory. */
 export function createFactoryRouteHandler(
-	factory: HubWorkerApiFactoryName,
+	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	operation: HubApiFactoryOperation = 'default'
 ): HubApiFactoryHandler {
 	return (event) => dispatchHubApiFactory(factory, event, operation);

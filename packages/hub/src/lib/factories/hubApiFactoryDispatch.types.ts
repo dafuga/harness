@@ -8,14 +8,20 @@ export type HubWorkerApiFactoryName =
 	| 'AgentsFactory'
 	| 'PersonalApiFactory'
 	| 'PushNotificationsFactory'
-	| 'SpeechTranscriptionFactory'
+	| 'SpeechServerFactory'
 	| 'TrackerOverviewFactory'
-	| 'OutgoingDraftsFactory'
-	| 'CloudGrantsFactory'
+	| 'MessagesServerFactory'
+	| 'VaultServerFactory'
 	| 'DownloadsFactory'
 	| 'AccountSyncFactory'
-	| 'ProtectedBrowserFactory'
+	| 'SecureBrowserServerFactory'
 	| 'FeedbackFactory';
+
+export type LegacyServerFactoryName =
+	| 'CloudGrantsFactory'
+	| 'OutgoingDraftsFactory'
+	| 'ProtectedBrowserFactory'
+	| 'SpeechTranscriptionFactory';
 
 export type HubNodeApiFactoryName = 'ExplorerFactory';
 
