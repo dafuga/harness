@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:09:20.112Z","name":"ui-module-28wnwr","goal":"Run module tests with exact generated code and target evidence.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T18:09:20.989Z","loop":"ui-module-28wnwr","step":"spec","evidence":"Live ListRow reaches module-tests:invoke with only part. The host checks it against the run's generated source and judge rows."}
+{"event":"step.completed","timestamp":"2026-12-19T18:09:21.864Z","loop":"ui-module-28wnwr","step":"coverage","evidence":"factory-ui-module-tests enriches module requests in the fixture. Remove this shortcut and check the outer plan digest. Assert marker instructions in the provider prompt."}

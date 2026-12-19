@@ -184,6 +184,7 @@ it('decodes a structured Muse file bundle through the built code-part step', asy
 			caller: async (request) => {
 				expect(request.prompt).not.toContain('mockBuild');
 				expect(request.prompt).toContain('files');
+				expect(request.prompt).toContain('data-part');
 				expect(request.prompt).toContain('src/ListRow.svelte');
 				const decode = (value: unknown) =>
 					decodeMuseReply(request, JSON.stringify({ [key]: value }));

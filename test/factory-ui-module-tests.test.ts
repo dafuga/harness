@@ -149,9 +149,9 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 			Object.assign(outputs, result);
 		},
 		outsideAdapter: async (family, action, request) => {
-			const enriched = { ...request, ...inputs, ...outputs, planSha256 };
 			if (family === 'module-tests' && action === 'invoke')
-				return runUiModuleTests(root, enriched, outDir);
+				return runUiModuleTests(root, request, outDir);
+			const enriched = { ...request, ...inputs, ...outputs, planSha256 };
 			if (family === 'test-factory' && action === 'invoke')
 				return runUiTestFactory(root, enriched, outDir);
 			throw Error('unexpected host action ' + family);
@@ -169,6 +169,8 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 
 test('the generated steps consume both real child gates once and retain each receipt', async () => {
 	const root = await workspace();
+	const mismatch = await build(root, { inputs: { ...inputs, planSha256: 'b'.repeat(64) } });
+	expect(mismatch.receipt.stoppedAt).toBe('run-module-unit-tests');
 	const { receipt, outputs, trace } = await build(root);
 	expect(receipt.steps.filter((s) => s.status === 'failed')).toEqual([]);
 	expect(receipt.status).toBe('passed');
@@ -186,9 +188,8 @@ test('the generated steps consume both real child gates once and retain each rec
 			paidCalls: 0,
 			modelCalls: 0
 		});
-		expect(child.steps.filter((step: { status: string }) => step.status === 'passed')).toHaveLength(
-			8
-		);
+		const passed = child.steps.filter((step: { status: string }) => step.status === 'passed');
+		expect(passed).toHaveLength(8);
 		expect(
 			child.actions.filter((a: { action: string }) => a.action === 'run-target-factory:run')
 		).toHaveLength(1);
