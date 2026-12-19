@@ -7,7 +7,7 @@ import type {
 	RuntimeOwnershipViolations
 } from './runtime-ownership-inventory.types';
 
-const BASELINE_REL_PATH = 'specification/runtime-ownership-baseline.json';
+const BASELINE_REL_PATH = 'test/support/fixtures/runtime-ownership-baseline.json';
 const VIOLATION_KEYS = [
 	'legacyRoutes',
 	'directServiceCalls',
