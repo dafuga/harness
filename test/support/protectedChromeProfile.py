@@ -5,6 +5,7 @@ import io
 import os
 import sys
 import tarfile
+import time
 from tempfile import TemporaryDirectory
 
 
@@ -41,6 +42,18 @@ store = Path(sys.argv[2])
 work = Path(sys.argv[3])
 if work.name == '0':
     check_archive_boundary(profile)
+
+
+class FixtureServer(profile['UnixStreamServer']):
+    def server_activate(self):
+        # Reproduce a descheduled keeper between bind and listen on the second unlock.
+        if (work.parent / 'slow-listen').exists():
+            (work.parent / 'slow-listen').unlink()
+            time.sleep(0.3)
+        super().server_activate()
+
+
+profile['session'].__globals__['UnixStreamServer'] = FixtureServer
 clock = profile["now"]
 profile["session"].__globals__["now"] = lambda: clock() + (90000 if (work / "expire").exists() else 0)
 profile['session'](store, work, sys.argv[4] if len(sys.argv) > 4 else 'harness-browser-fixture')
