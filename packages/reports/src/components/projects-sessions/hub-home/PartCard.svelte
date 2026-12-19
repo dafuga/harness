@@ -1,0 +1,66 @@
+<!-- @harness-tier molecule -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	let { part }: { part: ProjectPart } = $props();
+	let failed = $state(false);
+</script>
+
+<hx-details class="oh-group" data-harness-component="part-card">
+	<hx-summary>
+		{#if part.image && !failed}<hx-img
+				src={part.image}
+				loading="lazy"
+				alt={'Picture of ' + part.title}
+				onerror={() => (failed = true)}
+			/>{/if}
+		<hx-span class="tags"
+			><hx-span>{part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)}</hx-span
+			><hx-span>{part.status}</hx-span></hx-span
+		>
+		<hx-strong>{part.title}</hx-strong><hx-span class="sub">{part.id}</hx-span>
+	</hx-summary>
+	{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
+	{#if part.usedBy}<hx-p>Used by {part.usedBy.join(', ') || 'no recorded parts'}</hx-p>{/if}
+	{#if part.contract}
+		{#each Object.entries(part.contract) as [label, values]}
+			{#if values.length}<hx-p>{label} · {values.join(', ')}</hx-p>{/if}
+		{/each}
+	{/if}
+	{#if !part.summary && !part.usedBy && !part.contract}<hx-p>No additional details published.</hx-p
+		>{/if}
+</hx-details>
+
+<style>
+	details {
+		overflow-wrap: anywhere;
+		min-width: 0;
+	}
+	summary {
+		cursor: pointer;
+		display: grid;
+		gap: 6px;
+	}
+	img {
+		width: 100%;
+		aspect-ratio: 16/10;
+		object-fit: contain;
+		background: #191919;
+		border-radius: 10px;
+	}
+	.tags {
+		display: flex;
+		justify-content: space-between;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.tags span {
+		background: var(--oh-line);
+		font-size: 12px;
+		padding: 3px 8px;
+		border-radius: 16px;
+	}
+	details p {
+		margin-top: 10px;
+	}
+</style>
