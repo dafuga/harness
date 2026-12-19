@@ -1,0 +1,89 @@
+[
+	{
+		"id": "verify-read-receipts:call",
+		"lane": "call",
+		"description": "Verify verify-read-receipts returns declared outputs [scoped-read-data] for valid inputs when all trusted host receipts match read-intents on operation, actor, project and correlation id and scope and membership re-checks pass.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		],
+		"expectedOutputFields": [
+			"scoped-read-data"
+		]
+	},
+	{
+		"id": "verify-read-receipts:failure-not-member",
+		"lane": "failure",
+		"description": "Verify verify-read-receipts honors failurePolicy (stop) with NOT_MEMBER and treats a non-member as if the project does not exist when membersReceipt shows the actor is not a member.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:failure-forbidden-scope",
+		"lane": "failure",
+		"description": "Verify verify-read-receipts honors failurePolicy (stop) with FORBIDDEN_SCOPE when read-intents scope exceeds the scope re-checked against the trusted host receipts.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:failure-missing-receipt",
+		"lane": "failure",
+		"description": "Verify verify-read-receipts honors failurePolicy (stop) with MISSING_RECEIPT when any required trusted host receipt for the correlation id is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:failure-receipt-mismatch",
+		"lane": "failure",
+		"description": "Verify verify-read-receipts honors failurePolicy (stop) with RECEIPT_MISMATCH when any receipt is not bound to this operation, actor, project and correlation id from read-intents.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:failure-host-read-failed",
+		"lane": "failure",
+		"description": "Verify verify-read-receipts honors failurePolicy (stop) with HOST_READ_FAILED when a trusted host read for projects, members, GitHub repositories or GitHub status fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	}
+]

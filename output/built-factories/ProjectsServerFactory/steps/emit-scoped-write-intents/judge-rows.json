@@ -1,0 +1,25 @@
+[
+	{
+		"id": "emit-scoped-write-intents:call",
+		"lane": "call",
+		"description": "Verify emit-scoped-write-intents returns declared outputs [write-intents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": [
+			"write-intents"
+		]
+	},
+	{
+		"id": "emit-scoped-write-intents:failure",
+		"lane": "failure",
+		"description": "Verify emit-scoped-write-intents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		]
+	}
+]

@@ -1,0 +1,44 @@
+{
+	"emit-scoped-write-intents:call": {
+		"authorized-request": {
+			"actor": {
+				"account": "factory-builder-1",
+				"member": true,
+				"memberOf": [
+					"projects-server-factory"
+				]
+			},
+			"authorizedScope": [
+				"projects:read",
+				"projects:write"
+			],
+			"correlationId": "corr-check-actor-001",
+			"request": {
+				"action": "createProject",
+				"project": "projects-server-factory",
+				"invitedAccount": "factory-builder-2",
+				"role": "member"
+			},
+			"authorized": true
+		}
+	},
+	"emit-scoped-write-intents:failure": {
+		"authorized-request": {
+			"actor": {
+				"account": "factory-builder-1",
+				"member": false,
+				"memberOf": []
+			},
+			"authorizedScope": [
+				"projects:read",
+				"projects:write"
+			],
+			"correlationId": "corr-check-actor-001",
+			"request": {
+				"action": "createProject",
+				"project": "projects-server-factory"
+			},
+			"authorized": true
+		}
+	}
+}

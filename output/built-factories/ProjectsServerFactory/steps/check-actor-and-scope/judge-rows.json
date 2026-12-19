@@ -1,0 +1,44 @@
+[
+	{
+		"id": "check-actor-and-scope:call",
+		"lane": "call",
+		"description": "Verify check-actor-and-scope returns declared output authorized-request for valid actor, authorizedScope, correlationId, and request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"request"
+		],
+		"expectedOutputFields": [
+			"authorized-request"
+		]
+	},
+	{
+		"id": "check-actor-and-scope:failure-refused",
+		"lane": "failure",
+		"description": "Verify check-actor-and-scope refuses an actor who is not a member or whose authorizedScope does not cover request, stops before any read or write, and produces no authorized-request.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"request"
+		]
+	},
+	{
+		"id": "check-actor-and-scope:failure-correlation",
+		"lane": "failure",
+		"description": "Verify check-actor-and-scope fails when correlationId is missing, stops before any read or write, and produces no authorized-request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"request"
+		]
+	}
+]

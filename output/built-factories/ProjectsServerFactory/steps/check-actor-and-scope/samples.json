@@ -1,0 +1,48 @@
+{
+	"check-actor-and-scope:call": {
+		"actor": {
+			"account": "factory-builder-1",
+			"member": true,
+			"memberOf": [
+				"projects-server-factory"
+			]
+		},
+		"authorizedScope": [
+			"projects:read",
+			"projects:write"
+		],
+		"correlationId": "corr-check-actor-001",
+		"request": {
+			"action": "readProjects",
+			"project": "projects-server-factory"
+		}
+	},
+	"check-actor-and-scope:failure-refused": {
+		"actor": {
+			"account": "outsider-1",
+			"member": false
+		},
+		"authorizedScope": [
+			"projects:read"
+		],
+		"correlationId": "corr-check-actor-refused-001",
+		"request": {
+			"action": "readProjects"
+		}
+	},
+	"check-actor-and-scope:failure-correlation": {
+		"actor": {
+			"account": "factory-builder-1",
+			"member": true,
+			"memberOf": [
+				"projects-server-factory"
+			]
+		},
+		"authorizedScope": [
+			"projects:read"
+		],
+		"request": {
+			"action": "readProjects"
+		}
+	}
+}

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "build-projects-response:call",
+		"lane": "call",
+		"description": "Verify build-projects-response returns declared outputs [projects, members, repository] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-read-data"
+		],
+		"expectedOutputFields": [
+			"projects",
+			"members",
+			"repository"
+		]
+	},
+	{
+		"id": "build-projects-response:failure",
+		"lane": "failure",
+		"description": "Verify build-projects-response honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-read-data"
+		]
+	}
+]

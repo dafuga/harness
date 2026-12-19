@@ -1,0 +1,750 @@
+{
+	"verify-read-receipts:call": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "factory-builder-1",
+						"account": "factory-builder-1",
+						"role": "owner"
+					},
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "repo-projects-server",
+					"name": "projects-server",
+					"fullName": "greymass/projects-server",
+					"private": true
+				}
+			]
+		},
+		"githubStatusReceipt": {
+			"operation": "getGithubStatus",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"status": "ok",
+				"github": "available",
+				"api": "reachable"
+			}
+		}
+	},
+	"verify-read-receipts:failure-not-member": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					},
+					{
+						"actor": "builder-three",
+						"account": "builder-three",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "repo-projects-server",
+					"name": "projects-server",
+					"fullName": "greymass/projects-server",
+					"private": true
+				}
+			]
+		},
+		"githubStatusReceipt": {
+			"operation": "getGithubStatus",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"status": "ok",
+				"github": "available",
+				"api": "reachable"
+			}
+		}
+	},
+	"verify-read-receipts:failure-forbidden-scope": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:write",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:write",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:write",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:write",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "factory-builder-1",
+						"account": "factory-builder-1",
+						"role": "owner"
+					},
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "repo-projects-server",
+					"name": "projects-server",
+					"fullName": "greymass/projects-server",
+					"private": true
+				}
+			]
+		},
+		"githubStatusReceipt": {
+			"operation": "getGithubStatus",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"status": "ok",
+				"github": "available",
+				"api": "reachable"
+			}
+		}
+	},
+	"verify-read-receipts:failure-missing-receipt": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "factory-builder-1",
+						"account": "factory-builder-1",
+						"role": "owner"
+					},
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "repo-projects-server",
+					"name": "projects-server",
+					"fullName": "greymass/projects-server",
+					"private": true
+				}
+			]
+		}
+	},
+	"verify-read-receipts:failure-receipt-mismatch": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-unrelated-999",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "factory-builder-1",
+						"account": "factory-builder-1",
+						"role": "owner"
+					},
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "repo-projects-server",
+					"name": "projects-server",
+					"fullName": "greymass/projects-server",
+					"private": true
+				}
+			]
+		},
+		"githubStatusReceipt": {
+			"operation": "getGithubStatus",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"status": "ok",
+				"github": "available",
+				"api": "reachable"
+			}
+		}
+	},
+	"verify-read-receipts:failure-host-read-failed": {
+		"read-intents": [
+			{
+				"kind": "read",
+				"type": "projects.read",
+				"name": "listProjects",
+				"method": "GET",
+				"path": "/api/projects",
+				"endpoint": "/api/projects",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "projects.members.read",
+				"name": "listProjectMembers",
+				"method": "GET",
+				"path": "/api/projects/projects-server-factory/members",
+				"endpoint": "/api/projects/projects-server-factory/members",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.repositories.read",
+				"name": "listGithubRepositories",
+				"method": "GET",
+				"path": "/api/github/repositories",
+				"endpoint": "/api/github/repositories",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"kind": "read",
+				"type": "github.status.read",
+				"name": "getGithubStatus",
+				"method": "GET",
+				"path": "/api/github/status",
+				"endpoint": "/api/github/status",
+				"scope": "projects:read",
+				"actor": "factory-builder-1",
+				"account": "factory-builder-1",
+				"project": "projects-server-factory",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "listProjects",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": [
+				{
+					"id": "projects-server-factory",
+					"name": "Projects Server Factory",
+					"slug": "projects-server-factory",
+					"visibility": "private"
+				}
+			]
+		},
+		"membersReceipt": {
+			"operation": "listProjectMembers",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"project": "projects-server-factory",
+				"members": [
+					{
+						"actor": "factory-builder-1",
+						"account": "factory-builder-1",
+						"role": "owner"
+					},
+					{
+						"actor": "builder-two",
+						"account": "builder-two",
+						"role": "member"
+					}
+				]
+			}
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "listGithubRepositories",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": false,
+			"error": "GitHub host read unavailable",
+			"data": null
+		},
+		"githubStatusReceipt": {
+			"operation": "getGithubStatus",
+			"actor": "factory-builder-1",
+			"account": "factory-builder-1",
+			"project": "projects-server-factory",
+			"correlationId": "corr-check-actor-001",
+			"scope": "projects:read",
+			"ok": true,
+			"data": {
+				"status": "ok",
+				"github": "available",
+				"api": "reachable"
+			}
+		}
+	}
+}

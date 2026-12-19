@@ -1,0 +1,157 @@
+{
+	"verify-write-receipts:call": {
+		"write-intents": [
+			{
+				"type": "createProject",
+				"method": "POST",
+				"endpoint": "/api/projects",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"type": "inviteProjectMember",
+				"method": "POST",
+				"endpoint": "/api/projects/invitations",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectWriteReceipt": {
+			"receiptId": "receipt-project-corr-check-actor-001",
+			"type": "createProject",
+			"operation": "createProject",
+			"method": "POST",
+			"endpoint": "/api/projects",
+			"project": "projects-server-factory",
+			"actor": "factory-builder-1",
+			"scope": "projects:write",
+			"correlationId": "corr-check-actor-001",
+			"status": "created",
+			"trusted": true,
+			"isMember": true,
+			"members": [
+				"factory-builder-1",
+				"project-owner-1"
+			]
+		},
+		"invitationWriteReceipt": {
+			"receiptId": "receipt-invitation-corr-check-actor-001",
+			"type": "inviteProjectMember",
+			"operation": "inviteProjectMember",
+			"method": "POST",
+			"endpoint": "/api/projects/invitations",
+			"project": "projects-server-factory",
+			"actor": "factory-builder-1",
+			"scope": "projects:write",
+			"correlationId": "corr-check-actor-001",
+			"status": "success",
+			"trusted": true,
+			"isMember": true,
+			"members": [
+				"factory-builder-1",
+				"project-owner-1"
+			]
+		}
+	},
+	"verify-write-receipts:failure": {
+		"write-intents": [
+			{
+				"type": "createProject",
+				"method": "POST",
+				"endpoint": "/api/projects",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"type": "inviteProjectMember",
+				"method": "POST",
+				"endpoint": "/api/projects/invitations",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectWriteReceipt": {
+			"receiptId": "receipt-project-corr-check-actor-001",
+			"type": "createProject",
+			"operation": "createProject",
+			"method": "POST",
+			"endpoint": "/api/projects",
+			"project": "projects-server-factory",
+			"actor": "factory-builder-1",
+			"scope": "projects:write",
+			"correlationId": "corr-check-actor-001",
+			"status": "created",
+			"trusted": true,
+			"isMember": true,
+			"members": [
+				"factory-builder-1",
+				"project-owner-1"
+			]
+		},
+		"invitationWriteReceipt": null
+	},
+	"verify-write-receipts:refused-action": {
+		"write-intents": [
+			{
+				"type": "createProject",
+				"method": "POST",
+				"endpoint": "/api/projects",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			},
+			{
+				"type": "inviteProjectMember",
+				"method": "POST",
+				"endpoint": "/api/projects/invitations",
+				"project": "projects-server-factory",
+				"actor": "factory-builder-1",
+				"scope": "projects:write",
+				"correlationId": "corr-check-actor-001"
+			}
+		],
+		"projectWriteReceipt": {
+			"receiptId": "receipt-project-corr-check-actor-001",
+			"type": "createProject",
+			"operation": "createProject",
+			"method": "POST",
+			"endpoint": "/api/projects",
+			"project": "projects-server-factory",
+			"actor": "factory-builder-1",
+			"scope": "projects:write",
+			"correlationId": "corr-check-actor-001",
+			"status": "created",
+			"trusted": true,
+			"isMember": false,
+			"members": [
+				"project-owner-1"
+			]
+		},
+		"invitationWriteReceipt": {
+			"receiptId": "receipt-invitation-corr-check-actor-001",
+			"type": "inviteProjectMember",
+			"operation": "inviteProjectMember",
+			"method": "POST",
+			"endpoint": "/api/projects/invitations",
+			"project": "projects-server-factory",
+			"actor": "factory-builder-1",
+			"scope": "projects:write",
+			"correlationId": "corr-check-actor-001",
+			"status": "success",
+			"trusted": true,
+			"isMember": false,
+			"members": [
+				"project-owner-1"
+			]
+		}
+	}
+}

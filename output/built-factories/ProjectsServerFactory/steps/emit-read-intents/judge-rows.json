@@ -1,0 +1,35 @@
+[
+	{
+		"id": "emit-read-intents:call",
+		"lane": "call",
+		"description": "Verify emit-read-intents returns declared outputs [read-intents] for valid inputs, emitting scoped typed read intents for GET /api/projects, GET /api/github/repositories, and GET /api/github/status with no real IO.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": [
+			"read-intents"
+		]
+	},
+	{
+		"id": "emit-read-intents:refused-action",
+		"lane": "failure",
+		"description": "Verify emit-read-intents refuses to emit read-intents when authorized-request is not a valid member or in-scope request (NOT_MEMBER, FORBIDDEN_SCOPE, MISSING_RECEIPT, RECEIPT_MISMATCH).",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		]
+	},
+	{
+		"id": "emit-read-intents:failure",
+		"lane": "failure",
+		"description": "Verify emit-read-intents honors failurePolicy (stop) on error, including HOST_READ_FAILED, and emits no read-intents.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		]
+	}
+]

@@ -1,0 +1,47 @@
+[
+	{
+		"id": "build-write-response:call",
+		"lane": "call",
+		"description": "Verify build-write-response returns declared outputs [projects, members, repository] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		],
+		"expectedOutputFields": [
+			"projects",
+			"members",
+			"repository"
+		]
+	},
+	{
+		"id": "build-write-response:failure",
+		"lane": "failure",
+		"description": "Verify build-write-response honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		]
+	},
+	{
+		"id": "build-write-response:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [answered, not-found, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		]
+	},
+	{
+		"id": "build-write-response:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ProjectsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		]
+	}
+]

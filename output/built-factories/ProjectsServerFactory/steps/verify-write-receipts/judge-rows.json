@@ -1,0 +1,41 @@
+[
+	{
+		"id": "verify-write-receipts:call",
+		"lane": "call",
+		"description": "Verify verify-write-receipts returns declared outputs [verified-write-data] for valid inputs, requiring matching trusted host receipts bound to correlation id, actor, project and authorized scope.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		],
+		"expectedOutputFields": [
+			"verified-write-data"
+		]
+	},
+	{
+		"id": "verify-write-receipts:failure",
+		"lane": "failure",
+		"description": "Verify verify-write-receipts honors failurePolicy (stop) on error without returning verified-write-data when a required receipt is missing, mismatched, out of scope, or the host read fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		]
+	},
+	{
+		"id": "verify-write-receipts:refused-action",
+		"lane": "failure",
+		"description": "Verify verify-write-receipts refuses to report a project or invitation write as successful when the actor is not a member or the receipt scope does not match the authorized write intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		]
+	}
+]

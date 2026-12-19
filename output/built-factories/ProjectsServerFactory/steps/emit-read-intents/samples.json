@@ -1,0 +1,64 @@
+{
+	"emit-read-intents:call": {
+		"authorized-request": {
+			"actor": {
+				"account": "factory-builder-1",
+				"member": true,
+				"memberOf": [
+					"projects-server-factory"
+				]
+			},
+			"authorizedScope": [
+				"projects:read",
+				"projects:write"
+			],
+			"correlationId": "corr-check-actor-001",
+			"request": {
+				"action": "readProjects",
+				"project": "projects-server-factory"
+			},
+			"authorized": true
+		}
+	},
+	"emit-read-intents:refused-action": {
+		"authorized-request": {
+			"actor": {
+				"account": "factory-builder-1",
+				"member": false,
+				"memberOf": []
+			},
+			"authorizedScope": [
+				"projects:read",
+				"projects:write"
+			],
+			"correlationId": "corr-check-actor-002",
+			"request": {
+				"action": "readProjects",
+				"project": "projects-server-factory"
+			},
+			"authorized": false
+		}
+	},
+	"emit-read-intents:failure": {
+		"authorized-request": {
+			"actor": {
+				"account": "factory-builder-1",
+				"member": true,
+				"memberOf": [
+					"projects-server-factory"
+				]
+			},
+			"authorizedScope": [
+				"projects:read",
+				"projects:write"
+			],
+			"correlationId": "corr-check-actor-003",
+			"request": {
+				"action": "readProjects",
+				"project": "projects-server-factory"
+			},
+			"authorized": true,
+			"hostReadFailed": true
+		}
+	}
+}

@@ -1,0 +1,348 @@
+{
+	"build-write-response:call": {
+		"verified-write-data": {
+			"verified": true,
+			"correlationId": "corr-check-actor-001",
+			"correlationIds": [
+				"corr-check-actor-001"
+			],
+			"actor": "factory-builder-1",
+			"actors": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"project": "projects-server-factory",
+			"projects": [
+				"projects-server-factory"
+			],
+			"scope": "projects:write",
+			"scopes": [
+				"projects:write"
+			],
+			"members": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"repository": {
+				"name": "projects-server-factory",
+				"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+				"project": "projects-server-factory"
+			},
+			"intents": [
+				{
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				}
+			],
+			"writes": [
+				{
+					"receiptId": "receipt-project-corr-check-actor-001",
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-member-corr-check-actor-001",
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-repository-corr-check-actor-001",
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"repository": {
+						"name": "projects-server-factory",
+						"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+						"project": "projects-server-factory"
+					},
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				}
+			]
+		}
+	},
+	"build-write-response:failure": {
+		"verified-write-data": {
+			"verified": true,
+			"correlationId": "corr-check-actor-001",
+			"correlationIds": [
+				"corr-check-actor-001"
+			],
+			"actor": "factory-builder-1",
+			"actors": [
+				"factory-builder-1"
+			],
+			"project": "projects-server-factory",
+			"projects": [
+				"projects-server-factory"
+			],
+			"scope": "projects:write",
+			"scopes": [
+				"projects:write"
+			],
+			"members": [
+				"factory-builder-1"
+			],
+			"repository": {
+				"name": "projects-server-factory",
+				"project": "projects-server-factory"
+			},
+			"intents": [
+				{
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				}
+			],
+			"writes": []
+		}
+	},
+	"build-write-response:transition": {
+		"verified-write-data": {
+			"verified": true,
+			"correlationId": "corr-check-actor-001",
+			"correlationIds": [
+				"corr-check-actor-001"
+			],
+			"actor": "factory-builder-1",
+			"actors": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"project": "projects-server-factory",
+			"projects": [
+				"projects-server-factory"
+			],
+			"scope": "projects:write",
+			"scopes": [
+				"projects:write"
+			],
+			"members": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"repository": {
+				"name": "projects-server-factory",
+				"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+				"project": "projects-server-factory"
+			},
+			"intents": [
+				{
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				}
+			],
+			"writes": [
+				{
+					"receiptId": "receipt-project-corr-check-actor-001",
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-member-corr-check-actor-001",
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-repository-corr-check-actor-001",
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"repository": {
+						"name": "projects-server-factory",
+						"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+						"project": "projects-server-factory"
+					},
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				}
+			]
+		}
+	},
+	"build-write-response:flow-replay": {
+		"verified-write-data": {
+			"verified": true,
+			"correlationId": "corr-check-actor-001",
+			"correlationIds": [
+				"corr-check-actor-001"
+			],
+			"actor": "factory-builder-1",
+			"actors": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"project": "projects-server-factory",
+			"projects": [
+				"projects-server-factory"
+			],
+			"scope": "projects:write",
+			"scopes": [
+				"projects:write"
+			],
+			"members": [
+				"factory-builder-1",
+				"factory-builder-2"
+			],
+			"repository": {
+				"name": "projects-server-factory",
+				"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+				"project": "projects-server-factory"
+			},
+			"intents": [
+				{
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001"
+				},
+				{
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001"
+				}
+			],
+			"writes": [
+				{
+					"receiptId": "receipt-project-corr-check-actor-001",
+					"type": "createProject",
+					"operation": "createProject",
+					"method": "POST",
+					"endpoint": "/api/projects",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-member-corr-check-actor-001",
+					"type": "addMember",
+					"operation": "addMember",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/members",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"member": "factory-builder-2",
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				},
+				{
+					"receiptId": "receipt-repository-corr-check-actor-001",
+					"type": "createRepository",
+					"operation": "createRepository",
+					"method": "POST",
+					"endpoint": "/api/projects/projects-server-factory/repository",
+					"project": "projects-server-factory",
+					"actor": "factory-builder-1",
+					"repository": {
+						"name": "projects-server-factory",
+						"url": "https://projects-server-factory.example.invalid/projects-server-factory.git",
+						"project": "projects-server-factory"
+					},
+					"correlationId": "corr-check-actor-001",
+					"verified": true
+				}
+			]
+		}
+	}
+}
