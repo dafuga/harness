@@ -48,7 +48,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['POST', 'DELETE']
 	},
 	{
-		factory: 'PersonalApiFactory',
+		factory: 'TasksServerFactory',
 		routes: ['/api/hub-personal'],
 		methods: ['GET', 'POST']
 	},
@@ -63,9 +63,14 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST']
 	},
 	{
-		factory: 'TrackerOverviewFactory',
-		routes: ['/api/tracker-overview', '/api/tracker-overview/deliveries'],
-		methods: ['GET', 'PUT', 'HEAD']
+		factory: 'TasksServerFactory',
+		routes: ['/api/tracker-overview'],
+		methods: ['GET', 'PUT']
+	},
+	{
+		factory: 'TasksServerFactory',
+		routes: ['/api/tracker-overview/deliveries'],
+		methods: ['GET', 'HEAD']
 	},
 	{
 		factory: 'MessagesServerFactory',
@@ -110,6 +115,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,
 	PushNotificationsFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),
@@ -143,6 +149,11 @@ export async function dispatchHubApiFactory(
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
+	if (factory === 'TasksServerFactory') {
+		if (operation === 'personal') return serveHubPersonal(event);
+		if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
+		if (operation !== 'default') return new Response(null, { status: 404 });
+	}
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}
