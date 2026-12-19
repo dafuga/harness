@@ -20,6 +20,7 @@ function buildBody(input: SpeechTranscribeInput, model: string): FormData {
 	const body = new FormData();
 	body.set('file', input.audio, input.audio.name || 'clip.webm');
 	body.set('model', model);
+	if (model.startsWith('whisper-')) body.set('response_format', 'verbose_json');
 	const language = input.lang?.split('-')[0]?.trim();
 	if (language && /^[a-z]{2,3}$/i.test(language)) body.set('language', language.toLowerCase());
 	return body;
@@ -49,10 +50,24 @@ export function createOpenAiSpeechProvider(
 				);
 			}
 			if (!response.ok) throw mapStatusError(response.status);
-			const payload = (await response.json()) as { text?: unknown };
-			const text = typeof payload.text === 'string' ? payload.text.trim() : '';
-			if (!text) throw new SpeechProviderError('no-speech', 422);
-			return { text, mock: false };
+			return parseTranscript(response);
 		}
+	};
+}
+
+async function parseTranscript(response: Response): Promise<SpeechTranscribeResult> {
+	const payload = (await response.json()) as {
+		text?: unknown;
+		duration?: unknown;
+		usage?: { type?: string; seconds?: unknown };
+	};
+	const text = typeof payload.text === 'string' ? payload.text.trim() : '';
+	if (!text) throw new SpeechProviderError('no-speech', 422);
+	const seconds =
+		payload.duration ?? (payload.usage?.type === 'duration' ? payload.usage.seconds : undefined);
+	return {
+		text,
+		mock: false,
+		durationSeconds: typeof seconds === 'number' ? seconds : undefined
 	};
 }

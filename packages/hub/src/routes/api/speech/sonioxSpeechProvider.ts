@@ -52,7 +52,7 @@ async function pollTranscript(
 	headers: Record<string, string>,
 	id: string,
 	options: { timeoutMs: number; pollMs: number; maxPolls: number }
-): Promise<string> {
+): Promise<SpeechTranscribeResult> {
 	for (let attempt = 0; attempt < options.maxPolls; attempt++) {
 		const statusRes = await sonioxFetch(
 			fetchImpl,
@@ -60,7 +60,7 @@ async function pollTranscript(
 			{ method: 'GET', headers },
 			options.timeoutMs
 		);
-		const job = (await statusRes.json()) as { status?: string };
+		const job = (await statusRes.json()) as { status?: string; audio_duration_ms?: unknown };
 		if (job.status === 'completed') {
 			const textRes = await sonioxFetch(
 				fetchImpl,
@@ -69,7 +69,10 @@ async function pollTranscript(
 				options.timeoutMs
 			);
 			const payload = (await textRes.json()) as { text?: unknown };
-			return typeof payload.text === 'string' ? payload.text.trim() : '';
+			const text = typeof payload.text === 'string' ? payload.text.trim() : '';
+			if (!text) throw new SpeechProviderError('no-speech', 422);
+			const ms = job.audio_duration_ms;
+			return { text, mock: false, durationSeconds: typeof ms === 'number' ? ms / 1000 : undefined };
 		}
 		if (job.status === 'error') throw new SpeechProviderError('provider-unavailable', 503);
 		if (options.pollMs > 0) await new Promise((resolve) => setTimeout(resolve, options.pollMs));
@@ -116,13 +119,11 @@ export function createSonioxSpeechProvider(
 			);
 			const jobData = (await jobRes.json()) as { id?: string };
 			if (!jobData.id) throw new SpeechProviderError('provider-unavailable', 503);
-			const text = await pollTranscript(fetchImpl, auth, jobData.id, {
+			return await pollTranscript(fetchImpl, auth, jobData.id, {
 				timeoutMs,
 				pollMs,
 				maxPolls
 			});
-			if (!text) throw new SpeechProviderError('no-speech', 422);
-			return { text, mock: false };
 		}
 	};
 }

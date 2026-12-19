@@ -17,9 +17,10 @@ export function handleSpeech({
 	platform: App.Platform | undefined;
 }): Promise<Response> {
 	const config = hubEnvConfig({ ...env, ...platform?.env });
-	const parsedLimit = config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS
-		? Number(config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS)
-		: undefined;
+	const parsedLimit =
+		config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS !== undefined
+			? Number(config.HARNESS_SPEECH_DAILY_LIMIT_SECONDS)
+			: undefined;
 	return serveSpeech(request, {
 		environment: config.HARNESS_ENVIRONMENT,
 		mock: config.HARNESS_SPEECH_MOCK === '1',
