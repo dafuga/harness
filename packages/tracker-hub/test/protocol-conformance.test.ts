@@ -211,3 +211,27 @@ test.each(['online', 'outage', 'lost-ack'] as const)(
 		}
 	}
 );
+
+test('numeric run replays update once per machine without scanning archived copies', async () => {
+	const hub = await startHubWorker({});
+	const report = (node: string, runs: unknown[]) =>
+		hub.send({ method: 'POST', path: '/sync/machine', node, text: JSON.stringify({ runs }) });
+	try {
+		const runs = Array.from({ length: 5000 }, (_, i) => ({
+			id: 5000 - i,
+			state: 'running',
+			detail: 'a'.repeat(800)
+		}));
+		for (let i = 0; i < 2; i++) expect((await report('alpha', runs)).status).toBe(200);
+		expect(await hub.query('SELECT count(*) n FROM runs')).toEqual([{ n: 5000 }]);
+		await report('beta', [{ id: 5000, state: 'queued' }]);
+		const reply = await report('alpha', [{ id: 5000, state: 'finished' }]);
+		expect((await reply.json()).run_history).toEqual([{ node: 'beta', id: 5000, state: 'queued' }]);
+		const history = (await (await report('beta', [])).json()).run_history;
+		expect(history).toHaveLength(200);
+		expect(history[0]).toEqual({ node: 'alpha', id: 5000, state: 'finished' });
+		expect(await hub.query('SELECT count(*) n FROM runs')).toEqual([{ n: 5001 }]);
+	} finally {
+		await hub.stop();
+	}
+});
