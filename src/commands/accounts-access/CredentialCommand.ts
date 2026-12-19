@@ -14,6 +14,35 @@ import type { CredentialCommandOptions as Options } from './CredentialCommand.ty
 import { CredentialRecipeCommand } from './CredentialRecipeCommand';
 
 const print = (value: unknown) => console.log(JSON.stringify(value, null, 2));
+const generationRunnerKey = (action: string): string => {
+	if (action !== vaultPasswordAction)
+		throw new ExpectedCliError('Specify --runner-key for login requests.');
+	return new VaultSealAdapter().runnerKey().publicKey;
+};
+const runServe = async (socket: string, options: Options): Promise<void> => {
+	const browser = await loadPrivateBrowserDriver(
+		options.privateBrowserDriver,
+		options.privateBrowserAgentUid,
+		socket
+	);
+	try {
+		const served = await serveCredentialBroker({
+			socket,
+			state: resolve(options.state ?? ''),
+			trust: resolve(options.trust ?? ''),
+			origin: options.origin ?? '',
+			privateBrowserExecutor: browser?.executor,
+			passwordConfig: options.passwordConfig ? resolve(options.passwordConfig) : undefined,
+			onTeardown: print
+		});
+		const stopped = new Promise<void>((done) => process.once('SIGTERM', done));
+		print({ listening: served.socket, viewerPort: served.viewerPort });
+		await stopped;
+		await served.close();
+	} finally {
+		browser?.release();
+	}
+};
 const calls = {
 	status: 'Read a request; the receipt comes from HARNESS_VAULT_RECEIPT.',
 	cancel: 'Cancel a request; the receipt comes from HARNESS_VAULT_RECEIPT.',
@@ -86,7 +115,7 @@ export class CredentialCommand {
 	}
 
 	private async submitRequest(recipe: string, action: string, options: Options): Promise<void> {
-		const runnerKey = options.runnerKey ?? this.generationRunnerKey(action);
+		const runnerKey = options.runnerKey ?? generationRunnerKey(action);
 		const given = Object.fromEntries(fields.map((key) => [key, options[key] ?? ''])) as Record<
 			(typeof fields)[number],
 			string
@@ -109,36 +138,8 @@ export class CredentialCommand {
 		);
 	}
 
-	private generationRunnerKey(action: string): string {
-		if (action !== vaultPasswordAction)
-			throw new ExpectedCliError('Specify --runner-key for login requests.');
-		return new VaultSealAdapter().runnerKey().publicKey;
-	}
-
-	private async serve(options: Options): Promise<void> {
-		const socket = this.socket();
-		const browser = await loadPrivateBrowserDriver(
-			options.privateBrowserDriver,
-			options.privateBrowserAgentUid,
-			socket
-		);
-		try {
-			const served = await serveCredentialBroker({
-				socket,
-				state: resolve(options.state ?? ''),
-				trust: resolve(options.trust ?? ''),
-				origin: options.origin ?? '',
-				privateBrowserExecutor: browser?.executor,
-				passwordConfig: options.passwordConfig ? resolve(options.passwordConfig) : undefined,
-				onTeardown: print
-			});
-			const stopped = new Promise<void>((done) => process.once('SIGTERM', done));
-			print({ listening: served.socket, viewerPort: served.viewerPort });
-			await stopped;
-			await served.close();
-		} finally {
-			browser?.release();
-		}
+	private serve(options: Options): Promise<void> {
+		return runServe(this.socket(), options);
 	}
 
 	private call(name: string, id: string, options: Options): Promise<unknown> {
