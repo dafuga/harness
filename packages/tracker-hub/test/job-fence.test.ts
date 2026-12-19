@@ -177,3 +177,34 @@ test('MOCK a competing process and Worker cannot both acquire the same generatio
 		await hub.stop();
 	}
 });
+
+test('MOCK signed reports use the sender and revocation stops reports and leases', async () => {
+	const hub = await startHubWorker(options);
+	try {
+		const send = (path: string, input: object) =>
+			hub.send({ method: 'POST', node: 'primary', secret, path, text: JSON.stringify(input) });
+		const sample = { node: 'forged', at: '2026-12-17T00:00:00Z', cpu_count: 4 };
+		const report = () => send('/sync/machine', { sample });
+		expect(await client(hub, 'starts').select('worker', 0)).toMatchObject({ allowed: true });
+		const { select, lease } = client(hub, 'reminders');
+		expect(await select('mac', 0)).toMatchObject({ allowed: true });
+		expect(await (await report()).json()).toMatchObject({
+			ok: true,
+			machines: [{ ...sample, node: 'primary' }]
+		});
+		expect(
+			await hub.query("SELECT node, json_extract(sample, '$.node') AS sender FROM start_peers")
+		).toEqual([{ node: 'primary', sender: 'primary' }]);
+		expect(await lease('acquire', 1, 'before')).toMatchObject({ allowed: true });
+		const revoked = await hub.fetch('/admin/revoke', {
+			method: 'POST',
+			headers: { authorization: 'Bearer ' + importToken },
+			body: JSON.stringify({ node: 'primary' })
+		});
+		expect(revoked.status).toBe(200);
+		expect((await report()).status).toBe(401);
+		expect(await lease('renew', 2, 'after')).toMatchObject({ error: 'unauthorized' });
+	} finally {
+		await hub.stop();
+	}
+});

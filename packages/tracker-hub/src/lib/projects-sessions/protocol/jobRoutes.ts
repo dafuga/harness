@@ -1,4 +1,5 @@
-import { areaLandingRoutes, coordinationDrained } from './areaLandingRoutes';
+import { ComputersServerFactory } from './ComputersServerFactory';
+import { areaLandingRoutes } from './areaLandingRoutes';
 import type { HubCaller } from './hubGate.types';
 import type { JobStore } from '../store/jobFence.types';
 import { permit } from '../store/startPermits';
@@ -10,7 +11,7 @@ import {
 	readTrackerHubBody,
 	trackerHubResponse
 } from './hubHttp';
-import { parseBody, receiveJournalPush, recordFleetTelemetry } from './hubRoutes';
+import { parseBody, receiveJournalPush } from './hubRoutes';
 
 const paths = new Set([
 	'/sync/area-claim',
@@ -58,8 +59,6 @@ async function scopedJob(
 	key: string
 ): Promise<Response> {
 	const input = parseBody(body);
-	if (path === '/sync/job-fence')
-		return trackerHubResponse(200, store.jobs.request(peer, input, store.dbId));
 	if (path === '/sync/starts/poll') {
 		const reply = (await store.startsRelay?.poll(store, peer, input, signal)) ?? {
 			active: false,
@@ -126,30 +125,11 @@ async function startPermit(
 	return trackerHubResponse(200, { allowed: outcome === 'granted' });
 }
 
-function machine(store: JobStore, body: string, peer: string, key: string) {
-	const response = recordFleetTelemetry(store, body, peer);
-	const { sample } = parseBody(body);
-	if (sample) {
-		store.jobs.run('starts', (sql, now) => {
-			sql.exec(
-				"INSERT INTO start_peers(node,fingerprint,sample,received) VALUES (?,?,?,?) ON CONFLICT(node) DO UPDATE SET fingerprint=excluded.fingerprint,sample=excluded.sample,received=excluded.received WHERE json_extract(excluded.sample,'$.at') >= json_extract(start_peers.sample,'$.at') OR json_extract(start_peers.sample,'$.at') IS NULL",
-				peer,
-				key,
-				JSON.stringify(sample),
-				now
-			);
-		});
-		placeStarts(store);
-	}
-	return response;
-}
-
 function dispatch(
 	store: JobStore,
 	req: { path: string; body: string; peer: string; signal?: AbortSignal },
 	key: string
 ) {
-	if (req.path === '/sync/machine') return machine(store, req.body, req.peer, key);
 	if (req.path === '/sync/push') {
 		const response = receiveJournalPush(store, req.body, req.peer);
 		if (response.ok) placeStarts(store);
@@ -163,8 +143,8 @@ function authorized(
 	req: { path: string; body: string; peer: string | null; signal?: AbortSignal },
 	caller: HubCaller
 ) {
-	if (req.path === '/admin/job-owner' && caller.verified === 'admin')
-		return trackerHubResponse(200, store.jobs.select(parseBody(req.body), coordinationDrained));
+	const response = new ComputersServerFactory(store).handle(req, caller);
+	if (response) return response;
 
 	if (!req.peer || caller.verified !== 'node')
 		return trackerHubResponse(401, { error: 'unauthorized' });
