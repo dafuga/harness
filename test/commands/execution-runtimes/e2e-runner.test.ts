@@ -1,0 +1,144 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { buildContainerRunArgs } from '../../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
+import {
+	reapE2eContainers,
+	runE2eContainerSuite
+} from '../../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner';
+import {
+	ensureIsolatedDockerConfig,
+	resolveE2eDockerEndpoint
+} from '../../../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint';
+import type { E2eDockerExecutor } from '../../../src/commands/execution-runtimes/e2e-runner/e2eRunner.types';
+
+const SAMPLE_DIGEST = 'b'.repeat(64);
+const SAMPLE_IMAGE = `ghcr.io/dafuga/harness-e2e:1.0.0@sha256:${SAMPLE_DIGEST}`;
+
+function makeConfigJson() {
+	return {
+		version: 1,
+		image: SAMPLE_IMAGE,
+		targets: {
+			allowed: {
+				local: 'http://127.0.0.1:4173',
+				staging: 'https://staging.example.pages.dev'
+			}
+		},
+		suites: {
+			web: {
+				runtime: 'container',
+				command: ['bunx', 'playwright', 'test'],
+				profile: 'bad-lte',
+				target: 'local'
+			},
+			ios: {
+				runtime: 'macos-vm',
+				fallbackRuntime: 'macos-host',
+				command: ['bun', 'scripts/ios.ts']
+			}
+		}
+	};
+}
+
+test('resolveE2eDockerEndpoint selects Colima on darwin and native Docker on linux', async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'harness-e2e-dockercfg-'));
+	try {
+		const mac = resolveE2eDockerEndpoint('darwin', dir, {});
+		expect(mac.engine).toBe('colima');
+		expect(mac.socket).toContain('.colima');
+
+		const linux = resolveE2eDockerEndpoint('linux', dir, {});
+		expect(linux.engine).toBe('docker');
+		expect(linux.socket).toBe('/var/run/docker.sock');
+
+		ensureIsolatedDockerConfig(linux.configDir, dir);
+		const cfg = JSON.parse(await readFile(join(linux.configDir, 'config.json'), 'utf8')) as {
+			cliPluginsExtraDirs: string[];
+		};
+		expect(cfg.cliPluginsExtraDirs).toEqual([join(dir, '.docker', 'cli-plugins')]);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+});
+
+test('buildContainerRunArgs applies hardened flags and --network=none for local target', () => {
+	const args = buildContainerRunArgs({
+		config: {
+			version: 1,
+			image: SAMPLE_IMAGE,
+			browsers: ['chromium'],
+			resources: { cpus: 2, memoryMiB: 4096, shmMiB: 1024, timeoutMs: 900000 },
+			targets: { allowed: { local: 'http://127.0.0.1:4173' } },
+			gate: { defaultProfile: 'good-lte', defaultSeed: 1, faultOrigin: true },
+			suites: { web: { runtime: 'container', command: ['echo', 'ok'] } }
+		},
+		containerName: 'harness-e2e-test1',
+		ownerLabel: 'yrbfwx',
+		workspaceDir: '/tmp/ws',
+		artifactsDir: '/tmp/art',
+		suiteName: 'web',
+		profile: 'bad-lte',
+		seed: 3,
+		target: 'local',
+		budgetMode: 'warn'
+	});
+	expect(args).toContain('--cap-drop=ALL');
+	expect(args).toContain('--security-opt=no-new-privileges');
+	expect(args).toContain('--read-only');
+	expect(args).toContain('--network=none');
+	expect(args).toContain('harness.e2e.owner=yrbfwx');
+	expect(args.at(-1)).toBe(SAMPLE_IMAGE);
+});
+
+test('runE2eContainerSuite pulls missing image, runs container, validates webm, and cleans up', async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'harness-e2e-run-'));
+	const events: string[] = [];
+	const executor: E2eDockerExecutor = {
+		async inspectImage() {
+			events.push('inspect');
+			return false;
+		},
+		async pullImage(img) {
+			events.push(`pull:${img}`);
+		},
+		async runContainer() {
+			events.push('run');
+			return 0;
+		},
+		async removeContainer(name) {
+			events.push(`rm:${name}`);
+		},
+		async listOwnedContainers() {
+			return ['c1', 'c2'];
+		}
+	};
+	try {
+		await writeFile(join(dir, 'harness.e2e.json'), JSON.stringify(makeConfigJson()));
+		const artifactsDir = join(dir, 'artifacts');
+		const result = await runE2eContainerSuite(
+			{ suite: 'web', cwd: dir, artifactsDir, taskId: 'yrbfwx' },
+			executor,
+			async () =>
+				JSON.stringify({
+					format: { format_name: 'matroska,webm' },
+					streams: [{ codec_type: 'video' }]
+				})
+		);
+		expect(result.exitCode).toBe(0);
+		expect(events[0]).toBe('inspect');
+		expect(events[1]).toBe(`pull:${SAMPLE_IMAGE}`);
+		expect(events[2]).toBe('run');
+		expect(events[3]).toMatch(/^rm:harness-e2e-/);
+
+		await expect(
+			runE2eContainerSuite({ suite: 'ios', cwd: dir, artifactsDir }, executor)
+		).rejects.toThrow('Mac host required');
+
+		const reaped = await reapE2eContainers('yrbfwx', executor);
+		expect(reaped).toEqual(['c1', 'c2']);
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+});
