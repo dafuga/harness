@@ -55,6 +55,9 @@
 			</span>
 			<span class="duet-row-line2">
 				<span class="duet-row-state" data-state={task.state}>{task.stateLabel}</span>
+				{#if task.modelLabel}
+					<span class="duet-row-model"> · {task.modelLabel}</span>
+				{/if}
 				{#if task.nextStep}
 					<span> · {task.nextStep}</span>
 				{/if}
@@ -155,6 +158,11 @@
 	.duet-row-state[data-state='ready'],
 	.duet-row-state[data-state='done'] {
 		color: var(--hx-color-success);
+	}
+
+	.duet-row-model {
+		color: var(--hx-color-text-supporting);
+		font-weight: var(--hx-style-weight-medium);
 	}
 
 	.duet-done-btn {

@@ -22,19 +22,37 @@ const families: Record<string, string> = {
 	haiku: 'Haiku',
 	sol: 'Sol',
 	terra: 'Terra',
-	luna: 'Luna'
+	luna: 'Luna',
+	astra: 'Astra',
+	ember: 'Ember'
 };
 
-/** @pure "claude-opus-5-5:high" reads "Opus 5.5"; an unknown name is shown as recorded. */
+const geminiFamilies: Record<string, string> = {
+	neon: 'Gemini Neon',
+	carbon: 'Gemini Carbon',
+	helium: 'Gemini Helium',
+	hydrogen: 'Gemini Hydrogen',
+	pro: 'Gemini Pro',
+	flash: 'Gemini Flash'
+};
+
+function boardClaudeOrGpt(lower: string): string | null {
+	const claude = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?/.exec(lower);
+	const gpt = /^gpt-(\d+(?:\.\d+)?)-([a-z]+)/.exec(lower);
+	const family = families[claude?.[1] ?? gpt?.[2] ?? lower];
+	if (!family) return null;
+	const version = claude ? [claude[2], claude[3]].filter(Boolean).join('.') : gpt?.[1];
+	return version ? `${family} ${version}` : family;
+}
+
+/** @pure "claude-opus-5-5:high" reads "Opus 5.5"; "gemini-4-neon-medium" reads "Gemini Neon". */
 export function boardModel(model: string | null): string | null {
 	if (!model) return null;
 	const [name] = model.split(':');
-	const claude = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?/.exec(name);
-	const gpt = /^gpt-(\d+(?:\.\d+)?)-([a-z]+)/.exec(name);
-	const family = families[claude?.[1] ?? gpt?.[2] ?? name];
-	if (!family) return name;
-	const version = claude ? [claude[2], claude[3]].filter(Boolean).join('.') : gpt?.[1];
-	return version ? `${family} ${version}` : family;
+	const lower = name.trim().toLowerCase();
+	const gemini = /^gemini(?:-[\d.]+)?-([a-z]+)/.exec(lower);
+	if (gemini?.[1] && geminiFamilies[gemini[1]]) return geminiFamilies[gemini[1]];
+	return boardClaudeOrGpt(lower) ?? name;
 }
 
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });

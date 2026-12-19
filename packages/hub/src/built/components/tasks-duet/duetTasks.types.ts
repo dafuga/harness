@@ -44,6 +44,8 @@ export interface DuetTaskItem {
 	nextStep: string;
 	timeLabel: string;
 	updatedLabel: string;
+	/** Model badge in the card meta line, e.g. "Gemini Neon · running" or "Astra · planned". */
+	modelLabel?: string;
 	/** Explicit Done eligibility override; false hides Done even on otherwise ready tasks. */
 	canDone?: boolean;
 	options?: DuetTaskOption[];
