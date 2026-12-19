@@ -154,3 +154,20 @@ function seedOp(id: string, hlc: string, fields: string): void {
 		.prepare("INSERT INTO ops(op_id, item_id, fields, hlc, node) VALUES (?, 'f', ?, ?, 'fixture')")
 		.run(id, fields, hlc);
 }
+
+test('upgrading a journal lets Hub message polling seek recent notes in clock order', () => {
+	schema.initialize();
+	database.exec('DROP INDEX IF EXISTS item_notes_hlc');
+	database
+		.prepare('INSERT INTO item_notes(item_id,hlc,text) VALUES (?,?,?)')
+		.run('a', early, 'old');
+	schema.initialize();
+	const query = `SELECT item_id, hlc, text FROM item_notes
+		WHERE hlc >= ? AND (text LIKE 'Hub message %' OR text LIKE 'Reply to Hub message %')
+		ORDER BY hlc LIMIT 2000`;
+	const plan = database.prepare('EXPLAIN QUERY PLAN ' + query).all(later);
+	expect(plan.map(({ detail }) => detail)).toEqual([
+		expect.stringMatching(/SEARCH item_notes USING INDEX item_notes_hlc/)
+	]);
+	expect(database.prepare('SELECT text FROM item_notes').get()?.text).toBe('old');
+});
