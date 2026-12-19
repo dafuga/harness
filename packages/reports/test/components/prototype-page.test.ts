@@ -13,6 +13,7 @@ const preview = {
 	...selection,
 	design: { version: 'v001', images: [] },
 	current: true,
+	canComment: true,
 	threads: [],
 	consumers: ['hub.tasks'],
 	preview: 'b'.repeat(64)
@@ -45,14 +46,16 @@ test('stale design is read only and an empty write response is not a receipt', a
 });
 test('confirmed comment stays pinned to the preview', async () => {
 	const api = client();
+	const requestId = crypto.randomUUID();
 	api.submit.mockResolvedValue(
 		Response.json({
 			collaborationCommit: 'c'.repeat(40),
+			requestId,
 			thread: { id: 't', messages: [{ text: 'Edit' }] }
 		})
 	);
 	const view = await readPrototype(selection, api);
-	const requestId = crypto.randomUUID();
+	await expect(view.comment?.('Edit', crypto.randomUUID())).rejects.toThrow();
 	await expect(view.comment?.('Edit', requestId)).resolves.toBe('shared');
 	expect(api.submit).toHaveBeenCalledWith(
 		selection.part,
