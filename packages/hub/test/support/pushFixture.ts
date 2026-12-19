@@ -87,7 +87,7 @@ function pushRequests() {
 	const sender = (authorization: string, method = 'GET', body?: unknown) =>
 		new Request(`${ORIGIN}/api/push/sender`, {
 			method,
-			headers: { authorization },
+			headers: { authorization, 'content-type': 'application/json' },
 			body: body === undefined ? null : JSON.stringify(body)
 		});
 	return { browser, sender };
