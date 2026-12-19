@@ -1,7 +1,15 @@
 // @harness-uid u_kw7hf3onif
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { ExpectedCliError } from '../../core/errors';
+import { assertOfflineEnvironment } from './build-command/buildStages';
+import { replayJudgeBuiltFactory } from './factory-command/factoryBuildReplayJudge';
+import { builtinFactoryRoot } from './factory-command/factoryRunLoad';
+import { runFactory } from './factory-command/factoryRunRunner';
+import { runUiModuleTests, uiTestChild } from './factory-command/factoryRunUiModuleTests';
 import { registerPrototypePlan } from '../planning-collaboration/design-command/prototypeCommand';
 import { runUiCommand } from './factory-command/uiCommandFactory';
-import { collect } from './factory-command/registerFactoryRun';
+import { collect, readJsonFile } from './factory-command/registerFactoryRun';
 import { Option, type Command } from 'commander';
 import { readBuildAction } from './factory-command/uiBuildReceipt';
 
@@ -21,6 +29,11 @@ export class BuildCommand {
 		this.registerMode(build, 'build');
 		registerFactoryBuild(build);
 		this.registerActions(build);
+		this.registerTest(build);
+	}
+
+	registerTest(program: Command) {
+		registerOfflineTests(program, (result) => this.print(result));
 	}
 
 	private registerActions(build: Command) {
@@ -118,6 +131,69 @@ export class BuildCommand {
 			console.log(JSON.stringify(result, null, 2));
 			if ('status' in result && result.status === 'blocked') process.exitCode = 1;
 		}
+	}
+}
+
+async function testUiBundle(
+	kind: 'page' | 'component',
+	targetPath: string,
+	inputs: Record<string, unknown>,
+	out?: string
+) {
+	const source = inputs['ui-part-code'];
+	const request = { ...inputs, part: source };
+	const tests = await runUiModuleTests(process.cwd(), request);
+	const child = uiTestChild({
+		...request,
+		'module-test-result': tests,
+		'landed-parts': { target: targetPath, paths: tests.paths, parts: tests.parts }
+	});
+	const receipt = await runFactory('TestFactory', {
+		root: builtinFactoryRoot(),
+		outDir: resolve(out ?? 'output/factory-runs/TestFactory/' + randomUUID()),
+		flow: 'mock-test',
+		mock: true,
+		inputs: { ...child.inputs, kind, mode: 'mock', budgetUsd: 0 },
+		outsideAdapter: child.outsideAdapter,
+		testActions: child.testActions
+	});
+	if (receipt.status === 'failed') process.exitCode = 1;
+	else if (!child.checked() || receipt.paidCalls !== 0 || receipt.costUsd !== 0)
+		throw new ExpectedCliError('Missing offline module test evidence.');
+	return { ...receipt, kind, targetPath };
+}
+
+function registerOfflineTests(program: Command, print: (result: object) => void) {
+	const test = program
+		.command('test')
+		.description('Check a generated UI bundle or replay a trusted local factory offline.');
+	for (const kind of ['page', 'component', 'factory'] as const) {
+		const target = test
+			.command(kind + (kind === 'factory' ? ' <name>' : ' <path>'))
+			.option('--mock', 'Run offline (the only supported mode).')
+			.option('--json', 'Print the full receipt as JSON.');
+		if (kind !== 'factory')
+			target
+				.requiredOption(
+					'--inputs <file>',
+					'JSON with ui-part-code, prepared-targets and judge-rows.'
+				)
+				.option('--out <dir>', 'Test receipt directory.');
+		target.action(async (name: string, options: { inputs?: string; out?: string }) => {
+			assertOfflineEnvironment(process.env);
+			if (kind === 'factory') {
+				const result = await replayJudgeBuiltFactory(name, { root: process.cwd() });
+				if (!result.passed) process.exitCode = 1;
+				print({
+					...result,
+					kind,
+					mode: 'mock',
+					paidCalls: 0,
+					costUsd: 0,
+					status: result.passed ? 'passed' : 'failed'
+				});
+			} else print(await testUiBundle(kind, name, readJsonFile(options.inputs), options.out));
+		});
 	}
 }
 

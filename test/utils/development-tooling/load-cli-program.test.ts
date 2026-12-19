@@ -175,3 +175,17 @@ function harborSdkDispatchCases(root: string) {
 		{ name: 'stage-android', input: stageAndroid, expected: stageAndroid, sdk: true }
 	];
 }
+
+test('top-level test routes all three kinds through the existing offline test commands', async () => {
+	const full = buildProgram();
+	const nested = full.commands
+		.find((c) => c.name() === 'build')
+		?.commands.find((c) => c.name() === 'test');
+	for (const cli of [full, await loadCliProgram(['test', 'page', '--help'])]) {
+		const command = cli.commands.find((c) => c.name() === 'test');
+		expect(command?.commands.map((c) => c.name())).toEqual(['page', 'component', 'factory']);
+		expect(command?.commands.map((c) => c.description())).toEqual(
+			nested?.commands.map((c) => c.description())
+		);
+	}
+});
