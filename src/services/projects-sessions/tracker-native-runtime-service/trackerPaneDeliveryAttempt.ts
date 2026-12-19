@@ -16,6 +16,16 @@ function deliveryAttempts(store: TrackerPersistenceService) {
 	return JSON.parse(store.getMeta(metaKey) ?? '{}') as Record<string, Attempt>;
 }
 
+export function addressedDraftInFlight(
+	store: TrackerPersistenceService,
+	session: string,
+	now: number
+) {
+	return Object.values(deliveryAttempts(store)).some(
+		(attempt) => attempt.session === session && now - attempt.firstAt < retainMs
+	);
+}
+
 export function recordedPaneKey(
 	store: TrackerPersistenceService,
 	runId: number

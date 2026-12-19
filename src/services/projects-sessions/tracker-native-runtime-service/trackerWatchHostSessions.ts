@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
+import { watchTrackerRunStalls } from './trackerRunStalls';
 import { finishReportedRuns } from './trackerFinalReports';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogPaneService } from '../WatchdogPaneService';
@@ -14,6 +15,7 @@ import { publishTrackerSlotAlerts } from './trackerSlotAlerts';
 import { queueIdleWork } from './trackerWatchLaunchRequests';
 import { recordStartupAlerts } from './trackerHostWatchdogAlerts';
 import { applyIdleDecision, resumeIdleSessions } from './trackerHostWatchdogIdle';
+import { watchIdleCodexDrafts } from './trackerIdleCodexDrafts';
 import {
 	activeWatchdogItem,
 	finishObservedRuns,
@@ -86,6 +88,7 @@ async function scanHostSessions(
 		},
 		signal
 	);
+	await watchTrackerRunStalls(hosts, { rows, snapshot }, signal);
 	// After settling, so a run the launcher just finished is never reported as idle.
 	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
 		now: snapshot.now,
@@ -114,6 +117,7 @@ async function inspectHostSessions(
 	signal: AbortSignal
 ) {
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
+	await watchIdleCodexDrafts(store, driver, snapshot, signal);
 	await applyTrackerSessionHealth(
 		store,
 		readTrackerSessionHealth(store, rows, snapshot.panes, snapshot.now),

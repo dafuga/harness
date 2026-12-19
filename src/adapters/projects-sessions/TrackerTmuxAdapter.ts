@@ -16,6 +16,7 @@ import {
 import {
 	matchesTrackerTmuxPane,
 	trackerSessionName,
+	trackerTmuxKeys,
 	trackerTmuxSockets
 } from './tracker-tmux-adapter/trackerTmuxPane';
 
@@ -23,7 +24,8 @@ import { geminiComposerIdle } from './tracker-tmux-adapter/trackerGeminiPaneComp
 import { trackerMessageVisible, trackerPaneDraft } from './tracker-tmux-adapter/trackerPaneMessage';
 import {
 	captureTrackerTmuxPane,
-	listTrackerTmuxPanes
+	listTrackerTmuxPanes,
+	trackerTmuxDraftSettled
 } from './tracker-tmux-adapter/trackerTmuxCapture';
 import { trackerTmuxWindows } from './tracker-tmux-adapter/trackerTmuxWindows';
 import {
@@ -31,7 +33,10 @@ import {
 	closePaneNames,
 	killUnchangedPane
 } from './tracker-tmux-adapter/trackerTmuxClose';
-import { sendTrackerTmuxNudge } from './tracker-tmux-adapter/verifyTrackerTmuxSubmission';
+import {
+	guardTrackerPaneKeys,
+	sendTrackerTmuxNudge
+} from './tracker-tmux-adapter/verifyTrackerTmuxSubmission';
 
 const unsafeInput = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const decisions = new WatchdogPaneService();
@@ -165,6 +170,23 @@ export class TrackerTmuxAdapter {
 		return killUnchangedPane(observed, input, (args) =>
 			this.command(observed.socket, args, signal)
 		);
+	}
+
+	/** Recover one detached, unchanged Codex draft without typing any text. */
+	async recoverIdleDraft(pane: WatchdogPane, signal: AbortSignal): Promise<boolean> {
+		const layout = (await this.layouts(signal, trackerSessionName)).find(
+			({ pane: current }) => current.name === pane.name && matchesTrackerTmuxPane(current, pane)
+		);
+		if (!layout || layout.pane.attached) return false;
+		const current = await this.capture(layout, signal);
+		if (current.pane.screen !== pane.screen || !decisions.hasIdleCodexDraft(current.pane))
+			return false;
+		const command = (args: string[]) => this.command(current.socket, args, signal);
+		if (
+			!(await guardTrackerPaneKeys(current.id, current.raw, trackerTmuxKeys(current.id), command))
+		)
+			return false;
+		return trackerTmuxDraftSettled(current, command, signal);
 	}
 
 	private layouts(signal: AbortSignal, names: RegExp): Promise<TrackerTmuxPane[]> {
