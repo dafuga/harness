@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_tdyzwbeokc -->
 <script lang="ts">
+	import BrandMark from '$reports/components/shared-primitives/BrandMark.svelte';
 	import type { Snippet } from 'svelte';
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
@@ -27,6 +28,7 @@
 		onOpenVault,
 		vaultError = '',
 		children,
+		home,
 		computers,
 		quota
 	}: {
@@ -40,11 +42,25 @@
 		onOpenVault?: () => void;
 		vaultError?: string;
 		children?: Snippet;
+		home?: Snippet;
 		computers?: Snippet;
 		quota?: Snippet;
 	} = $props();
 
 	// Work and Personal are scopes, never pages: there is no Personal entry in the navigation.
+	const icons = {
+		home: 'M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5',
+		tasks: 'M3 4h18v16H3zM9 4v16M15 4v16',
+		reminders: 'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-9 9M12 7v5l4 2',
+		agents:
+			'M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M9.5 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M17 4a4 4 0 0 1 0 7M17 15a5 5 0 0 1 4 5',
+		projects: 'M3 5h7l2 2h9v13H3zM3 10h18',
+		scheduled: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+		plans: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+		settings: 'M4 7h7m4 0h5M4 17h2m4 0h10M11 5h4v4h-4zM6 15h4v4H6z',
+		vault: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+		more: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
+	};
 	const PAGES: HubPageLink[] = [
 		{ id: 'home', label: 'Home' },
 		{ id: 'tasks', label: 'Tasks' },
@@ -87,6 +103,20 @@
 	}
 </script>
 
+{#snippet icon(id: keyof typeof icons)}
+	<hx-svg
+		class="oh-icon"
+		viewBox="0 0 24 24"
+		width="19"
+		height="19"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.65"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"><hx-svg-path d={icons[id]} /></hx-svg
+	>
+{/snippet}
 {#snippet pageLink(page: HubPageLink)}
 	<hx-button
 		type="button"
@@ -95,21 +125,21 @@
 		aria-current={activePage === page.id ? 'page' : undefined}
 		onclick={(event: Event) => navigate(page.id, event)}
 	>
-		<hx-span class="hs-nav-label">{page.label}</hx-span>
+		{@render icon(page.id)}<hx-span class="hs-nav-label">{page.label}</hx-span>
 		{#if badgeFor(page.id) > 0}<hx-span class="hs-badge">{badgeFor(page.id)}</hx-span>{/if}
 	</hx-button>
 {/snippet}
 
 {#snippet vaultAction()}
 	<hx-button type="button" class="hs-nav-item" data-action="vault" onclick={openVault}>
-		<hx-span class="hs-nav-label">Vault</hx-span>
+		{@render icon('vault')}<hx-span class="hs-nav-label">Vault</hx-span>
 		{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
 	</hx-button>
 {/snippet}
 
 <hx-div class="hs-shell" data-page={activePage} data-scope={scope}>
 	<hx-nav class="hs-sidebar" aria-label="Pages">
-		<hx-div class="hs-brand">Harness Hub</hx-div>
+		<hx-div class="hs-brand"><BrandMark size={22} /> Harness Hub</hx-div>
 		<hx-div class="hs-nav-group">
 			<hx-span class="hs-nav-group-label" aria-hidden="true">Daily</hx-span>
 			{#each dailyPages as page (page.id)}{@render pageLink(page)}{/each}
@@ -139,7 +169,8 @@
 				{/if}
 				{#if alerts.remindersDue > 0}
 					<hx-span class="hs-alert" data-kind="reminders"
-						>{alerts.remindersDue} reminders due</hx-span
+						>{alerts.remindersDue}
+						{alerts.remindersDue === 1 ? 'reminder' : 'reminders'} due</hx-span
 					>
 				{/if}
 			</hx-div>
@@ -157,7 +188,9 @@
 
 		<hx-div class="hs-content">
 			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
-			{#if activePage === 'home'}
+			{#if activePage === 'home' && home}
+				{@render home()}
+			{:else if activePage === 'home'}
 				<HubHomeDashboard {scope} {tiles} {computers} {quota} />
 			{:else}
 				{@render children?.()}
@@ -169,7 +202,7 @@
 		{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
 		<hx-details class="hs-more">
 			<hx-summary class="hs-nav-item">
-				<hx-span class="hs-nav-label">More</hx-span>
+				{@render icon('more')}<hx-span class="hs-nav-label">More</hx-span>
 				{#if onOpenVault && vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
 			</hx-summary>
 			<hx-div class="hs-more-list">
