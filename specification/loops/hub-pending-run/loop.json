@@ -2,7 +2,7 @@
 	"name": "hub-pending-run",
 	"goal": "Prove a pending Hub chat cannot appear on a different item or replacement run of the same agent.",
 	"createdAt": "2026-12-19T18:36:34.417Z",
-	"updatedAt": "2026-12-19T18:36:34.417Z",
+	"updatedAt": "2026-12-19T18:38:03.523Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,17 +13,23 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:37:59.670Z",
+			"evidence": "Only show a pending live message on the same item and computer run. Chief inbox stays account-wide."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:38:01.381Z",
+			"evidence": "Tests keep the agent constant while varying item, run and no active run."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:38:03.523Z",
+			"evidence": "Clean snapshot d5806106aeb, replacement run showed a pending message from its predecessor. 1 failed and 8 passed."
 		},
 		{
 			"id": "implement",
