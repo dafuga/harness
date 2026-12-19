@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "name": "HubApiGatewayFactory",
+  "summary": "Routes Hub HTTP requests through a rate-limited gateway, loads configuration from private environment and Cloudflare bindings, and dispatches authorized requests to HubApiController with a configured hubRuntime.",
+  "context": {
+    "app": "Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "projects",
+      "auth sessions",
+      "evidence",
+      "remote computers",
+      "agent endpoints",
+      "private environment configuration",
+      "Cloudflare platform bindings"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "hub:dispatch",
+      "scope": "Hub API requests",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "load-hub-configuration",
+      "summary": "Load Hub environment configuration from private environment and Cloudflare platform bindings.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "private environment",
+        "Cloudflare platform bindings"
+      ],
+      "outputs": [
+        "hub configuration",
+        "hubRuntime"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "enforce-rate-limits",
+      "summary": "Enforce per-IP and session-scoped rate limits backed by D1 before invoking controllers.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "hub configuration"
+      ],
+      "outputs": [
+        "rate-limit authorization"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "load-hub-configuration"
+      ]
+    },
+    {
+      "id": "dispatch-hub-request",
+      "summary": "Dispatch authorized GET, POST, PUT, PATCH, or DELETE requests to HubApiController.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "rate-limit authorization",
+        "hubRuntime"
+      ],
+      "outputs": [
+        "HTTP response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "enforce-rate-limits"
+      ],
+      "outsideActions": [
+        "hub:dispatch"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "GET, POST, PUT, PATCH, or DELETE request to /api/[...path], including client IP and session context."
+      },
+      {
+        "name": "private environment",
+        "type": "configuration",
+        "description": "Private Hub environment configuration."
+      },
+      {
+        "name": "Cloudflare platform bindings",
+        "type": "bindings",
+        "description": "Cloudflare platform bindings, including D1 for rate-limit storage."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "HTTP response",
+        "type": "HTTP response",
+        "description": "Response returned by HubApiController for the authorized request."
+      }
+    ],
+    "errors": [
+      {
+        "code": "RATE_LIMITED",
+        "when": "Per-IP or session-scoped D1 rate limit is exceeded."
+      },
+      {
+        "code": "CONFIGURATION_ERROR",
+        "when": "Required Hub environment configuration or Cloudflare bindings are unavailable."
+      },
+      {
+        "code": "METHOD_NOT_ALLOWED",
+        "when": "The request method is not GET, POST, PUT, PATCH, or DELETE."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "responded",
+      "rejected",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Hub API request received."
+      },
+      {
+        "id": "configured",
+        "description": "Hub configuration and hubRuntime are loaded."
+      },
+      {
+        "id": "authorized",
+        "description": "Per-IP and session-scoped rate limits permit dispatch."
+      },
+      {
+        "id": "responded",
+        "description": "HubApiController returned an HTTP response."
+      },
+      {
+        "id": "rejected",
+        "description": "Request was rejected by method or rate-limit enforcement."
+      },
+      {
+        "id": "failed",
+        "description": "Configuration or dispatch failed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "configured",
+        "on": "configuration loaded"
+      },
+      {
+        "from": "received",
+        "to": "failed",
+        "on": "configuration unavailable"
+      },
+      {
+        "from": "configured",
+        "to": "authorized",
+        "on": "rate limits permit request"
+      },
+      {
+        "from": "configured",
+        "to": "rejected",
+        "on": "rate limit exceeded or method unsupported"
+      },
+      {
+        "from": "authorized",
+        "to": "responded",
+        "on": "controller returns response"
+      },
+      {
+        "from": "authorized",
+        "to": "failed",
+        "on": "controller dispatch fails"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "route-hub-api-request",
+      "steps": [
+        "load-hub-configuration",
+        "enforce-rate-limits",
+        "dispatch-hub-request"
+      ],
+      "description": "Load configuration, enforce D1-backed per-IP and session-scoped limits, then dispatch authorized Hub API requests to HubApiController."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load Hub configuration",
+      "failure": "Private environment configuration or Cloudflare platform bindings are unavailable.",
+      "handling": "Return a configuration error without invoking the controller."
+    },
+    {
+      "action": "enforce rate limits",
+      "failure": "D1 rate-limit storage is unavailable or the request exceeds its limit.",
+      "handling": "Reject the request before invoking the controller."
+    },
+    {
+      "action": "dispatch request",
+      "failure": "HubApiController dispatch fails.",
+      "handling": "Return an HTTP failure response."
+    },
+    {
+      "action": "hub:dispatch",
+      "failure": "Dispatching the authorized request to HubApiController fails.",
+      "handling": "Return an HTTP failure response."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub configuration",
+      "owner": "Hub",
+      "fields": [
+        "private environment configuration",
+        "Cloudflare platform bindings",
+        "hubRuntime"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "rate-limit records",
+      "owner": "D1",
+      "fields": [
+        "client IP",
+        "session scope",
+        "request count",
+        "rate-limit window"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

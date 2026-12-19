@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "name": "OutgoingDraftsFactory",
+  "summary": "Serves outgoing draft review requests and handles explicitly approved send or discard actions after verifying the owner session.",
+  "context": {
+    "app": "outgoing-drafts",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "outgoing drafts",
+      "owner session"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "outgoing-draft:send",
+      "scope": "approved outgoing drafts",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "outgoing-draft:discard",
+      "scope": "approved outgoing drafts",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-owner-session",
+      "summary": "Verify the owner session against HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "verified-owner"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-outgoing-drafts-request",
+      "summary": "Serve pending drafts on GET or dispatch the explicitly approved send or discard action on POST, using the personal mock store for active local hostnames and outgoingGateway otherwise.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "verified-owner"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "verify-owner-session"
+      ],
+      "outsideActions": [
+        "outgoing-draft:send",
+        "outgoing-draft:discard"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "GET or POST request to /api/outgoing-drafts; POST specifies a user-approved send or discard action."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "HTTP response",
+        "description": "Pending outgoing drafts or the result of the requested approved action."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The owner session cannot be verified."
+      },
+      {
+        "code": "INVALID_ACTION",
+        "when": "A POST does not specify an explicit user-approved send or discard action."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a GET or POST request."
+      },
+      {
+        "id": "authorized",
+        "description": "Owner session verified."
+      },
+      {
+        "id": "completed",
+        "description": "Pending drafts listed or approved send or discard action handled."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected without dispatching an outgoing message."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "authorized",
+        "on": "Owner session verified."
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "Owner session verification fails."
+      },
+      {
+        "from": "authorized",
+        "to": "completed",
+        "on": "GET lists pending drafts or valid approved POST action is handled."
+      },
+      {
+        "from": "authorized",
+        "to": "rejected",
+        "on": "POST lacks an explicit approved action."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "list-pending-drafts",
+      "steps": [
+        "verify-owner-session",
+        "handle-outgoing-drafts-request"
+      ],
+      "description": "Verify the owner session and return pending outgoing drafts for GET."
+    },
+    {
+      "name": "send-or-discard-approved-draft",
+      "steps": [
+        "verify-owner-session",
+        "handle-outgoing-drafts-request"
+      ],
+      "description": "Verify the owner session and dispatch only an explicit user-approved send or discard action for POST."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-owner-session",
+      "failure": "Owner session is missing or does not match the configured owner actor ID.",
+      "handling": "Reject the request without dispatching an outgoing message."
+    },
+    {
+      "action": "handle-outgoing-drafts-request",
+      "failure": "POST does not contain an explicit user-approved send or discard action.",
+      "handling": "Reject the request without dispatching an outgoing message."
+    },
+    {
+      "action": "outgoing-draft:send",
+      "failure": "Approved draft send fails.",
+      "handling": "Return an error without sending an unapproved message."
+    },
+    {
+      "action": "outgoing-draft:discard",
+      "failure": "Approved draft discard fails.",
+      "handling": "Return an error without discarding an unapproved draft."
+    }
+  ],
+  "data": [
+    {
+      "name": "outgoing drafts",
+      "owner": "outgoingGateway or personal mock store",
+      "fields": [
+        "pending draft content",
+        "requested send or discard action",
+        "owner authorization"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

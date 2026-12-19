@@ -20,6 +20,7 @@ export interface ExplorerFactorySummary {
 	status: ExplorerPartStatus;
 	stepCount: number;
 	usedBy: string[];
+	contract?: ExplorerPartContract;
 }
 
 export interface ExplorerUiPartSummary {
@@ -31,6 +32,20 @@ export interface ExplorerUiPartSummary {
 	usedBy: string[];
 	contract?: ExplorerPartContract;
 	screenshots?: ExplorerPartScreenshots;
+}
+
+export interface FactorySpecJson {
+	name?: string;
+	summary?: string;
+	steps?: unknown[];
+	interface?: {
+		inputs?: { name?: string }[];
+		outputs?: { name?: string }[];
+		errors?: { code?: string }[];
+	};
+	states?: {
+		nodes?: { id?: string }[];
+	};
 }
 
 export interface LiveProjectPartsSnapshot {

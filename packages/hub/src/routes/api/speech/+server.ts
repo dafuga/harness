@@ -1,5 +1,7 @@
 // @harness-uid u_z3kphxlps4
-import { handleSpeech } from './handleSpeech';
+import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-export const GET = handleSpeech;
-export const POST = handleSpeech;
+const handler = createFactoryRouteHandler('SpeechTranscriptionFactory');
+
+export const GET = handler;
+export const POST = handler;

@@ -1,9 +1,15 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
+import {
+	extractFactoryContract,
+	isWiredApiFactory,
+	resolveFactoryConsumers
+} from './readFactoryMetadata';
 import type {
 	ExplorerFactoryGroup,
 	ExplorerFactorySummary,
 	ExplorerUiPartSummary,
+	FactorySpecJson,
 	LiveProjectPartsSnapshot
 } from './readLiveProjectParts.types';
 import { parsePartContract, resolvePartScreenshots } from './readPartContractAndMedia';
@@ -21,23 +27,6 @@ const BUILD_PIPELINE_NAMES = new Set([
 	'UIPlanFactory',
 	'UiDesign'
 ]);
-
-const FACTORY_CONSUMERS: Record<string, string[]> = {
-	ExplorerFactory: ['HubProjectFactoriesPage', 'HubExplorePage'],
-	TasksFactory: ['HubTasksDuetPage'],
-	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
-	ProjectsFactory: ['HubProjectsPage'],
-	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
-	FeedbackFactory: ['FeedbackWidget'],
-	HomeFactory: ['HubHomePage'],
-	AgentsFactory: ['HubAgentsPage'],
-	PlansFactory: ['HubPlansPage'],
-	RemindersFactory: ['HubRemindersPage'],
-	ScheduledFactory: ['HubScheduledPage'],
-	SettingsFactory: ['HubSettingsPage'],
-	VaultRequestsFactory: ['HubVaultPage'],
-	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate']
-};
 
 function findRepoRoot(startDir: string): string {
 	let dir = resolve(startDir);
@@ -78,22 +67,15 @@ function collectUsedBy(files: string[]): Map<string, string[]> {
 	return new Map([...usedBy.entries()].map(([k, v]) => [k, [...v].sort()]));
 }
 
-function factoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
-	return FACTORY_CONSUMERS[name] ?? (group === 'build-pipeline' ? ['Harness CLI'] : []);
-}
-
 function readOneFactory(root: string, dir: string, folder: string): ExplorerFactorySummary | null {
 	if (RETIRED_PAGE_FACTORY_RE.test(folder)) return null;
 	const specPath = join(dir, folder, 'factory.json');
 	if (!existsSync(specPath)) return null;
-	const spec = JSON.parse(readFileSync(specPath, 'utf8')) as {
-		name?: string;
-		summary?: string;
-		steps?: unknown[];
-	};
+	const spec = JSON.parse(readFileSync(specPath, 'utf8')) as FactorySpecJson;
 	const name = spec.name ?? folder;
 	const builtStepsDir = join(root, 'output', 'built-factories', name, 'steps');
-	const isComplete = existsSync(builtStepsDir) && readdirSync(builtStepsDir).length > 0;
+	const isBuilt = existsSync(builtStepsDir) && readdirSync(builtStepsDir).length > 0;
+	const isComplete = isBuilt || isWiredApiFactory(name);
 	const group: ExplorerFactoryGroup = BUILD_PIPELINE_NAMES.has(name)
 		? 'build-pipeline'
 		: 'hub-operations';
@@ -103,7 +85,8 @@ function readOneFactory(root: string, dir: string, folder: string): ExplorerFact
 		group,
 		status: isComplete ? 'Complete' : 'Design only',
 		stepCount: Array.isArray(spec.steps) ? spec.steps.length : 0,
-		usedBy: factoryConsumers(name, group)
+		usedBy: resolveFactoryConsumers(name, group),
+		contract: extractFactoryContract(spec)
 	};
 }
 

@@ -1,0 +1,108 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { expect, test } from 'vitest';
+import { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
+import {
+	dispatchHubApiFactory,
+	HUB_API_FACTORY_BINDINGS
+} from '../../src/lib/factories/hubApiFactoryDispatch';
+import { GET as exploreGet } from '../../src/routes/api/explore/+server';
+
+const HUB_ROOT = resolve(import.meta.dirname, '../..');
+const REPO_ROOT = resolve(HUB_ROOT, '../..');
+const ROUTES_DIR = join(HUB_ROOT, 'src', 'routes');
+
+function listServerRoutes(dir: string): string[] {
+	const out: string[] = [];
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) out.push(...listServerRoutes(full));
+		else if (entry.name === '+server.ts') out.push(full);
+	}
+	return out.sort();
+}
+
+test('every Hub +server.ts route is a thin bare-bones factory-dispatch wrapper', () => {
+	const routes = listServerRoutes(ROUTES_DIR);
+	expect(routes.length).toBeGreaterThanOrEqual(21);
+	for (const file of routes) {
+		const rel = relative(HUB_ROOT, file).replace(/\\/g, '/');
+		const source = readFileSync(file, 'utf8');
+		const lines = source.trim().split('\n');
+		expect(lines.length, `${rel} should stay thin (<= 15 lines)`).toBeLessThanOrEqual(15);
+		const delegatesToFactory =
+			/createFactoryRouteHandler\(['"]([A-Za-z]+Factory)['"]/.test(source) ||
+			/serveExplore(Parts|Screenshot)/.test(source);
+		expect(delegatesToFactory, `${rel} must delegate to a registered factory`).toBe(true);
+	}
+});
+
+test('every bound backend API factory has a registered design and appears in Explore with contract and Used by', () => {
+	const snapshot = readLiveProjectParts(REPO_ROOT);
+	const byName = new Map(snapshot.factories.map((f) => [f.name, f]));
+
+	for (const binding of HUB_API_FACTORY_BINDINGS) {
+		const specPath = join(REPO_ROOT, 'designs', 'factories', binding.factory, 'factory.json');
+		expect(existsSync(specPath), `missing design for ${binding.factory}`).toBe(true);
+		const entry = byName.get(binding.factory);
+		expect(entry, `${binding.factory} missing from Explore snapshot`).toBeDefined();
+		if (!entry) continue;
+		expect(entry.status).toBe('Complete');
+		expect(entry.stepCount).toBeGreaterThan(0);
+		expect(entry.contract?.inputs.length).toBeGreaterThan(0);
+		expect(entry.contract?.outputs.length).toBeGreaterThan(0);
+		for (const route of binding.routes) {
+			expect(entry.usedBy, `${binding.factory} missing Used by route ${route}`).toContain(route);
+		}
+	}
+});
+
+test('dispatches FeedbackFactory and CloudGrantsFactory through hubApiFactoryDispatch', async () => {
+	const badFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+		request: new Request('https://hub.example/api/feedback', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ note: '', category: 'bug' })
+		})
+	});
+	expect(badFeedback.status).toBe(400);
+
+	const okFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+		request: new Request('https://hub.example/api/feedback', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ note: 'Factory dispatch works', category: 'idea', route: '/explore' })
+		})
+	});
+	expect(okFeedback.status).toBe(201);
+
+	const unconfiguredGrant = await dispatchHubApiFactory('CloudGrantsFactory', {
+		request: new Request('https://hub.example/api/cloud-grants/request', { method: 'POST' }),
+		params: { action: 'request' }
+	});
+	expect(unconfiguredGrant.status).toBe(503);
+});
+
+test('dispatches DownloadsFactory, HubApiGatewayFactory, and ExplorerFactory through thin routes', async () => {
+	const missingDownload = await dispatchHubApiFactory(
+		'DownloadsFactory',
+		{
+			request: new Request('https://hub.example/downloads/other.zip', { method: 'GET' }),
+			url: new URL('https://hub.example/downloads/other.zip'),
+			params: { asset: 'other.zip' }
+		},
+		'download-get'
+	);
+	expect(missingDownload.status).toBe(404);
+
+	const unauthGateway = await dispatchHubApiFactory('HubApiGatewayFactory', {
+		request: new Request('https://hub.example/api/unknown', { method: 'GET' }),
+		platform: { env: {} } as App.Platform
+	});
+	expect(unauthGateway.status).toBe(401);
+
+	const exploreRes = exploreGet();
+	expect(exploreRes.status).toBe(200);
+	const payload = (await exploreRes.json()) as { factories: { name: string }[] };
+	expect(payload.factories.some((f) => f.name === 'HubApiGatewayFactory')).toBe(true);
+});
