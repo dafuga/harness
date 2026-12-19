@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:03:02.705Z","name":"hub-prototype-check","goal":"Block design approval when any viewport differs from the approved prototype or its reference is missing.","template":"bug-fix","templateLineage":["bug-fix"]}

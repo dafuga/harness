@@ -102,3 +102,90 @@ test('component text ink takes precedence over the shared background alias', () 
 	expect(page.indexOf(shell.tokens)).toBeGreaterThan(0);
 	expect(page.indexOf(shell.tokens)).toBeLessThan(page.indexOf(css));
 });
+
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const sizes = [
+	['desktop', 1440, 900],
+	['tablet', 768, 1024],
+	['phone', 390, 844]
+] as const;
+
+function checkReference(root: string, name: string, boards: string[]) {
+	const step = {
+		actions: {},
+		fn: async (_input: Record<string, unknown>): Promise<unknown> => ({})
+	};
+	prepareDesignStep('UIDesignFactory', root, 'run-self-check', step);
+	return step.fn({
+		'page-name': name,
+		goal: 'Match the approved Opus Harness Hub ' + name + ' exactly',
+		...Object.fromEntries(
+			sizes.flatMap(([key], i) => [
+				[key + '-artboard', key],
+				[key + '-html', boards[i]]
+			])
+		)
+	});
+}
+
+test('approved prototype required even when Ember reports clean', async () => {
+	await expect(
+		checkReference(
+			process.cwd(),
+			'MissingApproval',
+			sizes.map(() => html)
+		)
+	).rejects.toThrow(/approved prototype/i);
+});
+
+test.each(['HomePage', 'AppShell'])(
+	'compares rendered %s against committed prototype on every device',
+	async (name) => {
+		const root = mkdtempSync(join(tmpdir(), 'design-check-'));
+		try {
+			const dir = join(root, 'designs', name);
+			mkdirSync(dir, { recursive: true });
+			const boards = sizes.map(([key]) => html.replace('Review', '<button>' + key + '</button>'));
+			const artboards = sizes.map(([viewport, width, height], i) => {
+				const path = 'designs/' + name + '/' + viewport + '.html';
+				writeFileSync(join(root, path), boards[i]);
+				return { viewport, width, height, path };
+			});
+			writeFileSync(
+				join(dir, 'manifest.json'),
+				JSON.stringify({ name, status: 'approved', artboards })
+			);
+			const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+			git('init', '-q');
+			git('add', 'designs');
+			git(
+				'-c',
+				'user.name=Test',
+				'-c',
+				'user.email=test@example.invalid',
+				'commit',
+				'-qm',
+				'reference'
+			);
+			await expect(
+				checkReference(
+					root,
+					name,
+					boards.map((b) => b + '<!-- equivalent -->')
+				)
+			).resolves.toMatchObject({ 'structural-problems': [] });
+			const altered = boards.map((b, i) =>
+				i === 2 ? b.replace('</head>', '<style>body{background:navy}</style></head>') : b
+			);
+			writeFileSync(join(dir, 'phone.html'), altered[2]);
+			await expect(checkReference(root, name, altered)).rejects.toThrow(/phone.*prototype/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	},
+	30000
+);
