@@ -75,7 +75,7 @@
 	let agentId = $state<string>();
 	let dialog = $state<'create' | 'devices' | null>(null);
 	let vaultIssue = $state('');
-	let vaultPending = $state(0);
+	let vaultPending = $state<number>();
 	let opener: HTMLElement | null = null;
 	const canOpenVault = $derived(Boolean(workspace.remote.phone?.openVault));
 	const view = $derived(
