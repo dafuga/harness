@@ -28,6 +28,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 				!Object.hasOwn(nativeTrackerCommonOptions, key) &&
 				![
 					'context-limit',
+					'no-repo',
 					'callback-url',
 					'callback-cmd',
 					'option',
@@ -47,6 +48,7 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	return {
 		...fields,
 		context_limit: input['context-limit'],
+		no_repo: input['no-repo'],
 		callback_url: input['callback-url'],
 		callback_cmd: input['callback-cmd'],
 		needs_daniel: input['needs-daniel'],
@@ -59,7 +61,16 @@ export function itemFields(input: Record<string, string | boolean | string[] | u
 	};
 }
 
-const launchOptions = { project: text, repo: text, computer: text, model: text, sensitive: flag };
+const launchOptions = {
+	project: text,
+	repo: text,
+	computer: text,
+	model: text,
+	sensitive: flag,
+	'no-repo': flag,
+	sparse: words,
+	checkout: text
+};
 const itemOptions = {
 	...launchOptions,
 	kind: text,

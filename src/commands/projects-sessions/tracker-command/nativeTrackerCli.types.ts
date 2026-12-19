@@ -2,6 +2,7 @@
 export type CommandFailureInput = unknown;
 import type { TrackerMapProgress } from '../../../repositories/projects-sessions/TrackerMapProgressRepository.types';
 import type { TrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream.types';
+import type { TrackerCheckoutSpec } from '../../../utils/projects-sessions/trackerCheckout.types';
 import type { TrackerItemMatch } from '../../../utils/projects-sessions/checkTrackerItem.types';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import type { TrackerOutgoingDraft } from '../../../repositories/projects-sessions/TrackerOutgoingDraftRepository.types';
@@ -91,6 +92,7 @@ export interface NativeTrackerItemDetail extends NativeTrackerItem {
 	schedule_off?: boolean;
 	project?: string;
 	repo?: string;
+	checkout?: TrackerCheckoutSpec;
 	computer?: string;
 	launch_target?: string;
 	model?: string;

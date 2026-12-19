@@ -3,6 +3,7 @@ import type {
 	TrackerProvider,
 	TrackerProviderSelection
 } from '../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { TrackerCheckoutSpec } from '../../utils/projects-sessions/trackerCheckout.types';
 
 import type { TrackerRunReceipt } from './tracker-dispatcher-service/runReceipt.types';
 export type {
@@ -26,6 +27,7 @@ export interface TrackerLaunchOptions {
 	computer?: string | null;
 	project?: string | null;
 	repo?: string | null;
+	checkout?: TrackerCheckoutSpec;
 	model?: string | null;
 	sensitive?: boolean;
 }

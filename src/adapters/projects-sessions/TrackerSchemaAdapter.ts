@@ -52,6 +52,7 @@ export const trackerItemFields = [
 	'auto',
 	'project',
 	'repo',
+	'checkout',
 	'computer',
 	'model',
 	'explicit_model',

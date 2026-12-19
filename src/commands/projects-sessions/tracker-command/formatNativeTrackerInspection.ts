@@ -1,6 +1,7 @@
 // @harness-uid u_r7qgepnoax
 import { formatNativeTrackerLinks } from './formatNativeTrackerLinks';
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
+import { formatTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
 import {
 	formatNativeTrackerMachines,
 	formatNativeTrackerPlacement
@@ -136,11 +137,16 @@ function launchDetails(item: NativeTrackerItemDetail): string[] {
 function launchSettings(item: NativeTrackerItemDetail): string[] {
 	const { project, repo, model } = item;
 	const computer = item.auto && item.launch_target ? item.launch_target : item.computer;
-	const fields = Object.entries({ project, repo, computer, model })
+	const fields = Object.entries({
+		project,
+		repo,
+		checkout: formatTrackerCheckout(item.checkout),
+		computer,
+		model
+	})
 		.filter(([, value]) => Boolean(value))
 		.map(([key, value]) => `${key} ${value}`);
-	if (item.sensitive) fields.push('sensitive');
-	return fields;
+	return item.sensitive ? [...fields, 'sensitive'] : fields;
 }
 
 function formatAdapter(source: NativeTrackerAdapter): string {

@@ -20,6 +20,7 @@ export const trackerItemApiFields = [
 	'remind_at',
 	'project',
 	'repo',
+	'checkout',
 	'computer',
 	'model',
 	'context_limit',

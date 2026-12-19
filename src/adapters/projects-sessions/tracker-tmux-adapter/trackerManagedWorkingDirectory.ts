@@ -1,52 +1,109 @@
 // @harness-uid u_uaeavhckin
-import { realpathSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type { TrackerCheckoutSpec } from '../../../utils/projects-sessions/trackerCheckout.types';
+import { withTrackerCheckoutGate } from './trackerCheckoutGate';
+
+const gitEnv = {
+	environment: {
+		PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin',
+		GIT_TERMINAL_PROMPT: '0'
+	}
+};
 
 /**
- * Create a detached checkout for the attempt from the freshly fetched origin default. The ops
- * workdir, a macOS directory outside git and a macOS route with `worktree: false` run in place.
- * Any other git failure rejects the launch.
+ * Prepare the attempt's working directory: an empty private workspace for `checkout: none`,
+ * in-place for ops/non-git/`worktree: false`, or a serialized detached (full or sparse) worktree.
  */
 export async function prepareTrackerWorkingDirectory(
 	directory: string,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<string | { failure: string }> {
+	if (input.checkout?.mode === 'none') {
+		const workspace = join(directory, 'workspace');
+		mkdirSync(workspace, { mode: 0o700 });
+		return workspace;
+	}
 	const source = realpathSync('workdir' in input ? input.workdir : input.repo);
 	if (!statSync(source).isDirectory()) return { failure: `${source} is not a directory` };
 	if ('workdir' in input) return source;
 	const native = input.backend === 'native';
 	if (native && input.worktree === false) return source;
 	if (native && (await outsideGit(source, signal))) return source;
+	return withTrackerCheckoutGate(dirname(directory), signal, () =>
+		createWorktree(directory, source, input.checkout, signal)
+	);
+}
+
+async function createWorktree(
+	directory: string,
+	source: string,
+	checkout: TrackerCheckoutSpec | undefined,
+	signal: AbortSignal
+): Promise<string | { failure: string }> {
 	const revision = await fetchOriginDefaultCommit(source, signal);
 	if (typeof revision !== 'string') return revision;
 	const worktree = join(directory, 'worktree');
-	const git = await runTrackerHostCommand(
-		'/usr/bin/git',
-		[
-			'-C',
-			source,
-			'-c',
-			'core.hooksPath=/dev/null',
-			'worktree',
-			'add',
-			'--detach',
-			worktree,
-			revision
-		],
-		signal,
-		{
-			environment: {
-				PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin',
-				GIT_TERMINAL_PROMPT: '0'
+	const sparse = checkout?.mode === 'sparse' ? checkout.paths : undefined;
+	const addArgs = [
+		'-C',
+		source,
+		'-c',
+		'core.hooksPath=/dev/null',
+		'worktree',
+		'add',
+		'--detach',
+		...(sparse ? ['--no-checkout'] : []),
+		worktree,
+		revision
+	];
+	const git = await runTrackerHostCommand('/usr/bin/git', addArgs, signal, gitEnv);
+	if (git.code !== 0) return { failure: `could not create a worktree of ${source}: ${git.stderr}` };
+	if (!sparse) return worktree;
+	return applySparseCheckout({ source, worktree, revision, paths: sparse }, signal);
+}
+
+async function applySparseCheckout(
+	{
+		source,
+		worktree,
+		revision,
+		paths
+	}: { source: string; worktree: string; revision: string; paths: readonly string[] },
+	signal: AbortSignal
+): Promise<string | { failure: string }> {
+	const steps: string[][] = [
+		['-C', worktree, 'sparse-checkout', 'init', '--no-cone'],
+		['-C', worktree, 'sparse-checkout', 'set', '--no-cone', '--', ...paths.map((p) => `/${p}`)],
+		['-C', worktree, '-c', 'core.hooksPath=/dev/null', 'checkout', '--detach', revision]
+	];
+	try {
+		for (const args of steps) {
+			const result = await runTrackerHostCommand('/usr/bin/git', args, signal, gitEnv);
+			if (result.code !== 0) {
+				await removePartialWorktree(source, worktree);
+				return {
+					failure: `could not configure sparse worktree of ${source}: ${result.stderr}`
+				};
 			}
 		}
-	);
-	return git.code === 0
-		? worktree
-		: { failure: `could not create a worktree of ${source}: ${git.stderr}` };
+		return worktree;
+	} catch (error) {
+		await removePartialWorktree(source, worktree);
+		throw error;
+	}
+}
+
+async function removePartialWorktree(source: string, worktree: string) {
+	await runTrackerHostCommand(
+		'/usr/bin/git',
+		['-C', source, 'worktree', 'remove', '--force', worktree],
+		AbortSignal.timeout(10_000),
+		gitEnv
+	).catch(() => undefined);
 }
 
 async function fetchOriginDefaultCommit(

@@ -56,7 +56,7 @@ export function trackerHostLaunch(
 	config: TrackerHostLaunchConfig,
 	effects: TrackerHostLaunchEffects = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
-	const { adapter } = effects;
+	const { adapter, now, automaticEnabled, paused } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
@@ -67,7 +67,6 @@ export function trackerHostLaunch(
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
-	const { now, automaticEnabled, paused } = effects;
 	const host = trackerHostRunner(store, driver, routeFor, {
 		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
 		legacyRunDirectory: config.legacyRunDirectory,
@@ -93,7 +92,13 @@ export function trackerHostLaunch(
 			chooseHost: chooseTrackerHost(routeFor, node),
 			localRepoAvailable: (item) => Boolean(routeFor(item)),
 			opsWorkdirAvailable: (item) => 'workdir' in (routeFor(item) ?? {}),
-			admit: trackerHostAdmission(store, { ...effects, config, routeFor, hostResources }),
+			admit: trackerHostAdmission(store, {
+				...effects,
+				config,
+				routeFor,
+				hostResources,
+				checkoutBusy: driver.checkoutBusy
+			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
 			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 		},
@@ -165,12 +170,11 @@ function chooseTrackerHost(
 ): TrackerDispatchPolicy['chooseHost'] {
 	return (item, { requestedNode }) => {
 		const route = routeFor(item);
-		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node)) {
+		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node))
 			return {
 				node: null,
 				why: 'no approved Tracker repository or operations workdir on the selected computer'
 			};
-		}
 		return {
 			node,
 			why:
@@ -198,9 +202,9 @@ function approvedRoute(
 
 function approvedOpsWorkdir(item: TrackerHostRouteItem, node: string, workdir?: string) {
 	if (item.repo || item.project || !workdir || !macNodes.has(node)) return undefined;
-	if (statSync(workdir, { throwIfNoEntry: false })?.isDirectory())
-		return { workdir, platform: 'macos' } as const;
-	return undefined;
+	return statSync(workdir, { throwIfNoEntry: false })?.isDirectory()
+		? ({ workdir, platform: 'macos' } as const)
+		: undefined;
 }
 
 /** Build the host launch dispatch from configured host effects, when launch is enabled. */
@@ -210,20 +214,19 @@ export function configuredHostDispatch(
 	settings: TrackerHostDispatchSettings
 ) {
 	const { launch, adapter, workerClient } = effects ?? {};
+	if (!launch) return undefined;
 	const watchdog = trackerHostWatchdogConfig(effects);
 	const { now, role, automaticEnabled, ladderConfig } = settings;
-	return launch
-		? trackerHostLaunch(store, launch, {
-				workerClient,
-				hostResources: effects?.hostResources,
-				automaticEnabled,
-				paused: role ? () => trackerAutolaunchPaused(store, role) : undefined,
-				transcriptRoots: watchdog?.transcriptRoots,
-				recoverDroppedSessions: watchdog && ('tmux' in watchdog || 'driver' in watchdog),
-				adapter,
-				now,
-				ladderConfig,
-				tmuxExecutable: watchdog && 'tmux' in watchdog ? watchdog.tmux : undefined
-			})
-		: undefined;
+	return trackerHostLaunch(store, launch, {
+		workerClient,
+		hostResources: effects?.hostResources,
+		automaticEnabled,
+		paused: role ? () => trackerAutolaunchPaused(store, role) : undefined,
+		transcriptRoots: watchdog?.transcriptRoots,
+		recoverDroppedSessions: watchdog && ('tmux' in watchdog || 'driver' in watchdog),
+		adapter,
+		now,
+		ladderConfig,
+		tmuxExecutable: watchdog && 'tmux' in watchdog ? watchdog.tmux : undefined
+	});
 }

@@ -21,6 +21,7 @@ import type {
 	TrackerManagedStartBindings
 } from './trackerManagedHostLauncher.types';
 import { prepareManagedLaunch, reserveLaunchDirectory } from './trackerManagedPreparation';
+import { isTrackerCheckoutActive } from './trackerCheckoutGate';
 import { trackerManagedUsage } from './trackerManagedUsage';
 import { trackerStartupCause } from './trackerStartupCause';
 import { trackerManagedVerification } from './trackerManagedVerification';
@@ -72,6 +73,7 @@ export function trackerManagedHostLauncher(
 			sweepFinishedRunProcesses(directory, isFinishedRun, signal, [config.stateDirectory]),
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
+		checkoutBusy: () => isTrackerCheckoutActive(directory),
 		start: (input, signal) =>
 			startManagedSession(
 				{ directory, tmux, executables, platform, client, maxRunMinutes },

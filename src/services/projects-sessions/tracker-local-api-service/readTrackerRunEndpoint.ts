@@ -45,7 +45,22 @@ function itemLaunchStatus(
 		matching.find((run) => run.state === 'queued') ?? matching.find((run) => run.started_at);
 	if (!current) return launchWait?.(item) ?? null;
 	const computer = item.launch_target ?? current.node ?? item.computer;
-	return { computer, reason: current.outcome ?? current.state, attempt: current.attempt };
+	return {
+		computer,
+		reason: current.outcome ?? queuedLaunchReason(current, item, launchWait),
+		attempt: current.attempt
+	};
+}
+
+function queuedLaunchReason(
+	current: TrackerListedRun,
+	item: TrackerItem,
+	launchWait: TrackerLocalApiOptions['launchWait']
+) {
+	if (current.state !== 'queued') return current.state;
+	if (current.failure_reason) return current.failure_reason;
+	const wait = launchWait?.(item)?.reason;
+	return wait && wait !== 'ready' ? wait : current.state;
 }
 
 export function readTrackerRunEndpoint(

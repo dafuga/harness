@@ -194,7 +194,12 @@ function reserveStart(
 	const intent = item.launch!;
 	// A run queued before the model change starts on its replacement.
 	const model = rung.model === 'gpt-6.1-sol' ? 'gpt-6.2-sol' : rung.model;
-	const reserved = reviseRun(run, { model, dispatch_at: now, eta_at: etaFor(item, policy, now) });
+	const reserved = reviseRun(run, {
+		model,
+		failure_reason: null,
+		dispatch_at: now,
+		eta_at: etaFor(item, policy, now)
+	});
 	return {
 		result: {
 			status: 'start',
