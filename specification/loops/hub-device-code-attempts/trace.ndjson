@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:20:20.481Z","name":"hub-device-code-attempts","goal":"After three incorrect codes no subsequent approval can connect the device, including retries and concurrent submissions. One or two mistakes may be corrected.","template":"bug-fix","templateLineage":["bug-fix"]}
