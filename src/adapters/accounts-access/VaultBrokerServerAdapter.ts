@@ -50,6 +50,9 @@ export class VaultBrokerServerAdapter {
 				status: broker.status(body, uid)
 			})),
 			'/v1/session/claim': route(vaultTicket, (body, uid) => broker.claim(body, uid)),
+			'/v1/session/generate-password': route(vaultTicket, async (body, uid) => ({
+				status: await broker.generatePassword(body, uid)
+			})),
 			'/v1/session/cancel': route(vaultTicket, (body, uid) => ({
 				status: broker.cancel(body, uid)
 			})),

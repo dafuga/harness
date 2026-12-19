@@ -29,6 +29,7 @@ export interface CredentialBrokerOptions {
 	origin: string;
 	/** Executor-owned agent socket, reviewed browser callbacks and one enrolled approver on a protected host. */
 	privateBrowserExecutor?: PrivateBrowserExecutorOptions;
+	passwordConfig?: string;
 	onTeardown?: (plan: VaultLeaseEnded) => void;
 }
 

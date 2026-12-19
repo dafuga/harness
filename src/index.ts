@@ -219,3 +219,4 @@ export { trackerStructuredAsk } from './utils/projects-sessions/trackerStructure
 export { hubSessionMessages } from './utils/projects-sessions/hubSessionMessages';
 export { OptimizeCommand } from './commands/development-tooling/OptimizeCommand';
 export { GeminiDecisionsService } from './services/agents-providers/GeminiDecisionsService';
+export { VaultPasswordService } from './services/accounts-access/VaultPasswordService';

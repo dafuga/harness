@@ -39,7 +39,13 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 			deviceId: executor.agent.deviceId
 		});
 	const audit = new VaultAuditRepository(join(options.state, 'audit'));
-	const broker = new VaultBrokerService(devices, audit);
+	const prepare = options.passwordConfig
+		? (await import('./prepareCredentialPasswords')).prepareCredentialPasswords(
+				options.passwordConfig,
+				options.state
+			)
+		: undefined;
+	const broker = new VaultBrokerService(devices, audit, Date.now, prepare);
 	const keeper = new VaultLeaseKeeperService(broker, audit, join(options.state, 'run'));
 	const privateBrowser = executor
 		? await preparePrivateBrowser(executor, {

@@ -189,7 +189,11 @@ export const commandHelp = [
 		'design [options]'
 	),
 	plainHelp('qa-sync', 'Sync Slack QA threads to issues.', 'qa-sync [options]'),
-	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
+	plainHelp(
+		'credential',
+		'Request Vault logins and generated passwords, and check site recipes.',
+		'credential [options]'
+	),
 	plainHelp(
 		'vault',
 		'Manage the local Vault executor. Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
