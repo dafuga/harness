@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "name": "SpeechServerFactory",
+  "summary": "Turns a recording into text and limits minutes per day, using the existing GET and POST /api/speech contracts on the Server side of Harness Hub.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "account",
+    "readableData": [
+      "speech_daily_usage"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "validate-account-and-scope",
+      "summary": "Check account and scope before every read and write for the actor, authorizedScope and correlationId; no fallback to sample data and never output secrets.",
+      "kind": "code",
+      "inputs": [
+        "recording",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "outputs": [
+        "validatedRequest"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "check-daily-limit",
+      "summary": "Read minutes used today from speech_daily_usage via GET /api/speech for the authorized scope and stop when the daily limit is reached, saying when the user can dictate again.",
+      "kind": "code",
+      "inputs": [
+        "validatedRequest",
+        "speech_daily_usage"
+      ],
+      "outputs": [
+        "limitCheckedRequest",
+        "minutesUsedToday"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "validate-account-and-scope"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "prepare-transcription-intent",
+      "summary": "Output typed intents and consume receipts instead of declaring external adapter calls: emit a scoped typed POST /api/speech intent with actor, authorizedScope and correlationId; the calling handler owns all real IO, with no arbitrary paths or command execution.",
+      "kind": "code",
+      "inputs": [
+        "limitCheckedRequest",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "outputs": [
+        "transcriptionIntent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "check-daily-limit"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "consume-transcription-receipt",
+      "summary": "Require a matching trusted host receipt for the correlationId before reporting success, then produce the transcribed text and emit the scoped minutes-used write intent for speech_daily_usage.",
+      "kind": "code",
+      "inputs": [
+        "transcriptionIntent",
+        "transcriptionHostReceipt"
+      ],
+      "outputs": [
+        "transcribedText",
+        "minutesUsedWriteIntent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "prepare-transcription-intent"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "consume-minutes-used-receipt",
+      "summary": "Check account and scope before every read and write again for the minutes-used write, require a matching trusted host receipt for the correlationId before reporting success, and never output secrets.",
+      "kind": "code",
+      "inputs": [
+        "transcribedText",
+        "minutesUsedWriteIntent",
+        "minutesUsedHostReceipt",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "outputs": [
+        "text"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "consume-transcription-receipt"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "recording",
+        "type": "string",
+        "description": "Typed input record: recording audio to turn into text, supplied with actor, authorizedScope and correlationId."
+      },
+      {
+        "name": "actor",
+        "type": "string",
+        "description": "Actor account on behalf of whom the recording is transcribed; the account is checked before every read and write."
+      },
+      {
+        "name": "authorizedScope",
+        "type": "string",
+        "description": "Authorized scope for the actor; scope is checked on reads and on every typed intent and write."
+      },
+      {
+        "name": "correlationId",
+        "type": "string",
+        "description": "Correlation id tying the recording, speech_daily_usage read, typed intents and every required host receipt together."
+      },
+      {
+        "name": "speech_daily_usage",
+        "type": "number",
+        "description": "Minutes used today for the authorized scope, read through GET /api/speech; no fallback to sample data."
+      },
+      {
+        "name": "transcriptionHostReceipt",
+        "type": "string",
+        "description": "Matching trusted host receipt for the correlationId required after the POST /api/speech transcription intent and before reporting success."
+      },
+      {
+        "name": "minutesUsedHostReceipt",
+        "type": "string",
+        "description": "Matching trusted host receipt for the correlationId required after the minutes-used write intent to speech_daily_usage and before reporting success."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Transcribed text for the recording, reported only after matching trusted host receipts for the correlationId."
+      }
+    ],
+    "errors": [
+      {
+        "code": "DAILY_LIMIT_REACHED",
+        "when": "The daily limit is reached; the response says when you can dictate again."
+      },
+      {
+        "code": "ACCOUNT_OR_SCOPE_CHECK_FAILED",
+        "when": "The account or authorized scope check for the actor fails before a read or write."
+      },
+      {
+        "code": "MISSING_HOST_RECEIPT",
+        "when": "A matching trusted host receipt for the correlationId has not been received; success must not be reported."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "limit-reached"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a recording with actor, authorizedScope and correlationId."
+      },
+      {
+        "id": "checking-account-and-scope",
+        "description": "Checking account and authorized scope before every read and write; no fallback to sample data."
+      },
+      {
+        "id": "checking-daily-limit",
+        "description": "Reading minutes used today from speech_daily_usage via GET /api/speech and checking the daily limit."
+      },
+      {
+        "id": "transcribing",
+        "description": "Scoped typed POST /api/speech intent emitted to the calling handler; waiting for a matching trusted host receipt."
+      },
+      {
+        "id": "completed",
+        "description": "Text produced after matching trusted host receipts; minutes-used write intent fulfilled by the calling handler."
+      },
+      {
+        "id": "limit-reached",
+        "description": "Daily limit reached; says when you can dictate again."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "checking-account-and-scope",
+        "on": "recording-received"
+      },
+      {
+        "from": "checking-account-and-scope",
+        "to": "checking-daily-limit",
+        "on": "account-and-scope-check-passed"
+      },
+      {
+        "from": "checking-daily-limit",
+        "to": "transcribing",
+        "on": "daily-limit-not-reached"
+      },
+      {
+        "from": "checking-daily-limit",
+        "to": "limit-reached",
+        "on": "daily-limit-reached"
+      },
+      {
+        "from": "transcribing",
+        "to": "completed",
+        "on": "matching-trusted-host-receipts-received"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "transcribe-recording",
+      "steps": [
+        "validate-account-and-scope",
+        "check-daily-limit",
+        "prepare-transcription-intent",
+        "consume-transcription-receipt",
+        "consume-minutes-used-receipt"
+      ],
+      "description": "All steps are pure data transformations in harness-hub. Use real existing Hub handler ports GET and POST /api/speech; the calling handler owns all real IO, output typed intents and consume receipts instead of declaring external adapter calls."
+    },
+    {
+      "name": "daily-limit-reached",
+      "steps": [
+        "validate-account-and-scope",
+        "check-daily-limit"
+      ],
+      "description": "When the daily limit is reached, stop and say when you can dictate again without emitting a transcription intent or reporting success."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-account-and-scope",
+      "failure": "Account or authorized scope check fails for the actor.",
+      "handling": "Stop before any read or write; no fallback to sample data and never output secrets."
+    },
+    {
+      "action": "check-daily-limit",
+      "failure": "Minutes used today in speech_daily_usage reaches the daily limit.",
+      "handling": "Stop and say when you can dictate again; do not emit a transcription intent."
+    },
+    {
+      "action": "prepare-transcription-intent",
+      "failure": "The calling handler cannot fulfil the scoped typed POST /api/speech intent.",
+      "handling": "Stop without reporting success; no arbitrary paths or command execution are allowed."
+    },
+    {
+      "action": "consume-transcription-receipt",
+      "failure": "No matching trusted host receipt for the correlationId is received.",
+      "handling": "Do not report success or output text until a matching trusted host receipt is received."
+    },
+    {
+      "action": "consume-minutes-used-receipt",
+      "failure": "No matching trusted host receipt for the minutes-used write is received.",
+      "handling": "Do not report success until the matching trusted host receipt is received; check account and scope before the write to speech_daily_usage."
+    }
+  ],
+  "data": [
+    {
+      "name": "speech_daily_usage",
+      "owner": "harness-hub",
+      "fields": [
+        "minutesUsedToday",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "recording",
+      "owner": "harness-hub",
+      "fields": [
+        "recording",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "text",
+      "owner": "harness-hub",
+      "fields": [
+        "text",
+        "correlationId"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

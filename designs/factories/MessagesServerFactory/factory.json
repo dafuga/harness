@@ -1,0 +1,398 @@
+{
+	"schemaVersion": 1,
+	"name": "MessagesServerFactory",
+	"summary": "Keeps drafts and sends one only after you tap Send, emitting scoped typed intents and reporting success only on a matching trusted host receipt.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"outgoing_drafts"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "check-actor-scope",
+			"summary": "Check account, actor and authorized scope before every read and write, with no fallback to sample data.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"correlationId"
+			],
+			"outputs": [
+				"scopedRequest"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "read-drafts",
+			"summary": "Read drafts via GET /api/outgoing-drafts after the scope check.",
+			"kind": "code",
+			"inputs": [
+				"scopedRequest",
+				"draftRecords"
+			],
+			"outputs": [
+				"drafts"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-actor-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "apply-draft-change",
+			"summary": "Apply draft, edit or discard as a pure transformation; keep the draft unsent until Send is tapped.",
+			"kind": "code",
+			"inputs": [
+				"drafts",
+				"draft",
+				"edit",
+				"discard"
+			],
+			"outputs": [
+				"updatedDraft"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"read-drafts"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "emit-send-intent",
+			"summary": "Only after tap Send approval, emit a scoped typed intent for Job: send approved drafts through the POST /api/outgoing-drafts contract; refuse without approval and never send twice for the same correlationId.",
+			"kind": "code",
+			"inputs": [
+				"updatedDraft",
+				"send",
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"approval"
+			],
+			"outputs": [
+				"sendIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"apply-draft-change"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "record-receipt",
+			"summary": "Record the receipt only for a matching trusted host receipt by correlationId; never report success without it.",
+			"kind": "code",
+			"inputs": [
+				"sendIntent",
+				"hostReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"receipt"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-send-intent"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "report-result",
+			"summary": "Report sent, failed or unconfirmed from the trusted host receipt; if the service does not confirm, say Unconfirmed and never send twice.",
+			"kind": "code",
+			"inputs": [
+				"receipt",
+				"correlationId"
+			],
+			"outputs": [
+				"sent",
+				"failed",
+				"unconfirmed"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"record-receipt"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "The actor account on whose behalf drafts are read and written."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "The authorized scope checked before every read and write."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id linking a draft, its send intent and its matching trusted host receipt, so a send is never repeated."
+			},
+			{
+				"name": "draft",
+				"type": "DraftRecord",
+				"description": "Typed draft record to keep in outgoing_drafts."
+			},
+			{
+				"name": "send",
+				"type": "SendApproval",
+				"description": "Typed record of tapping Send; without this approval the factory refuses to send."
+			},
+			{
+				"name": "edit",
+				"type": "DraftEdit",
+				"description": "Typed record describing an edit to a kept draft."
+			},
+			{
+				"name": "discard",
+				"type": "DiscardRequest",
+				"description": "Typed record requesting that a kept draft be discarded without sending."
+			},
+			{
+				"name": "hostReceipt",
+				"type": "HostReceipt",
+				"description": "Trusted host receipt matching the correlationId, required before reporting success; contains no secret."
+			},
+			{
+				"name": "draftRecords",
+				"type": "array",
+				"description": "Owner-scoped current draft records including revision and prior delivery status."
+			},
+			{
+				"name": "approval",
+				"type": "object",
+				"description": "Explicit Send approval scoped to actor, channel, recipient, draft and exact revision. Never send after edits or uncertain receipt."
+			}
+		],
+		"outputs": [
+			{
+				"name": "sendIntent",
+				"type": "SendIntent",
+				"description": "Scoped typed intent for the calling handler to run Job: send approved drafts; the factory performs no real IO itself."
+			},
+			{
+				"name": "sent",
+				"type": "SentResult",
+				"description": "The draft was sent, confirmed by a matching trusted host receipt."
+			},
+			{
+				"name": "failed",
+				"type": "FailedResult",
+				"description": "The send failed, as reported by a trusted host receipt."
+			},
+			{
+				"name": "unconfirmed",
+				"type": "UnconfirmedResult",
+				"description": "The service did not confirm the send; reported as Unconfirmed and never sent twice."
+			},
+			{
+				"name": "receipt",
+				"type": "ReceiptRecord",
+				"description": "The recorded receipt for the send, matched by correlationId."
+			}
+		],
+		"errors": [
+			{
+				"code": "NOT_APPROVED",
+				"when": "You did not approve it by tapping Send."
+			},
+			{
+				"code": "UNCONFIRMED",
+				"when": "The service does not confirm the send."
+			},
+			{
+				"code": "SCOPE_DENIED",
+				"when": "The actor account is outside the authorized scope."
+			},
+			{
+				"code": "MISSING_OR_MISMATCHED_HOST_RECEIPT",
+				"when": "No trusted host receipt matching the correlationId is available."
+			}
+		]
+	},
+	"states": {
+		"initial": "draft",
+		"terminal": [
+			"sent",
+			"failed",
+			"unconfirmed",
+			"discarded"
+		],
+		"nodes": [
+			{
+				"id": "draft",
+				"description": "Draft kept in outgoing_drafts and not yet sent."
+			},
+			{
+				"id": "discarded",
+				"description": "Draft discarded without being sent."
+			},
+			{
+				"id": "awaitingReceipt",
+				"description": "Send approved and a scoped typed send intent emitted to the calling handler, awaiting a matching trusted host receipt."
+			},
+			{
+				"id": "sent",
+				"description": "A matching trusted host receipt confirms the draft was sent."
+			},
+			{
+				"id": "failed",
+				"description": "A trusted host receipt reports the send failed."
+			},
+			{
+				"id": "unconfirmed",
+				"description": "The service did not confirm; reported as Unconfirmed and never resent."
+			}
+		],
+		"transitions": [
+			{
+				"from": "draft",
+				"to": "draft",
+				"on": "edit"
+			},
+			{
+				"from": "draft",
+				"to": "draft",
+				"on": "send refused without approval"
+			},
+			{
+				"from": "draft",
+				"to": "discarded",
+				"on": "discard"
+			},
+			{
+				"from": "draft",
+				"to": "awaitingReceipt",
+				"on": "send approved by tapping Send"
+			},
+			{
+				"from": "awaitingReceipt",
+				"to": "sent",
+				"on": "matching trusted host receipt"
+			},
+			{
+				"from": "awaitingReceipt",
+				"to": "failed",
+				"on": "trusted host receipt reports failure"
+			},
+			{
+				"from": "awaitingReceipt",
+				"to": "unconfirmed",
+				"on": "service does not confirm"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "draft-edit-discard",
+			"steps": [
+				"check-actor-scope",
+				"read-drafts",
+				"apply-draft-change"
+			],
+			"description": "Keep, edit or discard a draft after checking actor and authorized scope, without sending it."
+		},
+		{
+			"name": "send-approved-draft",
+			"steps": [
+				"check-actor-scope",
+				"read-drafts",
+				"apply-draft-change",
+				"emit-send-intent",
+				"record-receipt",
+				"report-result"
+			],
+			"description": "On tapping Send, emit a scoped typed intent for Job: send approved drafts and report sent only on a matching trusted host receipt."
+		},
+		{
+			"name": "unconfirmed-send",
+			"steps": [
+				"emit-send-intent",
+				"record-receipt",
+				"report-result"
+			],
+			"description": "If the service does not confirm, say Unconfirmed and never send twice for the same correlationId."
+		}
+	],
+	"failures": [
+		{
+			"action": "send",
+			"failure": "You did not approve it",
+			"handling": "Refuses to send; the draft remains unsent and no send intent is emitted."
+		},
+		{
+			"action": "confirm send",
+			"failure": "The service does not confirm",
+			"handling": "Says Unconfirmed, never sends twice, and requires a matching trusted host receipt before reporting success."
+		},
+		{
+			"action": "read drafts",
+			"failure": "Account or authorized scope check fails",
+			"handling": "Refuses the read, checks scope before every read and write, and uses no fallback to sample data."
+		},
+		{
+			"action": "write drafts or receipts",
+			"failure": "Account or authorized scope check fails or the host receipt does not match the correlationId",
+			"handling": "Refuses the write or success report; emits only scoped typed intents, uses no arbitrary paths or command execution, and never outputs secrets."
+		}
+	],
+	"data": [
+		{
+			"name": "outgoing_drafts",
+			"owner": "owner",
+			"fields": [
+				"draftId",
+				"body",
+				"status",
+				"approved",
+				"correlationId"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "receipts",
+			"owner": "owner",
+			"fields": [
+				"receiptId",
+				"draftId",
+				"correlationId",
+				"result",
+				"hostReceiptId"
+			],
+			"persistence": "database"
+		}
+	]
+}

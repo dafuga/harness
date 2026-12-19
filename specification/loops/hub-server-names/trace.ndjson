@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:35:11.811Z","name":"hub-server-names","goal":"Route speech, vault, protected browser and outgoing drafts through the named server factory contracts, preserving old dispatcher calls and URLs.","template":"bug-fix","templateLineage":["bug-fix"]}
