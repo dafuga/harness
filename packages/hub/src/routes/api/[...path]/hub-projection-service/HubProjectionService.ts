@@ -59,7 +59,8 @@ export class HubProjectionService {
 	}
 	private async load(actor: Actor, projectId: string, ref: string) {
 		const project = await this.context.api.getProject(actor, projectId);
-		return hubSource({ ...this.context, actor, project, ref });
+		const context = await hubSource({ ...this.context, actor, project, ref });
+		return context.commit === ref ? context : hubFail('revision-mismatch');
 	}
 	async snapshot(actor: Actor, projectId: string, query: RevisionQuery): Promise<ProjectSnapshot> {
 		const project = await this.context.api.getProject(actor, projectId);
