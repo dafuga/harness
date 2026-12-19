@@ -1,4 +1,5 @@
 // @harness-uid u_xxjw7sfoen
+import { nativePrototypeReview } from '$reports/lib/projects-sessions/hub-home/nativePrototypeReview';
 import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { homeProviderReadingIsStale } from '$reports/lib/projects-sessions/hub-home/homeProviderPayload';
@@ -29,13 +30,21 @@ const unreadNotices = {
 	}
 };
 
+function reviewReader(workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>>) {
+	const { snapshot, bridge } = workspace;
+	if (!bridge || !snapshot || !snapshot.revision.atTip) return;
+	return nativePrototypeReview(
+		bridge,
+		() => workspace.snapshot === snapshot && workspace.bridge === bridge
+	);
+}
 function activeSnapshot(snapshot?: Workspace['snapshot']) {
 	return snapshot?.project.id ? { [snapshot.project.id]: snapshot } : {};
 }
 
 export function desktopHomeView(
 	home: OwnerHomeSnapshot | null,
-	workspace: Partial<Pick<Workspace, 'snapshot'>> &
+	workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>> &
 		Pick<
 			Workspace,
 			| 'projects'
@@ -59,6 +68,7 @@ export function desktopHomeView(
 		projects: [],
 		projectsFailed: false,
 		native: {
+			review: reviewReader(workspace),
 			projects: workspace.projectListReady ? workspace.projects : null,
 			projectBusy: workspace.busy,
 			openProject: (id) => void workspace.switchProject(id),

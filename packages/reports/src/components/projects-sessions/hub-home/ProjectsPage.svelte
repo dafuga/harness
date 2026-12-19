@@ -10,6 +10,9 @@
 	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
+	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
+	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import PrototypePage from './PrototypePage.svelte';
 	import PartCard from './PartCard.svelte';
 	let {
 		view,
@@ -22,6 +25,8 @@
 		readExplorer?: () => Promise<ProjectPart[]>;
 		overview: () => void;
 	} = $props();
+	let selection = $state<Selection>();
+	const reader = $derived(view.native ? view.native.review : readPrototype);
 	let chosen = $state<string>();
 	let category = $state<ProjectPart['category']>('Pages');
 	let query = $state('');
@@ -53,6 +58,12 @@
 			active = false;
 		};
 	});
+	function reviewPart(part: ProjectPart) {
+		if (!selected || !snapshot || !reader || !part.version) return;
+		const { branch, commit } = snapshot.revision;
+		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
+		return () => (selection = target);
+	}
 	function select(id?: string) {
 		chosen = id;
 		query = '';
@@ -101,7 +112,7 @@
 	{/if}
 	{#if parts}
 		<hx-div class="cards">
-			{#each visible as part (part.id)}<PartCard {part} />{:else}<hx-p
+			{#each visible as part (part.id)}<PartCard {part} review={reviewPart(part)} />{:else}<hx-p
 					>{query.trim()
 						? 'No matching parts.'
 						: 'No ' + category.toLowerCase() + ' published.'}</hx-p
@@ -115,6 +126,9 @@
 		{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
 	{/if}
 </hx-section>
+{#if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
+	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} />
+{/if}
 
 <style>
 	.strip {

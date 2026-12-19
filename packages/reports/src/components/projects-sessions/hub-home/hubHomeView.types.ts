@@ -1,3 +1,4 @@
+import type { ReviewReader } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 // @harness-uid u_u3mne4fgyr
 import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 import type { HomeProviderPreference } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -43,6 +44,7 @@ export interface HomeView {
 	projectsFailed: boolean;
 	projectDirectory?: HomeTrackerProject[];
 	native?: {
+		review?: ReviewReader;
 		projects: DesktopProject[] | null;
 		openProject: (id: string) => void;
 		projectBusy: boolean;

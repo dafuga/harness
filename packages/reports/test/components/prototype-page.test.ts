@@ -1,0 +1,79 @@
+import { test, expect, vi } from 'vitest';
+import { readPrototype } from '../../src/lib/projects-sessions/hub-home/prototypeReview';
+import { nativePrototypeReview } from '../../src/lib/projects-sessions/hub-home/nativePrototypeReview';
+import type { DesktopBridge } from '../../../desktop/src/models/development-tooling/DesktopBridge.types';
+const selection = {
+	part: 'hub.home',
+	projectId: '00000000-1111-4111-8111-000000000000',
+	commit: 'a'.repeat(40),
+	branch: 'main',
+	version: 'v001'
+};
+const preview = {
+	...selection,
+	design: { version: 'v001', images: [] },
+	current: true,
+	threads: [],
+	consumers: ['hub.tasks'],
+	preview: 'b'.repeat(64)
+};
+function client(value: unknown = preview) {
+	return {
+		preview: vi.fn(async () => Response.json(value)),
+		submit: vi.fn(async () => Response.json({}))
+	};
+}
+test('a different project, part or revision never supplies review data', async () => {
+	for (const patch of [
+		{ part: 'hub.tasks' },
+		{ commit: 'c'.repeat(40) },
+		{ branch: 'other' },
+		{ projectId: crypto.randomUUID() },
+		{ version: 'v002' }
+	]) {
+		await expect(readPrototype(selection, client({ ...preview, ...patch }))).rejects.toThrow();
+	}
+});
+test('stale design is read only and an empty write response is not a receipt', async () => {
+	expect(
+		(await readPrototype(selection, client({ ...preview, current: false }))).comment
+	).toBeUndefined();
+	const api = client();
+	const view = await readPrototype(selection, api);
+	await expect(view.comment?.('Edit', crypto.randomUUID())).rejects.toThrow();
+	expect(api.submit).toHaveBeenCalledTimes(1);
+});
+test('confirmed comment stays pinned to the preview', async () => {
+	const api = client();
+	api.submit.mockResolvedValue(
+		Response.json({
+			collaborationCommit: 'c'.repeat(40),
+			thread: { id: 't', messages: [{ text: 'Edit' }] }
+		})
+	);
+	const view = await readPrototype(selection, api);
+	const requestId = crypto.randomUUID();
+	await expect(view.comment?.('Edit', requestId)).resolves.toBe('shared');
+	expect(api.submit).toHaveBeenCalledWith(
+		selection.part,
+		expect.objectContaining({ requestId, preview: preview.preview, version: 'v001', text: 'Edit' })
+	);
+});
+test('native pending comments remain pending and changing workspace stops writes', async () => {
+	let current = true;
+	const addComment = vi.fn(async () => ({ projectId: selection.projectId, kind: 'pending' }));
+	const bridge = {
+		addComment,
+		entity: async () => ({
+			id: selection.part,
+			versions: [preview.design],
+			latestVersion: 'v001',
+			threads: []
+		})
+	} as unknown as DesktopBridge;
+	const view = await nativePrototypeReview(bridge, () => current)(selection);
+	await expect(view.comment?.('Edit', crypto.randomUUID())).resolves.toBe('pending');
+	current = false;
+	await expect(view.comment?.('Edit', crypto.randomUUID())).rejects.toThrow('Project changed');
+	expect(addComment).toHaveBeenCalledTimes(1);
+});
