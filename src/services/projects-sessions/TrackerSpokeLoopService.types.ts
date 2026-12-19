@@ -10,6 +10,7 @@ export interface TrackerSpokeLoopOptions extends Omit<
 	store: TrackerSpokeOptions['store'] &
 		Pick<TrackerPersistenceService, 'subscribe' | 'countOpsSince'>;
 	transport(request: TrackerSpokeRequest, signal: AbortSignal): Promise<unknown>;
+	interruptPull?(): void;
 	pushIntervalMs?: number;
 	endpoint?: URL;
 	now?: () => number;
