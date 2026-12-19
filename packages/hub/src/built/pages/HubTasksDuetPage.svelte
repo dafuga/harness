@@ -82,7 +82,7 @@
 	{#if desktopSplit || !selectedTask}
 		<section class="duet-list-col" aria-label="Tasks list">
 			<header class="duet-list-head">
-				<h2 class="duet-list-heading">Tasks</h2>
+				<h2 class="duet-list-heading">All tasks</h2>
 				{#if splitWorkPersonal}
 					<TaskScopeBar scope={activeScope} onChange={chooseScope} />
 				{/if}
@@ -152,14 +152,14 @@
 	.duet-tasks-shell {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		height: 100%;
-		min-height: 0;
+		min-height: 100dvh;
+		box-sizing: border-box;
 		background: var(--hx-color-background);
 		color: var(--hx-color-text);
 	}
 
 	.duet-tasks-shell.desktop-split {
-		grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+		grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
 	}
 
 	.duet-list-col {
@@ -172,21 +172,21 @@
 
 	.duet-list-head {
 		display: grid;
-		gap: var(--hx-space-10);
-		padding: var(--hx-space-16) var(--hx-space-16) var(--hx-space-8);
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-24) var(--hx-space-20) var(--hx-space-12);
 	}
 
 	.duet-list-heading {
 		margin: 0;
-		font-size: var(--hx-type-size-xl);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: var(--hx-type-size-2xl);
+		font-weight: var(--hx-style-weight-bold);
 	}
 
 	.duet-list-body {
 		display: grid;
 		align-content: start;
-		gap: var(--hx-space-8);
-		padding: var(--hx-space-8) var(--hx-space-16);
+		gap: var(--hx-space-10);
+		padding: var(--hx-space-8) var(--hx-space-20);
 		overflow-y: auto;
 	}
 
@@ -208,5 +208,12 @@
 		display: grid;
 		gap: var(--hx-space-10);
 		padding: var(--hx-space-12) var(--hx-space-16) var(--hx-space-16);
+	}
+
+	@media (max-width: 899px) {
+		.duet-tasks-shell {
+			min-height: 0;
+			height: 100%;
+		}
 	}
 </style>

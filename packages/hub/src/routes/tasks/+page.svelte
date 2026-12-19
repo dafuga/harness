@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HubAppShell from '../../built/components/shell/HubAppShell.svelte';
 	import { duetTasksExample } from '../../built/components/tasks-duet/duetTasks.examples';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 
@@ -14,4 +15,6 @@
 	});
 </script>
 
-<HubTasksDuetPage tasks={duetTasksExample} {desktopSplit} />
+<HubAppShell activeNav="tasks" title="Tasks">
+	<HubTasksDuetPage tasks={duetTasksExample} {desktopSplit} />
+</HubAppShell>
