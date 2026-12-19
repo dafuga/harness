@@ -177,9 +177,11 @@ test('MOCK migrates archived launches across multiple chunks without deleting hi
 		const read = () => hub.send({ method: 'GET', path: '/sync/pull?since=0', node: 'alpha' });
 		await read();
 		await hub.query(`WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<9000)
-   INSERT INTO runs SELECT n,'alpha',json_object('item_id','task','auto_token',CAST(n%3 AS TEXT)),1 FROM seq`);
+   INSERT INTO runs SELECT n,'alpha',json_object('item_id','task','started_at',n,'model',case when n=5 then 'muse-ember-1.1' else 'other' end,'auto_token',CAST(n%3 AS TEXT)),1 FROM seq`);
 		await hub.query('DELETE FROM started_runs');
 		await hub.query('DELETE FROM start_backfill');
+		await hub.query('DELETE FROM review_backfill');
+		await hub.query('DELETE FROM review_runs');
 		await hub.stop();
 		hub = await startHubWorker({ persistPath });
 		expect((await read()).status).toBe(200);
@@ -187,6 +189,9 @@ test('MOCK migrates archived launches across multiple chunks without deleting hi
 			.poll(() => hub.query('SELECT cursor,ceiling FROM start_backfill'))
 			.toEqual([{ cursor: 9000, ceiling: 9000 }]);
 		expect(await hub.query('SELECT count(*) n FROM started_runs')).toEqual([{ n: 3 }]);
+		await expect
+			.poll(() => hub.query('SELECT item,latest,ember FROM review_runs'))
+			.toEqual([{ item: 'task', latest: '9000', ember: 1 }]);
 		expect(await hub.query('SELECT count(*) n FROM runs')).toEqual([{ n: 9000 }]);
 	} finally {
 		await hub.stop();
