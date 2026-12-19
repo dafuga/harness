@@ -7,8 +7,17 @@ export interface HomeChatInput {
 	agentId: string;
 	itemId: string;
 	/** `message` is typed into Chief of Staff's or one live run's prompt; a note is only stored. */
-	kind: 'note' | 'answer' | 'message' | 'reminder-done' | 'reminder-snooze';
+	kind:
+		| 'task-done'
+		| 'task-reopen'
+		| 'note'
+		| 'answer'
+		| 'message'
+		| 'reminder-done'
+		| 'reminder-snooze';
 	question: string | null;
+	taskVersion?: string;
+	undoOf?: string;
 	text: string;
 	/** The exact live run a session message is for; Chief of Staff's need none. */
 	runId?: string;

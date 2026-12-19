@@ -83,6 +83,7 @@ function askToDuetTask(ask: HomeOpenAsk, now: number, lookups: EnrichmentLookups
 	const ago = shortTime(ask.since, now);
 	return {
 		id: ask.itemId,
+		project: ask.agentName,
 		title: ask.title,
 		summary: ask.question,
 		scope: 'work',
@@ -127,6 +128,8 @@ function pastDueToDuetTask(
 	const fallback = item.state === 'running' ? 'running' : 'planned';
 	return {
 		id: item.id,
+		project: item.agent ?? undefined,
+		paused: item.paused,
 		title: item.title,
 		summary: item.reason ?? 'Active task on your computer.',
 		scope: 'work',
@@ -147,6 +150,7 @@ function scheduledToDuetTask(run: HomeRun, now: number, lookups: EnrichmentLooku
 	const when = shortTime(run.at, now);
 	return {
 		id: run.id,
+		paused: run.paused,
 		title: run.title,
 		summary: run.recurring ? 'Recurring scheduled task.' : 'Scheduled task.',
 		scope: 'work',
