@@ -6,7 +6,8 @@ import {
 	composer,
 	protectedPanes,
 	trackerSlotFixture,
-	verifyManualLaunchWithBlockedPane
+	verifyManualLaunchWithBlockedPane,
+	verifyResumeAfterWait
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 import { verifyAnswerKeepsBlock } from '../../support/trackerAnswerKeepsBlock';
@@ -28,7 +29,6 @@ const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<
 			}
 		})
 	);
-
 test('a finished run frees its slot, the queued run starts and the pane closes within a minute', () =>
 	slotCase('finished-run-frees-slot', async (hub) => {
 		hub.queue('first00001');
@@ -211,4 +211,5 @@ test('a session that goes quiet again after the check-in is finished and stays d
 		for (let poll = 0; poll < 10; poll++) await hub.advance(2 * minute);
 		expect(hub.runs('quiet00001')).toEqual([finished('abandoned')]);
 		expect(hub.panes()).toEqual([]);
+		await verifyResumeAfterWait(hub);
 	}));

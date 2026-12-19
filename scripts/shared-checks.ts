@@ -224,7 +224,11 @@ if (import.meta.main) {
 	try {
 		process.exitCode = await runSharedChecks();
 	} catch (error) {
-		console.error(error instanceof Error ? error.message : 'Shared check failed.');
+		const message =
+			error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+				? error.message
+				: 'Shared check failed.';
+		console.error(message);
 		process.exitCode = 1;
 	}
 }

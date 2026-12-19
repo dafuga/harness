@@ -1,0 +1,76 @@
+{
+	"schemaVersion": 1,
+	"id": "command.projects-sessions-tracker-command-format-native-tracker-links",
+	"uid": "u_zz4dkes2d5",
+	"kind": "command",
+	"title": "formatNativeTrackerLinks",
+	"responsibility": "Formats the tracker show lines for an item's parent, Wayfinder map link and last map ticket counts or read failure.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/projects-sessions/tracker-command/formatNativeTrackerLinks.ts"],
+		"symbols": ["formatNativeTrackerLinks"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "formatNativeTrackerLinks.item",
+				"type": "NativeTrackerItemDetail",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "formatNativeTrackerLinks",
+				"type": "string[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "formatNativeTrackerLinks",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerLinks.item",
+						"type": "NativeTrackerItemDetail",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerLinks",
+						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.projects-sessions-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/projects-sessions/tracker-command/formatNativeTrackerLinks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/projects-sessions/tracker-command/formatNativeTrackerLinks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

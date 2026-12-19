@@ -14,8 +14,9 @@ export const trackerContextCheckpointPrefix = 'stopped: watchdog context handoff
 import type { TrackerContextSample, TrackerTranscriptRecord } from './trackerWatchdogContext.types';
 
 export function isContextCheckpoint(text: string): boolean {
-	const prefix = trackerContextCheckpointPrefix;
-	return text.toLowerCase().startsWith(prefix) && text.slice(prefix.length).trim().length > 8;
+	const prefix = /^stopped: watchdog context handoff(?: \([^()\r\n]{1,60}\))?; resume from:/i;
+	const match = prefix.exec(text);
+	return Boolean(match && text.slice(match[0].length).trim().length > 8);
 }
 
 export async function sampleTrackerContexts(
@@ -54,7 +55,8 @@ function withContext(
 	samples: ReadonlyMap<string, TrackerContextSample[]>
 ): WatchdogPane {
 	if (!pane.cwd || pane.contextTokens !== undefined) return pane;
-	const matching = samples.get(pane.cwd)?.filter(({ started }) => started >= pane.createdAt - 1000);
+	const since = (pane.contextSince ?? pane.createdAt) - 1000;
+	const matching = samples.get(pane.cwd)?.filter(({ started }) => started >= since);
 	// A directory may be used by two interactive sessions. Do not attribute either to the pane.
 	if (matching?.length !== 1) return pane;
 	const { tokens, wakeupAt, model, effort } = matching[0];

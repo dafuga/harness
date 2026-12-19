@@ -9,4 +9,5 @@ export type TrackerHostProcessOperation =
 	| 'adapter-issue'
 	| 'adapter-timeline'
 	| 'adapter-comments'
-	| 'adapter-mark-tracked';
+	| 'adapter-mark-tracked'
+	| 'adapter-wayfinder';

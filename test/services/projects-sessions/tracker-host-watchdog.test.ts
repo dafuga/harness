@@ -1,4 +1,5 @@
 import { verifyAdoption, verifyStaleIdleAlert } from '../../support/trackerObservedRunFixture';
+import { verifyAbandonedRunEscalation } from '../../support/trackerAbandonedRunFixture';
 import {
 	verifyLaunchWatchdogBoundary,
 	verifyIdleWatchdogAlert
@@ -31,6 +32,9 @@ test('journals one idle nudge, escalates a stale pane and forwards its alert onc
 
 async function proveWatchdog(root: string) {
 	let clock = firstPoll;
+	const advance = (elapsed: number) => {
+		clock += elapsed;
+	};
 	const executable = join(root, 'watchdog');
 	const trace = join(root, 'effects.ndjson');
 	writeFileSync(executable, `#!${process.execPath}\n${watchdogDriver}`, { mode: 0o700 });
@@ -58,9 +62,7 @@ async function proveWatchdog(root: string) {
 		);
 		await runtime.watchdog!.tick(signal);
 		expect(runtime.watchdog!.alerts()).toEqual([]);
-		await verifyLaunchWatchdogBoundary(runtime, signal, (elapsed) => {
-			clock += elapsed;
-		});
+		await verifyLaunchWatchdogBoundary(runtime, signal, advance);
 		clock += 10 * minute;
 		const restarted = create();
 		await restarted.watchdog!.tick(signal);
@@ -78,6 +80,7 @@ async function proveWatchdog(root: string) {
 		await verifyStaleIdleAlert(restarted, root, itemId, () => {
 			clock += 10 * minute;
 		});
+		await verifyAbandonedRunEscalation(restarted, signal, trace, advance);
 	} finally {
 		db.close();
 	}
@@ -94,6 +97,7 @@ async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string)
 	);
 	expect(await response.json()).toMatchObject({
 		available: true,
+		context: { soft: 150_000, hard: 170_000 },
 		sessions: [{ id: itemId, action: 'nudge' }]
 	});
 	expect(existsSync(trace)).toBe(false);
@@ -101,9 +105,11 @@ async function assertDryRun(runtime: TrackerNativeRuntimeService, trace: string)
 		itemId: missingId,
 		fields: { title: 'Task without a session', status: 'in_progress', kind: 'task', computer: node }
 	});
+	runtime.store.appendLocal({ itemId: missingId, fields: { context_limit: 200_000 } });
 	await expect(
 		runtime.watchdog!.inspect(missingId, new AbortController().signal)
 	).resolves.toMatchObject({
+		context: { soft: 200_000, hard: 220_000 },
 		recovery: [{ item_id: missingId, host: node, kind: 'missing', session: null }]
 	});
 	runtime.store.appendLocal({ itemId: missingId, fields: { status: 'ignored' } });

@@ -54,6 +54,7 @@ export interface TrackerDispatchItem extends TrackerLaunchOptions, TrackerDispat
 	agent?: string | null;
 	owner?: string | null;
 	due?: string | null;
+	start?: string | null;
 	createdBy?: string;
 	adapterDueOwner?: string | null;
 	recurring?: boolean;
@@ -180,6 +181,8 @@ export interface TrackerDispatchWrites {
 	lastDueStartAt?: number;
 	/** A run abandoned by a launch failure, rather than a cancellation, which is announced. */
 	failedRunId?: number;
+	/** The watchdog will report the incident if it cannot recover the ended session. */
+	recoveryPending?: boolean;
 }
 
 export type TrackerDispatchResult =

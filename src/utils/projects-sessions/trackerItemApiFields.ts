@@ -5,6 +5,7 @@ export const trackerItemApiFields = [
 	'title',
 	'status',
 	'due',
+	'start',
 	'owner',
 	'agent',
 	'notes',
@@ -24,5 +25,6 @@ export const trackerItemApiFields = [
 	'context_limit',
 	'sensitive',
 	'every',
-	'every_tz'
+	'every_tz',
+	'map'
 ];

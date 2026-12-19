@@ -2,7 +2,10 @@
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { trackerReminderTitle } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerItemSnapshot } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
-import type { TrackerItemInput } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import type {
+	TrackerItemFields,
+	TrackerItemInput
+} from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import { normalizeTrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerItemMutationContext } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
@@ -63,19 +66,24 @@ function planTrackerExplicitLaunch(
 	item: TrackerItemSnapshot,
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
-) {
+): { itemId: string; fields: TrackerItemFields | null } {
 	guardManualLaunch(item);
-	const { project, repo, computer, model, sensitive } = body;
+	const { project, repo, computer, model, sensitive, context_limit } = body;
 	const reset = item.status === 'blocked' || item.status === 'done';
 	const plan = planTrackerItemMutation(
 		{
 			action: 'update',
 			item,
-			body: { project, repo, computer, model, sensitive, auto: true }
+			body: { project, repo, computer, model, sensitive, context_limit, auto: true }
 		},
 		context
 	);
-	if (plan.fields.auto === item.auto) return { itemId: item.id, fields: null };
+	if (plan.fields.auto === item.auto) {
+		const limit = plan.fields.context_limit;
+		const previous = item.context_limit == null ? null : Number(item.context_limit);
+		const fields = limit === undefined || limit === previous ? null : { context_limit: limit };
+		return { itemId: item.id, fields };
+	}
 	const modelLabel = model ? ` (model ${model})` : '';
 	plan.fields['note+'] = `auto-launch requested on ${plan.fields.launch_target}${modelLabel}`;
 	if (reset)

@@ -11,7 +11,8 @@ import type {
 	TrackerItem,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
-import type { StoredTrackerCallback, StoredTrackerNote } from './serializeTrackerItem.types';
+import type { StoredTrackerNote } from './serializeTrackerItem.types';
+import { publicTrackerCallback } from './publicTrackerCallback';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import {
 	trackerPlanning,
@@ -19,7 +20,7 @@ import {
 } from '../../../utils/projects-sessions/trackerPlanning';
 import { trackerAskOptions } from '../../../utils/projects-sessions/trackerAskOptions';
 import { trackerTaskTypeFields } from './trackerTaskTypeFields';
-import { TrackerItemReadError } from './TrackerItemReadError';
+import { trackerMapFields } from './trackerMapFields';
 
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
@@ -43,6 +44,7 @@ export function serializeTrackerItem(
 		...(row.next_step && { next_step: row.next_step }),
 		...(row.parked_until && { parked_until: row.parked_until }),
 		due: row.due,
+		start: nullIfEmpty(row.start),
 		remind_at: nullIfEmpty(row.remind_at),
 		auto: nullIfEmpty(row.auto),
 		project: nullIfEmpty(row.project),
@@ -56,6 +58,7 @@ export function serializeTrackerItem(
 		owner: row.owner,
 		agent: row.agent,
 		parent: row.parent,
+		...trackerMapFields(row),
 		notes: row.notes,
 		...(row.adapter_instructions ? { adapter_instructions: row.adapter_instructions } : {}),
 		...(row.area_claim && { area_claim: row.area_claim }),
@@ -65,7 +68,7 @@ export function serializeTrackerItem(
 		question: row.question,
 		...askFields(row),
 		...trackerAnswerFields(row),
-		callback: publicCallback(row.callback),
+		callback: publicTrackerCallback(row.callback),
 		created_at: row.created_at,
 		created_by: row.created_by,
 		updated_at: row.updated_at,
@@ -178,27 +181,6 @@ function nullIfEmpty(value: string | null): string | null {
 function hlcMilliseconds(hlc: string): number {
 	const match = /^(\d{15})-\d{6}-.+$/.exec(hlc);
 	return match ? Number(match[1]) : 0;
-}
-
-function publicCallback(raw: string | null): TrackerItem['callback'] {
-	if (!raw) return null;
-	let callback: StoredTrackerCallback | null;
-	try {
-		callback = JSON.parse(raw);
-	} catch {
-		// Native JSON errors can contain part of the stored command or URL.
-		throw new TrackerItemReadError('Invalid Tracker callback metadata', 500);
-	}
-	if (!callback) return null;
-	return { target: callback.url ? webhookLabel(callback.url) : 'command', node: callback.node };
-}
-
-function webhookLabel(url: string): string {
-	try {
-		return `webhook ${new URL(url).host}`;
-	} catch {
-		return 'webhook';
-	}
 }
 
 function itemClassification({ kind, priority }: TrackerItemRow) {

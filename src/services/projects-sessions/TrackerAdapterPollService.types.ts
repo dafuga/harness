@@ -1,7 +1,9 @@
 // @harness-uid u_wlip653voz
+import type { TrackerWayfinderMap } from './tracker-adapter-poll-service/readWayfinderIntake.types';
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAdapterRepository } from '../../repositories/projects-sessions/TrackerAdapterRepository';
 import type { TrackerPersistenceService } from './TrackerPersistenceService';
+import type { TrackerMapTicketReader } from './TrackerMapProgressService.types';
 import type {
 	GithubIssueIntakeEvent,
 	GithubIssueIntakeIssue
@@ -55,10 +57,17 @@ export interface TrackerGithubAdapterProvider {
 		issue: number,
 		signal: AbortSignal
 	): Promise<readonly TrackerGithubTimelineEvent[]>;
+	/** Read every open `wayfinder:map` issue with all of its child tickets. */
+	readFrontier?(
+		source: Readonly<TrackerAdapterSource>,
+		signal: AbortSignal
+	): Promise<readonly TrackerWayfinderMap[]>;
 	readComments?(
 		source: Readonly<TrackerAdapterSource>,
 		query: TrackerAdapterReadQuery
 	): AsyncIterable<TrackerGithubComment>;
+	/** All sub-issues of one Wayfinder map issue, for tracker items linked to it. */
+	readMapTickets?: TrackerMapTicketReader;
 	/** Idempotently add the tracked label. Resolve only after remote acknowledgement. */
 	markTracked?(
 		source: Readonly<TrackerAdapterSource>,
@@ -113,7 +122,10 @@ export interface TrackerAdapterPollOptions {
 
 export interface TrackerAdapterAction {
 	priority?: TrackerItemPriority;
-	action: 'create' | 'link' | 'covered';
+	action: 'create' | 'link' | 'covered' | 'held';
+	/** Why a Wayfinder ticket is held or goes to Chief of Staff. */
+	reason?: string;
+	chief?: boolean;
 	external_id: string;
 	item_id?: string;
 	title: string;
@@ -167,6 +179,8 @@ export interface TrackerAdapterIntakeRecord {
 	snapshotAt: number;
 	followUp?: { instructions: string; coveredItem?: string };
 	acceptanceInstructions?: string;
+	/** Item fields a source sets over its saved defaults. */
+	overrides?: Record<string, unknown>;
 }
 
 export interface TrackerAdapterCommentEvent extends TrackerAdapterEvent {
@@ -179,4 +193,6 @@ export interface TrackerAdapterIntakeContext {
 	store: TrackerPersistenceService;
 	dependencies: TrackerAdapterPollDependencies;
 	policy?: TrackerAdapterIntakePolicy;
+	/** A Wayfinder source for this repository owns its `wayfinder:` issues. */
+	wayfinderEnrolled?: boolean;
 }

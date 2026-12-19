@@ -1,0 +1,65 @@
+{
+	"name": "tracker-context-handoff-resume",
+	"goal": "A Tracker session that saves its context handoff note is cleared and resumed from that note instead of sitting idle",
+	"createdAt": "2026-12-05T14:25:52.460Z",
+	"updatedAt": "2026-12-05T14:31:31.384Z",
+	"template": "bug-fix",
+	"templateLineage": ["bug-fix"],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:30:39.436Z",
+			"evidence": "5 Dec: sessions agp6ad, 3zrrtr, e5pxk9, hp9jcx saved a hand-off note and sat idle. Expected: the watchdog clears the pane and resumes the item. Repro: a managed Claude pane idle 2 minutes after its note gets nothing typed."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:30:41.826Z",
+			"evidence": "Hand-off tests covered closing after ten quiet minutes with a relaunch, never the idle window or an in-pane resume; added tracker-context-resume.test.ts with a mock Claude pane."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:31:05.073Z",
+			"evidence": "loop record red at e96b1033638: 11 resume tests fail, first with expected [] to deeply equal [ '/clear' ]"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:31:07.584Z",
+			"evidence": "c5609ed4940: trackerContextResume clears the quiet handed-off Claude pane and types the resume prompt"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-05T14:31:31.384Z",
+			"evidence": "loop record green at c5609ed4940: same unchanged tests pass"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

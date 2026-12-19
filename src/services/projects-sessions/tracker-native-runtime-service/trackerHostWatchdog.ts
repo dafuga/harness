@@ -22,8 +22,10 @@ import { readTrackerSlotState, slotAlertKinds } from './trackerSlotInvariants';
 import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
+import { stallAlertKind } from './trackerStallEvents';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
+import { trackerContextLimits } from './trackerHandoffTarget';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { watchdogItemStates } from './trackerWatchdogItemStates';
@@ -129,7 +131,10 @@ function localAlerts(
 }
 /** A monitor may target a finished or missing item; its message must still be read. */
 function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
-	return trackerCosInboxKinds.has(kind) && now - at < trackerCosInboxRetention;
+	return (
+		(kind === stallAlertKind || trackerCosInboxKinds.has(kind)) &&
+		now - at < trackerCosInboxRetention
+	);
 }
 
 function stillApplies(
@@ -188,11 +193,13 @@ function inspectHostWatchdog(
 		const rows = readItems();
 		const snapshot = watchdogSnapshot(store, rows, panes, now());
 		const automaticHold = watchdogLaunchHold(automaticEnabled, autolaunchPaused);
-		const itemId = id ? items.resolve(id).id : undefined;
+		const item = id ? items.resolve(id) : undefined;
+		const itemId = item?.id;
 		const slots = readTrackerSlotState(store, panes, { now: snapshot.now, cap: slotCap });
 		return {
 			computer: store.node,
 			available: true,
+			context: item ? trackerContextLimits(Number(item.context_limit) || null) : undefined,
 			slots: { ...slots.report, violations: slots.violations },
 			sessions: new WatchdogIdleService().plan({ ...snapshot, itemId }).actions,
 			startup: new WatchdogStartupService().plan({ ...snapshot, itemId }).actions,

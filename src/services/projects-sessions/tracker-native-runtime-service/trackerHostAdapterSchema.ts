@@ -48,4 +48,46 @@ export const adapterComments = z
 	)
 	.max(5000);
 
+const wayfinderTicket = z.object({
+	id: z.int().positive(),
+	number: z.int().positive(),
+	title: z.string().max(1024),
+	state: z.enum(['open', 'closed']),
+	body: z
+		.string()
+		.nullish()
+		.transform((body) => body ?? undefined),
+	labels: z.array(label).max(100),
+	assignees: z.array(author).max(100),
+	html_url: z.string().max(512),
+	updated_at: date,
+	closed_at: date.nullish().transform((closed) => closed ?? undefined),
+	issue_dependencies_summary: z.object({ blocked_by: z.int().nonnegative() }).optional()
+});
+
+export const wayfinderMapIssues = z
+	.array(wayfinderTicket.pick({ number: true, title: true, body: true, html_url: true }))
+	.max(100);
+
+export const wayfinderTickets = z.array(wayfinderTicket).max(500);
+
+export const wayfinderMaps = z
+	.array(wayfinderMapIssues.element.extend({ tickets: wayfinderTickets }))
+	.max(100);
+
+export const adapterMapTickets = z
+	.array(
+		z.object({
+			number: z.int().positive(),
+			state: z.enum(['open', 'closed']),
+			state_reason: z.string().max(40).nullish(),
+			assignees: z
+				.array(z.object({ login: z.string().max(100) }))
+				.max(100)
+				.nullish(),
+			issue_dependencies_summary: z.object({ blocked_by: z.int().nonnegative() }).nullish()
+		})
+	)
+	.max(5000);
+
 export const adapterWrite = z.strictObject({ acknowledged: z.literal(true) });

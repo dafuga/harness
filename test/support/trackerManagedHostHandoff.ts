@@ -12,7 +12,7 @@ import type {
 	WatchdogPane,
 	WatchdogScan
 } from '../../src/services/projects-sessions/WatchdogPaneService.types';
-import { proveContinuation, seedHandoffItem, seedHandoffRun } from './trackerContextContinuation';
+import { seedHandoffItem, seedHandoffRun } from './trackerContextContinuation';
 
 const minute = 60_000;
 const rule = '─'.repeat(40);
@@ -81,9 +81,11 @@ export async function proveManagedHostHandoff({
 		});
 		now += 11 * minute;
 		await trackerContextHandoffs(store, driver, scan(), new AbortController().signal);
-		expect(nudge).not.toHaveBeenCalled();
-		expect(close).toHaveBeenCalledOnce();
-		await proveContinuation(store, repo, { now, itemId, tmux: pane.name, createdAt });
+		expect(nudge).toHaveBeenCalledWith(
+			expect.objectContaining({ cli: 'claude', message: '/clear' }),
+			expect.any(AbortSignal)
+		);
+		expect(close).not.toHaveBeenCalled();
 	} finally {
 		db.close();
 	}

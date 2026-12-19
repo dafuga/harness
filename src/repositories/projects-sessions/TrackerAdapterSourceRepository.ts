@@ -101,8 +101,8 @@ export class TrackerAdapterSourceRepository {
 		if (!row) return undefined;
 		const config = readSourceConfig(row.config);
 		if (
-			config.type !== 'github' ||
-			id !== `github:${config.target}` ||
+			!['github', 'wayfinder'].includes(config.type) ||
+			id !== `${config.type}:${config.target}` ||
 			!/^[a-z0-9][a-z0-9-]*\/[a-z0-9_.-]+$/.test(config.target) ||
 			/\/(?:\.|\.\.)$/.test(config.target)
 		)

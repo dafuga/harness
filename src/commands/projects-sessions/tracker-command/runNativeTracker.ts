@@ -1,4 +1,5 @@
 // @harness-uid u_r7qgepnoax
+import { formatNativeTrackerAdapterReply } from './formatNativeTrackerAdapterReply';
 import { renderNativeTrackerLaunch } from './formatNativeTrackerInspection';
 import { lstatSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
@@ -13,11 +14,7 @@ import {
 	nativeItemPrefix,
 	nativeItemSuffix
 } from './formatNativeTrackerItem';
-import {
-	formatNativeTrackerAdapterReply,
-	formatNativeTrackerInspection,
-	nativeJsonCommands
-} from './formatNativeTrackerInspection';
+import { formatNativeTrackerInspection, nativeJsonCommands } from './formatNativeTrackerInspection';
 import { renderTrackerNotesPage } from './formatNativeTrackerNotes';
 import type {
 	NativeTrackerAdapterReply,

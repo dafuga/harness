@@ -7,13 +7,13 @@ import type {
 	TrackerGithubIssue
 } from '../../src/services/projects-sessions/TrackerAdapterPollService.types';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { adapterEnabledAt, adapterSourceId, seedLegacySource } from './trackerAdapterSeed';
 import type {
 	TrackerAdapterFeed,
 	TrackerAdapterFixtureOptions
 } from './trackerAdapterFixture.types';
 
-export const adapterSourceId = 'github:example/widgets';
-export const adapterEnabledAt = 10_000;
+export { adapterEnabledAt, adapterSourceId };
 
 export function adapterIssue(overrides: Partial<TrackerGithubIssue> = {}): TrackerGithubIssue {
 	return {
@@ -37,22 +37,13 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		issues: [adapterIssue()],
 		timeline: [],
 		comments: [],
+		maps: [],
 		failRead: false,
 		started: false,
 		failWrite: false
 	};
-	const readIssues = vi.fn(async function* (_source: unknown, _query: TrackerAdapterReadQuery) {
-		yield* feed.issues;
-		if (feed.failRead) throw new Error('synthetic provider body');
-	});
-	const readTimeline = vi.fn(async () => feed.timeline);
-	const readIssue = vi.fn(fixtureIssueLookup(feed));
-	const readComments = vi.fn(async function* () {
-		yield* feed.comments;
-	});
-	const markTracked = vi.fn(async () => {
-		if (feed.failWrite) throw new Error('synthetic provider body');
-	});
+	const mocks = providerMocks(feed);
+	const { readIssues, readTimeline, readIssue, readComments, readFrontier, markTracked } = mocks;
 	const ids = () =>
 		['fixture-001', 'fixture-002', 'fixture-003'][runtime.store.maxSeq()] ?? 'fixture-004';
 	const runtime: TrackerNativeRuntimeService = new TrackerNativeRuntimeService(database, {
@@ -61,7 +52,7 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		now: () => feed.now,
 		adapter: {
 			lease: options.lease ?? { owner: node, tryAcquire: () => () => {} },
-			provider: { readIssues, readIssue, readTimeline, readComments, markTracked },
+			provider: { readIssues, readIssue, readTimeline, readComments, readFrontier, markTracked },
 			redactText: options.redactText ?? ((text) => text),
 			intakePolicy: options.intakePolicy,
 			now: () => feed.now,
@@ -81,51 +72,26 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 		readTimeline,
 		readIssue,
 		readComments,
+		readFrontier,
 		markTracked
 	};
 }
 
-function seedLegacySource(database: DatabaseSync): void {
-	database.exec(`
-		CREATE TABLE IF NOT EXISTS adapter_runner(
-			slot INTEGER PRIMARY KEY CHECK(slot = 1), node TEXT NOT NULL
-		);
-		CREATE TABLE IF NOT EXISTS adapter_sources(
-			id TEXT PRIMARY KEY, config TEXT NOT NULL, enabled_at INTEGER NOT NULL, cursor INTEGER NOT NULL,
-			paused INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0, last_run INTEGER, last_error TEXT
-		);
-		CREATE TABLE IF NOT EXISTS adapter_links(
-			source_id TEXT NOT NULL, external_id TEXT NOT NULL, external_key TEXT NOT NULL, item_id TEXT NOT NULL,
-			remote_state TEXT, events_after INTEGER NOT NULL, owned INTEGER NOT NULL, sync_pending INTEGER NOT NULL,
-			PRIMARY KEY(source_id, external_id)
-		);
-		CREATE TABLE IF NOT EXISTS adapter_events(
-			source_id TEXT NOT NULL, external_id TEXT NOT NULL, event_id TEXT NOT NULL,
-			PRIMARY KEY(source_id, external_id, event_id)
-		);
-	`);
-	const config = {
-		id: adapterSourceId,
-		type: 'github',
-		target: 'example/widgets',
-		kind: 'task',
-		agent: 'fixture',
-		project: 'fixture',
-		computer: 'auto',
-		owner: null,
-		model: null,
-		auto_launch: 'unlabeled',
-		include_labels: [],
-		exclude_labels: [],
-		enabled_at: adapterEnabledAt
-	};
-	database
-		.prepare(
-			`
-		INSERT OR IGNORE INTO adapter_sources(id, config, enabled_at, cursor) VALUES (?, ?, ?, ?)
-	`
-		)
-		.run(adapterSourceId, JSON.stringify(config), adapterEnabledAt, adapterEnabledAt);
+function providerMocks(feed: TrackerAdapterFeed) {
+	const readIssues = vi.fn(async function* (_source: unknown, _query: TrackerAdapterReadQuery) {
+		yield* feed.issues;
+		if (feed.failRead) throw new Error('synthetic provider body');
+	});
+	const readTimeline = vi.fn(async () => feed.timeline);
+	const readIssue = vi.fn(fixtureIssueLookup(feed));
+	const readComments = vi.fn(async function* () {
+		yield* feed.comments;
+	});
+	const readFrontier = vi.fn(async () => feed.maps);
+	const markTracked = vi.fn(async () => {
+		if (feed.failWrite) throw new Error('synthetic provider body');
+	});
+	return { readIssues, readTimeline, readIssue, readComments, readFrontier, markTracked };
 }
 
 export function sqliteFixtureLease(path: string): TrackerAdapterLease {

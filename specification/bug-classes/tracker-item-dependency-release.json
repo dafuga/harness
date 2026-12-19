@@ -1,0 +1,123 @@
+{
+	"schemaVersion": 1,
+	"revision": "31c11057a54c96f18443ba6df3272322983d1929",
+	"bugClass": {
+		"id": "tracker-item-dependency-release",
+		"title": "Blocked item dependencies are not reconciled on status changes",
+		"cause": "Persisted item blockers can remain stale or be bypassed when blocked status is read, written, or resumed without reconciling dependent items through the hub release path. The same cause includes missed dependency release after blocker removal and incorrect handling of multiple blockers or review states.",
+		"criteria": "Include sites where persisted item-level blockers influence blocked status or resume eligibility and a read, write, resume, or blocker-removal path can skip dependency reconciliation or release. Admit either stale blocked state after a dependency is cleared, or premature/unblocked status when another blocker or review state still applies. Require evidence of item dependency state and a reconciliation/release path; exclude generic asynchronous dependency and lifecycle issues.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "waiting on",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blocked_reason",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "releaseTrackerDependencies",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "release",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "blocked_status",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "blockedStatus",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "blocked_reason:",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "resume",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "review_state",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "item_id",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "blocker_id",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"blocked",
+			"blocked_reason",
+			"blocker",
+			"blockers",
+			"resume",
+			"review",
+			"dependency",
+			"dependencies",
+			"release",
+			"tracker",
+			"item",
+			"hub"
+		],
+		"pathHints": [
+			{
+				"contains": "src/repositories/",
+				"weight": 5
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -3
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -2
+			}
+		]
+	}
+}

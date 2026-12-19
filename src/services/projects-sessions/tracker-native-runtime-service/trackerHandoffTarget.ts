@@ -28,7 +28,7 @@ export function handoffTarget(
 	scan: WatchdogScan,
 	pane: WatchdogPane
 ): TrackerHandoffTarget | undefined {
-	if (!pane.live) return undefined;
+	if (!pane.live || pane.name === 'cos') return undefined;
 	const run = paneRun(scan, pane);
 	const row = paneItem(scan, pane, run);
 	if (!handoffEligible(row)) return undefined;
@@ -36,7 +36,7 @@ export function handoffTarget(
 		checkpointStart(row, pane, run, scan.host) || Number(store.getMeta(handoffKey(pane)));
 	const cli = run?.cli ?? paneProvider(pane);
 	const { contextLimit } = row;
-	const overLimit = (pane.contextTokens ?? 0) > trackerContextLimits(contextLimit).soft;
+	const overLimit = (pane.contextTokens ?? 0) >= trackerContextLimits(contextLimit).soft;
 	const reason = handoffReason(store, { cli, requested, overLimit, now: scan.now });
 	if (!reason) return undefined;
 	return { pane, id: row.id, requested, runId: run?.id, cli, reason, contextLimit };
@@ -56,11 +56,11 @@ function handoffReason(
 	return undefined;
 }
 
-/** An absent reading is unknown, not low: most scans do not sample the transcript. */
+/** An absent reading is unknown: most scans do not sample the transcript. */
 export function belowContextLimit(scan: WatchdogScan, pane: WatchdogPane) {
 	if (pane.contextTokens === undefined) return false;
 	const limit = paneItem(scan, pane, paneRun(scan, pane))?.contextLimit;
-	return pane.contextTokens <= trackerContextLimits(limit).soft;
+	return pane.contextTokens < trackerContextLimits(limit).soft;
 }
 
 function paneRun(scan: WatchdogScan, pane: WatchdogPane) {
