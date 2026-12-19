@@ -122,7 +122,7 @@ export interface TrackerAdapterPollOptions {
 
 export interface TrackerAdapterAction {
 	priority?: TrackerItemPriority;
-	action: 'create' | 'link' | 'covered' | 'held';
+	action: 'create' | 'link' | 'covered' | 'held' | 'duplicate';
 	/** Why a Wayfinder ticket is held or goes to Chief of Staff. */
 	reason?: string;
 	chief?: boolean;
@@ -131,6 +131,7 @@ export interface TrackerAdapterAction {
 	title: string;
 	url: string;
 	auto_launch: boolean;
+	matching_item_ids?: string[];
 }
 
 export interface TrackerAdapterWriteError {
