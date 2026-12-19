@@ -38,14 +38,29 @@ extension VaultModel {
             let connection = BrokerConnection(
                 machine: .paired(title: title, origin: origin), stored: .init(configuration: configuration)
             )
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("authenticate")
+            #endif
             let context = try await authenticate("Connect Harness to \(title)")
             defer { context.invalidate() }
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("signing")
+            #endif
             let key = try keys.signingKey(for: connection, create: true)
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("decision")
+            #endif
             let decision = try keys.decisionSigningKey(for: connection, context: context, create: true)
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("nonce")
+            #endif
             let signIn = try PhoneSignIn(
                 origin: origin, deviceID: configuration.deviceID, publicKey: key.publicKey.x963Representation,
                 decisionPublicKey: decision.publicKey.x963Representation
             )
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("assert")
+            #endif
             let reply: Data
             if origin == PrimaryBrowserAccess.origin {
                 let body = try JSONEncoder().encode(["nonce": signIn.nonce])
@@ -55,13 +70,25 @@ extension VaultModel {
                 guard let returned = try await browse(page, PhoneSignIn.callbackScheme) else { return }
                 reply = try await Self.googleReply(to: signIn.tokenRequest(returned: returned))
             }
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("binding")
+            #endif
             let binding = try signIn.binding(
                 tokenReply: reply, sign: { try key.signature(for: $0).rawRepresentation },
                 decisionSign: { try decision.signature(for: $0).rawRepresentation }
             )
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("bind")
+            #endif
             try await configuration.client().bindPhone(binding)
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("confirm")
+            #endif
             try keys.confirmDecisionKey(for: connection)
             try storePairedConnection(connection)
+            #if targetEnvironment(simulator)
+            ProtectedLive.trace("paired")
+            #endif
             connection.retryPoll()
         }
     }

@@ -10,6 +10,11 @@ enum ProtectedLive {
     static let origin = URL(string: "https://dafuga-harness.pages.dev")!
     static let session = HubAccountSession(origin: origin, vault: HubAccountKeychain(service: "com.dafuga.harness.test." + run))
     static let documents = URL.documentsDirectory
+    static func trace(_ stage: String) {
+        guard enabled else { return }
+        try? Data(stage.utf8).write(to: documents.appending(path: "profile-stage"), options: .atomic)
+    }
+
     private static func encode(_ data: Data) -> String {
         data.base64EncodedString().replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")

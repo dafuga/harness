@@ -56,8 +56,9 @@ notify -s "$event" 1 -p "$event"
 matcher=$!
 rc=0
 xcodebuild test -project Proof.xcodeproj -scheme Proof -destination "platform=iOS Simulator,id=$device" \
-    -derivedDataPath "$work/tests" -parallel-testing-enabled NO -jobs 1 -test-timeouts-enabled YES \
+    -derivedDataPath "$work/tests" -collect-test-diagnostics never -parallel-testing-enabled NO -jobs 1 -test-timeouts-enabled YES \
     -maximum-test-execution-time-allowance 210 >ui.log 2>&1 || rc=$?
+if [ -f "$(cat docs)/profile-stage" ]; then grep -E "^[a-z0-9-]{1,24}$" "$(cat docs)/profile-stage" || true; echo; fi
 grep -oE 'PHONE_STEP [a-z-]+|TEST (SUCCEEDED|FAILED)' ui.log || true
 if [ "$rc" -ne 0 ]; then echo 'Live approval gate failed. Hold the card.'; exit 1; fi
 grep -q 'PHONE_STEP face-id-matched' ui.log

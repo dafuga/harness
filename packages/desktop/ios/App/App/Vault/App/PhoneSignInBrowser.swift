@@ -47,6 +47,9 @@ enum PrimaryBrowserAccess {
         let reply: HubAccountReply = try await withCheckedThrowingContinuation { continuation in
             session.protectedRequest(path, body: body) { continuation.resume(with: $0) }
         }
+        #if targetEnvironment(simulator)
+        if reply.status != 200 { ProtectedLive.trace("http-\(reply.status)") }
+        #endif
         guard reply.status == 200 else { throw BrokerError(httpStatus: reply.status) }
         guard reply.contentType.split(separator: ";").first == "application/json",
               reply.data.count <= 512 * 1024 else { throw BrokerError.malformedResponse }
