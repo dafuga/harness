@@ -130,6 +130,9 @@ test('answer, unflag and resolve cancel even a reminder whose journal entry has 
 test('done finishes ordinary items and records recurring outcomes against the fixed clock', () => {
 	expect(plan({ action: 'done', item, body: { note: 'Complete' } }, context).fields).toEqual({
 		status: 'done',
+		blocked_on: null,
+		blocked_owner: null,
+		blocked_recheck_at: null,
 		remind_at: null,
 		'note+': 'Complete'
 	});

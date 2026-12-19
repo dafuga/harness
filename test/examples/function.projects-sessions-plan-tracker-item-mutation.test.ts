@@ -94,7 +94,14 @@ test('Finishing an item clears its reminder', () => {
 		body: { note: 'shipped' }
 	};
 	const plan = planTrackerItemMutation(request, context);
-	expect(plan.fields).toEqual({ status: 'done', remind_at: null, 'note+': 'shipped' });
+	expect(plan.fields).toEqual({
+		status: 'done',
+		blocked_on: null,
+		blocked_owner: null,
+		blocked_recheck_at: null,
+		remind_at: null,
+		'note+': 'shipped'
+	});
 	recordExampleCases(
 		{
 			unitId: 'function.projects-sessions-plan-tracker-item-mutation',
