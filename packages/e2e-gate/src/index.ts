@@ -61,3 +61,27 @@ export { E2eFaultOrigin } from './services/networking-security/E2eFaultOrigin';
 export type { E2eFaultOriginOptions } from './services/networking-security/gateInternal.types';
 export { applyJsonTransforms } from './services/networking-security/faultTransform';
 export { readGateStateFile } from './services/networking-security/gateStateFile';
+export type {
+	BudgetEntry,
+	BudgetEvaluationReport,
+	BudgetFile,
+	BudgetKnownMiss,
+	BudgetNoiseMargin,
+	BudgetRowVerdict,
+	BudgetVerdictCounts,
+	BudgetVerdictStatus,
+	E2eEngineName,
+	PerfBaselineFile,
+	PerfMeasurementStep
+} from './services/verification-evidence/e2eBudget.types';
+export {
+	evaluateBudgetRow,
+	evaluateBudgets,
+	proposeBudgetFile,
+	renderBudgetMarkdown
+} from './services/verification-evidence/e2eBudgetEvaluator';
+export {
+	loadBudgetFile,
+	loadPerfBaselines,
+	writeBudgetReportArtifacts
+} from './services/verification-evidence/e2eBudgetIo';
