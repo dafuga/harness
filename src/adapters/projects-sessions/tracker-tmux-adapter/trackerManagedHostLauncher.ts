@@ -36,7 +36,7 @@ import { managedSessionListing } from './trackerManagedSessionList';
 import { stopManagedRun } from './trackerTmuxClose';
 import { sweepFinishedRunProcesses } from './trackerFinishedRunProcesses';
 import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
-import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
+import { trackerGeminiLaunchRejection } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
 	trackerClaudeAuthProblem,
@@ -173,12 +173,11 @@ async function managedProviderRejection(
 		return detail ? { status: 'rejected', detail } : undefined;
 	}
 	if (selection.provider !== 'gemini') return undefined;
-	const environment = trackerManagedProviderEnvironment(trackerBin, command);
-	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
-	return {
-		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
-	};
+	return trackerGeminiLaunchRejection(
+		command,
+		trackerManagedProviderEnvironment(trackerBin, command),
+		signal
+	);
 }
 
 function validStartInput(input: TrackerHostStartRequest): boolean {
