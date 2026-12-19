@@ -1,0 +1,15 @@
+{
+	"name": "3tz9gy-prototypes",
+	"goal": "Prove scoped feedback and approved version handoff refuse stale or unavailable sources",
+	"createdAt": "2026-12-19T19:16:12.194Z",
+	"updatedAt": "2026-12-19T19:30:15.915Z",
+	"steps": [
+		{
+			"id": "verify",
+			"title": "Exercise real collaboration with fixture repository and bound and absent agent ports",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:30:15.915Z",
+			"evidence": "packages/hub test/prototypes.test.ts passed 8 tests with an in-memory collaboration repository, signed actor fixture, simulated executor and no network writes."
+		}
+	]
+}
