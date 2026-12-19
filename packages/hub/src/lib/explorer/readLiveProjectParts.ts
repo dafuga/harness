@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import {
 	extractFactoryContract,
-	isWiredApiFactory,
+	isWiredFactory,
 	resolveFactoryConsumers
 } from './readFactoryMetadata';
 import type {
@@ -50,11 +50,20 @@ function listSvelteFiles(dir: string): string[] {
 	return out;
 }
 
-function collectUsedBy(files: string[]): Map<string, string[]> {
+function consumerLabel(root: string, file: string): string {
+	const rel = relative(root, file).replace(/\\/g, '/');
+	const routeMatch = rel.match(/^packages\/hub\/src\/routes\/(.*)\/\+page\.svelte$/);
+	if (routeMatch) return `/${routeMatch[1]}`;
+	if (rel === 'packages/hub/src/routes/+page.svelte') return '/';
+	if (rel === 'packages/hub/src/routes/+layout.svelte') return '+layout';
+	return basename(file, '.svelte');
+}
+
+function collectUsedBy(root: string, files: string[]): Map<string, string[]> {
 	const usedBy = new Map<string, Set<string>>();
 	const importRe = /import\s+\w+\s+from\s+['"][^'"]*\/([A-Za-z]\w*)\.svelte['"]/g;
 	for (const file of files) {
-		const owner = basename(file, '.svelte');
+		const owner = consumerLabel(root, file);
 		const text = readFileSync(file, 'utf8');
 		for (const match of text.matchAll(importRe)) {
 			const target = match[1];
@@ -75,7 +84,7 @@ function readOneFactory(root: string, dir: string, folder: string): ExplorerFact
 	const name = spec.name ?? folder;
 	const builtStepsDir = join(root, 'output', 'built-factories', name, 'steps');
 	const isBuilt = existsSync(builtStepsDir) && readdirSync(builtStepsDir).length > 0;
-	const isComplete = isBuilt || isWiredApiFactory(name);
+	const isComplete = isBuilt || isWiredFactory(name);
 	const group: ExplorerFactoryGroup = BUILD_PIPELINE_NAMES.has(name)
 		? 'build-pipeline'
 		: 'hub-operations';
@@ -106,10 +115,13 @@ function readUiParts(root: string): {
 	pages: ExplorerUiPartSummary[];
 	components: ExplorerUiPartSummary[];
 } {
-	const builtDir = join(root, 'packages', 'hub', 'src', 'built');
+	const hubSrcDir = join(root, 'packages', 'hub', 'src');
+	const builtDir = join(hubSrcDir, 'built');
 	const pageFiles = listSvelteFiles(join(builtDir, 'pages'));
 	const compFiles = listSvelteFiles(join(builtDir, 'components'));
-	const usedBy = collectUsedBy([...pageFiles, ...compFiles]);
+	const routeFiles = listSvelteFiles(join(hubSrcDir, 'routes'));
+	const wrapperFiles = listSvelteFiles(join(hubSrcDir, 'components'));
+	const usedBy = collectUsedBy(root, [...pageFiles, ...compFiles, ...routeFiles, ...wrapperFiles]);
 	const toEntry = (file: string, kind: 'page' | 'component'): ExplorerUiPartSummary => {
 		const name = basename(file, '.svelte');
 		const rel = relative(root, file).replace(/\\/g, '/');
