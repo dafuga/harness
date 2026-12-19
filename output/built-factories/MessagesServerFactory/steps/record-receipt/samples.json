@@ -1,0 +1,86 @@
+{
+	"record-receipt:call": {
+		"sendIntent": {
+			"type": "EmitSendIntent",
+			"intentType": "EmitSendIntent",
+			"contract": "POST /api/outgoing-drafts",
+			"action": "POST /api/outgoing-drafts",
+			"method": "POST",
+			"endpoint": "/api/outgoing-drafts",
+			"actor": "daniel.fugere",
+			"authorizedScope": {
+				"actors": [
+					"daniel.fugere"
+				],
+				"actions": [
+					"POST /api/outgoing-drafts"
+				]
+			},
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update (revised)",
+			"body": "Hi Alice, here is the revised weekly update.",
+			"draftStatus": "draft",
+			"draft": {
+				"id": "draft-001",
+				"draftId": "draft-001",
+				"status": "draft",
+				"recipient": "alice@example.com",
+				"subject": "Weekly update (revised)"
+			}
+		},
+		"hostReceipt": {
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"id": "receipt-001",
+			"status": "recorded",
+			"trusted": true,
+			"confirmed": true,
+			"source": "host"
+		},
+		"correlationId": "corr-emit-001"
+	},
+	"record-receipt:failure": {
+		"sendIntent": {
+			"type": "EmitSendIntent",
+			"intentType": "EmitSendIntent",
+			"contract": "POST /api/outgoing-drafts",
+			"action": "POST /api/outgoing-drafts",
+			"method": "POST",
+			"endpoint": "/api/outgoing-drafts",
+			"actor": "daniel.fugere",
+			"authorizedScope": {
+				"actors": [
+					"daniel.fugere"
+				],
+				"actions": [
+					"POST /api/outgoing-drafts"
+				]
+			},
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update (revised)",
+			"body": "Hi Alice, here is the revised weekly update.",
+			"draftStatus": "draft",
+			"draft": {
+				"id": "draft-001",
+				"draftId": "draft-001",
+				"status": "draft",
+				"recipient": "alice@example.com",
+				"subject": "Weekly update (revised)"
+			}
+		},
+		"hostReceipt": {
+			"correlationId": "corr-emit-999",
+			"draftId": "draft-001",
+			"id": "receipt-999",
+			"status": "recorded",
+			"trusted": true,
+			"confirmed": true,
+			"source": "host"
+		},
+		"correlationId": "corr-emit-001"
+	}
+}
