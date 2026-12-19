@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { trackerPlanning } from '../../../src/utils/projects-sessions/trackerPlanning';
+import { trackerArtifactUrlSchema, trackerPlanning } from '../../../src/utils/projects-sessions/trackerPlanning';
 
 test('projects valid planning records and ignores malformed historical values', () => {
 	expect(
@@ -13,4 +13,8 @@ test('projects valid planning records and ignores malformed historical values', 
 		artifacts: { idea: { summary: 'A planning tool' } },
 		promotions: [{ stage: 'detail', by: 'planner', at: '2026-11-24T12:00:00.000Z' }]
 	});
+});
+
+test('a broken image address fails validation without throwing', () => {
+	expect(trackerArtifactUrlSchema.safeParse('invalid').success).toBe(false);
 });
