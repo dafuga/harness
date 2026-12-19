@@ -109,7 +109,10 @@ export async function runUiPartTester(
 		);
 		if (request.visualFixture !== undefined) assertUiTargetFields(facts, request['ui-part-code']);
 		const modules = components(root, input);
-		requireProof(isUiPartTesterHost(), 'UI rendering requires harbor-mbp-2');
+		requireProof(
+			isUiPartTesterHost(),
+			'UI rendering requires harbor-mbp-2 or the configured dcnuc3 web worker'
+		);
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
 		requireProof(lstatSync(outDir).isDirectory(), 'Invalid run directory');

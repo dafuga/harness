@@ -3,7 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 
-/** Only the local machine profile identifies the render worker. A missing profile
+/** The NUC needs its local host name and Tracker profile. A missing profile
  * permits the canonical MB2 hostname, but an invalid or conflicting profile never does. */
 export function isUiPartTesterHost(): boolean {
 	try {
@@ -16,7 +16,8 @@ export function isUiPartTesterHost(): boolean {
 			typeof config === 'object' &&
 			config !== null &&
 			'node' in config &&
-			config.node === 'harbor-mbp-2'
+			(config.node === 'harbor-mbp-2' ||
+				(config.node === 'dcnuc3' && /^dcnuc3(?:\.|$)/i.test(hostname())))
 		);
 	} catch {
 		return false;
