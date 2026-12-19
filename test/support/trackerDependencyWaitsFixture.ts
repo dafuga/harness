@@ -5,6 +5,7 @@ import {
 	dependencyWaitAlertKind,
 	sweepDependencyWaits
 } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
+import { seedRun, verifyParkedRepark } from './trackerParkedWaitsFixture';
 import type { TrackerWatchdogAlert } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types';
 import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { trackerStallFields } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
@@ -121,6 +122,7 @@ export async function verifyDependencyWaits(
 	await verifyExitedAndFailedWaits(world);
 	await verifySupersededAndDuplicate(world);
 	await verifyAgedLaunchAlert(world);
+	await verifyParkedRepark(world);
 }
 
 async function verifyPlainReblockClears(world: WaitWorld, base: number) {
@@ -190,41 +192,4 @@ async function verifyExitedAndFailedWaits(world: WaitWorld) {
 	expect(failed).toHaveLength(1);
 	expect(failed[0].reason).toContain('failed');
 	expect(failed[0].reason).toContain('harbor-mbp-2');
-}
-
-interface SeedRun {
-	node?: string;
-	id: number;
-	itemId: string;
-	state: string;
-	outcome?: string | null;
-	failureReason?: string | null;
-	queuedAt: number;
-	startedAt: number;
-	endedAt?: number | null;
-}
-
-function seedRun(store: TrackerPersistenceService, run: SeedRun) {
-	const tail = [
-		run.state,
-		run.outcome ?? null,
-		run.failureReason ?? null,
-		run.queuedAt,
-		run.startedAt,
-		run.endedAt ?? null
-	];
-	const tailValues = `'seed-token', 'ember', 'muse', 'muse-ember-1.1', ?, ?, ?, ?, ?, ?`;
-	if (run.node) {
-		store.database
-			.prepare(
-				`INSERT INTO remote_runs (node, id, item_id, auto_token, rung, cli, model, state, outcome, failure_reason, queued_at, started_at, ended_at) VALUES (?, ?, ?, ${tailValues})`
-			)
-			.run(run.node, run.id, run.itemId, ...tail);
-		return;
-	}
-	store.database
-		.prepare(
-			`INSERT INTO runs (id, item_id, auto_token, rung, cli, model, state, outcome, failure_reason, queued_at, started_at, ended_at) VALUES (?, ?, ${tailValues})`
-		)
-		.run(run.id, run.itemId, ...tail);
 }

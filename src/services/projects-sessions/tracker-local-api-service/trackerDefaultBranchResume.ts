@@ -15,7 +15,7 @@ import type {
 
 const metaKey = 'default_branch_check_failures';
 const explicitHoldPattern = /\b(?:stop|do not resume|on hold|paused)\b/i;
-const dependencyRefPattern = /\bwaiting on (?:item )?([a-z0-9]{6,10})\b/i;
+const dependencyRefPattern = /\b(?:waiting on|parked behind) (?:item )?([a-z0-9]{6,10})\b/i;
 
 /** Read all tracked default-branch check failure escalations from Tracker metadata. */
 export function readDefaultBranchEscalations(

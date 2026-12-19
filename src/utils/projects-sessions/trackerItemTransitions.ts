@@ -13,6 +13,7 @@ import {
 	normalizeTrackerReminder,
 	trackerIsoTime
 } from './normalizeTrackerDue';
+import { derivedDependencyRef } from './trackerDependencyReason';
 import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
@@ -62,11 +63,10 @@ export const trackerItemTransitions: Record<
 	unignore: unignoreItem
 };
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
-function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
-	const wait = blockedWaitFields(body);
-	const reason =
-		String(trackerItemValueOr(body.reason, '')).trim() ||
-		(wait.blocked_on ? `waiting on ${wait.blocked_on}` : '');
+function blockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
+	const reasonText = String(trackerItemValueOr(body.reason, '')).trim();
+	const wait = blockedWaitFields(item, body, reasonText);
+	const reason = reasonText || (wait.blocked_on ? `waiting on ${wait.blocked_on}` : '');
 	if (!reason) throw trackerItemError('block reason required');
 	return {
 		fields: { status: 'blocked', blocked_reason: reason, ...wait },
@@ -76,22 +76,28 @@ function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemC
 
 /**
  * Structured dependency wait from a block body: `--on`/`blocked_on` upstream item, `--owner`/
- * `blocked_owner` designated owner, `--recheck`/`blocked_recheck_at` checkpoint. A plain
- * re-block clears any earlier wait, so a superseded upstream can no longer release the item.
+ * `blocked_owner` designated owner, `--recheck`/`blocked_recheck_at` checkpoint. Without `--on`,
+ * a derivable leading ref in the reason (including legacy `parked behind <id>` parking) creates
+ * the wait, and the previous owner/recheck carry over so a repark preserves accountability and
+ * the checkpoint. A plain re-block clears any earlier wait, so a superseded upstream can no
+ * longer release the item.
  */
-function blockedWaitFields(body: TrackerItemInput): {
-	blocked_on: string | null;
-	blocked_owner: string | null;
-	blocked_recheck_at: string | null;
-} {
-	const on = blockedOnFrom(body);
-	const owner = String(trackerItemValueOr(body.blocked_owner ?? body.owner, '')).trim();
-	const recheck = blockedRecheckFrom(body);
+function blockedWaitFields(item: TrackerItemSnapshot, body: TrackerItemInput, reason: string) {
+	const on = blockedOnFrom(body) ?? derivedDependencyRef(reason) ?? null;
+	const owner = waitOwner(item, body, on);
+	const recheck = blockedRecheckFrom(body) || (on ? (item.blocked_recheck_at ?? '') : '');
 	return {
 		blocked_on: on,
 		blocked_owner: on && owner ? owner.slice(0, 200) : null,
 		blocked_recheck_at: on && recheck ? recheck : null
 	};
+}
+
+/** The accountable wait owner: explicit `--owner`, else the previous wait's owner, else the item's. */
+function waitOwner(item: TrackerItemSnapshot, body: TrackerItemInput, on: string | null): string {
+	if (!on) return '';
+	const explicit = String(trackerItemValueOr(body.blocked_owner ?? body.owner, '')).trim();
+	return explicit || ([item.blocked_owner?.trim(), item.owner?.trim()].find(Boolean) ?? '');
 }
 
 function blockedOnFrom(body: TrackerItemInput): string | null {

@@ -3,10 +3,15 @@ import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTyp
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
+import { leadingDependencyRef } from '../../../utils/projects-sessions/trackerDependencyReason';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import {
+	alertDependencyWait,
+	dependencyWaitAlertKind,
+	upstreamHoldOf
+} from './trackerDependencyWaitAlerts';
 
-export const dependencyWaitAlertKind = 'dependency-wait';
+export { dependencyWaitAlertKind };
 
 /** The blocked-wait fields a dependency evaluation needs; extra item fields are ignored. */
 export interface TrackerDependencyWaitItem {
@@ -38,19 +43,23 @@ export interface TrackerDependencyEvaluation {
 	wait: TrackerDependencyWait;
 	state: TrackerDependencyWaitState;
 	upstream?: { id: string; status: string | null; title: string | null };
+	/** An explicit upstream schedule or parked hold, exposed in alerts without overriding it. */
+	upstreamHold?: { reason: string; until: string | null } | null;
 	liveRun?: TrackerListedRun;
 	latestFinished?: TrackerListedRun;
 }
 
-const leadingWait = /^waiting on (?:item )?([a-z0-9]{6,10})\b/i;
-const failedOutcomes = new Set(['failed', 'abandoned', 'timed_out']);
+const failedOutcomes = new Set(['failed', 'rejected', 'cancelled', 'abandoned', 'timed_out']);
 const seenRunKey = (itemId: string) => `dependency_wait_seen:${itemId}`;
 
-/** The upstream ref of a blocked wait: the structured field, else a leading `waiting on <id>`. */
+/**
+ * The upstream ref of a blocked wait: the structured field, else a leading
+ * `waiting on <id>` or legacy `parked behind <id>` reason.
+ */
 export function blockedWaitRef(item: TrackerDependencyWaitItem): string | undefined {
 	const structured = item.blocked_on?.trim().toLowerCase();
 	if (structured) return structured;
-	return leadingWait.exec(item.blocked_reason?.trim() ?? '')?.[1].toLowerCase();
+	return leadingDependencyRef(item.blocked_reason?.trim() ?? '')?.ref;
 }
 
 /** Resolve an item ref by exact id or unique prefix; an ambiguous prefix resolves to nothing. */
@@ -95,9 +104,20 @@ export function evaluateDependencyWait(
 ): TrackerDependencyEvaluation {
 	if (!wait.upstreamId) return { wait, state: 'unresolved' };
 	const upstream = store.database
-		.prepare('SELECT id, status, title FROM items WHERE id = ?')
-		.get(wait.upstreamId) as TrackerDependencyEvaluation['upstream'];
+		.prepare(
+			`SELECT id, status, title, schedule_off, schedule_never, schedule_hold_reason,
+			clocks, created_at, updated_at, parked_until
+			FROM items WHERE id = ?`
+		)
+		.get(wait.upstreamId) as
+		| (Parameters<typeof upstreamHoldOf>[0] & {
+				id: string;
+				status: string | null;
+				title: string | null;
+		  })
+		| undefined;
 	if (!upstream) return { wait, state: 'unresolved' };
+	const upstreamHold = upstreamHoldOf(upstream, now);
 	const runs = new TrackerRunReadRepository(store.database, store.node).list({
 		itemId: upstream.id
 	});
@@ -110,7 +130,7 @@ export function evaluateDependencyWait(
 		latestFinished,
 		now
 	});
-	return { wait, upstream, liveRun, latestFinished, state };
+	return { wait, upstream, upstreamHold, liveRun, latestFinished, state };
 }
 
 function latestFinishedRun(runs: readonly TrackerListedRun[]): TrackerListedRun | undefined {
@@ -161,53 +181,21 @@ export function dependencyWaitHandlesReport(
 	now: number
 ): boolean {
 	const wait = dependencyWaitFor(store.database, item);
-	if (!wait?.upstreamId) return false;
+	if (!wait) return false;
+	if (!wait.upstreamId) {
+		// An unresolvable ref at a passed checkpoint is actionable: alert the owner once
+		// instead of letting the stall path claim the item without naming the bad ref.
+		if (wait.recheckAt !== null && now >= wait.recheckAt) {
+			alertDependencyWait(store, item.id, { wait, state: 'unresolved' }, now);
+			return true;
+		}
+		return false;
+	}
 	const evaluation = evaluateDependencyWait(store, wait, now);
 	if (evaluation.state === 'active' || evaluation.state === 'ready') return true;
 	if (evaluation.state === 'pending') return wait.recheckAt !== null && now < wait.recheckAt;
 	alertDependencyWait(store, item.id, evaluation, now);
 	return true;
-}
-
-/** Surface exactly one actionable watchdog alert for a missed, stale or failed wait. */
-export function alertDependencyWait(
-	store: TrackerPersistenceService,
-	itemId: string,
-	evaluation: TrackerDependencyEvaluation,
-	now: number
-): void {
-	const { wait, upstream, latestFinished } = evaluation;
-	if (!upstream) return;
-	const owner = wait.owner ?? 'Chief of Staff';
-	const detail = dependencyWaitDetail(evaluation, now);
-	const reason =
-		`Dependency wait on ${upstream.id.slice(0, 6)} is ${evaluation.state}: ${detail}. ` +
-		`Owner: ${owner}. Item ${itemId.slice(0, 6)} stays blocked; check the upstream item, ` +
-		'then update the blocker or relaunch the owner.';
-	const latestKey = latestFinished
-		? `${latestFinished.node}:${latestFinished.id}:${latestFinished.outcome ?? 'finished'}`
-		: 'none';
-	recordWatchdogAlert(
-		store,
-		{
-			itemId,
-			kind: dependencyWaitAlertKind,
-			key: `${itemId}:${dependencyWaitAlertKind}`,
-			reason,
-			identity: `${upstream.id}:${latestKey}:${wait.recheckAt ?? 'none'}:${evaluation.state}`
-		},
-		now
-	);
-}
-
-function dependencyWaitDetail(evaluation: TrackerDependencyEvaluation, now: number): string {
-	const { wait, latestFinished } = evaluation;
-	const runLabel = latestFinished
-		? `latest run #${latestFinished.id} on ${latestFinished.node} ended ${latestFinished.outcome ?? 'finished'}${latestFinished.failure_reason ? `: ${latestFinished.failure_reason}` : ''}`
-		: 'no upstream run yet';
-	if (evaluation.state === 'missed')
-		return `recheck time ${new Date(wait.recheckAt ?? now).toISOString()} passed; ${runLabel}`;
-	return evaluation.state === 'failed' ? runLabel : `no live upstream run; ${runLabel}`;
 }
 
 /** Persist an upstream run exit on the waiting item, once per exited run. */
@@ -247,7 +235,8 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_reason, owner FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
 			AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
-			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %')`
+			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %'
+				OR blocked_reason LIKE 'parked behind %')`
 		)
 		.all() as BlockedWaitRow[];
 	for (const row of rows) {
@@ -255,7 +244,9 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 		if (!wait) continue;
 		const evaluation = evaluateDependencyWait(store, wait, now);
 		persistDependencyExit(store, row.id, evaluation);
-		if (['missed', 'failed', 'stale'].includes(evaluation.state))
+		const unresolvedAtCheckpoint =
+			evaluation.state === 'unresolved' && wait.recheckAt !== null && now >= wait.recheckAt;
+		if (['missed', 'failed', 'stale'].includes(evaluation.state) || unresolvedAtCheckpoint)
 			alertDependencyWait(store, row.id, evaluation, now);
 	}
 }
