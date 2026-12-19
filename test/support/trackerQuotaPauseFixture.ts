@@ -6,7 +6,7 @@ import { loadTrackerNodeConfig } from '../../src/services/projects-sessions/trac
 import { trackerNodeApi } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 import { trackerNodeRuntime } from '../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { TrackerNativeRuntimeService } from '../../src/services/projects-sessions/TrackerNativeRuntimeService';
-import type { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
+import { TrackerSupervisorService } from '../../src/services/projects-sessions/TrackerSupervisorService';
 
 export const quotaNode = 'daniel-primary-mbp';
 export const quotaClock = Date.parse('2026-11-25T12:00:00Z');
@@ -57,7 +57,7 @@ export function quotaHost(root: string, launch: { codexPausedUntil?: string } = 
 					body: body && JSON.stringify(body)
 				}),
 				runtime,
-				{ status: () => ({ autolaunch: {} }) } as unknown as TrackerSupervisorService,
+				new TrackerSupervisorService(runtime),
 				'fixture'
 			);
 			return { status: response.status, body: await response.json() };
