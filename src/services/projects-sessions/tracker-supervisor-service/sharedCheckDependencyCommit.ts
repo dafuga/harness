@@ -149,7 +149,7 @@ function recordResumedOutcome(
 	};
 }
 
-function evaluateResumeHold(
+export function evaluateResumeHold(
 	row: SharedCheckBlockedItemRow,
 	runs: TrackerRunReadRepository,
 	now: number,

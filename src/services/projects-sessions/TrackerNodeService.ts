@@ -4,6 +4,7 @@ import { openSqlite } from '../../adapters/development-tooling/openSqlite';
 import { tryAcquireTrackerSqliteLease } from '../../adapters/projects-sessions/TrackerAdapterLeaseAdapter';
 import { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
 import type { TrackerNodeOwner, TrackerNodeOwnership } from './TrackerNodeService.types';
+import { defaultDetachedCheckPort } from './tracker-supervisor-service/detachedCheckPort';
 import { TrackerSupervisorService } from './TrackerSupervisorService';
 import {
 	trackerSyncPort,
@@ -43,6 +44,7 @@ export class TrackerNodeService {
 			owner.database = openSqlite(config.database);
 			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
 			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
+				detachedChecks: defaultDetachedCheckPort(owner.runtime.store.node),
 				jobs: trackerJobsRuntime(owner.runtime, options, logTickFailure),
 				ticks: trackerSealedTicks(owner.database, config.node, enrolledScopes),
 				onError: logTickFailure

@@ -1,0 +1,127 @@
+// @harness-uid u_46eur7qage
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { promisify } from 'node:util';
+import type { DetachedCheckRecord } from '../tracker-native-runtime-service/trackerDetachedChecks.types';
+import type {
+	DetachedCheckInspection,
+	DetachedCheckPort,
+	DetachedGitHubInspection
+} from './detachedCheck.types';
+
+const exec = promisify(execFile);
+const gh = ['/opt/homebrew/bin/gh', '/usr/local/bin/gh', '/usr/bin/gh', 'gh'].find(
+	(candidate) => candidate === 'gh' || existsSync(candidate)
+);
+
+export function defaultSharedCheckHome(): string {
+	return join(homedir(), '.local', 'state', 'harness', 'shared-checks');
+}
+
+/** Default monitor: read this host's shared queue DB and the PR's GitHub checks via gh. */
+export function defaultDetachedCheckPort(node: string): DetachedCheckPort {
+	return {
+		async inspect(record) {
+			const shared = inspectSharedQueue(node, record);
+			const github =
+				record.pr && record.repo ? await inspectGitHub(record).catch(() => undefined) : undefined;
+			return { shared, ...(github && { github }) };
+		}
+	};
+}
+
+export function inspectSharedQueue(
+	node: string,
+	record: Pick<DetachedCheckRecord, 'request_id' | 'queue_host' | 'queue_home'>
+): DetachedCheckInspection['shared'] {
+	if (record.queue_host && record.queue_host !== node) return 'pending';
+	const home = record.queue_home ?? defaultSharedCheckHome();
+	const path = join(home, 'queue.sqlite');
+	if (!existsSync(path)) return 'missing';
+	return queueStatus(path, record.request_id);
+}
+
+function queueStatus(path: string, requestId: string): DetachedCheckInspection['shared'] {
+	let database: DatabaseSync | undefined;
+	try {
+		database = new DatabaseSync(path, { readOnly: true });
+		const row = database.prepare('SELECT result FROM requests WHERE id = ?').get(requestId) as
+			| { result: string | null }
+			| undefined;
+		if (!row) return 'missing';
+		return resultStatus(row.result);
+	} catch {
+		return 'pending';
+	} finally {
+		database?.close();
+	}
+}
+
+function resultStatus(result: string | null): DetachedCheckInspection['shared'] {
+	if (!result) return 'pending';
+	const status = (JSON.parse(result) as { status?: unknown }).status;
+	return status === 'passed' || status === 'failed' || status === 'cancelled' ? status : 'pending';
+}
+
+async function inspectGitHub(
+	record: Pick<DetachedCheckRecord, 'repo' | 'pr'>
+): Promise<DetachedGitHubInspection> {
+	if (!gh || !record.repo || !record.pr) throw new Error('GitHub inspection unavailable');
+	const { stdout } = await exec(
+		gh,
+		[
+			'pr',
+			'view',
+			String(record.pr),
+			'--repo',
+			record.repo,
+			'--json',
+			'state,headRefOid,statusCheckRollup,url'
+		],
+		{ timeout: 15_000, maxBuffer: 256_000, env: { ...process.env, GH_PROMPT_DISABLED: '1' } }
+	);
+	return parseDetachedGitHubChecks(stdout);
+}
+
+function nonEmpty(value: string | undefined): string | undefined {
+	if (value) return value;
+	return undefined;
+}
+
+interface RollupEntry {
+	status?: string;
+	conclusion?: string;
+	detailsUrl?: string;
+	workflowName?: string;
+	name?: string;
+}
+
+export function parseDetachedGitHubChecks(output: string): DetachedGitHubInspection {
+	const parsed = JSON.parse(output) as {
+		state?: string;
+		headRefOid?: string;
+		statusCheckRollup?: RollupEntry[];
+		url?: string;
+	};
+	const head = nonEmpty(parsed.headRefOid?.toLowerCase());
+	const run = nonEmpty(parsed.url);
+	if (parsed.state === 'MERGED') return { state: 'passed', head, run };
+	if (parsed.state === 'CLOSED') return { state: 'failed', head, run };
+	const rollup = parsed.statusCheckRollup ?? [];
+	if (!rollup.length) return { state: 'pending', head, run };
+	const failed = rollup.some((entry) =>
+		['FAILURE', 'TIMED_OUT', 'CANCELLED', 'STARTUP_FAILURE'].includes(
+			(entry.conclusion ?? '').toUpperCase()
+		)
+	);
+	if (failed) return { state: 'failed', head, run };
+	const done = rollup.every((entry) => {
+		const conclusion = (entry.conclusion ?? '').toUpperCase();
+		const status = (entry.status ?? '').toUpperCase();
+		return status === 'COMPLETED' || ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(conclusion);
+	});
+	return { state: done ? 'passed' : 'pending', head, run };
+}

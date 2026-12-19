@@ -1,11 +1,13 @@
 // @harness-uid u_46eur7qage
 import type { TrackerNativeRuntimeService } from './TrackerNativeRuntimeService';
+import type { DetachedCheckPort } from './tracker-supervisor-service/detachedCheck.types';
 import type { SharedCheckDependencyRecheckPort } from './tracker-supervisor-service/sharedCheckDependencyRecheck.types';
 export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
 	| 'chief-review'
 	| 'dependency-release'
+	| 'detached-check'
 	| 'dispatch'
 	| 'ignore-expiry'
 	| 'maps'
@@ -33,6 +35,7 @@ export interface TrackerSupervisorOptions {
 	onError?(worker: TrackerSupervisorWorker, error: unknown): void;
 	views?: () => Partial<TrackerSupervisorViews>;
 	sharedCheckRecheck?: SharedCheckDependencyRecheckPort;
+	detachedChecks?: DetachedCheckPort;
 }
 
 export interface TrackerSupervisorViews {

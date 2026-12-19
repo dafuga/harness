@@ -8,6 +8,7 @@ import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTr
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
+import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
 import { expectedWait } from './trackerExpectedWait';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
@@ -69,6 +70,11 @@ function applyStallOperation(
 	const summary = `Stall on ${op.node} (${event.kind}): ${reason}`;
 	const note = `${summary}\nStall cause ${cause}, report ${receipt}`;
 	store.commitLocal(() => {
+		// The block transition and the run-exit report of one cause arrive together; report once.
+		const transitionKey = `stall_transition:${parent.id}:${digest(`${cause}:${reason}`)}`;
+		const seenAt = Number(store.getMeta(transitionKey) ?? 0);
+		if (seenAt && now - seenAt < 60_000) return { result: undefined };
+		store.writeMeta({ [transitionKey]: String(now) });
 		const retros = items
 			.list({ parent: parent.id, status: 'all', limit: -1 })
 			.filter(({ title }) => title?.startsWith('Retro: '));
@@ -104,6 +110,9 @@ function eligibleParent(
 	// A verified dependency wait owns both the block and the run-exit report (see the waits
 	// module). A closed item (done) never retros, duplicate or canonical.
 	if (dependencyWaitHandlesReport(store, item, store.now())) return false;
+	// A detached-verification handoff (shared check + GitHub checks, then merge owner) is an
+	// expected wait while active; failed or superseded handoffs alert once via the monitor.
+	if (detachedCheckHandlesReport(store, item, store.now())) return false;
 	if (item.status === 'done') return false;
 	if (event.kind === 'failed') return true;
 	return !expectedWait(item, event);
