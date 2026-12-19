@@ -150,12 +150,11 @@ async function route(args: string[]) {
 
 test.each(['design', 'plan', 'build'])('%s factory forwards the native receipt', async (verb) => {
 	const result = { name: 'Demo', mode: 'mock', receiptPath: 'saved.json', status: 'passed' };
-	const run =
-		verb === 'design'
-			? vi.spyOn(design, 'runDesignViaFactory')
-			: verb === 'plan'
-				? vi.spyOn(plan, 'runFactoryPlan')
-				: vi.spyOn(build, 'runFactoryBuild');
+	const run = {
+		design: () => vi.spyOn(design, 'runDesignViaFactory'),
+		plan: () => vi.spyOn(plan, 'runFactoryPlan'),
+		build: () => vi.spyOn(build, 'runFactoryBuild')
+	}[verb]!();
 	try {
 		run.mockResolvedValue(result as never);
 		expect(await route([verb, 'factory', 'Demo'])).toEqual(result);
