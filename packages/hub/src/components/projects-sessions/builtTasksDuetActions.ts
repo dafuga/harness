@@ -135,11 +135,14 @@ export async function dispatchTrackerChat(input: {
 	try {
 		let result = await input.send(input.message);
 		for (let attempt = 0; attempt < 10 && result.status === 'queued' && input.receipt; attempt++) {
+			if (result.id !== input.message.id) break;
 			await new Promise((r) => setTimeout(r, 1500));
 			result = await input.receipt(result.id).catch(() => result);
 		}
+		if (result.id !== input.message.id || result.status === 'unconfirmed')
+			return { ok: false, notice: 'Tracker did not confirm this change.' };
 		if (result.status === 'sent') return { ok: true, notice: input.doneLabel };
-		if (result.status === 'queued') return { ok: true, notice: 'Queued for Tracker' };
+		if (result.status === 'queued') return { ok: false, notice: 'Queued for Tracker' };
 		return { ok: false, notice: 'Tracker did not accept the request.' };
 	} catch {
 		return { ok: false, notice: 'Could not reach Tracker. Try again.' };
