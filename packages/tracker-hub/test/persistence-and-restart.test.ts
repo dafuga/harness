@@ -43,11 +43,10 @@ function connectSpoke(secret: string, origin: string, runtime: TrackerNativeRunt
 async function seedInitialItem(
 	hub: HubWorkerFixture,
 	dcnuc: TrackerNativeRuntimeService,
-	harbor: TrackerNativeRuntimeService,
-	secrets: { dcnuc: string; harbor: string }
+	harbor: TrackerNativeRuntimeService
 ): Promise<string> {
-	const dcnucSync = connectSpoke(secrets.dcnuc, hub.origin, dcnuc);
-	const harborSync = connectSpoke(secrets.harbor, hub.origin, harbor);
+	const dcnucSync = connectSpoke(writer.secret, hub.origin, dcnuc);
+	const harborSync = connectSpoke(reader.secret, hub.origin, harbor);
 	const created = await dcnuc.items.handle(
 		new Request('http://fixture.invalid/items', {
 			method: 'POST',
@@ -98,8 +97,7 @@ async function verifyPostRestartSync(
 
 test('persists DO SQLite state across hub restart and spokes reconnect cleanly', async () => {
 	const persistPath = mkdtempSync(join(tmpdir(), 'tracker-hub-do-persist-'));
-	const dcnucSecret = writer.secret;
-	const harborSecret = reader.secret;
+
 	const dcnuc = createRuntime('dcnuc3', 1_765_950_000_000);
 	const harbor = createRuntime('harbor-mbp-2', 1_765_950_010_000);
 	let hub: HubWorkerFixture | undefined;
@@ -111,10 +109,7 @@ test('persists DO SQLite state across hub restart and spokes reconnect cleanly',
 			nodeSecrets,
 			persistPath
 		});
-		const id = await seedInitialItem(hub, dcnuc.runtime, harbor.runtime, {
-			dcnuc: dcnucSecret,
-			harbor: harborSecret
-		});
+		const id = await seedInitialItem(hub, dcnuc.runtime, harbor.runtime);
 		await hub.stop();
 		hub = await startHubWorker({
 			node: 'cloudflare-hub',
@@ -124,8 +119,8 @@ test('persists DO SQLite state across hub restart and spokes reconnect cleanly',
 		});
 		await verifyPostRestartSync(hub, dcnuc.runtime, harbor.runtime, {
 			id,
-			dcnucSecret,
-			harborSecret
+			dcnucSecret: writer.secret,
+			harborSecret: reader.secret
 		});
 	} finally {
 		await hub?.stop();
@@ -151,7 +146,8 @@ function post(hub: HubWorkerFixture, peer: typeof writer, path: string, body: ob
 }
 
 async function checkJournal(hub: HubWorkerFixture) {
-	const retry = { node: writer.node, ops: [task, reminder] };
+	const duplicate = { ...task, fields: { title: 'Must not overwrite' } };
+	const retry = { node: writer.node, ops: [duplicate, reminder] };
 	expect(await (await post(hub, writer, '/sync/push', retry)).json()).toMatchObject({
 		applied: 0,
 		last: 2
@@ -187,10 +183,13 @@ async function checkHistory(hub: HubWorkerFixture) {
 	expect(await (await post(hub, reader, machine, {})).json()).toMatchObject({
 		run_history: [original]
 	});
-	for (const report of [finished, finished]) {
-		const response = await post(hub, writer, machine, { runs: [report] });
-		expect(await response.json()).toMatchObject({ run_history: [{ ...run, node: reader.node }] });
-	}
+	const report = { runs: [finished, { id: null }] };
+	const response = await post(hub, writer, machine, report);
+	expect(await response.json()).toMatchObject({ run_history: [{ ...run, node: reader.node }] });
+	const feed = 'SELECT rowid, id, updated_at FROM run_feed ORDER BY id';
+	const before = await hub.query(feed);
+	expect((await post(hub, writer, machine, report)).status).toBe(200);
+	expect(await hub.query(feed)).toEqual(before);
 	const history = await post(hub, reader, machine, {});
 	expect(await history.json()).toMatchObject({ run_history: [{ ...finished, node: writer.node }] });
 	expect(await hub.query('SELECT id FROM runs ORDER BY id')).toEqual(

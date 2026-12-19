@@ -33,7 +33,7 @@ The Worker owns these records in Durable Object SQLite. A caller can distinguish
 
 The response joins `run_feed` to `runs` for up to 200 recent updates from other nodes. A peer cannot use that response to confirm its own run or infer that older runs are absent. Archived rows outside the feed remain in storage.
 
-[Restart coverage](test/persistence-and-restart.test.ts) reopens isolated SQLite through Miniflare, then checks signed retries, conflicts and peer reads. [Timer coverage](test/timers-dispatch.test.ts) exercises rescheduling, cancellation and retry with simulated delivery.
+[Restart coverage](test/persistence-and-restart.test.ts) reopens isolated SQLite through Miniflare, then checks signed retries, conflicts and peer reads. [Timer coverage](test/timers-dispatch.test.ts) reopens a temporary SQLite file after a simulated 503. It checks that a rescheduled reminder waits the full minute, delivers once and stays closed on another restart. The cancelled reminder stays silent. This verifies storage with a fake clock and sink. It does not exercise live alarm scheduling or provider delivery.
 
 ## Secrets
 

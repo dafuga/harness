@@ -4,7 +4,7 @@ import {
 	pushRepeatMs,
 	pushSpacingMs
 } from '../src/lib/projects-sessions/timers';
-import { createTimerFixture } from './support/timerFixture';
+import { createTimerFixture, temporaryTimerDatabase } from './support/timerFixture';
 
 const minuteMs = 60_000;
 const hourMs = 60 * minuteMs;
@@ -90,8 +90,12 @@ test('web-push respects quiet hours, prunes expired subscriptions, and retries w
 	expect(fixture.sinks.pushMessages).toHaveLength(2);
 });
 
-test('reminders handle cancellation, reschedule, and transient delivery retry', async () => {
-	const fixture = setup('2026-12-17T10:00:00Z');
+test('reminders retain cancellation, reschedule and delivery retry across SQLite restarts', async () => {
+	const { path, remove } = temporaryTimerDatabase();
+	cleanups.push(remove);
+	let fixture = createTimerFixture(undefined, path);
+	cleanups.push(() => fixture.close());
+	fixture.enableWorkerJobs();
 	fixture.pushOp('rem-cancel', {
 		title: 'Cancel me',
 		kind: 'reminder',
@@ -122,16 +126,22 @@ test('reminders handle cancellation, reschedule, and transient delivery retry', 
 	const retry = await fixture.dispatcher.dispatch();
 	expect(retry.jobs.reminders.nextAt).toBe(fixture.now() + minuteMs);
 
-	fixture.advance(minuteMs);
+	fixture.close();
+	fixture = createTimerFixture(Date.parse('2026-12-17T10:30:59.999Z'), path);
+	expect((await fixture.dispatcher.dispatch()).jobs.reminders.effects).toBe(0);
+	fixture.advance(1);
 	fixture.sinks.setReminderOutcome({ ok: true });
 	const delivered = await fixture.dispatcher.dispatch();
 	expect(delivered.jobs.reminders.effects).toBe(1);
 	expect(fixture.sinks.reminderDeliveries).toHaveLength(1);
 	expect(fixture.sinks.reminderDeliveries[0].itemId).toBe('rem-move');
+	fixture.close();
+	fixture = createTimerFixture(Date.parse('2026-12-17T10:32:00Z'), path);
+	expect((await fixture.dispatcher.dispatch()).jobs.reminders.effects).toBe(0);
 });
 
 test('ignore-expiry restores timed ignores while leaving permanent ignores untouched', async () => {
-	const fixture = setup('2026-12-17T10:00:00Z');
+	const fixture = setup();
 	fixture.pushOp('ign-perm', {
 		title: 'Permanent ignore',
 		status: 'ignored',
