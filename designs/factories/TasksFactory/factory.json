@@ -1,14 +1,21 @@
 {
   "schemaVersion": 1,
   "name": "TasksFactory",
-  "summary": "Supplies Duet-style Tasks list data and actions for both mobile and desktop (Mac app and web) using deterministic client code with no AI or paid calls.",
+  "summary": "Combines TasksFactory and TaskDetailFactory in one deterministic client projection for web, Mac and iPhone with no network writes, AI, paid calls or example data.",
   "context": {
     "app": "tasks",
     "environment": "live",
     "actsFor": "owner",
     "readableData": [
-      "task-items",
-      "settings"
+      "liveOverview.board.cards",
+      "task notes",
+      "agents",
+      "layout",
+      "work and personal filters",
+      "selected ID",
+      "now",
+      "user intent",
+      "correlated receipts"
     ]
   },
   "budget": {
@@ -17,335 +24,432 @@
   },
   "permissions": [
     {
-      "action": "tasks:read",
-      "scope": "tasks",
+      "action": "read:liveOverview.board.cards",
+      "scope": "authorized",
       "limits": {
         "maxPerRun": 1
       }
     },
     {
-      "action": "tasks:prepare-mutation",
-      "scope": "tasks",
+      "action": "prepare:scoped-change-intent",
+      "scope": "authorized",
       "limits": {
-        "maxPerRun": 100
+        "maxPerRun": 1
       }
     }
   ],
   "steps": [
     {
-      "id": "read-and-filter-tasks",
-      "summary": "Reads authorized live task items and filters by Work, Personal, or Both scope, or single-list mode from Settings.",
+      "id": "project-board",
+      "summary": "Project authorized board cards into Important, Scheduled, Resolved last seven days and Archived columns, preserving scope and distinguishing unavailable, offline stale, empty and connected without sample data.",
       "kind": "code",
       "inputs": [
-        "task-items",
-        "settings",
-        "scope-selection"
+        "liveOverviewBoardCards",
+        "taskNotes",
+        "agents",
+        "layout",
+        "workFilter",
+        "personalFilter",
+        "now"
       ],
       "outputs": [
-        "filtered-tasks"
+        "boardColumns"
       ],
       "placement": "client",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop",
+        "refusePaidCalls": true
       }
     },
     {
-      "id": "partition-tasks",
-      "summary": "Partitions tasks into Important, Scheduled, Resolved (last 7 days), and Archived foldable sections.",
+      "id": "resolve-detail",
+      "summary": "Resolve selected detail from the same scoped rows, preserving project mark, agent, work, steps, newest authorized note, blocked and offline status, prev/next and Back, with no duplicate questions.",
       "kind": "code",
       "inputs": [
-        "filtered-tasks"
+        "boardColumns",
+        "selectedId",
+        "taskNotes",
+        "agents"
       ],
       "outputs": [
-        "sections"
+        "selectedDetail",
+        "availableActions"
       ],
       "placement": "client",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop",
+        "refusePaidCalls": true
       },
       "after": [
-        "read-and-filter-tasks"
+        "project-board"
       ]
     },
     {
-      "id": "format-task-rows",
-      "summary": "Formats each task row with status icon state, one-line title, short time, grey second line, inline answer options when needed, and a Follow up / reply action on open tasks.",
+      "id": "prepare-intents",
+      "summary": "Prepare add, follow-up, reply, answer, pause, Done only when actionable and Undo intents for TasksServerFactory, MessagesServerFactory and DecisionsServerFactory without substituting Chief for a missing chat target.",
       "kind": "code",
       "inputs": [
-        "sections"
+        "selectedDetail",
+        "userIntent",
+        "boardColumns"
       ],
       "outputs": [
-        "formatted-rows"
+        "scopedChangeIntent",
+        "availableActions"
       ],
       "placement": "client",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop",
+        "refusePaidCalls": true
       },
       "after": [
-        "partition-tasks"
+        "resolve-detail"
       ]
     },
     {
-      "id": "resolve-desktop-selection",
-      "summary": "Resolves desktop side-by-side selection and prev/next index while ensuring an open question never appears twice on desktop.",
+      "id": "reconcile-pending",
+      "summary": "Keep pending changes visible by operation ID, queue offline intents for later dispatch through existing client transport, and reconcile delayed and duplicate receipts exactly once while restoring rejected state with an explanation.",
       "kind": "code",
       "inputs": [
-        "formatted-rows"
+        "scopedChangeIntent",
+        "correlatedReceipts"
       ],
       "outputs": [
-        "selected-task",
-        "selection-index"
+        "pendingStatus",
+        "undoBanner",
+        "scopedChangeIntent"
       ],
       "placement": "client",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop",
+        "refusePaidCalls": true
       },
       "after": [
-        "format-task-rows"
-      ]
-    },
-    {
-      "id": "prepare-mutations",
-      "summary": "Prepares add-task, reply/follow-up, answer-choice, Done only when the task needs user action, and Undo mutations for dispatch without direct network calls.",
-      "kind": "code",
-      "inputs": [
-        "formatted-rows",
-        "user-actions"
-      ],
-      "outputs": [
-        "prepared-mutations"
-      ],
-      "placement": "client",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "format-task-rows"
-      ],
-      "outsideActions": [
-        "tasks:prepare-mutation"
+        "prepare-intents"
       ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "task-items",
-        "type": "array",
-        "description": "Authorized live task items with status, title, time, scope, and open-question state."
-      },
-      {
-        "name": "settings",
+        "name": "liveOverviewBoardCards",
         "type": "object",
-        "description": "Settings including single-list mode and Work, Personal, or Both scope selection."
+        "description": "Authorized liveOverview.board.cards used as the live source for the projection."
       },
       {
-        "name": "scope-selection",
-        "type": "string",
-        "description": "Work, Personal, or Both scope filter."
-      },
-      {
-        "name": "user-actions",
+        "name": "taskNotes",
         "type": "array",
-        "description": "Add-task, reply/follow-up, answer-choice, Done, and Undo actions requested by the user."
+        "description": "Authorized task notes for scoped cards and selected detail."
+      },
+      {
+        "name": "agents",
+        "type": "array",
+        "description": "Authorized agents referenced by cards and detail."
+      },
+      {
+        "name": "layout",
+        "type": "object",
+        "description": "Current client layout for web, Mac or iPhone."
+      },
+      {
+        "name": "workFilter",
+        "type": "boolean",
+        "description": "Work filter selection applied without crossing scopes."
+      },
+      {
+        "name": "personalFilter",
+        "type": "boolean",
+        "description": "Personal filter selection applied without crossing scopes."
+      },
+      {
+        "name": "selectedId",
+        "type": "string",
+        "description": "Selected card or task ID resolved from the same scoped rows."
+      },
+      {
+        "name": "now",
+        "type": "string",
+        "description": "Current time used for Scheduled and Resolved last seven days."
+      },
+      {
+        "name": "userIntent",
+        "type": "string",
+        "description": "User intent such as add, follow-up, reply, answer, pause, Done or Undo."
+      },
+      {
+        "name": "correlatedReceipts",
+        "type": "array",
+        "description": "Correlated receipts for pending operations, including delayed, duplicate and rejected receipts."
       }
     ],
     "outputs": [
       {
-        "name": "filtered-tasks",
-        "type": "array",
-        "description": "Task items filtered by the selected scope."
-      },
-      {
-        "name": "sections",
+        "name": "boardColumns",
         "type": "object",
-        "description": "Four foldable sections: Important, Scheduled, Resolved (last 7 days), and Archived."
+        "description": "Board columns for Important, Scheduled, Resolved last seven days and Archived with status, title, time, second line and explicit answer options."
       },
       {
-        "name": "formatted-rows",
-        "type": "array",
-        "description": "Formatted task rows with status icon state, one-line title, short time, grey second line, inline answer options, Follow up / reply on open tasks, and Done with Undo only on eligible tasks."
-      },
-      {
-        "name": "selected-task",
+        "name": "selectedDetail",
         "type": "object",
-        "description": "Desktop side-by-side selected task."
+        "description": "Selected detail with project mark, agent, work, steps, newest authorized note, blocked and offline status, prev/next and Back."
       },
       {
-        "name": "selection-index",
-        "type": "string",
-        "description": "Prev/next position such as 1 of 5."
-      },
-      {
-        "name": "prepared-mutations",
+        "name": "availableActions",
         "type": "array",
-        "description": "Dispatched-ready mutations prepared without direct network calls."
+        "description": "Actions available for the selected item, with Done only when actionable and no duplicate questions."
+      },
+      {
+        "name": "pendingStatus",
+        "type": "object",
+        "description": "Pending changes visible by operation ID, including offline queued intents awaiting later dispatch."
+      },
+      {
+        "name": "undoBanner",
+        "type": "object",
+        "description": "Undo banner for a reversible prepared or pending intent."
+      },
+      {
+        "name": "scopedChangeIntent",
+        "type": "object",
+        "description": "Scoped change intent prepared for TasksServerFactory, MessagesServerFactory or DecisionsServerFactory; legacy callers are preserved."
       }
     ],
     "errors": [
       {
-        "code": "DONE_NOT_ELIGIBLE",
-        "when": "Done is requested for a task that does not need the user to do something, or has an open question."
+        "code": "SOURCE_UNAVAILABLE",
+        "when": "The authorized live source is missing or unavailable."
       },
       {
-        "code": "DUPLICATE_OPEN_QUESTION",
-        "when": "The same open question would appear twice on desktop."
+        "code": "OFFLINE_STALE",
+        "when": "Offline stale data is shown instead of connected live data."
       },
       {
-        "code": "UNAUTHORIZED_TASKS",
-        "when": "Live task items are not authorized for reading."
+        "code": "EMPTY",
+        "when": "The scoped board has no cards to project."
+      },
+      {
+        "code": "MISSING_CHAT_TARGET",
+        "when": "A chat target is missing and Chief must not be substituted."
+      },
+      {
+        "code": "RECEIPT_REJECTED",
+        "when": "A correlated receipt rejects a pending change and prior state is restored with an explanation."
+      },
+      {
+        "code": "DUPLICATE_RECEIPT",
+        "when": "A delayed or duplicate receipt is reconciled exactly once by operation ID."
       }
     ]
   },
   "states": {
-    "initial": "loading",
+    "initial": "waiting",
     "terminal": [
-      "ready"
+      "projected"
     ],
     "nodes": [
       {
-        "id": "loading",
-        "description": "Reading authorized live task items and Settings."
+        "id": "waiting",
+        "description": "Waiting for authorized liveOverview.board.cards and inputs."
       },
       {
-        "id": "partitioned",
-        "description": "Tasks partitioned into Important, Scheduled, Resolved, and Archived sections."
+        "id": "unavailable",
+        "description": "Missing source is shown as unavailable without substituted sample data."
       },
       {
-        "id": "formatted",
-        "description": "Task rows formatted for mobile and desktop."
+        "id": "offline-stale",
+        "description": "Offline stale data is shown as stale rather than connected."
       },
       {
-        "id": "selection-resolved",
-        "description": "Desktop side-by-side selection and prev/next index resolved without duplicate open questions."
+        "id": "empty",
+        "description": "Scoped board is empty with no cards in any column."
       },
       {
-        "id": "mutations-prepared",
-        "description": "Eligible mutations prepared for dispatch."
+        "id": "connected",
+        "description": "Connected authorized data is projected into board columns."
       },
       {
-        "id": "ready",
-        "description": "Tasks list data and actions supplied to mobile and desktop."
+        "id": "detail-selected",
+        "description": "Selected detail is resolved from the same scoped rows."
+      },
+      {
+        "id": "intent-pending",
+        "description": "A prepared intent is pending by operation ID or queued offline for later dispatch."
+      },
+      {
+        "id": "rejected",
+        "description": "Rejected receipt restores prior state and explains why."
+      },
+      {
+        "id": "projected",
+        "description": "Board, selected detail, available actions, pending status, undo banner and scoped intent are projected."
       }
     ],
     "transitions": [
       {
-        "from": "loading",
-        "to": "partitioned",
-        "on": "tasks-filtered-and-partitioned"
+        "from": "waiting",
+        "to": "unavailable",
+        "on": "source missing or unavailable"
       },
       {
-        "from": "partitioned",
-        "to": "formatted",
-        "on": "rows-formatted"
+        "from": "waiting",
+        "to": "offline-stale",
+        "on": "offline stale data available"
       },
       {
-        "from": "formatted",
-        "to": "selection-resolved",
-        "on": "desktop-selection-resolved"
+        "from": "waiting",
+        "to": "empty",
+        "on": "scoped rows empty"
       },
       {
-        "from": "selection-resolved",
-        "to": "mutations-prepared",
-        "on": "mutations-prepared"
+        "from": "waiting",
+        "to": "connected",
+        "on": "authorized rows projected"
       },
       {
-        "from": "mutations-prepared",
-        "to": "ready",
-        "on": "list-supplied"
+        "from": "connected",
+        "to": "detail-selected",
+        "on": "selected ID resolved from same scoped rows"
+      },
+      {
+        "from": "detail-selected",
+        "to": "intent-pending",
+        "on": "actionable user intent prepared"
+      },
+      {
+        "from": "intent-pending",
+        "to": "rejected",
+        "on": "rejected receipt correlated"
+      },
+      {
+        "from": "intent-pending",
+        "to": "projected",
+        "on": "receipt reconciled exactly once"
+      },
+      {
+        "from": "rejected",
+        "to": "projected",
+        "on": "prior state restored with explanation"
+      },
+      {
+        "from": "connected",
+        "to": "projected",
+        "on": "board projected without selection"
       }
     ]
   },
   "flows": [
     {
-      "name": "tasks-list",
+      "name": "project-board-and-detail",
       "steps": [
-        "read-and-filter-tasks",
-        "partition-tasks",
-        "format-task-rows",
-        "resolve-desktop-selection"
+        "project-board",
+        "resolve-detail"
       ],
-      "description": "Reads, filters, partitions, formats, and resolves selection for the mobile and desktop Tasks list."
+      "description": "Project scoped board columns and resolve selected detail from the same rows for web, Mac and iPhone."
     },
     {
-      "name": "done-flow",
+      "name": "prepare-scoped-intent",
       "steps": [
-        "format-task-rows",
-        "prepare-mutations"
+        "project-board",
+        "resolve-detail",
+        "prepare-intents"
       ],
-      "description": "Shows one-tap Done with Undo only on tasks needing the user (Daniel) to do something (ready, ready-for-you, needs-you, waiting-on-user) with no open question, and prepares the Done mutation; never shows Done on agent-run, working, in-progress, blocked, waiting-on-agent, queued, scheduled, or already-done tasks."
+      "description": "Prepare add, follow-up, reply, answer, pause, Done when actionable, or Undo intent for the appropriate server factory without network writes from this client projection."
     },
     {
-      "name": "answer-and-reply-flow",
+      "name": "reconcile-pending-offline",
       "steps": [
-        "format-task-rows",
-        "prepare-mutations"
+        "prepare-intents",
+        "reconcile-pending"
       ],
-      "description": "Prepares inline answer-choice, reply/follow-up, add-task, and Undo mutations for dispatch without direct network calls."
+      "description": "Show pending changes by operation ID, queue offline intents for later dispatch through existing client transport, and reconcile receipts exactly once."
     }
   ],
   "failures": [
     {
-      "action": "tasks:prepare-mutation",
-      "failure": "Done requested on an ineligible task or a task with an open question.",
-      "handling": "Suppress Done and do not prepare a Done mutation."
+      "action": "project-board",
+      "failure": "Missing source is unavailable.",
+      "handling": "Show unavailable state and never substitute sample data or cross scopes."
     },
     {
-      "action": "format-task-rows",
-      "failure": "Open question would appear twice on desktop.",
-      "handling": "Resolve the desktop selection so the open question appears only once."
+      "action": "project-board",
+      "failure": "Offline stale data differs from connected data.",
+      "handling": "Label and preserve offline stale state distinctly from empty and connected."
     },
     {
-      "action": "tasks:read",
-      "failure": "Live task items are unauthorized or unavailable.",
-      "handling": "Stop without supplying task data and surface the error."
+      "action": "resolve-detail",
+      "failure": "Selected ID is not in the same scoped rows.",
+      "handling": "Do not resolve detail from another scope or duplicate questions."
+    },
+    {
+      "action": "prepare-intents",
+      "failure": "Chat target is missing for a reply or follow-up.",
+      "handling": "Withhold the intent and never substitute Chief for the missing target."
+    },
+    {
+      "action": "reconcile-pending",
+      "failure": "Receipt is rejected.",
+      "handling": "Restore rejected state, keep the operation visible by ID and explain why."
+    },
+    {
+      "action": "reconcile-pending",
+      "failure": "Receipt is delayed or duplicated.",
+      "handling": "Reconcile exactly once by correlated operation ID."
     }
   ],
   "data": [
     {
-      "name": "task-items",
-      "owner": "external",
-      "fields": [
-        "status",
-        "title",
-        "short-time",
-        "second-line",
-        "scope",
-        "open-question",
-        "answer-options"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "settings",
-      "owner": "external",
-      "fields": [
-        "scope",
-        "single-list-mode"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "sections",
+      "name": "boardColumns",
       "owner": "TasksFactory",
       "fields": [
         "important",
         "scheduled",
-        "resolved",
-        "archived"
+        "resolvedLastSevenDays",
+        "archived",
+        "status",
+        "title",
+        "time",
+        "secondLine",
+        "explicitAnswerOptions"
       ],
       "persistence": "memory"
     },
     {
-      "name": "prepared-mutations",
+      "name": "selectedDetail",
       "owner": "TasksFactory",
       "fields": [
-        "kind",
-        "task-id",
-        "answer-choice",
-        "reply"
+        "projectMark",
+        "agent",
+        "work",
+        "steps",
+        "newestAuthorizedNote",
+        "blockedStatus",
+        "offlineStatus",
+        "previous",
+        "next",
+        "back"
       ],
       "persistence": "memory"
+    },
+    {
+      "name": "pendingChanges",
+      "owner": "TasksFactory",
+      "fields": [
+        "operationId",
+        "intent",
+        "status",
+        "receipts"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "liveOverviewBoardCards",
+      "owner": "liveOverview",
+      "fields": [
+        "authorizedCards",
+        "taskNotes",
+        "agents"
+      ],
+      "persistence": "external"
     }
   ]
 }
