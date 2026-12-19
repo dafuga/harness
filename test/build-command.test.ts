@@ -1,14 +1,14 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import {
 	checkSnapshot,
 	frameSnapshot,
 	hubSnapshot
 } from '../src/commands/development-tooling/build-command/designHubSnapshot';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
-import { withTempDir, withTempRepo } from './support/temporary';
+import { withTempRepo } from './support/temporary';
 import { seedArtboard } from './support/build-plan-fixture';
 
 /** A Tracker that knows no review, so planning never reads the real Tracker of this computer. */
@@ -60,12 +60,20 @@ test(
 test(
 	'pinned Hub snapshots admit both current pages as offline design frames',
 	() =>
-		withTempDir('hub-design-', async (root) => {
-			const pin = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+		withTempRepo(async ({ root, git }) => {
+			// Harness verifies a Git-free export. Stage its real Hub inputs at a full revision.
+			for (const source of ['packages/hub/src/built', 'packages/reports/src/lib/styles']) {
+				await cp(source, join(root, source), { recursive: true });
+			}
+			git('add', 'packages');
+			git('commit', '-qm', 'Stage current Hub');
+			const pin = git('rev-parse', 'HEAD');
+			await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir');
+			const before = await readdir(root);
 			const generate = (revision: string) =>
 				spawnSync(
 					'node',
-					['--experimental-strip-types', 'scripts/snapshot-hub-design.ts', '.', revision],
+					['--experimental-strip-types', 'scripts/snapshot-hub-design.ts', root, revision],
 					{
 						encoding: 'utf8',
 						env: { ...process.env, HARNESS_HUB_DESIGN_DIR: join(root, '.cache/harness/hub-design') }
@@ -74,7 +82,7 @@ test(
 			const wrong = generate('0'.repeat(40));
 			expect(wrong.status).not.toBe(0);
 			expect(wrong.stderr).toContain('Wrong Hub revision');
-			expect(await readdir(root)).toEqual([]);
+			expect(await readdir(root)).toEqual(before);
 			const result = generate(pin);
 			expect(result.status, result.stderr).toBe(0);
 			for (const [slot, page, marker] of [
