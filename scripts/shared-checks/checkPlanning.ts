@@ -19,10 +19,13 @@ import {
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
+import { scopeCheckImpact } from './checkImpactScope';
 import { packageChecksFor, withoutCheckedPackages } from './checkPackages';
 import { changedStaticFiles } from './checkStaticFiles';
 import { candidateTestFactoryChecks } from './checkTestFactory';
+import { rootUnitTimeoutMs } from './checkTimeouts';
 import { unitTestCommand } from './checkUnitWorkers';
+import { needsVisualScope, scopeVisualChecks } from './checkVisualSelection';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
@@ -93,12 +96,12 @@ function broadPlan(mode: 'release' | 'unknown', reason?: string): CheckPlan {
 			id,
 			command: id === 'test:unit' ? unitTestCommand : ['bun', ...legacy.command(id)],
 			browser: broadBrowser.has(id),
-			timeoutMs: 3_600_000
+			timeoutMs: id === 'test:unit' ? rootUnitTimeoutMs : 3_600_000
 		}))
 	};
 }
 
-async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
+async function checkImpact(candidate: CandidateTree) {
 	const { repo, base: baseId, commit } = candidate;
 	const indexer = new SourceIndexService();
 	const base = await loadSide(repo, await CommitTreeAdapter.open(repo, baseId), indexer);
@@ -107,16 +110,43 @@ async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const baseline = new Set(unresolvedImports(base));
 	const missing = unresolvedImports(head).filter((reference) => !baseline.has(reference));
 	if (missing.length) {
-		return { mode: 'invalid', checks: [], reason: `Unresolved imports: ${missing.join(', ')}` };
+		return {
+			invalid: { mode: 'invalid' as const, checks: [], reason: `Unresolved imports: ${missing.join(', ')}` }
+		};
 	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
-	const impact = await new ImpactService(runtime)
-		.compute(withoutCheckedPackages(base), withoutCheckedPackages(head))
-		.finally(() => runtime.close());
+	const service = new ImpactService(runtime);
+	const scoped = scopeCheckImpact(withoutCheckedPackages(base), withoutCheckedPackages(head));
+	try {
+		const impact = await service.compute(scoped.base, scoped.head);
+		const affected = new Set(impact.scenarios.affected);
+		const scenarios = head.scenarios.filter((scenario) => affected.has(scenario.id));
+		const selectedTests = new Set(impact.tests.selected);
+		if (impact.expanded || !needsVisualScope(impact, scenarios))
+			return { impact, head, scenarios, selectedTests };
+		const known = await service.compute(
+			{ ...scoped.base, graph: { ...scoped.base.graph, uncertain: [] } },
+			{ ...scoped.head, graph: { ...scoped.head.graph, uncertain: [] } }
+		);
+		return {
+			impact,
+			head,
+			scenarios: scopeVisualChecks(scenarios, selectedTests, known),
+			selectedTests
+		};
+	} finally {
+		runtime.close();
+	}
+}
+
+async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
+	const analyzed = await checkImpact(candidate);
+	if ('invalid' in analyzed && analyzed.invalid) return analyzed.invalid;
+	const { impact, head, scenarios, selectedTests } = analyzed;
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
 	}
-	return selectedPlan(candidate, head, impact);
+	return selectedPlan(candidate, head, impact, scenarios, selectedTests);
 }
 
 function unresolvedImports(side: RevisionSide): string[] {
@@ -145,14 +175,13 @@ function expansionReason(impact: ImpactReport): string {
 async function selectedPlan(
 	candidate: CandidateTree,
 	head: RevisionSide,
-	impact: ImpactReport
+	impact: ImpactReport,
+	scenarios: RevisionSide['scenarios'],
+	selectedTests: Set<string>
 ): Promise<CheckPlan> {
 	const config = head.entries.some(({ path }) => path === verifyConfigFile)
 		? verifyConfigSchema.parse(JSON.parse(await head.tree!.read(verifyConfigFile)))
 		: defaultVerifyConfig;
-	const affected = new Set(impact.scenarios.affected);
-	const scenarios = head.scenarios.filter((scenario) => affected.has(scenario.id));
-	const selectedTests = new Set(impact.tests.selected);
 	const smoke = head.entries.some(({ path }) => path === unitSmoke);
 	if (smoke) selectedTests.add(unitSmoke);
 	const planned = verifyPlan({

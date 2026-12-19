@@ -5,11 +5,17 @@ import { join, relative, resolve } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
 import type { ResourceContext } from '../../src/core/execution-runtimes/resourceTypes';
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
-import type { CheckSnapshot } from './checkExecution.types';
+import type { CheckAttempt, CheckSnapshot } from './checkExecution.types';
 import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
 import { trackCheckStep } from './checkStall';
+import {
+	canRetryCheckTimeout,
+	classifyCheckTimeout,
+	scaledCheckTimeout,
+	withTimeoutReporter
+} from './checkTimeouts';
 import {
 	isPlaywrightBatchCheck,
 	isRootUnitCheck,
@@ -19,13 +25,39 @@ import {
 } from './checkUnitWorkers';
 import type { SharedCheck } from './sharedCheck.types';
 
-export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
+export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck): Promise<CheckAttempt> {
+	return await retryCheckTimeout(snapshot.signal, (serial) =>
+		runCheckAttempt(snapshot, check, serial)
+	);
+}
+
+export async function retryCheckTimeout(
+	signal: AbortSignal,
+	attempt: (serial: boolean) => Promise<CheckAttempt>
+): Promise<CheckAttempt> {
+	const first = await attempt(false);
+	if (!canRetryCheckTimeout(first)) return first;
+	signal.throwIfAborted();
+	const retry = await attempt(true);
+	return {
+		...retry,
+		durationMs: first.durationMs + retry.durationMs,
+		timeoutRetry: { log: first.log.path, durationMs: first.durationMs }
+	};
+}
+
+export async function runCheckAttempt(
+	snapshot: CheckSnapshot,
+	check: SharedCheck,
+	serial = false
+): Promise<CheckAttempt> {
 	const { resources, env, signal } = snapshot;
 	const usesWorkers =
-		isRootUnitCheck(check) ||
-		isVitestBatchCheck(check) ||
-		isPlaywrightBatchCheck(check) ||
-		check.id === 'test:e2e';
+		!serial &&
+		(isRootUnitCheck(check) ||
+			isVitestBatchCheck(check) ||
+			isPlaywrightBatchCheck(check) ||
+			check.id === 'test:e2e');
 	const cap = check.browser ? 2 : 4;
 	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
 	let started = false;
@@ -40,11 +72,10 @@ export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck) {
 			async (context) => {
 				started = true;
 				await snapshot.beforeStart();
-				return await trackCheckStep(() =>
-					runUnitAcrossHosts(snapshot, check, (shard) =>
-						invokeCheck(snapshot, context, shard, workers)
-					)
-				);
+				return await trackCheckStep(() => {
+					const local = (shard: SharedCheck) => invokeCheck(snapshot, context, shard, workers);
+					return serial ? local(check) : runUnitAcrossHosts(snapshot, check, local);
+				});
 			},
 			{ signal, env, waitTimeoutMs }
 		);
@@ -78,19 +109,24 @@ export async function invokeCheck(
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	if (check.browser) await assignBrowserTestPorts(env);
-	const commandArgs = displayArguments(args, check.browser, env);
+	const timedArgs = withTimeoutReporter(args);
+	const log = join(snapshot.queue.home, 'logs', `${randomUUID()}.log`);
+	const report = timedArgs !== args ? `${log}.timeout` : undefined;
+	env.HARNESS_RESOURCE_CHECK_TIMEOUT_RESULT = report;
+	const commandArgs = displayArguments(timedArgs, check.browser, env);
 	try {
-		return await runIsolated({
+		const result = await runIsolated({
 			command: '/usr/bin/nice',
 			args: backgroundArguments(commandArgs),
 			cwd,
 			env,
 			signal: snapshot.signal,
 			onSpawn: context.track,
-			timeoutMs: check.timeoutMs ?? 600_000,
-			log: join(snapshot.queue.home, 'logs', `${randomUUID()}.log`),
+			timeoutMs: scaledCheckTimeout(check.timeoutMs ?? 600_000),
+			log,
 			maxLogBytes: 2 * 1024 * 1024
 		});
+		return classifyCheckTimeout(result, report);
 	} finally {
 		if (config) unlinkSync(config);
 	}

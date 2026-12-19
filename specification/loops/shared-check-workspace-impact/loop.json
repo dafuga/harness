@@ -1,0 +1,45 @@
+{
+	"name": "shared-check-workspace-impact",
+	"goal": "Shared checks narrow bounded dependency uncertainty by workspace while preserving resolved connections and relevant UI captures.",
+	"createdAt": "2026-11-28T23:50:24.363Z",
+	"updatedAt": "2026-11-28T23:56:17.515Z",
+	"template": "feature",
+	"templateLineage": ["feature"],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:56:15.688Z",
+			"evidence": "Keep real cross-workspace reachability and genuinely opaque dependencies. Scope bounded references, retain tracked-directory consumers and skip screenshot fixture work selected only by uncertainty."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:56:16.725Z",
+			"evidence": "Build reverse reachability through both revision graphs, scope bounded workspace uncertainty, expand tracked directory URLs to their files and invalidate plan cache v1. Gate visual screenshot fixtures separately."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-11-28T23:56:17.515Z",
+			"evidence": "Three one-worker tests passed for cross-workspace edges, directory URLs and conditional visual selection. Replayed the exact historical #462 candidate locally without executing its checks."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

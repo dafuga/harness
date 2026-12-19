@@ -9,6 +9,7 @@ import { memoryReserve } from '../../src/services/execution-runtimes/resource-qu
 import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfig';
 import type { SharedCheck } from './sharedCheck.types';
 
+export const unsafeShardCleanup = 76;
 export const unitTestCommand = [
 	'bun',
 	'x',

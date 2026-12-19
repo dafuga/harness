@@ -54,6 +54,7 @@ export interface CheckObservation {
 	ms?: number;
 	log?: string;
 	shardLogs?: string[];
+	timeoutRetry?: { log: string; durationMs: number };
 }
 
 export interface CheckResult {
@@ -68,6 +69,7 @@ export interface CheckResult {
 	elapsedMs: number;
 	detail?: string;
 	requiredHost?: string;
+	failureKind?: 'timeout' | 'unsafe-cleanup';
 }
 
 export interface CheckWorkerDependencies {
