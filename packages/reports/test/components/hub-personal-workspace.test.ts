@@ -206,6 +206,7 @@ describe('HubPersonalWorkspace page overrides', () => {
 
 test('Home shows four destination tiles and live scoped sections without sample data', () => {
 	const { body } = renderHome();
+	expect(body).toContain('data-harness-component="list-row"');
 	for (const id of ['tasks', 'reminders', 'agents', 'vault'])
 		expect(body).toContain('data-home-tile="' + id + '"');
 	for (const label of [
