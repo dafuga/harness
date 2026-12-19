@@ -89,12 +89,19 @@ function drawStep(root: string, loaded: FactoryLoadedStep, device: string) {
 		const { model } = deps as { model: (r: Record<string, unknown>) => Promise<unknown> };
 		const requestModel = async (request: { prompt: string; facts: Record<string, unknown> }) => {
 			const facts = { ...request.facts };
+			if (typeof input.goal === 'string' && input.goal.trim()) facts.goal = input.goal;
 			if (typeof facts['desktop-html'] === 'string')
 				facts['desktop-html'] = pageContent(facts['desktop-html']);
 			return model({
 				...request,
 				facts,
-				prompt: request.prompt + '\n' + designInstructions(shell)
+				prompt: [
+					request.prompt,
+					designInstructions(shell),
+					facts.goal
+						? 'Follow facts.goal as the design brief. Do not invent other workflows, navigation or features.'
+						: ''
+				].join('\n')
 			});
 		};
 		const result = (await execute(input, { ...Object(deps), model: requestModel })) as Record<
