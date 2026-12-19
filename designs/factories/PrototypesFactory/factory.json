@@ -1,0 +1,384 @@
+{
+	"schemaVersion": 1,
+	"name": "PrototypesFactory",
+	"summary": "Shows the design of a plan and turns each comment into work on the right component.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"plans",
+			"designs",
+			"comments"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "check-scope-and-project-plan",
+			"summary": "Check the authorized scope and project the scoped plan record from PlansServerFactory.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"plan"
+			],
+			"outputs": [
+				"scopedPlan"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "project-design-to-show",
+			"summary": "Project the requested design version from PrototypesServerFactory as the design to show.",
+			"kind": "code",
+			"inputs": [
+				"scopedPlan",
+				"designVersion",
+				"correlationId"
+			],
+			"outputs": [
+				"designToShow"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-scope-and-project-plan"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "resolve-comments-to-parts",
+			"summary": "Resolve each comment against the shown design and picked part, producing comment threads and parts to change for the right component. Keep comments on removed parts available as unresolved threads.",
+			"kind": "code",
+			"inputs": [
+				"designToShow",
+				"comments",
+				"pickedPart",
+				"correlationId"
+			],
+			"outputs": [
+				"commentThreads",
+				"partsToChange"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"project-design-to-show"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "emit-scoped-work-intents",
+			"summary": "Emit scoped typed intents for AgentsServerFactory so the calling handler turns comments into work; this factory performs no IO itself.",
+			"kind": "code",
+			"inputs": [
+				"commentThreads",
+				"partsToChange",
+				"authorizedScope",
+				"correlationId",
+				"selection"
+			],
+			"outputs": [
+				"typedIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"resolve-comments-to-parts"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "confirm-with-host-receipts",
+			"summary": "Consume matching trusted host receipts for the typed intents before reporting the design, threads, and parts to change.",
+			"kind": "code",
+			"inputs": [
+				"typedIntents",
+				"hostReceipts",
+				"designToShow",
+				"commentThreads",
+				"partsToChange"
+			],
+			"outputs": [
+				"designToShow",
+				"commentThreads",
+				"partsToChange"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-scoped-work-intents"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Explicitly declared actor requesting this run."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope for the actor; checked before any read."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id tying the plan, design, comments, intents, and host receipts for this run."
+			},
+			{
+				"name": "plan",
+				"type": "PlanRecord",
+				"description": "Typed plan record read via the PlansServerFactory contract."
+			},
+			{
+				"name": "designVersion",
+				"type": "DesignVersionRecord",
+				"description": "Typed design version record read via the PrototypesServerFactory contract."
+			},
+			{
+				"name": "comments",
+				"type": "CommentThreadRecord[]",
+				"description": "Typed comment records to resolve against the shown design."
+			},
+			{
+				"name": "pickedPart",
+				"type": "PickedPartRecord",
+				"description": "Typed picked-part record identifying the part comments refer to."
+			},
+			{
+				"name": "hostReceipts",
+				"type": "HostReceiptRecord[]",
+				"description": "Trusted host receipts matching each emitted typed intent by correlation id; every required receipt must be present before success is reported."
+			},
+			{
+				"name": "selection",
+				"type": "object",
+				"description": "Explicit typed action and selected part at this version. Without an action remain read only."
+			}
+		],
+		"outputs": [
+			{
+				"name": "designToShow",
+				"type": "DesignProjectionRecord",
+				"description": "The design of the plan to show for the requested design version."
+			},
+			{
+				"name": "commentThreads",
+				"type": "CommentThreadRecord[]",
+				"description": "Comment threads projected onto the shown design, including threads kept open with an explanation."
+			},
+			{
+				"name": "partsToChange",
+				"type": "PartChangeRecord[]",
+				"description": "Parts to change derived from comments, routed to the right component."
+			},
+			{
+				"name": "typedIntents",
+				"type": "TypedIntentRecord[]",
+				"description": "Scoped typed intents for the calling handler to execute; this factory never executes them directly."
+			}
+		],
+		"errors": [
+			{
+				"code": "SCOPE_DENIED",
+				"when": "The actor is outside the authorized scope."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "No matching trusted host receipt exists for an emitted typed intent."
+			},
+			{
+				"code": "UNRESOLVED_COMMENT",
+				"when": "The picked part is gone in the new version, or an agent cannot make the change; the thread stays open with its page or reason."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"completed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a scoped plan, design version, comments, and picked part."
+			},
+			{
+				"id": "scoped",
+				"description": "Scope checked and the plan projected."
+			},
+			{
+				"id": "design-shown",
+				"description": "The design to show has been projected."
+			},
+			{
+				"id": "work-intended",
+				"description": "Comments resolved to parts and scoped typed intents emitted."
+			},
+			{
+				"id": "awaiting-receipt",
+				"description": "Waiting for matching trusted host receipts."
+			},
+			{
+				"id": "completed",
+				"description": "Confirmed projection ready; unmakeable or orphaned comments remain open in their threads."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "scoped",
+				"on": "scope-checked"
+			},
+			{
+				"from": "scoped",
+				"to": "design-shown",
+				"on": "design-projected"
+			},
+			{
+				"from": "design-shown",
+				"to": "work-intended",
+				"on": "comments-resolved-and-intents-emitted"
+			},
+			{
+				"from": "work-intended",
+				"to": "awaiting-receipt",
+				"on": "typed-intents-emitted"
+			},
+			{
+				"from": "awaiting-receipt",
+				"to": "awaiting-receipt",
+				"on": "host-receipt-missing-or-unmatched"
+			},
+			{
+				"from": "awaiting-receipt",
+				"to": "completed",
+				"on": "matching-host-receipts-received"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "show-design-and-turn-comments-into-work",
+			"steps": [
+				"check-scope-and-project-plan",
+				"project-design-to-show",
+				"resolve-comments-to-parts",
+				"emit-scoped-work-intents",
+				"confirm-with-host-receipts"
+			],
+			"description": "Check scope, show the plan design, resolve comments to parts, emit scoped typed intents, and confirm with host receipts."
+		},
+		{
+			"name": "handle-gone-part-and-unmakeable-change",
+			"steps": [
+				"resolve-comments-to-parts",
+				"emit-scoped-work-intents"
+			],
+			"description": "Keep a comment pointing at its page when the picked part is gone, and say why in the thread leaving it open when an agent cannot make the change."
+		}
+	],
+	"failures": [
+		{
+			"action": "check-scope-and-project-plan",
+			"failure": "The actor is outside the authorized scope.",
+			"handling": "Stop without reading data and return SCOPE_DENIED."
+		},
+		{
+			"action": "resolve-comments-to-parts",
+			"failure": "The picked part is gone in the new design version.",
+			"handling": "Keep the comment and point it at its page."
+		},
+		{
+			"action": "emit-scoped-work-intents",
+			"failure": "An agent cannot make the change for a comment.",
+			"handling": "Say why in the thread and leave it open; do not report success for that part."
+		},
+		{
+			"action": "confirm-with-host-receipts",
+			"failure": "A typed intent has no matching trusted host receipt.",
+			"handling": "Do not report success; return MISSING_HOST_RECEIPT and keep the intent pending by correlation id."
+		}
+	],
+	"data": [
+		{
+			"name": "plans",
+			"owner": "PlansServerFactory",
+			"fields": [
+				"planId",
+				"correlationId",
+				"authorizedScope",
+				"designVersionId"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "designs",
+			"owner": "PrototypesServerFactory",
+			"fields": [
+				"designId",
+				"version",
+				"pageId",
+				"partId"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "comments",
+			"owner": "PrototypesServerFactory",
+			"fields": [
+				"commentId",
+				"threadId",
+				"partId",
+				"pageId",
+				"status",
+				"explanation"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "partsToChange",
+			"owner": "AgentsServerFactory",
+			"fields": [
+				"partId",
+				"componentId",
+				"intentId",
+				"correlationId"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "typedIntents",
+			"owner": "AgentsServerFactory",
+			"fields": [
+				"intentId",
+				"correlationId",
+				"authorizedScope",
+				"partId"
+			],
+			"persistence": "memory"
+		}
+	]
+}

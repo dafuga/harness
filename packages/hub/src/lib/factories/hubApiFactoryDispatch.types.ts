@@ -3,6 +3,7 @@
  * Every SvelteKit +server.ts route in packages/hub delegates to one of these factories.
  */
 export type HubWorkerApiFactoryName =
+	| 'PrototypesServerFactory'
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
 	| 'AgentsFactory'
