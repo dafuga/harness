@@ -135,7 +135,7 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 			auth: headers.get('authorization'),
 			model: String(form.get('model') ?? '')
 		});
-		return Response.json({ text: 'Hello from OpenAI' });
+		return Response.json({ text: 'Hello from OpenAI', usage: { type: 'duration', seconds: 4 } });
 	};
 	const provider = createOpenAiSpeechProvider({
 		apiKey: 'sk-project-key',
@@ -147,7 +147,7 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 		durationSeconds: 4,
 		lang: 'en-US'
 	});
-	expect(result).toEqual({ text: 'Hello from OpenAI', mock: false });
+	expect(result).toEqual({ text: 'Hello from OpenAI', durationSeconds: 4, mock: false });
 	expect(calls).toEqual([
 		{
 			url: 'https://api.openai.com/v1/audio/transcriptions',

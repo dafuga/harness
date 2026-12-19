@@ -64,3 +64,9 @@ test('withholds text until both host receipts match this actor, day and request'
 		...factory.usage(10)
 	});
 });
+
+test('only an omitted limit defaults to five minutes', () => {
+	expect(SpeechServerFactory.authorize(session, now)?.limit).toBe(300);
+	for (const limit of [0, -1, 1.5, NaN, Infinity, 3601])
+		expect(SpeechServerFactory.authorize(session, now, limit)).toBeNull();
+});
