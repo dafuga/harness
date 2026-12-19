@@ -85,7 +85,6 @@
 			surface
 		})
 	);
-
 	const refreshVault = () =>
 		workspace.remote.phone?.openVault &&
 		void readVaultPendingCount().then((n) => (vaultPending = n));
@@ -143,6 +142,7 @@
 				onOpenVault={canOpenVault ? () => void openVault() : undefined}
 				{vaultPending}
 				vaultError={vaultIssue}
+				pageHeaders={['tasks', 'reminders']}
 				pageOverrides={{ tasks: builtTasks, reminders: builtReminders }}
 			>
 				{#snippet settingsPanel()}<FeedbackButton submit={submitFeedback} />{/snippet}
