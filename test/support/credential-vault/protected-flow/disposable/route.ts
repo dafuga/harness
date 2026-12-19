@@ -73,7 +73,14 @@ export async function route(port: number, prefix: string, key: Proof) {
 	const server = createServer((req, res) => {
 		try {
 			const path = checked(req, prefix, key);
-			void forward(req, res, { port, path, key }).catch(() => {
+			if (typeof key === 'function' && !req.headers['x-harness-test']) {
+				res.writeHead(403, { 'X-Profile-Test': 'signature-required', 'cache-control': 'no-store' });
+				res.end();
+				return;
+			}
+			void forward(req, res, { port, path, key }).catch((error) => {
+				if (typeof key === 'function')
+					console.log('Route failed', path, error instanceof Error ? error.name : 'unknown');
 				res.writeHead(502);
 				res.end();
 			});
