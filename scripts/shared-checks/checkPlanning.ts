@@ -111,7 +111,11 @@ async function checkImpact(candidate: CandidateTree) {
 	const missing = unresolvedImports(head).filter((reference) => !baseline.has(reference));
 	if (missing.length) {
 		return {
-			invalid: { mode: 'invalid' as const, checks: [], reason: `Unresolved imports: ${missing.join(', ')}` }
+			invalid: {
+				mode: 'invalid' as const,
+				checks: [],
+				reason: `Unresolved imports: ${missing.join(', ')}`
+			}
 		};
 	}
 	const runtime = new UnitRuntimeService(repo).kernel('module');
