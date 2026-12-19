@@ -2,6 +2,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { trackerMuseAuthPath } from './trackerMuseKeyPath';
 
 export const trackerMuseKeyHold = 'Tracker host does not have the Muse API key';
 
@@ -21,14 +22,19 @@ export function defaultMuseKeyPath(home: string = homedir()): string {
 	return join(home, '.config', 'muse', 'meta-api-key');
 }
 
-/** True when a non-empty local Muse API key file exists on this computer. */
-export function hasLocalMuseKey(keyPath: string = defaultMuseKeyPath()): boolean {
+function hasNonEmptyFile(path: string): boolean {
 	try {
-		if (!statSync(keyPath, { throwIfNoEntry: false })?.isFile()) return false;
-		return readFileSync(keyPath, 'utf8').trim().length > 0;
+		if (!statSync(path, { throwIfNoEntry: false })?.isFile()) return false;
+		return readFileSync(path, 'utf8').trim().length > 0;
 	} catch {
 		return false;
 	}
+}
+
+/** True when local Muse credentials exist on this computer (account login or API key). */
+export function hasLocalMuseKey(keyPath?: string): boolean {
+	if (keyPath) return hasNonEmptyFile(keyPath);
+	return hasNonEmptyFile(trackerMuseAuthPath()) || hasNonEmptyFile(defaultMuseKeyPath());
 }
 
 /** True when a task's model or brief requires the Muse API key (e.g. Ember / `muse-ember-*`). */

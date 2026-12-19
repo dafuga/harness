@@ -48,6 +48,7 @@ function launchEnvironment(
 		`HARNESS_TRACKER_SOCKET=${trackerSocket(node, socket)}`,
 		`HARNESS_TRACKER_PANE=${pane}`,
 		...(command.argv.includes('--prompt-interactive') ? ['HARNESS_TRACKER_GEMINI=1'] : []),
+		...(command.muse ? ['HARNESS_TRACKER_MUSE=1'] : []),
 		...(command.keyStdinFile ? [`HARNESS_TRACKER_KEY_STDIN_FILE=${command.keyStdinFile}`] : []),
 		...(command.image ? [`HARNESS_TASK_DOCKER_IMAGE=${command.image}`] : []),
 		...(command.image && guestAuthFile ? [`HARNESS_TRACKER_GUEST_AUTH_FILE=${guestAuthFile}`] : []),

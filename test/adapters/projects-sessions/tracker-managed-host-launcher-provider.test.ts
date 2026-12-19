@@ -109,6 +109,7 @@ test(
 			const paths = managedFixtureBindings(root);
 			setupMockMuse(root);
 			vi.stubEnv('HOME', root);
+			vi.stubEnv('META_API_KEY', 'synthetic-blocked-api-key');
 			try {
 				const launch = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
 				const input = {
@@ -151,20 +152,26 @@ function setupMockMuse(root: string) {
 	for (const dir of ['.local/bin', '.config/muse', 'chief-of-staff/state']) {
 		mkdirSync(join(root, dir), { mode: 0o700, recursive: true });
 	}
-	writeFileSync(join(root, '.config/muse/meta-api-key'), 'synthetic-muse-stdin-only', {
+	writeFileSync(join(root, '.config/muse/auth.json'), '{"account":"synthetic"}\n', {
+		mode: 0o600
+	});
+	writeFileSync(join(root, '.config/muse/meta-api-key'), 'synthetic-blocked-api-key', {
 		mode: 0o600
 	});
 	const script = `
 		const fs = require('node:fs');
 		const argv = process.argv.slice(2);
-		const key = fs.readFileSync(0, 'utf8');
+		const stdin = fs.readFileSync(0, 'utf8');
 		if (fs.existsSync(${JSON.stringify(join(root, 'muse-billing'))})) {
-			process.stderr.write('HTTP 402 billing_error ' + key + '\\n');
+			process.stderr.write('HTTP 402 billing_error synthetic-blocked-api-key\\n');
 			process.exit(1);
 		}
 		fs.writeFileSync(${JSON.stringify(join(root, 'muse-proof.json'))}, JSON.stringify({
-			argv, keyMatches: key === 'synthetic-muse-stdin-only',
-			keyInEnv: Object.values(process.env).includes(key),
+			argv,
+			home: process.env.HOME,
+			stdinEmpty: stdin.length === 0,
+			hasMetaApiKey: 'META_API_KEY' in process.env,
+			keyInEnv: Object.values(process.env).includes('synthetic-blocked-api-key'),
 			item: process.env.TRACKER_ITEM_ID,
 			run: process.env.TRACKER_RUN_ID,
 			brief: fs.readFileSync(argv[argv.indexOf('--prompt-file') + 1], 'utf8'),
@@ -190,31 +197,34 @@ function writeMockBudget(root: string, remainingUsd: number) {
 
 function expectMockMuseProof(root: string) {
 	const proof = JSON.parse(readFileSync(join(root, 'muse-proof.json'), 'utf8'));
+	const expectedArgv = [
+		'exec',
+		'--provider',
+		'meta',
+		'--model',
+		'muse-ember-1.1',
+		'--reasoning-effort',
+		'max',
+		'--prompt-file',
+		expect.stringMatching(/brief\.md$/),
+		'--disable-approval',
+		'--sandbox-network',
+		'enabled',
+		'--no-foreign-personal-context',
+		'--disable-reminders',
+		'--disable-request-user-input'
+	];
 	expect(proof).toMatchObject({
-		argv: [
-			'exec',
-			'--provider',
-			'meta',
-			'--model',
-			'muse-ember-1.1',
-			'--reasoning-effort',
-			'max',
-			'--api-key-stdin',
-			'--prompt-file',
-			expect.stringMatching(/brief\.md$/),
-			'--disable-approval',
-			'--sandbox-network',
-			'enabled',
-			'--no-foreign-personal-context',
-			'--disable-reminders',
-			'--disable-request-user-input'
-		],
-		keyMatches: true,
+		argv: expectedArgv,
+		home: root,
+		stdinEmpty: true,
+		hasMetaApiKey: false,
 		keyInEnv: false,
 		item: 'abc123def4',
 		run: '1',
 		brief: expect.stringContaining('First run tracker done.'),
 		client: { apiPort: client.apiPort }
 	});
-	expect(JSON.stringify(proof)).not.toContain('synthetic-muse-stdin-only');
+	expect(proof.argv).not.toContain('--api-key-stdin');
+	expect(JSON.stringify(proof)).not.toContain('synthetic-blocked-api-key');
 }

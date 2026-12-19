@@ -24,6 +24,7 @@ export interface TrackerManagedCommand {
 	username?: string;
 	argv: string[];
 	image?: string;
+	muse?: boolean;
 	keyStdinFile?: string;
 }
 
