@@ -11,6 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 const generic = 'Daniels-MacBook-Pro.local';
 const canonical = 'harbor-mbp-2';
 const valid = JSON.stringify({ node: canonical });
+const nuc = JSON.stringify({ node: 'dcnuc3' });
 const primary = JSON.stringify({ node: 'daniel-primary-mbp' });
 
 function profile(host: string, check: (path: string) => void) {
@@ -25,6 +26,13 @@ function profile(host: string, check: (path: string) => void) {
 
 test.each([
 	[generic, valid, true],
+	['dcnuc3', nuc, true],
+	['dcnuc3.local', nuc, true],
+	['dcnuc3-copy', nuc, false],
+	['dcnuc3', primary, false],
+	['dcnuc3', undefined, false],
+	[generic, nuc, false],
+	['daniel-primary-mbp', nuc, false],
 	[generic, primary, false],
 	[generic, '{', false],
 	[generic, undefined, false],
