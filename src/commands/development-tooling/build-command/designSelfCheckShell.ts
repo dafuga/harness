@@ -89,12 +89,19 @@ function drawStep(root: string, loaded: FactoryLoadedStep, device: string) {
 		const { model } = deps as { model: (r: Record<string, unknown>) => Promise<unknown> };
 		const requestModel = async (request: { prompt: string; facts: Record<string, unknown> }) => {
 			const facts = { ...request.facts };
+			if (typeof input.goal === 'string' && input.goal.trim()) facts.goal = input.goal;
 			if (typeof facts['desktop-html'] === 'string')
 				facts['desktop-html'] = pageContent(facts['desktop-html']);
 			return model({
 				...request,
 				facts,
-				prompt: request.prompt + '\n' + designInstructions(shell)
+				prompt: [
+					request.prompt,
+					designInstructions(shell),
+					facts.goal
+						? 'Follow facts.goal as the design brief. Do not invent other workflows, navigation or features.'
+						: ''
+				].join('\n')
 			});
 		};
 		const result = (await execute(input, { ...Object(deps), model: requestModel })) as Record<
@@ -139,6 +146,18 @@ function prepareReview(loaded: FactoryLoadedStep) {
 }
 
 function hasReviewIssues(report: Record<string, unknown>) {
+	if (
+		Array.isArray(report.artboards) &&
+		report.artboards.some(
+			(board) =>
+				!board ||
+				board.passed === false ||
+				board.clean === false ||
+				(board.status && !['clean', 'passed', 'ok'].includes(board.status)) ||
+				(Array.isArray(board.issues) && board.issues.length)
+		)
+	)
+		return true;
 	return (
 		[report.issues, report['structural-problems']].some(
 			(list) => Array.isArray(list) && list.length > 0
@@ -152,7 +171,6 @@ function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 	const execute = loaded.fn;
 	loaded.fn = async (input, deps) => {
 		const shell = loadSharedShell(root, input);
-		if (!shell?.snapshot) return execute(input, deps);
 		const report = input['self-check-report'] as Record<string, unknown> | undefined;
 		if (
 			!report ||
@@ -160,8 +178,10 @@ function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 			report.clean === false ||
 			report.passed === false ||
 			hasReviewIssues(report)
-		)
+		) {
+			if (!shell?.snapshot) return execute(input, deps);
 			fail('SELF_CHECK_NOT_CLEAN', 'Resolve the Hub review findings before saving.');
+		}
 		checkDesign(input, shell);
 		return { 'revised-artboards': [], 'revised-html': input['desktop-html'] };
 	};
