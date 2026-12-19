@@ -79,7 +79,7 @@ test('Challenges create and claim an unexpired record once', async () => {
 });
 
 test('Native exchanges approve matching pending records and claim', async () => {
-	const db = database([{ id: 'exchange-1' }, exchangeRow]);
+	const db = database([{ status: 'approved' }, exchangeRow]);
 	const stores: D1OneTimeStores = d1OneTimeStores(db, new AuthRecordValidator());
 	const approval = {
 		id: 'exchange-1',
