@@ -1,5 +1,6 @@
 import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
+import { handleQuota } from './QuotaServerFactory';
 import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
 import type {
@@ -35,6 +36,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		routes: ['/api/prototypes/[plan]'],
 		methods: ['GET', 'POST']
 	},
+	{ factory: 'QuotaServerFactory', routes: ['/api/quota'], methods: ['GET'] },
 	{
 		factory: 'HomeFactory',
 		routes: ['/api/hub-home', '/api/hub-home/chat', '/api/hub-home/design', '/api/hub-home/doc'],
@@ -105,6 +107,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HubApiGatewayFactory: serveHubApiGateway,
 	PrototypesServerFactory: servePrototypes,
+	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	PersonalApiFactory: serveHubPersonal,
