@@ -11,6 +11,7 @@ import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrac
 import { readTrackerAttachmentEndpoint } from './tracker-local-api-service/readTrackerAttachmentEndpoint';
 import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobResponse';
 import { trackerWatchEndpoint } from './tracker-local-api-service/trackerWatchEndpoint';
+import { trackerDefaultBranchEndpoint } from './tracker-local-api-service/trackerDefaultBranchFailure';
 import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
 import {
 	trackerFailureResponse,
@@ -180,6 +181,8 @@ function trackerExtraResponse(
 	parts: string[],
 	dependencies: TrackerLocalApiDependencies
 ): Promise<Response> | undefined {
+	if (parts[0] === 'default-branch-failures')
+		return trackerDefaultBranchEndpoint(request, parts, dependencies);
 	if (parts[0] === 'watches')
 		return trackerWatchEndpoint(request, parts, dependencies.options.watches);
 	return trackerItemSpecialResponse(request, parts, dependencies);

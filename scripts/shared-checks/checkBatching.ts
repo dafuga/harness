@@ -180,6 +180,8 @@ export function formatCheckFailure(check: SharedCheck, result: CheckAttempt): Ch
 			: undefined;
 	return {
 		detail: `${check.id} ${result.status}. Log: ${result.log.path}.${retry}`,
-		kind
+		kind,
+		check,
+		log: result.log.path
 	};
 }

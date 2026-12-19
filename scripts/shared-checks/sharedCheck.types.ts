@@ -10,10 +10,20 @@ export interface CheckRequest {
 	commit: string;
 	base?: string;
 	item?: string;
+	pr?: number;
+	owner?: string;
 	release: boolean;
 	exact?: boolean;
 	priority: CheckPriority;
 	explicitPriority?: boolean;
+}
+
+export interface DefaultBranchCheckFailure {
+	checkId: string;
+	base: string;
+	baseTree: string;
+	log?: string;
+	confirmedAt: number;
 }
 
 export interface CandidateTree {
@@ -70,6 +80,8 @@ export interface CheckResult {
 	detail?: string;
 	requiredHost?: string;
 	failureKind?: 'timeout' | 'unsafe-cleanup';
+	failedCheckId?: string;
+	defaultBranchFailure?: DefaultBranchCheckFailure;
 }
 
 export interface CheckWorkerDependencies {
@@ -80,6 +92,8 @@ export interface CheckWorkerDependencies {
 	) => Promise<Omit<CheckResult, 'batch'>>;
 	note: (item: string, text: string) => Promise<void>;
 	recordReceipt?: (request: CheckRequest, result: CheckResult) => Promise<void>;
+	escalateDefaultBranchFailure?: (request: CheckRequest, result: CheckResult) => Promise<void>;
+	recordDefaultBranchFix?: (request: CheckRequest, result: CheckResult) => Promise<void>;
 	signal: AbortSignal;
 	/** Abort a batch after this long with no running check step (default 30 minutes). */
 	stallLimitMs?: number;
@@ -103,6 +117,8 @@ export interface CheckCliDependencies {
 	home: string;
 	note: CheckWorkerDependencies['note'];
 	recordReceipt?: CheckWorkerDependencies['recordReceipt'];
+	escalateDefaultBranchFailure?: CheckWorkerDependencies['escalateDefaultBranchFailure'];
+	recordDefaultBranchFix?: CheckWorkerDependencies['recordDefaultBranchFix'];
 	/** Per-client chores: orphan sweep and the no-progress alert. */
 	housekeeping?: (item?: string) => () => Promise<'orphaned' | undefined>;
 }

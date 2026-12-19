@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { checkKey, SharedCheckCache } from './checkCache';
 import { formatCheckFailure, runBatchedChecks } from './checkBatching';
+import { finalizeCandidateOutcome } from './checkDefaultBranchFailure';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
@@ -73,7 +74,11 @@ export async function executeCandidate(
 			satisfied,
 			leaseSignal
 		);
-		return finish(failed ? 'failed' : 'passed', observed, failed?.detail, failed?.kind);
+		const outcome = finish(failed ? 'failed' : 'passed', observed, failed?.detail, failed?.kind);
+		return finalizeCandidateOutcome(
+			{ queue, candidate, plan, failed, signal: leaseSignal },
+			outcome
+		);
 	});
 }
 
