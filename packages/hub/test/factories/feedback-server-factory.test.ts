@@ -73,6 +73,8 @@ test('preserve unsent draft key across a failed submission, send only page key a
 import { overviewFixture } from '../support/trackerOverviewFixture';
 import { homeRequest, sheets } from '../support/hubHomeFixture';
 import { submitFeedback } from '../../src/lib/factories/serveFeedback';
+import { deliverPublishedChat } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHubHomePublisher';
+import { chatOutcome } from '../../src/routes/api/hub-home/homePayload';
 import { claimChat, finishChat } from '../../src/routes/api/hub-home/homeChatStore';
 
 test('owner feedback goes from the Hub queue to Tracker exactly once, even after retry', async () => {
@@ -97,8 +99,8 @@ test('owner feedback goes from the Hub queue to Tracker exactly once, even after
 		expect((await post(payload)).status).toBe(202);
 		const messages = await claimChat(db, deps.ownerId!, deps.now);
 		expect(messages).toHaveLength(1);
-		const receipt = await createHomeChatWriter(tracker.fetcher)(messages[0]);
-		await finishChat(db, deps.ownerId!, receipt);
+		const receipt = await deliverPublishedChat(messages[0], () => true, tracker.fetcher);
+		await finishChat(db, deps.ownerId!, chatOutcome.parse(receipt));
 		const result = await post(payload);
 		expect(result.status).toBe(201);
 		expect(await result.json()).toEqual({ received: true });

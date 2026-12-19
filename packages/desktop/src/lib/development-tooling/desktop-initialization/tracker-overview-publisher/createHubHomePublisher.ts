@@ -71,13 +71,22 @@ async function deliver(
 	message: HomeChatInput,
 	current: () => boolean
 ) {
-	const sources = await readTrackerSources(fetch, true).catch(() => null);
-	if (!current()) return;
-	const home = buildHomeSnapshot(sources, noProviders, Date.now());
-	const receipt = await deliverHomeChat(message, home, fetch, 'web');
+	const receipt = await deliverPublishedChat(message, current, fetch);
+	if (!receipt) return;
 	if (!current()) return;
 	await http.request(homePath + '/chat', credential, {
 		method: 'PUT',
 		body: JSON.stringify(receipt)
 	});
+}
+
+export async function deliverPublishedChat(
+	message: HomeChatInput,
+	current: () => boolean,
+	fetcher: typeof fetch
+) {
+	const sources = await readTrackerSources(fetcher, true).catch(() => null);
+	if (!current()) return;
+	const home = buildHomeSnapshot(sources, noProviders, Date.now());
+	return deliverHomeChat(message, home, fetcher, 'web');
 }
