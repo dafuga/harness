@@ -3,7 +3,8 @@
 <!-- @harness-uid u_idmjszhc22 -->
 <script lang="ts">
 	import { SvelteMap } from 'svelte/reactivity';
-	import { tick } from 'svelte';
+	import SchedulesPage from './SchedulesPage.svelte';
+	import { onMount, tick } from 'svelte';
 	import HubHomeReminderDetail from '$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte';
 	import HubNewReminderDialog from '$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte';
 	import { todayIso } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
@@ -16,6 +17,7 @@
 
 	let {
 		reminders,
+		runs = null,
 		stored,
 		scope,
 		now,
@@ -24,6 +26,10 @@
 		createReminder,
 		openChat
 	}: HubBuiltRemindersProps = $props();
+	let prototype = $state(false);
+	onMount(() => {
+		prototype = new URLSearchParams(window.location.search).get('hub') === 'prototype';
+	});
 	const view = $derived(builtRemindersView({ live: reminders, stored, scope, now }));
 	let detail = $state.raw<BuiltReminderItem | null>(null);
 	let trigger: HTMLElement | null = null;
@@ -95,15 +101,25 @@
 	);
 </script>
 
-<HubRemindersPage
-	desktopChips={view.desktopChips}
-	phoneChips={view.phoneChips}
-	summary={view.summary}
-	work={{ ...view.work, rows: rows(view.work.items) }}
-	personal={{ ...view.personal, rows: rows(view.personal.items) }}
-	helperText="Due first, then by time. A title opens its details, with Done and Snooze until."
-	onNewReminder={newReminder}
-/>
+{#if prototype}
+	<SchedulesPage
+		input={{ live: reminders, stored, scope, now }}
+		{runs}
+		open={show}
+		{actionable}
+		done={(item) => void tap(item)}
+	/>
+{:else}
+	<HubRemindersPage
+		desktopChips={view.desktopChips}
+		phoneChips={view.phoneChips}
+		summary={view.summary}
+		work={{ ...view.work, rows: rows(view.work.items) }}
+		personal={{ ...view.personal, rows: rows(view.personal.items) }}
+		helperText="Due first, then by time. A title opens its details, with Done and Snooze until."
+		onNewReminder={newReminder}
+	/>
+{/if}
 
 {#if status && !detail}
 	<hx-p class="hbr-status" role="status">{statusTitle ? `${statusTitle}: ` : ''}{status.text}</hx-p>

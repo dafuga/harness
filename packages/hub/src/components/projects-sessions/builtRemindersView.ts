@@ -60,13 +60,7 @@ function group(
  */
 export function builtRemindersView(input: BuiltRemindersInput): BuiltRemindersView {
 	const { live, stored, scope, now } = input;
-	const items = [
-		...(live ?? []).map((reminder) => toItem(reminder, true, now)),
-		...stored.map((entry) => toItem(fromStore(entry), false, now))
-	]
-		.filter((item) => Date.parse(item.reminder.at) <= now + horizon)
-		.filter((item) => scope === 'both' || (item.reminder.group ?? 'personal') === scope)
-		.sort((a, b) => Date.parse(a.reminder.at) - Date.parse(b.reminder.at));
+	const items = scheduleReminders({ live, stored, scope, now }, now + horizon);
 	const [work, personal] = reminderGroups(items, (item) => item.reminder);
 	const due = items.filter((item) => item.dueNow).length;
 	const summary = items.length
@@ -95,4 +89,18 @@ export function reminderCommand(reminder: HomeReminder, id: string, until?: stri
 		armed: reminder.at,
 		...(until && { until })
 	};
+}
+
+/** All real reminders in the requested scope, including dates beyond the legacy two-week view. */
+export function scheduleReminders(
+	{ live, stored, scope, now }: BuiltRemindersInput,
+	end = Infinity
+) {
+	return [
+		...(live ?? []).map((reminder) => toItem(reminder, true, now)),
+		...stored.map((entry) => toItem(fromStore(entry), false, now))
+	]
+		.filter((item) => Date.parse(item.reminder.at) <= end)
+		.filter((item) => scope === 'both' || (item.reminder.group ?? 'personal') === scope)
+		.sort((a, b) => Date.parse(a.reminder.at) - Date.parse(b.reminder.at));
 }
