@@ -24,7 +24,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 		'HubFeedbackOverlay'
 	);
 	expect(snapshot.components.find((c) => c.name === 'HubAppShell')?.usedBy).toEqual(
-		expect.arrayContaining(['/explore', '/tasks'])
+		expect.arrayContaining(['/explore', 'HubTasksRouteView'])
 	);
 });
 
