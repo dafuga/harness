@@ -9,6 +9,7 @@
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import FeedbackButton from '$hub/components/projects-sessions/FeedbackButton.svelte';
 	import { nativeFeedbackSender } from '$hub/lib/factories/FeedbackFactory';
+	import HubBuiltReminders from '$hub/components/projects-sessions/HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
@@ -65,7 +66,8 @@
 			inbox: workspace.bridge?.trackerInbox
 		}));
 	const submitFeedback = nativeFeedbackSender(source.send, source.receipt);
-	if (!homeCosChat())
+	const cosChat =
+		homeCosChat() ??
 		provideHomeCosChat(
 			() => void source.sync(),
 			() => workspace.bridge?.homeOutgoing
@@ -137,6 +139,7 @@
 	{:else}
 		<hx-div class="native-home" data-surface={surface} data-harness-component="desktop-home">
 			<HubPersonalWorkspace
+				{accountName}
 				{view}
 				actions={personalActions}
 				{open}
@@ -145,7 +148,7 @@
 				onOpenVault={canOpenVault ? () => void openVault() : undefined}
 				{vaultPending}
 				vaultError={vaultIssue}
-				pageOverrides={{ tasks: builtTasks }}
+				pageOverrides={{ tasks: builtTasks, reminders: builtReminders }}
 			>
 				{#snippet settingsPanel()}<FeedbackButton submit={submitFeedback} />{/snippet}
 				{#snippet accountPanel()}{@render accountMenu()}{/snippet}
@@ -160,6 +163,18 @@
 	<!-- prettier-ignore -->
 	<Modal open={dialog === 'devices'} title={surface === 'mac' ? 'Linked devices' : 'Connection'} variant="text" onClose={() => (dialog = null)}>{@render phone?.()}</Modal>
 </hx-div>
+{#snippet builtReminders({ scope }: { scope: HubScope })}
+	<HubBuiltReminders
+		runs={source.home?.scheduled ?? null}
+		reminders={view.reminders}
+		stored={[]}
+		{scope}
+		now={view.now}
+		send={source.send}
+		receipt={source.receipt}
+		openChat={source.home ? cosChat.open : undefined}
+	/>
+{/snippet}
 
 {#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet
 		openAsks={view.openAsks}

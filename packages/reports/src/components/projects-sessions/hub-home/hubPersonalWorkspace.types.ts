@@ -126,6 +126,7 @@ export interface PersonalWorkspaceProps {
 	send: SendHomeChat;
 	receipt: (id: string) => Promise<HomeChatReceipt>;
 	initialPage?: HubPageId;
+	accountName?: string;
 	accountPanel?: Snippet;
 	/** Extra Settings sections (notifications, linked computers) supplied by the host app. */
 	settingsPanel?: Snippet;

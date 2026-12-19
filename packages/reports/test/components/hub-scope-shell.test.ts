@@ -97,9 +97,9 @@ test('the area tag shows icon and word only in "both", and nothing in work or pe
 test('the navigation lists the eight pages and never a Personal page, in the sidebar or the tab bar', () => {
 	const html = shell('home');
 	expect(text(sidebar(html))).toBe(
-		'Harness Hub Daily Home Tasks 4 Reminders 2 Work Agents Projects Scheduled Plans Settings'
+		'Harness Hub Daily Home Tasks 4 Schedules 2 Work Agents Projects Scheduled Plans Settings'
 	);
-	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Reminders 2 Agents More/);
+	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Schedules 2 Agents More/);
 	expect(text(sidebar(html)) + text(tabbar(html))).not.toMatch(/\bPersonal\b/);
 });
 

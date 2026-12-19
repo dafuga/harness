@@ -50,3 +50,22 @@ test('default reminder screen exposes Schedules and keeps the creation action', 
 	expect(body).toContain('schedules-page');
 	expect(body).toContain('New reminder');
 });
+
+test('a disconnected native shell offers no creation button without a writer or chat', () => {
+	const { body } = render(HubBuiltReminders, {
+		props: {
+			reminders: null,
+			stored: [],
+			scope: 'both',
+			now: Date.now(),
+			send: async () => {
+				throw Error();
+			},
+			receipt: async () => {
+				throw Error();
+			}
+		}
+	});
+	expect(body).toContain('Live reminders unavailable.');
+	expect(body).not.toContain('New reminder');
+});

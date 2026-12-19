@@ -3,14 +3,13 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
-	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
-	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';
-	import { tidyTitle } from './hubHomeBoardText';
+	import HomePage from './HomePage.svelte';
 	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
 	import Modal from '$reports/components/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
+	import QuotaMeter from './QuotaMeter.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubPagesShell from './HubPagesShell.svelte';
@@ -18,7 +17,7 @@
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
-	import HubReplyListCard from './HubReplyListCard.svelte';
+
 	import { hubPersonalWorkspaceNavigation } from './hubPersonalWorkspaceNavigation.svelte';
 	import {
 		buildAgentDetail,
@@ -38,10 +37,11 @@
 		send,
 		receipt,
 		initialPage = 'home',
+		accountName,
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
-		vaultPending = 0,
+		vaultPending,
 		vaultError = '',
 		pageOverrides
 	}: PersonalWorkspaceProps = $props();
@@ -50,6 +50,14 @@
 		() => personal?.scope,
 		(next) => actions.setScope(next)
 	);
+	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
+	const initials = $derived(
+		names
+			.slice(0, 2)
+			.map((word) => Array.from(word)[0])
+			.join('')
+			.toUpperCase()
+	);
 	const activePage = $derived(state.chosenPage ?? initialPage);
 	const scope = $derived(state.scope);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
@@ -57,11 +65,6 @@
 	const agents = $derived(mergedAgentSummaries(view, personal));
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal));
 	const replyPairs = $derived(buildReplyPairs(personal));
-	const scopedReplies = $derived(
-		filterByScope(replyPairs, scope, (pair) => pair.area).filter(
-			(pair) => pair.draft.status === 'draft'
-		)
-	);
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
 	const openVault = $derived(onOpenVault ?? (() => (state.vaultOpen = true)));
 	const chatAgent = $derived(agents.find((agent) => agent.id === state.chatAgentId) ?? null);
@@ -89,7 +92,7 @@
 <HubPagesShell
 	{activePage}
 	{scope}
-	alerts={vaultPending > 0 ? { ...alerts, vaultPending } : alerts}
+	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
 	mockMode={Boolean(personal?.mock)}
 	{tiles}
 	onNavigate={navigate}
@@ -97,65 +100,30 @@
 	onOpenVault={openVault}
 	{vaultError}
 >
-	{#snippet computers()}
-		{#if view.openAsks.length}
-			<hx-section class="hp-section" aria-label="Needs you">
-				<hx-div class="hp-section-head">
-					<hx-h2 class="hp-section-title">Needs you</hx-h2>
-					<hx-button type="button" class="hp-secondary-btn" onclick={() => navigate('tasks')}
-						>Open Tasks</hx-button
-					>
-				</hx-div>
-				<hx-ul class="hp-reply-list" aria-label="Work questions waiting">
-					{#each view.openAsks as ask (ask.itemId)}
-						<hx-li class="hp-home-ask">
-							<hx-span class="hp-home-ask-title">{tidyTitle(ask.title)}</hx-span>
-							<hx-span class="hp-home-ask-meta"
-								>{ask.agentName} · waiting {waitAge(ask.since, view.now)}</hx-span
-							>
-						</hx-li>
-					{/each}
-				</hx-ul>
-			</hx-section>
+	{#snippet meter()}<QuotaMeter quota={view.quotaConnected ? view.quota : null} now={view.now} />
+		{#if initials}
+			<hx-button
+				class="oq-profile"
+				type="button"
+				aria-label={accountName + ', profile'}
+				onclick={() => navigate('settings')}
+			>
+				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
+			</hx-button>
 		{/if}
-		{#if scopedReplies.length}
-			<hx-section class="hp-section" aria-label="Needs you">
-				<hx-div class="hp-section-head">
-					<hx-h2 class="hp-section-title">Needs you</hx-h2>
-					<hx-button type="button" class="hp-secondary-btn" onclick={() => navigate('tasks')}
-						>Open Tasks</hx-button
-					>
-				</hx-div>
-				<hx-ul class="hp-reply-list" aria-label="Needs you items">
-					{#each scopedReplies as pair (pair.task.id)}
-						<HubReplyListCard
-							task={pair.task}
-							draft={pair.draft}
-							{scope}
-							open={(task) => (state.homeReplyId = task.id)}
-							send={(version) => actions.sendDraft(version.id, version.revision)}
-						/>
-					{/each}
-				</hx-ul>
-			</hx-section>
-		{/if}
-		<hx-p class="hp-section-meta">
-			{view.linkedComputers
-				? `${view.linkedComputers} linked computer${view.linkedComputers === 1 ? '' : 's'} shared across Work and Personal.`
-				: 'Computers are shared across Work and Personal.'}
-		</hx-p>
 	{/snippet}
-
-	{#snippet quota()}
-		{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
-		{#if view.quota?.length}<HubHomeQuota
-				quota={view.quota}
-				now={view.now}
-				connected={view.quotaConnected}
-				reload={() => {}}
-			/>{/if}
+	{#snippet home()}
+		<HomePage
+			firstName={names[0]}
+			{view}
+			{personal}
+			{scope}
+			{navigate}
+			{openVault}
+			{vaultPending}
+			openReply={(id) => (state.homeReplyId = id)}
+		/>
 	{/snippet}
-
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope })}
 	{:else if activePage === 'tasks'}
@@ -188,6 +156,14 @@
 		/>
 	{:else if activePage === 'settings'}
 		<hx-div class="hp-settings">
+			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
+			{#if view.quota?.length}<HubHomeQuota
+					quota={view.quota}
+					now={view.now}
+					connected={view.quotaConnected}
+					reload={() => {}}
+				/>{/if}
+
 			{#if accountPanel}
 				<hx-section class="hp-settings-group" aria-label="Account">
 					<hx-h2 class="hp-settings-title">Account</hx-h2>
@@ -270,7 +246,7 @@
 		<hx-div class="hp-vault-tiles">
 			<hx-div class="hp-vault-tile">
 				<hx-span class="hp-vault-tile-label">Waiting requests</hx-span>
-				<hx-span class="hp-vault-tile-count">{vaultPending}</hx-span>
+				<hx-span class="hp-vault-tile-count">{vaultPending ?? '—'}</hx-span>
 			</hx-div>
 		</hx-div>
 		{#if vaultPending}

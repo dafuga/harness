@@ -143,6 +143,12 @@ const actions: PersonalWorkspaceActions = {
 	discardDraft: async () => {}
 };
 
+function renderHome(accountName?: string) {
+	const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
+	return render(HubPersonalWorkspace, {
+		props: { view, personal, actions, accountName, open: () => {}, send: receipt, receipt }
+	});
+}
 describe('hubPersonalWorkspace projection and assembly', () => {
 	test('alerts always count both work and personal, and tiles split work and personal counts', () => {
 		const alerts = buildGlobalAlerts(view, personal);
@@ -165,16 +171,7 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 	});
 
 	test('renders HubPersonalWorkspace with MOCK badge, scope switch, no Personal nav, and reply card', () => {
-		const { body } = render(HubPersonalWorkspace, {
-			props: {
-				view,
-				personal,
-				actions,
-				open: () => {},
-				send: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' }),
-				receipt: async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' })
-			}
-		});
+		const { body } = renderHome();
 		expect(body).toContain('MOCK');
 		expect(body).toContain('Show work, personal or both');
 		expect(body).toContain('Reply to Camille about the January visit');
@@ -205,4 +202,29 @@ describe('HubPersonalWorkspace page overrides', () => {
 		expect(body).not.toContain('data-harness-component="calendar-page"');
 		expect(body).toContain('Show work, personal or both');
 	});
+});
+
+test('Home shows four destination tiles and live scoped sections without sample data', () => {
+	const { body } = renderHome();
+
+	for (const id of ['tasks', 'reminders', 'agents', 'vault'])
+		expect(body).toContain('data-home-tile="' + id + '"');
+	for (const label of [
+		'Needs you',
+		'Open the board',
+		'Running now',
+		'Next reminders',
+		'Renew parking permit',
+		'Approve release'
+	])
+		expect(body).toContain(label);
+	expect(body).not.toContain('Car service');
+	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
+	expect(body).toContain('Unavailable');
+});
+
+test('Home greets the active account and exposes its profile without assuming an owner', () => {
+	const named = renderHome('Jo Rivera').body.replace(/<!--.*?-->/g, '');
+	for (const label of [', Jo', 'Jo Rivera, profile', '>JR<']) expect(named).toContain(label);
+	expect(renderHome().body).not.toContain('Jo Rivera');
 });

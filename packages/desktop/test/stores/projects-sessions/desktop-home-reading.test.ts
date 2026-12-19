@@ -93,3 +93,14 @@ test('the shared Mac Home and dock refuse an answer after the cached question ch
 		vi.unstubAllGlobals();
 	}
 });
+
+test('both native surfaces wire Schedules to the linked Home snapshot and receipt bridge', async () => {
+	const { default: shell } =
+		await import('../../../src/components/projects-sessions/DesktopHome.svelte?raw');
+	expect(shell).toMatch(/reminders:\s*builtReminders/);
+	expect(shell).toContain('runs={source.home?.scheduled');
+	expect(shell).toContain('reminders={view.reminders}');
+	expect(shell).toMatch(
+		/<HubBuiltReminders[^>]*send=\{source.send\}[^>]*receipt=\{source.receipt\}/
+	);
+});
