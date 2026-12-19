@@ -2,20 +2,10 @@
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import type { BoundCall, NodeCase } from './caseSchema.types';
+import { resolveBuiltInError, type BuiltInErrorConstructor } from './fakeProvider';
 
-const errors = new Map<string, ErrorConstructor>([
-	['Error', Error],
-	['TypeError', TypeError],
-	['RangeError', RangeError],
-	['ReferenceError', ReferenceError],
-	['SyntaxError', SyntaxError],
-	['URIError', URIError]
-]);
-
-export function builtInError(name: string): ErrorConstructor {
-	const ctor = errors.get(name);
-	if (!ctor) throw new Error(`Unknown built-in error class: ${name}`);
-	return ctor;
+export function builtInError(name: string): BuiltInErrorConstructor {
+	return resolveBuiltInError(name);
 }
 
 export async function exportValue(source: string, name: string): Promise<unknown> {
@@ -24,21 +14,42 @@ export async function exportValue(source: string, name: string): Promise<unknown
 	return exports[name];
 }
 
-export async function callable(target: NodeCase['target'], construct?: unknown[]) {
+export interface PreparedTarget {
+	invoke: (...args: unknown[]) => unknown;
+	receiver?: unknown;
+}
+
+export async function prepareTarget(
+	target: NodeCase['target'],
+	construct?: unknown[]
+): Promise<PreparedTarget> {
 	const entry = await exportValue(target.source, target.export);
 	if (typeof entry !== 'function') throw new Error(`Export ${target.export} is not callable.`);
 	const { method: name } = target;
-	if (!name) return (...args: unknown[]): unknown => Reflect.apply(entry, undefined, args);
+	if (!name)
+		return { invoke: (...args: unknown[]): unknown => Reflect.apply(entry, undefined, args) };
 	const access = 'access' in target ? target.access : undefined;
 	const receiver = access === 'static' ? entry : Reflect.construct(entry, construct ?? []);
+	return { invoke: bindMember(receiver, name, access), receiver };
+}
+
+export function bindMember(
+	receiver: unknown,
+	name: string,
+	access?: 'get' | 'static'
+): (...args: unknown[]) => unknown {
 	if (access === 'get') {
 		const getter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(receiver), name)?.get;
 		if (!getter) throw new Error(`Member ${name} is not a getter.`);
 		return (): unknown => Reflect.apply(getter, receiver, []);
 	}
-	const method = Reflect.get(receiver, name);
+	const method = Reflect.get(receiver as object, name);
 	if (typeof method !== 'function') throw new Error(`Method ${name} is not callable.`);
 	return (...args: unknown[]): unknown => Reflect.apply(method, receiver, args);
+}
+
+export async function callable(target: NodeCase['target'], construct?: unknown[]) {
+	return (await prepareTarget(target, construct)).invoke;
 }
 
 export async function assertCall(run: () => unknown, expect: BoundCall['expect']): Promise<void> {

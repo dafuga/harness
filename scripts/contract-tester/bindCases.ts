@@ -39,34 +39,63 @@ async function bindCase(
 	test: TestCase,
 	context: { catalog: Map<string, ComponentManifest>; fixtures: Suite['fixtures'] }
 ): Promise<BoundCase> {
-	const source = await ownedSource(root, unit, test.target.source);
-	const target = { ...test.target, source };
-	const operation = test.target.method
-		? `${test.target.export}.${test.target.method}`
-		: test.target.export;
-	if (!unit.contract.operations?.some(({ name }) => name === operation))
-		throw new Error(`${operation} is not a declared operation.`);
-	if (!unit.owns.symbols.includes(test.target.export))
-		throw new Error(`${test.target.export} is not an owned export.`);
-	const access = test.kind === 'call' ? test.target.access : undefined;
-	if (access && !test.target.method)
-		throw new Error('A getter or static target requires a member name.');
-	if ((Boolean(test.target.method) && access !== 'static') !== Boolean(test.construct))
-		throw new Error('Only instance members require explicit constructor arguments.');
+	const target = await bindTarget(root, unit, test.target, Boolean(test.construct));
 	const providers = providersFor(unit, test.fakes, context.catalog);
 	if (test.kind === 'cli') return { ...test, target, providers };
+	if (test.kind === 'transition') {
+		const expect =
+			'throws' in test.expect
+				? {
+						...test.expect,
+						throws: (await bindError(root, unit, { throws: test.expect.throws })).throws
+					}
+				: test.expect;
+		return { ...test, target, expect, providers };
+	}
+	if (test.kind === 'flow-replay') {
+		const steps = await Promise.all(
+			test.steps.map(async (step) => ({
+				...step,
+				...(step.target
+					? { target: await bindTarget(root, unit, step.target, Boolean(test.construct), true) }
+					: {}),
+				expect: await bindError(root, unit, step.expect)
+			}))
+		);
+		return { ...test, target, steps, providers };
+	}
 	const input = fixtureInput(test.input, context.fixtures);
 	if (!('args' in input)) throw new Error(`Unknown call fixture: ${input.fixture}.`);
-	if (access === 'get' && input.args.length > 0)
+	if (test.target.access === 'get' && input.args.length > 0)
 		throw new Error('Getter targets accept no arguments.');
-	const { input: _input, ...call } = test;
+	const { input: _input, ...rest } = test;
 	return {
-		...call,
+		...rest,
 		args: input.args,
 		target,
 		expect: await bindError(root, unit, test.expect),
 		providers
 	};
+}
+
+async function bindTarget<T extends TestCase['target']>(
+	root: string,
+	unit: ComponentManifest,
+	raw: T,
+	hasConstruct: boolean,
+	allowInheritedConstruct = false
+): Promise<T> {
+	const source = await ownedSource(root, unit, raw.source);
+	const operation = raw.method ? `${raw.export}.${raw.method}` : raw.export;
+	if (!unit.contract.operations?.some(({ name }) => name === operation))
+		throw new Error(`${operation} is not a declared operation.`);
+	if (!unit.owns.symbols.includes(raw.export))
+		throw new Error(`${raw.export} is not an owned export.`);
+	const access = 'access' in raw ? raw.access : undefined;
+	if (access && !raw.method) throw new Error('A getter or static target requires a member name.');
+	if (!allowInheritedConstruct && (Boolean(raw.method) && access !== 'static') !== hasConstruct)
+		throw new Error('Only instance members require explicit constructor arguments.');
+	return { ...raw, source };
 }
 
 function fixtureInput(input: CallCase['input'], fixtures: Suite['fixtures']) {
@@ -75,9 +104,14 @@ function fixtureInput(input: CallCase['input'], fixtures: Suite['fixtures']) {
 		: input;
 }
 
-async function bindError(root: string, unit: ComponentManifest, expect: CallCase['expect']) {
+async function bindError<T extends CallCase['expect']>(
+	root: string,
+	unit: ComponentManifest,
+	expect: T
+): Promise<T> {
 	if (!('throws' in expect) || !expect.throws.source) return expect;
 	return {
+		...expect,
 		throws: { ...expect.throws, source: await ownedSource(root, unit, expect.throws.source) }
 	};
 }
