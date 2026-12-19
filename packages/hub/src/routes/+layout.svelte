@@ -20,7 +20,9 @@
 	const browser = provideBrowser();
 	const { session } = browser;
 	const docked = $derived(hubDockPage(page.route.id));
-	const showFeedback = $derived(hubFeedbackVisible(page.route.id, Boolean(session.actor)));
+	const showFeedback = $derived(
+		Boolean(session.actor) && hubFeedbackVisible(page.route.id, Boolean(session.actor))
+	);
 	const source = provideHubHomeSource(browser, () => (docked ? session.actor?.id : undefined));
 	// An answer given on Home and in the dock is the same answer.
 	const outgoingEnabled = $derived(source.home?.outgoingDrafts === true);
