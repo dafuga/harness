@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:09:04.582Z","name":"hub-plan-outputs","goal":"UI plan commit must use the four outputs of that run in their actual directory, refusing unrelated files.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T19:15:28.871Z","loop":"hub-plan-outputs","step":"spec","evidence":"NumberTile committed basenames instead of the paths the writer emitted."}
+{"event":"step.completed","timestamp":"2026-12-19T19:15:31.628Z","loop":"hub-plan-outputs","step":"coverage","evidence":"Test the real live adapter against a local git fixture, proving unrelated files are denied."}
+{"event":"step.completed","timestamp":"2026-12-19T19:16:01.322Z","loop":"hub-plan-outputs","step":"red","evidence":"Local commit refused an output of the run."}
+{"event":"step.completed","timestamp":"2026-12-19T19:16:06.439Z","loop":"hub-plan-outputs","step":"implement","evidence":"Map only the complete emitted quartet for a unique run."}
+{"event":"step.completed","timestamp":"2026-12-19T19:16:42.365Z","loop":"hub-plan-outputs","step":"green","evidence":"Unchanged local commit regression passed. 60 focused tests green. Primary NumberTile committed all four outputs."}

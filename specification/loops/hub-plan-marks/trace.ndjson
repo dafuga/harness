@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:57:43.275Z","name":"hub-plan-marks","goal":"The UI plan review step must receive the exact shared component list from plan-shared, never turning generated paths or refs into host actions.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T19:03:10.307Z","loop":"hub-plan-marks","step":"spec","evidence":"TasksPage and NumberTile stopped on missing shared component marks when publishing a plan."}
+{"event":"step.completed","timestamp":"2026-12-19T19:03:11.463Z","loop":"hub-plan-marks","step":"coverage","evidence":"Run the generated publish step after projecting the prior shared records and cover invalid path lists."}
+{"event":"step.completed","timestamp":"2026-12-19T19:03:36.122Z","loop":"hub-plan-marks","step":"red","evidence":"97b293cea4f failed the component marks regression."}
+{"event":"step.completed","timestamp":"2026-12-19T19:03:43.483Z","loop":"hub-plan-marks","step":"implement","evidence":"Map only shared records at the declared review input."}
+{"event":"step.completed","timestamp":"2026-12-19T19:03:50.339Z","loop":"hub-plan-marks","step":"green","evidence":"Unchanged tests green at 7a3bbcd154a, 59 focused passed."}
