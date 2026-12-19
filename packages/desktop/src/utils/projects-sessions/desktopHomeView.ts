@@ -32,10 +32,11 @@ const unreadNotices = {
 
 function reviewReader(workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>>) {
 	const { snapshot, bridge } = workspace;
-	if (!bridge || !snapshot || !snapshot.revision.atTip) return;
+	if (!bridge || !snapshot) return;
 	return nativePrototypeReview(
 		bridge,
-		() => workspace.snapshot === snapshot && workspace.bridge === bridge
+		() => workspace.snapshot === snapshot && workspace.bridge === bridge,
+		snapshot.revision.atTip && snapshot.capabilities?.comments !== false
 	);
 }
 function activeSnapshot(snapshot?: Workspace['snapshot']) {

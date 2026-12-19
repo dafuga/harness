@@ -3,7 +3,8 @@ import type { ReviewReader, Selection, Review } from './prototypeReview.types';
 
 export function nativePrototypeReview(
 	bridge: DesktopBridge,
-	isCurrent: () => boolean
+	isCurrent: () => boolean,
+	writable = true
 ): ReviewReader {
 	return async (selection) => {
 		const { part, projectId, commit, version } = selection;
@@ -23,8 +24,12 @@ export function nativePrototypeReview(
 		check();
 		return {
 			images: design.images,
-			messages: rows.flat(),
-			consumers: [],
+			messages: rows.flatMap((messages, i) =>
+				messages.map((message) => ({ ...message, threadId: threads[i].id }))
+			),
+			consumers: (detail.relationships ?? [])
+				.filter((row) => row.direction === 'used-by')
+				.map((row) => row.id),
 			image: async (image) => {
 				check();
 				const bytes = await bridge.image({ ...query, version, sha256: image.sha256 });
@@ -32,7 +37,7 @@ export function nativePrototypeReview(
 				return URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
 			},
 			comment:
-				bridge.addComment && detail.latestVersion === version
+				writable && bridge.addComment && detail.latestVersion === version
 					? commentWriter(bridge, check, selection)
 					: undefined
 		};
@@ -45,7 +50,7 @@ function commentWriter(
 	selection: Selection
 ): Review['comment'] {
 	const { part, projectId, branch, commit, version } = selection;
-	return async (text, requestId) => {
+	return async (text, requestId, threadId) => {
 		check();
 		const anchor = {
 			branch,
@@ -57,12 +62,13 @@ function commentWriter(
 			state: null,
 			viewport: null
 		};
-		const result = await bridge.addComment!({ projectId, requestId, text, anchor });
+		const result = await bridge.addComment!({ projectId, requestId, text, anchor, threadId });
 		check();
 		if (result.projectId !== projectId) throw Error('Wrong project');
 		if (result.kind === 'pending') return 'pending';
 		const receipt = result.thread;
 		if (
+			(threadId && receipt.id !== threadId) ||
 			receipt.anchor.entityId !== part ||
 			receipt.anchor.version !== version ||
 			receipt.anchor.commit !== commit ||
