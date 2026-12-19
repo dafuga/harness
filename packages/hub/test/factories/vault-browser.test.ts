@@ -42,7 +42,12 @@ test.each(['late', 'mismatched', 'expired', 'browser'])(
 	}
 );
 
-const actor = { id: 'owner', email: 'owner@example.test', name: 'owner', emailVerified: true };
+const actor = {
+	id: 'owner',
+	email: 'owner@example.test',
+	name: 'owner',
+	emailVerified: true as const
+};
 const owner = {
 	kind: 'native' as const,
 	resource: 'projects',
