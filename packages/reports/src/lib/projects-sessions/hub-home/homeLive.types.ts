@@ -11,6 +11,7 @@ import type {
 import type { HomeBoard } from './homeBoard.types';
 import type { HomeAgent, HomePastDue, OwnerHomeSnapshot } from './hubHome.types';
 import type { TrackerStage } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
+import type { TrackerMapProgress } from '../../../../../../src/repositories/projects-sessions/TrackerMapProgressRepository.types';
 
 /**
  * What a piece of work is doing now. `running` and `offline` are live Tracker runs (the second on
@@ -43,6 +44,10 @@ export interface HomeWorkRow {
 	/** When the run started, or was queued. Null when there is no run. */
 	startedAt: string | null;
 	updatedAt: string;
+	/** Linked Wayfinder map URL, when this item tracks a map. */
+	map?: string;
+	/** Ticket progress last read for the linked Wayfinder map. */
+	mapProgress?: TrackerMapProgress;
 }
 
 export interface HomeWorkProject {
