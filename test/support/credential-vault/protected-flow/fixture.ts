@@ -1,3 +1,4 @@
+import type { ProtectedBrowserContainer } from '../../../../src/services/execution-runtimes/PrivateBrowserUnlockService.types';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,11 +54,12 @@ function cloudStore(root: string) {
 	};
 }
 
-async function brokerAt(state: string, publicKey: string) {
+export async function brokerAt(state: string, publicKey: string, live?: ProtectedBrowserContainer) {
 	const trust = join(state, 'trust.json');
 	writeFileSync(trust, '{"devices":[]}');
 	const pin = new VaultExecutorKeyRepository(state).create();
-	const browser = protectedProfileContainer(state, origin, 'harness-browser-google-slack');
+	const container =
+		live ?? protectedProfileContainer(state, origin, 'harness-browser-google-slack').container;
 	const socketPath = join(state, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
 	const prior = process.env.HARNESS_BROWSER_ASSERTION_PUBLIC_KEY;
@@ -70,7 +72,7 @@ async function brokerAt(state: string, publicKey: string) {
 			origin,
 			privateBrowserExecutor: {
 				phonePort: 0,
-				container: browser.container,
+				container,
 				phoneSignIn: { subject: ada.id.slice('google-'.length) },
 				cleanup: {
 					revokeInput: async () => undefined,

@@ -34,6 +34,16 @@ final class FixtureBroker: DeviceBroker {
             return
         }
         importFixture = nil
+        if args.contains("--protected-profile-request") {
+            let profile = "harness-browser-google-slack"
+            privateOffer = PrivateBrowserOffer(
+                executor: profile, origin: "https://profile.harness.invalid", field: "profile-key", fields: nil,
+                action: "unlock-profile", requestId: UUID().uuidString.lowercased(), expiresAt: now + 60_000,
+                tabId: profile, recipeDigest: BrokerProtocol.fingerprint(Data("unlock-profile/v1/\(profile)".utf8)),
+                runnerPublicKey: BrokerProtocol.base64url(publicKey), runnerFingerprint: BrokerProtocol.fingerprint(publicKey)
+            )
+            return
+        }
         if args.contains("--private-browser-entry") || args.contains("--private-card-entry") {
             privateOffer = Self.browserOffer(publicKey: publicKey, now: now, card: args.contains("--private-card-entry"))
             return

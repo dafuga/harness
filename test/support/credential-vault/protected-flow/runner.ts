@@ -11,7 +11,7 @@ export function compile(root: string, pin: string) {
 	const plist = join(root, 'Info.plist');
 	writeFileSync(
 		plist,
-		`<plist version="1.0"><dict><key>HarnessPrimaryBrowserPublicKey</key><string>${pin}</string></dict></plist>`
+		`<plist version="1.0"><dict><key>HarnessPrimaryBrowserPublicKey</key><string>${pin}</string><key>HarnessCloudGrantTestHost</key><string>harness-tracker-hub-duet-test.danielfugere28.workers.dev</string></dict></plist>`
 	);
 	const app = 'packages/desktop/ios/App/App';
 	const vault = app + '/Vault';
@@ -21,6 +21,8 @@ export function compile(root: string, pin: string) {
 		'xcrun',
 		[
 			'swiftc',
+			'-whole-module-optimization',
+			'-Onone',
 			...['-sectcreate', '__TEXT', '__info_plist', plist].flatMap((arg) => ['-Xlinker', arg]),
 			...[
 				'RemoteCoding',

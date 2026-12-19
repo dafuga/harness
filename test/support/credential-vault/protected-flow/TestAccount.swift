@@ -34,7 +34,7 @@ final class TestAccount: @unchecked Sendable {
         guard let data = try? exchange("session"),
               let fields = try? JSONDecoder().decode([String: String].self, from: data),
               let token = fields["credential"], token.utf8.count == 43,
-              let origin = URL(string: fields["network"] == "cloudflare" ? "https://dafuga-harness.pages.dev" : "https://hub.test")
+              let origin = URL(string: fields["network"] == "cloudflare" ? "https://pf-jtyqcq-4657.danielfugere28.workers.dev" : "https://hub.test")
         else { session = nil; return }
         let credential = HubAccountCredential(origin: origin.absoluteString,
             subject: "google-110000000000000000001", name: "Test", email: "test@example.invalid",
@@ -53,6 +53,7 @@ final class TestAccount: @unchecked Sendable {
               reply.contentType.split(separator: ";").first == "application/json",
               reply.data.count <= 524288 else { throw HubAccountFailure.failed }
         if remote && path == "/api/cloud-grants/list" && reply.status == 403 { throw TestPinsPending() }
+        if remote && reply.status != 200 { _ = try exchange("http-\(reply.status)") }
         guard reply.status == 200 else { throw HubAccountFailure.failed }
         if remote { _ = try exchange(path) }
         return reply.data

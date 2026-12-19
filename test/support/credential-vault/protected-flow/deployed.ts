@@ -1,12 +1,11 @@
-import { lstatSync } from 'node:fs';
-import { join } from 'node:path';
-import { homedir } from 'node:os';
-import { agentRequest } from '../broker';
-import type { isolatedFlow } from './fixture';
-
+import { randomBytes } from 'node:crypto';
+import { generateKeyPair, exportPKCS8, exportSPKI } from 'jose';
+import { brokerAt, type isolatedFlow } from './fixture';
+import { chrome } from './disposable/chrome';
+import { lease, worker as grantWorker } from './disposable/lease';
+import { route, pins } from './disposable/route';
 const hub = 'https://dafuga-harness.pages.dev';
 const worker = 'https://harness-tracker-hub-duet-test.danielfugere28.workers.dev';
-const testActor = 'google-110000000000000000001';
 
 async function request(url: string, init: RequestInit, status: number) {
 	const response = await fetch(url, {
@@ -32,69 +31,73 @@ export async function ingress() {
 	await request(worker + '/api/cloud-grants/list', empty, 403);
 }
 
-// Only a separately staged TEST actor may bind. Never borrow the owner's login or agent socket.
-function inputs() {
-	const credential = process.env.HARNESS_PROTECTED_TEST_SESSION;
-	const pin = process.env.HARNESS_PROTECTED_TEST_EXECUTOR_PIN;
-	if (!credential?.match(/^[a-zA-Z0-9_-]{43}$/u) || !pin?.match(/^[a-zA-Z0-9_-]{87}$/u))
-		throw Error('Missing isolated TEST session or disposable executor pin. Live proof not run.');
-	return { credential, pin };
-}
-function agentSocket() {
-	const folder = join(homedir(), '.local/state/harness/protected-e2e');
-	const socket = join(folder, 'agent.sock');
-	const dir = lstatSync(folder);
-	if (
-		!dir.isDirectory() ||
-		dir.uid !== process.getuid?.() ||
-		dir.mode & 0o077 ||
-		!lstatSync(socket).isSocket()
-	)
-		throw Error('Private TEST agent required');
-	return socket;
+async function grant(path: string, body: string) {
+	if (path !== 'request' && path !== 'status') throw Error('Phone traffic must use native HTTPS');
+	return request(
+		grantWorker + '/api/cloud-grants/' + path,
+		{ method: 'POST', headers: { 'content-type': 'application/json' }, body },
+		path === 'request' ? 201 : 200
+	);
 }
 
-export async function deployedFlow(): Promise<Awaited<ReturnType<typeof isolatedFlow>>> {
-	const { credential, pin } = inputs();
-	const socket = agentSocket();
-	const status = await request(
-		hub + '/api/auth/status',
-		{ headers: { authorization: 'Bearer ' + credential } },
-		200
-	);
-	const { actor } = await status.json();
-	if (actor?.id !== testActor || actor.emailVerified !== true)
-		throw Error('Refusing non-fixture identity');
-	const agent = (path: string) => agentRequest(socket, path, path === '/status' ? 'GET' : 'POST');
-	const [code, state] = await agent('/status');
-	if (
-		code !== 200 ||
-		!('profile' in state) ||
-		(state.profile as { phase: string }).phase !== 'locked'
-	)
-		throw Error('TEST profile must start locked');
-	let opened = false;
-	return {
-		pin,
-		session: { credential, network: 'cloudflare' },
-		async agent(path) {
-			if (path === '/open') opened = true;
-			const result = await agent(path);
-			if (path === '/close' && result[0] === 200) opened = false;
-			return result;
-		},
-		async post(path, body) {
-			if (path !== 'request' && path !== 'status')
-				throw Error('Phone traffic must use native HTTPS');
-			return request(
-				worker + '/api/cloud-grants/' + path,
-				{ method: 'POST', headers: { 'content-type': 'application/json' }, body },
-				path === 'request' ? 201 : 200
-			);
-		},
-		async close() {
-			if (opened && (await agent('/close'))[0] !== 200)
-				throw Error('Could not lock disposable TEST profile');
+function cleanup(clean: Array<() => Promise<unknown>>) {
+	async function close() {
+		let failed = false;
+		for (const step of clean.reverse()) {
+			try {
+				await step();
+			} catch {
+				failed = true;
+			}
 		}
-	};
+		if (failed) throw Error('Inspect disposable TEST lane cleanup');
+	}
+	return close;
+}
+
+export async function deployedFlow(
+	root?: string
+): Promise<Awaited<ReturnType<typeof isolatedFlow>>> {
+	if (!root || process.env.HARNESS_PROTECTED_LIVE !== '1')
+		throw Error('Missing isolated TEST run directory');
+	const keys = await generateKeyPair('ES256', { extractable: true });
+	const browser = chrome(root);
+	const clean: Array<() => Promise<unknown>> = [];
+	const close = cleanup(clean);
+	try {
+		const { pin, broker, agent } = await brokerAt(
+			root,
+			await exportSPKI(keys.publicKey),
+			browser.container
+		);
+		clean.push(browser.dispose, () => broker.close());
+		const prefix = '/pf-' + randomBytes(16).toString('hex');
+		const key = randomBytes(32).toString('hex');
+		const tunnel = await route(broker.phonePort!, prefix, key);
+		clean.push(tunnel.close);
+		const active = await lease(tunnel.port, prefix, key, await exportPKCS8(keys.privateKey));
+		clean.push(active.finish);
+		return {
+			pin,
+			session: { credential: active.credential, network: 'cloudflare' },
+			post: grant,
+			close,
+			async agent(path) {
+				const result = await agent(path);
+				if (path === '/open') active.publish(pins(root));
+				if (
+					path === '/status' &&
+					'profile' in result[1] &&
+					(result[1].profile as { phase: string }).phase === 'unlocked'
+				) {
+					await browser.running();
+					console.info('TEST Chrome running');
+				}
+				return result;
+			}
+		};
+	} catch (error) {
+		await close();
+		throw error;
+	}
 }

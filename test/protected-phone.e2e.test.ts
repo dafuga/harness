@@ -8,7 +8,7 @@ import { deployedFlow, ingress } from './support/credential-vault/protected-flow
 async function exercise(live: boolean) {
 	const root = await createTempDirectory('pf-', '/tmp');
 	try {
-		const flow = live ? await deployedFlow() : await isolatedFlow(root);
+		const flow = live ? await deployedFlow(root) : await isolatedFlow(root);
 		try {
 			await runPhone(compile(root, flow.pin), flow);
 		} finally {
