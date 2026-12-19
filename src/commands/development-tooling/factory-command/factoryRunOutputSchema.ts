@@ -62,7 +62,7 @@ export const uiFileBundle = z.strictObject({
 // Ask for structured files at the provider boundary. The generated step consumes JSON text.
 const uiCode = z.strictObject({ 'ui-part-code': uiFileBundle });
 const uiPrompt =
-	'Return ui-part-code as an object with a files array covering every judge row in wave dependency order. For each prepared target use its exact path and the complete Svelte source as content. Implement accessible landmarks and labels. No Markdown or bare module text.';
+	'Return ui-part-code as an object with a files array covering every judge row in wave dependency order. For each prepared target use its exact path and the complete Svelte source as content. For each prepared part put exactly one literal data-part="PART" on a regular HTML element in its assigned file, replacing PART with the exact part name. Include each file once. Implement accessible landmarks and labels. No Markdown or bare module text.';
 
 export const uiCodeFields = {
 	schema: uiCode,

@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type {
+	FactoryOutsideAdapter,
 	FactoryRunOptions,
 	FactoryRunReceipt,
 	FactoryRunStepReceipt,
@@ -141,6 +142,20 @@ function checkGateExit(
 	}
 }
 
+// Compare the step's part with the run's original bytes and prepared evidence.
+function moduleHost(host: FactoryOutsideAdapter, bag: FactoryJsonRecord): FactoryOutsideAdapter {
+	return (family, action, request) => {
+		if (family !== 'module-tests' || action !== 'invoke') return host(family, action, request);
+		return host(family, action, {
+			...request,
+			'ui-part-code': bag['ui-part-code'],
+			'prepared-targets': bag['prepared-targets'],
+			'judge-rows': bag['judge-rows'],
+			planSha256: bag.planSha256
+		});
+	};
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -157,6 +172,8 @@ async function runFlowStep(
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
+	const operation = cfg.spec.name + '/' + step.id;
+	const bindModule = !cfg.mock && operation === 'UIBuildFactory/run-module-unit-tests';
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -166,7 +183,7 @@ async function runFlowStep(
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
-			outsideAdapter: calls.outsideAdapter,
+			outsideAdapter: bindModule ? moduleHost(calls.outsideAdapter, ctx.bag) : calls.outsideAdapter,
 			testActions: options.testActions,
 			callFactory: calls.callFactory,
 			paidModel: paidStepModel(ctx.paid, step, first, sample),
