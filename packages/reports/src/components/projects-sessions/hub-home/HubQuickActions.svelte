@@ -7,6 +7,7 @@
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import PageHeader from './PageHeader.svelte';
 	import ScopeSwitch from './ScopeSwitch.svelte';
+	import NotificationList from './NotificationList.svelte';
 	import Modal from '$reports/components/Modal.svelte';
 	let {
 		title,
@@ -98,21 +99,14 @@
 	{/if}
 </hx-div>
 <Modal isOpen={showing} title="Notifications" variant="section" onClose={() => (showing = false)}>
-	<hx-div class="oh-notices" role="region" aria-label="Alerts">
-		{#if alerts.overloaded}<hx-p>Laptop overloaded {alerts.overloaded}</hx-p>{/if}
-		{#if alerts.needsYou}<hx-button type="button" onclick={() => go('tasks')}
-				>{alerts.needsYou} need you</hx-button
-			>{/if}
-		{#if alerts.remindersDue}<hx-button type="button" onclick={() => go('reminders')}
-				>{alerts.remindersDue} {alerts.remindersDue === 1 ? 'reminder' : 'reminders'} due</hx-button
-			>{/if}
-		{#if onOpenVault && alerts.vaultPending}<hx-button
-				type="button"
-				onclick={() => {
+	<NotificationList
+		{alerts}
+		{go}
+		onOpenVault={onOpenVault
+			? () => {
 					showing = false;
 					onOpenVault?.();
-				}}>{alerts.vaultPending} waiting in Vault</hx-button
-			>{/if}
-		{#if !count}<hx-p>No new notifications.</hx-p>{/if}
-	</hx-div>
+				}
+			: undefined}
+	/>
 </Modal>
