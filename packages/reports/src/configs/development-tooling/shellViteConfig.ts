@@ -53,6 +53,7 @@ export default defineConfig(async (): Promise<UserConfig> => {
 							)
 						),
 						$desktop: fileURLToPath(new URL('../../../../desktop/src', import.meta.url)),
+						$hub: fileURLToPath(new URL('../../../../hub/src', import.meta.url)),
 						$shared: fileURLToPath(new URL('../../components', import.meta.url)),
 						$reports: fileURLToPath(new URL('../..', import.meta.url)),
 						'$app/paths': fileURLToPath(

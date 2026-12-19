@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { catalogVisual, type PreviewManifest } from './visualUnits';
 import type { Component } from 'svelte';
 const manifests = import.meta.glob<PreviewManifest>(
@@ -69,14 +70,14 @@ const modules = Object.fromEntries(
 		Object.entries(entries).map(([path, component]) => [path.replace(relative, root), component])
 	)
 );
-const examples = import.meta.glob<Record<string, unknown>>(
+const examples = import.meta.glob<{ example?: Record<string, unknown> }>(
 	'../../../../../hub/src/built/components/**/*.svelte',
-	{ eager: true, import: 'example' }
+	{ eager: true }
 );
 export const builtCases = Object.fromEntries(
 	previewUnits.flatMap(({ id, source }) => {
 		if (!source?.startsWith('packages/hub/src/built/components/')) return [];
-		const input = examples[source.replace('packages/hub/', '../../../../../hub/')];
+		const input = examples[source.replace('packages/hub/', '../../../../../hub/')]?.example;
 		return input ? [[id, input]] : [];
 	})
 );
