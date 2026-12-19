@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { nodeSecretEnvKey } from '../src/lib/projects-sessions/auth/trackerSyncAuth';
 import { startHubWorker, type HubWorkerFixture } from './support/hubWorkerFixture';
@@ -140,5 +143,53 @@ test('numeric run replays update once per machine without scanning archived copi
 		expect(await hub.query('SELECT count(*) n FROM runs')).toEqual([{ n: 5002 }]);
 	} finally {
 		await hub.stop();
+	}
+});
+
+test('MOCK launch checks use a compact replay ledger even with duplicate legacy runs', async () => {
+	const hub = await startHubWorker({ nodeSecrets: { TRACKER_NODE_SECRET_ALPHA: 'mock-alpha' } });
+	try {
+		await hub.send({
+			method: 'POST',
+			path: '/sync/machine',
+			node: 'alpha',
+			secret: 'mock-alpha',
+			text: '{}'
+		});
+		await hub.query(`WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<5000)
+			INSERT INTO runs SELECT n,'alpha','{"item_id":"old","auto_token":"repeat"}',1 FROM seq`);
+		await hub.query(
+			`UPDATE runs SET payload='{"item_id":"new","auto_token":"changed"}' WHERE id='1'`
+		);
+		expect(await hub.query('SELECT item,token FROM started_runs ORDER BY item')).toEqual([
+			{ item: 'new', token: 'changed' },
+			{ item: 'old', token: 'repeat' }
+		]);
+	} finally {
+		await hub.stop();
+	}
+});
+
+test('MOCK migrates archived launches across multiple chunks without deleting history', async () => {
+	const persistPath = mkdtempSync(join(tmpdir(), 'start-history-'));
+	let hub = await startHubWorker({ persistPath });
+	try {
+		const read = () => hub.send({ method: 'GET', path: '/sync/pull?since=0', node: 'alpha' });
+		await read();
+		await hub.query(`WITH RECURSIVE seq(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM seq WHERE n<9000)
+   INSERT INTO runs SELECT n,'alpha',json_object('item_id','task','auto_token',CAST(n%3 AS TEXT)),1 FROM seq`);
+		await hub.query('DELETE FROM started_runs');
+		await hub.query('DELETE FROM start_backfill');
+		await hub.stop();
+		hub = await startHubWorker({ persistPath });
+		expect((await read()).status).toBe(200);
+		await expect
+			.poll(() => hub.query('SELECT cursor,ceiling FROM start_backfill'))
+			.toEqual([{ cursor: 9000, ceiling: 9000 }]);
+		expect(await hub.query('SELECT count(*) n FROM started_runs')).toEqual([{ n: 3 }]);
+		expect(await hub.query('SELECT count(*) n FROM runs')).toEqual([{ n: 9000 }]);
+	} finally {
+		await hub.stop();
+		rmSync(persistPath, { recursive: true, force: true });
 	}
 });

@@ -86,8 +86,8 @@ export function alreadyStarted(sql: SqlStorage, id: string, token: string) {
 	return (
 		sql
 			.exec(
-				`SELECT 1 FROM runs WHERE json_extract(payload,'$.item_id')=?
- AND json_extract(payload,'$.auto_token')=? LIMIT 1`,
+				`SELECT 1 FROM start_backfill WHERE cursor < ceiling
+ UNION ALL SELECT 1 FROM started_runs WHERE item=? AND token=? LIMIT 1`,
 				id,
 				token
 			)
