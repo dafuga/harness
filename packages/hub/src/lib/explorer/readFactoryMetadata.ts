@@ -6,6 +6,7 @@ import type {
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
 	PrototypesServerFactory: ['/api/prototypes/[plan]'],
+	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',
@@ -47,6 +48,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 const WIRED_API_FACTORY_NAMES = new Set([
 	'HubApiGatewayFactory',
 	'PrototypesServerFactory',
+	'SchedulesServerFactory',
 	'QuotaServerFactory',
 	'HomeFactory',
 	'ChatServerFactory',

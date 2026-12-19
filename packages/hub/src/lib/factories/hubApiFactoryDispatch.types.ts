@@ -4,6 +4,7 @@
  */
 export type HubWorkerApiFactoryName =
 	| 'PrototypesServerFactory'
+	| 'SchedulesServerFactory'
 	| 'QuotaServerFactory'
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
