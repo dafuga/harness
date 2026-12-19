@@ -1,4 +1,6 @@
 // @harness-uid u_qw7hofbasq
+import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+import type { ReadHomeProject } from './hubHomeView.types';
 import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 import type { Snippet } from 'svelte';
 import type { HomeChatReceipt } from '../../../lib/projects-sessions/hub-home/hubHome.types';
@@ -121,6 +123,8 @@ export interface PairedReplyItem {
 
 export interface PersonalWorkspaceProps {
 	view: HomeView;
+	readProject?: ReadHomeProject;
+	readExplorer?: () => Promise<ProjectPart[]>;
 	personal?: PersonalWorkspaceSnapshot | null;
 	actions: PersonalWorkspaceActions;
 	open: OpenHomeSection;

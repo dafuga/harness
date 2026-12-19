@@ -29,17 +29,22 @@ const unreadNotices = {
 	}
 };
 
+function activeSnapshot(snapshot?: Workspace['snapshot']) {
+	return snapshot?.project.id ? { [snapshot.project.id]: snapshot } : {};
+}
+
 export function desktopHomeView(
 	home: OwnerHomeSnapshot | null,
-	workspace: Pick<
-		Workspace,
-		| 'projects'
-		| 'projectListReady'
-		| 'busy'
-		| 'switchProject'
-		| 'hubProjectListStatus'
-		| 'localProjectListFailed'
-	>,
+	workspace: Partial<Pick<Workspace, 'snapshot'>> &
+		Pick<
+			Workspace,
+			| 'projects'
+			| 'projectListReady'
+			| 'busy'
+			| 'switchProject'
+			| 'hubProjectListStatus'
+			| 'localProjectListFailed'
+		>,
 	{ settled, now, surface = 'mac' }: DesktopHomeReading
 ): HomeView {
 	const tracker = trackerHome(home, settled, now);
@@ -61,7 +66,7 @@ export function desktopHomeView(
 			...(home ? {} : { boardNotice: unreadNotices[surface][settled ? 'failed' : 'reading'] })
 		},
 		trackerProjects: null,
-		projectSnapshots: {},
+		projectSnapshots: activeSnapshot(workspace.snapshot),
 		work: soonestWork(tracker.overview),
 		owner: true,
 		needsMac: false,

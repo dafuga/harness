@@ -28,6 +28,7 @@
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
@@ -195,6 +196,8 @@
 				accountId={session.actor?.id}
 				accountName={session.actor?.name}
 				bind:this={workspace}
+				{readProject}
+				readExplorer={async () => explorerParts(await api.get('/api/explore'))}
 				{view}
 				personal={personal.snapshot}
 				actions={personal.actions}

@@ -3,6 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
+	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
 	import PlansPage from './PlansPage.svelte';
 	import SettingsPage from './SettingsPage.svelte';
@@ -37,6 +38,8 @@
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	let {
 		view,
+		readProject,
+		readExplorer,
 		personal = null,
 		actions,
 		open,
@@ -180,6 +183,13 @@
 			onClearDetail={() => (navigation.detailAgentId = null)}
 			{actions}
 		/>
+	{:else if activePage === 'projects'}
+		{#key accountId}<ProjectsPage
+				{view}
+				{readProject}
+				{readExplorer}
+				overview={() => open('projects')}
+			/>{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
@@ -194,11 +204,7 @@
 		</SettingsPage>
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
-			<hx-button
-				type="button"
-				class="hp-secondary-btn"
-				onclick={() =>
-					open(activePage === 'projects' || activePage === 'scheduled' ? activePage : 'projects')}
+			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}
 				>Open {activePage}</hx-button
 			>
 		</hx-section>

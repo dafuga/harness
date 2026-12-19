@@ -1,0 +1,170 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import {
+		catalogParts,
+		categories,
+		filterParts,
+		type ProjectPart
+	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import '$reports/lib/styles/hub-home/opus-home.css';
+	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
+	import PartCard from './PartCard.svelte';
+	let {
+		view,
+		readProject,
+		readExplorer,
+		overview
+	}: {
+		view: HomeView;
+		readProject?: ReadHomeProject;
+		readExplorer?: () => Promise<ProjectPart[]>;
+		overview: () => void;
+	} = $props();
+	let chosen = $state<string>();
+	let category = $state<ProjectPart['category']>('Pages');
+	let query = $state('');
+	let explorer = $state<ProjectPart[] | null>(null);
+	let failed = $state(false);
+	let retry = $state(0);
+	const projects = $derived((view.native ? view.native.projects : view.projects) ?? []);
+	const selected = $derived(
+		projects.find((row) => row.id === chosen) ?? (readExplorer ? undefined : projects[0])
+	);
+	const snapshot = $derived(selected ? view.projectSnapshots[selected.id] : undefined);
+	const parts = $derived(selected ? (snapshot ? catalogParts(snapshot) : null) : explorer);
+	const visible = $derived(filterParts(parts ?? [], category, query));
+	$effect(() => {
+		const id = selected?.id;
+		const attempt = retry;
+		let active = true;
+		failed = false;
+		const request = untrack(() => (id ? readProject?.(id) : readExplorer?.()));
+		request?.then(
+			(result) => {
+				if (active && Array.isArray(result)) explorer = result;
+			},
+			() => {
+				if (active && attempt === retry) failed = true;
+			}
+		);
+		return () => {
+			active = false;
+		};
+	});
+	function select(id?: string) {
+		chosen = id;
+		query = '';
+		category = 'Pages';
+	}
+</script>
+
+<hx-section class="oh-page" aria-label="Projects" data-harness-component="projects-page">
+	{#if parts}<hx-p
+			>{selected?.name ?? 'Harness'} · {categories
+				.map((c) => parts.filter((row) => row.category === c).length + ' ' + c.toLowerCase())
+				.join(', ')}</hx-p
+		>{/if}
+	<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
+	<hx-div class="strip">
+		{#if readExplorer}<hx-button type="button" aria-pressed={!selected} onclick={() => select()}
+				>Harness catalog</hx-button
+			>{/if}
+		{#each projects as project (project.id)}
+			<hx-button
+				type="button"
+				aria-pressed={selected?.id === project.id}
+				onclick={() => select(project.id)}>{project.name}</hx-button
+			>
+		{/each}
+	</hx-div>
+	<hx-div class="strip tabs">
+		{#each categories as tab}
+			<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
+				>{tab}</hx-button
+			>
+		{/each}
+		<hx-button type="button" onclick={overview}>Overview</hx-button>
+	</hx-div>
+	{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
+	{#if failed}<hx-p role="status"
+			>{parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'}</hx-p
+		><hx-button type="button" onclick={() => retry++}>Retry</hx-button>{/if}
+	{#if selected && view.native}
+		<hx-button
+			type="button"
+			disabled={view.native.projectBusy}
+			onclick={() => selected && view.native?.openProject(selected.id)}
+			>Open {selected.name}</hx-button
+		>
+	{/if}
+	{#if parts}
+		<hx-div class="cards">
+			{#each visible as part (part.id)}<PartCard {part} />{:else}<hx-p
+					>{query.trim()
+						? 'No matching parts.'
+						: 'No ' + category.toLowerCase() + ' published.'}</hx-p
+				>{/each}
+		</hx-div>
+	{:else if !failed}
+		{#if view.native && selected}<hx-p>Open the project to load its parts.</hx-p>
+		{:else if !selected && !readExplorer && (view.native ? view.native.projects : view.projects) !== null}<hx-p
+				>No projects available.</hx-p
+			>
+		{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
+	{/if}
+</hx-section>
+
+<style>
+	.strip {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 3px;
+	}
+	input,
+	button {
+		color: inherit;
+		font: inherit;
+		font-size: 14px;
+		background: var(--oh-card);
+		border: 1px solid var(--oh-line);
+		border-radius: 24px;
+		padding: 0 14px;
+		min-height: 44px;
+		min-width: 0;
+	}
+	button {
+		cursor: pointer;
+		flex-shrink: 0;
+		font-weight: 600;
+		min-width: max-content;
+	}
+	button[aria-pressed='true'] {
+		color: var(--oh-warn);
+		border-color: currentColor;
+		background: color-mix(in srgb, var(--oh-warn) 12%, transparent);
+	}
+	.cards {
+		display: grid;
+		gap: 14px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		align-items: start;
+	}
+	.tabs {
+		gap: 2px;
+		border-radius: 25px;
+		background: var(--oh-card);
+	}
+	.tabs button {
+		font-size: 12.5px;
+		padding: 0 8px;
+		border: none;
+		flex-grow: 1;
+	}
+	.tabs button[aria-pressed='true'] {
+		color: inherit;
+		background: var(--oh-line);
+	}
+</style>
