@@ -22,6 +22,7 @@ import { readTrackerSlotState, slotAlertKinds } from './trackerSlotInvariants';
 import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
+import { stallAlertKind } from './trackerStallEvents';
 import { trackerWatchdogPort } from './trackerWatchdogPort';
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import { trackerContextLimits } from './trackerHandoffTarget';
@@ -130,7 +131,10 @@ function localAlerts(
 }
 /** A monitor may target a finished or missing item; its message must still be read. */
 function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
-	return trackerCosInboxKinds.has(kind) && now - at < trackerCosInboxRetention;
+	return (
+		(kind === stallAlertKind || trackerCosInboxKinds.has(kind)) &&
+		now - at < trackerCosInboxRetention
+	);
 }
 
 function stillApplies(

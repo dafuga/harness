@@ -13,7 +13,7 @@ import type { WatchdogScan } from '../WatchdogPaneService.types';
 import { publishTrackerSlotAlerts } from './trackerSlotAlerts';
 import { queueIdleWork } from './trackerWatchLaunchRequests';
 import { recordStartupAlerts } from './trackerHostWatchdogAlerts';
-import { applyIdleDecision } from './trackerHostWatchdogIdle';
+import { applyIdleDecision, resumeIdleSessions } from './trackerHostWatchdogIdle';
 import {
 	activeWatchdogItem,
 	finishObservedRuns,
@@ -133,7 +133,7 @@ async function inspectHostSessions(
 		signal
 	);
 	const handled = await settleSessions(
-		{ store, driver },
+		{ store, driver, items },
 		{ snapshot, canRelaunch: Boolean(launch), settle, waking },
 		signal
 	);
@@ -152,9 +152,9 @@ async function inspectHostSessions(
 	}
 }
 
-/** Panes taken by a context handoff or a finished report get no idle check-in. */
+/** Handoffs, resumed waits and finished reports take precedence over a generic idle check-in. */
 async function settleSessions(
-	{ store, driver }: Pick<WatchdogSessionHost, 'store' | 'driver'>,
+	{ store, driver, items }: WatchdogSessionHost,
 	{
 		snapshot,
 		canRelaunch,
@@ -174,6 +174,7 @@ async function settleSessions(
 		{ ...snapshot, canRelaunch },
 		signal
 	);
+	await resumeIdleSessions({ store, driver, items }, snapshot, handoffs, signal);
 	if (!settle) return handoffs;
 	const reported = await finishReportedRuns(
 		store,
