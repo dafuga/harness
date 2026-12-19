@@ -2,7 +2,7 @@
 	"name": "hub-pending-run",
 	"goal": "Prove a pending Hub chat cannot appear on a different item or replacement run of the same agent.",
 	"createdAt": "2026-12-19T18:36:34.417Z",
-	"updatedAt": "2026-12-19T18:38:03.523Z",
+	"updatedAt": "2026-12-19T18:39:57.357Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,12 +34,16 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:38:05.340Z",
+			"evidence": "Require original item and exact run when matching pending direct messages."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:39:57.357Z",
+			"evidence": "Unchanged clean snapshot test passed on exact item and replacement run."
 		},
 		{
 			"id": "siblings",
