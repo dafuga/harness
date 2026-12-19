@@ -102,4 +102,43 @@ test('never report success on missing, failed or unavailable receipts', async ()
 			throw Error('private');
 		})
 	).toEqual({ status: 'unavailable' });
+	expect(
+		await AgentsServerFactory(body, scope, async () => ({
+			...ack,
+			position: Number.MAX_SAFE_INTEGER + 1
+		}))
+	).toEqual({ status: 'unconfirmed' });
+});
+
+test('replays stored receipt after state transition or offline without IO', async () => {
+	const host = vi.fn();
+	const paused = { ...scope, state: 'paused', online: false, receipt: ack } as const;
+	expect(await AgentsServerFactory(body, paused, host)).toEqual({
+		status: 'paused',
+		run: 'mac#42',
+		position: 7
+	});
+	expect(await AgentsServerFactory(body, { ...paused, allowed: [] }, host)).toEqual({
+		status: 'denied'
+	});
+	expect(await AgentsServerFactory(body, { ...paused, receipt: null }, host)).toEqual({
+		status: 'unconfirmed'
+	});
+	expect(
+		await AgentsServerFactory(body, { ...paused, receipt: { ...ack, correlation: 'other' } }, host)
+	).toEqual({ status: 'unconfirmed' });
+	expect(host).not.toHaveBeenCalled();
+});
+
+test('aligns host grammar with run prefix', async () => {
+	const host = vi.fn();
+	for (const badHost of ['mac:1', 'host@lab'])
+		expect(
+			await AgentsServerFactory(
+				{ ...body, host: badHost, run: `${badHost}#42` },
+				{ ...scope, host: badHost, run: `${badHost}#42` },
+				host
+			)
+		).toEqual({ status: 'denied' });
+	expect(host).not.toHaveBeenCalled();
 });

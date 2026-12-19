@@ -168,13 +168,19 @@ test('run controls require write authority, scoped host and an exact current tar
 test('an identical retry uses the executor receipt and refuses a mismatched replay', async () => {
 	const f = fixture();
 	let receipt: unknown;
-	const port = { ...f.executor, runScope: async () => ({ ...current, receipt }) };
-	f.executor.execute.mockImplementation(
-		async ({ intent }) => (receipt = { ...intent, state: 'paused' })
-	);
+	let state: 'running' | 'paused' = 'running';
+	let online = true;
+	const port = { ...f.executor, runScope: async () => ({ ...current, state, online, receipt }) };
+	f.executor.execute.mockImplementation(async ({ intent }) => {
+		state = 'paused';
+		online = false;
+		return (receipt = { ...intent, state: 'paused' });
+	});
 	expect((await f.handle(pause, port)).status).toBe(200);
 	expect((await f.handle(pause, port)).status).toBe(200);
 	receipt = { ...current, correlation: 'other' };
+	expect((await f.handle(pause, port)).status).toBe(502);
+	receipt = null;
 	expect((await f.handle(pause, port)).status).toBe(502);
 	expect(f.executor.execute).toHaveBeenCalledTimes(1);
 });
@@ -191,23 +197,28 @@ test('loss of membership during scoped execution revokes and withholds the recei
 	expect(f.executor.revoke).toHaveBeenCalledWith(outsider.id, project.id);
 });
 
-test('overlapping retries share one authenticated executor call', async () => {
+test('overlapping retries coalesce identical payloads and reject conflicting payloads', async () => {
 	const f = fixture();
-	const port = { ...f.executor, runScope: async () => current };
+	const port = { ...f.executor, runScope: async () => ({ ...current, state: 'ready' as const }) };
 	let finish!: () => void;
 	const gate = new Promise<void>((resolve) => {
 		finish = resolve;
 	});
 	f.executor.execute.mockImplementation(async ({ intent }) => {
 		await gate;
-		return { ...intent, state: 'paused' };
+		return { ...intent, state: 'running' };
 	});
-	const requests = [f.handle(pause, port), f.handle(pause, port)];
+	const reordered = {
+		...start,
+		input: Object.fromEntries(Object.entries(start.input).reverse())
+	};
+	const conflict = { ...start, input: { ...start.input, text: 'Different prompt' } };
+	const requests = [f.handle(start, port), f.handle(reordered, port), f.handle(conflict, port)];
 	try {
 		await vi.waitFor(() => expect(port.execute).toHaveBeenCalledTimes(1));
 	} finally {
 		finish();
 	}
-	expect((await Promise.all(requests)).map((response) => response.status)).toEqual([200, 200]);
+	expect((await Promise.all(requests)).map((response) => response.status)).toEqual([200, 200, 409]);
 	expect(port.execute).toHaveBeenCalledTimes(1);
 });

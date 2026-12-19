@@ -5,6 +5,17 @@ import { IpcRequestValidator } from '../../../../../../desktop/src/validators/de
 import { channels } from '../../../../../../desktop/src/models/DesktopBridge.types';
 import { hubBody, hubHttp } from '../../../../utils/networking-security/hub-http/hubHttp';
 import { hubFail } from '../../../../utils/development-tooling/hubJson';
+const controlMethods = new Set(['pauseRun', 'resumeRun', 'runStatus']);
+const agentMethods = new Set([
+	'providers',
+	'startRun',
+	'cancelRun',
+	'events',
+	'openThread',
+	'approve',
+	'createPlan'
+]);
+
 /** Membership is read for every operation. Write never confers owner administration. */
 export class HubAgentController {
 	constructor(private context: Context) {}
@@ -46,20 +57,8 @@ export class HubAgentController {
 
 	private async payload(method: string, body: Record<string, unknown>): Promise<unknown> {
 		const { projectId, projection, actor } = this.context;
-		if (['pauseRun', 'resumeRun', 'runStatus'].includes(method))
-			return controlPayload(body) ?? hubFail('invalid-input');
-		if (
-			![
-				'providers',
-				'startRun',
-				'cancelRun',
-				'events',
-				'openThread',
-				'approve',
-				'createPlan'
-			].includes(method)
-		)
-			return hubFail('invalid-input');
+		if (controlMethods.has(method)) return controlPayload(body) ?? hubFail('invalid-input');
+		if (!agentMethods.has(method)) return hubFail('invalid-input');
 		const input = agentInput(body.input, projectId);
 		if (method === 'events') return eventCursor(input);
 		const parsed = new IpcRequestValidator().parse(channels[method as keyof typeof channels], {
