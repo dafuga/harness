@@ -1,0 +1,120 @@
+[
+	{
+		"id": "self-review-design:call",
+		"lane": "call",
+		"description": "Verify self-review-design returns declared outputs [approvedDesign, changedPageIds] for valid draftDesign and previousDesign, computing changedPageIds by comparing with previousDesign including all new pages.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		],
+		"expectedOutputFields": [
+			"approvedDesign",
+			"changedPageIds"
+		]
+	},
+	{
+		"id": "self-review-design:failure-invalid-request",
+		"lane": "failure",
+		"description": "Verify self-review-design refuses with INVALID_REQUEST when draftDesign or previousDesign is missing or malformed as a request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-invalid-schema",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects INVALID_SCHEMA when draftDesign does not conform to the design schema.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-broken-navigation",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects BROKEN_NAVIGATION when draftDesign contains navigation to a missing page.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-missing-mock-action",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects MISSING_MOCK_ACTION when draftDesign references a mock action that is not provided.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-duplicate-ids",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects DUPLICATE_IDS when draftDesign contains duplicate page or element IDs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-lost-pages",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects LOST_PAGES when draftDesign drops pages present in previousDesign.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:failure-no-change",
+		"lane": "failure",
+		"description": "Verify self-review-design rejects NO_CHANGE when draftDesign is identical to previousDesign with no changed or new pages.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions for self-review-design reach approved on valid draftDesign and failed on each rejection error using previousDesign comparison.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		]
+	},
+	{
+		"id": "self-review-design:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PrototypeFactory feeding draftDesign and previousDesign through self-review-design to approvedDesign and changedPageIds.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"draftDesign",
+			"previousDesign"
+		],
+		"expectedOutputFields": [
+			"approvedDesign",
+			"changedPageIds"
+		]
+	}
+]

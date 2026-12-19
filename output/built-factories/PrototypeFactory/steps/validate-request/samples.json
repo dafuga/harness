@@ -1,0 +1,45 @@
+{
+	"validate-request:call": {
+		"requestText": "Build a sample page with navigation from Home to Details and a mock button action.",
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/"
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details"
+				}
+			],
+			"navigation": [
+				{
+					"from": "home",
+					"to": "details"
+				}
+			],
+			"elements": [
+				{
+					"id": "btn-details",
+					"type": "button",
+					"label": "Details",
+					"mockAction": "navigate:details"
+				}
+			]
+		}
+	},
+	"validate-request:failure": {
+		"requestText": "   ",
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/"
+				}
+			]
+		}
+	}
+}

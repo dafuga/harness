@@ -1,0 +1,995 @@
+{
+	"self-review-design:call": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Old welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Old mock record"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-request": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-schema": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Old welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Old"
+								}
+							]
+						}
+					],
+					"elements": []
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	},
+	"self-review-design:failure-broken-navigation": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-missing",
+							"type": "button",
+							"label": "Missing",
+							"mockAction": "navigate:missing-page",
+							"action": {
+								"type": "navigate",
+								"target": "missing-page"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-missing-mock-action": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Old welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Old"
+								}
+							]
+						}
+					],
+					"elements": []
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	},
+	"self-review-design:failure-duplicate-ids": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				},
+				{
+					"id": "home",
+					"title": "Home again",
+					"path": "/home-again",
+					"sections": [
+						{
+							"id": "home-again-main",
+							"title": "Again",
+							"mockRecords": [
+								{
+									"id": "record-home-again-1",
+									"title": "Again item",
+									"summary": "Mock"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": []
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	},
+	"self-review-design:failure-lost-pages": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome changed",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": []
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	},
+	"self-review-design:failure-no-change": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:transition": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Old welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Old"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	},
+	"self-review-design:flow-replay": {
+		"draftDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Mock record for Home"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				},
+				{
+					"id": "details",
+					"title": "Details",
+					"path": "/details",
+					"sections": [
+						{
+							"id": "details-main",
+							"title": "Details",
+							"mockRecords": [
+								{
+									"id": "record-details-1",
+									"title": "Detail item",
+									"summary": "Mock record for Details"
+								}
+							]
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"pages": [
+				{
+					"id": "home",
+					"title": "Home",
+					"path": "/",
+					"sections": [
+						{
+							"id": "home-intro",
+							"title": "Old welcome",
+							"mockRecords": [
+								{
+									"id": "record-home-1",
+									"title": "Sample item",
+									"summary": "Old"
+								}
+							]
+						}
+					],
+					"elements": []
+				}
+			]
+		}
+	}
+}

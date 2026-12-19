@@ -1,0 +1,290 @@
+{
+	"draw-pages:ai-success": {
+		"validatedRequest": {
+			"requestText": "Build a sample page with navigation from Home to Details and a mock button action.",
+			"previousDesign": {
+				"pages": [
+					{
+						"id": "home",
+						"title": "Home",
+						"path": "/"
+					},
+					{
+						"id": "details",
+						"title": "Details",
+						"path": "/details"
+					}
+				],
+				"navigation": [
+					{
+						"from": "home",
+						"to": "details"
+					}
+				],
+				"elements": [
+					{
+						"id": "btn-details",
+						"type": "button",
+						"label": "Details",
+						"mockAction": "navigate:details"
+					}
+				]
+			}
+		},
+		"$model": {
+			"reply": {
+				"draftDesign": {
+					"pages": [
+						{
+							"id": "home",
+							"title": "Home",
+							"path": "/",
+							"sections": [
+								{
+									"id": "home-intro",
+									"title": "Welcome",
+									"mockRecords": [
+										{
+											"id": "record-home-1",
+											"title": "Sample item",
+											"summary": "Mock record for Home"
+										}
+									]
+								}
+							],
+							"elements": [
+								{
+									"id": "btn-details",
+									"type": "button",
+									"label": "Details",
+									"mockAction": "navigate:details",
+									"action": {
+										"type": "navigate",
+										"target": "details"
+									}
+								}
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"path": "/details",
+							"sections": [
+								{
+									"id": "details-main",
+									"title": "Details",
+									"mockRecords": [
+										{
+											"id": "record-details-1",
+											"title": "Detail sample",
+											"summary": "Mock record for Details"
+										}
+									]
+								}
+							],
+							"elements": [
+								{
+									"id": "btn-home",
+									"type": "button",
+									"label": "Home",
+									"mockAction": "navigate:home",
+									"action": {
+										"type": "navigate",
+										"target": "home"
+									}
+								}
+							]
+						}
+					],
+					"navigation": [
+						{
+							"from": "home",
+							"to": "details"
+						},
+						{
+							"from": "details",
+							"to": "home"
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						},
+						{
+							"id": "btn-home",
+							"type": "button",
+							"label": "Home",
+							"mockAction": "navigate:home",
+							"action": {
+								"type": "navigate",
+								"target": "home"
+							}
+						}
+					]
+				}
+			}
+		}
+	},
+	"draw-pages:ai-refused": {
+		"validatedRequest": {
+			"requestText": "Build a sample page with navigation from Home to Details and a mock button action.",
+			"previousDesign": {
+				"pages": [
+					{
+						"id": "home",
+						"title": "Home",
+						"path": "/"
+					},
+					{
+						"id": "details",
+						"title": "Details",
+						"path": "/details"
+					}
+				],
+				"navigation": [
+					{
+						"from": "home",
+						"to": "details"
+					}
+				],
+				"elements": [
+					{
+						"id": "btn-details",
+						"type": "button",
+						"label": "Details",
+						"mockAction": "navigate:details"
+					}
+				]
+			}
+		},
+		"$model": {
+			"reply": {
+				"draftDesign": {
+					"pages": [
+						{
+							"id": "home",
+							"title": "Home",
+							"path": "/",
+							"sections": [
+								{
+									"id": "home-intro",
+									"title": "Welcome",
+									"mockRecords": [
+										{
+											"id": "record-home-1",
+											"title": "Sample item",
+											"summary": "Mock record for Home"
+										}
+									]
+								}
+							],
+							"elements": [
+								{
+									"id": "btn-details",
+									"type": "button",
+									"label": "Details",
+									"mockAction": "navigate:details",
+									"action": {
+										"type": "navigate",
+										"target": "details"
+									}
+								}
+							]
+						},
+						{
+							"id": "details",
+							"title": "Details",
+							"path": "/details",
+							"sections": [
+								{
+									"id": "details-main",
+									"title": "Details",
+									"mockRecords": [
+										{
+											"id": "record-details-1",
+											"title": "Detail sample",
+											"summary": "Mock record for Details"
+										}
+									]
+								}
+							],
+							"elements": [
+								{
+									"id": "btn-home",
+									"type": "button",
+									"label": "Home",
+									"mockAction": "navigate:home",
+									"action": {
+										"type": "navigate",
+										"target": "home"
+									}
+								}
+							]
+						}
+					],
+					"navigation": [
+						{
+							"from": "home",
+							"to": "settings"
+						}
+					],
+					"elements": [
+						{
+							"id": "btn-details",
+							"type": "button",
+							"label": "Details",
+							"mockAction": "navigate:details",
+							"action": {
+								"type": "navigate",
+								"target": "details"
+							}
+						}
+					]
+				}
+			}
+		}
+	},
+	"draw-pages:ai-failure": {
+		"validatedRequest": {
+			"requestText": "Build a sample page with navigation from Home to Details and a mock button action.",
+			"previousDesign": {
+				"pages": [
+					{
+						"id": "home",
+						"title": "Home",
+						"path": "/"
+					},
+					{
+						"id": "details",
+						"title": "Details",
+						"path": "/details"
+					}
+				],
+				"navigation": [
+					{
+						"from": "home",
+						"to": "details"
+					}
+				],
+				"elements": [
+					{
+						"id": "btn-details",
+						"type": "button",
+						"label": "Details",
+						"mockAction": "navigate:details"
+					}
+				]
+			}
+		},
+		"$model": {
+			"error": "MODEL_UNAVAILABLE"
+		}
+	}
+}
