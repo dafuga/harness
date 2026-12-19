@@ -1,4 +1,5 @@
 // @harness-uid u_pxp6bdo5z4
+import { agentControl, controlPayload } from '../../../../lib/factories/AgentsServerFactory';
 import type { Context } from './HubAgentController.types';
 import { IpcRequestValidator } from '../../../../../../desktop/src/validators/development-tooling/IpcRequestValidator';
 import { channels } from '../../../../../../desktop/src/models/DesktopBridge.types';
@@ -23,9 +24,12 @@ export class HubAgentController {
 			await this.authorize();
 		};
 		await authorize();
-		const result = await executor.execute({ project, actor, method, payload, authorize });
+		const input = { project, actor, method, payload, authorize };
+		const response =
+			(await agentControl(executor, input, body.requestId)) ??
+			hubHttp(await executor.execute(input));
 		await authorize();
-		return hubHttp(result);
+		return response;
 	}
 	private async authorize() {
 		const { api, actor, projectId, executor } = this.context;
@@ -42,6 +46,8 @@ export class HubAgentController {
 
 	private async payload(method: string, body: Record<string, unknown>): Promise<unknown> {
 		const { projectId, projection, actor } = this.context;
+		if (['pauseRun', 'resumeRun', 'runStatus'].includes(method))
+			return controlPayload(body) ?? hubFail('invalid-input');
 		if (
 			![
 				'providers',

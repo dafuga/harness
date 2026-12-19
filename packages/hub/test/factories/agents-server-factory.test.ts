@@ -1,10 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { agentsRoute, AgentsServerFactory } from '../../src/lib/factories/AgentsServerFactory';
-import { POST } from '../../src/routes/api/hub-home/agents/+server';
-import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
-import { OTHER, overviewFixture } from '../support/trackerOverviewFixture';
-import { homeRequest } from '../support/hubHomeFixture';
-
+import { AgentsServerFactory } from '../../src/lib/factories/AgentsServerFactory';
 const target = { actor: 'owner', account: 'account', task: 'task', host: 'mac', run: 'mac#42' };
 const scope = {
 	...target,
@@ -16,22 +11,6 @@ const scope = {
 } as const;
 const body = { ...target, correlation: 'operation', action: 'pause' };
 const ack = { ...body, state: 'paused', position: 7 };
-
-test('membership delegates to real Home owner checks, storage and removal', async () => {
-	const fixture = overviewFixture();
-	const handler = agentsRoute(({ request }) => serveHubHome(request, fixture.homeDeps()));
-	const cookie = await fixture.browser();
-	const change = (method: string, session = cookie) =>
-		handler({ request: homeRequest(method, { cookie: session }, '/agents', { id: 'harbor' }) });
-	expect((await change('POST', await fixture.browser(OTHER))).status).toBe(404);
-	expect(await (await change('POST')).json()).toEqual({ controlled: ['harbor'] });
-	expect(await (await change('DELETE')).json()).toEqual({ controlled: [] });
-});
-
-test('route rejects another Home operation before dispatch', async () => {
-	const request = homeRequest('POST', {}, '/chat', {});
-	expect((await POST({ request })).status).toBe(404);
-});
 
 test.each([
 	'actor',

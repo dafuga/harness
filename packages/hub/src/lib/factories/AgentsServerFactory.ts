@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { HubApiFactoryHandler } from './hubApiFactoryDispatch.types';
+import type { HubAgentPort } from '../../controllers/HubAgentController';
+import { hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:@-]{0,127}$/);
 const action = z.enum(['start', 'pause', 'resume', 'status']);
@@ -13,7 +14,7 @@ const request = z.strictObject({
 	action
 });
 type Intent = z.infer<typeof request>;
-type Authority = Omit<Intent, 'action'> & {
+export type Authority = Omit<Intent, 'action'> & {
 	allowed: readonly Intent['action'][];
 	online: boolean;
 	state: 'ready' | 'running' | 'paused' | 'stalled';
@@ -26,23 +27,6 @@ const receipt = request.extend({
 });
 const required = { start: ['ready'], pause: ['running'], resume: ['paused', 'stalled'] } as const;
 const success = { start: 'running', pause: 'paused', resume: 'running' } as const;
-
-/** Only session membership uses the legacy route. Keep owner resolution and writes in Home. */
-export function agentsRoute(dispatch: HubApiFactoryHandler): HubApiFactoryHandler {
-	return async (event) => {
-		const url = new URL(event.request.url);
-		if (
-			url.pathname !== '/api/hub-home/agents' ||
-			url.search ||
-			!['POST', 'DELETE'].includes(event.request.method)
-		)
-			return Response.json(
-				{ error: 'not-found' },
-				{ status: 404, headers: { 'Cache-Control': 'private, no-store' } }
-			);
-		return dispatch(event);
-	};
-}
 
 /** Authority comes from the authenticated handler and current run, never from the body.
  * Only the bound host adapter may supply a receipt. It owns IO and correlation deduplication.
@@ -90,4 +74,73 @@ function matches(intent: Intent, result: z.infer<typeof receipt>, position: numb
 			result.state === 'stalled' ||
 			result.state === success[intent.action])
 	);
+}
+
+const control = z.strictObject({
+	method: z.enum(['pauseRun', 'resumeRun', 'runStatus']),
+	requestId: z.string().uuid(),
+	input: z.strictObject({ runId: request.shape.run })
+});
+export function controlPayload(body: unknown) {
+	return control.safeParse(body).data?.input;
+}
+
+type Execution = Parameters<HubAgentPort['execute']>[0];
+const actions = new Map<string, Intent['action']>([
+	['startRun', 'start'],
+	['pauseRun', 'pause'],
+	['resumeRun', 'resume'],
+	['runStatus', 'status']
+]);
+
+/** Existing executors keep their original start protocol. New controls require a scoped executor. */
+export async function agentControl(port: HubAgentPort, input: Execution, requestId: unknown) {
+	const action = actions.get(input.method);
+	if (!action || (action === 'start' && !port.runScope)) return null;
+	if (!port.runScope || typeof requestId !== 'string')
+		return hubHttp({ error: 'executor-offline' }, 503);
+	const scope = await port.runScope(input, requestId);
+	if (!scope) return hubHttp({ error: 'forbidden' }, 403);
+	const run = action === 'start' ? scope.run : (input.payload as { runId: string }).runId;
+	const body = {
+		actor: input.actor.id,
+		account: input.project.id,
+		task: scope.task,
+		host: scope.host,
+		run,
+		action,
+		correlation: requestId
+	};
+	await input.authorize();
+	const result = await AgentsServerFactory(body, scope, async (intent) => {
+		if (scope.receipt !== undefined) return scope.receipt;
+		return dispatchOnce(port, input, intent);
+	});
+	if (result.status === 'denied') return hubHttp({ error: 'forbidden' }, 403);
+	if (result.status === 'unconfirmed' || result.status === 'unavailable')
+		return hubHttp(result, 502);
+	if (result.status === 'waiting-for-computer') return hubHttp(result, 202);
+	if (result.status === 'failed') return hubHttp(result, 409);
+	return hubHttp({ ...result, runId: run });
+}
+
+// Coalesce concurrent requests on this executor. Durable replay belongs to its receipt store.
+const pending = new WeakMap<
+	HubAgentPort,
+	Map<string, { fingerprint: string; reply: Promise<unknown> }>
+>();
+function dispatchOnce(
+	port: HubAgentPort,
+	input: Execution,
+	intent: NonNullable<Execution['intent']>
+) {
+	const requests = pending.get(port) ?? new Map();
+	pending.set(port, requests);
+	const key = JSON.stringify([intent.actor, intent.account, intent.correlation]);
+	const fingerprint = JSON.stringify([intent, input.payload]);
+	const active = requests.get(key);
+	if (active) return active.fingerprint === fingerprint ? active.reply : null;
+	const reply = port.execute({ ...input, intent }).finally(() => requests.delete(key));
+	requests.set(key, { fingerprint, reply });
+	return reply;
 }

@@ -1,58 +1,9 @@
 import { measureWorkload } from '../../../../test/support/measureWorkload';
 import { expect } from '../../../../test/verificationExpect';
 import { test, vi } from 'vitest';
-import type { ProjectSummary } from 'collaboration';
-import { HubAgentController, type HubAgentPort } from '../../src/controllers/HubAgentController';
-import { outsider, project, commit, projectionFixture } from '../support/projectionFixture';
-
-const origin = 'https://fixture.example';
-const start = {
-	method: 'startRun',
-	requestId: '8775318f-d765-4e78-9d40-6cb92e1f6b11',
-	revision: { branch: 'feat/a/b', commit },
-	input: {
-		intent: 'task',
-		mode: 'ask',
-		category: 'functions',
-		projectId: project.id,
-		provider: 'codex',
-		model: 'fixture-model',
-		effort: null,
-		text: 'Inspect the project',
-		branch: 'feat/a/b',
-		commit
-	}
-};
-function fixture(role: ProjectSummary['role'] = 'writer') {
-	const f = projectionFixture();
-	f.records.members.push({
-		projectId: project.id,
-		actorId: outsider.id,
-		name: outsider.name,
-		email: outsider.email,
-		role
-	});
-	const execute = vi.fn<HubAgentPort['execute']>().mockResolvedValue({ runId: 'run' });
-	const executor = {
-		available: vi.fn().mockResolvedValue(true),
-		revoke: vi.fn().mockResolvedValue(undefined),
-		execute
-	};
-	const handle = (body: unknown = start, port: HubAgentPort | undefined = executor) =>
-		new HubAgentController({
-			api: f.api,
-			projection: f.projection,
-			actor: outsider,
-			projectId: project.id,
-			executor: port,
-			request: new Request(`${origin}/api/projects/${project.id}/agent`, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json', origin },
-				body: JSON.stringify(body)
-			})
-		}).handle();
-	return { ...f, executor, handle };
-}
+import { HubAgentController } from '../../src/controllers/HubAgentController';
+import { outsider, project } from '../support/projectionFixture';
+import { fixture, origin, start } from '../support/hubAgentFixture';
 
 test.each(['viewer', 'commenter'] as const)(
 	'%s cannot execute and its existing runs are revoked',
@@ -145,3 +96,118 @@ test('contract proposals reach only an authorized executor at the verified branc
 			f.handle({ ...definition, revision: { ...start.revision, commit: 'b'.repeat(40) } })
 		).rejects.toMatchObject({ code: 'revision-mismatch' });
 	}));
+
+const pause = { method: 'pauseRun', requestId: start.requestId, input: { runId: 'mac#42' } };
+const current = {
+	actor: outsider.id,
+	account: project.id,
+	task: 'item',
+	host: 'mac',
+	run: 'mac#42',
+	correlation: start.requestId,
+	position: 3,
+	online: true,
+	state: 'running',
+	allowed: ['pause', 'start', 'resume', 'status']
+} as const;
+
+test.each([
+	[start, 'ready', 'running'],
+	[pause, 'running', 'paused'],
+	[{ ...pause, method: 'resumeRun' }, 'stalled', 'running'],
+	[{ ...pause, method: 'runStatus' }, 'running', 'running']
+] as const)(
+	'bound executor verifies %o against current project and returns a receipt',
+	async (body, state, next) => {
+		const f = fixture();
+		const runScope = vi.fn().mockResolvedValue({ ...current, state });
+		f.executor.execute.mockImplementation(async ({ intent, authorize }) => {
+			await authorize();
+			return { ...intent, state: next };
+		});
+		const response = await f.handle(body, { ...f.executor, runScope });
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({ runId: 'mac#42', position: 3, status: next });
+		expect(runScope).toHaveBeenCalledWith(
+			expect.objectContaining({
+				actor: outsider,
+				project: expect.objectContaining({ id: project.id })
+			}),
+			start.requestId
+		);
+	}
+);
+
+test('run controls require write authority, scoped host and an exact current target', async () => {
+	const f = fixture();
+	const runScope = vi.fn().mockResolvedValue(current);
+	const port = { ...f.executor, runScope };
+	await expect(fixture('viewer').handle(pause, port)).rejects.toMatchObject({ code: 'forbidden' });
+	expect(runScope).not.toHaveBeenCalled();
+	expect((await f.handle(pause)).status).toBe(503);
+	await expect(
+		f.handle({ ...pause, input: { ...pause.input, host: 'other' } }, port)
+	).rejects.toMatchObject({ code: 'invalid-input' });
+	for (const patch of [
+		{ actor: 'other' },
+		{ account: 'another' },
+		{ host: 'other' },
+		{ run: 'mac#43' },
+		{ allowed: [] }
+	]) {
+		runScope.mockResolvedValueOnce({ ...current, ...patch });
+		expect((await f.handle(pause, port)).status).toBe(403);
+	}
+	runScope.mockResolvedValueOnce({ ...current, online: false });
+	const waiting = await f.handle(pause, port);
+	expect(waiting.status).toBe(202);
+	expect(await waiting.json()).toMatchObject({ host: 'mac', status: 'waiting-for-computer' });
+	expect(f.executor.execute).not.toHaveBeenCalled();
+});
+
+test('an identical retry uses the executor receipt and refuses a mismatched replay', async () => {
+	const f = fixture();
+	let receipt: unknown;
+	const port = { ...f.executor, runScope: async () => ({ ...current, receipt }) };
+	f.executor.execute.mockImplementation(
+		async ({ intent }) => (receipt = { ...intent, state: 'paused' })
+	);
+	expect((await f.handle(pause, port)).status).toBe(200);
+	expect((await f.handle(pause, port)).status).toBe(200);
+	receipt = { ...current, correlation: 'other' };
+	expect((await f.handle(pause, port)).status).toBe(502);
+	expect(f.executor.execute).toHaveBeenCalledTimes(1);
+});
+
+test('loss of membership during scoped execution revokes and withholds the receipt', async () => {
+	const f = fixture();
+	f.executor.execute.mockImplementation(async ({ intent }) => {
+		f.records.members = f.records.members.filter((m) => m.actorId !== outsider.id);
+		return { ...intent, state: 'paused' };
+	});
+	await expect(
+		f.handle(pause, { ...f.executor, runScope: async () => current })
+	).rejects.toMatchObject({ code: 'forbidden' });
+	expect(f.executor.revoke).toHaveBeenCalledWith(outsider.id, project.id);
+});
+
+test('overlapping retries share one authenticated executor call', async () => {
+	const f = fixture();
+	const port = { ...f.executor, runScope: async () => current };
+	let finish!: () => void;
+	const gate = new Promise<void>((resolve) => {
+		finish = resolve;
+	});
+	f.executor.execute.mockImplementation(async ({ intent }) => {
+		await gate;
+		return { ...intent, state: 'paused' };
+	});
+	const requests = [f.handle(pause, port), f.handle(pause, port)];
+	try {
+		await vi.waitFor(() => expect(port.execute).toHaveBeenCalledTimes(1));
+	} finally {
+		finish();
+	}
+	expect((await Promise.all(requests)).map((response) => response.status)).toEqual([200, 200]);
+	expect(port.execute).toHaveBeenCalledTimes(1);
+});
