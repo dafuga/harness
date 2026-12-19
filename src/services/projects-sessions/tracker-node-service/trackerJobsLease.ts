@@ -84,6 +84,8 @@ function fenceClient(
 				known.set(job, reply.generation);
 				if (!reply.allowed) {
 					if (reply.generation !== held || !reply.expiresAt) return undefined;
+					// A stranded 25s poll can outlive the cursor retry window.
+					if (store.getMeta('pull_cursor') === String(cursor)) link.interruptPull?.();
 					continue;
 				}
 				if (reply.generation !== generation + Number(action === 'acquire'))

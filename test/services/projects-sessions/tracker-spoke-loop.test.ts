@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import { trackerUpstreamLink } from '../../../src/services/projects-sessions/tracker-node-service/trackerUpstreamLink';
 import { TrackerNodeTransportError } from '../../../src/services/projects-sessions/tracker-node-service/TrackerNodeTransportError';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
@@ -162,6 +164,47 @@ test('primary retries the identical journal batch once after a lost receipt', as
 		expect(loop.status().lastError).toBeNull();
 	} finally {
 		stop.abort();
+		await running;
+		db.close();
+	}
+});
+
+test('a renewal wake replaces a blocked HTTP poll with one immediate signed read', async () => {
+	const db = new DatabaseSync(':memory:');
+	const store = new TrackerPersistenceService(db, 'daniel-primary-mbp');
+	const stop = new AbortController();
+	const paths: string[] = [];
+	const server = createServer((request, response) => {
+		paths.push(request.url!);
+		if (paths.length === 1 || paths.length === 3)
+			response.end(
+				JSON.stringify({ hub: 'fixture-hub', db_id: 'fixture-hub', ops: [], max: 0, last: 0 })
+			);
+	});
+	server.listen(0, '127.0.0.1');
+	await once(server, 'listening');
+	const address = server.address();
+	if (!address || typeof address === 'string') throw new Error('fixture failed to bind');
+	const link = trackerUpstreamLink(
+		{ url: 'http://127.0.0.1:' + address.port, nodeScoped: true },
+		'synthetic-spoke-loop-key',
+		'hub',
+		false
+	);
+	const errors = vi.fn();
+	const loop = new TrackerSpokeLoopService({ ...link, store, onError: errors });
+	const running = loop.run(stop.signal);
+	try {
+		await vi.waitFor(() => expect(paths).toHaveLength(2));
+		link.interruptPull?.();
+		await vi.waitFor(() => expect(paths).toHaveLength(4));
+		expect(paths[2]).toBe('/sync/pull?since=0&wait=0');
+		expect(loop.status().connected).toBe(true);
+		expect(errors).not.toHaveBeenCalled();
+	} finally {
+		stop.abort();
+		server.closeAllConnections();
+		server.close();
 		await running;
 		db.close();
 	}

@@ -24,19 +24,35 @@ export function trackerUpstreamLink(
 ): Omit<TrackerSpokeLoopOptions, 'store'> {
 	const endpoint = trackerEndpoint(input.url);
 	const access = trackerAccessHeaders(input.accessFile, endpoint);
+	let pending: AbortController | undefined;
 	return {
 		endpoint,
 		link,
 		secret,
 		relayOps,
 		nodeScoped: input.nodeScoped,
+		interruptPull: () =>
+			pending?.abort(new DOMException('Long poll interrupted for catch-up', 'TimeoutError')),
 		async transport(request, signal) {
+			const poll =
+				request.method === 'GET' &&
+				request.pathAndQuery.startsWith('/sync/pull?') &&
+				/&wait=[1-9]/.test(request.pathAndQuery)
+					? new AbortController()
+					: undefined;
+			if (poll) pending = poll;
 			const response = await fetch(endpoint.origin + request.pathAndQuery, {
 				method: request.method,
 				body: request.body,
 				headers: { ...request.headers, ...access },
 				redirect: 'error',
-				signal: AbortSignal.any([signal, AbortSignal.timeout(request.timeoutMs)])
+				signal: AbortSignal.any([
+					signal,
+					AbortSignal.timeout(request.timeoutMs),
+					...(poll ? [poll.signal] : [])
+				])
+			}).finally(() => {
+				if (poll && pending === poll) pending = undefined;
 			});
 			if (!response.ok) {
 				await response.body?.cancel();
