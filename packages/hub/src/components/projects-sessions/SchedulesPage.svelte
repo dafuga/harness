@@ -29,7 +29,7 @@
 		jobTapped?: (job: HomeRun, index: number) => void;
 		jobDisabled?: (job: HomeRun) => boolean;
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
-		onNewReminder?: (event: MouseEvent) => void;
+		onNewReminder?: (event: MouseEvent, date?: string) => void;
 		done: (item: BuiltReminderItem) => void;
 		actionable: (item: BuiltReminderItem) => boolean;
 	} = $props();
@@ -141,7 +141,13 @@
 			</hx-div>
 		{/if}
 		{#if onNewReminder && tab !== tabs[1]}
-			<hx-button class="btn" type="button" onclick={onNewReminder}>New reminder</hx-button>
+			<hx-button
+				class="btn"
+				type="button"
+				onclick={(event: MouseEvent) =>
+					onNewReminder?.(event, tab === tabs[2] ? model.selected : undefined)}
+				>New reminder</hx-button
+			>
 		{/if}
 		<dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
 			{#if chosen}

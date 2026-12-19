@@ -179,12 +179,12 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 	);
 }
 function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
+	if (message.kind === 'reminder-create') return Array.isArray(snapshot.reminders);
 	if (message.jobVersion)
 		return listedJob(message, snapshot.scheduled) || listedJob(message, snapshot.overdue);
 	if (message.armed) return matchesListedReminder(message, snapshot.reminders);
 	return matchesCurrentItem(message, snapshot);
 }
-
 function matchesListedReminder(message: HomeChatInput, reminders: HomeReminder[] = []) {
 	return reminders.some((entry) => entry.itemId === message.itemId && entry.at === message.armed);
 }

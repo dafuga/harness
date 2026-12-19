@@ -37,6 +37,7 @@ export const homeChatInput = z
 			'note',
 			'answer',
 			'message',
+			'reminder-create',
 			'reminder-done',
 			'reminder-snooze'
 		]),
@@ -53,6 +54,15 @@ export const homeChatInput = z
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine(
+		(v) =>
+			v.kind !== 'reminder-create' ||
+			(v.agentId === 'cos' &&
+				v.question === null &&
+				['new:personal', 'new:work'].includes(v.itemId) &&
+				v.text.length <= 300 &&
+				!/[\r\n]/.test(v.text))
+	)
 	.refine((v) => v.kind.startsWith('job-') === Boolean(v.jobVersion))
 	.refine(
 		(v) =>

@@ -15,7 +15,7 @@
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import HubRemindersPage from '../../built/pages/HubRemindersPage.svelte';
 	import type { HubRemindersRow } from '../../built/pages/HubRemindersPage.types';
-	import { builtRemindersView, reminderCommand } from './builtRemindersView';
+	import { builtRemindersView, reminderCommand, reminderCreator } from './builtRemindersView';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
 	import type { HubBuiltRemindersProps } from './HubBuiltReminders.types';
 
@@ -27,8 +27,7 @@
 		now,
 		send,
 		receipt,
-		createReminder,
-		openChat
+		createReminder
 	}: HubBuiltRemindersProps = $props();
 	let useSchedules = $state(true);
 	onMount(() => {
@@ -38,6 +37,11 @@
 	let detail = $state.raw<BuiltReminderItem | null>(null);
 	let trigger: HTMLElement | null = null;
 	let creating = $state(false);
+	let selectedDate = $state<string>();
+	const saveReminder = reminderCreator(
+		(input) => send(input),
+		(id) => receipt(id)
+	);
 	let busy = $state(false);
 	let status = $state.raw<{ key: string; text: string } | null>(null);
 	/** The armed time already acted on; the buttons return when the Tracker lists a new one. */
@@ -129,10 +133,9 @@
 			busy = false;
 		}
 	}
-	function newReminder(event: MouseEvent) {
-		if (createReminder || !openChat) creating = true;
-		else
-			openChat(event.currentTarget as HTMLElement, { id: 'new-reminder', title: 'New reminder' });
+	function newReminder(_event: MouseEvent, date?: string) {
+		selectedDate = date;
+		creating = true;
 	}
 	const statusTitle = $derived(
 		[...view.work.items, ...view.personal.items].find((item) => item.key === status?.key)?.title
@@ -146,7 +149,7 @@
 		{jobTapped}
 		{jobDisabled}
 		open={show}
-		onNewReminder={createReminder || openChat ? newReminder : undefined}
+		onNewReminder={createReminder || reminders !== null ? newReminder : undefined}
 		{actionable}
 		done={(item) => void tap(item)}
 	/>
@@ -182,8 +185,8 @@
 {#if creating}
 	<HubNewReminderDialog
 		{scope}
-		date={todayIso(now)}
-		onSubmit={createReminder}
+		date={selectedDate ?? todayIso(now)}
+		onSubmit={createReminder ?? saveReminder}
 		onClose={() => (creating = false)}
 	/>
 {/if}
