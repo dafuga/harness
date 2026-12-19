@@ -18,11 +18,18 @@
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerChiefReviews.ts",
 			"src/services/projects-sessions/tracker-local-api-service/readTrackerRunEndpoint.ts",
 			"src/services/projects-sessions/tracker-local-api-service/recordCosFlag.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerBlockDependency.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerChiefReview.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerDefaultBranchBlocker.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerDefaultBranchFailure.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerDefaultBranchFailure.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerDefaultBranchResume.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalActor.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalAlert.types.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerLocalChatSessions.ts",
+			"src/services/projects-sessions/tracker-local-api-service/trackerLocalChatSessions.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalInbox.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalInbox.types.ts",
 			"src/services/projects-sessions/tracker-local-api-service/trackerLocalItemMutation.ts",
@@ -53,12 +60,41 @@
 			"readTrackerItemDetail",
 			"readTrackerRunEndpoint",
 			"recordCosFlag",
+			"trackerBlockDependencyWarning",
 			"writeChiefReview",
 			"ChiefReviewRequest",
+			"createOwnedDefaultBranchBlocker",
+			"appendDefaultBranchBlockerNote",
+			"trackerDefaultBranchEndpoint",
+			"resolveEscalationOwner",
+			"resolveOptionalEscalationItem",
+			"requireEscalationText",
+			"readDefaultBranchEscalations",
+			"trackerDefaultBranchEndpoint",
+			"escalateDefaultBranchCheckFailure",
+			"recordDefaultBranchFixProof",
+			"recheckDefaultBranchResumes",
+			"DefaultBranchEscalationInput",
+			"DefaultBranchAffectedItem",
+			"DefaultBranchFixProof",
+			"DefaultBranchEscalationRecord",
+			"DefaultBranchFixProofInput",
+			"DefaultBranchEscalationResult",
+			"DefaultBranchResumeEvaluation",
+			"DefaultBranchFixProofResult",
+			"DefaultBranchFailureDeps",
+			"OwnedBlockerInput",
+			"readDefaultBranchEscalations",
+			"writeDefaultBranchEscalations",
+			"recordDefaultBranchFailureAlert",
+			"clearDefaultBranchFailureAlert",
+			"evaluateDefaultBranchResume",
 			"readActor",
 			"isTrackerAlert",
 			"trackerAlertResponse",
 			"TrackerAlertDependencies",
+			"trackerChatSessionEndpoint",
+			"ChatSessionDependencies",
 			"trackerInboxItem",
 			"TrackerInboxReview",
 			"TrackerInboxRoute",
@@ -211,6 +247,16 @@
 				"required": true
 			},
 			{
+				"name": "trackerBlockDependencyWarning.store",
+				"type": "TrackerPersistenceService",
+				"required": true
+			},
+			{
+				"name": "trackerBlockDependencyWarning.rawReason",
+				"type": "string | number | boolean | null | undefined",
+				"required": true
+			},
+			{
 				"name": "writeChiefReview.ports",
 				"type": "TrackerLocalApiDependencies",
 				"required": true
@@ -223,6 +269,161 @@
 			{
 				"name": "writeChiefReview.request",
 				"type": "ChiefReviewRequest",
+				"required": true
+			},
+			{
+				"name": "createOwnedDefaultBranchBlocker.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "createOwnedDefaultBranchBlocker.info",
+				"type": "OwnedBlockerInput",
+				"required": true
+			},
+			{
+				"name": "appendDefaultBranchBlockerNote.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "appendDefaultBranchBlockerNote.itemId",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "appendDefaultBranchBlockerNote.record",
+				"type": "DefaultBranchEscalationRecord",
+				"required": true
+			},
+			{
+				"name": "trackerDefaultBranchEndpoint.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerDefaultBranchEndpoint.parts",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerDefaultBranchEndpoint.dependencies",
+				"type": "TrackerLocalApiDependencies",
+				"required": true
+			},
+			{
+				"name": "resolveEscalationOwner.explicit",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "resolveEscalationOwner.itemOwner",
+				"type": "string | null",
+				"required": false
+			},
+			{
+				"name": "resolveOptionalEscalationItem.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "resolveOptionalEscalationItem.itemId",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "requireEscalationText.value",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "requireEscalationText.field",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "escalateDefaultBranchCheckFailure.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "escalateDefaultBranchCheckFailure.input",
+				"type": "DefaultBranchEscalationInput",
+				"required": true
+			},
+			{
+				"name": "recordDefaultBranchFixProof.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "recordDefaultBranchFixProof.input",
+				"type": "DefaultBranchFixProofInput",
+				"required": true
+			},
+			{
+				"name": "recheckDefaultBranchResumes.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "readDefaultBranchEscalations.deps",
+				"type": "Pick<DefaultBranchFailureDeps, 'store'>",
+				"required": true
+			},
+			{
+				"name": "writeDefaultBranchEscalations.deps",
+				"type": "Pick<DefaultBranchFailureDeps, 'store'>",
+				"required": true
+			},
+			{
+				"name": "writeDefaultBranchEscalations.all",
+				"type": "Record<string, DefaultBranchEscalationRecord>",
+				"required": true
+			},
+			{
+				"name": "recordDefaultBranchFailureAlert.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "recordDefaultBranchFailureAlert.record",
+				"type": "DefaultBranchEscalationRecord",
+				"required": true
+			},
+			{
+				"name": "recordDefaultBranchFailureAlert.ctx",
+				"type": "{ itemId: string; pr?: number; requestId: string; now: number }",
+				"required": true
+			},
+			{
+				"name": "clearDefaultBranchFailureAlert.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "clearDefaultBranchFailureAlert.key",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "evaluateDefaultBranchResume.deps",
+				"type": "DefaultBranchFailureDeps",
+				"required": true
+			},
+			{
+				"name": "evaluateDefaultBranchResume.record",
+				"type": "DefaultBranchEscalationRecord",
+				"required": true
+			},
+			{
+				"name": "evaluateDefaultBranchResume.affected",
+				"type": "DefaultBranchAffectedItem",
+				"required": true
+			},
+			{
+				"name": "evaluateDefaultBranchResume.now",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -253,6 +454,21 @@
 			{
 				"name": "trackerAlertResponse.dependencies",
 				"type": "TrackerAlertDependencies",
+				"required": true
+			},
+			{
+				"name": "trackerChatSessionEndpoint.request",
+				"type": "Request",
+				"required": true
+			},
+			{
+				"name": "trackerChatSessionEndpoint.parts",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "trackerChatSessionEndpoint.dependencies",
+				"type": "ChatSessionDependencies",
 				"required": true
 			},
 			{
@@ -894,6 +1110,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "trackerBlockDependencyWarning",
+				"inputs": [
+					{
+						"name": "trackerBlockDependencyWarning.store",
+						"type": "TrackerPersistenceService",
+						"required": true
+					},
+					{
+						"name": "trackerBlockDependencyWarning.rawReason",
+						"type": "string | number | boolean | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerBlockDependencyWarning",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "writeChiefReview",
 				"inputs": [
 					{
@@ -916,6 +1155,343 @@
 					{
 						"name": "writeChiefReview",
 						"type": "Response | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "createOwnedDefaultBranchBlocker",
+				"inputs": [
+					{
+						"name": "createOwnedDefaultBranchBlocker.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "createOwnedDefaultBranchBlocker.info",
+						"type": "OwnedBlockerInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "createOwnedDefaultBranchBlocker",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "appendDefaultBranchBlockerNote",
+				"inputs": [
+					{
+						"name": "appendDefaultBranchBlockerNote.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "appendDefaultBranchBlockerNote.itemId",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "appendDefaultBranchBlockerNote.record",
+						"type": "DefaultBranchEscalationRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "appendDefaultBranchBlockerNote",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerDefaultBranchEndpoint",
+				"inputs": [
+					{
+						"name": "trackerDefaultBranchEndpoint.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerDefaultBranchEndpoint.parts",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "trackerDefaultBranchEndpoint.dependencies",
+						"type": "TrackerLocalApiDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerDefaultBranchEndpoint",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveEscalationOwner",
+				"inputs": [
+					{
+						"name": "resolveEscalationOwner.explicit",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "resolveEscalationOwner.itemOwner",
+						"type": "string | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveEscalationOwner",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "resolveOptionalEscalationItem",
+				"inputs": [
+					{
+						"name": "resolveOptionalEscalationItem.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "resolveOptionalEscalationItem.itemId",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveOptionalEscalationItem",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "requireEscalationText",
+				"inputs": [
+					{
+						"name": "requireEscalationText.value",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "requireEscalationText.field",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireEscalationText",
+						"type": "string"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "escalateDefaultBranchCheckFailure",
+				"inputs": [
+					{
+						"name": "escalateDefaultBranchCheckFailure.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "escalateDefaultBranchCheckFailure.input",
+						"type": "DefaultBranchEscalationInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "escalateDefaultBranchCheckFailure",
+						"type": "DefaultBranchEscalationResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordDefaultBranchFixProof",
+				"inputs": [
+					{
+						"name": "recordDefaultBranchFixProof.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "recordDefaultBranchFixProof.input",
+						"type": "DefaultBranchFixProofInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordDefaultBranchFixProof",
+						"type": "DefaultBranchFixProofResult"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recheckDefaultBranchResumes",
+				"inputs": [
+					{
+						"name": "recheckDefaultBranchResumes.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recheckDefaultBranchResumes",
+						"type": "DefaultBranchResumeEvaluation[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readDefaultBranchEscalations",
+				"inputs": [
+					{
+						"name": "readDefaultBranchEscalations.deps",
+						"type": "Pick<DefaultBranchFailureDeps, 'store'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readDefaultBranchEscalations",
+						"type": "Record<string, DefaultBranchEscalationRecord>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "writeDefaultBranchEscalations",
+				"inputs": [
+					{
+						"name": "writeDefaultBranchEscalations.deps",
+						"type": "Pick<DefaultBranchFailureDeps, 'store'>",
+						"required": true
+					},
+					{
+						"name": "writeDefaultBranchEscalations.all",
+						"type": "Record<string, DefaultBranchEscalationRecord>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "writeDefaultBranchEscalations",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "recordDefaultBranchFailureAlert",
+				"inputs": [
+					{
+						"name": "recordDefaultBranchFailureAlert.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "recordDefaultBranchFailureAlert.record",
+						"type": "DefaultBranchEscalationRecord",
+						"required": true
+					},
+					{
+						"name": "recordDefaultBranchFailureAlert.ctx",
+						"type": "{ itemId: string; pr?: number; requestId: string; now: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordDefaultBranchFailureAlert",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "clearDefaultBranchFailureAlert",
+				"inputs": [
+					{
+						"name": "clearDefaultBranchFailureAlert.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "clearDefaultBranchFailureAlert.key",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "clearDefaultBranchFailureAlert",
+						"type": "void"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "evaluateDefaultBranchResume",
+				"inputs": [
+					{
+						"name": "evaluateDefaultBranchResume.deps",
+						"type": "DefaultBranchFailureDeps",
+						"required": true
+					},
+					{
+						"name": "evaluateDefaultBranchResume.record",
+						"type": "DefaultBranchEscalationRecord",
+						"required": true
+					},
+					{
+						"name": "evaluateDefaultBranchResume.affected",
+						"type": "DefaultBranchAffectedItem",
+						"required": true
+					},
+					{
+						"name": "evaluateDefaultBranchResume.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "evaluateDefaultBranchResume",
+						"type": "DefaultBranchResumeEvaluation"
 					}
 				],
 				"errors": [],
@@ -984,6 +1560,34 @@
 				"outputs": [
 					{
 						"name": "trackerAlertResponse",
+						"type": "Promise<Response>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerChatSessionEndpoint",
+				"inputs": [
+					{
+						"name": "trackerChatSessionEndpoint.request",
+						"type": "Request",
+						"required": true
+					},
+					{
+						"name": "trackerChatSessionEndpoint.parts",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "trackerChatSessionEndpoint.dependencies",
+						"type": "ChatSessionDependencies",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerChatSessionEndpoint",
 						"type": "Promise<Response>"
 					}
 				],
@@ -1665,7 +2269,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "function.projects-sessions-tracker-unattended-hold",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-chat-session",
 			"via": "import",
 			"origin": "derived"
 		},

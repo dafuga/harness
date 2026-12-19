@@ -1,6 +1,9 @@
 // @harness-uid u_hsyfpu5tqc
-/** Chief of Staff (through the Tracker's Chief of Staff channel), or one exact Tracker run: never "whichever session is there now". */
-export type HubMessageTarget = { kind: 'cos' } | { kind: 'run'; node: string; runId: number };
+/** Chief of Staff, one exact Tracker run, or one registered model chat session. */
+export type HubMessageTarget =
+	| { kind: 'cos' }
+	| { kind: 'run'; node: string; runId: number }
+	| { kind: 'chat'; sessionId: string };
 
 export type HubMessageEvent =
 	| { type: 'message'; id: string; target: HubMessageTarget; text: string }

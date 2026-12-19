@@ -10,7 +10,9 @@ export type * from './hubSessionMessages.types';
 /** A message id names its thread item, so a reply needs nothing else: `<item id>-<8 hex>`. */
 export const hubMessageIdPattern = /^([0-9a-z]{10})-([0-9a-f]{8})$/;
 const id = '([0-9a-z]{10}-[0-9a-f]{8})';
-const sent = new RegExp(`^Hub message ${id} to (Chief of Staff|run ([^\\s#]+)#(\\d+)): `);
+const sent = new RegExp(
+	`^Hub message ${id} to (Chief of Staff|run ([^\\s#]+)#(\\d+)|chat ([^\\s:]+)): `
+);
 const delivered = new RegExp(`^Hub message ${id} delivered to (\\S+)(?: as (\\S+))?$`);
 const waiting = new RegExp(`^Hub message ${id} waiting: `);
 const refused = new RegExp(`^Hub message ${id} not delivered: `);
@@ -33,7 +35,9 @@ export function hubMessageItem(messageId: string): string | null {
 }
 
 export function hubMessageTargetLabel(target: HubMessageTarget): string {
-	return target.kind === 'cos' ? 'Chief of Staff' : `run ${target.node}#${target.runId}`;
+	if (target.kind === 'cos') return 'Chief of Staff';
+	if (target.kind === 'chat') return `chat ${target.sessionId}`;
+	return `run ${target.node}#${target.runId}`;
 }
 
 export function formatHubMessageNote(messageId: string, target: HubMessageTarget, text: string) {
@@ -73,10 +77,8 @@ export function hubPaneMessage(messageId: string, text: string): string {
 export function parseHubMessageNote(text: string): HubMessageEvent | null {
 	const message = sent.exec(text);
 	if (message) {
-		const [head, messageId, , node, run] = message;
-		const target: HubMessageTarget = node
-			? { kind: 'run', node, runId: Number(run) }
-			: { kind: 'cos' };
+		const [head, messageId, , node, run, chatId] = message;
+		const target = parsedMessageTarget(node, run, chatId);
 		return { type: 'message', id: messageId, target, text: text.slice(head.length) };
 	}
 	const done = delivered.exec(text);
@@ -94,6 +96,16 @@ export function parseHubMessageNote(text: string): HubMessageEvent | null {
 	const answer = reply.exec(text);
 	if (answer) return { type: 'reply', id: answer[1], text: text.slice(answer[0].length) };
 	return null;
+}
+
+function parsedMessageTarget(
+	node: string | undefined,
+	run: string | undefined,
+	chatId: string | undefined
+): HubMessageTarget {
+	if (chatId) return { kind: 'chat', sessionId: chatId };
+	if (node) return { kind: 'run', node, runId: Number(run) };
+	return { kind: 'cos' };
 }
 
 /** Folds an item's notes, oldest first, into its Hub messages with their receipts and replies. */
