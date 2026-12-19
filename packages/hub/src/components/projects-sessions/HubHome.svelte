@@ -25,6 +25,7 @@
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
@@ -173,55 +174,37 @@
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} openChat={cosChat.open} />{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} boardCards={snapshot?.liveOverview?.board.cards} {scope} now={view.now} send={source.send} />{/snippet}
+{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={false} now={view.now} send={source.send} receipt={source.receipt} />{/snippet}
 <hx-div class="home-scheme">
-	<hx-div class="home-page hh-home">
-		<!-- prettier-ignore -->
-		<HubHomeHeader {view} {link} {needsOnly} {open} board={!needsOnly} freshness={source.freshness} accountName={session.actor?.name}>
-			{#snippet accountMenu()}<AccountMenu />{/snippet}
-			{#snippet notifications()}<HubHomeNotifications />{/snippet}
-		</HubHomeHeader>
-		{#if link === 'live'}
-			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state={link}>
-				Live
-			</hx-p>
-		{/if}
-		<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
-			{#if needsOnly}<HubHomeCards
-					{view}
-					{open}
-					send={source.send}
-					receipt={source.receipt}
-					{needsOnly}
-				/>
-			{:else}<HubPersonalWorkspace
-					bind:this={workspace}
-					{view}
-					personal={personal.snapshot}
-					actions={personal.actions}
-					{open}
-					send={source.send}
-					receipt={source.receipt}
-					{initialPage}
-					pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
-				>
-					{#snippet accountPanel()}<AccountMenu />{/snippet}
-					{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
-				</HubPersonalWorkspace>{/if}
-		</hx-main>
-		{#if selected}
-			<HubHomeDialogs
-				{selected}
+	{#if needsOnly}
+		<hx-div class="home-page hh-home">
+			<!-- prettier-ignore -->
+			<HubHomeHeader {view} {link} {needsOnly} {open} board={false} freshness={source.freshness} accountName={session.actor?.name}>
+				{#snippet accountMenu()}<AccountMenu />{/snippet}
+				{#snippet notifications()}<HubHomeNotifications />{/snippet}
+			</HubHomeHeader>
+			<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
+				<HubHomeCards {view} {open} send={source.send} receipt={source.receipt} {needsOnly} />
+			</hx-main>
+		</hx-div>
+	{:else}
+		<hx-div data-harness-component="hub-home">
+			<HubPersonalWorkspace
+				bind:this={workspace}
 				{view}
-				{agentId}
+				personal={personal.snapshot}
+				actions={personal.actions}
 				{open}
 				send={source.send}
-				{changeSession}
 				receipt={source.receipt}
-				{readProject}
-				reload={source.refresh}
-				{close}
-			/>
-		{/if}
-	</hx-div>
+				{initialPage}
+				pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
+			>
+				{#snippet accountPanel()}<AccountMenu />{/snippet}
+				{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
+			</HubPersonalWorkspace>
+		</hx-div>
+	{/if}
+	<!-- prettier-ignore -->
+	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} send={source.send} {changeSession} receipt={source.receipt} {readProject} reload={source.refresh} {close} />{/if}
 </hx-div>

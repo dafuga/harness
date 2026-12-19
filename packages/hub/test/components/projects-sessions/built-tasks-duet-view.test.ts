@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomePastDue } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { canShowTaskDone } from '../../../src/built/components/tasks-duet/duetTasks.types';
 import { builtTasksDuetView } from '../../../src/components/projects-sessions/builtTasksDuetView';
@@ -21,6 +22,47 @@ function pastDueItem(
 		paused: false,
 		state,
 		reason: `${state} reason`
+	};
+}
+
+function boardCard(
+	id: string,
+	column: HomeBoardCard['column'],
+	overrides: Partial<HomeBoardCard['row']> = {},
+	extra: Partial<HomeBoardCard> = {}
+): HomeBoardCard {
+	const stateMap = {
+		progress: 'running',
+		blocked: 'blocked',
+		done: 'finished',
+		todo: 'queued'
+	} as const;
+	const statusMap = {
+		done: 'done',
+		progress: 'in_progress',
+		blocked: 'blocked',
+		todo: 'open'
+	} as const;
+	return {
+		column,
+		project: 'harness',
+		row: {
+			key: `k-${id}`,
+			itemId: id,
+			title: `Board ${id}`,
+			state: stateMap[column],
+			outcome: null,
+			status: statusMap[column],
+			stage: null,
+			now: `${column} status`,
+			owner: 'harness',
+			computer: 'Primary Mac',
+			model: 'gemini-4-neon-medium',
+			startedAt: '2026-12-18T11:30:00.000Z',
+			updatedAt: '2026-12-18T11:55:00.000Z',
+			...overrides
+		},
+		...extra
 	};
 }
 
@@ -61,7 +103,7 @@ test('builtTasksDuetView maps live asks, active pastDue, and scheduled runs in D
 	expect(tasks[0].options?.[0]).toMatchObject({ label: 'Yes, both', recommended: true });
 });
 
-test('builtTasksDuetView enables Done only on user-actionable tasks, never on To do, Blocked, In progress, or agent-run work', () => {
+test('builtTasksDuetView enables Done only on user-actionable tasks', () => {
 	const tasks = builtTasksDuetView({
 		now: NOW,
 		openAsks: [
@@ -91,18 +133,7 @@ test('builtTasksDuetView enables Done only on user-actionable tasks, never on To
 			pastDueItem('agent-due', 'due', 'harness'),
 			pastDueItem('daniel-due', 'due', 'Daniel')
 		],
-		schedule: [
-			{
-				id: 'sched-agent',
-				title: 'Nightly run',
-				at: '2026-12-18T15:00:00.000Z',
-				agent: 'harness',
-				machine: 'mac',
-				source: 'tracker',
-				recurring: true,
-				paused: false
-			}
-		]
+		schedule: []
 	});
 
 	const byId = new Map(tasks.map((t) => [t.id, t]));
@@ -116,4 +147,76 @@ test('builtTasksDuetView enables Done only on user-actionable tasks, never on To
 		byId.get('in-progress')!.state,
 		byId.get('daniel-due')!.state
 	]).toEqual(['waiting', 'waiting', 'working', 'ready']);
+});
+
+const SAMPLE_LIVE_BOARD = {
+	readAt: '2026-12-18T11:59:00.000Z',
+	projects: [],
+	machines: [],
+	hiddenRuns: 0,
+	omittedRows: 0,
+	board: {
+		counts: [],
+		cards: [
+			boardCard(
+				'run-card',
+				'progress',
+				{ model: 'gemini-4-neon-medium' },
+				{ notes: [{ at: '2026-12-18T11:56:00.000Z', text: 'Wiring real data' }] }
+			),
+			boardCard('todo-agent', 'todo', { model: 'gpt-6.3-astra', owner: 'harness' }),
+			boardCard('todo-daniel', 'todo', { model: null, owner: 'Daniel' }),
+			boardCard('done-card', 'done', { model: 'gemini-4-neon-medium' })
+		]
+	}
+};
+
+test('builtTasksDuetView maps liveOverview.board.cards, notes, and plan steps', () => {
+	const tasks = builtTasksDuetView({
+		now: NOW,
+		openAsks: [],
+		pastDue: [],
+		schedule: [],
+		plans: [
+			{
+				id: 'run-card',
+				title: 'Board run-card',
+				project: 'harness',
+				state: 'in-progress',
+				updatedAt: '2026-12-18T11:55:00.000Z',
+				total: 2,
+				done: 1,
+				steps: [
+					{ id: 's1', title: 'Wire Duet layout', done: true },
+					{ id: 's2', title: 'Verify live screenshots', done: false }
+				]
+			}
+		],
+		liveOverview: SAMPLE_LIVE_BOARD
+	});
+
+	const byId = new Map(tasks.map((t) => [t.id, t]));
+	expect(byId.get('run-card')).toMatchObject({
+		section: 'important',
+		state: 'working',
+		modelLabel: 'Gemini Neon · running',
+		canDone: false
+	});
+	expect(byId.get('run-card')?.steps).toEqual([
+		{ id: 's1', label: 'Wire Duet layout', status: 'done' },
+		{ id: 's2', label: 'Verify live screenshots', status: 'current' }
+	]);
+	expect(byId.get('run-card')?.messages?.[0]).toMatchObject({ text: 'Wiring real data' });
+	expect(byId.get('todo-agent')).toMatchObject({
+		state: 'waiting',
+		stateLabel: 'To do',
+		modelLabel: 'Astra · planned',
+		canDone: false
+	});
+	expect(byId.get('todo-daniel')).toMatchObject({ state: 'ready', canDone: true });
+	expect(byId.get('done-card')).toMatchObject({
+		section: 'resolved',
+		state: 'done',
+		canDone: false
+	});
 });

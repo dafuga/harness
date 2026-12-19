@@ -2,46 +2,57 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import type {
-		HomeAgent,
-		HomeOpenAsk,
-		HomePastDue,
-		HomeRun,
-		SendHomeChat
+		HomeAskConfirm,
+		HomeChatInput
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import {
 		canShowTaskDone,
 		type DuetTaskItem,
+		type DuetTaskMessage,
 		type DuetTaskScope
 	} from '../../built/components/tasks-duet/duetTasks.types';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
-	import { builtTasksDuetView, type TaskModelSourceCard } from './builtTasksDuetView';
+	import {
+		buildAddTaskMessage,
+		buildAnswerMessage,
+		buildDoneMessage,
+		buildReplyMessage,
+		buildUndoMessage,
+		dispatchTrackerChat,
+		findTaskAgent,
+		findTaskAsk
+	} from './builtTasksDuetActions';
+	import { builtTasksDuetView } from './builtTasksDuetView';
+	import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
 
 	let {
 		openAsks,
 		pastDue,
 		schedule,
 		agents = null,
+		plans = null,
+		liveOverview = null,
 		boardCards = null,
+		replyPairs = null,
 		scope,
 		now,
 		send,
+		receipt,
 		splitWorkPersonal = true
-	}: {
-		openAsks: HomeOpenAsk[];
-		pastDue: HomePastDue[];
-		schedule: HomeRun[] | null;
-		agents?: HomeAgent[] | null;
-		boardCards?: TaskModelSourceCard[] | null;
-		scope: HubScope;
-		now: number;
-		send: SendHomeChat;
-		splitWorkPersonal?: boolean;
-	} = $props();
+	}: HubBuiltTasksDuetProps = $props();
 
 	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
+	let answeredIds = $state<string[]>([]);
+	let localReplies = $state<Record<string, DuetTaskMessage[]>>({});
 	let undoBanner = $state<{ taskId: string; title: string } | null>(null);
+	let statusNotice = $state<string | null>(null);
+	let pendingConfirm = $state<{
+		task: DuetTaskItem;
+		optionNumber: number;
+		label: string;
+		kind: HomeAskConfirm;
+	} | null>(null);
 
 	$effect(() => {
 		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -53,54 +64,154 @@
 	});
 
 	let duetScope = $derived<DuetTaskScope>(scope === 'work' || scope === 'personal' ? scope : 'all');
+	let tasks = $derived.by(() => {
+		const raw = builtTasksDuetView({
+			openAsks: openAsks.filter((ask) => !answeredIds.includes(ask.itemId)),
+			pastDue,
+			schedule,
+			agents,
+			plans,
+			liveOverview,
+			boardCards,
+			replyPairs,
+			now
+		});
+		return raw
+			.filter((item) => !doneIds.includes(item.id))
+			.filter((item) => splitWorkPersonal || duetScope === 'all' || item.scope === duetScope)
+			.map((item) => {
+				const added = localReplies[item.id];
+				return added?.length ? { ...item, messages: [...(item.messages ?? []), ...added] } : item;
+			});
+	});
 
-	let tasks = $derived(
-		builtTasksDuetView({ openAsks, pastDue, schedule, agents, boardCards, now }).filter(
-			(item) => !doneIds.includes(item.id)
-		)
-	);
+	async function post(message: HomeChatInput, pending: string, done: string) {
+		statusNotice = pending;
+		const outcome = await dispatchTrackerChat({ send, receipt, message, doneLabel: done });
+		statusNotice = outcome.notice;
+		return outcome.ok;
+	}
 
-	function sendMessage(text: string) {
-		void send(text, { target: 'chief' });
+	async function submitAnswer(
+		task: DuetTaskItem,
+		optionNumber: number,
+		label: string,
+		confirmed: boolean
+	) {
+		const ask = findTaskAsk(openAsks, task.id);
+		const msg = buildAnswerMessage({ task, ask, optionNumber, label, confirmed });
+		if (await post(msg, 'Sending answer…', `Answer sent · ${label}`)) {
+			answeredIds = [...answeredIds, task.id];
+		}
 	}
 
 	function handleChooseOption(task: DuetTaskItem, optionId: string) {
-		const chosen = task.options?.find((opt) => opt.id === optionId);
+		const idx = task.options?.findIndex((opt) => opt.id === optionId) ?? -1;
+		const chosen = idx >= 0 ? task.options?.[idx] : undefined;
 		if (!chosen) return;
-		sendMessage(`Answer ${task.id}: ${chosen.label}`);
+		const ask = findTaskAsk(openAsks, task.id);
+		if (ask?.confirm) {
+			pendingConfirm = { task, optionNumber: idx + 1, label: chosen.label, kind: ask.confirm };
+			return;
+		}
+		void submitAnswer(task, idx + 1, chosen.label, false);
+	}
+
+	function confirmPendingChoice() {
+		if (!pendingConfirm) return;
+		const { task, optionNumber, label } = pendingConfirm;
+		pendingConfirm = null;
+		void submitAnswer(task, optionNumber, label, true);
 	}
 
 	function handleDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
 		doneIds = [...doneIds, task.id];
 		undoBanner = { taskId: task.id, title: task.title };
-		sendMessage(`Mark task ${task.id} done: ${task.title}`);
+		const msg = buildDoneMessage(
+			task,
+			findTaskAsk(openAsks, task.id),
+			findTaskAgent(agents, task.id)
+		);
+		void post(msg, 'Marking done…', `Marked done: ${task.title}`);
 	}
 
 	function handleUndo(taskId: string) {
 		doneIds = doneIds.filter((id) => id !== taskId);
 		undoBanner = null;
-		sendMessage(`Reopen task ${taskId}`);
+		const msg = buildUndoMessage(taskId, findTaskAgent(agents, taskId));
+		void post(msg, 'Reopening task…', 'Task reopened');
 	}
 
 	function handleAddTask(text: string) {
-		sendMessage(`Add task: ${text}`);
+		if (!text.trim()) return;
+		void post(buildAddTaskMessage(text.trim()), 'Adding task…', 'Task sent to Chief of Staff');
 	}
 
 	function handleReply(task: DuetTaskItem, text: string) {
-		sendMessage(`Reply to task ${task.id}: ${text}`);
+		const trimmed = text.trim();
+		if (!trimmed) return;
+		const msg: DuetTaskMessage = {
+			id: crypto.randomUUID(),
+			sender: 'user',
+			author: 'You',
+			text: trimmed,
+			time: 'now'
+		};
+		localReplies = { ...localReplies, [task.id]: [...(localReplies[task.id] ?? []), msg] };
+		const chat = buildReplyMessage(
+			task,
+			trimmed,
+			findTaskAsk(openAsks, task.id),
+			findTaskAgent(agents, task.id)
+		);
+		void post(chat, 'Sending reply…', 'Reply sent to Tracker');
 	}
 </script>
 
-<HubTasksDuetPage
-	{tasks}
-	scope={duetScope}
-	{splitWorkPersonal}
-	{desktopSplit}
-	{undoBanner}
-	onChooseOption={handleChooseOption}
-	onDone={handleDone}
-	onUndoDone={handleUndo}
-	onAddTask={handleAddTask}
-	onReply={handleReply}
-/>
+{#if pendingConfirm}
+	<hx-div class="duet-confirm-bar" role="alertdialog" aria-label="Confirm choice">
+		<hx-span>
+			Confirm {pendingConfirm.kind} action: <hx-strong>{pendingConfirm.label}</hx-strong>?
+		</hx-span>
+		<hx-div class="duet-confirm-actions">
+			<hx-button type="button" class="po-action hh-primary" onclick={confirmPendingChoice}
+				>Confirm</hx-button
+			>
+			<hx-button type="button" class="po-action" onclick={() => (pendingConfirm = null)}
+				>Cancel</hx-button
+			>
+		</hx-div>
+	</hx-div>
+{/if}
+{#if statusNotice}
+	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
+{/if}
+<!-- prettier-ignore -->
+<HubTasksDuetPage {tasks} scope={duetScope} {splitWorkPersonal} {desktopSplit} {undoBanner} onChooseOption={handleChooseOption} onDone={handleDone} onUndoDone={handleUndo} onAddTask={handleAddTask} onReply={handleReply} />
+
+<style>
+	.duet-confirm-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-12) var(--hx-space-16);
+		margin-bottom: var(--hx-space-8);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-sm);
+	}
+	.duet-confirm-actions {
+		display: flex;
+		gap: var(--hx-space-8);
+	}
+	.duet-status-notice {
+		margin: 0 0 var(--hx-space-8);
+		padding: 0 var(--hx-space-4);
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+</style>

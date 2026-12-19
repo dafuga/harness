@@ -6,6 +6,8 @@
 	import { onMount, setContext, tick, type Snippet } from 'svelte';
 	import Modal from '$shared/Modal.svelte';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
+	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
 	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
@@ -114,74 +116,60 @@
 </script>
 
 <hx-div class="home-scheme">
-	<hx-div class="home-page hh-home native-home" data-surface={surface}>
-		<!-- prettier-ignore -->
-		<HubHomeHeader {view} link={source.link} freshness={source.freshness} {accountName} {accountMenu} {needsOnly} {open} board={!needsOnly} needsHref={resolve('/') + '?view=needs-you'} />
-		{#if source.link === 'live'}
-			<hx-p class="po-page hh-page hh-live" role="status" aria-label="Updates" data-state="live">
-				Live
-			</hx-p>
-		{/if}
-		<hx-main
-			class="po-page hh-page"
-			data-harness-component="desktop-home"
-			aria-labelledby="hh-title"
-		>
-			{#if needsOnly}
+	{#if needsOnly}
+		<hx-div class="home-page hh-home native-home" data-surface={surface}>
+			<!-- prettier-ignore -->
+			<HubHomeHeader {view} link={source.link} freshness={source.freshness} {accountName} {accountMenu} {needsOnly} {open} board={false} needsHref={resolve('/') + '?view=needs-you'} />
+			<hx-main
+				class="po-page hh-page"
+				data-harness-component="desktop-home"
+				aria-labelledby="hh-title"
+			>
 				<HubHomeCards {view} {open} send={source.send} receipt={source.receipt} {needsOnly} />
 				<hx-div class="native-home-actions">
 					<hx-a class="po-action" href={resolve('/tracker')}>All Tracker items</hx-a>
 				</hx-div>
-			{:else}
-				<HubPersonalWorkspace
-					{view}
-					actions={personalActions}
-					{open}
-					send={source.send}
-					receipt={source.receipt}
-					onOpenVault={canOpenVault ? () => void openVault() : undefined}
-					{vaultPending}
-					vaultError={vaultIssue}
-				>
-					{#snippet accountPanel()}{@render accountMenu()}{/snippet}
-				</HubPersonalWorkspace>
-				{#if source.settled && !source.home}{@render unread?.()}{/if}
-			{/if}
-		</hx-main>
-		{#if selected}
-			<HubHomeDialogs
-				{selected}
+			</hx-main>
+		</hx-div>
+	{:else}
+		<hx-div class="native-home" data-surface={surface} data-harness-component="desktop-home">
+			<HubPersonalWorkspace
 				{view}
-				{agentId}
+				actions={personalActions}
 				{open}
-				{projectActions}
 				send={source.send}
 				receipt={source.receipt}
-				reload={() => {
-					void source.sync();
-					void workspace.loadProjects();
-				}}
-				{close}
-			/>
-		{/if}
-		<Modal
-			open={dialog === 'create'}
-			title="New project"
-			variant="text"
-			onClose={() => (dialog = null)}
-		>
-			<GameCreate />
-		</Modal>
-		<Modal
-			open={dialog === 'devices'}
-			title={surface === 'mac' ? 'Linked devices' : 'Connection'}
-			variant="text"
-			onClose={() => (dialog = null)}
-		>
-			{@render phone?.()}
-		</Modal>
-	</hx-div>
+				onOpenVault={canOpenVault ? () => void openVault() : undefined}
+				{vaultPending}
+				vaultError={vaultIssue}
+				pageOverrides={{ tasks: builtTasks }}
+			>
+				{#snippet accountPanel()}{@render accountMenu()}{/snippet}
+			</HubPersonalWorkspace>
+			{#if source.settled && !source.home}{@render unread?.()}{/if}
+		</hx-div>
+	{/if}
+	<!-- prettier-ignore -->
+	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} {projectActions} send={source.send} receipt={source.receipt} reload={() => { void source.sync(); void workspace.loadProjects(); }} {close} />{/if}
+	<!-- prettier-ignore -->
+	<Modal open={dialog === 'create'} title="New project" variant="text" onClose={() => (dialog = null)}><GameCreate /></Modal>
+	<!-- prettier-ignore -->
+	<Modal open={dialog === 'devices'} title={surface === 'mac' ? 'Linked devices' : 'Connection'} variant="text" onClose={() => (dialog = null)}>{@render phone?.()}</Modal>
 </hx-div>
+
+{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet
+		openAsks={view.openAsks}
+		pastDue={view.pastDue}
+		schedule={view.schedule}
+		agents={view.agents}
+		plans={view.plans}
+		liveOverview={source.home?.liveOverview}
+		{scope}
+		splitWorkPersonal={false}
+		now={view.now}
+		send={source.send}
+		receipt={source.receipt}
+	/>{/snippet}
 
 {#snippet accountMenu()}
 	<NativeAccountMenu

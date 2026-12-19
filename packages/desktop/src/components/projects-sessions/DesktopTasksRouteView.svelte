@@ -1,17 +1,55 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
+	import { listedHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
+	import { homeProviderReadingIsStale } from '$reports/lib/projects-sessions/hub-home/homeProviderPayload';
 	import { duetTasksExample } from '$hub/built/components/tasks-duet/duetTasks.examples';
 	import {
 		canShowTaskDone,
 		type DuetTaskItem
 	} from '$hub/built/components/tasks-duet/duetTasks.types';
 	import HubTasksDuetPage from '$hub/built/pages/HubTasksDuetPage.svelte';
+	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
+	import { sharedNativeHome } from '../../lib/stores/projects-sessions/nativeHome.svelte';
 
+	const source = sharedNativeHome();
+	const demoMode = $derived(page.url.searchParams.get('demo') === '1');
 	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
 	let undoBanner = $state<{ taskId: string; title: string } | null>(null);
-	let tasks = $derived(duetTasksExample.filter((item) => !doneIds.includes(item.id)));
+	let demoTasks = $derived(duetTasksExample.filter((item) => !doneIds.includes(item.id)));
+
+	const liveData = $derived.by(() => {
+		const home = source?.home;
+		const now = source?.now ?? Date.now();
+		if (!home) {
+			return {
+				openAsks: [],
+				pastDue: [],
+				schedule: null,
+				agents: null,
+				plans: null,
+				liveOverview: null,
+				now
+			};
+		}
+		const { agents, openAsks } = listedHomeSnapshot(home);
+		const routines =
+			Array.isArray(home.providers.routines) &&
+			!homeProviderReadingIsStale(home.providers.routinesReadAt, now);
+		const { upcoming, pastDue } = homeBoard(home, routines, now);
+		return {
+			openAsks,
+			pastDue,
+			schedule: upcoming,
+			agents,
+			plans: home.plans,
+			liveOverview: home.liveOverview ?? null,
+			now
+		};
+	});
 
 	$effect(() => {
 		if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -22,17 +60,38 @@
 		return () => mq.removeEventListener('change', update);
 	});
 
-	function handleDone(task: DuetTaskItem) {
+	function handleDemoDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
 		doneIds = [...doneIds, task.id];
 		undoBanner = { taskId: task.id, title: task.title };
 	}
 
-	function handleUndo(taskId: string) {
+	function handleDemoUndo(taskId: string) {
 		doneIds = doneIds.filter((id) => id !== taskId);
 		undoBanner = null;
 	}
 </script>
 
 <svelte:head><title>Tasks · Harness</title></svelte:head>
-<HubTasksDuetPage {tasks} {desktopSplit} {undoBanner} onDone={handleDone} onUndoDone={handleUndo} />
+{#if demoMode || !source}
+	<HubTasksDuetPage
+		tasks={demoTasks}
+		{desktopSplit}
+		{undoBanner}
+		onDone={handleDemoDone}
+		onUndoDone={handleDemoUndo}
+	/>
+{:else}
+	<HubBuiltTasksDuet
+		openAsks={liveData.openAsks}
+		pastDue={liveData.pastDue}
+		schedule={liveData.schedule}
+		agents={liveData.agents}
+		plans={liveData.plans}
+		liveOverview={liveData.liveOverview}
+		scope="both"
+		now={liveData.now}
+		send={source.send}
+		receipt={source.receipt}
+	/>
+{/if}
