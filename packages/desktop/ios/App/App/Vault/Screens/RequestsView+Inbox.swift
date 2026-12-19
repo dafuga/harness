@@ -107,7 +107,10 @@ extension RequestsView {
                 .foregroundStyle(.secondary)
         }
     }
+}
 
+@available(iOS 17.0, *)
+extension RequestsView {
     private func importReceipt(_ receipt: StoredImportReceipt, at connection: BrokerConnection) -> some View {
         let isLogin = receipt.isVaultAdd
         return Section("\(isLogin ? "Latest login" : "Latest import") · \(connection.machine.title)") {

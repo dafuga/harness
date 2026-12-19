@@ -83,7 +83,10 @@ final class FixtureBroker: DeviceBroker {
         privateOffer = nil
         return true
     }
+}
 
+@available(iOS 17.0, *)
+extension FixtureBroker {
     private static func browserOffer(publicKey: Data, now: Int64, card: Bool) -> PrivateBrowserOffer {
         let field = card ? "payment-details" : "verification-code"
         let saved = card && ProcessInfo.processInfo.arguments.contains("--saved-card")
