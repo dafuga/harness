@@ -64,3 +64,11 @@ test('POST /api/feedback never acknowledges an unconfigured write', async () => 
 	} as never);
 	expect(ok.ok).toBe(false);
 });
+
+test('feedback cannot submit without a writer', async () => {
+	const { render } = await import('svelte/server');
+	const { default: FeedbackDialog } =
+		await import('../../src/built/components/feedback/FeedbackDialog.svelte');
+	const { body } = render(FeedbackDialog, { props: {} });
+	expect(body).toMatch(/type="submit"[^>]*disabled/);
+});
