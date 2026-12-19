@@ -1,6 +1,7 @@
 import type { Call } from './ui-remote-host.spec.types';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { captured, coldStartNative, remoteEvidence } from './remote-evidence';
+import { openHomeAccount } from './support/homeProjects';
 import { alpha, gamma, phone, remoteHostFixture } from './ui-remote-host-fixture';
 const made = async (page: Page, op: string) =>
 	(await page.evaluate(() => (window as unknown as { __calls: Call[] }).__calls)).filter(
@@ -35,8 +36,8 @@ test('the Electron environment manages a linked Mac without pairing controls', a
 		});
 	});
 	await coldStartNative(page, testInfo, 'mac');
-	await page.getByRole('button', { name: 'Account', exact: true }).click();
-	await page.getByRole('button', { name: 'Linked devices', exact: true }).click();
+	const account = await openHomeAccount(page);
+	await account.getByRole('button', { name: 'Linked devices', exact: true }).click();
 	const panel = access(page);
 	await expect(page.locator('html')).toHaveAttribute('data-environment', 'electron');
 	await expect(computer(page)).toHaveCount(0);

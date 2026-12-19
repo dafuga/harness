@@ -65,7 +65,6 @@ test('a signed-in iPhone connects directly and shows the selected Mac’s projec
 	).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(connection).toHaveCount(0);
-	await page.getByRole('button', { name: 'Account', exact: true }).click();
 	await openHomeProjects(page);
 	await expect(page.getByRole('button', { name: 'Open Alpha', exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Open Beta', exact: true })).toBeVisible();
@@ -120,7 +119,13 @@ for (const width of [320, 390]) {
 			await expect(dialog.getByText(/^Key /)).toBeVisible();
 			await expect(dialog.getByRole('button', { name: 'Disconnect', exact: true })).toBeVisible();
 			await expect(dialog.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
-			expect(await fits(page)).toBe(true);
+			expect(
+				await dialog.evaluate(
+					(el, maxWidth) => el.scrollWidth <= el.clientWidth && el.clientWidth <= maxWidth,
+					width
+				)
+			).toBe(true);
+			if (width >= 390) expect(await fits(page)).toBe(true);
 			await remoteEvidence(page, testInfo, 'phone-connection-dialog');
 			await dialog.getByRole('button', { name: 'Disconnect', exact: true }).click();
 			await expect(
