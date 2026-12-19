@@ -1,4 +1,5 @@
 import { fixturePolicy } from './trackerDispatcherFixture';
+import type { TrackerDispatcherService } from '../../src/services/agents-providers/TrackerDispatcherService';
 import type { TrackerNativeRuntimeOptions } from '../../src/services/projects-sessions/TrackerNativeRuntimeService.types';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
@@ -144,5 +145,50 @@ export function slowRenewal(hub: ReturnType<typeof authority>) {
 	hub.link.transport.mockImplementationOnce(async (request) => {
 		if (request.timeoutMs < 5000) throw new DOMException('slow reply', 'TimeoutError');
 		return send(request);
+	});
+}
+
+export function synthetic402Policy(now: () => number) {
+	return fixturePolicy(now, {
+		node,
+		hub: true,
+		pickModel: () => ({
+			rung: { id: 'ember', cli: 'muse', model: 'muse-ember-1.1', effort: 'max', pinned: false },
+			kind: 'task',
+			reason: 'default Ember'
+		}),
+		mapFallback: (_item, run) =>
+			run.model === 'muse-ember-1.1'
+				? {
+						rung: {
+							id: 'opus',
+							cli: 'claude',
+							model: 'claude-opus-4-6',
+							effort: 'medium',
+							pinned: false
+						},
+						kind: 'task',
+						reason: 'fallback: billing (HTTP 402)'
+					}
+				: null
+	});
+}
+
+export async function failRunAfterSession(
+	dispatcher: TrackerDispatcherService,
+	start: Extract<Awaited<ReturnType<TrackerDispatcherService['claim']>>, { status: 'start' }>,
+	reason: string,
+	startedAt: number
+) {
+	const started = await dispatcher.record(start.run.item_id, start.run, {
+		type: 'session',
+		session: { key: start.key, id: `sess-${start.run.id}`, state: 'live', startedAt }
+	});
+	if (started.status !== 'recorded') throw new Error('expected recorded session');
+	return dispatcher.record(start.run.item_id, started.run, {
+		type: 'monitor',
+		session: 'exited',
+		exitCode: 1,
+		reason
 	});
 }

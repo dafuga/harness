@@ -10,7 +10,12 @@ import {
 	runMacStartPermits
 } from '../../../src/services/projects-sessions/tracker-node-service/trackerMacStartPermits';
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
-import { authority, synced } from '../../support/trackerJobsAuthority';
+import {
+	authority,
+	failRunAfterSession,
+	synced,
+	synthetic402Policy
+} from '../../support/trackerJobsAuthority';
 import { mockRelayHub } from '../../support/trackerMacStartPermitsFixture';
 
 const otherSpoke = 'dcnuc3';
@@ -109,38 +114,15 @@ test('MOCK leased primary Mac serves real native grantDuePermission and automati
 	}
 });
 
-function fallbackPolicy(now: () => number) {
-	return fixturePolicy(now, {
-		node: primary,
-		hub: true,
-		pickModel: () => ({
-			rung: { id: 'ember', cli: 'muse', model: 'muse-ember-1.1', effort: 'max', pinned: false },
-			kind: 'task',
-			reason: 'default Ember'
-		}),
-		mapFallback: (_item, run) =>
-			run.model === 'muse-ember-1.1'
-				? {
-						rung: {
-							id: 'opus',
-							cli: 'claude',
-							model: 'claude-opus-4-6',
-							effort: 'medium',
-							pinned: false
-						},
-						kind: 'task',
-						reason: 'fallback: billing (HTTP 402)'
-					}
-				: null
-	});
-}
-
 async function runSynthetic402Fallback(
 	data: Awaited<ReturnType<typeof synced>>,
-	now: () => number,
+	clock: { now: () => number; step: (ms: number) => void },
 	record: ReturnType<typeof recordTrackerStartOutcome>
 ) {
-	const repo = new TrackerDispatchRepository(data.runtime.store, { now });
+	const repo = new TrackerDispatchRepository(data.runtime.store, {
+		now: clock.now,
+		due: () => ({ enabled: true, paused: false, adapterDue: true, localDue: true })
+	});
 	data.runtime.store.appendLocal({
 		itemId: 'zjhteppppp',
 		fields: {
@@ -148,20 +130,22 @@ async function runSynthetic402Fallback(
 			kind: 'task',
 			status: 'open',
 			computer: primary,
+			due: '2026-01-01T09:00:00.000Z',
 			auto: 'tok-4710',
-			launch_source: 'due'
+			launch_source: 'due',
+			launch_target: primary
 		}
 	});
-	const dispatcher = new TrackerDispatcherService(repo, fallbackPolicy(now));
+	const dispatcher = new TrackerDispatcherService(repo, synthetic402Policy(clock.now));
 	const claimed = await dispatcher.claim('zjhteppppp', 'tok-4710');
 	expect(claimed.status).toBe('start');
 	if (claimed.status !== 'start') return;
-	const failed402 = await dispatcher.record('zjhteppppp', claimed.run, {
-		type: 'monitor',
-		session: 'exited',
-		exitCode: 1,
-		reason: 'Error: Muse HTTP 402 billing_error'
-	});
+	const failed402 = await failRunAfterSession(
+		dispatcher,
+		claimed,
+		'Error: Muse HTTP 402 billing_error',
+		clock.now()
+	);
 	expect(failed402.status).toBe('recorded');
 	if (failed402.status !== 'recorded' || !failed402.retry) return;
 	expect(failed402.retry).toMatchObject({ auto_token: 'tok-4710', attempt: 2 });
@@ -172,26 +156,21 @@ async function runSynthetic402Fallback(
 		status: 'duplicate',
 		recordedBy: primary
 	});
+	clock.step(16_000);
 	const prepared = await dispatcher.prepare('zjhteppppp', failed402.retry);
 	expect(prepared.status).toBe('start');
 	if (prepared.status !== 'start') return;
-	const exhausted = await dispatcher.record('zjhteppppp', prepared.run, {
-		type: 'monitor',
-		session: 'exited',
-		exitCode: 1,
-		reason: 'synthetic fallback exhausted'
-	});
-	expect(exhausted.status).toBe('recorded');
+	await failRunAfterSession(dispatcher, prepared, 'synthetic fallback exhausted', clock.now());
 	expect(repo.readSnapshot('zjhteppppp').item).toMatchObject({ status: 'blocked' });
 }
 
 test('MOCK attempt-level start receipts admit one fallback after synthetic 402 and separate duplicate from stale lease', async () => {
-	let clock = 1_800_000_000_000;
-	const now = () => clock;
-	const hub = authority(now);
-	const data = await synced(now);
+	let time = 1_800_000_000_000;
+	const clock = { now: () => time, step: (ms: number) => (time += ms) };
+	const hub = authority(clock.now);
+	const data = await synced(clock.now);
 	try {
-		const lease = trackerJobsLease(data.runtime, hub.link, now, ['starts']);
+		const lease = trackerJobsLease(data.runtime, hub.link, clock.now, ['starts']);
 		const term = (await lease.refresh(data.signal))!;
 		const record = recordTrackerStartOutcome(data.runtime, hub.link, lease.owner, term);
 		expect(await record('zjhteppppp', 'tok-4710', data.signal, 1)).toMatchObject({
@@ -201,8 +180,8 @@ test('MOCK attempt-level start receipts admit one fallback after synthetic 402 a
 			status: 'duplicate',
 			recordedBy: primary
 		});
-		await runSynthetic402Fallback(data, now, record);
-		clock += 35_000;
+		await runSynthetic402Fallback(data, clock, record);
+		clock.step(35_000);
 		expect(await record('zjhteppppp', 'tok-4710', data.signal, 3)).toMatchObject({
 			status: 'denied'
 		});
