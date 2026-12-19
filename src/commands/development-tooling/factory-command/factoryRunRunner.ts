@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
@@ -53,9 +54,8 @@ export function factoryStepInput(
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
 	const root = resolve(options.root ?? process.cwd());
 	const mock = options.mock === true;
-	if (options.budgetUsd !== undefined && !(options.budgetUsd > 0)) {
+	if (options.budgetUsd !== undefined && !(options.budgetUsd > 0))
 		throw new ExpectedCliError('--budget-usd must be positive.');
-	}
 	const env = options.env ?? process.env;
 	if (mock) assertOfflineEnvironment(env);
 	const hasLadderCap = Boolean(options.model ?? options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL);
@@ -63,19 +63,9 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 		? resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env })
 		: undefined;
 	const spec = readRunSpec(root, name, options.planPath);
-	const stepsDir = resolve(
-		root,
-		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
-	);
-	return {
-		root,
-		mock,
-		spec,
-		stepsDir,
-		outDir: resolve(root, options.outDir),
-		modelLadder,
-		pinnedModel: Boolean(options.model)
-	};
+	const stepsDir = resolve(root, options.stepsDir ?? join('output/built-factories', name, 'steps'));
+	const outDir = resolve(root, options.outDir);
+	return { root, mock, spec, stepsDir, outDir, modelLadder, pinnedModel: Boolean(options.model) };
 }
 
 function skipped(stepId: string, error?: string): FactoryRunStepReceipt {
@@ -188,6 +178,8 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
+	if (name === 'UIBuildFactory' && !cfg.mock && options.uiProjectRoot)
+		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
 	let stoppedAt: string | undefined;
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
@@ -195,31 +187,30 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
 		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
 	}
-	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
+	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id)))
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
-	}
-	const parts = { name, flow: flow.name, stoppedAt, receipts: ctx.receipts, tally: ctx.tally };
-	return writeRunReceipt(cfg, parts);
+	return writeRunReceipt(cfg, {
+		name,
+		flow: flow.name,
+		stoppedAt,
+		receipts: ctx.receipts,
+		tally: ctx.tally
+	});
 }
 
 function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 	mkdirSync(cfg.outDir, { recursive: true });
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
 	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
+	const { name, flow, stoppedAt, receipts: steps, tally } = parts;
+	const { costUsd, paidCalls, modelCalls, actions, tokenCalls, uiWiring } = tally;
+	const status: FactoryRunReceipt['status'] = failed ? 'failed' : 'passed';
+	const mode: FactoryRunReceipt['mode'] = cfg.mock ? 'mock' : 'live';
+	const tokenUsage = tokenReport(tokenCalls);
+	const extra = uiWiring ? { uiWiring } : {};
 	const receipt: FactoryRunReceipt = {
-		name: parts.name,
-		flow: parts.flow,
-		mode: cfg.mock ? 'mock' : 'live',
-		status: failed ? 'failed' : 'passed',
-		stoppedAt: parts.stoppedAt,
-		steps: parts.receipts,
-		costUsd: parts.tally.costUsd,
-		paidCalls: parts.tally.paidCalls,
-		modelCalls: parts.tally.modelCalls,
-		tokenUsage: tokenReport(parts.tally.tokenCalls),
-		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
-		actions: parts.tally.actions,
-		receiptPath
+		...{ name, flow, mode, status, stoppedAt, steps, costUsd, paidCalls, modelCalls },
+		...{ tokenUsage, ...extra, actions, receiptPath }
 	};
 	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
 	return receipt;
