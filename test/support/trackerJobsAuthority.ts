@@ -189,6 +189,6 @@ export async function failRunAfterSession(
 		type: 'monitor',
 		session: 'exited',
 		exitCode: 1,
-		reason
+		diagnostic: reason
 	});
 }
