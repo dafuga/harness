@@ -1,0 +1,53 @@
+{
+	"emit-protected-browser-intent:call": {
+		"validated-approval": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"grant-id": "grant-one-time-001",
+			"one-time": true,
+			"verified": true,
+			"status": "validated"
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"emit-protected-browser-intent:failure": {
+		"validated-approval": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"grant-id": "grant-one-time-001",
+			"one-time": true,
+			"verified": false,
+			"status": "rejected"
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"emit-protected-browser-intent:refused-action": {
+		"validated-approval": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"grant-id": "grant-one-time-001",
+			"one-time": true,
+			"verified": true,
+			"status": "validated"
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser",
+		"correlation-id": "corr-validate-approval-001"
+	}
+}
