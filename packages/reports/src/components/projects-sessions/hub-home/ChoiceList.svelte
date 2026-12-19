@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_d6hnpyq7mv -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
