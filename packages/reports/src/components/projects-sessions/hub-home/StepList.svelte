@@ -61,8 +61,8 @@
 		padding: 14px;
 		border: 1px solid var(--line, var(--oh-line, #31312e));
 		border-radius: 16px;
-		background: var(--surface, var(--hx-color-surface));
-		color: var(--ink, var(--hx-color-text));
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
 		overflow-wrap: anywhere;
 	}
 	h3,
@@ -82,7 +82,7 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 12px;
-		color: var(--ink3, var(--hx-color-text-muted));
+		color: var(--hx-color-text-muted);
 		font: 400 14px/1.5 system-ui;
 	}
 	li[data-status='current'] {
