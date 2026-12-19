@@ -11,7 +11,12 @@ import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
 import { expectedWait } from './trackerExpectedWait';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
-import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
+import {
+	readTrackerStall,
+	recordReplicatedPaneDeliveryAlert,
+	stallAlertKind,
+	stallAlertWake
+} from './trackerStallEvents';
 import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
@@ -59,6 +64,7 @@ function applyStallOperation(
 	launch: TrackerRetroLaunch,
 	op: TrackerSequencedOperation
 ) {
+	if (recordReplicatedPaneDeliveryAlert(store, items, op, recordWatchdogAlert)) return;
 	const event = readTrackerStall(op);
 	if (!event) return;
 	const parent = items.getStored(op.item_id);

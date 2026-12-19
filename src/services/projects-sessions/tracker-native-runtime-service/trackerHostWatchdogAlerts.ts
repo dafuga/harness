@@ -10,7 +10,7 @@ import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
-import { trackerStallFields } from './trackerStallEvents';
+import { watchdogAlertJournalFields } from './trackerStallEvents';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
 
@@ -103,7 +103,7 @@ export function recordWatchdogAlert(
 	};
 	const fields = {
 		'note+': `watchdog ${kind}: ${reason}`,
-		...watchdogStallFields(kind, reason, identity),
+		...watchdogAlertJournalFields(kind, reason, identity, session),
 		...(hold && { status: 'blocked', blocked_reason: hold })
 	};
 	const persist = () => {
@@ -112,10 +112,6 @@ export function recordWatchdogAlert(
 	};
 	if (localOnly) persist();
 	else store.appendLocal({ itemId, fields }, persist);
-}
-
-function watchdogStallFields(kind: string, reason: string, identity: string) {
-	return kind === 'idle' || kind === 'overdue' ? trackerStallFields(kind, reason, identity) : {};
 }
 
 export function contextAlert(
@@ -159,7 +155,7 @@ export function blockMissingItem(
 ) {
 	if (candidate?.auto !== item.auto || candidate?.updated_at !== item.updated_at) return;
 	const pause = item.schedule_hold;
-	const temporary = pause?.until && reason === describeTrackerScheduleHold(pause);
+	const scheduledHold = Boolean(pause && reason === describeTrackerScheduleHold(pause));
 	store.commitLocal(() => {
 		if (
 			item.status !== 'in_progress' &&
@@ -175,9 +171,9 @@ export function blockMissingItem(
 			operation: {
 				itemId: item.id,
 				fields: {
-					status: temporary ? 'open' : 'blocked',
-					blocked_reason: temporary ? null : reason,
-					...(temporary && {
+					status: scheduledHold ? 'open' : 'blocked',
+					blocked_reason: scheduledHold ? null : reason,
+					...(scheduledHold && {
 						auto: null,
 						launch_target: null,
 						launch_source: null,
