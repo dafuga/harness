@@ -1,3 +1,4 @@
+import { timelineSchema } from './prototypeTemporal';
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
@@ -35,6 +36,7 @@ const section = z.strictObject({
 	records: z.array(card).min(1).max(30)
 });
 export const pageSchema = z.strictObject({
+	timeline: timelineSchema.optional(),
 	id,
 	title: text,
 	subtitle: text,

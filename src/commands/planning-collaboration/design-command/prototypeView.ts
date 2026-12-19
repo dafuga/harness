@@ -1,3 +1,4 @@
+import { playerAssets, playerHost } from './prototypePlayer';
 import { galleryScript, galleryStyles } from './prototypeGallery';
 import type { PrototypeBundle } from './prototypeSchema';
 
@@ -91,7 +92,7 @@ function render(){
  button(filters,label||'All',()=>{filter=label;render()},filter===label?'active':'');
  const tabs=$('tabs');tabs.replaceChildren();const tabbed=['gallery','tabs'].includes(page.layout);tabs.hidden=!tabbed;
  const grid=$('grid');grid.replaceChildren();grid.className=mode||(page.layout==='gallery'?'tabs':page.layout);
- drawPlan();const state=$('state').value;
+ drawPlan();const state=$('state').value;playback(page.timeline&&state==='Filled'?page:null);
  if(state!=='Filled'){el(grid,'p',state==='Loading'?'Loading…':state==='Error'?'Unable to load records.':'No records.');button(grid,'Reset',()=>{$('state').value='Filled';render()});return}
  page.sections.forEach((s,i)=>{
  if(tabbed){button(tabs,s.title,()=>{tab=i;render()},tab===i?'active':'');if(tab!==i)return}
@@ -120,12 +121,13 @@ render()
 `;
 
 export function prototypeHtml(bundle: PrototypeBundle) {
+	const assets = playerAssets(bundle.design);
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
  <title>Prototype review</title><style>${styles}${galleryStyles}</style>
  <aside id="pages"></aside><main><header><div><h1 id="title"></h1><p id="sub"></p></div>
  <input type="search" aria-label="Search" placeholder="Find a record" id="q"><select aria-label="State" id="state"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
- <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters"></nav><nav id="tabs"></nav><div id="grid"></div></main>
+ <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters"></nav><div id="playback" hidden></div><nav id="tabs"></nav><div id="grid"></div></main>
  <section id="plans" hidden></section><dialog id="detail"></dialog>
- <script type="application/json" id="bundle">${JSON.stringify(bundle).replaceAll('<', '\\u003c')}</script><script>${script}</script></html>`;
+ ${assets}<script type="application/json" id="bundle">${JSON.stringify(bundle).replaceAll('<', '\\u003c')}</script><script>${assets ? playerHost : 'function playback(){}'}${script}</script></html>`;
 }
