@@ -185,14 +185,18 @@ def session(store, work, name):
     require(all(p.name in ('profile.enc', 'profile.pending') and p.is_file() and not p.is_symlink()
                 for p in store.iterdir()))
     address = work / 'phone.sock'
+    pending = work / 'bind.sock'
     signal.alarm(60)
-    with UnixStreamServer(str(address), Request) as server:
+    with UnixStreamServer(str(pending), Request) as server:
         server.unlock = Unlock(name)
         server.failed = server.finished = False
         def load(key):
             restore(archive, home, key, aad)
             server.key = key
         server.restore = load
+        # The executor treats phone.sock as readiness. Publish only after listen, without replacing a peer.
+        os.link(pending, address)
+        pending.unlink()
         while not server.finished:
             server.handle_request()
         require(not server.failed)
