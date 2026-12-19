@@ -6,16 +6,16 @@ import type {
 	TrackerDigestItem,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
-import type { TrackerRunReadRepository } from '../TrackerRunReadRepository';
-import { openLaunchHold, trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
+import { trackerChaseFields, trackerAskFields } from './serializeTrackerItem';
 import { trackerPlanningStage } from '../../../utils/projects-sessions/trackerPlanning';
 import { listBlockedOnCos } from './listBlockedOnCos';
 import { splitTrackerAsks, listTrackerUnblocks, isStaleDecision } from './splitTrackerAsks';
 import { trackerReviewStatus } from './trackerAnswerFields';
 import { readChiefReview } from '../tracker-operation-repository/chiefReviewFields';
-import { launchRequestedAt, stampTrackerTime } from './stampTrackerTime';
+import { stampTrackerTime } from './stampTrackerTime';
 import type { TrackerDigestSources } from './buildTrackerDigest.types';
 import { recurringDigestProblem } from './recurringDigestProblem';
+import { groupTrackerLaunches } from './groupTrackerLaunches';
 
 /** Group active items by the configured calendar day and current recurring outcome. */
 export function buildTrackerDigest(
@@ -38,17 +38,17 @@ export function buildTrackerDigest(
 		recurring_missed: [],
 		chased_7d: [],
 		queued: [],
+		open_not_queued: [],
 		launch_holds: []
 	};
 	const itemsById = new Map<string, TrackerDigestItem>();
 	for (const row of rows) {
 		const item = summarize(row, nowMs);
 		itemsById.set(row.id, item);
-		followThrough(groups, { row, item, nowMs, runs });
+		followThrough(groups, item, nowMs);
 		if (digestActive(row, nowMs)) {
 			groupActive(groups, row, item, { today, timeZone });
-			const held = openLaunchHold(row, item, nowMs);
-			if (held) groups.launch_holds.push(held);
+			groupTrackerLaunches(groups, row, item, { nowMs, runs });
 		}
 	}
 	splitTrackerAsks(groups);
@@ -85,20 +85,10 @@ function digestCounts(
 	};
 }
 
-function followThrough(
-	groups: TrackerDigestGroups,
-	{
-		row,
-		item,
-		nowMs,
-		runs
-	}: { row: TrackerItemRow; item: TrackerDigestItem; nowMs: number; runs: TrackerRunReadRepository }
-) {
+function followThrough(groups: TrackerDigestGroups, item: TrackerDigestItem, nowMs: number) {
 	const chasedAt = Date.parse(item.chased_at ?? '');
 	if (chasedAt <= nowMs && chasedAt >= nowMs - 7 * 86_400_000) groups.chased_7d.push(item);
 	if (item.needs_daniel) groups.needs_daniel.push(item);
-	const queue = queuedLaunch(row, item, nowMs, runs);
-	if (queue) groups.queued.push(queue);
 }
 
 function groupActive(
@@ -157,24 +147,5 @@ function summarize(row: TrackerItemRow, now: number): TrackerDigestItem {
 		...trackerAskFields(row, needsDaniel, now),
 		created_by: row.created_by,
 		updated_at: row.updated_at
-	};
-}
-
-function queuedLaunch(
-	row: TrackerItemRow,
-	item: TrackerDigestItem,
-	now: number,
-	runs: TrackerRunReadRepository
-) {
-	if (!row.auto || item.needs_daniel || !['open', 'in_progress'].includes(row.status ?? ''))
-		return undefined;
-	const attempts = runs.list({ itemId: row.id }).filter((run) => run.auto_token === row.auto);
-	if (attempts.length && attempts.every((run) => run.state !== 'queued')) return undefined;
-	const at = launchRequestedAt(row, now);
-	return {
-		...item,
-		requested_at: new Date(at).toISOString(),
-		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000)),
-		computer: row.launch_target ?? row.computer
 	};
 }
