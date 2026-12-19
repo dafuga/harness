@@ -25,6 +25,24 @@ test('resolveHubPart retains registered IDs for current live pages, components, 
 	});
 });
 
+const named = (...names: string[]) => names.map((name) => ({ name }));
+const legacy = {
+	pages: named('HubTasksDuetPage', 'HubRemindersPage', 'HubScheduledPage'),
+	components: named('TaskRow'),
+	factories: named(
+		'AuthDevicesFactory',
+		'ExplorerFactory',
+		'VaultRequestsFactory',
+		'CloudGrantsFactory',
+		'HomeFactory',
+		'SettingsFactory',
+		'PersonalApiFactory',
+		'TrackerOverviewFactory',
+		'RemindersFactory',
+		'ScheduledFactory'
+	)
+};
+
 test('registered server factories take precedence over one or multiple legacy mappings', () => {
 	for (const name of ['VaultServerFactory', 'TasksServerFactory']) {
 		expect(resolveHubPart(live.factories, 'factory', name)).toMatchObject({
@@ -35,43 +53,43 @@ test('registered server factories take precedence over one or multiple legacy ma
 	}
 });
 
-test('resolveHubPart resolves new plain names to current registered IDs without renaming them', () => {
-	expect(resolveHubPart(live.pages, 'page', 'TasksPage')).toMatchObject({
+test('resolveHubPart resolves new plain names to legacy registered IDs without renaming them', () => {
+	expect(resolveHubPart(legacy.pages, 'page', 'TasksPage')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'HubTasksDuetPage',
 		canonicalName: 'TasksPage'
 	});
-	expect(resolveHubPart(live.components, 'component', 'TaskCard')).toMatchObject({
+	expect(resolveHubPart(legacy.components, 'component', 'TaskCard')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'TaskRow',
 		canonicalName: 'TaskCard'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'SignInFactory')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'SignInFactory')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'AuthDevicesFactory',
 		canonicalName: 'SignInFactory'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'PartsServerFactory')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'PartsServerFactory')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'ExplorerFactory',
 		canonicalName: 'PartsServerFactory'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'VaultFactory')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'VaultFactory')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'VaultRequestsFactory',
 		canonicalName: 'VaultFactory'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'VaultServerFactory')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'VaultServerFactory')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'CloudGrantsFactory',
 		canonicalName: 'VaultServerFactory'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'Home')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'Home')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'HomeFactory',
 		canonicalName: 'HomeFactory'
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'Settings')).toMatchObject({
+	expect(resolveHubPart(legacy.factories, 'factory', 'Settings')).toMatchObject({
 		status: 'resolved',
 		registeredId: 'SettingsFactory',
 		canonicalName: 'SettingsFactory'
@@ -146,19 +164,19 @@ test('resolveHubPart refuses ambiguous factory names across App and Server even 
 });
 
 test('resolveHubPart refuses merged plain names while multiple legacy registered parts remain live', () => {
-	expect(resolveHubPart(live.pages, 'page', 'SchedulesPage')).toEqual({
+	expect(resolveHubPart(legacy.pages, 'page', 'SchedulesPage')).toEqual({
 		status: 'ambiguous',
 		query: 'SchedulesPage',
 		reason: 'multiple-matches',
 		candidates: ['HubRemindersPage', 'HubScheduledPage']
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'TasksServerFactory')).toEqual({
+	expect(resolveHubPart(legacy.factories, 'factory', 'TasksServerFactory')).toEqual({
 		status: 'ambiguous',
 		query: 'TasksServerFactory',
 		reason: 'multiple-matches',
 		candidates: ['PersonalApiFactory', 'TrackerOverviewFactory']
 	});
-	expect(resolveHubPart(live.factories, 'factory', 'SchedulesFactory')).toEqual({
+	expect(resolveHubPart(legacy.factories, 'factory', 'SchedulesFactory')).toEqual({
 		status: 'ambiguous',
 		query: 'SchedulesFactory',
 		reason: 'multiple-matches',
