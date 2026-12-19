@@ -167,11 +167,14 @@ function hasReviewIssues(report: Record<string, unknown>) {
 	);
 }
 
+function mayRedraw(root: string, input: Record<string, unknown>) {
+	return !loadSharedShell(root, input)?.snapshot && !referencePath(root, input);
+}
+
 // A clean review must save the checked document, never a fresh model copy of the shell.
 function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 	const execute = loaded.fn;
 	loaded.fn = async (input, deps) => {
-		const shell = loadSharedShell(root, input);
 		const report = input['self-check-report'] as Record<string, unknown> | undefined;
 		if (
 			!report ||
@@ -180,10 +183,10 @@ function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 			report.passed === false ||
 			hasReviewIssues(report)
 		) {
-			if (!shell?.snapshot && !referencePath(root, input)) return execute(input, deps);
+			if (mayRedraw(root, input)) return execute(input, deps);
 			fail('SELF_CHECK_NOT_CLEAN', 'Resolve the Hub review findings before saving.');
 		}
-		checkDesign(input, shell);
+		checkDesign(input, loadSharedShell(root, input));
 		await checkReference(root, input, devices);
 		return { 'revised-artboards': [], 'revised-html': input['desktop-html'] };
 	};
