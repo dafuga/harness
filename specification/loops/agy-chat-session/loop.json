@@ -1,0 +1,47 @@
+{
+	"name": "agy-chat-session",
+	"goal": "Prove isolated multi-turn agy NDJSON streaming, tool status, failure cleanup and conversation resume with injected process fixtures and no live model calls.",
+	"createdAt": "2026-12-12T00:06:11.290Z",
+	"updatedAt": "2026-12-12T00:13:58.902Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:06:14.538Z",
+			"evidence": "Issue #1069, z62e55. Follow the Google Antigravity headless stream-json contract. Synthetic tests only. Primary Mac schema and real Neon round trip require separate acceptance."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:13:58.086Z",
+			"evidence": "AgyChatSessionAdapter uses an injected process, validates stream frames, forwards text and tool activity, and resumes by conversation ID without replaying interrupted turns."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-12T00:13:58.902Z",
+			"evidence": "On dcnuc3, 19 offline Vitest cases passed with a mock process, blocked live spawn and deterministic timeout. Scoped TypeScript, ESLint, Prettier, Harness audit and unit registry checks passed. Primary Mac and queue proof remain open."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
