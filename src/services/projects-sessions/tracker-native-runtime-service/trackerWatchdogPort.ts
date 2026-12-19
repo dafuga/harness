@@ -11,6 +11,7 @@ import {
 } from './trackerCosAlertKinds';
 import { trackerReplayFreezeAlertKind } from '../tracker-hub-sync/trackerLandingQueue';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
+import { abandonedRunAlertKind } from './trackerWatchAbandonedRuns';
 import { stallAlertKind } from './trackerStallEvents';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
 import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
@@ -81,10 +82,9 @@ export function trackerWatchdogPort(
 	};
 }
 
-const minute = 60_000;
 /** One message per half hour, sooner while more alerts than one message holds are waiting. */
-const cosInterval = 30 * minute;
-const backlogInterval = 2 * minute;
+const cosInterval = 30 * 60_000;
+const backlogInterval = 2 * 60_000;
 
 function tmuxPort(
 	tmux: TrackerTmuxAdapter,
@@ -125,7 +125,8 @@ function tmuxPort(
 				signal,
 				stillCurrent: queue?.stillCurrent
 			});
-			if (sent && !privateBatch) nextCosTick = now + cosRetryInterval(queue);
+			if (sent && !privateBatch)
+				nextCosTick = now + (queue?.backlog ? backlogInterval : cosInterval);
 			return sent;
 		}
 	};
@@ -143,37 +144,33 @@ async function deliverCosAlerts(
 	return tmux.nudge({ pane: found[0], cli: 'claude', message: cosMessage(alerts) }, signal);
 }
 
-function isPrivateUrgentBatch(chiefOfStaff: boolean, alerts: readonly TrackerWatchdogAlert[]) {
-	return chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
-}
+const privateUrgentKinds = new Set<string>([
+	stallAlertKind,
+	urgentQueueAlertKind,
+	trackerReplayFreezeAlertKind
+]);
+const isPrivateUrgentAlert = ({ kind }: TrackerWatchdogAlert) => privateUrgentKinds.has(kind);
+const isPrivateUrgentBatch = (chiefOfStaff: boolean, alerts: readonly TrackerWatchdogAlert[]) =>
+	chiefOfStaff && alerts.length > 0 && alerts.every(isPrivateUrgentAlert);
+const canSendRegularCos = (alerts: readonly TrackerWatchdogAlert[], now: number, next: number) =>
+	cosSendWindowStart(now) !== null && (now >= next || alerts.some(skipsCosTick));
 
-function cosRetryInterval(queue?: { backlog?: boolean }) {
-	return queue?.backlog ? backlogInterval : cosInterval;
-}
-
-function isPrivateUrgentAlert({ kind }: TrackerWatchdogAlert) {
-	return (
-		kind === stallAlertKind ||
-		kind === urgentQueueAlertKind ||
-		kind === trackerReplayFreezeAlertKind
-	);
-}
-
-function canSendRegularCos(alerts: readonly TrackerWatchdogAlert[], now: number, next: number) {
-	return cosSendWindowStart(now) !== null && (now >= next || alerts.some(skipsCosTick));
-}
+const immediateCosAlertKinds = new Set<string>([
+	urgentQueueAlertKind,
+	trackerReplayFreezeAlertKind,
+	abandonedRunAlertKind,
+	'run-stall',
+	'answer-delivery',
+	'pane-delivery',
+	urgentWorkstreamAlertKind,
+	staleDispatchHeartbeatKind
+]);
 
 /** Decisions and outages cannot wait behind the routine cadence. */
 function skipsCosTick(alert: TrackerWatchdogAlert) {
 	const { kind, reason } = alert;
 	return (
-		kind === urgentQueueAlertKind ||
-		kind === trackerReplayFreezeAlertKind ||
-		kind === 'run-stall' ||
-		kind === 'answer-delivery' ||
-		kind === 'pane-delivery' ||
-		kind === urgentWorkstreamAlertKind ||
-		kind === staleDispatchHeartbeatKind ||
+		immediateCosAlertKinds.has(kind) ||
 		chiefReviewEmergency(kind, reason) ||
 		isChiefReviewAlert(kind) ||
 		isCosQuestion(alert)
@@ -181,14 +178,9 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 }
 
 /** Rendered rows from before references and the composer budget are used to recover old receipts. */
-function cosAlertLine(alert: TrackerWatchdogAlert) {
-	return `${cosAlertPrefix(alert, true)}${plain(alert.reason).slice(0, 500)}`;
-}
-
-function cosAlertPrefix({ item_id, kind, host }: TrackerWatchdogAlert, includeHost = false) {
-	const scheduler = kind === staleDispatchHeartbeatKind;
-	const label = scheduler ? 'scheduler' : item_id.slice(0, 6);
-	return `[${label}] ${scheduler || includeHost ? `${host}: ` : ''}`;
+function cosAlertLine({ item_id, kind, host, reason }: TrackerWatchdogAlert) {
+	const label = kind === staleDispatchHeartbeatKind ? 'scheduler' : item_id.slice(0, 6);
+	return `[${label}] ${host}: ${plain(reason).slice(0, 500)}`;
 }
 
 /** Only one pane of exactly that name and owned by this run. */

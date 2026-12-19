@@ -42,7 +42,7 @@ export function watchLaunchRequests(
 		const { id, computer, clock } = request;
 		return alert ? [{ id, computer, clock, ...alert }] : [];
 	});
-	due.push(...overdueAbandonedRuns(store, runs, now));
+	due.push(...overdueAbandonedRuns(store, runs, now, canAutoLaunch));
 	const keyFor = ({ id, kind }: (typeof due)[number]) => `${id}:${kind}`;
 	const active = new Set(due.map(keyFor));
 	retainLaunchAlerts(store, launchWithoutRunKind, active);

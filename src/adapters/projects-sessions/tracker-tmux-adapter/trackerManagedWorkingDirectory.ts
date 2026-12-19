@@ -10,7 +10,8 @@ const gitEnv = {
 	environment: {
 		PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin',
 		GIT_TERMINAL_PROMPT: '0'
-	}
+	},
+	phase: 'checkout' as const
 };
 
 /**
@@ -110,7 +111,7 @@ async function fetchOriginDefaultCommit(
 	source: string,
 	signal: AbortSignal
 ): Promise<string | { failure: string }> {
-	const options = { environment: { GIT_TERMINAL_PROMPT: '0' } };
+	const options = { environment: { GIT_TERMINAL_PROMPT: '0' }, phase: 'checkout' as const };
 	const advertised = await runTrackerHostCommand(
 		'/usr/bin/git',
 		['-C', source, 'ls-remote', '--exit-code', 'origin', 'HEAD'],
@@ -161,5 +162,7 @@ async function outsideGit(source: string, signal: AbortSignal) {
 }
 
 function trackerGit(source: string, args: string[], signal: AbortSignal) {
-	return runTrackerHostCommand('/usr/bin/git', ['-C', source, ...args], signal);
+	return runTrackerHostCommand('/usr/bin/git', ['-C', source, ...args], signal, {
+		phase: 'checkout'
+	});
 }
