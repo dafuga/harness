@@ -10,7 +10,9 @@ import { fixturePolicy, primary } from './trackerDispatcherFixture';
 
 const now = () => Date.parse('2026-11-25T02:00:00Z');
 const upstream = 'stru0001';
+const gateItem = 'gate0001';
 const waiter = 'strwait1';
+const gatedWaiter = 'strgate1';
 const liveWaiter = 'strlive1';
 const ambiguousWaiter = 'ambwait1';
 
@@ -18,7 +20,8 @@ async function action(
 	runtime: TrackerNativeRuntimeService,
 	id: string,
 	name: string,
-	body: Record<string, string>
+	body: Record<string, unknown>,
+	expectedStatus = 200
 ) {
 	const result = await runtime.items.handle(
 		new Request(`http://tracker.test/items/${id}/${name}`, {
@@ -26,13 +29,24 @@ async function action(
 			body: JSON.stringify(body)
 		})
 	);
-	expect(result.status).toBe(200);
+	expect(result.status).toBe(expectedStatus);
+	return result.json();
 }
 
 async function seedStructuredWaits(runtime: TrackerNativeRuntimeService, database: DatabaseSync) {
 	ensureTrackerRunSchema(database);
-	for (const itemId of [upstream, waiter, liveWaiter, ambiguousWaiter, 'ambstr01', 'ambstr02'])
+	for (const itemId of [
+		upstream,
+		gateItem,
+		waiter,
+		gatedWaiter,
+		liveWaiter,
+		ambiguousWaiter,
+		'ambstr01',
+		'ambstr02'
+	])
 		runtime.store.appendLocal({ itemId, fields: { title: itemId } });
+	await action(runtime, gateItem, 'block', { reason: 'waiting on vault route' });
 	database
 		.prepare(
 			`INSERT INTO runs (id, item_id, auto_token, rung, cli, model, state, queued_at, started_at)
@@ -52,6 +66,13 @@ async function seedStructuredWaits(runtime: TrackerNativeRuntimeService, databas
 			recheck
 		});
 	}
+	await action(runtime, gatedWaiter, 'block', {
+		reason: `waiting on ${upstream} with remaining gate ${gateItem}`,
+		on: upstream,
+		owner: 'Chief of Staff',
+		recheck,
+		gates: [gateItem]
+	});
 	return recheck;
 }
 
@@ -100,6 +121,10 @@ export async function proveStructuredDependencyWaits() {
 		// the ambiguous waiter never resolves, even with one prefix match done.
 		expect(items.get(liveWaiter).status).toBe('blocked');
 		expect(startedFor(liveWaiter)).toBe(0);
+		expect(items.get(gatedWaiter).status).toBe('blocked');
+		expect(startedFor(gatedWaiter)).toBe(0);
+		const refusedLaunch = await action(runtime, gatedWaiter, 'launch', {}, 409);
+		expect(refusedLaunch.error).toContain(gateItem);
 		expect(items.get(ambiguousWaiter).status).toBe('blocked');
 		database
 			.prepare(
