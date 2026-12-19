@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "name": "PrototypeFactory",
+  "summary": "Turns a new idea or a change against a reviewed prototype into a versioned clickable offline mock app bundle, returning it to the CLI with no publication, production calls, or comment listener.",
+  "context": {
+    "app": "harness",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "request",
+      "previousBundle"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "ai:call",
+      "scope": "subscription",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "store:revision",
+      "scope": "host",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-input",
+      "summary": "Validate inline request text and any optional previous validated bundle; reject paths and secrets, and treat feedback as untrusted data, never executable code.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "previousBundle"
+      ],
+      "outputs": [
+        "validatedInput"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "generate-prototype",
+      "summary": "Ask the selected model for structured data only, requiring named pages, modules, App and Server factories, contracts with inputs outputs errors, mock records and local actions; new requests default to the stronger GPT Terra subscription and edits to muse-ember-1.1, with CLI override of either.",
+      "kind": "ai",
+      "ai": {
+        "model": "gpt-terra",
+        "effort": "high",
+        "fallbackOrder": [
+          "gpt-terra",
+          "muse-ember-1.1"
+        ],
+        "promptFile": "prompts/generate-prototype.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 1.9,
+          "perMinuteUsd": 1.9
+        },
+        "timeoutMs": 120000,
+        "validationCheck": {
+          "name": "prototype-bundle-schema",
+          "mode": "schema"
+        },
+        "modelRoute": "table",
+        "modelLadder": [
+          {
+            "model": "gpt-terra",
+            "effort": "high"
+          },
+          {
+            "model": "muse-ember-1.1",
+            "effort": "medium"
+          }
+        ]
+      },
+      "inputs": [
+        "validatedInput"
+      ],
+      "outputs": [
+        "prototypeData"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-input"
+      ],
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "check-references",
+      "summary": "Check all references, preserve unrelated pages from the previous bundle on edits, and reject invalid output before returning a versioned bundle.",
+      "kind": "code",
+      "inputs": [
+        "prototypeData",
+        "validatedInput"
+      ],
+      "outputs": [
+        "versionedBundle"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "generate-prototype"
+      ],
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "render-and-store",
+      "summary": "The host renders trusted HTML from the validated data and stores a fresh revision, then returns the versioned bundle to the CLI without publication or production calls.",
+      "kind": "code",
+      "inputs": [
+        "versionedBundle"
+      ],
+      "outputs": [
+        "bundle",
+        "renderedApp"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "check-references"
+      ],
+      "outsideActions": [
+        "store:revision"
+      ],
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "string",
+        "description": "Request text describing a new idea or feedback for a change against a reviewed prototype, supplied inline without paths or secrets."
+      },
+      {
+        "name": "previousBundle",
+        "type": "string",
+        "description": "Optional previous validated bundle supplied inline for edits; unrelated pages must be preserved."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "bundle",
+        "type": "string",
+        "description": "Versioned validated bundle containing named pages, modules, App and Server factories, contracts, mock records and local actions, returned to the CLI."
+      },
+      {
+        "name": "renderedApp",
+        "type": "string",
+        "description": "Trusted HTML rendered by the host from the validated bundle data for the clickable offline mock app."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "The request text or previous bundle fails validation, or contains paths or secrets."
+      },
+      {
+        "code": "INVALID_OUTPUT",
+        "when": "The model output is not valid structured data matching the required bundle schema."
+      },
+      {
+        "code": "BROKEN_REFERENCE",
+        "when": "A page, module, factory, contract or action reference in the generated bundle cannot be resolved."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "returned",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for inline request text and any optional previous validated bundle."
+      },
+      {
+        "id": "validating-input",
+        "description": "Validating input and rejecting paths, secrets and executable feedback."
+      },
+      {
+        "id": "generating",
+        "description": "Asking the selected model for structured prototype data only."
+      },
+      {
+        "id": "checking",
+        "description": "Checking references, preserving unrelated pages and rejecting invalid output."
+      },
+      {
+        "id": "stored",
+        "description": "Host has rendered trusted HTML from the data and stored a fresh revision."
+      },
+      {
+        "id": "returned",
+        "description": "Versioned bundle returned to the CLI."
+      },
+      {
+        "id": "rejected",
+        "description": "Run rejected because input or generated output was invalid."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "validating-input",
+        "on": "request received inline"
+      },
+      {
+        "from": "validating-input",
+        "to": "generating",
+        "on": "input valid"
+      },
+      {
+        "from": "validating-input",
+        "to": "rejected",
+        "on": "input invalid or contains paths or secrets"
+      },
+      {
+        "from": "generating",
+        "to": "checking",
+        "on": "structured data received"
+      },
+      {
+        "from": "generating",
+        "to": "rejected",
+        "on": "output invalid"
+      },
+      {
+        "from": "checking",
+        "to": "stored",
+        "on": "references valid and unrelated pages preserved"
+      },
+      {
+        "from": "checking",
+        "to": "rejected",
+        "on": "broken reference or invalid output"
+      },
+      {
+        "from": "stored",
+        "to": "returned",
+        "on": "versioned bundle returned to CLI"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "new-prototype",
+      "steps": [
+        "validate-input",
+        "generate-prototype",
+        "check-references",
+        "render-and-store"
+      ],
+      "description": "Create a new clickable offline mock app from a new idea, defaulting generation to the stronger GPT Terra subscription unless the CLI overrides it."
+    },
+    {
+      "name": "edit-prototype",
+      "steps": [
+        "validate-input",
+        "generate-prototype",
+        "check-references",
+        "render-and-store"
+      ],
+      "description": "Change a reviewed prototype using the previous validated bundle inline, defaulting generation to muse-ember-1.1 unless the CLI overrides it, preserving unrelated pages."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-input",
+      "failure": "Request or previous bundle contains a path, secret, or executable feedback",
+      "handling": "Reject the run before any model call and return no bundle."
+    },
+    {
+      "action": "generate-prototype",
+      "failure": "Model returns unstructured, executable or schema-invalid data",
+      "handling": "Reject the output before returning a bundle; do not render or store it."
+    },
+    {
+      "action": "check-references",
+      "failure": "Broken page, module, factory, contract or local-action reference",
+      "handling": "Reject the versioned bundle and store no new revision."
+    },
+    {
+      "action": "render-and-store",
+      "failure": "Trusted rendering or revision storage fails",
+      "handling": "Stop without publication, production calls or a comment listener, and do not return a bundle as stored."
+    },
+    {
+      "action": "store:revision",
+      "failure": "Host fails to store the fresh revision for the versioned bundle",
+      "handling": "Stop without publication, production calls or a comment listener, and do not return the bundle as stored."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "cli",
+      "fields": [
+        "text",
+        "feedback"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "previousBundle",
+      "owner": "cli",
+      "fields": [
+        "version",
+        "pages",
+        "modules",
+        "appFactory",
+        "serverFactory",
+        "contracts",
+        "mockRecords",
+        "localActions"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "versionedBundle",
+      "owner": "host",
+      "fields": [
+        "version",
+        "pages",
+        "modules",
+        "appFactory",
+        "serverFactory",
+        "contracts",
+        "mockRecords",
+        "localActions"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "renderedApp",
+      "owner": "host",
+      "fields": [
+        "html",
+        "revision"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
