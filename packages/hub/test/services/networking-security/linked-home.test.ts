@@ -172,3 +172,47 @@ test('an ask document is read only from its linked computers while Home is open'
 	expect(await service.readDocument(id)).toBeNull();
 	expect(readDocument).toHaveBeenCalledTimes(1);
 });
+
+test('schedule writes target a linked computer with current job or reminder data', async () => {
+	const version = '2026-12-21T10:00:00.000Z';
+	const job = {
+		id: 'job001',
+		title: 'Check tickets',
+		at: version,
+		agent: null,
+		machine: null,
+		source: 'tracker',
+		recurring: true,
+		paused: false,
+		jobVersion: version
+	};
+	const chat = vi.fn(async () => ({ status: 'sent' }));
+	const connection = Object.assign(
+		link(async () => ({ ...ready, scheduled: [job], reminders: [] })),
+		{ chat }
+	);
+	const service = new LinkedHomeService(
+		api([{ hostId: 'a'.repeat(64), name: 'Mac', online: true }]),
+		'actor',
+		() => connection
+	);
+	await service.read();
+	const base = { id: crypto.randomUUID(), agentId: 'cos', question: null, text: 'Schedule' };
+	const message = {
+		...base,
+		kind: 'job-pause' as const,
+		itemId: job.id,
+		jobVersion: version
+	};
+	expect(await service.chat({ ...message, jobVersion: '2026-12-20T10:00:00.000Z' })).toBeNull();
+	expect(await service.chat(message)).toMatchObject({ status: 'sent' });
+	const reminder = {
+		...base,
+		kind: 'reminder-create' as const,
+		itemId: 'new:work',
+		armed: version
+	};
+	expect(await service.chat(reminder)).toMatchObject({ status: 'sent' });
+	expect(chat).toHaveBeenCalledTimes(2);
+	service.close();
+});

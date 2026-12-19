@@ -1,4 +1,5 @@
 // @harness-uid u_shlebgkfvv
+import type { HomeChatInput, OwnerHomeSnapshot } from './hubHome.types';
 import { z } from 'zod';
 import {
 	deliveryReviewKind,
@@ -128,4 +129,16 @@ export function listedJob(
 				job.paused === (message.kind === 'job-resume')
 		)
 	);
+}
+
+/** Undefined means a different write family, so callers can continue with their own checks. */
+export function scheduleTarget(snapshot: OwnerHomeSnapshot, input: HomeChatInput) {
+	if (input.jobVersion)
+		return listedJob(input, snapshot.scheduled) || listedJob(input, snapshot.overdue);
+	if (input.kind === 'reminder-create') return Array.isArray(snapshot.reminders);
+	if (input.armed)
+		return Boolean(
+			snapshot.reminders?.some((item) => item.itemId === input.itemId && item.at === input.armed)
+		);
+	return undefined;
 }
