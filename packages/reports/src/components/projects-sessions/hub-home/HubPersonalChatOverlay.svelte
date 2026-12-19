@@ -4,6 +4,7 @@
 <!-- @harness-uid u_anrq6zmbvs -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
+	import MessageBox from './MessageBox.svelte';
 	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
@@ -33,6 +34,7 @@
 	} = $props();
 
 	let input = $state('');
+	let failed = $state(false);
 	let sending = $state(false);
 	let dictationStatus = $state('');
 	const initials = $derived(
@@ -44,14 +46,16 @@
 	);
 	const subtitle = $derived(agent.followsLabel || agent.activity);
 
-	async function submit(event: SubmitEvent): Promise<void> {
-		event.preventDefault();
+	async function submit(): Promise<void> {
+		failed = false;
 		const text = input.trim();
 		if (!text || sending) return;
 		sending = true;
 		try {
 			await onSendMessage(agent.id, text);
 			input = '';
+		} catch {
+			failed = true;
 		} finally {
 			sending = false;
 		}
@@ -117,23 +121,23 @@
 		{/if}
 	</hx-div>
 
-	<hx-form class="hp-chat-compose" onsubmit={submit}>
-		<hx-input
-			type="text"
-			class="hp-chat-input"
-			placeholder={`Message ${agent.name}`}
-			aria-label={`Message ${agent.name}`}
-			bind:value={input}
-		/>
+	<MessageBox
+		bind:value={input}
+		{sending}
+		send={submit}
+		label={`Message ${agent.name}`}
+		action="Send"
+		chat
+	>
 		<SpeechMicButton
 			disabled={sending}
 			label={`Dictate to ${agent.name}`}
 			onTranscript={(spoken) => (input = appendDictationText(input, spoken))}
 			onStatus={(message) => (dictationStatus = message)}
 		/>
-		<hx-button type="submit" class="hp-chat-send" disabled={!input.trim() || sending}>
-			{sending ? 'Sending' : 'Send'}
-		</hx-button>
-	</hx-form>
+	</MessageBox>
+	{#if failed}<hx-p role="alert"
+			>Message not confirmed. Check the conversation before trying again.</hx-p
+		>{/if}
 	{#if dictationStatus}<hx-p class="hp-chat-sub" role="status">{dictationStatus}</hx-p>{/if}
 </hx-aside>

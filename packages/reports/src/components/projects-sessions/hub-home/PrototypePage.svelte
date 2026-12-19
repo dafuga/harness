@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import CommentList from './CommentList.svelte';
 	import { onMount } from 'svelte';
 	import Modal from '$reports/components/Modal.svelte';
 	import type {
@@ -79,33 +80,7 @@
 				{#if comments}
 					<hx-section class="oh-group" aria-label="Comments">
 						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-						{#each review.messages as message (message.id)}
-							<hx-strong>{message.authorName || 'Contributor'}</hx-strong><hx-p>{message.text}</hx-p
-							>
-							{#if review.comment}<hx-button
-									type="button"
-									disabled={sending}
-									aria-pressed={replying === message.threadId}
-									onclick={() => (replying = message.threadId)}>Reply</hx-button
-								>{/if}
-						{:else}<hx-p>No comments yet.</hx-p>{/each}
-						{#if review.comment}
-							{#if replying}<hx-button
-									type="button"
-									disabled={sending}
-									onclick={() => (replying = undefined)}>Cancel reply</hx-button
-								>{/if}
-							<hx-textarea
-								bind:value={draft}
-								maxlength={12000}
-								aria-label="Comment on this part"
-								placeholder="What should change?"
-								disabled={sending}
-							></hx-textarea>
-							<hx-button type="button" disabled={sending || !draft.trim()} onclick={send}
-								>{sending ? 'Sending…' : replying ? 'Send reply' : 'Send comment'}</hx-button
-							>
-						{:else}<hx-p>This design is read-only.</hx-p>{/if}
+						<CommentList {review} bind:replying bind:draft {sending} {send} />
 					</hx-section>
 				{/if}
 			</hx-div>
@@ -183,8 +158,7 @@
 			grid-row: 1;
 		}
 	}
-	button,
-	textarea {
+	button {
 		font: inherit;
 		color: inherit;
 		background: var(--oh-line);
@@ -200,16 +174,5 @@
 	}
 	button:disabled {
 		opacity: 0.6;
-	}
-	textarea {
-		display: block;
-		box-sizing: border-box;
-		width: 100%;
-		margin-block: 12px;
-		min-height: 90px;
-	}
-	.oh-group p {
-		white-space: pre-wrap;
-		margin: 6px 0 12px;
 	}
 </style>
