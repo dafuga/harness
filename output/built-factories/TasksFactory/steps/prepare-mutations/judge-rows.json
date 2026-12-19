@@ -2,48 +2,115 @@
 	{
 		"id": "prepare-mutations:call",
 		"lane": "call",
-		"description": "Verify prepare-mutations returns declared outputs [prepared-mutations] for valid inputs.",
+		"description": "Verify prepare-mutations returns [prepared-mutations] for valid formatted-rows and user-actions without direct network calls.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows",
-			"selection"
+			"user-actions"
 		],
 		"expectedOutputFields": [
 			"prepared-mutations"
 		]
 	},
 	{
+		"id": "prepare-mutations:call:done-eligible",
+		"lane": "call",
+		"description": "Verify a Done mutation is prepared only when the formatted task needs user action.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"user-actions"
+		],
+		"expectedOutputFields": [
+			"prepared-mutations"
+		]
+	},
+	{
+		"id": "prepare-mutations:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify prepare-mutations consumes formatted-rows and user-actions and invokes tasks:prepare-mutation with the declared shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"formatted-rows",
+			"user-actions"
+		],
+		"expectedTools": [
+			"tasks:prepare-mutation"
+		],
+		"expectedOutputFields": [
+			"prepared-mutations"
+		]
+	},
+	{
+		"id": "prepare-mutations:call:done-not-eligible",
+		"lane": "call",
+		"description": "Verify Done is refused with DONE_NOT_ELIGIBLE when the task does not need user action and no prepared Done mutation is returned.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"user-actions"
+		]
+	},
+	{
+		"id": "prepare-mutations:call:duplicate-open-question",
+		"lane": "call",
+		"description": "Verify a reply or follow-up that would duplicate an open question is refused with DUPLICATE_OPEN_QUESTION.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"user-actions"
+		]
+	},
+	{
+		"id": "prepare-mutations:call:unauthorized-tasks",
+		"lane": "call",
+		"description": "Verify mutations for unauthorized tasks are refused with UNAUTHORIZED_TASKS.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows",
+			"user-actions"
+		]
+	},
+	{
 		"id": "prepare-mutations:failure",
 		"lane": "failure",
-		"description": "Verify prepare-mutations honors failurePolicy (stop) on error.",
+		"description": "Verify prepare-mutations honors failurePolicy (stop) on error and does not return prepared-mutations for invalid formatted-rows or user-actions.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows",
-			"selection"
+			"user-actions"
 		]
 	},
 	{
 		"id": "prepare-mutations:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"description": "Verify prepared add-task, reply/follow-up, answer-choice, eligible Done, and Undo mutations transition to ready for dispatch.",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows",
-			"selection"
+			"user-actions"
+		],
+		"expectedOutputFields": [
+			"prepared-mutations"
 		]
 	},
 	{
 		"id": "prepare-mutations:flow-replay",
 		"lane": "flow-replay",
-		"description": "Replay declared factory flows end-to-end against TasksFactory.",
+		"description": "Replay format-task-rows then prepare-mutations end-to-end against TasksFactory using formatted-rows and user-actions to produce prepared-mutations.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows",
-			"selection"
+			"user-actions"
 		],
 		"expectedOutputFields": [
 			"prepared-mutations"

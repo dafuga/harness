@@ -2,7 +2,7 @@
 	{
 		"id": "format-task-rows:call",
 		"lane": "call",
-		"description": "Verify format-task-rows returns declared outputs [formatted-rows] for valid inputs.",
+		"description": "Verify format-task-rows returns declared outputs [formatted-rows] for valid inputs, with each row showing status icon state, one-line title, short time, and grey second line.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
@@ -13,19 +13,35 @@
 		]
 	},
 	{
-		"id": "format-task-rows:failure-unauthorized-tasks",
-		"lane": "failure",
-		"description": "Verify format-task-rows fails with UNAUTHORIZED_TASKS and honors failurePolicy (stop) when sections contain tasks the caller is not authorized to access.",
-		"scenario": "failure",
+		"id": "format-task-rows:call-open-inline-options",
+		"lane": "call",
+		"description": "Verify format-task-rows adds inline answer options when needed and a Follow up / reply action on open tasks within formatted-rows.",
+		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"sections"
+		],
+		"expectedOutputFields": [
+			"formatted-rows"
 		]
 	},
 	{
-		"id": "format-task-rows:failure-duplicate-open-question",
+		"id": "format-task-rows:call-closed-no-action",
+		"lane": "call",
+		"description": "Verify format-task-rows formats rows without a Follow up / reply action when the task is not open, while preserving status icon, one-line title, short time, and grey second line.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sections"
+		],
+		"expectedOutputFields": [
+			"formatted-rows"
+		]
+	},
+	{
+		"id": "format-task-rows:failure",
 		"lane": "failure",
-		"description": "Verify format-task-rows fails with DUPLICATE_OPEN_QUESTION and honors failurePolicy (stop) when sections contain more than one open question.",
+		"description": "Verify format-task-rows honors failurePolicy (stop) on error, including DONE_NOT_ELIGIBLE, DUPLICATE_OPEN_QUESTION, and UNAUTHORIZED_TASKS.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [

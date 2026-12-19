@@ -2,30 +2,41 @@
 	{
 		"id": "resolve-desktop-selection:call",
 		"lane": "call",
-		"description": "Verify resolve-desktop-selection returns declared output [selection] for valid formatted-rows, resolving desktop side-by-side selection and prev/next index (e.g. 1 of 5).",
+		"description": "Verify resolve-desktop-selection returns declared outputs [selected-task, selection-index] for valid formatted-rows, resolving desktop side-by-side selection and prev/next index.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows"
 		],
 		"expectedOutputFields": [
-			"selection"
+			"selected-task",
+			"selection-index"
 		]
 	},
 	{
-		"id": "resolve-desktop-selection:failure-unauthorized",
+		"id": "resolve-desktop-selection:failure-done-not-eligible",
 		"lane": "failure",
-		"description": "Verify resolve-desktop-selection returns UNAUTHORIZED_TASKS for unauthorized formatted-rows.",
-		"scenario": "refused-action",
+		"description": "Verify resolve-desktop-selection honors failurePolicy (stop) with DONE_NOT_ELIGIBLE when the selected task is done and not eligible.",
+		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
 			"formatted-rows"
 		]
 	},
 	{
-		"id": "resolve-desktop-selection:failure-duplicate",
+		"id": "resolve-desktop-selection:failure-duplicate-open-question",
 		"lane": "failure",
-		"description": "Verify resolve-desktop-selection returns DUPLICATE_OPEN_QUESTION when an open question appears twice on desktop in formatted-rows.",
+		"description": "Verify resolve-desktop-selection honors failurePolicy (stop) with DUPLICATE_OPEN_QUESTION when an open question would appear twice on desktop.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"formatted-rows"
+		]
+	},
+	{
+		"id": "resolve-desktop-selection:failure-unauthorized-tasks",
+		"lane": "failure",
+		"description": "Verify resolve-desktop-selection honors failurePolicy (stop) with UNAUTHORIZED_TASKS when formatted-rows contains unauthorized tasks.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
