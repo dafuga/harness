@@ -121,3 +121,19 @@ async function proveJobReceipt() {
 	]);
 	expect(repo.jobStatus()).toEqual({ jobs: 1, running: [], queued: 0 });
 }
+
+test('a permanent pause suppresses due jobs until the schedule resumes', async () => {
+	const { store, now, advance } = fixture();
+	const repo = new TrackerRecurringRepository(store);
+	const enqueue = vi.fn();
+	const service = new TrackerRecurringService(repo, { now, enqueue });
+	const signal = new AbortController().signal;
+	await service.tick(signal);
+	store.appendLocal({ itemId: id, fields: { schedule_never: '1', schedule_off: 1 } });
+	advance(hour);
+	await service.tick(signal);
+	expect(enqueue).not.toHaveBeenCalled();
+	store.appendLocal({ itemId: id, fields: { schedule_never: '0', schedule_off: 0 } });
+	await service.tick(signal);
+	expect(enqueue).toHaveBeenCalledTimes(1);
+});

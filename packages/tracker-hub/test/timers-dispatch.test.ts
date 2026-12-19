@@ -207,3 +207,12 @@ test('recurring collapses missed ticks into a single run intent and advances due
 	expect(replay.jobs.recurring.effects).toBe(0);
 	expect(fixture.sinks.runIntents).toHaveLength(1);
 });
+
+test('permanent pauses and repeating reminders never emit job intents', async () => {
+	const fixture = setup();
+	const job = { title: 'Hourly check', every: '@hourly', due: '2026-12-17T10:00:00Z' };
+	fixture.pushOp('paused', { ...job, schedule_never: '1', schedule_off: 1 });
+	fixture.pushOp('reminder', { ...job, kind: 'reminder' });
+	await fixture.dispatcher.dispatch();
+	expect(fixture.sinks.runIntents).toHaveLength(0);
+});
