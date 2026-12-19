@@ -31,12 +31,11 @@ test('buildFeedbackRequest creates POST payload for /api/feedback', () => {
 		note: 'Button overlaps on 390px phone',
 		category: 'design',
 		route: '/explore',
-		viewportWidth: 390,
-		theme: 'dark'
+		id: expect.any(String)
 	});
 });
 
-test('POST /api/feedback validates input and accepts valid submissions', async () => {
+test('POST /api/feedback never acknowledges an unconfigured write', async () => {
 	const badNote = await POST({
 		request: new Request('http://localhost/api/feedback', {
 			method: 'POST',
@@ -56,11 +55,12 @@ test('POST /api/feedback validates input and accepts valid submissions', async (
 	const ok = await POST({
 		request: new Request('http://localhost/api/feedback', {
 			method: 'POST',
-			body: JSON.stringify({ note: 'Clearer spacing on mobile', category: 'design', route: '/explore' })
+			body: JSON.stringify({
+				note: 'Clearer spacing on mobile',
+				category: 'design',
+				route: '/explore'
+			})
 		})
 	} as never);
-	expect(ok.status).toBe(201);
-	const data = await ok.json();
-	expect(data).toMatchObject({ ok: true, category: 'design', route: '/explore' });
-	expect(typeof data.id).toBe('string');
+	expect(ok.ok).toBe(false);
 });

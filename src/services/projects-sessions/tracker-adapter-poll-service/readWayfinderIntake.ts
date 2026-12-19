@@ -15,6 +15,7 @@ import type {
 } from './readWayfinderIntake.types';
 import { readTrackerIssues } from './readTrackerIntake';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
+import { resolveWayfinderChartingParent } from './wayfinderChartingLink';
 import { clearWayfinderAsk, wayfinderRecord } from './wayfinderRecord';
 import {
 	collectChainTickets,
@@ -65,6 +66,7 @@ function pollMap(
 	input: { dryRun: boolean; now: number; seen: Set<number> }
 ) {
 	const { dryRun, now, seen } = input;
+	const parentId = resolveWayfinderChartingParent(context, source, map, dryRun);
 	const { linked, events } = reconcileLinked(context, source, map, dryRun);
 	const budget = {
 		active: countActiveMapRuns(context, source, map, now),
@@ -74,7 +76,7 @@ function pollMap(
 	for (const ticket of map.tickets) {
 		if (!isUnseenFrontier(source, ticket, seen, linked)) continue;
 		seen.add(ticket.id);
-		actions.push(pickUp(context, source, { map, ticket, dryRun, now, seen, budget }));
+		actions.push(pickUp(context, source, { map, ticket, dryRun, now, seen, budget, parentId }));
 	}
 	return { actions, events };
 }
@@ -127,16 +129,17 @@ function pickUp(
 		now: number;
 		seen: Set<number>;
 		budget: { active: number; cap: number };
+		parentId?: string;
 	}
 ): TrackerAdapterAction {
-	const { map, ticket, dryRun, now, seen, budget } = input;
+	const { map, ticket, dryRun, now, seen, budget, parentId } = input;
 	const plan = planWayfinderTicket(source, map, ticket);
 	const tickets =
 		plan.route === 'launch' && plan.chain
 			? collectChainTickets(context, source, { map, first: ticket, chain: plan.chain })
 			: [ticket];
 	for (const member of tickets) seen.add(member.id);
-	const record = wayfinderRecord(context, source, { map, ticket, tickets, plan });
+	const record = wayfinderRecord(context, source, { map, ticket, tickets, plan, parentId });
 	const planned = planTrackerIntake(context, source, record);
 	const held = holdAction(context, source, { planned, plan, now, budget });
 	if (held) return held;

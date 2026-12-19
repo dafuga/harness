@@ -4,7 +4,10 @@ import { homedir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isAntigravityClaude } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
-import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
+import type {
+	TrackerHostStartReply,
+	TrackerHostStartRequest
+} from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedProfiles
@@ -58,37 +61,76 @@ export function withGeminiTrustedWorkspace(
 	return { ...command, argv };
 }
 
+const geminiModelCacheTtlMs = 60_000;
+const geminiProbeTimeoutMs = 12_000;
+const geminiModelCache = new Map<string, { models: ReadonlySet<string>; expiresAt: number }>();
+
+type GeminiProbeOutcome = 'available' | 'unavailable' | 'timed-out' | 'error';
+
+export async function trackerGeminiLaunchRejection(
+	command: TrackerManagedCommand,
+	environment: Record<string, string>,
+	signal: AbortSignal
+): Promise<TrackerHostStartReply | undefined> {
+	const outcome = await checkGeminiModel(command, environment, signal);
+	if (outcome === 'available') return undefined;
+	if (outcome === 'timed-out') return { status: 'pending' };
+	return {
+		status: 'rejected',
+		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
+	};
+}
+
 export async function trackerGeminiModelAvailable(
 	command: TrackerManagedCommand,
 	environment: Record<string, string>,
 	signal: AbortSignal
 ): Promise<boolean> {
+	return (await checkGeminiModel(command, environment, signal)) === 'available';
+}
+
+async function checkGeminiModel(
+	command: TrackerManagedCommand,
+	environment: Record<string, string>,
+	signal: AbortSignal
+): Promise<GeminiProbeOutcome> {
+	const executable = command.argv[0];
 	const model = command.argv[command.argv.indexOf('--model') + 1];
+	const cacheKey = `${executable}\0${environment.HOME ?? ''}`;
+	const cached = geminiModelCache.get(cacheKey);
+	if (cached && cached.expiresAt > Date.now() && cached.models.has(model)) return 'available';
 	for (let attempt = 0; attempt < 2; attempt++) {
 		if (attempt > 0) await delay(250, undefined, { signal });
-		if (await probeGeminiModel(command.argv[0], model, environment, signal)) return true;
+		const outcome = await probeGeminiModel({ executable, model, cacheKey }, environment, signal);
+		if (outcome !== 'error') return outcome;
 	}
-	return false;
+	return 'unavailable';
 }
 
 async function probeGeminiModel(
-	executable: string,
-	model: string,
+	{ executable, model, cacheKey }: { executable: string; model: string; cacheKey: string },
 	environment: Record<string, string>,
 	signal: AbortSignal
-): Promise<boolean> {
+): Promise<GeminiProbeOutcome> {
+	const timeout = AbortSignal.timeout(geminiProbeTimeoutMs);
 	try {
 		const { code, stdout } = await runTrackerHostCommand(
 			executable,
 			['models'],
-			AbortSignal.any([signal, AbortSignal.timeout(8_000)]),
+			AbortSignal.any([signal, timeout]),
 			{ environment }
 		);
-		return (
-			code === 0 && stdout.split('\n').some((line) => line.trim().split(/\s+/, 1)[0] === model)
+		if (code !== 0) return 'error';
+		const models = new Set(
+			stdout
+				.split('\n')
+				.map((line) => line.trim().split(/\s+/, 1)[0])
+				.filter(Boolean)
 		);
+		geminiModelCache.set(cacheKey, { models, expiresAt: Date.now() + geminiModelCacheTtlMs });
+		return models.has(model) ? 'available' : 'unavailable';
 	} catch {
 		signal.throwIfAborted();
-		return false;
+		return timeout.aborted ? 'timed-out' : 'error';
 	}
 }

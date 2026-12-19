@@ -238,7 +238,10 @@ operator verifies the stopped database and chooses a rollback.
   leave the item in progress and pause at the idle prompt. After verifying
   the note and original attempt, Tracker closes the pane and recovers
   the same item with the recorded model and effort in a fresh session.
-  An overdue checkpoint alerts Chief of Staff while the item remains active.
+  Hub messages addressed to the ended run are not typed into the successor pane; the
+  recovery brief lists them under undelivered handoffs until the successor acknowledges
+  each once with `tracker reply`, and each raises a content-free pane-delivery alert to
+  Chief of Staff. An overdue checkpoint alerts Chief of Staff while the item remains active.
   Busy, attached, and unowned Codex panes
   require Chief of Staff attention. Transcript roots allow local context
   measurement without including transcript contents in alerts.
@@ -294,6 +297,13 @@ operator verifies the stopped database and chooses a rollback.
   once submission is confirmed, and alerts Chief of Staff if delivery stays
   pending. An answer that releases a finished blocked run allows the watcher to
   relaunch the task. The answer stays available on the item during recovery.
+  A finished run's surviving pane receives an answer only when the finished-session
+  closer retained that pane for the answer (blocked item, resolved answer newer than
+  the status change, no chief review pending); otherwise no delivery is receipted to a
+  terminal run, the answer waits for the successor (receipted exactly once), and a
+  finished/blocked run awaiting a successor raises an answer-delivery alert after the
+  usual grace. A run that ends between send and confirmation likewise loses its
+  delivered receipt.
 
   Chief of Staff files ideas when Daniel raises them and sets the project.
   Use `add --next-step` or `update --next-step` to record a decision. Use

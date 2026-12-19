@@ -27,6 +27,11 @@ export async function makeWorkspace(test: NodeCase) {
 }
 
 export function needsWorkspace(test: NodeCase): boolean {
-	const inputs = [...(test.construct ?? []), ...(test.kind === 'call' ? test.args : [])];
+	const inputs = [...(test.construct ?? [])];
+	if (test.kind === 'call' || test.kind === 'failure') inputs.push(...test.args);
+	else if (test.kind === 'transition' && test.args) inputs.push(...test.args);
+	else if (test.kind === 'flow-replay') {
+		for (const step of test.steps) inputs.push(...step.args);
+	}
 	return inputs.some((input) => 'workspace' in input);
 }

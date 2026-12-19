@@ -22,6 +22,8 @@ export interface SpeechTranscribeInput {
 }
 
 export interface SpeechTranscribeResult {
+	/** Measured by the provider. Never populated from multipart fields. */
+	durationSeconds?: number;
 	text: string;
 	mock: boolean;
 }

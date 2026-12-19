@@ -10,7 +10,11 @@ import {
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
-import type { PendingTrackerAnswer, TrackerAnswerAttempt } from './trackerAnswerDelivery.types';
+import type {
+	PendingTrackerAnswer,
+	TrackerAnswerAttempt,
+	TrackerAnswerDeliveryInput
+} from './trackerAnswerDelivery.types';
 
 const pollInterval = 15_000;
 const localAlertGrace = 2 * 60_000;
@@ -36,12 +40,11 @@ export function trackerAnswerDelivery(
 			signal.throwIfAborted();
 			const run = answerRun(runs, answer);
 			if (!run || (run.node !== store.node && !chiefOfStaff)) continue;
-			await deliverAnswer(
-				store,
-				driver,
-				{ answer, run, at, answeredAt: Date.parse(answer.answeredAt) },
+			await deliverAnswer(store, driver, {
+				runs,
+				attempt: { answer, run, at, answeredAt: Date.parse(answer.answeredAt) },
 				signal
-			);
+			});
 		}
 	};
 }
@@ -67,7 +70,10 @@ function pendingAnswers(store: TrackerPersistenceService, itemId: string | null 
 				CASE WHEN i.chief_answer IS NULL AND i.answer_option IS NOT NULL AND coalesce(i.confirm,'') <> 'secret'
 					AND cast(coalesce(i.sensitive,0) AS INTEGER) = 0 THEN i.answer END AS choice,
 				(i.status = 'blocked' AND json_extract(i.clocks,'$.status') >= json_extract(i.clocks,'$.answer'))
-					AS keepBlocked
+					AS keepBlocked,
+				(i.status = 'blocked' AND i.resolved = 1 AND i.needs_daniel = 0 AND i.chief_review IS NULL
+					AND json_extract(i.clocks,'$.answer') > coalesce(json_extract(i.clocks,'$.status'),''))
+					AS retainedPane
 			FROM items i
 			WHERE i.deleted = 0 AND coalesce(i.kind,'task') = 'task'
 				AND (?1 IS NULL OR i.id = ?1)
@@ -101,17 +107,22 @@ function clearResolvedAnswerAlerts(
 async function deliverAnswer(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
-	{ answer, run, at, answeredAt }: TrackerAnswerAttempt,
-	signal: AbortSignal
+	{ runs, attempt, signal }: TrackerAnswerDeliveryInput
 ) {
+	const { answer, run: attemptRun, at, answeredAt } = attempt;
 	const { id, generation } = answer;
+	let run = attemptRun;
 	const local = run.node === store.node;
-	const result = local ? await submitAnswer(store, driver, { answer, run, at }, signal) : undefined;
+	let result = local ? await submitAnswer(store, driver, { answer, run, at }, signal) : undefined;
 	if (result === 'delivered') {
-		answerReceipt(store, { answer, run }, 'delivered').record();
-		return;
+		// A run can end while its pane is being typed into: only a still-running or
+		// closer-retained pane may be receipted; anything else waits for a successor.
+		const confirmed = confirmAnswerReceipt(store, runs, { answer, run });
+		if (confirmed.receipted) return;
+		run = confirmed.run;
+		result = undefined;
 	}
-	if (run.state === 'finished') return;
+	if (run.state === 'finished' && !finishedAnswerAlertable(run, answer)) return;
 	if (!answerNeedsAlert(result, at - answeredAt, local)) return;
 	if (result === 'failed') answerReceipt(store, { answer, run }, 'not delivered').record();
 	recordWatchdogAlert(
@@ -161,13 +172,46 @@ function answerReceipt(
 	};
 }
 
+/** Whether this run's pane is a session that may read an answer now. */
+function paneMayReceive(run: TrackerAnswerAttempt['run'], answer: PendingTrackerAnswer): boolean {
+	const live = run.state === 'running' || run.state === 'observed';
+	return live || (run.outcome === 'blocked' && Boolean(answer.retainedPane));
+}
+
+/** Retained-pane failures and successor-awaiting blocked runs alert; keep-blocked stays silent. */
+function finishedAnswerAlertable(
+	run: TrackerAnswerAttempt['run'],
+	answer: PendingTrackerAnswer
+): boolean {
+	return run.outcome === 'blocked' && (Boolean(answer.retainedPane) || !answer.keepBlocked);
+}
+
+/** Receipt a delivered send only if its run may still receive the answer now. */
+function confirmAnswerReceipt(
+	store: TrackerPersistenceService,
+	runs: TrackerRunReadRepository,
+	{ answer, run }: Pick<TrackerAnswerAttempt, 'answer' | 'run'>
+) {
+	const current = currentRun(runs, run);
+	if (current && paneMayReceive(current, answer)) {
+		answerReceipt(store, { answer, run }, 'delivered').record();
+		return { receipted: true, run };
+	}
+	return { receipted: false, run: current ?? run };
+}
+
+function currentRun(runs: TrackerRunReadRepository, run: TrackerAnswerAttempt['run']) {
+	const listed = runs.list({ itemId: run.item_id });
+	return listed.find(({ id, node }) => id === run.id && node === run.node);
+}
+
 async function submitAnswer(
 	store: TrackerPersistenceService,
 	driver: TrackerWatchdogPort,
 	{ answer, run, at }: Pick<TrackerAnswerAttempt, 'answer' | 'run' | 'at'>,
 	signal: AbortSignal
 ) {
-	const live = run.state === 'running' || run.state === 'observed' || run.outcome === 'blocked';
+	const live = paneMayReceive(run, answer);
 	const { tmux, cli, started_at: startedAt } = run;
 	if (!live || !tmux || startedAt == null || !driver.deliver || !isAddressedTrackerCli(cli))
 		return undefined;

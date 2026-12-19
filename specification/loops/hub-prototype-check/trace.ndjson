@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:03:02.705Z","name":"hub-prototype-check","goal":"Block design approval when any viewport differs from the approved prototype or its reference is missing.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T19:04:30.132Z","loop":"hub-prototype-check","step":"spec","evidence":"HomePage and AppShell outputs passed despite differences in colors, layout and controls."}
+{"event":"step.completed","timestamp":"2026-12-19T19:04:32.544Z","loop":"hub-prototype-check","step":"coverage","evidence":"Tests now change a phone background after approval and also remove the reference entirely."}
+{"event":"step.completed","timestamp":"2026-12-19T19:05:01.045Z","loop":"hub-prototype-check","step":"red","evidence":"Three false clean results at 3f9018612ab."}
+{"event":"step.completed","timestamp":"2026-12-19T19:06:58.747Z","loop":"hub-prototype-check","step":"implement","evidence":"Render each candidate and committed reference with offline scripts-disabled Chromium, blocking visual differences and unreviewed redraws."}
+{"event":"step.completed","timestamp":"2026-12-19T19:09:23.638Z","loop":"hub-prototype-check","step":"green","evidence":"10 tests passed. Replayed 6 saved false positives and 6 Opus controls on Chromium."}

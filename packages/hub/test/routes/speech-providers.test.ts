@@ -92,7 +92,10 @@ test('SonioxSpeechProvider uploads audio, passes EN/FR/ES language_hints, polls,
 		if (url.endsWith('/v1/transcriptions')) return Response.json({ id: 'job_456' });
 		if (url.endsWith('/v1/transcriptions/job_456')) {
 			polls += 1;
-			return Response.json({ status: polls >= 2 ? 'completed' : 'processing' });
+			return Response.json({
+				audio_duration_ms: 6150,
+				status: polls >= 2 ? 'completed' : 'processing'
+			});
 		}
 		if (url.endsWith('/v1/transcriptions/job_456/transcript')) {
 			return Response.json({ text: '  Bonjour, check staging por favor.  ' });
@@ -110,7 +113,11 @@ test('SonioxSpeechProvider uploads audio, passes EN/FR/ES language_hints, polls,
 		durationSeconds: 6,
 		lang: 'fr-FR'
 	});
-	expect(result).toEqual({ text: 'Bonjour, check staging por favor.', mock: false });
+	expect(result).toEqual({
+		text: 'Bonjour, check staging por favor.',
+		durationSeconds: 6.15,
+		mock: false
+	});
 	const jobBody = JSON.parse(seen[1]?.body ?? '{}') as {
 		model: string;
 		file_id: string;
@@ -148,4 +155,65 @@ test('SonioxSpeechProvider maps upstream auth and rate-limit failures cleanly', 
 			durationSeconds: 2
 		})
 	).rejects.toBeInstanceOf(SpeechProviderError);
+});
+
+function measuredProvider(durationSeconds?: number) {
+	return { transcribe: async () => ({ text: 'private', mock: false, durationSeconds }) };
+}
+
+test('live quota settles provider seconds and never releases unmetered text', async () => {
+	const hub = await speechHub({ mock: false, apiKey: 'fake', dailyLimitSeconds: 6 });
+	try {
+		const owner = await hub.sessions.browser();
+		const submit = (durationSeconds?: number) =>
+			hub.serve(hub.postAudio(owner, { durationSeconds: 1 }), {
+				createLiveProvider: () => measuredProvider(durationSeconds)
+			});
+		const first = await submit(3.2);
+		expect(await first.json()).toMatchObject({ durationSeconds: 4, usedSeconds: 4 });
+		const capped = await submit(3);
+		expect(capped.status).toBe(429);
+		expect(await capped.json()).not.toHaveProperty('text');
+		expect((await submit(1)).status).toBe(429);
+	} finally {
+		await hub.close();
+	}
+});
+
+test.each([undefined, 0, NaN, Infinity, 120.01])(
+	'rejects provider duration %s',
+	async (durationSeconds) => {
+		const hub = await speechHub({ mock: false, apiKey: 'fake' });
+		try {
+			const owner = await hub.sessions.browser();
+			const response = await hub.serve(hub.postAudio(owner, { durationSeconds: 1 }), {
+				createLiveProvider: () => measuredProvider(durationSeconds)
+			});
+			expect(response.status).toBe(
+				durationSeconds && durationSeconds > 120 && Number.isFinite(durationSeconds) ? 400 : 503
+			);
+			expect(await response.json()).not.toHaveProperty('text');
+		} finally {
+			await hub.close();
+		}
+	}
+);
+
+test('Groq requests measured clip duration and ignores the multipart estimate', async () => {
+	let format: FormDataEntryValue | null = null;
+	const provider = createOpenAiSpeechProvider({
+		apiKey: 'fake',
+		model: 'whisper-large-v3-turbo',
+		endpointUrl: 'https://api.groq.com/openai/v1/audio/transcriptions',
+		fetchImpl: async (_, init) => {
+			format = (init?.body as FormData).get('response_format');
+			return Response.json({ text: 'local', duration: 9.25 });
+		}
+	});
+	const result = await provider.transcribe({
+		audio: new File(['sample'], 'clip.mp4', { type: 'audio/mp4' }),
+		durationSeconds: 1
+	});
+	expect(format).toBe('verbose_json');
+	expect(result.durationSeconds).toBe(9.25);
 });

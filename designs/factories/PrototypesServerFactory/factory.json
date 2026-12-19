@@ -1,0 +1,416 @@
+{
+	"schemaVersion": 1,
+	"name": "PrototypesServerFactory",
+	"summary": "Keeps every version of a design and its comments on the Server side of Harness Hub and wakes an agent when a comment is posted.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"designs",
+			"comments"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "authorize-scope",
+			"summary": "Check the actor account and authorized scope for the plan before any read or write.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"plan",
+				"operation"
+			],
+			"outputs": [
+				"authorizedRequest"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "read-designs-comments",
+			"summary": "Prepare scoped reads of designs in git and comments for GET /api/hub-home/design and GET /api/prototypes/[plan], consuming matching host receipts.",
+			"kind": "code",
+			"inputs": [
+				"authorizedRequest",
+				"designReadReceipt",
+				"commentReadReceipt"
+			],
+			"outputs": [
+				"existingDesignVersions",
+				"existingComments"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"authorize-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "group-comments-by-part",
+			"summary": "Group the new comment with any earlier comment on the same picked part in order and derive changed parts. Reject a stale target, serialize updates by thread revision and preserve earlier comments on removed parts.",
+			"kind": "code",
+			"inputs": [
+				"existingComments",
+				"comment",
+				"pickedPart",
+				"correlationId",
+				"authorizedRequest",
+				"existingDesignVersions"
+			],
+			"outputs": [
+				"groupedComments",
+				"changedParts"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"read-designs-comments"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "emit-agent-intent",
+			"summary": "Emit a typed intent to start one agent for the grouped comments via the agent job, or mark them waiting when no agent is free. Only emit a launch on explicit authorized request. Report waiting when no agent is available.",
+			"kind": "code",
+			"inputs": [
+				"groupedComments",
+				"authorizedRequest",
+				"correlationId"
+			],
+			"outputs": [
+				"agentIntent",
+				"waitingStatus"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"group-comments-by-part"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "record-version-and-reply",
+			"summary": "Consume matching trusted host receipts for the agent launch and writes via POST /api/prototypes/[plan]/comments and POST /api/prototypes/[plan]/comments/[id]/reply before reporting design versions, comments and changed parts.",
+			"kind": "code",
+			"inputs": [
+				"agentIntent",
+				"agentLaunchReceipt",
+				"designWriteReceipt",
+				"commentWriteReceipt",
+				"changedParts",
+				"correlationId"
+			],
+			"outputs": [
+				"designVersions",
+				"comments",
+				"changedParts",
+				"status"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-agent-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "record",
+				"description": "Authenticated actor account to check before every read and write."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope for the actor on this plan; scope is checked on every read and write."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id that must match every typed input record and trusted host receipt."
+			},
+			{
+				"name": "plan",
+				"type": "string",
+				"description": "Prototype plan identifier for GET /api/hub-home/design and GET /api/prototypes/[plan]."
+			},
+			{
+				"name": "comment",
+				"type": "record",
+				"description": "Typed comment record submitted via POST /api/prototypes/[plan]/comments, carrying the picked part."
+			},
+			{
+				"name": "pickedPart",
+				"type": "string",
+				"description": "Part of the design picked in the comment; comments on the same part are grouped in order."
+			},
+			{
+				"name": "designReadReceipt",
+				"type": "record",
+				"description": "Trusted host receipt for the designs-in-git read, matched by correlation id and authorized scope."
+			},
+			{
+				"name": "commentReadReceipt",
+				"type": "record",
+				"description": "Trusted host receipt for the comments read, matched by correlation id and authorized scope."
+			},
+			{
+				"name": "agentLaunchReceipt",
+				"type": "record",
+				"description": "Trusted host receipt that one agent was started for the grouped comments, matched by correlation id."
+			},
+			{
+				"name": "designWriteReceipt",
+				"type": "record",
+				"description": "Trusted host receipt for the new design version write, matched by correlation id and authorized scope."
+			},
+			{
+				"name": "commentWriteReceipt",
+				"type": "record",
+				"description": "Trusted host receipt for the comment and reply writes, matched by correlation id and authorized scope."
+			},
+			{
+				"name": "operation",
+				"type": "object",
+				"description": "Explicit read, comment, reply or request agent action with design version, expected thread revision and idempotency key."
+			}
+		],
+		"outputs": [
+			{
+				"name": "designVersions",
+				"type": "array",
+				"description": "Every kept version of the design for the plan."
+			},
+			{
+				"name": "comments",
+				"type": "array",
+				"description": "Comments for the plan, including the recorded reply."
+			},
+			{
+				"name": "changedParts",
+				"type": "array",
+				"description": "Which parts of the design changed for the grouped comments."
+			},
+			{
+				"name": "status",
+				"type": "string",
+				"description": "Outcome status, updated when receipts match or waiting-for-agent when no agent is free."
+			}
+		],
+		"errors": [
+			{
+				"code": "SCOPE_DENIED",
+				"when": "The actor account is not authorized for the plan scope."
+			},
+			{
+				"code": "INVALID_COMMENT",
+				"when": "The comment or its picked part is missing."
+			},
+			{
+				"code": "HOST_RECEIPT_MISMATCH",
+				"when": "A required trusted host receipt is missing or its correlation id does not match."
+			},
+			{
+				"code": "PLAN_NOT_FOUND",
+				"when": "No prototype plan exists for the given plan identifier."
+			}
+		]
+	},
+	"states": {
+		"initial": "received",
+		"terminal": [
+			"updated",
+			"waiting-for-agent"
+		],
+		"nodes": [
+			{
+				"id": "received",
+				"description": "Comment with picked part received; actor, authorized scope and correlation id not yet checked."
+			},
+			{
+				"id": "authorized",
+				"description": "Actor and scope checked for the plan; designs and comments may be read."
+			},
+			{
+				"id": "grouped",
+				"description": "New comment grouped in order with any earlier comment on the same picked part."
+			},
+			{
+				"id": "agent-woken",
+				"description": "One agent intent emitted for the grouped comments."
+			},
+			{
+				"id": "updated",
+				"description": "Matching host receipts consumed; new design version and comments recorded and changed parts reported."
+			},
+			{
+				"id": "waiting-for-agent",
+				"description": "No agent is free; the comment is kept as waiting and reported as waiting."
+			}
+		],
+		"transitions": [
+			{
+				"from": "received",
+				"to": "authorized",
+				"on": "actor-and-scope-checked"
+			},
+			{
+				"from": "authorized",
+				"to": "grouped",
+				"on": "designs-and-comments-read-and-comment-grouped-by-part"
+			},
+			{
+				"from": "grouped",
+				"to": "agent-woken",
+				"on": "agent-available"
+			},
+			{
+				"from": "grouped",
+				"to": "waiting-for-agent",
+				"on": "no-agent-free"
+			},
+			{
+				"from": "agent-woken",
+				"to": "updated",
+				"on": "agent-launch-and-write-receipts-matched"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "view-design",
+			"steps": [
+				"authorize-scope",
+				"read-designs-comments"
+			],
+			"description": "Check actor scope, then read designs in git and comments through the existing Hub handler ports."
+		},
+		{
+			"name": "comment-wakes-agent",
+			"steps": [
+				"authorize-scope",
+				"read-designs-comments",
+				"group-comments-by-part",
+				"emit-agent-intent",
+				"record-version-and-reply"
+			],
+			"description": "Receive a comment with its picked part, take two comments on the same part with one agent in order, and report the new version only after matching host receipts."
+		},
+		{
+			"name": "no-agent-waiting",
+			"steps": [
+				"authorize-scope",
+				"read-designs-comments",
+				"group-comments-by-part",
+				"emit-agent-intent"
+			],
+			"description": "When no agent is free, keep the grouped comments as waiting and say so without reporting an update."
+		}
+	],
+	"failures": [
+		{
+			"action": "authorize-scope",
+			"failure": "Actor is not authorized for the plan scope.",
+			"handling": "Stop before any read or write and return SCOPE_DENIED; no fallback to sample data."
+		},
+		{
+			"action": "read-designs-comments",
+			"failure": "A design or comment read receipt is missing or its correlation id does not match.",
+			"handling": "Do not report success and return HOST_RECEIPT_MISMATCH."
+		},
+		{
+			"action": "group-comments-by-part",
+			"failure": "Two comments change the same picked part.",
+			"handling": "One agent takes both comments in order as one grouped job."
+		},
+		{
+			"action": "emit-agent-intent",
+			"failure": "No agent is free.",
+			"handling": "Keep the comment as waiting, report waiting-for-agent, and do not report an updated design."
+		},
+		{
+			"action": "record-version-and-reply",
+			"failure": "An agent launch or write receipt is missing or mismatched.",
+			"handling": "Do not report success until a matching trusted host receipt is consumed."
+		}
+	],
+	"data": [
+		{
+			"name": "designs",
+			"owner": "harness-hub",
+			"fields": [
+				"plan",
+				"versionId",
+				"content",
+				"parts",
+				"changedParts",
+				"correlationId",
+				"createdAt"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "comments",
+			"owner": "harness-hub",
+			"fields": [
+				"id",
+				"plan",
+				"body",
+				"pickedPart",
+				"actor",
+				"status",
+				"correlationId",
+				"createdAt"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "agentJobs",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"plan",
+				"commentIds",
+				"pickedPart",
+				"agentId",
+				"status"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "hostReceipts",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"kind",
+				"plan",
+				"authorizedScope",
+				"status",
+				"recordedAt"
+			],
+			"persistence": "database"
+		}
+	]
+}

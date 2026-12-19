@@ -59,6 +59,7 @@ export function buildProgram(): Command {
 	new HarborInspectionCommand().register(program);
 	new BuildCommand().registerPlan(program);
 	new BuildCommand().register(program);
+	new BuildCommand().registerTest(program);
 	registerBenchmarkCommand(program);
 	registerResourcesCommand(program);
 	new JobsCommand().register(program);

@@ -1,4 +1,5 @@
 // @harness-uid u_q6kheadco5
+import { z } from 'zod';
 import {
 	buildHomeSnapshot,
 	noProviders
@@ -12,6 +13,7 @@ import type { TrackerSources } from '$reports/lib/projects-sessions/project-over
 import { RemoteFailure } from '../../../../../../remote/src/index';
 import type {
 	HomeAnswerOrigin,
+	HomeChatReceipt,
 	HomeChatInput
 } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import { deliverHomeChat } from './homeTrackerChat';
@@ -36,11 +38,143 @@ async function sourcesFor(
  * connection: the message is checked against the Tracker as it is now, then written as Daniel's.
  */
 export function createHomeChatWriter(fetcher: typeof fetch = fetch) {
+	const completed = new Map<string, Completion>();
 	return async (input: unknown, origin: HomeAnswerOrigin = 'mac') => {
 		const message = homeChatInput.safeParse(input);
 		if (!message.success) throw new RemoteFailure('invalid-message');
+		if (message.data.kind === 'feedback') return saveFeedback(message.data, fetcher);
 		const sources = await sourcesFor(message.data, fetcher).catch(() => null);
+		if (message.data.taskVersion) {
+			return writeTask(message.data, sources?.items[0], completed, fetcher);
+		}
 		const home = buildHomeSnapshot(sources, noProviders, Date.now());
 		return deliverHomeChat(message.data, home, fetcher, origin);
 	};
+}
+
+type Item = TrackerSources['items'][number];
+
+type Completion = { id: string; before: string; after: string };
+
+function eligible(item: Item) {
+	const blocked = [
+		item.sensitive,
+		item.deleted,
+		item.unknownStatus,
+		item.heldForReview,
+		item.needs_daniel,
+		item.question,
+		item.confirm,
+		item.recurring,
+		item.every,
+		item.remindAt,
+		item.parkedUntil,
+		item.launchRequested,
+		item.launchToken,
+		item.scheduleHold
+	];
+	return (
+		item.kind === 'task' &&
+		/^(daniel|you)$/i.test(item.owner?.trim() ?? '') &&
+		!blocked.some(Boolean)
+	);
+}
+
+function currentTask(item: Item, message: HomeChatInput, last?: Completion) {
+	if (!eligible(item)) return false;
+	if (!message.undoOf) return item.status === 'open' && item.updated_at === message.taskVersion;
+	return (
+		item.status === 'done' &&
+		last?.id === message.undoOf &&
+		last.before === message.taskVersion &&
+		last.after === item.updated_at
+	);
+}
+
+function remember(completed: Map<string, Completion>, key: string, receipt?: Completion) {
+	completed.delete(key);
+	if (!receipt) return;
+	const oldest = completed.keys().next().value;
+	if (oldest && completed.size >= 50) completed.delete(oldest);
+	completed.set(key, receipt);
+}
+
+async function writeTask(
+	message: HomeChatInput,
+	item: Item | undefined,
+	completed: Map<string, Completion>,
+	fetcher: typeof fetch
+): Promise<HomeChatReceipt> {
+	const { id, itemId, taskVersion, undoOf } = message;
+	const refused = { id, status: 'refused' as const };
+	if (!item || !taskVersion || !currentTask(item, message, completed.get(itemId))) return refused;
+	try {
+		const verb = undoOf ? 'reopen' : 'done';
+		const response = await fetcher('http://127.0.0.1:7701/items/' + itemId + '/' + verb, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			credentials: 'omit',
+			redirect: 'error',
+			signal: AbortSignal.timeout(4000),
+			body: JSON.stringify({ by: 'Daniel via Hub', expected_updated_at: item.updated_at })
+		});
+		if (!response.ok) {
+			await response.body?.cancel();
+			return response.status < 500 ? refused : { id, status: 'unconfirmed' };
+		}
+		const saved = taskReceipt(await response.json(), itemId, undoOf);
+		remember(
+			completed,
+			itemId,
+			undoOf ? undefined : { id, before: taskVersion, after: saved.updated_at }
+		);
+		return { id, status: 'sent' };
+	} catch {
+		return { id, status: 'unconfirmed' };
+	}
+}
+
+function taskReceipt(value: unknown, itemId: string, undoOf?: string) {
+	return z
+		.object({
+			id: z.literal(itemId),
+			status: z.literal(undoOf ? 'open' : 'done'),
+			updated_at: z.string().datetime()
+		})
+		.parse(value);
+}
+
+async function saveFeedback(
+	{ id, text }: HomeChatInput,
+	fetcher: typeof fetch
+): Promise<HomeChatReceipt> {
+	try {
+		const response = await fetcher('http://127.0.0.1:7701/items', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ title: text, agent: 'harness', owner: 'Hub feedback' })
+		});
+		if (response.status === 201) {
+			const result = z
+				.object({
+					id: z.string().min(1),
+					agent: z.literal('harness'),
+					title: z.string(),
+					notes_log: z.array(z.object({ text: z.string() })).optional()
+				})
+				.refine(
+					(task) =>
+						task.title === text ||
+						task.notes_log?.some((entry) => entry.text === 'Original title: ' + text)
+				)
+				.safeParse(await response.json());
+			if (result.success) return { id, status: 'sent', messageId: result.data.id };
+		}
+		return {
+			id,
+			status: response.status >= 400 && response.status < 500 ? 'refused' : 'unconfirmed'
+		};
+	} catch {
+		return { id, status: 'unconfirmed' };
+	}
 }

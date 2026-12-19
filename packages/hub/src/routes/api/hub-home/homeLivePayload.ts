@@ -16,6 +16,17 @@ const text = (max: number) =>
 const short = text(200);
 const time = z.string().datetime();
 const count = z.number().int().min(0).max(1_000_000);
+const mapCount = count.nullable();
+const mapUrl = text(300);
+const mapProgress = z.object({
+	done: mapCount,
+	total: mapCount,
+	working: mapCount,
+	blocked: mapCount,
+	checkedAt: time.nullable(),
+	error: text(300).nullable(),
+	failedAt: time.nullable()
+});
 
 const row = z.object({
 	key: text(300),
@@ -38,7 +49,9 @@ const row = z.object({
 	model: short.nullable(),
 	taskType: short.nullable().optional(),
 	startedAt: time.nullable(),
-	updatedAt: time
+	updatedAt: time,
+	map: mapUrl.optional(),
+	mapProgress: mapProgress.optional()
 });
 
 const project = z.object({
@@ -73,7 +86,9 @@ export const boardCardPayload = z.object({
 	notes: z
 		.array(z.object({ at: time, text: text(300) }))
 		.max(3)
-		.optional()
+		.optional(),
+	map: mapUrl.optional(),
+	mapProgress: mapProgress.optional()
 });
 
 const board = z.object({

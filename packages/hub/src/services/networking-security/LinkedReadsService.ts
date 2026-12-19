@@ -2,6 +2,7 @@
 import type {
 	HomeReadStamp,
 	HomeTasksPage,
+	HomeTasksBoardRead,
 	LinkedOpenAsks,
 	LinkedRead
 } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
@@ -14,7 +15,7 @@ import * as payload from '../../routes/api/hub-home/linkedReadPayload';
 import type { BrowserApi } from '../../utils/browserApi';
 import { freshestRead } from './freshestRead';
 import { failureCode, LinkedComputersService, unsupported, within } from './LinkedComputersService';
-import { homeChatReceipt } from './linkedHomeChat';
+import { homeChatReceipt, taskUndo } from './linkedHomeChat';
 import { mergeLinkedOpenAsks } from './mergeLinkedOpenAsks';
 import type { Connect, LinkedRequest } from './LinkedReadsService.types';
 
@@ -22,9 +23,10 @@ const writeMs = 20_000;
 
 /** Any Tracker can take a Chief of Staff message; the rest needs what it was shown for. */
 function wasShown(
-	{ kind, agentId, itemId, question, armed }: HomeChatInput,
-	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[] }
+	{ kind, agentId, itemId, question, armed, taskVersion, undoOf }: HomeChatInput,
+	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[]; tasks?: Map<string, string> }
 ): boolean {
+	if (taskVersion) return Boolean(undoOf) || seen.tasks?.get(itemId) === taskVersion;
 	if (kind === 'message') return agentId === 'cos';
 	if (kind === 'answer')
 		return !!seen.asks?.some((ask) => ask.itemId === itemId && ask.question === question);
@@ -40,6 +42,8 @@ export class LinkedReadsService {
 	private readonly underWay = new Map<string, Promise<unknown>>();
 	/** What each computer showed last, which is all that may be answered there. */
 	private asks = new Map<string, LinkedOpenAsks['asks']>();
+	private readonly undo = taskUndo();
+	private tasks = new Map<string, Map<string, string>>();
 	private reminded = new Map<string, HomeReminder[]>();
 
 	constructor(api: BrowserApi, actor: string, create?: Connect) {
@@ -61,16 +65,20 @@ export class LinkedReadsService {
 		});
 	}
 
-	/** The first 20 cards of each column with its true total, or the part of one column named. */
 	tasksBoard(page?: HomeTasksPage) {
-		const fields = page;
-		return this.freshest({ method: 'homeTasksBoard', parse: payload.parseTasksBoard, fields });
+		return this.freshest(
+			{ method: 'homeTasksBoard', parse: payload.parseTasksBoard, fields: page },
+			rememberBoard(this.tasks, page)
+		);
 	}
 
 	/** One task; `task` is null when there is none the Hub may show. */
 	taskDetail(itemId: string) {
-		const fields = { itemId };
-		return this.freshest({ method: 'homeTaskDetail', parse: payload.parseTaskDetail, fields });
+		return this.freshest({
+			method: 'homeTaskDetail',
+			parse: payload.parseTaskDetail,
+			fields: { itemId }
+		});
 	}
 
 	/** The last messages with Chief of Staff, with receipts and replies. */
@@ -89,24 +97,23 @@ export class LinkedReadsService {
 	reminders() {
 		return this.freshest(
 			{ method: 'homeReminders', parse: payload.parseReminders },
-			(hostId, { reminders }, first) => {
-				if (first) this.reminded.clear();
-				this.reminded.set(hostId, reminders);
-			}
+			rememberReminders(this.reminded)
 		);
 	}
 
-	/**
-	 * Hands an answer, a reminder tap or a Chief of Staff message to one computer that showed what
-	 * it is for. Null means it was not sent. Once a computer may have received it, no other is tried.
-	 */
+	/** Send to one computer that showed this item. Never retry an uncertain outcome elsewhere. */
 	async send(message: HomeChatInput): Promise<HomeChatReceipt | null> {
 		for (const [hostId, link] of this.computers.connected()) {
-			const seen = { asks: this.asks.get(hostId), reminders: this.reminded.get(hostId) };
-			if (!wasShown(message, seen)) continue;
+			const seen = {
+				tasks: this.tasks.get(hostId),
+				asks: this.asks.get(hostId),
+				reminders: this.reminded.get(hostId)
+			};
+			if (!this.undo.allows(hostId, message) || !wasShown(message, seen)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
-				return homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				const receipt = homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				return this.undo.track(hostId, message, receipt);
 			} catch (cause) {
 				if (unsupported(cause as Error)) continue;
 				if (failureCode(cause as Error) === 'invalid-message')
@@ -115,12 +122,13 @@ export class LinkedReadsService {
 				return { id: message.id, status: 'unconfirmed' };
 			}
 		}
-		return null;
+		return message.undoOf ? { id: message.id, status: 'refused' } : null;
 	}
 
 	close(): void {
 		this.computers.close();
 		this.asks.clear();
+		this.tasks.clear();
 		this.reminded.clear();
 	}
 
@@ -145,4 +153,21 @@ export class LinkedReadsService {
 		this.underWay.set(key, started);
 		return started;
 	}
+}
+
+function rememberBoard(tasks: Map<string, Map<string, string>>, page?: HomeTasksPage) {
+	return (host: string, { columns }: HomeTasksBoardRead, first: boolean) => {
+		if (first && !page) tasks.clear();
+		const seen = tasks.get(host) ?? new Map<string, string>();
+		for (const { cards } of columns)
+			for (const { row } of cards) seen.set(row.itemId, row.updatedAt);
+		tasks.set(host, seen);
+	};
+}
+
+function rememberReminders(seen: Map<string, HomeReminder[]>) {
+	return (hostId: string, { reminders }: { reminders: HomeReminder[] }, first: boolean) => {
+		if (first) seen.clear();
+		seen.set(hostId, reminders);
+	};
 }

@@ -109,6 +109,95 @@ test('a private answer beside a released ask still reaches its session', async (
 	);
 });
 
+function insertRun(runId: number, state: string, outcome: string | null, session: string) {
+	database.exec(
+		`CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, item_id TEXT, node TEXT, tmux TEXT,
+		cli TEXT, state TEXT, outcome TEXT, started_at INTEGER, watch_pane TEXT, attempt INTEGER)`
+	);
+	database
+		.prepare(
+			`INSERT INTO runs (id, item_id, node, tmux, cli, state, outcome, started_at, attempt)
+			VALUES (?, ?, 'fixture-mac', ?, 'claude', ?, ?, 1, 1)`
+		)
+		.run(runId, id, session, state, outcome);
+}
+
+const noteTexts = () =>
+	(
+		database.prepare('SELECT text FROM item_notes WHERE item_id = ?').all(id) as {
+			text: string;
+		}[]
+	).map(({ text }) => text);
+
+test('an answer after a run blocked is not receipted to its surviving pane; the successor gets it once', async () => {
+	await mark('block', { reason: blocker });
+	await mark('answer', { answer: 'Resume from the saved brief.' }, 'Chief of Staff');
+	insertRun(1, 'finished', 'blocked', 'auto-worker-r1');
+	const deliver = vi.fn(async () => 'delivered' as const);
+	const delivery = trackerAnswerDelivery(store, { deliver } as never, now, false);
+	const signal = new AbortController().signal;
+	await delivery(signal);
+	expect(deliver).not.toHaveBeenCalled();
+	expect(noteTexts().join('\n')).not.toContain('delivered to auto-worker-r1');
+	// No successor yet (for example an operator hold): surface to Chief of Staff after grace.
+	clock += 3 * 60_000;
+	await delivery(signal);
+	expect(
+		Object.values(readWatchdogAlerts(store)).filter(({ kind }) => kind === 'answer-delivery')
+	).toHaveLength(1);
+	// The successor run receives the answer exactly once.
+	insertRun(2, 'running', null, 'auto-worker-r2');
+	clock += 20_000;
+	await delivery(signal);
+	expect(deliver).toHaveBeenCalledOnce();
+	expect(deliver).toHaveBeenCalledWith(
+		expect.objectContaining({ session: 'auto-worker-r2' }),
+		expect.anything()
+	);
+	expect(noteTexts().join('\n')).toContain('delivered to auto-worker-r2');
+	clock += 20_000;
+	await delivery(signal);
+	expect(deliver).toHaveBeenCalledOnce();
+	expect(
+		Object.values(readWatchdogAlerts(store)).filter(({ kind }) => kind === 'answer-delivery')
+	).toEqual([]);
+});
+
+test('a resolving answer still reaches the blocked pane retained for it', async () => {
+	await mark('block', { reason: blocker });
+	await mark('answer', { answer: 'Use the first region' }, 'Daniel');
+	// The fixture ask carries a deploy confirm gate, which pending answers never pane-deliver;
+	// the retained-pane flow (tracker-finished-sessions) uses a plain question.
+	database.prepare('UPDATE items SET confirm = NULL WHERE id = ?').run(id);
+	insertRun(1, 'finished', 'blocked', 'auto-worker-r1');
+	const deliver = vi.fn(async () => 'delivered' as const);
+	const delivery = trackerAnswerDelivery(store, { deliver } as never, now, false);
+	await delivery(new AbortController().signal);
+	expect(deliver).toHaveBeenCalledOnce();
+	expect(noteTexts().join('\n')).toContain('delivered to auto-worker-r1');
+});
+
+test('a run ending during answer delivery is not receipted delivered', async () => {
+	await mark('block', { reason: blocker });
+	await mark('answer', { answer: 'Resume from the saved brief.' }, 'Chief of Staff');
+	insertRun(1, 'running', null, 'auto-worker-r1');
+	const deliver = vi.fn(async () => {
+		database.exec(`UPDATE runs SET state = 'finished', outcome = 'blocked' WHERE id = 1`);
+		return 'delivered' as const;
+	});
+	const delivery = trackerAnswerDelivery(store, { deliver } as never, now, false);
+	const signal = new AbortController().signal;
+	await delivery(signal);
+	expect(deliver).toHaveBeenCalledOnce();
+	expect(noteTexts().join('\n')).not.toContain('delivered to auto-worker-r1');
+	clock += 3 * 60_000;
+	await delivery(signal);
+	expect(deliver).toHaveBeenCalledOnce();
+	expect(
+		Object.values(readWatchdogAlerts(store)).filter(({ kind }) => kind === 'answer-delivery')
+	).toHaveLength(1);
+});
+
 test('an answer on an item whose latest run is finished raises no answer-delivery alert', async () => {
 	await mark('answer', { answer: 'False positive; closed.' }, 'Chief of Staff');
 	database.exec(

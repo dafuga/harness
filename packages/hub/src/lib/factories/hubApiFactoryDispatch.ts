@@ -1,8 +1,11 @@
 import { handleHome } from '../../routes/api/hub-home/handleHome';
+import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
+import { handleQuota } from './QuotaServerFactory';
 import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
 import type {
 	HubApiFactoryEvent,
+	LegacyServerFactoryName,
 	HubApiFactoryHandler,
 	HubApiFactoryOperation,
 	HubApiFactoryRouteBinding,
@@ -29,6 +32,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 	},
 	{
+		factory: 'PrototypesServerFactory',
+		routes: ['/api/prototypes/[plan]'],
+		methods: ['GET', 'POST']
+	},
+	{ factory: 'QuotaServerFactory', routes: ['/api/quota'], methods: ['GET'] },
+	{
 		factory: 'HomeFactory',
 		routes: ['/api/hub-home', '/api/hub-home/chat', '/api/hub-home/design', '/api/hub-home/doc'],
 		methods: ['GET', 'POST', 'PUT']
@@ -39,7 +48,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['POST', 'DELETE']
 	},
 	{
-		factory: 'PersonalApiFactory',
+		factory: 'TasksServerFactory',
 		routes: ['/api/hub-personal'],
 		methods: ['GET', 'POST']
 	},
@@ -49,22 +58,27 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST', 'DELETE']
 	},
 	{
-		factory: 'SpeechTranscriptionFactory',
+		factory: 'SpeechServerFactory',
 		routes: ['/api/speech'],
 		methods: ['GET', 'POST']
 	},
 	{
-		factory: 'TrackerOverviewFactory',
-		routes: ['/api/tracker-overview', '/api/tracker-overview/deliveries'],
-		methods: ['GET', 'PUT', 'HEAD']
+		factory: 'TasksServerFactory',
+		routes: ['/api/tracker-overview'],
+		methods: ['GET', 'PUT']
 	},
 	{
-		factory: 'OutgoingDraftsFactory',
+		factory: 'TasksServerFactory',
+		routes: ['/api/tracker-overview/deliveries'],
+		methods: ['GET', 'HEAD']
+	},
+	{
+		factory: 'MessagesServerFactory',
 		routes: ['/api/outgoing-drafts'],
 		methods: ['GET', 'POST']
 	},
 	{
-		factory: 'CloudGrantsFactory',
+		factory: 'VaultServerFactory',
 		routes: ['/api/cloud-grants/[action]'],
 		methods: ['POST']
 	},
@@ -79,12 +93,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['GET', 'POST', 'PUT']
 	},
 	{
-		factory: 'ProtectedBrowserFactory',
+		factory: 'SecureBrowserServerFactory',
 		routes: ['/api/protected-browser'],
 		methods: ['POST']
 	},
 	{
-		factory: 'FeedbackFactory',
+		factory: 'FeedbackServerFactory',
 		routes: ['/api/feedback'],
 		methods: ['POST']
 	},
@@ -97,29 +111,49 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HubApiGatewayFactory: serveHubApiGateway,
+	PrototypesServerFactory: servePrototypes,
+	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,
 	PushNotificationsFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),
-	SpeechTranscriptionFactory: (event) =>
+	SpeechServerFactory: (event) =>
 		handleSpeech({ request: event.request, platform: event.platform }),
 	TrackerOverviewFactory: serveTrackerOverviewRoute,
-	OutgoingDraftsFactory: serveOutgoingDraftsRoute,
-	CloudGrantsFactory: serveCloudGrant,
+	MessagesServerFactory: serveOutgoingDraftsRoute,
+	VaultServerFactory: serveCloudGrant,
 	DownloadsFactory: (event) =>
 		serveDownloadAsset(event, event.request.method === 'HEAD' ? 'HEAD' : 'GET'),
 	AccountSyncFactory: serveAccountSyncRoute,
-	ProtectedBrowserFactory: serveProtectedBrowserRoute,
-	FeedbackFactory: serveFeedback
+	SecureBrowserServerFactory: serveProtectedBrowserRoute,
+	FeedbackServerFactory: serveFeedback
 };
+
+const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
+	CloudGrantsFactory: 'VaultServerFactory',
+	OutgoingDraftsFactory: 'MessagesServerFactory',
+	ProtectedBrowserFactory: 'SecureBrowserServerFactory',
+	SpeechTranscriptionFactory: 'SpeechServerFactory'
+};
+function currentName(name: HubWorkerApiFactoryName | LegacyServerFactoryName) {
+	return Object.hasOwn(priorNames, name)
+		? priorNames[name as LegacyServerFactoryName]
+		: (name as HubWorkerApiFactoryName);
+}
 
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
-	factory: HubWorkerApiFactoryName,
+	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
+	if (factory === 'TasksServerFactory') {
+		if (operation === 'personal') return serveHubPersonal(event);
+		if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
+		if (operation !== 'default') return new Response(null, { status: 404 });
+	}
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}
@@ -129,12 +163,12 @@ export async function dispatchHubApiFactory(
 	if (factory === 'DownloadsFactory' && operation === 'download-head') {
 		return serveDownloadAsset(event, 'HEAD');
 	}
-	return WORKER_HANDLERS[factory](event);
+	return WORKER_HANDLERS[currentName(factory)](event);
 }
 
 /** Creates a thin bare-bones SvelteKit RequestHandler bound to a registered Harness factory. */
 export function createFactoryRouteHandler(
-	factory: HubWorkerApiFactoryName,
+	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	operation: HubApiFactoryOperation = 'default'
 ): HubApiFactoryHandler {
 	return (event) => dispatchHubApiFactory(factory, event, operation);

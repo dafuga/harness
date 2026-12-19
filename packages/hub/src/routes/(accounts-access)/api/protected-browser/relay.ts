@@ -1,3 +1,6 @@
+import type { ZodType } from 'zod';
+import { SecureBrowserServerFactory } from '../../../../lib/factories/SecureBrowserServerFactory';
+import { readSyncJson } from '../../../api/sync/syncHttp';
 import { importPKCS8, SignJWT } from 'jose';
 import type { SessionRecord } from '../../../../models/accounts-access/HubAuthStore.types';
 import { readOverviewText } from '../../../api/tracker-overview/trackerOverviewBody';
@@ -49,17 +52,17 @@ export async function relay(
 	send: (url: string, init: RequestInit) => Promise<Response>
 ) {
 	if (!session) return failure(401);
-	if (
-		session.kind !== 'native' ||
-		session.resource !== 'projects' ||
-		!session.actor.id ||
-		session.actor.id !== settings.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID
-	)
-		return failure(403);
+	const policy = SecureBrowserServerFactory(
+		session,
+		settings.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID
+	);
+	if (!policy) return failure(403);
+	if (request.method !== 'POST') return failure(400);
 	const url = new URL(request.url);
 	const path = String(url.searchParams.get('path'));
 	if (url.pathname !== '/api/protected-browser' || url.searchParams.size !== 1) return failure(400);
 	const body = await readOverviewText(request, 512 * 1024);
+	if (!policy.permits(path, body)) return failure(403);
 	if (path === 'assert') return assertion(body, session.actor, settings.BROWSER_SIGNING_KEY);
 	const forward = destination(path, settings);
 	if (forward instanceof Response) return forward;
@@ -71,7 +74,19 @@ export async function relay(
 		redirect: 'manual',
 		signal: AbortSignal.timeout(8000)
 	});
-	return result(reply);
+	return confirm(reply, policy.receipt(path), session.expiresAt);
+}
+
+async function confirm(reply: Response, schema: ZodType | undefined, expiresAt: number) {
+	if (expiresAt <= Date.now()) return failure(403);
+	const response = result(reply);
+	if (!response.ok) return response;
+
+	if (!schema) return response;
+	const value = await readSyncJson(response, 512 * 1024);
+	if (expiresAt <= Date.now()) return failure(403);
+	const parsed = schema.safeParse(value);
+	return parsed.success ? Response.json(parsed.data, { headers }) : failure(502);
 }
 function result(reply: Response) {
 	if (reply.status !== 200)
