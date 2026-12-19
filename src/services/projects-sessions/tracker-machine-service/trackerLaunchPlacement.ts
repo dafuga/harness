@@ -12,6 +12,7 @@ import {
 import { hasExplicitModel } from '../../../utils/agents-providers/trackerExplicitModel';
 import { trackerMapWork } from '../../../utils/agents-providers/trackerMapEmberRoute';
 import { pickTrackerModel } from '../../../utils/agents-providers/pickTrackerModel';
+import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType';
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
@@ -25,7 +26,10 @@ const desktopChrome = /\b(?:chrome|chromium|cdp)\b/i;
 
 /** Desktop computer-use requires the primary Mac's browser and session. */
 export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undefined {
+	const type = launchTaskType(item);
+	if (type === 'research') return undefined;
 	if (
+		type === 'computer-use' ||
 		trackerTaskRoute(item) === 'computer-use' ||
 		desktopChrome.test(`${item.title ?? ''} ${item.notes ?? ''}`)
 	)
@@ -33,9 +37,13 @@ export function trackerDesktopLaunchHost(item: TrackerModelItem): string | undef
 	return undefined;
 }
 
+function launchTaskType(item: TrackerModelItem): string {
+	return item.task_type ?? trackerTaskType(item);
+}
+
 /**
- * The best computer for a task, among those whose launcher is polling, maps the task's project
- * and has a free slot. The score uses the work estimate and both host resources.
+ * The best polling launcher with a free slot and the task's project or general research workspace.
+ * The score uses the work estimate and both host resources.
  * Returns undefined when none is known to fit, or when the task names a local checkout.
  */
 export function trackerLaunchPlacement(
@@ -45,7 +53,7 @@ export function trackerLaunchPlacement(
 ): TrackerPlacedLaunch | undefined {
 	if (item.repo) return undefined;
 	const project = (item.project ?? item.agent)?.toLowerCase();
-	if (!project) return undefined;
+	if (!project && launchTaskType(item) !== 'research') return undefined;
 	const cli = pickedCli(item, view);
 	if (!cli) return undefined;
 	const capacity = launcherCapacity(item, view, { project, cli }, reserved);
@@ -70,7 +78,7 @@ export function trackerLaunchPlacement(
 function launcherCapacity(
 	item: TrackerModelItem,
 	view: TrackerFleetView,
-	{ project, cli }: { project: string; cli: string },
+	{ project, cli }: { project?: string; cli: string },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ) {
 	const requirements = {
@@ -123,18 +131,21 @@ function runnerAcceptsPlacement(
 		capacity?: {
 			freeSlots: number;
 			projects: Record<string, unknown>;
+			generalWorkspace?: boolean;
 			capabilities?: { museKey?: boolean };
 			museReady?: boolean;
 		} | null;
 	},
-	requirements: { project: string; requiresMuseKey?: boolean; muse?: boolean },
+	requirements: { project?: string; requiresMuseKey?: boolean; muse?: boolean },
 	fresh: (at?: string | null) => boolean
 ): boolean {
 	const { enabled, last_error, last_tick_at, capacity } = runner;
-	if (!capacity?.projects[requirements.project] || !enabled || last_error || !fresh(last_tick_at))
-		return false;
+	const hasWorkspace = requirements.project
+		? Boolean(capacity?.projects[requirements.project])
+		: Boolean(capacity?.generalWorkspace);
+	if (!hasWorkspace || !enabled || last_error || !fresh(last_tick_at)) return false;
 	if (!requirements.requiresMuseKey && !requirements.muse) return true;
-	return museCapabilityReady(capacity);
+	return museCapabilityReady(capacity!);
 }
 
 function launcherNodes(
@@ -144,7 +155,7 @@ function launcherNodes(
 		onlyNode,
 		requiresMuseKey,
 		muse
-	}: { project: string; onlyNode?: string; requiresMuseKey?: boolean; muse?: boolean },
+	}: { project?: string; onlyNode?: string; requiresMuseKey?: boolean; muse?: boolean },
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
