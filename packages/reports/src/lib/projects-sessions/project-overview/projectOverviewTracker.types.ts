@@ -10,6 +10,7 @@ import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
+import type { TrackerMapProgress } from '../../../../../../src/repositories/projects-sessions/TrackerMapProgressRepository.types';
 
 export type TrackerItemStatus = 'open' | 'in_progress' | 'blocked' | 'done' | 'ignored';
 
@@ -66,6 +67,10 @@ export type TrackerItemRecord = {
 	/** The planning stage Tracker records: idea, detail, design or build. */
 	stage?: TrackerStage | null;
 	planning?: TrackerPlanning;
+	/** Linked Wayfinder map URL, when this item tracks a map. */
+	map?: string | null;
+	/** Ticket progress last read for the linked Wayfinder map. */
+	mapProgress?: TrackerMapProgress | null;
 };
 
 /** An item that may appear on a card: not deleted, sensitive or ignored, and named by its agent. */
