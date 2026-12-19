@@ -13,7 +13,7 @@
 		type TaskPreferences
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import Modal from '$reports/components/Modal.svelte';
-	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
+	import VaultPage from './VaultPage.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import QuotaMeter from './QuotaMeter.svelte';
@@ -258,26 +258,5 @@
 	variant="section"
 	onClose={() => (navigation.vaultOpen = false)}
 >
-	<hx-div class="hp-vault">
-		<hx-div class="hp-vault-tiles">
-			<hx-div class="hp-vault-tile">
-				<hx-span class="hp-vault-tile-label">Waiting requests</hx-span>
-				<hx-span class="hp-vault-tile-count">{vaultPending ?? '—'}</hx-span>
-			</hx-div>
-		</hx-div>
-		{#if vaultPending}
-			<hx-p class="hp-vault-text">
-				Requests waiting for approval appear here and on your paired iPhone. Approve or deny each
-				one where it appears; secrets are never shown on the web.
-			</hx-p>
-		{:else}
-			<EmptyState as="div" className="hp-vault-empty">
-				<hx-p class="hp-vault-empty-title">Nothing is waiting</hx-p>
-				<hx-p class="hp-vault-text">
-					When an app asks to use a login, the request appears here. Logins themselves live in
-					Harness on your paired iPhone.
-				</hx-p>
-			</EmptyState>
-		{/if}
-	</hx-div>
+	<VaultPage pending={vaultPending} open={onOpenVault} />
 </Modal>

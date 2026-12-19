@@ -5,14 +5,16 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { PersonalWorkspaceActions } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 
 /** Reads the integer pending-request badge count from the native Vault plugin, if present. */
-export async function readVaultPendingCount(): Promise<number> {
-	if (!Capacitor.isPluginAvailable('HarnessVault')) return 0;
+export async function readVaultPendingCount(): Promise<number | undefined> {
+	if (!Capacitor.isPluginAvailable('HarnessVault')) return undefined;
 	try {
 		const vault = registerPlugin<{ pendingCount?(): Promise<{ count?: number }> }>('HarnessVault');
 		const count = (await vault.pendingCount?.())?.count;
-		return typeof count === 'number' && count > 0 ? Math.floor(count) : 0;
+		return typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
+			? count
+			: undefined;
 	} catch {
-		return 0;
+		return undefined;
 	}
 }
 
