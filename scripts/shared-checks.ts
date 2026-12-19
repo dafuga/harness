@@ -16,7 +16,7 @@ import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { watchCheckRequest } from './shared-checks/checkProgressAlert';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
-import { trackerAlert, trackerNote, trackerRecordReceipt } from './shared-checks/checkTrackerCli';
+import { trackerDefaultDeps } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
 import type {
 	CandidateTree,
@@ -30,9 +30,7 @@ const usage =
 export async function runSharedChecks(
 	deps: CheckCliDependencies = {
 		home: sharedCheckHome,
-		note: trackerNote,
-		recordReceipt: trackerRecordReceipt,
-		housekeeping: (item) => checkHousekeeping({ home: sharedCheckHome, item, alert: trackerAlert })
+		...trackerDefaultDeps(sharedCheckHome, checkHousekeeping)
 	}
 ): Promise<number> {
 	const args = process.argv.slice(2);
@@ -66,10 +64,9 @@ export async function runSharedChecks(
 		const { executeCandidate } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
 		const worker = {
+			...deps,
 			run: (candidate: CandidateTree, release: boolean, signal: AbortSignal) =>
 				executeCandidate(queue, candidate, release, signal),
-			note: deps.note,
-			recordReceipt: deps.recordReceipt,
 			signal: abort.signal
 		};
 		if (values.drain) return await drainCheckQueue(queue, worker);
@@ -113,7 +110,8 @@ async function waitForResult(
 ) {
 	let probed = 0;
 	const housekeeping = deps.housekeeping?.(request.item);
-	const progress = watchCheckRequest(deps.home, request, trackerAlert);
+	const { alert } = trackerDefaultDeps(deps.home, checkHousekeeping);
+	const progress = watchCheckRequest(deps.home, request, alert);
 	while (!signal.aborted) {
 		const result = queue.result(request.id);
 		if (result) return result;
