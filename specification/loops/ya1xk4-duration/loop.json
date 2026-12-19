@@ -2,7 +2,7 @@
 	"name": "ya1xk4-duration",
 	"goal": "Reconcile live quota with trusted duration and deny explicit invalid limits",
 	"createdAt": "2026-12-19T18:49:41.329Z",
-	"updatedAt": "2026-12-19T18:57:05.802Z",
+	"updatedAt": "2026-12-19T18:59:59.043Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T18:59:59.043Z",
+			"evidence": "siblings-2d335ade-cdf4-4d25-a3f0-a7d87ab9e98c.json"
 		},
 		{
 			"id": "verify",
