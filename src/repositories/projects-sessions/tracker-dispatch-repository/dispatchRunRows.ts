@@ -83,10 +83,12 @@ export function dispatchRunRows(
 }
 
 export function managedDispatchRuns(database: SqliteDatabase, node: string): TrackerRunReceipt[] {
-	return localRows(
-		database,
-		"WHERE (r.state IN ('queued','running','verifying') OR r.outcome = 'blocked') AND m.v IS NOT NULL"
-	)
+	// Only a current answer can revive a finished block. Keep every active attempt.
+	const where = `WHERE m.v IS NOT NULL AND (r.state IN ('queued','running','verifying')
+		OR (r.outcome = 'blocked' AND EXISTS (SELECT 1 FROM items i
+			WHERE i.id = r.item_id AND i.auto = r.auto_token AND i.deleted = 0
+			AND i.status IN ('blocked','in_progress') AND i.resolved = 1 AND i.answered_at IS NOT NULL)))`;
+	return localRows(database, where)
 		.map((row) => receipt(row, node))
 		.filter((row) => row.revision >= 0);
 }

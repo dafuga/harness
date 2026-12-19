@@ -1,0 +1,88 @@
+{
+	"schemaVersion": 1,
+	"revision": "d8fb4961d142ae70597e73cca6806b757864a043",
+	"bugClass": {
+		"id": "untrusted-duration-quota-settlement",
+		"title": "Client-controlled duration drives speech quota charges",
+		"cause": "Speech quota reservation or settlement trusts a duration supplied in multipart request data, allowing clients to control live quota charges. A related failure occurs when an invalid configured daily limit falls back to an unsafe value.",
+		"criteria": "Classify a site when speech quota reservation or settlement derives chargeable duration from client-provided multipart fields without trusted server-side validation, or when an invalid configured daily limit falls back to an unsafe quota value. Either mechanism qualifies independently.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "durationSeconds",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "FormData",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "formData.get(",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "reserve",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "settle",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "dailyLimit",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "Number(",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "parseInt",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"speech",
+			"transcription",
+			"quota",
+			"duration",
+			"multipart",
+			"reservation",
+			"settlement",
+			"limit"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "test/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -1
+			}
+		]
+	}
+}

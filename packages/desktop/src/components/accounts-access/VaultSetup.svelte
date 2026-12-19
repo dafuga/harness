@@ -159,7 +159,7 @@
 		cursor: pointer;
 	}
 	.vault-button:disabled {
-		opacity: 0.55;
+		opacity: var(--hx-opacity-dim);
 		cursor: default;
 	}
 </style>

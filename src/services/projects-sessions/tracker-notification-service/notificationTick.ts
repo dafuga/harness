@@ -102,7 +102,9 @@ async function deliverWebhooks(
 
 function availableWebhook(options: TrackerNotificationOptions): TrackerDestination | undefined {
 	const chief = options.role === 'hub' ? options.webhook?.destination : undefined;
-	return chief && options.destinations.available(chief) ? chief : undefined;
+	return chief && (options.destinations.available(chief) || options.chiefSession)
+		? chief
+		: undefined;
 }
 
 function issueStillCurrent(

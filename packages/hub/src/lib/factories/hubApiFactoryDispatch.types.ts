@@ -3,19 +3,28 @@
  * Every SvelteKit +server.ts route in packages/hub delegates to one of these factories.
  */
 export type HubWorkerApiFactoryName =
+	| 'PrototypesServerFactory'
+	| 'QuotaServerFactory'
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
 	| 'AgentsFactory'
+	| 'TasksServerFactory'
 	| 'PersonalApiFactory'
 	| 'PushNotificationsFactory'
-	| 'SpeechTranscriptionFactory'
+	| 'SpeechServerFactory'
 	| 'TrackerOverviewFactory'
-	| 'OutgoingDraftsFactory'
-	| 'CloudGrantsFactory'
+	| 'MessagesServerFactory'
+	| 'VaultServerFactory'
 	| 'DownloadsFactory'
 	| 'AccountSyncFactory'
-	| 'ProtectedBrowserFactory'
+	| 'SecureBrowserServerFactory'
 	| 'FeedbackServerFactory';
+
+export type LegacyServerFactoryName =
+	| 'CloudGrantsFactory'
+	| 'OutgoingDraftsFactory'
+	| 'ProtectedBrowserFactory'
+	| 'SpeechTranscriptionFactory';
 
 export type HubNodeApiFactoryName = 'ExplorerFactory';
 
@@ -24,6 +33,7 @@ export type HubApiFactoryName = HubWorkerApiFactoryName | HubNodeApiFactoryName;
 export type HubApiFactoryOperation =
 	| 'default'
 	| 'deliveries'
+	| 'personal'
 	| 'download-get'
 	| 'download-head'
 	| 'explore-parts'

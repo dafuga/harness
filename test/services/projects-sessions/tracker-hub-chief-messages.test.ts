@@ -131,3 +131,42 @@ test('session messages are left to the computer that runs them', async () => {
 	await trackerHubChiefDelivery({ store, channel: () => chief, now: () => now })();
 	expect(chief.send).not.toHaveBeenCalled();
 });
+
+test('a chat-backed Chief of Staff channel records automatic replies without manual tracker reply', async () => {
+	const { id, item } = await post('/messages', {
+		id: uuid,
+		target: 'cos',
+		text: 'What is in the queue?'
+	});
+	const chief = channel({ status: 'sent', reply: 'Two items are queued on dcnuc3.' });
+	await trackerHubChiefDelivery({ store, channel: () => chief, now: () => now })();
+	expect(thread(item)).toMatchObject([
+		{
+			status: 'acknowledged',
+			session: 'chief-of-staff-channel',
+			attempt: `hub_message|${id}`,
+			replies: [{ text: 'Two items are queued on dcnuc3.' }]
+		}
+	]);
+});
+
+test('automatic reply recording skips duplicates if Chief of Staff already called tracker reply during the turn', async () => {
+	const { id, item } = await post('/messages', { id: uuid, target: 'cos', text: 'Status?' });
+	const chief: TrackerChiefChannel = {
+		send: vi.fn(async () => {
+			await post(`/messages/${id}/reply`, { text: 'Already replied via CLI.' }, 'Chief of Staff');
+			return {
+				attempt: `hub_message|${id}`,
+				result: { status: 'sent' as const, reply: 'Duplicate assistant text.' }
+			};
+		})
+	};
+	await trackerHubChiefDelivery({ store, channel: () => chief, now: () => now })();
+	expect(thread(item)).toMatchObject([
+		{
+			status: 'acknowledged',
+			replies: [{ text: 'Already replied via CLI.' }]
+		}
+	]);
+	expect(thread(item)[0].replies).toHaveLength(1);
+});

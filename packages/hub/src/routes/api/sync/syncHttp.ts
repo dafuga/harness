@@ -27,7 +27,10 @@ export function syncText(body: BodyInit, headers: Record<string, string>): Respo
 }
 
 /** The body as text, or null when it is longer than `limit` bytes. It is abandoned at the first byte over. */
-export async function readSyncText(request: Request, limit: number): Promise<string | null> {
+export async function readSyncText(
+	request: Request | Response,
+	limit: number
+): Promise<string | null> {
 	if (Number(request.headers.get('Content-Length') ?? 0) > limit) return null;
 	if (!request.body) return '';
 	const reader = request.body.getReader();
@@ -53,7 +56,7 @@ export async function readSyncText(request: Request, limit: number): Promise<str
 }
 
 /** A JSON value from the body, or undefined when it is too long or not JSON. */
-export async function readSyncJson(request: Request, limit: number): Promise<unknown> {
+export async function readSyncJson(request: Request | Response, limit: number): Promise<unknown> {
 	const text = await readSyncText(request, limit);
 	if (text === null) return undefined;
 	try {

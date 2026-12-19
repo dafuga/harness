@@ -31,6 +31,11 @@ Daniel, 26 Nov 2026 (esqhv8, part of dzmj43). Hub Home layout updated 27 Nov (qw
 - A session message is typed in by the run's own computer, only at an empty prompt of that run's
   pane. A run that has ended, been replaced or belongs to another item is refused and the message
   is never sent to a different session. Pane text is one line and never starts with `/` or `!`.
+- If the addressed run ends before delivery (including between send and confirmation), the message
+  stays refused for that run: a content-free pane-delivery alert per message goes to Chief of Staff,
+  and the successor session's brief lists it under undelivered handoffs from earlier runs until it
+  acknowledges it exactly once with `tracker reply`. A delivered receipt is recorded only when the
+  run is still live at confirmation.
 - Receipts, each a Tracker note keyed to the message id: stored, delivered (the channel took it,
   with its attempt id, or the prompt showed it submitted) and acknowledged (the session replied).
   A refusal says why.

@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"revision": "9d5f103bfc1dfc5248154ac44e82d66c80923400",
+	"bugClass": {
+		"id": "lost-hold-intent",
+		"title": "Private blocked reason erases intentional hold state",
+		"cause": "Intentional holds are represented only by a blocked-reason string. When that text is cleared or made private, downstream code interprets the empty value as an unexplained stall and records the wrong state or triggers stall handling.",
+		"criteria": "A site exhibits this cause if an intentional wait or review hold can have its reason text cleared, hidden, or omitted, and downstream logic uses the presence or absence of that text to distinguish a deliberate hold from a stall. Each condition is sufficient: loss of hold intent can cause incorrect blocked-run classification, or can trigger stall retrospectives or equivalent recovery actions.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "blocked_reason",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blockedReason",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "blocked_reason ||",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "blockedReason ||",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "if (!blockedReason)",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "if (!blocked_reason)",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "run blocked",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "createStallRetro",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "isEmpty",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"blocked_reason",
+			"blockedreason",
+			"hold",
+			"stall",
+			"retro",
+			"reason",
+			"blocked"
+		],
+		"pathHints": [
+			{
+				"contains": "src/workflows/",
+				"weight": 5
+			},
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/tracker-hub/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			}
+		]
+	}
+}

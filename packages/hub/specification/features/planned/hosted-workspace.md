@@ -14,6 +14,8 @@ The hosted app shows the Harness workspace of shared projects in a browser. Peop
 
 ## Acceptance Criteria
 
+- TasksServerFactory owns the overview, delivery and personal routes. Each keeps its own supported methods, session and owner checks. A personal write cannot select a different task handler through its payload.
+
 - Sign-in uses the Google Identity Services script from `https://accounts.google.com/gsi/client` with the nonce of a fresh challenge. The credential and the CSRF value are posted in a request body; no credential is put in a URL.
 - When sign-in is not configured the page says so and offers no substitute login. Signed in without projects, it explains that an owner connects a GitHub repository or sends an invitation.
 - The project switcher lists the projects the API returns. It offers no local project.

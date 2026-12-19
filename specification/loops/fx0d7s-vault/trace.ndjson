@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:55:34.863Z","name":"fx0d7s-vault","goal":"Reject expired Vault receipts and independent browser authority through Hub routes"}
+{"event":"step.added","timestamp":"2026-12-19T18:55:51.287Z","loop":"fx0d7s-vault","step":"verify","title":"Verify expiry, receipt, and capability isolation with local Hub fixtures"}

@@ -47,7 +47,7 @@ export function trackerHostWatchdog(
 	options: HostWatchdogOptions
 ) {
 	const { now, automaticEnabled, autolaunchPaused } = options;
-	const driver = trackerWatchdogPort(config, store.node);
+	const driver = trackerWatchdogPort(config, store.node, options.chiefChannel);
 	ensureTrackerRunSchema(store.database);
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
 	const items = new TrackerItemReadRepository(store.database, now);
@@ -99,14 +99,14 @@ export function configuredHostWatchdog(
 	runtime: Pick<
 		TrackerNativeRuntimeService,
 		'store' | 'now' | 'dispatch' | 'role' | 'scheduler' | 'fleetSamples' | 'duePreview'
-	>,
+	> & { notifications?: TrackerNativeRuntimeService['notifications'] },
 	hostEffects?: Pick<TrackerHostEffects, 'watchdog' | 'launch'>,
 	automaticEnabled?: () => boolean
 ) {
 	const watchdog = trackerHostWatchdogConfig(hostEffects);
 	if (!watchdog) return undefined;
 	const launch = hostEffects?.launch;
-	const { store, now, dispatch, role } = runtime;
+	const { store, now, dispatch, role, notifications } = runtime;
 	const idleWork =
 		role === 'hub' && dispatch ? { dispatch, minutes: watchdog.idleWorkMinutes ?? 120 } : undefined;
 	return trackerHostWatchdog(store, watchdog, {
@@ -116,6 +116,7 @@ export function configuredHostWatchdog(
 		automaticEnabled,
 		autolaunchPaused: () => runtime.duePreview.due().paused,
 		dispatchAlerts: role === 'hub' ? () => staleDispatchAlerts(runtime) : undefined,
+		chiefChannel: notifications ? () => notifications.chiefChannel() : undefined,
 		idleWork,
 		slotCap: launch ? trackerHostSessionCap(store.node, launch) : null
 	});

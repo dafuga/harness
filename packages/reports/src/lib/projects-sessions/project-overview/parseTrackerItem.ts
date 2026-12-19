@@ -82,6 +82,26 @@ const scheduleHold = z.object({
 	until: z.iso.datetime().nullable()
 });
 
+const mapCount = z.int().min(0).max(1_000_000).nullable();
+const mapProgressSchema = z.object({
+	done: mapCount,
+	total: mapCount,
+	working: mapCount,
+	blocked: mapCount,
+	checkedAt: z.iso.datetime().nullable(),
+	error: z.string().nullable(),
+	failedAt: z.iso.datetime().nullable()
+});
+
+function mapFields(
+	row: Record<string, Tracker.TrackerRunDetailValue>
+): Partial<Tracker.TrackerItemRecord> {
+	const map = optionalText(row.map, 'item map');
+	if (!map) return {};
+	const mapProgress = mapProgressSchema.safeParse(row.mapProgress).data;
+	return { map, ...(mapProgress && { mapProgress }) };
+}
+
 function homeFields(
 	row: Record<string, Tracker.TrackerRunDetailValue>
 ): Partial<Tracker.TrackerItemRecord> {
@@ -107,7 +127,8 @@ function homeFields(
 		answer: typeof row.answer === 'string' ? row.answer : null,
 		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
 		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data
+		planning: trackerPlanningSchema.safeParse(row.planning).data,
+		...mapFields(row)
 	};
 }
 

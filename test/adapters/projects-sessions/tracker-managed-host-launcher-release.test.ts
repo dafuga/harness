@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers';
 import {
 	chmodSync,
 	mkdirSync,
@@ -85,3 +86,15 @@ function launchInput(repo: string, runId: number, itemId: string): TrackerHostSt
 		selection: { provider: 'codex', model: 'gpt-6.2-sol', intelligence: 'high' }
 	};
 }
+
+test('receipt inventory yields to cancellation even when every session is missing', () =>
+	withTempRepo(async ({ root }) => {
+		const paths = managedFixtureBindings(root);
+		const launcher = trackerManagedHostLauncher(paths.config, { client, platform: 'darwin' });
+		const controller = new AbortController();
+		const keys = Array.from({ length: 256 }, (_, i) => String(i));
+		setImmediate(() => controller.abort());
+		await expect(launcher.inspect({ node, keys }, controller.signal)).rejects.toMatchObject({
+			name: 'AbortError'
+		});
+	}));

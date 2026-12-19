@@ -1,4 +1,5 @@
 // @harness-uid u_ycw5btyp23
+import type { TrackerMapProgress } from '../../../../../../src/repositories/projects-sessions/TrackerMapProgressRepository.types';
 import type { IncludedTrackerItem } from '../project-overview/projectOverviewTracker.types';
 import type { HomeWorkRow } from './homeLive.types';
 
@@ -26,6 +27,10 @@ export interface HomeBoardCard {
 	due?: string | null;
 	pr?: HomeBoardPr;
 	notes?: HomeBoardNote[];
+	/** Linked Wayfinder map URL, when this item tracks a map. */
+	map?: string;
+	/** Ticket progress last read for the linked Wayfinder map. */
+	mapProgress?: TrackerMapProgress;
 }
 
 /** What a card is ordered by, on the Mac and in the board's own columns. */

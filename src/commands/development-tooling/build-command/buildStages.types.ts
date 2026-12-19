@@ -12,6 +12,7 @@ export type BuildStage =
 	| 'video';
 
 export interface BuildOptions {
+	kind?: BuildKind;
 	hubBuild?: string;
 	input?: string[];
 	parts?: string[];

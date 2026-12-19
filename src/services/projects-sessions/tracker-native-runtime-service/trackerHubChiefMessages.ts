@@ -2,6 +2,7 @@
 import {
 	formatHubDeliveredNote,
 	formatHubRefusedNote,
+	formatHubReplyNote,
 	formatHubWaitingNote,
 	hubPaneMessage
 } from '../../../utils/projects-sessions/hubSessionMessages';
@@ -55,10 +56,23 @@ async function sendOne(
 	if (result.status === 'sent') {
 		const note = formatHubDeliveredNote(message.id, chiefChannelSession, attempt);
 		recordHubReceipt(store, itemId, note);
+		if (result.reply?.trim() && !hasRecordedReply(store, itemId, message.id))
+			store.appendLocal({
+				itemId,
+				fields: { 'note+': formatHubReplyNote(message.id, result.reply) },
+				actor: 'Chief of Staff'
+			});
 		return;
 	}
 	const reason = `Chief of Staff channel: ${result.error}`;
 	if (!result.busy) recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
 	else if (message.reason !== reason)
 		recordHubReceipt(store, itemId, formatHubWaitingNote(message.id, reason));
+}
+
+function hasRecordedReply(store: TrackerPersistenceService, itemId: string, messageId: string) {
+	const row = store.database
+		.prepare('SELECT 1 FROM item_notes WHERE item_id = ? AND text LIKE ? LIMIT 1')
+		.get(itemId, `Reply to Hub message ${messageId}: %`);
+	return row !== undefined;
 }

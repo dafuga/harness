@@ -5,6 +5,8 @@ import type {
 } from './readLiveProjectParts.types';
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
+	PrototypesServerFactory: ['/api/prototypes/[plan]'],
+	QuotaServerFactory: ['/api/quota'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',
 		'HubExplorePage',
@@ -32,30 +34,34 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	HubApiGatewayFactory: ['/api/[...path]'],
-	PersonalApiFactory: ['/api/hub-personal'],
+	TasksServerFactory: [
+		'/api/hub-personal',
+		'/api/tracker-overview',
+		'/api/tracker-overview/deliveries'
+	],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
-	SpeechTranscriptionFactory: ['/api/speech'],
-	TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries'],
-	OutgoingDraftsFactory: ['/api/outgoing-drafts'],
-	CloudGrantsFactory: ['/api/cloud-grants/[action]'],
+	SpeechServerFactory: ['/api/speech'],
+	MessagesServerFactory: ['/api/outgoing-drafts'],
+	VaultServerFactory: ['/api/cloud-grants/[action]'],
 	DownloadsFactory: ['/downloads/[asset]'],
 	AccountSyncFactory: ['/api/sync/v1/[...path]'],
-	ProtectedBrowserFactory: ['/api/protected-browser']
+	SecureBrowserServerFactory: ['/api/protected-browser']
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
 	'HubApiGatewayFactory',
+	'PrototypesServerFactory',
+	'QuotaServerFactory',
 	'HomeFactory',
 	'AgentsFactory',
-	'PersonalApiFactory',
+	'TasksServerFactory',
 	'PushNotificationsFactory',
-	'SpeechTranscriptionFactory',
-	'TrackerOverviewFactory',
-	'OutgoingDraftsFactory',
-	'CloudGrantsFactory',
+	'SpeechServerFactory',
+	'MessagesServerFactory',
+	'VaultServerFactory',
 	'DownloadsFactory',
 	'AccountSyncFactory',
-	'ProtectedBrowserFactory',
+	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
 	'ExplorerFactory'
 ]);
