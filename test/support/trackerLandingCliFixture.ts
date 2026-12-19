@@ -1,5 +1,12 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync, realpathSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	writeFileSync,
+	readFileSync,
+	realpathSync,
+	unlinkSync
+} from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
 import { withTempDir } from './temporary';
@@ -44,10 +51,14 @@ esac
 `;
 
 const checkFixture = `import {execFileSync} from 'node:child_process';
-import {writeFileSync} from 'node:fs';
+import {existsSync,writeFileSync} from 'node:fs';
 const git=(...args)=>execFileSync('/usr/bin/git',args,{encoding:'utf8'}).trim();
 const [itemFlag,item,commitFlag,sha,exact,json]=process.argv.slice(2);
 if (itemFlag!=='--item'||!item||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||exact!=='--exact'||json!=='--json') process.exit(3);
+if (existsSync(process.env.FIXTURE_REPO+'/fail-check')) {
+  console.log(JSON.stringify({schemaVersion:1,status:'failed',detail:'fixture gate rejected the candidate'}));
+  process.exit(1);
+}
 const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
 writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
 console.log(JSON.stringify(result));`;
@@ -131,12 +142,10 @@ export async function proveTrackerLandingCli() {
 			await expect
 				.poll(
 					async () =>
-						(await fixtureTrackerJson(spoke, ['list'])).some(
-							(item: { id: string }) => item.id === id
-						),
+						(await fixtureTrackerJson(spoke, ['list'])).map((item: { id: string }) => item.id),
 					{ timeout: 8000 }
 				)
-				.toBe(true);
+				.toContain(id);
 			const land = (extra?: string[], isDraft = false, base = 'dev') =>
 				runLanding(spoke, { root, checkout, id, isDraft, base }, extra);
 			expect(land(['--reconcile']).stderr).toContain(
@@ -146,11 +155,9 @@ export async function proveTrackerLandingCli() {
 			expect(land([], false, 'main').stderr).toContain(
 				'PR must target the repository default branch dev'
 			);
-			expect(existsSync(join(root, 'check.json'))).toBe(false);
-			const output = land();
-			expect(output.stderr).toBe('');
-			expect(output.status).toBe(0);
-			assertLandingResult(root, checkout, output.stdout);
+			await assertLandingResult(root, checkout, land, () =>
+				fixtureTrackerJson(spoke, ['show', id])
+			);
 		} finally {
 			await remote?.stop();
 			await server.stop();
@@ -158,10 +165,26 @@ export async function proveTrackerLandingCli() {
 	});
 }
 
-function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
+async function assertLandingResult(
+	root: string,
+	checkout: ReturnType<typeof prepare>,
+	land: () => ReturnType<typeof runLanding>,
+	show: () => ReturnType<typeof fixtureTrackerJson>
+) {
+	const failCheck = join(root, 'fail-check');
+	writeFileSync(failCheck, '');
+	const failure = land();
+	expect.soft(failure.status).toBe(1);
+	expect.soft(failure.stderr).toContain('fixture gate rejected the candidate');
+	expect.soft(['check.json', 'merged'].filter((name) => existsSync(join(root, name)))).toEqual([]);
+	expect.soft(JSON.stringify((await show()).notes_log)).toContain('Tracker land #7 exited 1');
+	unlinkSync(failCheck);
+	const output = land();
+	expect(output).toMatchObject({ stderr: '', status: 0 });
+	expect(JSON.stringify((await show()).notes_log)).toContain('Tracker land #7 exited 0');
 	const check = JSON.parse(readFileSync(join(root, 'check.json'), 'utf8'));
 	const merged = readFileSync(join(root, 'merged'), 'utf8').trim();
-	expect(stdout).toContain(merged);
+	expect(output.stdout).toContain(merged);
 	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/dev')).toBe(merged);
 	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/main')).toBe(checkout.main);
 	expect(check.commit).not.toBe(checkout.initial);
