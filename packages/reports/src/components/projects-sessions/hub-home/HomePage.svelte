@@ -3,6 +3,7 @@
 <!-- @harness-view overview -->
 <script lang="ts">
 	import NumberTile from './NumberTile.svelte';
+	import TaskCard from './TaskCard.svelte';
 	import ListRow from './ListRow.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import { homePageData } from './homePageData';
@@ -95,23 +96,27 @@
 	</hx-div>
 	<ListGroup title="Needs you" label="Open the board" open={tasks}>
 		{#each data.asks as ask (ask.itemId)}
-			<ListRow
+			<TaskCard
+				layout="home"
+				id={ask.itemId}
 				title={ask.title}
-				quietLine={ask.agentName + ' · ' + ask.question}
-				dotColor="warn"
+				project={ask.agentName}
+				status={ask.question}
 				open={(event) => answer(event, ask.itemId)}
-				buttons={[{ label: chat ? 'Answer' : 'Open board' }]}
-				buttonTapped={(_, event) => answer(event, ask.itemId)}
+				action={{
+					label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',
+					run: (event) => answer(event, ask.itemId)
+				}}
 			/>
 		{/each}
 		{#each data.replies as pair (pair.task.id)}
-			<ListRow
+			<TaskCard
+				layout="home"
+				id={pair.task.id}
 				title={pair.task.title}
-				quietLine={pair.task.agent.label}
-				dotColor="warn"
+				status={pair.task.agent.label}
 				open={() => openReply(pair.task.id)}
-				buttons={[{ label: 'Review reply' }]}
-				buttonTapped={() => openReply(pair.task.id)}
+				action={{ label: 'Review reply', run: () => openReply(pair.task.id) }}
 			/>
 		{/each}
 		{#if !data.needs}<hx-p
@@ -121,10 +126,13 @@
 	<hx-div class="oh-two">
 		<ListGroup title="Running now" label="All agents" open={agents}>
 			{#each data.running as row ([row.project, row.key].join(':'))}
-				<ListRow
+				<TaskCard
+					layout="home"
+					id={row.key}
 					title={row.title}
-					quietLine={[row.project, row.computer].filter(Boolean).join(' · ')}
-					dotColor="ok"
+					project={row.project}
+					status={row.computer || 'Running'}
+					tone="ok"
 					open={agents}
 				/>
 			{:else}<hx-p
