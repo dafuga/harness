@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:16:12.194Z","name":"3tz9gy-prototypes","goal":"Prove scoped feedback and approved version handoff refuse stale or unavailable sources"}
+{"event":"step.added","timestamp":"2026-12-19T19:16:24.950Z","loop":"3tz9gy-prototypes","step":"verify","title":"Exercise real collaboration with fixture repository and bound and absent agent ports"}
+{"event":"step.completed","timestamp":"2026-12-19T19:30:15.915Z","loop":"3tz9gy-prototypes","step":"verify","evidence":"packages/hub test/prototypes.test.ts passed 8 tests with an in-memory collaboration repository, signed actor fixture, simulated executor and no network writes."}
