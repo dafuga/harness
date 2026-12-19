@@ -73,7 +73,7 @@
 </script>
 
 <svelte:head><title>Tasks · Harness</title></svelte:head>
-{#if demoMode || !source}
+{#if demoMode}
 	<HubTasksDuetPage
 		tasks={demoTasks}
 		{desktopSplit}
@@ -81,6 +81,10 @@
 		onDone={handleDemoDone}
 		onUndoDone={handleDemoUndo}
 	/>
+{:else if !source || (source.settled && !source.home)}
+	<hx-p role="status">Tasks unavailable</hx-p>
+{:else if !source.home}
+	<hx-p role="status">Loading tasks…</hx-p>
 {:else}
 	<HubBuiltTasksDuet
 		openAsks={liveData.openAsks}
