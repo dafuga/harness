@@ -13,6 +13,7 @@ import {
 } from '../../utils/projects-sessions/trackerPlanning';
 import { chaseProjection } from './tracker-schema-adapter/chaseProjection';
 import { trackerMapProgressTable } from './tracker-schema-adapter/trackerMapProgressTable';
+import { trackerChatSessionsTable } from './tracker-schema-adapter/trackerChatSessionsTable';
 export const trackerItemFields = [
 	'kind',
 	'title',
@@ -138,7 +139,9 @@ export class TrackerSchemaAdapter {
 		try {
 			this.database.exec(trackerSchema);
 			this.migrateColumns();
-			this.database.exec(chaseProjection + trackerAreaProjection + trackerMapProgressTable);
+			this.database.exec(
+				chaseProjection + trackerAreaProjection + trackerMapProgressTable + trackerChatSessionsTable
+			);
 			const now = this.config.now ?? Date.now;
 			const createdAt = Number(this.metadata('created_at', () => String(now())));
 			const dbId = this.metadata('db_id', this.config.databaseId ?? randomUUID);

@@ -1,0 +1,294 @@
+{
+	"schemaVersion": 1,
+	"id": "repository.projects-sessions-tracker-chat-session",
+	"uid": "u_chatrepoaa",
+	"kind": "repository",
+	"title": "TrackerChatSessionRepository",
+	"responsibility": "Read and write persistent Tracker chat_sessions records for standalone and CoS model chats in SQLite.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/repositories/projects-sessions/TrackerChatSessionRepository.ts",
+			"src/repositories/projects-sessions/TrackerChatSessionRepository.types.ts"
+		],
+		"symbols": [
+			"TrackerChatSessionRepository",
+			"TrackerChatSessionRepository.constructor",
+			"TrackerChatSessionRepository.list",
+			"TrackerChatSessionRepository.get",
+			"TrackerChatSessionRepository.findActiveByRole",
+			"TrackerChatSessionRepository.create",
+			"TrackerChatSessionRepository.update",
+			"TrackerChatSessionRepository.stop",
+			"TrackerChatSessionRole",
+			"TrackerChatSessionProvider",
+			"TrackerChatSessionEffort",
+			"TrackerChatSessionState",
+			"TrackerChatSession",
+			"TrackerChatSessionFilter",
+			"CreateTrackerChatSessionInput",
+			"TrackerChatSessionPatch"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerChatSessionRepository.constructor.database",
+				"type": "SqliteDatabase",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.list.filter",
+				"type": "TrackerChatSessionFilter",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "TrackerChatSessionRepository.get.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.findActiveByRole.role",
+				"type": "TrackerChatSessionRole",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.findActiveByRole.node",
+				"type": "string",
+				"required": false,
+				"default": null
+			},
+			{
+				"name": "TrackerChatSessionRepository.create.input",
+				"type": "CreateTrackerChatSessionInput",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.update.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.update.patch",
+				"type": "TrackerChatSessionPatch",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.stop.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerChatSessionRepository.stop.updatedAt",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerChatSessionRepository.list",
+				"type": "TrackerChatSession[]"
+			},
+			{
+				"name": "TrackerChatSessionRepository.get",
+				"type": "TrackerChatSession | undefined"
+			},
+			{
+				"name": "TrackerChatSessionRepository.findActiveByRole",
+				"type": "TrackerChatSession | undefined"
+			},
+			{
+				"name": "TrackerChatSessionRepository.create",
+				"type": "TrackerChatSession"
+			},
+			{
+				"name": "TrackerChatSessionRepository.update",
+				"type": "TrackerChatSession | undefined"
+			},
+			{
+				"name": "TrackerChatSessionRepository.stop",
+				"type": "TrackerChatSession | undefined"
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerChatSessionRepository.list",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.list.filter",
+						"type": "TrackerChatSessionFilter",
+						"required": false,
+						"default": {}
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.list",
+						"type": "TrackerChatSession[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatSessionRepository.get",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.get.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.get",
+						"type": "TrackerChatSession | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatSessionRepository.findActiveByRole",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.findActiveByRole.role",
+						"type": "TrackerChatSessionRole",
+						"required": true
+					},
+					{
+						"name": "TrackerChatSessionRepository.findActiveByRole.node",
+						"type": "string",
+						"required": false,
+						"default": null
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.findActiveByRole",
+						"type": "TrackerChatSession | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatSessionRepository.create",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.create.input",
+						"type": "CreateTrackerChatSessionInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.create",
+						"type": "TrackerChatSession"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatSessionRepository.update",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.update.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerChatSessionRepository.update.patch",
+						"type": "TrackerChatSessionPatch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.update",
+						"type": "TrackerChatSession | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "TrackerChatSessionRepository.stop",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.stop.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerChatSessionRepository.stop.updatedAt",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.stop",
+						"type": "TrackerChatSession | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerChatSessionRepository.constructor",
+				"inputs": [
+					{
+						"name": "TrackerChatSessionRepository.constructor.database",
+						"type": "SqliteDatabase",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatSessionRepository.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-agy-chat-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.sqlite-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/repositories/projects-sessions/TrackerChatSessionRepository.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/repositories/projects-sessions/TrackerChatSessionRepository.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

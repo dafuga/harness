@@ -13,6 +13,7 @@ import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobR
 import { trackerWatchEndpoint } from './tracker-local-api-service/trackerWatchEndpoint';
 import { trackerDefaultBranchEndpoint } from './tracker-local-api-service/trackerDefaultBranchFailure';
 import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
+import { trackerChatSessionEndpoint } from './tracker-local-api-service/trackerLocalChatSessions';
 import {
 	trackerFailureResponse,
 	trackerResponse
@@ -181,6 +182,11 @@ function trackerExtraResponse(
 	parts: string[],
 	dependencies: TrackerLocalApiDependencies
 ): Promise<Response> | undefined {
+	if (parts[0] === 'chat-sessions')
+		return trackerChatSessionEndpoint(request, parts, {
+			...dependencies,
+			actor: readActor(request.headers)
+		});
 	if (parts[0] === 'default-branch-failures')
 		return trackerDefaultBranchEndpoint(request, parts, dependencies);
 	if (parts[0] === 'watches')

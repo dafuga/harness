@@ -47,6 +47,7 @@ export interface TrackerLocalApiOptions {
 	/** Absent unless this node is a hub that runs box jobs. */
 	jobs?: TrackerBoxJobAdmin;
 	watches?: TrackerWatchService;
+	stopChatSession?(sessionId: string): void;
 	ladderConfig?: TrackerLadderConfig;
 	validateModel?: TrackerItemMutationContext['validateModel'];
 	planLaunch?(

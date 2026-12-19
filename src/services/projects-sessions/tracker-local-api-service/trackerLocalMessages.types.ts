@@ -12,4 +12,5 @@ export interface MessageDependencies {
 
 export type RequestTarget =
 	| { kind: 'cos' }
-	| { kind: 'run'; item: string; node: string; run: number };
+	| { kind: 'run'; item: string; node: string; run: number }
+	| { kind: 'chat'; sessionId: string };

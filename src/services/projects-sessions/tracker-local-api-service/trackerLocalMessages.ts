@@ -1,5 +1,6 @@
 // @harness-uid u_g7kdpz7bel
 import { randomUUID } from 'node:crypto';
+import { TrackerChatSessionRepository } from '../../../repositories/projects-sessions/TrackerChatSessionRepository';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
@@ -19,6 +20,7 @@ import type { MessageDependencies, RequestTarget } from './trackerLocalMessages.
 /** The thread item Chief of Staff's Hub messages live on; created on the first message. */
 export const cosChatTitle = 'Hub chat with Chief of Staff';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const chatSessionId = /^[a-z0-9_-]{1,80}$/i;
 
 /** `POST /messages` stores one Hub message; `POST /messages/<id>/reply` answers it. */
 export async function trackerMessageEndpoint(
@@ -58,19 +60,40 @@ function storeMessage(body: Record<string, unknown>, dependencies: MessageDepend
 	const text = messageText(body.text);
 	if (typeof body.id !== 'string' || !uuid.test(body.id)) throw trackerItemError('invalid id');
 	const target = messageTarget(body.target);
-	const itemId =
-		target.kind === 'cos' ? cosChatItem(dependencies) : exactItem(dependencies, target.item);
-	const id = hubMessageId(itemId, body.id);
+	const resolved = resolveTarget(target, dependencies);
+	const id = hubMessageId(resolved.itemId, body.id);
 	if (!id) throw trackerItemError('invalid message item');
-	const receipt = { id, item: itemId, status: 'stored' };
-	if (thread(dependencies.items, itemId).some((message) => message.id === id))
+	const receipt = { id, item: resolved.itemId, status: 'stored' };
+	if (thread(dependencies.items, resolved.itemId).some((message) => message.id === id))
 		return { status: 200, body: receipt };
-	if (target.kind === 'run' && endedRun(target, itemId, dependencies.options))
-		return { status: 409, body: { error: 'that session has ended', status: 'refused' } };
-	const where: HubMessageTarget =
-		target.kind === 'cos' ? target : { kind: 'run', node: target.node, runId: target.run };
-	note(dependencies, itemId, formatHubMessageNote(id, where, text));
+	if (resolved.refused)
+		return { status: 409, body: { error: resolved.refused, status: 'refused' } };
+	note(dependencies, resolved.itemId, formatHubMessageNote(id, resolved.where, text));
 	return { status: 201, body: receipt };
+}
+
+function resolveTarget(
+	target: RequestTarget,
+	dependencies: MessageDependencies
+): { itemId: string; where: HubMessageTarget; refused?: string } {
+	if (target.kind === 'cos') return { itemId: cosChatItem(dependencies), where: target };
+	if (target.kind === 'chat') {
+		const session = new TrackerChatSessionRepository(dependencies.store.database).get(
+			target.sessionId
+		);
+		if (!session) throw trackerItemError(`no chat session "${target.sessionId}"`, 404);
+		return {
+			itemId: session.item_id,
+			where: target,
+			...(session.state === 'stopped' && { refused: 'that chat session has ended' })
+		};
+	}
+	const itemId = exactItem(dependencies, target.item);
+	return {
+		itemId,
+		where: { kind: 'run', node: target.node, runId: target.run },
+		...(endedRun(target, itemId, dependencies.options) && { refused: 'that session has ended' })
+	};
 }
 
 function replyTo(id: string, body: Record<string, unknown>, dependencies: MessageDependencies) {
@@ -92,16 +115,30 @@ function messageText(value: unknown): string {
 
 function messageTarget(value: unknown): RequestTarget {
 	if (value === 'cos') return { kind: 'cos' };
-	const { item, node, run } = (value ?? {}) as Record<string, unknown>;
-	if (
-		typeof item !== 'string' ||
-		typeof node !== 'string' ||
-		!/^[^\s#]{1,100}$/.test(node) ||
-		typeof run !== 'number' ||
-		!Number.isSafeInteger(run) ||
-		run < 1
-	)
-		throw trackerItemError('target must be "cos" or { item, node, run }');
+	const raw = (value ?? {}) as Record<string, unknown>;
+	if (raw.kind === 'chat') return parseChatTarget(raw.sessionId);
+	return parseRunTarget(raw);
+}
+
+function parseChatTarget(sessionId: unknown): Extract<RequestTarget, { kind: 'chat' }> {
+	if (typeof sessionId !== 'string' || !chatSessionId.test(sessionId))
+		throw trackerItemError('target.sessionId must be a valid chat session id');
+	return { kind: 'chat', sessionId };
+}
+
+function parseRunTarget(raw: Record<string, unknown>): Extract<RequestTarget, { kind: 'run' }> {
+	const { item, node, run } = raw;
+	const valid =
+		typeof item === 'string' &&
+		typeof node === 'string' &&
+		/^[^\s#]{1,100}$/.test(node) &&
+		typeof run === 'number' &&
+		Number.isSafeInteger(run) &&
+		run >= 1;
+	if (!valid)
+		throw trackerItemError(
+			'target must be "cos", { kind: "chat", sessionId }, or { item, node, run }'
+		);
 	return { kind: 'run', item, node, run };
 }
 
