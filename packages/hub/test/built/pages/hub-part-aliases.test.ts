@@ -25,6 +25,16 @@ test('resolveHubPart retains registered IDs for current live pages, components, 
 	});
 });
 
+test('registered server factories take precedence over one or multiple legacy mappings', () => {
+	for (const name of ['VaultServerFactory', 'TasksServerFactory']) {
+		expect(resolveHubPart(live.factories, 'factory', name)).toMatchObject({
+			status: 'resolved',
+			registeredId: name,
+			matchedBy: 'registered'
+		});
+	}
+});
+
 test('resolveHubPart resolves new plain names to current registered IDs without renaming them', () => {
 	expect(resolveHubPart(live.pages, 'page', 'TasksPage')).toMatchObject({
 		status: 'resolved',
