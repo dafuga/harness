@@ -10,4 +10,4 @@ ${trackerQuestionRoutingRule}
 Draft 2 to 4 choices and one recommendation (labels <80 chars, no "other", no secrets):
 \`tracker flag <id> "<the question>" --option "<label>=<what happens if chosen>" --option "<label>=<what happens>" --recommend <1-based number>\`
 Add \`--confirm deploy|money|secret\` when choosing would deploy, spend money, or touch a secret. Attach specs with \`--spec <owner>/<repo>#<PR>:<path/to/spec.md>\`, docs with \`--doc <file.md>\`, or designs with \`--design <https url>\` (re-flag after edits).
-Waiting on another item/computer/session is \`tracker block <id> "waiting on <item>"\`, not a flag. Scripts/monitors use \`tracker alert\`.`;
+Waiting on another item/computer/session is \`tracker block <id> "waiting on <item-id>" --note "<PR, check, log, next action>"\`, not a flag (keep one-prerequisite reasons standalone). Scripts/monitors use \`tracker alert\`.`;

@@ -7,8 +7,13 @@ import { TrackerItemReadRepository } from '../../src/repositories/projects-sessi
 import { expect } from '../verificationExpect';
 import { fixturePolicy, primary } from './trackerDispatcherFixture';
 
-const activeId = 'active0001';
-const dependencyId = 'depset0001';
+const activeId = 'r4pexvxzcs';
+const dependencyId = 't23q83hsvn';
+const openDependencyId = 'openpr0001';
+const checkNote =
+	'PR #2260, setup:3 build:shell failed, log /tmp/af6d15e8.log, next: rebase and land PR #2260';
+const malformedReason = `waiting on ${dependencyId} (PR #2261 adding $hub alias) before landing PR #2260`;
+const compoundReason = `waiting on ${dependencyId} and release approval`;
 const now = () => Date.parse('2026-11-25T02:00:00Z');
 
 export async function proveCompletedDependencies() {
@@ -35,18 +40,21 @@ export async function proveCompletedDependencies() {
 		}).run(abort.signal);
 		await expect.poll(() => tick.mock.calls.length).toBeGreaterThan(2);
 		expect(items.get(activeId).status).toBe('blocked');
+		expect(items.get(activeId).blocked_reason).toBe(`waiting on ${dependencyId}`);
+		expect(items.get(activeId).notes_log.map(({ text }) => text)).toEqual([
+			`blocked: waiting on ${dependencyId}`,
+			checkNote
+		]);
 		expect(start).not.toHaveBeenCalled();
-		await action(runtime, dependencyId, 'done', { note: 'Dependency complete' });
+		await action(runtime, dependencyId, 'done', { note: 'PR #2261 merged' });
 		await expect.poll(() => items.get(activeId).status).toBe('in_progress');
 		await expect.poll(() => start.mock.calls.length).toBe(1);
 		expect(start.mock.calls[0][0].run.item_id).toBe(activeId);
-		await expect.poll(() => tick.mock.calls.length).toBeGreaterThan(tick.mock.calls.length + 2);
+		const settledTicks = tick.mock.calls.length + 3;
+		await expect.poll(() => tick.mock.calls.length).toBeGreaterThan(settledTicks);
 		expect(start).toHaveBeenCalledTimes(1);
 		expect(items.get(activeId).blocked_reason).toBeNull();
-		expect(items.get('compound01').status).toBe('blocked');
-		expect(items.get('ambiguous1').status).toBe('blocked');
-		expect(items.get('unanswered').status).toBe('blocked');
-		expect(items.get('paused0001').status).toBe('in_progress');
+		assertPreservedBlocks(items);
 	} finally {
 		abort.abort();
 		await running;
@@ -54,15 +62,48 @@ export async function proveCompletedDependencies() {
 	}
 }
 
+function assertPreservedBlocks(items: TrackerItemReadRepository) {
+	for (const id of [
+		'openwait01',
+		'compound01',
+		'malformed1',
+		'ambiguous1',
+		'unanswered',
+		'paused0001',
+		'held000001'
+	])
+		expect(items.get(id).status, id).toBe('blocked');
+	expect(items.get('malformed1').blocked_reason).toBe(malformedReason);
+	expect(items.get('compound01').blocked_reason).toBe(compoundReason);
+	for (const [id, holdText] of [
+		['paused0001', 'Never auto-launch'],
+		['held000001', 'Task added with --later until 2026-11-26T02:00:00.000Z']
+	] as const) {
+		const notes = items
+			.get(id)
+			.notes_log.map(({ text }) => text)
+			.filter((text) => text.includes('manual follow-up required'));
+		expect(notes, id).toEqual([
+			`dependency ${dependencyId} is done; release held (${holdText}); manual follow-up required`
+		]);
+	}
+}
+
 async function seedDependencies(runtime: TrackerNativeRuntimeService) {
-	const blockers = {
-		[activeId]: 'waiting on depset',
-		compound01: 'waiting on depset and release approval',
-		ambiguous1: 'waiting on ambdep',
-		unanswered: 'waiting on depset0001',
-		paused0001: 'waiting on depset0001'
+	for (const itemId of [dependencyId, openDependencyId, 'ambdep0001', 'ambdep0002'])
+		runtime.store.appendLocal({ itemId, fields: { title: itemId } });
+	await action(runtime, 'ambdep0001', 'done', { note: 'One prefix match complete' });
+	const blockers: Record<string, { reason: string; note?: string; warn?: boolean }> = {
+		[activeId]: { reason: `waiting on ${dependencyId}`, note: checkNote },
+		openwait01: { reason: `waiting on ${openDependencyId}` },
+		compound01: { reason: compoundReason, warn: true },
+		malformed1: { reason: malformedReason, warn: true },
+		ambiguous1: { reason: 'waiting on ambdep' },
+		unanswered: { reason: `waiting on ${dependencyId}` },
+		paused0001: { reason: `waiting on ${dependencyId}` },
+		held000001: { reason: `waiting on ${dependencyId}` }
 	};
-	for (const [itemId, reason] of Object.entries(blockers)) {
+	for (const [itemId, { reason, note, warn }] of Object.entries(blockers)) {
 		runtime.store.appendLocal({
 			itemId,
 			fields: {
@@ -71,14 +112,27 @@ async function seedDependencies(runtime: TrackerNativeRuntimeService) {
 				project: 'harness',
 				computer: primary,
 				created_by: primary,
-				...(itemId === 'paused0001' && { schedule_never: 1 })
+				...(itemId === 'paused0001' && { schedule_never: 1 }),
+				...(itemId === 'held000001' && {
+					schedule_off: 1,
+					schedule_hold_reason: 'Task added with --later'
+				})
 			}
 		});
-		await action(runtime, itemId, 'block', { reason });
+		const { headers, data } = await action(runtime, itemId, 'block', {
+			reason,
+			...(note && { note })
+		});
+		if (warn) {
+			expect(headers.get('x-tracker-dependency-warning'), itemId).toContain(
+				`waiting on ${dependencyId}`
+			);
+			expect(data.dependency_warning, itemId).toContain(`waiting on ${dependencyId}`);
+		} else {
+			expect(headers.get('x-tracker-dependency-warning'), itemId).toBeNull();
+			expect(data.dependency_warning, itemId).toBeUndefined();
+		}
 	}
-	for (const itemId of [dependencyId, 'ambdep0001', 'ambdep0002'])
-		runtime.store.appendLocal({ itemId, fields: { title: itemId } });
-	await action(runtime, 'ambdep0001', 'done', { note: 'One prefix match complete' });
 	runtime.store.appendLocal({
 		itemId: 'unanswered',
 		actor: 'Chief of Staff',
@@ -99,4 +153,8 @@ async function action(
 		})
 	);
 	expect(result.status).toBe(200);
+	return {
+		headers: result.headers,
+		data: (await result.json()) as Record<string, unknown>
+	};
 }

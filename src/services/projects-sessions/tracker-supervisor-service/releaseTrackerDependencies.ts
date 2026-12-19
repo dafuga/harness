@@ -1,16 +1,23 @@
 // @harness-uid u_46eur7qage
 import { randomUUID } from 'node:crypto';
+import { trackerManualIntakeProjection } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
+import {
+	describeTrackerScheduleHold,
+	trackerScheduleHold
+} from '../../../utils/projects-sessions/trackerScheduleHold';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
 	TrackerDependencyBlock,
 	TrackerDependencyMatch
 } from './releaseTrackerDependencies.types';
 
-const blocked = `SELECT id, blocked_reason, kind, every, schedule_never, auto, launch_target, computer
-	FROM items WHERE deleted = 0 AND title IS NOT NULL AND status = 'blocked'
-	AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
-	AND blocked_reason LIKE 'waiting on %'`;
+const blocked = `SELECT i.id, i.blocked_reason, i.kind, i.every, i.schedule_off, i.schedule_never,
+	i.schedule_hold_reason, ${trackerManualIntakeProjection}, i.clocks, i.created_at, i.updated_at,
+	i.auto, i.launch_target, i.computer
+	FROM items i WHERE i.deleted = 0 AND i.title IS NOT NULL AND i.status = 'blocked'
+	AND (i.needs_daniel = 0 OR i.resolved = 1) AND i.chief_review IS NULL
+	AND i.blocked_reason LIKE 'waiting on %'`;
 
 // Longer prose can describe additional prerequisites. Only a standalone item reference is actionable.
 const dependencyReason = /^waiting on (?:item )?([a-z0-9]{6,10})[.!]?$/i;
@@ -19,7 +26,7 @@ const dependencyReason = /^waiting on (?:item )?([a-z0-9]{6,10})[.!]?$/i;
 export function releaseTrackerDependencies(store: TrackerPersistenceService): void {
 	const database = store.database;
 	const candidates = database.prepare(blocked).all() as unknown as TrackerDependencyBlock[];
-	const current = database.prepare(blocked + ' AND id = ?');
+	const current = database.prepare(blocked + ' AND i.id = ?');
 	const runs = new TrackerRunReadRepository(database, store.node);
 	for (const candidate of candidates) {
 		if (!completedDependency(store, candidate)) continue;
@@ -27,6 +34,8 @@ export function releaseTrackerDependencies(store: TrackerPersistenceService): vo
 			const row = current.get(candidate.id) as TrackerDependencyBlock | undefined;
 			const dependency = row && completedDependency(store, row);
 			if (!row || !dependency) return { result: undefined };
+			const hold = trackerScheduleHold(row, store.now());
+			if (hold) return acknowledgeHeldRelease(database, row.id, dependency, hold);
 			const fields = {
 				status: 'in_progress',
 				blocked_reason: null,
@@ -36,6 +45,21 @@ export function releaseTrackerDependencies(store: TrackerPersistenceService): vo
 			return { result: undefined, operation: { itemId: row.id, fields } };
 		});
 	}
+}
+
+function acknowledgeHeldRelease(
+	database: TrackerPersistenceService['database'],
+	itemId: string,
+	dependency: string,
+	hold: { reason: string; until: string | null }
+) {
+	const text = `dependency ${dependency} is done; release held (${describeTrackerScheduleHold(hold)}); manual follow-up required`;
+	const seen = database
+		.prepare('SELECT 1 FROM item_notes WHERE item_id = ? AND text = ? LIMIT 1')
+		.get(itemId, text);
+	return seen
+		? { result: undefined }
+		: { result: undefined, operation: { itemId, fields: { 'note+': text } } };
 }
 
 function completedDependency(store: TrackerPersistenceService, item: TrackerDependencyBlock) {
@@ -52,7 +76,7 @@ function completedDependency(store: TrackerPersistenceService, item: TrackerDepe
 
 function dependencyLaunch(item: TrackerDependencyBlock, runs: TrackerRunReadRepository) {
 	const { id, kind, every, schedule_never, auto, launch_target, computer } = item;
-	if ((kind && kind !== 'task') || every || schedule_never) return {};
+	if ((kind && kind !== 'task') || every || Number(schedule_never) === 1) return {};
 	if (auto && !runs.launchConsumed(id, auto, true)) return {};
 	return {
 		auto: randomUUID(),

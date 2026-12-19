@@ -1,10 +1,11 @@
 // @harness-uid u_46eur7qage
-export interface TrackerDependencyBlock {
+import type { TrackerScheduleFields } from '../../../utils/projects-sessions/trackerScheduleHold.types';
+
+export interface TrackerDependencyBlock extends TrackerScheduleFields {
 	id: string;
 	blocked_reason: string;
 	kind: string | null;
 	every: string | null;
-	schedule_never: number;
 	auto: string | null;
 	launch_target: string | null;
 	computer: string | null;

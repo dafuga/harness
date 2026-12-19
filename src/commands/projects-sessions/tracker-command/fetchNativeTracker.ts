@@ -25,5 +25,7 @@ export async function fetchNativeTracker(
 	});
 	if (response.headers.has('x-tracker-title-shortened'))
 		console.error('tracker: warning: title shortened. Original title saved in the notes.');
+	const dependencyWarning = response.headers.get('x-tracker-dependency-warning');
+	if (dependencyWarning) console.error(`tracker: warning: ${dependencyWarning}`);
 	return response;
 }
