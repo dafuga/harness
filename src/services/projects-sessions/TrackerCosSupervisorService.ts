@@ -8,7 +8,11 @@ import {
 	observeCosSession
 } from '../../adapters/projects-sessions/tracker-cos-supervisor/observeCosSession';
 import { cosHealthyAfter, planCosRestart } from './tracker-cos-supervisor/planCosRestart';
-import { cosSessionCommand } from './tracker-cos-supervisor/cosSessionCommand';
+import {
+	cosSessionCommand,
+	cosConfig,
+	cosLaunch
+} from './tracker-cos-supervisor/cosSessionCommand';
 import {
 	cosPaused,
 	pauseCos,
@@ -18,6 +22,10 @@ import {
 import { reportCosRestart } from './tracker-cos-supervisor/reportCosRestart';
 import type {
 	CosObservation,
+	CosLifecycle,
+	CosControl,
+	CosLaunch,
+	CosSession,
 	CosRestartPlan,
 	CosSupervisorOptions,
 	CosSupervisorState,
@@ -27,6 +35,26 @@ import type {
 /** Keeps the one Chief of Staff session running: each tick is a complete, independent check. */
 export class TrackerCosSupervisorService {
 	constructor(private readonly options: CosSupervisorOptions) {}
+
+	static async control(host: CosLifecycle, action: CosControl, patch: Record<string, string> = {}) {
+		const release = host.acquire();
+		try {
+			const { cos, active } = host.snapshot();
+			const current = cosConfig(cos);
+			if (action === 'status') return { cos: current, active };
+			if (active.length > 1) throw Error('Multiple Chief of Staff sessions');
+			const next = action === 'set' ? cosConfig(current, patch) : current;
+			const previous = active[0];
+			const context = host.context();
+			const restore = previous && cosLaunch(previous.config, context, previous.id);
+			const resume = action === 'restart' && matches(previous, current) ? previous.id : undefined;
+			const plan = cosLaunch(next, context, resume);
+			await replaceChief(host, plan, restore, action === 'set');
+			return { cos: next, active: host.snapshot().active };
+		} finally {
+			release();
+		}
+	}
 
 	pause(paused = true): void {
 		pauseCos(this.options, paused);
@@ -118,4 +146,62 @@ export class TrackerCosSupervisorService {
 	private now(): number {
 		return (this.options.now ?? Date.now)();
 	}
+}
+
+function matches(
+	session: CosSession | undefined,
+	config: CosLaunch['config']
+): session is CosSession {
+	return (
+		!!session &&
+		session.config.provider === config.provider &&
+		session.config.model === config.model &&
+		session.config.effort === config.effort &&
+		session.config.node === config.node
+	);
+}
+
+function confirmChief(host: CosLifecycle, plan: CosLaunch, id: string) {
+	const { active } = host.snapshot();
+	if (!id || active.length !== 1 || active[0].id !== id || !matches(active[0], plan.config))
+		throw Error('Could not confirm Chief of Staff startup');
+}
+
+async function replaceChief(
+	host: CosLifecycle,
+	plan: CosLaunch,
+	restore: CosLaunch | undefined,
+	save: boolean
+) {
+	let replacement: string | undefined;
+	try {
+		if (restore?.resume) await host.stop(restore.resume);
+		if (host.snapshot().active.length) throw Error('Chief of Staff still running');
+		replacement = await host.start(plan);
+		confirmChief(host, plan, replacement);
+		if (save) host.commit(plan.config);
+	} catch (error) {
+		try {
+			await rollbackChief(host, replacement, restore);
+		} catch (rollback) {
+			throw new AggregateError([error, rollback], 'Chief of Staff rollback failed');
+		}
+		throw error;
+	}
+}
+
+async function rollbackChief(host: CosLifecycle, replacement?: string, restore?: CosLaunch) {
+	if (replacement) await host.stop(replacement);
+	const { active } = host.snapshot();
+	// Never stop an unknown session or resume alongside a partial start.
+	if (active.length) {
+		if (
+			active.length === 1 &&
+			active[0].id === restore?.resume &&
+			matches(active[0], restore.config)
+		)
+			return;
+		throw Error('Unconfirmed Chief of Staff ownership');
+	}
+	if (restore) confirmChief(host, restore, await host.start(restore));
 }
