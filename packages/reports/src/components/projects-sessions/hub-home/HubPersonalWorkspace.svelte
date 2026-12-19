@@ -9,6 +9,7 @@
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
+	import QuotaMeter from './QuotaMeter.svelte';
 	import HubHomeQuota from './HubHomeQuota.svelte';
 	import HubHomeUsage from './HubHomeUsage.svelte';
 	import HubPagesShell from './HubPagesShell.svelte';
@@ -90,6 +91,10 @@
 	onOpenVault={openVault}
 	{vaultError}
 >
+	{#snippet meter()}<QuotaMeter
+			quota={view.quotaConnected ? view.quota : null}
+			now={view.now}
+		/>{/snippet}
 	{#snippet home()}
 		<HomePage
 			{view}

@@ -1,0 +1,131 @@
+.oq-button,
+.oq-head button {
+	background: transparent;
+	border: none;
+	color: #a3a19a;
+	font: inherit;
+	cursor: pointer;
+	border-radius: 10px;
+}
+.oq-button {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 0 11px;
+	min-height: 36px;
+	font-size: 13.5px;
+}
+.oq-button:hover,
+.oq-head button:hover {
+	background: #333;
+}
+.oq-button strong,
+.oq-dialog strong {
+	color: #f5f4f1;
+}
+.oq-ring {
+	position: relative;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: conic-gradient(#f2bf3f var(--q), #5c5b55 0);
+}
+.oq-ring::before {
+	content: '';
+	position: absolute;
+	inset: 4px;
+	border-radius: 50%;
+	background: #212121;
+}
+.oq-ring[data-low='true']::after {
+	content: '';
+	position: absolute;
+	right: -2px;
+	top: -2px;
+	width: 7px;
+	height: 7px;
+	background: #ff867c;
+	border-radius: 50%;
+}
+.oq-dialog {
+	box-sizing: border-box;
+	width: min(560px, calc(100% - 32px));
+	max-height: 85dvh;
+	overflow: auto;
+	background: #212121;
+	color: #f5f4f1;
+	border: 1px solid #5c5b55;
+	border-radius: 20px;
+	padding: 22px;
+}
+.oq-dialog::backdrop {
+	background: #0009;
+}
+.oq-head,
+.oq-line {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.oq-head h2 {
+	margin: 0;
+	font-size: 19px;
+}
+.oq-head button {
+	height: 40px;
+	width: 40px;
+	font-size: 24px;
+}
+.oq-dialog p,
+.oq-line {
+	font-size: 13.5px;
+	color: #a3a19a;
+	margin: 6px 0;
+}
+.oq-reading {
+	border-top: 1px solid #444;
+	margin-top: 16px;
+	padding-top: 16px;
+}
+.oq-bar {
+	height: 6px;
+	border-radius: 9px;
+	overflow: hidden;
+	background: #444;
+	margin-bottom: 10px;
+}
+.oq-bar span {
+	display: block;
+	height: 100%;
+	background: #f2bf3f;
+}
+.oq-bar span[data-low='true'] {
+	background: #ff867c;
+}
+.hs-topbar .oq-button {
+	display: none;
+}
+@media (max-width: 1099px) {
+	.oq-label {
+		display: none;
+	}
+}
+@media (min-width: 720px) and (max-width: 1099px) {
+	.oq-button {
+		padding: 0;
+		flex-direction: column;
+		justify-content: center;
+		font-size: 11px;
+	}
+}
+@media (max-width: 719px) {
+	.hs-topbar .oq-button {
+		display: flex;
+		margin-left: auto;
+		white-space: nowrap;
+		padding: 0 4px;
+	}
+}

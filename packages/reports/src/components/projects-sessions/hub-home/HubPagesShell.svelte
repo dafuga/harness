@@ -30,6 +30,7 @@
 		children,
 		home,
 		computers,
+		meter,
 		quota
 	}: {
 		activePage: HubPageId;
@@ -44,6 +45,7 @@
 		children?: Snippet;
 		home?: Snippet;
 		computers?: Snippet;
+		meter?: Snippet;
 		quota?: Snippet;
 	} = $props();
 
@@ -153,6 +155,7 @@
 				{@render pageLink(page)}
 			{/each}
 			{#if onOpenVault}{@render vaultAction()}{/if}
+			{@render meter?.()}
 		</hx-div>
 	</hx-nav>
 
@@ -179,6 +182,7 @@
 					>MOCK</hx-span
 				>
 			{/if}
+			{@render meter?.()}
 		</hx-header>
 
 		<hx-div class="hs-page-head">
