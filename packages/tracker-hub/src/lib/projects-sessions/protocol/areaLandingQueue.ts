@@ -83,6 +83,13 @@ function reviewMissing(sql: SqlStorage, r: Landing) {
 	);
 }
 
+function authorizationBlock(sql: SqlStorage, r: Landing) {
+	if (!checked(sql, r)) return denied('Missing exact check for this ticket, base and head');
+	if (sql.exec('SELECT 1 FROM review_backfill WHERE cursor<ceiling').toArray().length)
+		return denied('Waiting for historical review checks to finish indexing');
+	if (reviewMissing(sql, r)) return denied('Waiting for independent Sol review of this head');
+}
+
 function grant(sql: SqlStorage, r: Landing) {
 	const first = sql
 		.exec<Slot>(
@@ -95,10 +102,8 @@ function grant(sql: SqlStorage, r: Landing) {
 		return { ...denied('Queued behind ' + first.id), holders: [first.id] };
 	if (first.phase === 'merging') return denied('Merge already authorized');
 	if (r.action !== 'authorize') return { allowed: true, reason: 'First in repository queue' };
-	if (!checked(sql, r)) return denied('Missing exact check for this ticket, base and head');
-	if (sql.exec('SELECT 1 FROM review_backfill WHERE cursor<ceiling').toArray().length)
-		return denied('Waiting for historical review checks to finish indexing');
-	if (reviewMissing(sql, r)) return denied('Waiting for independent Sol review of this head');
+	const blocked = authorizationBlock(sql, r);
+	if (blocked) return blocked;
 	sql.exec(
 		"UPDATE landing_queue SET phase='merging',base=?,head=? WHERE ticket=?",
 		r.base!,
