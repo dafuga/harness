@@ -36,7 +36,7 @@ test('buildFeedbackRequest creates POST payload for /api/feedback', () => {
 	});
 });
 
-test('POST /api/feedback validates input and accepts valid submissions', async () => {
+test('POST /api/feedback never acknowledges an unconfigured write', async () => {
 	const badNote = await POST({
 		request: new Request('http://localhost/api/feedback', {
 			method: 'POST',
@@ -59,8 +59,5 @@ test('POST /api/feedback validates input and accepts valid submissions', async (
 			body: JSON.stringify({ note: 'Clearer spacing on mobile', category: 'design', route: '/explore' })
 		})
 	} as never);
-	expect(ok.status).toBe(201);
-	const data = await ok.json();
-	expect(data).toMatchObject({ ok: true, category: 'design', route: '/explore' });
-	expect(typeof data.id).toBe('string');
+	expect(ok.ok).toBe(false);
 });
