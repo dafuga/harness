@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:09:04.582Z","name":"hub-plan-outputs","goal":"UI plan commit must use the four outputs of that run in their actual directory, refusing unrelated files.","template":"bug-fix","templateLineage":["bug-fix"]}

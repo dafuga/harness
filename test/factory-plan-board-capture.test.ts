@@ -153,3 +153,31 @@ test('only a component list can supply missing marks, never an extra path or ref
 	const input = { [shared]: [{ name: 'ListRow' }], 'shared component marks': explicit };
 	expect(factoryStepInput(input, review, [])['shared component marks']).toBe(explicit);
 });
+
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { realpathSync } from 'node:fs';
+
+test('plan commit resolves all four filenames under the actual run directory', async () => {
+	await withTempDir('plan-output-', async (temp) => {
+		const root = realpathSync(temp);
+		const git = (...args: string[]) =>
+			execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+		git('init', '-q');
+		git('config', 'user.name', 'Test');
+		git('config', 'user.email', 'test@example.invalid');
+		git('commit', '--allow-empty', '-qm', 'root');
+		const host = hostOutsideAdapter(root, join(root, 'out'));
+		const paths = ['plan.txt', 'plan.md', 'check.json', 'run.json'];
+		const prefix = 'output/build-plans/NumberTile/run-1/';
+		for (const name of paths)
+			await host('filesystem.write-plan', 'write-plan', { path: prefix + name, content: 'data' });
+		await expect(
+			host('git.commit', 'commit', { paths: ['other.txt'], message: 'reject' })
+		).rejects.toThrow();
+		await host('git.commit', 'commit', { paths, message: 'Publish plan: NumberTile' });
+		expect(git('ls-tree', '-r', '--name-only', 'HEAD').split('\n')).toEqual(
+			paths.map((p) => 'out/files/' + prefix + p).sort()
+		);
+	});
+});
