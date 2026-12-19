@@ -1,7 +1,10 @@
+import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
+import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 import type {
 	HomeAgent,
 	HomeOpenAsk,
 	HomePastDue,
+	HomePlan,
 	HomeRun
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type {
@@ -9,12 +12,28 @@ import type {
 	DuetTaskState
 } from '../../built/components/tasks-duet/duetTasks.types';
 import { formatTaskModelMeta } from '../../built/components/tasks-duet/taskModelMeta';
+import {
+	boardCardToDuetTask,
+	buildMessagesLookup,
+	buildStepsLookup,
+	extractBoardCards,
+	isHomeBoardCard,
+	isUserOwned,
+	replyPairToDuetTask,
+	shortTime
+} from './builtTasksDuetBoard';
+import type {
+	BuiltTasksDuetInput,
+	DuetBoardCardInput,
+	DuetReplyPair,
+	EnrichmentLookups,
+	ModelEntry,
+	TaskModelSourceCard
+} from './builtTasksDuetView.types';
 
-export interface TaskModelSourceCard {
-	itemId?: string | null;
-	model?: string | null;
-	state?: string | null;
-}
+export type { DuetBoardCardInput, DuetReplyPair, TaskModelSourceCard };
+
+const MAX_RESOLVED_BOARD_CARDS = 50;
 
 const STATE_ORDER: Record<DuetTaskState, number> = {
 	'needs-input': 0,
@@ -25,26 +44,17 @@ const STATE_ORDER: Record<DuetTaskState, number> = {
 	done: 5
 };
 
-function shortTime(iso: string, now: number): string {
-	const ms = Date.parse(iso);
-	if (!Number.isFinite(ms)) return '';
-	const mins = Math.max(0, Math.round(Math.abs(now - ms) / 60_000));
-	if (mins < 60) return `${mins}m`;
-	const hrs = Math.round(mins / 60);
-	if (hrs < 24) return `${hrs}h`;
-	return `${Math.round(hrs / 24)}d`;
-}
-
-type ModelEntry = { model: string; status: 'running' | 'planned' };
-
 function addBoardCardModels(
 	map: Map<string, ModelEntry>,
-	boardCards?: TaskModelSourceCard[] | null
+	boardCards?: ReadonlyArray<DuetBoardCardInput> | null
 ): void {
 	for (const card of boardCards ?? []) {
-		if (!card.itemId || !card.model) continue;
-		const status = card.state === 'running' || card.state === 'in_progress' ? 'running' : 'planned';
-		map.set(card.itemId, { model: card.model, status });
+		const id = isHomeBoardCard(card) ? card.row.itemId : card.itemId;
+		const model = isHomeBoardCard(card) ? card.row.model : card.model;
+		const state = isHomeBoardCard(card) ? card.row.state : card.state;
+		if (!id || !model) continue;
+		const status = state === 'running' || state === 'in_progress' ? 'running' : 'planned';
+		map.set(id, { model, status });
 	}
 }
 
@@ -53,39 +63,24 @@ function addAgentModels(map: Map<string, ModelEntry>, agents?: HomeAgent[] | nul
 		if (!agent.model) continue;
 		const status = agent.state === 'working' || agent.sessions > 0 ? 'running' : 'planned';
 		if (agent.itemId) map.set(agent.itemId, { model: agent.model, status });
-		for (const task of agent.tasks ?? []) {
-			if (task.itemId) map.set(task.itemId, { model: agent.model, status: 'running' });
-		}
+		for (const t of agent.tasks ?? [])
+			if (t.itemId) map.set(t.itemId, { model: agent.model, status: 'running' });
 	}
 }
 
-function buildModelLookup(
-	agents?: HomeAgent[] | null,
-	boardCards?: TaskModelSourceCard[] | null
-): Map<string, ModelEntry> {
-	const map = new Map<string, ModelEntry>();
-	addBoardCardModels(map, boardCards);
-	addAgentModels(map, agents);
-	return map;
-}
-
 function resolveModelLabel(
-	lookup: Map<string, { model: string; status: 'running' | 'planned' }>,
+	lookup: Map<string, ModelEntry>,
 	id: string,
-	fallbackStatus: 'running' | 'planned'
+	fallback: 'running' | 'planned'
 ): string | undefined {
 	const hit = lookup.get(id);
-	if (!hit) return undefined;
-	return formatTaskModelMeta(hit.model, hit.status === 'running' ? 'running' : fallbackStatus);
+	return hit
+		? formatTaskModelMeta(hit.model, hit.status === 'running' ? 'running' : fallback)
+		: undefined;
 }
 
-function askToDuetTask(
-	ask: HomeOpenAsk,
-	now: number,
-	models: Map<string, { model: string; status: 'running' | 'planned' }>
-): DuetTaskItem {
+function askToDuetTask(ask: HomeOpenAsk, now: number, lookups: EnrichmentLookups): DuetTaskItem {
 	const ago = shortTime(ask.since, now);
-	const hasOptions = ask.options.length > 0;
 	return {
 		id: ask.itemId,
 		title: ask.title,
@@ -94,23 +89,20 @@ function askToDuetTask(
 		section: 'important',
 		state: 'needs-input',
 		stateLabel: 'Needs input',
-		modelLabel: resolveModelLabel(models, ask.itemId, 'planned'),
+		modelLabel: resolveModelLabel(lookups.models, ask.itemId, 'planned'),
 		nextStep: ask.question,
 		timeLabel: ago,
 		updatedLabel: ago ? `Asked ${ago} ago` : 'Needs your input',
-		canDone: !hasOptions,
+		canDone: ask.options.length === 0,
 		options: ask.options.map((opt, idx) => ({
 			id: `${ask.itemId}-opt-${idx + 1}`,
 			label: opt.label,
 			explanation: opt.effect,
 			recommended: Boolean(opt.recommended)
-		}))
+		})),
+		steps: lookups.steps.get(ask.itemId),
+		messages: lookups.messages.get(ask.itemId)
 	};
-}
-
-function isUserOwned(agent: string | null): boolean {
-	if (!agent) return true;
-	return agent.trim().toLowerCase() === 'daniel';
 }
 
 function pastDueState(item: HomePastDue): {
@@ -128,10 +120,11 @@ function pastDueState(item: HomePastDue): {
 function pastDueToDuetTask(
 	item: HomePastDue,
 	now: number,
-	models: Map<string, { model: string; status: 'running' | 'planned' }>
+	lookups: EnrichmentLookups
 ): DuetTaskItem {
 	const mapped = pastDueState(item);
 	const ago = shortTime(item.at, now);
+	const fallback = item.state === 'running' ? 'running' : 'planned';
 	return {
 		id: item.id,
 		title: item.title,
@@ -140,19 +133,17 @@ function pastDueToDuetTask(
 		section: 'important',
 		state: mapped.state,
 		stateLabel: mapped.label,
-		modelLabel: resolveModelLabel(models, item.id, item.state === 'running' ? 'running' : 'planned'),
+		modelLabel: resolveModelLabel(lookups.models, item.id, fallback),
 		nextStep: item.reason ?? (item.agent ? `Owner: ${item.agent}` : 'In progress'),
 		timeLabel: ago,
 		updatedLabel: ago ? `Updated ${ago} ago` : 'Active',
-		canDone: mapped.canDone
+		canDone: mapped.canDone,
+		steps: lookups.steps.get(item.id),
+		messages: lookups.messages.get(item.id)
 	};
 }
 
-function scheduledToDuetTask(
-	run: HomeRun,
-	now: number,
-	models: Map<string, { model: string; status: 'running' | 'planned' }>
-): DuetTaskItem {
+function scheduledToDuetTask(run: HomeRun, now: number, lookups: EnrichmentLookups): DuetTaskItem {
 	const when = shortTime(run.at, now);
 	return {
 		id: run.id,
@@ -162,7 +153,7 @@ function scheduledToDuetTask(
 		section: 'scheduled',
 		state: 'scheduled',
 		stateLabel: run.paused ? 'Paused' : 'Scheduled',
-		modelLabel: resolveModelLabel(models, run.id, 'planned'),
+		modelLabel: resolveModelLabel(lookups.models, run.id, 'planned'),
 		nextStep: run.recurring ? 'Recurring' : 'Upcoming',
 		timeLabel: when,
 		updatedLabel: when ? `In ${when}` : 'Scheduled',
@@ -170,16 +161,41 @@ function scheduledToDuetTask(
 	};
 }
 
+function appendBoardCards(
+	cards: ReadonlyArray<HomeBoardCard>,
+	now: number,
+	lookups: EnrichmentLookups,
+	push: (item: DuetTaskItem) => void
+): void {
+	let resolvedCount = 0;
+	for (const card of cards) {
+		if (card.column === 'done' || card.row.status === 'done') {
+			if (resolvedCount++ >= MAX_RESOLVED_BOARD_CARDS) continue;
+		}
+		const fallback = card.row.state === 'running' ? 'running' : 'planned';
+		const id = card.row.itemId;
+		push(
+			boardCardToDuetTask(card, now, {
+				modelLabel: resolveModelLabel(lookups.models, id, fallback),
+				steps: lookups.steps.get(id),
+				messages: lookups.messages.get(id)
+			})
+		);
+	}
+}
+
 /** Map live Hub HomeView task sources into ordered DuetTaskItem records. */
-export function builtTasksDuetView(input: {
-	openAsks: HomeOpenAsk[];
-	pastDue: HomePastDue[];
-	schedule: HomeRun[] | null;
-	now: number;
-	agents?: HomeAgent[] | null;
-	boardCards?: TaskModelSourceCard[] | null;
-}): DuetTaskItem[] {
-	const models = buildModelLookup(input.agents, input.boardCards);
+export function builtTasksDuetView(input: BuiltTasksDuetInput): DuetTaskItem[] {
+	const cards = extractBoardCards(input.liveOverview, input.boardCards);
+	const models = new Map<string, ModelEntry>();
+	addBoardCardModels(models, input.boardCards);
+	addBoardCardModels(models, cards);
+	addAgentModels(models, input.agents);
+	const lookups: EnrichmentLookups = {
+		models,
+		steps: buildStepsLookup(input.plans),
+		messages: buildMessagesLookup(input.agents, cards, input.now)
+	};
 	const seen = new Set<string>();
 	const items: DuetTaskItem[] = [];
 	const push = (item: DuetTaskItem) => {
@@ -187,8 +203,10 @@ export function builtTasksDuetView(input: {
 		seen.add(item.id);
 		items.push(item);
 	};
-	for (const ask of input.openAsks) push(askToDuetTask(ask, input.now, models));
-	for (const active of input.pastDue) push(pastDueToDuetTask(active, input.now, models));
-	for (const run of input.schedule ?? []) push(scheduledToDuetTask(run, input.now, models));
+	for (const ask of input.openAsks) push(askToDuetTask(ask, input.now, lookups));
+	for (const pair of input.replyPairs ?? []) push(replyPairToDuetTask(pair));
+	for (const active of input.pastDue) push(pastDueToDuetTask(active, input.now, lookups));
+	appendBoardCards(cards, input.now, lookups, push);
+	for (const run of input.schedule ?? []) push(scheduledToDuetTask(run, input.now, lookups));
 	return items.sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
 }

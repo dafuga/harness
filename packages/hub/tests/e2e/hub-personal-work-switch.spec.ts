@@ -102,20 +102,24 @@ for (const size of ['desktop', 'phone'] as const) {
 			);
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
 
-			// Navigate to Tasks board and inspect reply card + Reply detail.
+			// Navigate to Tasks Duet view and inspect reply task row + detail pane.
 			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
 			await nav.getByRole('button', { name: /Tasks/ }).click();
-			await expect(page.getByText('Reply to Camille')).toBeVisible();
+			await expect(
+				page.getByText('Reply to Camille about the January visit').first()
+			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);
 
-			await page
-				.locator('[data-harness-component="personal-board-view"] button:has-text("Open")')
-				.first()
-				.click();
-			await expect(page.getByRole('heading', { name: 'Your reply' })).toBeVisible();
-			await shot(page, `reply-detail-${size}-${scheme}`, false);
-			await page.getByRole('button', { name: 'Close' }).first().click();
+			if (size === 'phone') {
+				await page.getByText('Reply to Camille about the January visit').first().click();
+				await expect(page.getByRole('button', { name: 'Back to tasks' })).toBeVisible();
+				await shot(page, `reply-detail-${size}-${scheme}`, false);
+				await page.getByRole('button', { name: 'Back to tasks' }).click();
+			} else {
+				await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
+				await shot(page, `reply-detail-${size}-${scheme}`, false);
+			}
 
 			// Navigate to Reminders calendar.
 			await nav.getByRole('button', { name: /Reminders/ }).click();
