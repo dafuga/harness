@@ -1,0 +1,57 @@
+[
+	{
+		"id": "confirm-approval-with-host-receipts:call",
+		"lane": "call",
+		"description": "Verify confirm-approval-with-host-receipts returns declared outputs [approvalToOpen] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"approvalIntent",
+			"vaultHostReceipt",
+			"secureBrowserHostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"approvalToOpen"
+		]
+	},
+	{
+		"id": "confirm-approval-with-host-receipts:failure",
+		"lane": "failure",
+		"description": "Verify confirm-approval-with-host-receipts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"approvalIntent",
+			"vaultHostReceipt",
+			"secureBrowserHostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "confirm-approval-with-host-receipts:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, blocked].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"approvalIntent",
+			"vaultHostReceipt",
+			"secureBrowserHostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "confirm-approval-with-host-receipts:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against VaultFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"approvalIntent",
+			"vaultHostReceipt",
+			"secureBrowserHostReceipt",
+			"correlationId"
+		]
+	}
+]

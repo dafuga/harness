@@ -1,0 +1,57 @@
+[
+	{
+		"id": "validate-scope-and-project-requests:call",
+		"lane": "call",
+		"description": "Verify validate-scope-and-project-requests returns scopedRequestSummaries and requestsToShow for an actor within authorizedScope, exposing only authorized request id, expiry, redacted label and status, showing nothing about unauthorized requests and projecting no secret bytes.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"requestsWithoutSecrets",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"scopedRequestSummaries",
+			"requestsToShow"
+		]
+	},
+	{
+		"id": "validate-scope-and-project-requests:failure",
+		"lane": "failure",
+		"description": "Verify an actor outside authorizedScope is refused with UNAUTHORIZED_SCOPE and no scopedRequestSummaries or requestsToShow content is shown about any request.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"requestsWithoutSecrets",
+			"correlationId"
+		]
+	},
+	{
+		"id": "validate-scope-and-project-requests:failure-secret-in-request",
+		"lane": "failure",
+		"description": "Verify a request carrying secret bytes is refused with SECRET_IN_REQUEST and secret bytes appear in neither scopedRequestSummaries nor requestsToShow.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"requestsWithoutSecrets",
+			"correlationId"
+		]
+	},
+	{
+		"id": "validate-scope-and-project-requests:failure-missing-correlation-id",
+		"lane": "failure",
+		"description": "Verify omitted correlationId is refused with MISSING_CORRELATION_ID and no summaries are projected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"requestsWithoutSecrets"
+		]
+	}
+]

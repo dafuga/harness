@@ -1,0 +1,34 @@
+[
+	{
+		"id": "validate-request-and-emit-read-intent:call",
+		"lane": "call",
+		"description": "Verify validate-request-and-emit-read-intent returns declared outputs [validatedRequest, readIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"validatedRequest",
+			"readIntent"
+		]
+	},
+	{
+		"id": "validate-request-and-emit-read-intent:failure",
+		"lane": "failure",
+		"description": "Verify validate-request-and-emit-read-intent honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

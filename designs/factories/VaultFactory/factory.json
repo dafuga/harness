@@ -1,0 +1,330 @@
+{
+	"schemaVersion": 1,
+	"name": "VaultFactory",
+	"summary": "Lists requests without any secret in them and emits a scoped typed intent to open the right approval, showing nothing about unauthorized requests and requiring matching trusted host receipts before reporting success.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "actor",
+		"readableData": [
+			"requestsWithoutSecrets"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1,
+		"onCap": "stop"
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-scope-and-project-requests",
+			"summary": "Check the actor against the authorized scope and project only request summaries containing no secrets to show; show nothing about unauthorized requests. Only expose authorized request id, expiry, redacted label and status. Never project secret bytes.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"requestsWithoutSecrets",
+				"correlationId"
+			],
+			"outputs": [
+				"scopedRequestSummaries",
+				"requestsToShow"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "emit-approval-intent",
+			"summary": "Emit a scoped typed approval intent under the VaultServerFactory and SecureBrowserServerFactory contracts, with no arbitrary paths or command execution and no secrets. Select one exact unexpired request by id. Return the approval intent for review, never approve on selection.",
+			"kind": "code",
+			"inputs": [
+				"requestsToShow",
+				"authorizedScope",
+				"correlationId",
+				"selection"
+			],
+			"outputs": [
+				"approvalIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-scope-and-project-requests"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "confirm-approval-with-host-receipts",
+			"summary": "Consume the trusted host receipts and produce the approval to open only when both receipts match the approval intent correlation id.",
+			"kind": "code",
+			"inputs": [
+				"approvalIntent",
+				"vaultHostReceipt",
+				"secureBrowserHostReceipt",
+				"correlationId"
+			],
+			"outputs": [
+				"approvalToOpen"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-approval-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "The actor requesting the list, checked against the authorized scope before any request is shown."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "The authorized scope the actor may read within and act within."
+			},
+			{
+				"name": "requestsWithoutSecrets",
+				"type": "RequestSummary[]",
+				"description": "Typed request summary records containing no secrets; unauthorized requests are never described."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id tying the inputs, emitted approval intent and host receipts together."
+			},
+			{
+				"name": "vaultHostReceipt",
+				"type": "HostReceipt",
+				"description": "Trusted host receipt conforming to VaultServerFactory, required before reporting success."
+			},
+			{
+				"name": "secureBrowserHostReceipt",
+				"type": "HostReceipt",
+				"description": "Trusted host receipt conforming to SecureBrowserServerFactory, required before reporting success."
+			},
+			{
+				"name": "selection",
+				"type": "object",
+				"description": "Explicit user selection by account and request id. No selection means read only."
+			}
+		],
+		"outputs": [
+			{
+				"name": "requestsToShow",
+				"type": "RequestSummary[]",
+				"description": "Request summaries the actor is authorized to see, containing no secrets."
+			},
+			{
+				"name": "approvalToOpen",
+				"type": "ApprovalIntent",
+				"description": "The scoped typed approval intent to open, confirmed by matching trusted host receipts."
+			},
+			{
+				"name": "approvalIntent",
+				"type": "object",
+				"description": "Scoped selection to review, not an authorization."
+			}
+		],
+		"errors": [
+			{
+				"code": "UNAUTHORIZED_SCOPE",
+				"when": "The actor is not authorized for the authorized scope."
+			},
+			{
+				"code": "SECRET_IN_REQUEST",
+				"when": "A request contains a secret or a secret-bearing field."
+			},
+			{
+				"code": "MISSING_CORRELATION_ID",
+				"when": "The correlation id is missing."
+			},
+			{
+				"code": "APPROVAL_NOT_SELECTED",
+				"when": "No authorized request is selected for approval."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "A required trusted host receipt is missing."
+			},
+			{
+				"code": "CORRELATION_MISMATCH",
+				"when": "A host receipt correlation id does not match the approval intent correlation id."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"completed",
+			"blocked"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for actor, authorized scope, request summaries and correlation id."
+			},
+			{
+				"id": "checking-scope",
+				"description": "Checking the actor against the authorized scope and that summaries contain no secrets."
+			},
+			{
+				"id": "projecting-requests",
+				"description": "Projecting authorized summaries into requests to show."
+			},
+			{
+				"id": "awaiting-host-receipts",
+				"description": "Approval intent emitted; waiting for matching trusted host receipts."
+			},
+			{
+				"id": "completed",
+				"description": "Requests to show and the confirmed approval to open are ready."
+			},
+			{
+				"id": "blocked",
+				"description": "Blocked without showing unauthorized requests or reporting success."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "checking-scope",
+				"on": "inputs-received"
+			},
+			{
+				"from": "checking-scope",
+				"to": "projecting-requests",
+				"on": "scope-authorized-and-secret-free"
+			},
+			{
+				"from": "checking-scope",
+				"to": "blocked",
+				"on": "unauthorized-scope-or-secret-detected"
+			},
+			{
+				"from": "projecting-requests",
+				"to": "awaiting-host-receipts",
+				"on": "approval-intent-emitted"
+			},
+			{
+				"from": "awaiting-host-receipts",
+				"to": "completed",
+				"on": "matching-host-receipts-received"
+			},
+			{
+				"from": "awaiting-host-receipts",
+				"to": "blocked",
+				"on": "host-receipt-missing-or-correlation-mismatch"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "list-and-open-approval",
+			"steps": [
+				"validate-scope-and-project-requests",
+				"emit-approval-intent",
+				"confirm-approval-with-host-receipts"
+			],
+			"description": "Lists authorized requests without secrets, emits a scoped typed approval intent, and reports the approval to open only after matching trusted host receipts arrive."
+		},
+		{
+			"name": "show-nothing-for-unauthorized",
+			"steps": [
+				"validate-scope-and-project-requests"
+			],
+			"description": "When the scope check fails or a request would expose a secret, shows nothing about that request and emits no approval intent."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-scope-and-project-requests",
+			"failure": "The actor is outside the authorized scope or a request carries a secret.",
+			"handling": "Show nothing about the request, emit no intent, and end blocked."
+		},
+		{
+			"action": "emit-approval-intent",
+			"failure": "No authorized request is selected or the correlation id is missing.",
+			"handling": "Emit no approval intent and end blocked."
+		},
+		{
+			"action": "confirm-approval-with-host-receipts",
+			"failure": "A trusted host receipt is missing or its correlation id does not match the approval intent.",
+			"handling": "Do not report success; remain blocked until matching receipts arrive."
+		}
+	],
+	"data": [
+		{
+			"name": "requestsWithoutSecrets",
+			"owner": "harness-hub",
+			"fields": [
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"requestId",
+				"summaryWithoutSecret"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "requestsToShow",
+			"owner": "harness-hub",
+			"fields": [
+				"requestId",
+				"summaryWithoutSecret",
+				"correlationId"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "approvalIntent",
+			"owner": "harness-hub",
+			"fields": [
+				"intentType",
+				"authorizedScope",
+				"correlationId",
+				"requestId"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "approvalToOpen",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"authorizedScope",
+				"requestId"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "vaultHostReceipt",
+			"owner": "calling-handler",
+			"fields": [
+				"correlationId",
+				"status"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "secureBrowserHostReceipt",
+			"owner": "calling-handler",
+			"fields": [
+				"correlationId",
+				"status"
+			],
+			"persistence": "memory"
+		}
+	]
+}

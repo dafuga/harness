@@ -1,0 +1,97 @@
+[
+	{
+		"id": "record-outcome-after-write-receipt:call-approved",
+		"lane": "call",
+		"description": "With a verified answer, write intent, matching trusted host receipt and correlation id, report approved only.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"approved"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:call-denied",
+		"lane": "call",
+		"description": "With a verified answer reporting denial and a matching trusted host receipt for the write intent, report denied and grant nothing.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"denied"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:call-expired",
+		"lane": "call",
+		"description": "If nobody answers in time, report expired and grant nothing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"expired"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:failure",
+		"lane": "failure",
+		"description": "If the trusted host receipt does not match the write intent or correlation id, fail with HOST_RECEIPT_MISMATCH, report no approved outcome and grant nothing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:transition",
+		"lane": "transition",
+		"description": "Verify the pending receipt wait terminates in exactly one of approved, denied or expired.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"approved",
+			"denied",
+			"expired"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the step after verify-signed-answer with a verified answer, write intent, matching write receipt and correlation id, and check approved is reported.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedAnswer",
+			"writeIntent",
+			"writeReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"approved"
+		]
+	}
+]

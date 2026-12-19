@@ -1,0 +1,96 @@
+[
+	{
+		"id": "emit-approval-intent:call",
+		"lane": "call",
+		"description": "Verify emit-approval-intent returns declared outputs [approvalIntent] for valid inputs, selecting one exact unexpired request by id and returning the approval intent for review without approving on selection.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		],
+		"expectedOutputFields": [
+			"approvalIntent"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-unauthorized-scope",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with UNAUTHORIZED_SCOPE when the requested scope is outside authorizedScope.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-secret-in-request",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with SECRET_IN_REQUEST when a request contains a secret.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-missing-correlation-id",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with MISSING_CORRELATION_ID when correlationId is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-approval-not-selected",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with APPROVAL_NOT_SELECTED when selection does not select one exact unexpired request by id.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-missing-host-receipt",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with MISSING_HOST_RECEIPT when the host receipt is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-approval-intent:failure-correlation-mismatch",
+		"lane": "failure",
+		"description": "Verify emit-approval-intent fails with CORRELATION_MISMATCH when correlationId does not match the selected request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requestsToShow",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	}
+]

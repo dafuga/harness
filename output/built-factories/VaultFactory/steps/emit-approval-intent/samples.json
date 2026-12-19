@@ -1,0 +1,204 @@
+{
+	"emit-approval-intent:call": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"correlationId": "corr-2001",
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-1001",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	},
+	"emit-approval-intent:failure-unauthorized-scope": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"unrelated:read-only"
+		],
+		"correlationId": "corr-2001",
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-1001",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	},
+	"emit-approval-intent:failure-secret-in-request": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001",
+				"password": "correct-horse-secret-123"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"correlationId": "corr-2001",
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-1001",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	},
+	"emit-approval-intent:failure-missing-correlation-id": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-1001",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	},
+	"emit-approval-intent:failure-approval-not-selected": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"correlationId": "corr-2001",
+		"selection": {
+			"requestId": "req-9999",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-9999",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	},
+	"emit-approval-intent:failure-missing-host-receipt": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"correlationId": "corr-2001",
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent"
+		}
+	},
+	"emit-approval-intent:failure-correlation-mismatch": {
+		"requestsToShow": [
+			{
+				"id": "req-1001",
+				"requestId": "req-1001",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"expiresAt": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending",
+				"scope": "vaultfactory:emit-approval-intent",
+				"correlationId": "corr-2001"
+			}
+		],
+		"authorizedScope": [
+			"service.vaultfactory-emit-approval-intent",
+			"vaultfactory:emit-approval-intent"
+		],
+		"correlationId": "corr-9999",
+		"selection": {
+			"requestId": "req-1001",
+			"scope": "vaultfactory:emit-approval-intent",
+			"hostReceipt": {
+				"id": "receipt-3001",
+				"receiptId": "receipt-3001",
+				"requestId": "req-1001",
+				"correlationId": "corr-2001",
+				"status": "confirmed"
+			}
+		}
+	}
+}

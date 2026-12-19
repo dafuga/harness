@@ -1,0 +1,557 @@
+{
+	"consume-read-receipt:call": {
+		"validatedRequest": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"table": "cloud_grants",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"resource": "cloud_grants",
+			"operation": "read",
+			"endpoint": "/api/cloud-grants/[action]"
+		},
+		"readIntent": {
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"readReceipt": {
+			"receiptId": "receipt-7f3a9c1e-0001",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"hostId": "host-vault-server-factory",
+			"host": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"trusted": true,
+			"verified": true,
+			"signature": "host-receipt-signature-7f3a9c1e-0001",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	},
+	"consume-read-receipt:failure-unsigned-answer": {
+		"validatedRequest": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"table": "cloud_grants",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"resource": "cloud_grants",
+			"operation": "read",
+			"endpoint": "/api/cloud-grants/[action]"
+		},
+		"readIntent": {
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"readReceipt": {
+			"receiptId": "receipt-7f3a9c1e-0001",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": false
+			},
+			"hostId": "host-vault-server-factory",
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": false,
+			"trusted": false,
+			"verified": false,
+			"signature": "",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	},
+	"consume-read-receipt:failure-request-expired": {
+		"validatedRequest": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2000-01-01T00:00:00.000Z",
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"table": "cloud_grants",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"resource": "cloud_grants",
+			"operation": "read",
+			"endpoint": "/api/cloud-grants/[action]"
+		},
+		"readIntent": {
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"readReceipt": {
+			"receiptId": "receipt-7f3a9c1e-0001",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"hostId": "host-vault-server-factory",
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"trusted": true,
+			"verified": true,
+			"signature": "host-receipt-signature-7f3a9c1e-0001",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	},
+	"consume-read-receipt:failure-scope-check-failed": {
+		"validatedRequest": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"table": "cloud_grants",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"resource": "cloud_grants",
+			"operation": "read",
+			"endpoint": "/api/cloud-grants/[action]"
+		},
+		"readIntent": {
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:write",
+			"scopes": [
+				"cloud_grants:write"
+			],
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:write"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"readReceipt": {
+			"receiptId": "receipt-7f3a9c1e-0001",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"hostId": "host-vault-server-factory",
+			"scope": "cloud_grants:write",
+			"scopes": [
+				"cloud_grants:write"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"trusted": true,
+			"verified": true,
+			"signature": "host-receipt-signature-7f3a9c1e-0001",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	},
+	"consume-read-receipt:failure-host-receipt-mismatch": {
+		"validatedRequest": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"table": "cloud_grants",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"resource": "cloud_grants",
+			"operation": "read",
+			"endpoint": "/api/cloud-grants/[action]"
+		},
+		"readIntent": {
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"authorizedScope": {
+				"account": "vault-factory-account",
+				"scopes": [
+					"cloud_grants:read"
+				],
+				"collections": [
+					"cloud_grants"
+				],
+				"actions": [
+					"read"
+				]
+			},
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"readReceipt": {
+			"receiptId": "receipt-7f3a9c1e-0001",
+			"type": "cloud_grants.read",
+			"kind": "read",
+			"intent": "read",
+			"collection": "cloud_grants",
+			"table": "cloud_grants",
+			"resource": "cloud_grants",
+			"action": "read",
+			"operation": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"endpoint": "/api/cloud-grants/[action]",
+			"account": "vault-other-account",
+			"actor": {
+				"id": "host-vault-server-factory",
+				"name": "Vault Server Factory Host",
+				"signed": true
+			},
+			"hostId": "host-vault-server-factory",
+			"scope": "cloud_grants:read",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"correlationId": "corr-00000000-mismatch",
+			"signed": true,
+			"trusted": true,
+			"verified": true,
+			"signature": "host-receipt-signature-7f3a9c1e-0001",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	}
+}

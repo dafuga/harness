@@ -1,0 +1,106 @@
+[
+	{
+		"id": "verify-signed-answer:call",
+		"lane": "call",
+		"description": "Verify verify-signed-answer returns declared outputs [verifiedAnswer, writeIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		],
+		"expectedOutputFields": [
+			"verifiedAnswer",
+			"writeIntent"
+		]
+	},
+	{
+		"id": "verify-signed-answer:failure-unsigned",
+		"lane": "failure",
+		"description": "Verify verify-signed-answer honors failurePolicy (stop) on error UNSIGNED_ANSWER when the answer is not signed by the phone.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		]
+	},
+	{
+		"id": "verify-signed-answer:failure-expired",
+		"lane": "failure",
+		"description": "Verify verify-signed-answer honors failurePolicy (stop) on error REQUEST_EXPIRED when the stored request is expired or replayed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		]
+	},
+	{
+		"id": "verify-signed-answer:failure-scope",
+		"lane": "failure",
+		"description": "Verify verify-signed-answer honors failurePolicy (stop) on error SCOPE_CHECK_FAILED when the actor and account are outside authorizedScope.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		]
+	},
+	{
+		"id": "verify-signed-answer:failure-host-receipt",
+		"lane": "failure",
+		"description": "Verify verify-signed-answer honors failurePolicy (stop) on error HOST_RECEIPT_MISMATCH when correlationId, storedRequest, and verificationReceipt do not match.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		]
+	},
+	{
+		"id": "verify-signed-answer:transition",
+		"lane": "transition",
+		"description": "Verify verify-signed-answer transitions after consume-read-receipt to verifiedAnswer and a scoped typed writeIntent only for a verified signed answer.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"signedAnswer",
+			"storedRequest",
+			"actor",
+			"account",
+			"authorizedScope",
+			"correlationId",
+			"verificationReceipt"
+		],
+		"expectedOutputFields": [
+			"verifiedAnswer",
+			"writeIntent"
+		]
+	}
+]

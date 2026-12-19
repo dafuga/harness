@@ -1,0 +1,118 @@
+{
+	"validate-scope-and-project-requests:call": {
+		"actor": {
+			"id": "alice",
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"authorizedScope": {
+			"actors": [
+				"alice"
+			],
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"requestsWithoutSecrets": [
+			{
+				"id": "req-1001",
+				"scope": "vault:read",
+				"owner": "alice",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending"
+			},
+			{
+				"id": "req-2002",
+				"scope": "vault:admin",
+				"owner": "bob",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Payroll •••2002",
+				"status": "pending"
+			}
+		],
+		"correlationId": "corr-success-001"
+	},
+	"validate-scope-and-project-requests:failure": {
+		"actor": {
+			"id": "mallory",
+			"scopes": [
+				"public:read"
+			]
+		},
+		"authorizedScope": {
+			"actors": [
+				"alice"
+			],
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"requestsWithoutSecrets": [
+			{
+				"id": "req-1001",
+				"scope": "vault:read",
+				"owner": "alice",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending"
+			}
+		],
+		"correlationId": "corr-failure-001"
+	},
+	"validate-scope-and-project-requests:failure-secret-in-request": {
+		"actor": {
+			"id": "alice",
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"authorizedScope": {
+			"actors": [
+				"alice"
+			],
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"requestsWithoutSecrets": [
+			{
+				"id": "req-3003",
+				"scope": "vault:read",
+				"owner": "alice",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Vault •••3003",
+				"status": "pending",
+				"secretBytes": "c2VjcmV0LWJ5dGVzLW11c3QtbmV2ZXItYXBwZWFy"
+			}
+		],
+		"correlationId": "corr-secret-001"
+	},
+	"validate-scope-and-project-requests:failure-missing-correlation-id": {
+		"actor": {
+			"id": "alice",
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"authorizedScope": {
+			"actors": [
+				"alice"
+			],
+			"scopes": [
+				"vault:read"
+			]
+		},
+		"requestsWithoutSecrets": [
+			{
+				"id": "req-1001",
+				"scope": "vault:read",
+				"owner": "alice",
+				"expiry": "2026-12-31T00:00:00.000Z",
+				"redactedLabel": "Invoice •••1001",
+				"status": "pending"
+			}
+		]
+	}
+}

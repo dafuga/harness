@@ -1,0 +1,70 @@
+{
+	"validate-request-and-emit-read-intent:call": {
+		"request": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": "host-vault-server-factory",
+			"scope": "cloud_grants:read",
+			"correlationId": "corr-7f3a9c1e-0001",
+			"signed": true,
+			"signature": "sample-signature-value",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		},
+		"actor": {
+			"id": "host-vault-server-factory",
+			"name": "Vault Server Factory Host",
+			"signed": true
+		},
+		"account": "vault-factory-account",
+		"authorizedScope": {
+			"account": "vault-factory-account",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"collections": [
+				"cloud_grants"
+			],
+			"actions": [
+				"read"
+			]
+		},
+		"correlationId": "corr-7f3a9c1e-0001"
+	},
+	"validate-request-and-emit-read-intent:failure": {
+		"request": {
+			"collection": "cloud_grants",
+			"action": "read",
+			"method": "POST",
+			"path": "/api/cloud-grants/[action]",
+			"account": "vault-factory-account",
+			"actor": "host-vault-server-factory",
+			"scope": "cloud_grants:read",
+			"correlationId": "corr-7f3a9c1e-0002",
+			"signed": true,
+			"signature": "sample-signature-value",
+			"expiresAt": "2020-01-01T00:00:00.000Z"
+		},
+		"actor": {
+			"id": "host-vault-server-factory",
+			"name": "Vault Server Factory Host",
+			"signed": true
+		},
+		"account": "vault-factory-account",
+		"authorizedScope": {
+			"account": "vault-factory-account",
+			"scopes": [
+				"cloud_grants:read"
+			],
+			"collections": [
+				"cloud_grants"
+			],
+			"actions": [
+				"read"
+			]
+		},
+		"correlationId": "corr-7f3a9c1e-0002"
+	}
+}

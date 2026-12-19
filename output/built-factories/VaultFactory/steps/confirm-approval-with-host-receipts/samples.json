@@ -1,0 +1,184 @@
+{
+	"confirm-approval-with-host-receipts:call": {
+		"approvalIntent": {
+			"type": "approval-intent",
+			"intentType": "EmitApprovalIntent",
+			"kind": "approval-intent",
+			"service": "service.vaultfactory-emit-approval-intent",
+			"operation": "EmitApprovalIntent",
+			"action": "emit-approval-intent",
+			"contracts": [
+				"VaultServerFactory",
+				"SecureBrowserServerFactory"
+			],
+			"factoryContract": "VaultServerFactory",
+			"secondaryFactoryContract": "SecureBrowserServerFactory",
+			"requestId": "req-1001",
+			"id": "req-1001",
+			"intentId": "req-1001",
+			"correlationId": "req-1001",
+			"redactedLabel": "Invoice •••1001",
+			"label": "Invoice •••1001",
+			"status": "pending-review",
+			"state": "pending-review",
+			"selected": true
+		},
+		"vaultHostReceipt": {
+			"type": "vault-host-receipt",
+			"kind": "vault-host-receipt",
+			"host": "vault",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "vault-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"secureBrowserHostReceipt": {
+			"type": "secure-browser-host-receipt",
+			"kind": "secure-browser-host-receipt",
+			"host": "secure-browser",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "secure-browser-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"correlationId": "req-1001"
+	},
+	"confirm-approval-with-host-receipts:failure": {
+		"approvalIntent": {
+			"type": "approval-intent",
+			"intentType": "EmitApprovalIntent",
+			"kind": "approval-intent",
+			"service": "service.vaultfactory-emit-approval-intent",
+			"operation": "EmitApprovalIntent",
+			"action": "emit-approval-intent",
+			"contracts": [
+				"VaultServerFactory",
+				"SecureBrowserServerFactory"
+			],
+			"factoryContract": "VaultServerFactory",
+			"secondaryFactoryContract": "SecureBrowserServerFactory",
+			"requestId": "req-1001",
+			"id": "req-1001",
+			"intentId": "req-1001",
+			"correlationId": "req-1001",
+			"redactedLabel": "Invoice •••1001",
+			"label": "Invoice •••1001",
+			"status": "pending-review",
+			"state": "pending-review",
+			"selected": true
+		},
+		"vaultHostReceipt": {
+			"type": "vault-host-receipt",
+			"kind": "vault-host-receipt",
+			"host": "vault",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "vault-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"secureBrowserHostReceipt": null,
+		"correlationId": "req-1001"
+	},
+	"confirm-approval-with-host-receipts:transition": {
+		"approvalIntent": {
+			"type": "approval-intent",
+			"intentType": "EmitApprovalIntent",
+			"kind": "approval-intent",
+			"service": "service.vaultfactory-emit-approval-intent",
+			"operation": "EmitApprovalIntent",
+			"action": "emit-approval-intent",
+			"contracts": [
+				"VaultServerFactory",
+				"SecureBrowserServerFactory"
+			],
+			"factoryContract": "VaultServerFactory",
+			"secondaryFactoryContract": "SecureBrowserServerFactory",
+			"requestId": "req-1001",
+			"id": "req-1001",
+			"intentId": "req-1001",
+			"correlationId": "req-1001",
+			"redactedLabel": "Invoice •••1001",
+			"label": "Invoice •••1001",
+			"status": "pending-review",
+			"state": "pending-review",
+			"selected": true
+		},
+		"vaultHostReceipt": {
+			"type": "vault-host-receipt",
+			"kind": "vault-host-receipt",
+			"host": "vault",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "vault-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"secureBrowserHostReceipt": {
+			"type": "secure-browser-host-receipt",
+			"kind": "secure-browser-host-receipt",
+			"host": "secure-browser",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "secure-browser-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"correlationId": "req-1001"
+	},
+	"confirm-approval-with-host-receipts:flow-replay": {
+		"approvalIntent": {
+			"type": "approval-intent",
+			"intentType": "EmitApprovalIntent",
+			"kind": "approval-intent",
+			"service": "service.vaultfactory-emit-approval-intent",
+			"operation": "EmitApprovalIntent",
+			"action": "emit-approval-intent",
+			"contracts": [
+				"VaultServerFactory",
+				"SecureBrowserServerFactory"
+			],
+			"factoryContract": "VaultServerFactory",
+			"secondaryFactoryContract": "SecureBrowserServerFactory",
+			"requestId": "req-1001",
+			"id": "req-1001",
+			"intentId": "req-1001",
+			"correlationId": "req-1001",
+			"redactedLabel": "Invoice •••1001",
+			"label": "Invoice •••1001",
+			"status": "pending-review",
+			"state": "pending-review",
+			"selected": true
+		},
+		"vaultHostReceipt": {
+			"type": "vault-host-receipt",
+			"kind": "vault-host-receipt",
+			"host": "vault",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "vault-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"secureBrowserHostReceipt": {
+			"type": "secure-browser-host-receipt",
+			"kind": "secure-browser-host-receipt",
+			"host": "secure-browser",
+			"status": "received",
+			"state": "received",
+			"correlationId": "req-1001",
+			"requestId": "req-1001",
+			"receiptId": "secure-browser-receipt-req-1001",
+			"receivedAt": "2026-01-01T00:00:00.000Z"
+		},
+		"correlationId": "req-1001"
+	}
+}

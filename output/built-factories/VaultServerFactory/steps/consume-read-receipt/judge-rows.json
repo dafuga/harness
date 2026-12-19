@@ -1,0 +1,71 @@
+[
+	{
+		"id": "consume-read-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-read-receipt returns declared outputs [storedRequest, deliveryIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"readIntent",
+			"readReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"storedRequest",
+			"deliveryIntent"
+		]
+	},
+	{
+		"id": "consume-read-receipt:failure-unsigned-answer",
+		"lane": "failure",
+		"description": "Verify consume-read-receipt fails with UNSIGNED_ANSWER when readReceipt is unsigned and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"readIntent",
+			"readReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "consume-read-receipt:failure-request-expired",
+		"lane": "failure",
+		"description": "Verify consume-read-receipt fails with REQUEST_EXPIRED when the validated request has expired and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"readIntent",
+			"readReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "consume-read-receipt:failure-scope-check-failed",
+		"lane": "failure",
+		"description": "Verify consume-read-receipt fails with SCOPE_CHECK_FAILED when the read intent scope does not match and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"readIntent",
+			"readReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "consume-read-receipt:failure-host-receipt-mismatch",
+		"lane": "failure",
+		"description": "Verify consume-read-receipt fails with HOST_RECEIPT_MISMATCH when readReceipt does not match the read intent and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"readIntent",
+			"readReceipt",
+			"correlationId"
+		]
+	}
+]
