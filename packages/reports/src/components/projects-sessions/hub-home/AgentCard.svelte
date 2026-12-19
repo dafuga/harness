@@ -31,7 +31,9 @@
 			<hx-span class="dot" data-tone={status === 'offline' ? 'offline' : agent.status.tone}
 			></hx-span>{agent.name}</hx-button
 		>
-		<hx-span class="badge">{[source?.model, status].filter(Boolean).join(' · ')}</hx-span>
+		<hx-span class="badge" data-status={status}
+			>{[source?.model, status].filter(Boolean).join(' · ')}</hx-span
+		>
 	</hx-div>
 	{#if agent.activity}<hx-p>{agent.activity}</hx-p>{/if}
 	<hx-p class="muted"
@@ -74,13 +76,21 @@
 		text-align: left;
 	}
 	.dot {
-		background: var(--oh-info);
+		background: var(--oh-ok);
 		height: 8px;
 		width: 8px;
 		border-radius: 50%;
 	}
 	[data-tone='working'] {
-		background: var(--oh-ok);
+		background: var(--oh-info);
+	}
+	.badge[data-status='running'] {
+		color: var(--oh-info);
+		background: color-mix(in srgb, var(--oh-info) 14%, transparent);
+	}
+	.badge[data-status='ready'] {
+		color: var(--oh-ok);
+		background: color-mix(in srgb, var(--oh-ok) 14%, transparent);
 	}
 	[data-tone='needs'] {
 		background: var(--oh-warn);
