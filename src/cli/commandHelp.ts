@@ -192,7 +192,7 @@ export const commandHelp = [
 	plainHelp('credential', 'Manage Credential Vault requests.', 'credential [options]'),
 	plainHelp(
 		'vault',
-		'Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
+		'Manage the local Vault executor. Manage Vault login requests and devices. Approval happens on the iPhone with Face ID.',
 		'vault [options]'
 	),
 	plainHelp(

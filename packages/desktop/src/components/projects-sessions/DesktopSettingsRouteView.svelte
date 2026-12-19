@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { getContext, onMount } from 'svelte';
 	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
+	import VaultSetup from '../accounts-access/VaultSetup.svelte';
 	import AgentSettings from '../agents-providers/AgentSettings.svelte';
 	import {
 		nativeAccountContext,
@@ -54,6 +55,7 @@
 	{/if}
 	<AppearanceSettings />
 	<AgentSettings />
+	<VaultSetup />
 </hx-main>
 
 <style>
