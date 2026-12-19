@@ -4,12 +4,11 @@ import { TrackerItemReadRepository } from '../../../repositories/projects-sessio
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerSequencedOperation } from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
 import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessages';
-import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
-import { isTrackerBlockedOnDaniel } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
+import { expectedWait } from './trackerExpectedWait';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
 import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
@@ -108,28 +107,6 @@ function eligibleParent(
 	if (item.status === 'done') return false;
 	if (event.kind === 'failed') return true;
 	return !expectedWait(item, event);
-}
-
-function expectedWait(item: TrackerItem, { kind, reason }: TrackerStallEvent) {
-	const awaiting = isTrackerAwaitingAnswer(item);
-	const directQuestion =
-		reason === item.question || /unanswered question|without a reason$/i.test(reason);
-	if (awaiting && (directQuestion || kind === 'idle' || kind === 'overdue')) return true;
-	return isTrackerBlockedOnDaniel(reason) || namedExternalWait(reason);
-}
-
-function namedExternalWait(reason: string) {
-	if (/^(?:please )?(?:choose|approve|confirm|decide|select)\b/i.test(reason)) return true;
-	const wait = /^(?:waiting (?:on|for)|awaiting|pending|blocked on)\s+(.+)/i.exec(
-		reason.trim()
-	)?.[1];
-	if (!wait) return false;
-	return (
-		/\bapproval(?:\s+(?:from|by)\s+|[.!]?\s*$)/i.test(wait) ||
-		/^(?:@[\w.-]+|[A-Z][\w.-]*(?: [A-Z][\w.-]*){0,3})(?:['’]s| (?:to |for |(?:approval|review|response|reply|sign-off)\b)|[.!?](?:\s|$)|$)/.test(
-			wait
-		)
-	);
 }
 
 function matchingRetro(retros: readonly TrackerItem[], cause: string, now: number) {

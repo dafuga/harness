@@ -9,6 +9,7 @@ import type {
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
 import { inactive, isDueNow, matchesRequest, minute, skip } from './launchEligibility';
+import { lostWhileBlocked, monitorBlocked } from './runBlocked';
 import { failRun, finishRun, recordRun, reviseRun } from './runReceipt';
 
 export function monitorRun(
@@ -54,7 +55,7 @@ function monitorLost(
 	const reason = 'Managed tmux session disappeared';
 	const lost = finishRun(run, { outcome: 'abandoned', reason, now: clock.now, usage: event.usage });
 	const route = item && clock.policy.mapFallback?.(item, lost);
-	if (item?.status === 'blocked' && route) return monitorBlocked(snapshot, run, event, clock);
+	if (lostWhileBlocked(item, route)) return monitorBlocked(snapshot, run, event, clock);
 	if (item && route !== undefined && item.status !== 'blocked')
 		return failRun(snapshot, run, { outcome: 'abandoned', reason, usage: event.usage }, clock);
 	return {
@@ -138,27 +139,6 @@ function finishExitedRun(
 			snapshot,
 			clock.policy
 		);
-	return failRun(snapshot, run, failure, clock);
-}
-
-function monitorBlocked(
-	snapshot: TrackerDispatchSnapshot,
-	run: TrackerRunReceipt,
-	event: Extract<TrackerDispatchEvent, { type: 'monitor' }>,
-	clock: { policy: TrackerDispatchPolicy; now: number }
-) {
-	const item = snapshot.item!;
-	const { policy, now } = clock;
-	const failure = {
-		outcome: 'blocked' as const,
-		reason: item.blockedReason ?? 'run blocked',
-		usage: event.usage
-	};
-	const finished = finishRun(run, { ...failure, now });
-	// An explicit question holds the item for an answer. Never replace a live worker.
-	if (item.awaitingAnswer || !policy.mapFallback?.(item, finished)) return recordRun(finished);
-	if (event.session !== 'exited' && event.session !== 'lost' && event.exitCode == null)
-		return skip('held', 'waiting for the blocked worker to exit before fallback');
 	return failRun(snapshot, run, failure, clock);
 }
 

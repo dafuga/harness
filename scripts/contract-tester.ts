@@ -1,4 +1,5 @@
 // @harness-uid u_qfiyopvouv
+import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { bindCases } from './contract-tester/bindCases';
@@ -9,6 +10,10 @@ import type { Options } from './contract-tester.types';
 
 const USAGE =
 	'Usage: bun scripts/contract-tester.ts --experimental <cases.json> [--workers N] [--repeat N]';
+
+export function computeCaseFileHash(content: string | Uint8Array): string {
+	return createHash('sha256').update(content).digest('hex');
+}
 
 export function parse(args: string[]) {
 	return parseArgs({
@@ -25,12 +30,15 @@ export function parse(args: string[]) {
 
 async function runCases(root: string, file: string, values: Options): Promise<number> {
 	const started = performance.now();
-	const suite = suiteSchema.parse(await Bun.file(file).json());
+	const raw = await Bun.file(file).text();
+	const judgeHash = computeCaseFileHash(raw);
+	const suite = suiteSchema.parse(JSON.parse(raw));
 	const modules = await bindCases(root, suite);
 	const options = { workers: count(values.workers, 8), repeat: count(values.repeat, 20) };
 	const results = await runSuite(root, modules, import.meta.path, options);
 	return reportResults(results, {
 		started,
+		judgeHash,
 		workers: options.workers,
 		uniqueModules: modules.length
 	});
@@ -49,7 +57,12 @@ export async function runContractTester(args: string[]): Promise<number> {
 
 function reportResults(
 	results: Awaited<ReturnType<typeof runSuite>>,
-	{ started, workers, uniqueModules }: { started: number; workers: number; uniqueModules: number }
+	{
+		started,
+		judgeHash,
+		workers,
+		uniqueModules
+	}: { started: number; judgeHash: string; workers: number; uniqueModules: number }
 ): number {
 	const cases = results.flatMap((module) => module.cases);
 	const counts = { pass: 0, fail: 0, invalid: 0, timeout: 0 };
@@ -60,6 +73,7 @@ function reportResults(
 			{
 				schemaVersion: 1,
 				mode: 'MOCK external boundaries',
+				judgeHash,
 				workers,
 				uniqueModules,
 				moduleJobs: results.length,

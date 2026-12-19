@@ -1,8 +1,10 @@
 // @harness-uid u_vqnqshfas2
 import type {
 	TrackerDeliveryResult,
+	TrackerDestination,
 	TrackerNotificationOptions
 } from '../TrackerNotificationService.types';
+import { formatChiefNotificationPrompt, sendChiefChatTurn } from './chiefChatTurn';
 import type { DeliveryAttempt } from './notificationState.types';
 
 /** Send a copy of the issued request; a thrown send is a failed attempt, not a failed tick. */
@@ -10,13 +12,28 @@ export async function sendOutcome(
 	options: TrackerNotificationOptions,
 	attempt: DeliveryAttempt
 ): Promise<TrackerDeliveryResult> {
-	const { destinations } = options;
+	const { destinations, chiefSession } = options;
 	const { request } = attempt;
+	if (chiefSession && isChiefDestination(options, request.destination)) {
+		const adapter = chiefSession();
+		if (adapter || !destinations.available(request.destination))
+			return sendChiefChatTurn(adapter, formatChiefNotificationPrompt(request));
+	}
 	try {
 		return await destinations.send(globalThis.structuredClone(request));
 	} catch (error) {
 		return { status: 'rejected', error: deliveryDiagnostic(error) };
 	}
+}
+
+function isChiefDestination(
+	{ role, webhook, chiefOfStaff }: TrackerNotificationOptions,
+	destination: TrackerDestination
+): boolean {
+	if (role !== 'hub') return false;
+	return [webhook?.destination, chiefOfStaff].some(
+		(target) => target?.id === destination.id && target.kind === destination.kind
+	);
 }
 
 /** A busy target is an expected wait, so only real failures are logged. */

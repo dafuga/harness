@@ -63,3 +63,39 @@ export interface CosTickReport {
 	sessionId?: string;
 	pids?: number[];
 }
+
+export interface CosConfig {
+	provider: 'claude' | 'agy' | 'codex';
+	model: string;
+	effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+	node: string;
+}
+
+export interface CosLaunch {
+	strategy: 'claude-tmux' | 'agy-stream';
+	config: CosConfig;
+	prompt: string;
+	resume?: string;
+}
+
+export interface CosSession {
+	id: string;
+	config: CosConfig;
+}
+
+/** One role across all computers. The lease must also fence scheduled recovery. */
+export interface CosLifecycle {
+	/** Reject competing owners. Return the lease release operation. */
+	acquire(): () => void;
+	/** Return every running chief, including other providers and nodes, or throw if uncertain. */
+	snapshot(): { cos?: CosConfig; active: CosSession[] };
+	/** System prompt, CLAUDE.md, HANDOFF.md and chief-of-staff skill, read anew each time. */
+	context(): { system: string; instructions: string; handoff: string; skill: string };
+	stop(id: string): Promise<void>;
+	/** Settle only when observable or definitively failed. Never schedule a delayed launch. */
+	start(plan: CosLaunch): Promise<string>;
+	/** Atomic replacement. A rejected write leaves the previous config intact. */
+	commit(cos: CosConfig): void;
+}
+
+export type CosControl = 'status' | 'set' | 'restart' | 'handoff' | 'reset';

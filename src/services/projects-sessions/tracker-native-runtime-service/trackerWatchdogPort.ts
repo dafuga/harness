@@ -17,10 +17,15 @@ import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosS
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import type { TrackerChiefChannel } from '../TrackerNotificationService.types';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
 import { cosMessage, plainCosText as plain, selectCosBatch } from './trackerCosMessage';
+import {
+	channelWatchdogPort,
+	deliverWatchdogViaChiefChannel
+} from './trackerChiefWatchdogDelivery';
 
 const panes = new WatchdogPaneService();
 
@@ -32,14 +37,16 @@ const transcriptOnlyPort: TrackerWatchdogPort = {
 
 export function trackerWatchdogPort(
 	config: NonNullable<TrackerHostEffects['watchdog']>,
-	node: string
+	node: string,
+	chiefChannel?: () => TrackerChiefChannel | undefined
 ): TrackerWatchdogPort {
 	if ('tmux' in config)
 		return tmuxPort(
 			new TrackerTmuxAdapter({ executable: config.tmux, node }),
-			config.chiefOfStaff === true && node === 'daniel-primary-mbp'
+			config.chiefOfStaff === true && node === 'daniel-primary-mbp',
+			chiefChannel
 		);
-	if (!('driver' in config)) return transcriptOnlyPort;
+	if (!('driver' in config)) return channelWatchdogPort(transcriptOnlyPort, chiefChannel);
 	const driver = new TrackerHostProcessAdapter(config.driver);
 	return {
 		async scan(signal) {
@@ -63,7 +70,11 @@ const minute = 60_000;
 const cosInterval = 30 * minute;
 const backlogInterval = 2 * minute;
 
-function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatchdogPort {
+function tmuxPort(
+	tmux: TrackerTmuxAdapter,
+	chiefOfStaff: boolean,
+	chiefChannel?: () => TrackerChiefChannel | undefined
+): TrackerWatchdogPort {
 	let nextCosTick = 0;
 	return {
 		selectBatch(alerts) {
@@ -93,16 +104,26 @@ function tmuxPort(tmux: TrackerTmuxAdapter, chiefOfStaff: boolean): TrackerWatch
 			const now = Date.now();
 			const privateBatch = isPrivateUrgentBatch(chiefOfStaff, alerts);
 			if (!privateBatch && !canSendRegularCos(alerts, now, nextCosTick)) return false;
-			const panes = await tmux.scan(signal, /^cos$/);
-			if (panes.length !== 1 || queue?.stillCurrent?.() === false) return false;
-			const sent = await tmux.nudge(
-				{ pane: panes[0], cli: 'claude', message: cosMessage(alerts) },
-				signal
-			);
+			const sent = await deliverCosAlerts(tmux, chiefChannel?.(), alerts, {
+				signal,
+				stillCurrent: queue?.stillCurrent
+			});
 			if (sent && !privateBatch) nextCosTick = now + cosRetryInterval(queue);
 			return sent;
 		}
 	};
+}
+
+async function deliverCosAlerts(
+	tmux: TrackerTmuxAdapter,
+	chief: TrackerChiefChannel | undefined,
+	alerts: readonly TrackerWatchdogAlert[],
+	{ signal, stillCurrent }: { signal: AbortSignal; stillCurrent?: () => boolean }
+) {
+	if (chief?.sendAlert) return deliverWatchdogViaChiefChannel(chief, alerts, stillCurrent);
+	const found = await tmux.scan(signal, /^cos$/);
+	if (found.length !== 1 || stillCurrent?.() === false) return false;
+	return tmux.nudge({ pane: found[0], cli: 'claude', message: cosMessage(alerts) }, signal);
 }
 
 function isPrivateUrgentBatch(chiefOfStaff: boolean, alerts: readonly TrackerWatchdogAlert[]) {

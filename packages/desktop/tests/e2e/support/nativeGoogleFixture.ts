@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { ElectronApplication, Page } from '../../../../../test/support/browserTest';
 import { expect } from '../../../../../test/support/browserTest';
 import { isAbsolute, resolve } from 'node:path';
+import { openHomeAccount } from './homeProjects';
 
 const handoffId = 'h'.repeat(43);
 const code = 'c'.repeat(43);
@@ -109,10 +110,13 @@ export async function completeNativeGoogle(
 	await button.click();
 	await expect(page.getByRole('status')).toHaveText('Waiting for Google…');
 	await hub.returnToApp();
-	const account = page.getByRole('button', { name: 'Account', exact: true });
-	await account.click();
-	await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
-	await account.click();
+	await expect(
+		page
+			.getByRole('navigation', { name: 'Pages', exact: true })
+			.or(page.getByRole('navigation', { name: 'Main tabs', exact: true }))
+	).toBeVisible({ timeout: 20_000 });
+	const account = await openHomeAccount(page);
+	await expect(account.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
 	const reported = await page.evaluate(async () => {
 		const bridge = (window as unknown as { harness: { hostedStatus: () => Promise<Status> } })
 			.harness;

@@ -57,6 +57,10 @@ export class BuildCommand {
 	registerMode(command: Command, mode: 'design' | 'plan' | 'build') {
 		for (const kind of ['ui', 'component', 'page', 'feature'] as const) {
 			const target = this.uiTarget(command, kind, mode);
+			if (kind === 'ui')
+				target.addOption(
+					new Option('--kind <kind>', 'UI target kind.').choices(['page', 'component', 'feature'])
+				);
 			if (mode === 'design' || mode === 'build')
 				target.option(
 					'--hub-build <commit>',
@@ -71,7 +75,8 @@ export class BuildCommand {
 					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
 					.option('--dry-run', 'Preview the inventory without starting a factory.');
 			target.action(async (name: string, options: BuildOptions) => {
-				const targetKind = kind === 'ui' ? 'page' : kind;
+				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
+				const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
 				const flags = mode === 'build' ? options : { ...options, [mode]: true };
 				this.print(
 					flags.dryRun
@@ -114,4 +119,14 @@ export class BuildCommand {
 			if ('status' in result && result.status === 'blocked') process.exitCode = 1;
 		}
 	}
+}
+
+function printLegacyUiAliasHint(
+	mode: 'design' | 'plan' | 'build',
+	kind: 'component' | 'page' | 'feature'
+) {
+	const suffix = kind === 'page' ? '' : ` --kind ${kind}`;
+	console.error(
+		`Hint: \`harness ${mode} ${kind} <name>\` is an alias for \`harness ${mode} ui <name>${suffix}\`.`
+	);
 }

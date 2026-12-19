@@ -1,9 +1,11 @@
-# Experimental contract tester: call and command-line lanes
+# Experimental contract tester: call, CLI, transition, flow-replay and failure lanes
 
 The shared judge for non-visual modules. A case file holds inputs and exact expected results
 recorded from a reviewed contract. The tester runs them against the owned source with no model
-calls. External boundaries are scripted fakes (MOCK), so a run makes no paid or network calls
-through a declared dependency.
+calls. External boundaries are scripted fakes (MOCK) and timers run on a deterministic fake clock,
+so a run makes no paid or network calls and never waits for real wall-clock time. Each run reports
+a SHA-256 `judgeHash` of the case file alongside recorded provider `callLog` and `clockLog`
+evidence.
 
 ## Run a call case against one unit
 
@@ -47,21 +49,28 @@ the unit owns, `target.export` an export it owns, and `export` or `export.method
 operation. Record expectations before running the implementation. Keep a mismatch until the
 contract owner says whether the contract or the code is wrong.
 
-| Kind   | Inputs                                                                                                                              | Exact expectation                                                                                 |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `call` | `target`, `input.args` (or `input.fixture`, a name in the file's `fixtures`), `construct` for an instance method or `access: "get"` | JSON `value`, `{ "undefined": true }`, or `throws` with the error `class`, `message` and `source` |
-| `cli`  | The owned Commander registration `target` and `argv`, with `construct` for an instance registration                                 | `exit`, `stdout` and `stderr`                                                                     |
+| Kind          | Inputs                                                                                                                              | Exact expectation                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `call`        | `target`, `input.args` (or `input.fixture`, a name in the file's `fixtures`), `construct` for an instance method or `access: "get"` | JSON `value`, `{ "undefined": true }`, or `throws` with the error `class`, `message` and `source`           |
+| `cli`         | The owned Commander registration `target` and `argv`, with `construct` for an instance registration                                 | `exit`, `stdout` and `stderr`                                                                               |
+| `transition`  | `target`, `from`, `event`, optional `args`, optional `clock` (`startMs`, `advanceMs`) for timer-driven transitions                  | `{ "state": …, "allowed": true }`, `{ "refused": true, "throws": … }`, or `{ "refused": true, "state": … }` |
+| `flow-replay` | `target`, optional `construct` and `clock`, ordered `steps` (each with `args`, optional `target`/`advanceMs`, and `expect`)         | Per-step exact outcome, full fake transcript, and optional `expectOrder`                                    |
+| `failure`     | `fault` (`error`, `timeout`, or `duplicate`), `target`, `input`, optional `repeat` (defaults to 2 for `duplicate`), and `fakes`     | Exact outcome under injected error, fake-clock timeout, or duplicate delivery                               |
 
-An argument is `{ "value": … }`, `{ "undefined": true }`, `{ "fake": "<provider unit>" }` or
-`{ "workspace": "empty-git" }` (an empty Git repository in a temporary directory).
+An argument is `{ "value": … }`, `{ "undefined": true }`, `{ "fake": "<provider unit>" }`,
+`{ "clock": true }` or `{ "workspace": "empty-git" }` (an empty Git repository in a temporary directory).
 
-## Scripted fake providers
+## Reusable fake providers and fake clock
 
-`fakes` is the ordered transcript of dependency calls: `provider` (a unit this unit depends on),
-`operation` (declared by that provider), exact `args`, and `expect` (a `value`, `undefined` or a
-built-in error to throw). A missing, extra, changed or out-of-order call fails the case. Only
-dependencies the callable accepts can be faked. Direct imports that do I/O need an injection
-boundary first. Run trusted source only: the worker is a child process, not a sandbox.
+`fakeProvider.ts` (`createScriptedFakeProviders`) and `fakeClock.ts` (`createFakeClock`) have no
+Harness catalog dependency and can be imported directly by any repository's tests. `fakes` is the
+ordered transcript of dependency calls: `provider` (a unit this unit depends on), `operation`
+(declared by that provider), exact `args`, and `expect` (a `value`, `undefined`, a built-in error
+to throw, or `{ "timeout": { "message": …, "afterMs": … } }`). A missing, extra, changed or
+out-of-order call fails the case. Every recorded call is returned in `callLog` (and clock events in
+`clockLog`) in the case result. Only dependencies the callable accepts can be faked. Direct imports
+that do I/O need an injection boundary first. Run trusted source only: the worker is a child
+process, not a sandbox.
 
 ## Proof
 

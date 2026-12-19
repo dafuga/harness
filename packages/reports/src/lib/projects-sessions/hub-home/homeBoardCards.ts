@@ -2,6 +2,7 @@
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
 import { homeText } from './homeTrackerText';
 import { automatedNote, latestFailedRetest } from './homeWorkNow';
+import { homeMapFields } from './homeWorkRows';
 import type * as Board from './homeBoard.types';
 import type {
 	HomeBoard,
@@ -78,6 +79,7 @@ export function boardCard(work: HomeBoardWork): HomeBoardCard {
 		priority: priorities.find((priority) => priority === item.priority) ?? 'normal',
 		due: item.due ? new Date(item.due).toISOString() : null,
 		...(pr && { pr }),
+		...homeMapFields(item),
 		// A week of finished work would triple the answer with notes few people open.
 		...((row.status !== 'done' || failedRetest) && { notes: latestNotes(notes) })
 	};

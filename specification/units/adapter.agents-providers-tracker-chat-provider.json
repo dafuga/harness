@@ -1,0 +1,172 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-tracker-chat-provider",
+	"uid": "u_7u3fr5i4rh",
+	"kind": "adapter",
+	"title": "TrackerChatProviderAdapter",
+	"responsibility": "Select an approved local chat adapter for each Tracker session and recheck host authorization and provider holds before sending.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/TrackerChatProviderAdapter.ts",
+			"src/adapters/agents-providers/TrackerChatProviderAdapter.types.ts"
+		],
+		"symbols": [
+			"TrackerChatProviderAdapter",
+			"TrackerChatProviderAdapter.constructor",
+			"TrackerChatProviderAdapter.create",
+			"TrackerChatProviderAdapterConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "TrackerChatProviderAdapter.constructor.config",
+				"type": "TrackerChatProviderAdapterConfig",
+				"required": true,
+				"description": "Host approval, quota and Claude authentication checks, turn deadline and scoped process launcher."
+			},
+			{
+				"name": "TrackerChatProviderAdapter.create.input",
+				"type": "Readonly<TrackerChatSession>",
+				"required": true,
+				"description": "Active local Tracker session with provider, model, effort and optional conversation ID."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TrackerChatProviderAdapter.create",
+				"type": "ModelChatSessionAdapter",
+				"description": "Idle adapter bound to the approved session and its resolved model."
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "Tracker rejects the model pin or effort."
+			},
+			{
+				"name": "TypeError",
+				"type": "thrown",
+				"description": "The session is inactive, mismatched, held or denied by the host."
+			},
+			{
+				"name": "ZodError",
+				"type": "thrown",
+				"description": "The selected adapter rejects the model, effort, identifier or deadline."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "TrackerChatProviderAdapter.create",
+				"inputs": [
+					{
+						"name": "TrackerChatProviderAdapter.create.input",
+						"type": "Readonly<TrackerChatSession>",
+						"required": true,
+						"description": "Active local Tracker session with provider, model, effort and optional conversation ID."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatProviderAdapter.create",
+						"type": "ModelChatSessionAdapter",
+						"description": "Idle adapter bound to the approved session and its resolved model."
+					}
+				],
+				"errors": [
+					{
+						"name": "RangeError",
+						"type": "thrown",
+						"description": "Tracker rejects the model pin or effort."
+					},
+					{
+						"name": "TypeError",
+						"type": "thrown",
+						"description": "The session is inactive, mismatched, held or denied by the host."
+					},
+					{
+						"name": "ZodError",
+						"type": "thrown",
+						"description": "The selected adapter rejects the model, effort, identifier or deadline."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "TrackerChatProviderAdapter.constructor",
+				"inputs": [
+					{
+						"name": "TrackerChatProviderAdapter.constructor.config",
+						"type": "TrackerChatProviderAdapterConfig",
+						"required": true,
+						"description": "Host approval, quota and Claude authentication checks, turn deadline and scoped process launcher."
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerChatProviderAdapter.constructor",
+						"type": "TrackerChatProviderAdapter",
+						"description": "Creates a provider factory without starting a session."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-agy-chat-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-claude-chat-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.agents-providers-codex-chat-session",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.projects-sessions-tracker-tmux",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-tracker-local-api",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/TrackerChatProviderAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/TrackerChatProviderAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

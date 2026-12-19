@@ -109,32 +109,23 @@ export class TrackerDispatchSchedulerService {
 	}
 
 	private async poll(signal: AbortSignal): Promise<void> {
-		this.waits.clear();
-		await this.options.runner.refresh?.(signal, this.repository.managedRuns());
+		const { repository, dispatcher, options, waits, failures } = this;
+		waits.clear();
+		const inventory = repository.managedRuns();
+		await options.runner.refresh?.(signal, inventory);
 		signal.throwIfAborted();
-		await reconcileLegacyRuns(this.repository, this.options.runner, signal);
+		await reconcileLegacyRuns(repository, options.runner, signal);
 		signal.throwIfAborted();
 		const queued = await reconcileManagedRuns(
-			{
-				repository: this.repository,
-				dispatcher: this.dispatcher,
-				options: this.options,
-				waits: this.waits,
-				failures: this.failures
-			},
-			signal
+			{ repository, dispatcher, options, waits, failures },
+			signal,
+			new Set(inventory.map((run) => run.id))
 		);
-		await creditHumanRedos(this.repository, this.dispatcher, signal);
+		await creditHumanRedos(repository, dispatcher, signal);
 		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(
-			this.repository,
-			this.dispatcher,
-			this.options,
-			this.waits
-		);
-		const candidates = this.repository.candidates();
-		const lanes = { failures: this.failures, waits: this.waits, signal };
-		await serveQueue(queue, { candidates, queued }, lanes);
+		const queue = new TrackerDispatchQueue(repository, dispatcher, options, waits);
+		const candidates = repository.candidates();
+		await serveQueue(queue, { candidates, queued }, { failures, waits, signal });
 		signal.throwIfAborted();
 		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
 		this.lastError = null;

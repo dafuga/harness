@@ -1,5 +1,6 @@
 // @harness-uid u_fyf7e7kyi5
 import { existsSync, realpathSync } from 'node:fs';
+import { setImmediate as yieldToHost } from 'node:timers/promises';
 import { join } from 'node:path';
 import { controlledTrackerExecutable } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerManagedLaunchConfig } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
@@ -35,7 +36,7 @@ import { managedSessionListing } from './trackerManagedSessionList';
 import { stopManagedRun } from './trackerTmuxClose';
 import { sweepFinishedRunProcesses } from './trackerFinishedRunProcesses';
 import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
-import { trackerGeminiModelAvailable } from './trackerManagedGeminiCommand';
+import { trackerGeminiLaunchRejection } from './trackerManagedGeminiCommand';
 import {
 	privateTrackerDirectory,
 	trackerClaudeAuthProblem,
@@ -172,12 +173,11 @@ async function managedProviderRejection(
 		return detail ? { status: 'rejected', detail } : undefined;
 	}
 	if (selection.provider !== 'gemini') return undefined;
-	const environment = trackerManagedProviderEnvironment(trackerBin, command);
-	if (await trackerGeminiModelAvailable(command, environment, signal)) return undefined;
-	return {
-		status: 'rejected',
-		detail: 'Antigravity sign-in or the requested model is unavailable on this host'
-	};
+	return trackerGeminiLaunchRejection(
+		command,
+		trackerManagedProviderEnvironment(trackerBin, command),
+		signal
+	);
 }
 
 function validStartInput(input: TrackerHostStartRequest): boolean {
@@ -187,17 +187,15 @@ function validStartInput(input: TrackerHostStartRequest): boolean {
 }
 
 async function inspectManagedSessions(
-	{
-		directory,
-		tmux,
-		node,
-		keys
-	}: { directory: string; tmux: string; node: string; keys: readonly string[] },
+	input: { directory: string; tmux: string; node: string; keys: readonly string[] },
 	signal: AbortSignal
 ) {
+	const { directory, tmux, node, keys } = input;
 	const sessions = [];
 	const unlisted = managedSessionListing(tmux, signal);
 	for (const key of keys) {
+		// Missing and unlisted sessions can complete entirely in microtasks.
+		await yieldToHost(undefined, { signal });
 		const session = await inspectManagedSession({ directory, tmux, node, key }, signal, unlisted);
 		if (session) sessions.push(session);
 	}

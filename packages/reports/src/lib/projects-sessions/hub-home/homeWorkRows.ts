@@ -25,6 +25,22 @@ function runFacts(item: TrackerItemRecord, run: Partial<TrackerRunRecord> = {}) 
 	};
 }
 
+/** @pure Map URL and sanitized map progress, omitted when the item has no map. */
+export function homeMapFields(item: TrackerItemRecord) {
+	const map = homeText(item.map, 300);
+	if (!map) return {};
+	const progress = item.mapProgress;
+	return {
+		map,
+		...(progress && {
+			mapProgress: {
+				...progress,
+				error: homeText(progress.error, 300)
+			}
+		})
+	};
+}
+
 /** @pure One row of an item, from a run when it has one. */
 export function workRow(work: ItemWork, state: HomeWorkState, run?: TrackerRunRecord): HomeWorkRow {
 	const { item } = work;
@@ -41,7 +57,8 @@ export function workRow(work: ItemWork, state: HomeWorkState, run?: TrackerRunRe
 		model: homeText(runModel(run) ?? item.model, 200),
 		taskType: homeText(item.taskType, 200),
 		updatedAt: isoTime(item.updated_at),
-		...runFacts(item, run)
+		...runFacts(item, run),
+		...homeMapFields(item)
 	};
 }
 

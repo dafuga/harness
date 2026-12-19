@@ -29,11 +29,14 @@ export function schedulerWaits(
 /** Record what the host says about each reserved run; one unreadable run leaves the rest alone. */
 export async function reconcileManagedRuns(
 	context: TrackerDispatchReconciliation,
-	signal: AbortSignal
+	signal: AbortSignal,
+	inspected?: ReadonlySet<number>
 ): Promise<TrackerRunReceipt[]> {
 	const { repository, waits, failures } = context;
 	const queued: TrackerRunReceipt[] = [];
 	for (const run of repository.managedRuns()) {
+		// A newly answered block needs fresh session evidence before we can reopen it.
+		if (run.outcome === 'blocked' && inspected && !inspected.has(run.id)) continue;
 		signal.throwIfAborted();
 		if (run.state === 'queued' && run.dispatch_at === undefined) {
 			queued.push(run);

@@ -1,0 +1,15 @@
+{
+	"name": "k1xn8h-messages",
+	"goal": "Prove exact revision approval, replay protection and unconfirmed outcomes in Hub",
+	"createdAt": "2026-12-19T18:40:39.710Z",
+	"updatedAt": "2026-12-19T18:44:49.231Z",
+	"steps": [
+		{
+			"id": "verify",
+			"title": "Test approved, denied, repeated and uncertain sends through the handler",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:44:49.231Z",
+			"evidence": "19 Hub tests passed across messages-server-factory, outgoing-drafts-api, outgoing-drafts-mock and hub-api-factory-dispatch. In-memory SQLite Tracker owner API with synthetic delivery provider."
+		}
+	]
+}

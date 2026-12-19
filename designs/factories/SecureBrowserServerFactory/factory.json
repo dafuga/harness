@@ -1,0 +1,332 @@
+{
+	"schemaVersion": 1,
+	"name": "SecureBrowserServerFactory",
+	"summary": "Passes a signed approval for a scoped actor to the protected browser in this Hub as a pure data transformation, emitting a typed POST /api/protected-browser intent for the calling handler and reporting the browser opened and handed back only after a matching trusted host receipt; it never outputs secrets and changes nothing when the browser computer is off.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"signed-approval"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-approval",
+			"summary": "Validate the typed signed-approval record for the actor and account against the authorized scope and correlation id, checking scope before any read and making no fallback to sample data. Require the verified one-time grant and existing relay URL policy. Never accept arbitrary URLs.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"account",
+				"authorized-scope",
+				"signed-approval",
+				"correlation-id",
+				"grant-verification"
+			],
+			"outputs": [
+				"validated-approval"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "emit-protected-browser-intent",
+			"summary": "Emit a scoped typed protected-browser intent for the calling Hub handler to execute via POST /api/protected-browser, carrying actor, account, authorized scope and correlation id only, with no secrets, arbitrary paths or command execution.",
+			"kind": "code",
+			"inputs": [
+				"validated-approval",
+				"actor",
+				"account",
+				"authorized-scope",
+				"correlation-id"
+			],
+			"outputs": [
+				"protected-browser-intent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-approval"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "confirm-host-receipt",
+			"summary": "Consume the trusted host receipt for the intent and require its actor, account, authorized scope and correlation id to match before reporting the browser opened and handed back; if the receipt says the browser computer is off, say so and change nothing. Report unavailable computer without claim of successful open or handback.",
+			"kind": "code",
+			"inputs": [
+				"protected-browser-intent",
+				"host-receipt",
+				"actor",
+				"account",
+				"authorized-scope",
+				"correlation-id"
+			],
+			"outputs": [
+				"browser-opened-handed-back"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-protected-browser-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Typed actor identity asserted in the signed approval; checked against the authorized scope before every read and write."
+			},
+			{
+				"name": "account",
+				"type": "string",
+				"description": "Typed account for the actor; checked against the authorized scope before every read and write, with no fallback to sample data."
+			},
+			{
+				"name": "authorized-scope",
+				"type": "string",
+				"description": "Authorized scope granted by the signed approval; the actor and account must be within this scope."
+			},
+			{
+				"name": "signed-approval",
+				"type": "record",
+				"description": "Typed signed-approval input record authorizing access to the protected browser for the declared actor, account, authorized scope and correlation id; contains no secrets to output."
+			},
+			{
+				"name": "correlation-id",
+				"type": "string",
+				"description": "Correlation id binding the signed approval, the emitted intent and the required trusted host receipt."
+			},
+			{
+				"name": "host-receipt",
+				"type": "record",
+				"description": "Every required trusted host receipt, supplied by the calling handler that owns real IO, with actor, account, authorized scope, correlation id and status; success is reported only on a matching receipt."
+			},
+			{
+				"name": "grant-verification",
+				"type": "object",
+				"description": "Trusted protected-browser relay decision for exact signed cloud grant, actor, destination, expiry and correlation id."
+			}
+		],
+		"outputs": [
+			{
+				"name": "protected-browser-intent",
+				"type": "record",
+				"description": "Scoped typed intent emitted for the calling Hub handler via POST /api/protected-browser, carrying actor, account, authorized scope and correlation id only; no secrets, arbitrary paths or command execution."
+			},
+			{
+				"name": "browser-opened-handed-back",
+				"type": "record",
+				"description": "Browser opened and handed back for the matching correlation id after a matching trusted host receipt, or a browser-computer-off status with nothing changed; never contains secrets."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_APPROVAL",
+				"when": "The signed approval is missing, invalid, or does not match the declared actor, account or correlation id."
+			},
+			{
+				"code": "OUT_OF_SCOPE",
+				"when": "The actor or account is not within the authorized scope of the signed approval."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "No trusted host receipt has been supplied for the emitted intent."
+			},
+			{
+				"code": "HOST_RECEIPT_MISMATCH",
+				"when": "The trusted host receipt actor, account, authorized scope or correlation id does not match the emitted intent."
+			},
+			{
+				"code": "BROWSER_COMPUTER_OFF",
+				"when": "The trusted host receipt says the browser computer is off."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"handed-back",
+			"computer-off",
+			"rejected"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a typed signed approval with actor, account, authorized scope and correlation id."
+			},
+			{
+				"id": "validating-approval",
+				"description": "Checking the signed approval, actor, account and authorized scope before any read."
+			},
+			{
+				"id": "awaiting-host-receipt",
+				"description": "Scoped typed intent emitted for the calling handler via POST /api/protected-browser; awaiting a matching trusted host receipt."
+			},
+			{
+				"id": "handed-back",
+				"description": "Matching trusted host receipt confirms the browser was opened and handed back."
+			},
+			{
+				"id": "computer-off",
+				"description": "Trusted host receipt says the browser computer is off; reported with nothing changed."
+			},
+			{
+				"id": "rejected",
+				"description": "Approval invalid, out of scope, or receipt missing or mismatched; no success reported and nothing changed."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "validating-approval",
+				"on": "signed-approval-received"
+			},
+			{
+				"from": "validating-approval",
+				"to": "awaiting-host-receipt",
+				"on": "approval-valid-and-scope-checked-intent-emitted"
+			},
+			{
+				"from": "validating-approval",
+				"to": "rejected",
+				"on": "invalid-approval-or-out-of-scope"
+			},
+			{
+				"from": "awaiting-host-receipt",
+				"to": "handed-back",
+				"on": "matching-trusted-host-receipt-browser-opened"
+			},
+			{
+				"from": "awaiting-host-receipt",
+				"to": "computer-off",
+				"on": "host-receipt-browser-computer-off"
+			},
+			{
+				"from": "awaiting-host-receipt",
+				"to": "rejected",
+				"on": "missing-or-mismatched-host-receipt"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "open-protected-browser",
+			"steps": [
+				"validate-approval",
+				"emit-protected-browser-intent",
+				"confirm-host-receipt"
+			],
+			"description": "Validate the signed approval and scope, emit a scoped typed POST /api/protected-browser intent for the calling handler, and report the browser opened and handed back only after a matching trusted host receipt."
+		},
+		{
+			"name": "browser-computer-off",
+			"steps": [
+				"validate-approval",
+				"emit-protected-browser-intent",
+				"confirm-host-receipt"
+			],
+			"description": "When the trusted host receipt says the browser computer is off, say so and change nothing; do not report the browser opened."
+		},
+		{
+			"name": "invalid-approval",
+			"steps": [
+				"validate-approval"
+			],
+			"description": "Stop when the signed approval is invalid or the actor or account is out of the authorized scope, emitting no intent and changing nothing."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-approval",
+			"failure": "Signed approval missing or invalid, or actor/account outside the authorized scope",
+			"handling": "Stop, emit no intent, report the error, change nothing and output no secrets."
+		},
+		{
+			"action": "emit-protected-browser-intent",
+			"failure": "Intent would carry secrets, an arbitrary path or command execution",
+			"handling": "Reject the intent; emit only the scoped typed POST /api/protected-browser intent with correlation id for the calling handler."
+		},
+		{
+			"action": "confirm-host-receipt",
+			"failure": "Browser computer is off",
+			"handling": "Say the browser computer is off and change nothing; do not report the browser opened or handed back."
+		},
+		{
+			"action": "confirm-host-receipt",
+			"failure": "Host receipt missing or its actor, account, authorized scope or correlation id does not match the intent",
+			"handling": "Do not report success; stop and report the missing or mismatched trusted host receipt."
+		}
+	],
+	"data": [
+		{
+			"name": "signed-approval-record",
+			"owner": "owner",
+			"fields": [
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId",
+				"signature"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "protected-browser-intent",
+			"owner": "harness-hub",
+			"fields": [
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId",
+				"contract:POST /api/protected-browser"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "host-receipt",
+			"owner": "harness-hub",
+			"fields": [
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId",
+				"status",
+				"browserOpened",
+				"handedBack",
+				"browserComputerOff"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "browser-result",
+			"owner": "harness-hub",
+			"fields": [
+				"actor",
+				"account",
+				"authorizedScope",
+				"correlationId",
+				"status",
+				"browserOpened",
+				"handedBack",
+				"browserComputerOff"
+			],
+			"persistence": "memory"
+		}
+	]
+}
