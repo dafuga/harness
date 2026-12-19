@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { draftBindings } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
-
 const wave = z.strictObject({
 	files: z
 		.array(z.strictObject({ path: z.string(), content: z.string().max(1048576) }))
