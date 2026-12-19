@@ -20,12 +20,12 @@ if(mode==='changed') rest.command.push('another.ts');
 if(mode==='unsafe')reviewed.command[2]+=' && false';
 const steps=[];
 mock.module('./scripts/shared-checks/checkCache',()=>({trustedCheckRemote:()=>true}));
-mock.module('./scripts/shared-checks/checkPlanning',()=>({checkPlan:async()=>plan,installCheckDependencies:{id:'mock-install'}}));
+mock.module('./scripts/shared-checks/checkPlanning',()=>({checkPlan:async()=>plan,installCheckDependencies:{id:'mock-install'},installCheckChromium:{id:'mock-browser'}}));
 mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
  if(!snapshot.directory.startsWith(process.env.HOME+'/.local/'))throw Error('wrong worktree');
  steps.push(step.id);
  return {status:mode==='fail'?'failed':'passed'};
-}}));
+},runCheckAttempt:async()=>({status:'passed'})}));
 const {nucWorker}=await import('./scripts/shared-checks/checkPrimaryShard');
 process.chdir(repo);
 Object.defineProperty(process,'platform',{value:'linux'});

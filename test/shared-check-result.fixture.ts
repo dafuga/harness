@@ -58,7 +58,7 @@ const workerProof = `
 	const steps = [];
 	mock.module('./scripts/shared-checks/checkCache', () => ({trustedCheckRemote: () => mode !== 'origin'}));
 	mock.module('./scripts/shared-checks/checkPlanning', () => ({
-		checkPlan: async () => plan, installCheckDependencies: {id: 'mock-install'}
+		checkPlan: async () => plan, installCheckDependencies: {id: 'mock-install'}, installCheckChromium: {id: 'mock-browser'}
 	}));
 	mock.module('./scripts/shared-checks/checkInvocation', () => ({
 		runCheck: async ({directory}, step) => {
@@ -130,6 +130,7 @@ const transportProof = String.raw`
 	}
 	const cache = await import('./scripts/shared-checks/checkCache');
 	mock.module('./src/services/execution-runtimes/ResourceQueueService',()=>({ResourceQueueService:class {close(){}}}));
+	mock.module('./src/utils/execution-runtimes/withMacHeavyTestLane',()=>({withMacHeavyTestLane:async(_o,run)=>run(process.env,async()=>{})}));
 	mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
 		if ((!single && !queue.result('primary')) || queue.result('peer')) throw Error('competing MB2 work');
 		local.push(step.id);
