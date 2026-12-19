@@ -30,7 +30,13 @@
 
 	const activeFen = $derived((position ?? fen ?? '').trim());
 	const parsedPosition = $derived(activeFen ? parseFen(activeFen) : undefined);
-	const propYourMove = $derived(normalizeChessMove(yourMove));
+	const propYourMove = $derived(validateChessMove(activeFen, yourMove).move);
+
+	$effect.pre(() => {
+		if (picked && picked.fen !== activeFen) picked = undefined;
+		if (rejected && rejected.fen !== activeFen) rejected = undefined;
+	});
+
 	const selectedMove = $derived(picked?.fen === activeFen ? picked.move : propYourMove);
 	const rejectedReason = $derived(rejected?.fen === activeFen ? rejected.reason : undefined);
 	const normalizedSuggestions = $derived(
