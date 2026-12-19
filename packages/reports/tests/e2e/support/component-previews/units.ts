@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { catalogVisual, type PreviewManifest } from './visualUnits';
 import type { Component } from 'svelte';
 const manifests = import.meta.glob<PreviewManifest>(
