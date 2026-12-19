@@ -186,31 +186,32 @@ async function checkBuildPin(root: string, env: Record<string, string>) {
 	expect(stale.stdout + stale.stderr).toContain('does not match the requested build');
 }
 
-test('fresh component reaches initial receipt and still rejects an unrelated tracker item', async () => {
+test.each([
+	['unrelated-item', 'write-initial-receipt', 'tracker-item does not match'],
+	['UI-1042', 'prepare-targets-and-judge', 'Plan digest mismatch']
+])('fresh component checks pins (%s)', async (reply, stop, error) => {
 	await withTempRepo(async ({ root, git }) => {
-		git('commit', '--allow-empty', '-qm', 'source');
-		await writeFile(join(root, 'tracker'), '#!/bin/sh\necho unrelated-item\n', { mode: 0o755 });
+		await writeFile(join(root, 'plan.json'), '{}');
+		git('add', 'plan.json');
+		git('commit', '-qm', 'source');
+		const planCommit = git('rev-parse', 'HEAD');
+		const planSha256 = '0'.repeat(64);
+		const pins = { planPath: 'plan.json', planCommit, planSha256, approvedPlan: {} };
+		await writeFile(join(root, 'pins.json'), JSON.stringify(pins));
+		await writeFile(join(root, 'tracker'), '#!/bin/sh\necho ' + reply + '\n', { mode: 0o755 });
+		const args = ['build', 'component', 'ListRow', '--parts', 'ListRow', '--item', 'UI-1042'];
 		const result = await runHarness(
-			[
-				'build',
-				'component',
-				'ListRow',
-				'--parts',
-				'ListRow',
-				'--item',
-				'UI-1042',
-				'--no-publish',
-				'--json',
-				'--out',
-				'result'
-			],
+			[...args, '--inputs', 'pins.json', '--no-publish', '--json', '--out', 'result'],
 			root,
 			false,
 			{ PATH: root + ':' + process.env.PATH, HARNESS_BUILD_MOCK: '0' }
 		);
 		expect(result.exitCode).toBe(1);
 		const run = JSON.parse(await readFile(join(root, 'result', 'run-receipt.json'), 'utf8'));
-		expect(run.stoppedAt).toBe('write-initial-receipt');
+		expect(run.stoppedAt).toBe(stop);
+		expect(run.steps).toContainEqual(
+			expect.objectContaining({ stepId: stop, error: expect.stringContaining(error) })
+		);
 		expect(run).toMatchObject({ status: 'failed', modelCalls: 0, paidCalls: 0 });
 		expect(git('branch', '--list', 'build/UI-1042')).toBe('');
 	});

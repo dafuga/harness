@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-19T17:46:28.974Z","name":"target-binding-28wnwr","goal":"Carry the run pins into target preparation without accepting action overrides.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T17:46:44.977Z","loop":"target-binding-28wnwr","step":"spec","evidence":"All four builds reach target preparation but the step only forwards targets and settled plan. Bind command item, name, approved plan and Git pins."}
+{"event":"step.completed","timestamp":"2026-12-19T17:46:45.553Z","loop":"target-binding-28wnwr","step":"coverage","evidence":"Direct target tests construct complete requests. Exercise the actual build adapter with only step fields and verify CLI digest rejection."}
