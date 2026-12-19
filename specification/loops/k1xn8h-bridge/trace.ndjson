@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-19T23:13:34.941Z","name":"k1xn8h-bridge","goal":"Reject missing or refused Hub mutations and preserve recipients and accepted chat only","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-19T23:14:37.250Z","loop":"k1xn8h-bridge","step":"spec","evidence":"Missing bridges, refused writes and unconfirmed sends must reject; edits preserve recipients and only accepted chat appears."}
 {"event":"step.completed","timestamp":"2026-12-19T23:14:39.437Z","loop":"k1xn8h-bridge","step":"coverage","evidence":"Vault and route tests bypassed the two client action adapters. Exercise both public factories with synthetic responses."}
+{"event":"step.completed","timestamp":"2026-12-19T23:21:05.521Z","loop":"k1xn8h-bridge","step":"red","evidence":"Harness recorded seven failed client cases including a 409 through servePersonal at 4eaa6bd797d."}
+{"event":"step.completed","timestamp":"2026-12-19T23:21:09.774Z","loop":"k1xn8h-bridge","step":"implement","evidence":"5b7e628c1c0 confirms writes, retains recipient metadata and appends only accepted chat."}
+{"event":"step.completed","timestamp":"2026-12-19T23:21:15.346Z","loop":"k1xn8h-bridge","step":"green","evidence":"Harness recorded seven unchanged tests passing at 5b7e628c1c0."}
