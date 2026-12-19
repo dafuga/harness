@@ -1,3 +1,4 @@
+import { withTempRepo } from '../../support/temporary';
 import { Command } from 'commander';
 import { afterEach, expect, test, vi } from 'vitest';
 import { BuildCommand } from '../../../src/commands/development-tooling/BuildCommand';
@@ -188,4 +189,30 @@ test('rejects missing, stale or mismatched selections and invalid artboard recta
 	await expect(
 		cropFields({ ...cropFacts, 'plan-shared output': [{ name: 'NEEDS-YOU' }] })
 	).rejects.toThrow(/duplicate/i);
+});
+
+test('only a fresh component request can start without a committed receipt', async () => {
+	vi.stubEnv('HARNESS_BUILD_MOCK', '0');
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	await withTempRepo(async ({ root, git }) => {
+		git('commit', '--allow-empty', '-qm', 'source');
+		vi.spyOn(process, 'cwd').mockReturnValue(root);
+		const item = 'UI-1042';
+		async function read(...flags: string[]) {
+			await cli().parseAsync(['build', 'component', 'ListRow', '--item', item, ...flags], {
+				from: 'user'
+			});
+			const options = vi.mocked(runFactory).mock.calls.at(-1)![1];
+			return options.outsideAdapter!('receipt', 'read', { item, branch: 'HEAD' });
+		}
+		const missing = { code: 'RECEIPT_NOT_FOUND' };
+		await expect(read('--mode', 'resume')).rejects.toMatchObject(missing);
+		await expect(read('--mode', 'continue')).rejects.toMatchObject(missing);
+		await expect(read('--no-publish')).resolves.toEqual({ ok: true, status: 'fresh' });
+		git('update-ref', 'refs/remotes/origin/build/' + item, 'HEAD');
+		await expect(read()).rejects.toMatchObject(missing);
+		git('update-ref', '-d', 'refs/remotes/origin/build/' + item);
+		git('branch', 'build/' + item);
+		await expect(read('--no-publish')).rejects.toMatchObject(missing);
+	});
 });
