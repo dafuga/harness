@@ -134,6 +134,7 @@
 	{:else}
 		<hx-div class="native-home" data-surface={surface} data-harness-component="desktop-home">
 			<HubPersonalWorkspace
+				{accountName}
 				{view}
 				actions={personalActions}
 				{open}

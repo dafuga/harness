@@ -143,10 +143,10 @@ const actions: PersonalWorkspaceActions = {
 	discardDraft: async () => {}
 };
 
-function renderHome() {
+function renderHome(accountName?: string) {
 	const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
 	return render(HubPersonalWorkspace, {
-		props: { view, personal, actions, open: () => {}, send: receipt, receipt }
+		props: { view, personal, actions, accountName, open: () => {}, send: receipt, receipt }
 	});
 }
 describe('hubPersonalWorkspace projection and assembly', () => {
@@ -219,4 +219,12 @@ test('Home shows four destination tiles and live scoped sections without sample 
 		expect(body).toContain(label);
 	expect(body).not.toContain('Car service');
 	expect(body).toContain('Unavailable');
+});
+
+test('Home greets the active account and exposes its profile without assuming an owner', () => {
+	const named = renderHome('Jo Rivera').body.replace(/<!--.*?-->/g, '');
+	expect(named).toContain(', Jo');
+	expect(named).toContain('Jo Rivera, profile');
+	expect(named).toContain('>JR<');
+	expect(renderHome().body).not.toContain('Jo Rivera');
 });

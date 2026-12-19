@@ -105,7 +105,7 @@
 .oq-bar span[data-low='true'] {
 	background: #ff867c;
 }
-.hs-topbar .oq-button {
+.oq-phone {
 	display: none;
 }
 @media (max-width: 1099px) {
@@ -122,10 +122,60 @@
 	}
 }
 @media (max-width: 719px) {
-	.hs-topbar .oq-button {
+	.oq-phone {
 		display: flex;
 		margin-left: auto;
 		white-space: nowrap;
 		padding: 0 4px;
+	}
+}
+
+.oq-profile {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	background: none;
+	border: none;
+	color: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.oq-profile span:first-child {
+	border-radius: 50%;
+	background: #513e10;
+	color: #ffe7a1;
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	font-size: 12px;
+}
+.oq-profile .oq-label {
+	max-width: 110px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@media (max-width: 719px) {
+	.hs-shell:has(.oq-phone) .hs-page-head {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 10px;
+	}
+	.hs-page-head .hs-scope {
+		grid-column: 1/-1;
+	}
+	.oq-phone {
+		align-items: center;
+		gap: 10px;
+	}
+	.oq-phone .oq-button {
+		padding: 0;
+	}
+	.oq-phone .oq-label {
+		display: none;
+	}
+	.hs-shell:has(.oh-page) .hs-topbar:not(:has(.hs-mock, .hs-alert[data-kind='overloaded'])) {
+		display: none;
 	}
 }

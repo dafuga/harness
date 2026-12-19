@@ -37,6 +37,7 @@
 		send,
 		receipt,
 		initialPage = 'home',
+		accountName,
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
@@ -48,6 +49,14 @@
 	const { state, changeScope, navigate, openAgentDetail } = hubPersonalWorkspaceNavigation(
 		() => personal?.scope,
 		(next) => actions.setScope(next)
+	);
+	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
+	const initials = $derived(
+		names
+			.slice(0, 2)
+			.map((word) => Array.from(word)[0])
+			.join('')
+			.toUpperCase()
 	);
 	const activePage = $derived(state.chosenPage ?? initialPage);
 	const scope = $derived(state.scope);
@@ -91,12 +100,21 @@
 	onOpenVault={openVault}
 	{vaultError}
 >
-	{#snippet meter()}<QuotaMeter
-			quota={view.quotaConnected ? view.quota : null}
-			now={view.now}
-		/>{/snippet}
+	{#snippet meter()}<QuotaMeter quota={view.quotaConnected ? view.quota : null} now={view.now} />
+		{#if initials}
+			<hx-button
+				class="oq-profile"
+				type="button"
+				aria-label={accountName + ', profile'}
+				onclick={() => navigate('settings')}
+			>
+				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
+			</hx-button>
+		{/if}
+	{/snippet}
 	{#snippet home()}
 		<HomePage
+			firstName={names[0]}
 			{view}
 			{personal}
 			{scope}

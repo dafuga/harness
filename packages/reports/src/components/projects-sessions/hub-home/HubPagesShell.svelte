@@ -182,11 +182,11 @@
 					>MOCK</hx-span
 				>
 			{/if}
-			{@render meter?.()}
 		</hx-header>
 
 		<hx-div class="hs-page-head">
 			<hx-h1 class="hs-page-title">{activeLabel}</hx-h1>
+			<hx-div class="oq-phone">{@render meter?.()}</hx-div>
 			{#if scoped}<HubScopeSwitch value={scope} onChange={onScopeChange} />{/if}
 		</hx-div>
 

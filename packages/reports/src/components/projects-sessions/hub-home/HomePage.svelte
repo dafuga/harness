@@ -13,6 +13,7 @@
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
+		firstName,
 		view,
 		scope,
 		personal,
@@ -21,6 +22,7 @@
 		vaultPending,
 		openReply
 	}: {
+		firstName?: string;
 		view: HomeView;
 		scope: HubScope;
 		personal: PersonalWorkspaceSnapshot | null;
@@ -45,7 +47,11 @@
 
 <hx-div class="oh-page" data-scope={scope}>
 	<hx-div class="oh-heading">
-		<hx-h2>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}</hx-h2>
+		<hx-h2
+			>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}{firstName
+				? ', ' + firstName
+				: ''}</hx-h2
+		>
 		<hx-p
 			>{data.needs}
 			{data.needs === 1 ? 'task needs' : 'tasks need'} you · {data.due}
