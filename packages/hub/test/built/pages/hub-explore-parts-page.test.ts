@@ -40,3 +40,40 @@ test('HubExplorePartsPage renders live Pages, Components, and Factories tabs fro
 	expect(componentsHtml).toContain('CardFrame');
 	expect(componentsHtml).toContain('ReminderRow');
 });
+
+test('HubExplorePartsPage resolves old registered IDs and new plain names while refusing ambiguous lookups', () => {
+	const snapshot = readLiveProjectParts(process.cwd(), 'Harness');
+
+	const pageByPlainName = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'pages', initialSelected: 'TasksPage' }
+	}).body;
+	expect(pageByPlainName).toContain('HubTasksDuetPage details');
+
+	const compByPlainName = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'components', initialSelected: 'TaskCard' }
+	}).body;
+	expect(compByPlainName).toContain('TaskRow details');
+
+	const factoryByPlainName = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'factories', initialSelected: 'SignInFactory' }
+	}).body;
+	expect(factoryByPlainName).toContain('AuthDevicesFactory details');
+
+	const factoryByLegacyId = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'factories', initialSelected: 'AuthDevicesFactory' }
+	}).body;
+	expect(factoryByLegacyId).toContain('AuthDevicesFactory details');
+
+	const ambiguousFactory = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'factories', initialSelected: 'Tasks' }
+	}).body;
+	expect(ambiguousFactory).toContain('Ambiguous part name: Tasks');
+	expect(ambiguousFactory).toContain('TasksFactory, TasksServerFactory');
+	expect(ambiguousFactory).not.toContain('TasksFactory details');
+
+	const ambiguousPage = render(HubExplorePartsPage, {
+		props: { snapshot, initialTab: 'pages', initialSelected: 'SchedulesPage' }
+	}).body;
+	expect(ambiguousPage).toContain('Ambiguous part name: SchedulesPage');
+	expect(ambiguousPage).toContain('HubRemindersPage, HubScheduledPage');
+});

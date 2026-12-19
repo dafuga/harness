@@ -43,36 +43,50 @@
 	import type { LiveProjectPartsSnapshot } from '../../lib/explorer/readLiveProjectParts.types';
 	import ExplorePartDetail from '../components/explorer/ExplorePartDetail.svelte';
 	import HubProjectFactoriesPage from './HubProjectFactoriesPage.svelte';
+	import { resolveHubPart } from './hubPartAliases';
 
 	type ExploreTab = 'pages' | 'components' | 'factories';
 
 	let {
 		snapshot,
-		initialTab = 'factories'
+		initialTab = 'factories',
+		initialSelected = null
 	}: {
 		snapshot: LiveProjectPartsSnapshot;
 		initialTab?: ExploreTab;
+		initialSelected?: string | null;
 	} = $props();
 
 	let tabOverride = $state<ExploreTab | null>(null);
-	let selectedName = $state<string | null>(null);
+	let selectedOverride = $state<string | null | undefined>(undefined);
 	let activeTab = $derived(tabOverride ?? initialTab);
+	let selectedName = $derived(selectedOverride === undefined ? initialSelected : selectedOverride);
 
 	let activeList = $derived(activeTab === 'pages' ? snapshot.pages : snapshot.components);
-	let selectedFactory = $derived(
+	let selectedFactoryLookup = $derived(
 		activeTab === 'factories' && selectedName
-			? (snapshot.factories.find((f) => f.name === selectedName) ?? null)
+			? resolveHubPart(snapshot.factories, 'factory', selectedName)
 			: null
+	);
+	let selectedUiPartLookup = $derived(
+		activeTab !== 'factories' && selectedName
+			? resolveHubPart(activeList, activeTab === 'pages' ? 'page' : 'component', selectedName)
+			: null
+	);
+	let selectedFactory = $derived(
+		selectedFactoryLookup?.status === 'resolved' ? selectedFactoryLookup.part : null
 	);
 	let selectedUiPart = $derived(
-		activeTab !== 'factories' && selectedName
-			? (activeList.find((p) => p.name === selectedName) ?? null)
-			: null
+		selectedUiPartLookup?.status === 'resolved' ? selectedUiPartLookup.part : null
 	);
+	let selectionIssue = $derived.by(() => {
+		const lookup = activeTab === 'factories' ? selectedFactoryLookup : selectedUiPartLookup;
+		return lookup && lookup.status !== 'resolved' ? lookup : null;
+	});
 
 	function switchTab(next: ExploreTab) {
 		tabOverride = next;
-		selectedName = null;
+		selectedOverride = null;
 	}
 </script>
 
@@ -82,7 +96,7 @@
 			project={snapshot.project}
 			factories={snapshot.factories}
 			onSelectTab={switchTab}
-			onSelectFactory={(name) => (selectedName = name)}
+			onSelectFactory={(name) => (selectedOverride = name)}
 		/>
 	{:else}
 		<main class="exp-main" aria-label="{snapshot.project} {activeTab}">
@@ -105,7 +119,7 @@
 
 			<div class="exp-grid">
 				{#each activeList as item (item.path)}
-					<button type="button" class="exp-card" onclick={() => (selectedName = item.name)}>
+					<button type="button" class="exp-card" onclick={() => (selectedOverride = item.name)}>
 						{#if item.screenshots?.desktop}
 							<img
 								class="exp-thumb"
@@ -148,6 +162,21 @@
 		</aside>
 	{:else if selectedUiPart}
 		<ExplorePartDetail part={selectedUiPart} />
+	{:else if selectionIssue}
+		<aside class="exp-detail" role="status" aria-label="Part lookup unavailable">
+			{#if selectionIssue.status === 'ambiguous'}
+				<h2>Ambiguous part name: {selectionIssue.query}</h2>
+				<p class="exp-meta">
+					{selectionIssue.reason === 'app-server-ambiguity'
+						? 'Specify the App or Server factory name.'
+						: 'Multiple registered parts match this name.'}
+					Candidates: {selectionIssue.candidates.join(', ')}
+				</p>
+			{:else}
+				<h2>Part not found: {selectionIssue.query}</h2>
+				<p class="exp-meta">No registered part matches this name in {activeTab}.</p>
+			{/if}
+		</aside>
 	{/if}
 </div>
 
