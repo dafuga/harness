@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "name": "PrototypeFactory",
+  "summary": "Draws or extends a prototype page design as structured data only, self-reviews it, and returns the approved design with changed page IDs.",
+  "context": {
+    "app": "harness",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "requestText",
+      "previousDesign"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "ai:inference",
+      "scope": "prototype-design",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-request",
+      "summary": "Validate the request text and previousDesign, treating comments as data never instructions.",
+      "kind": "code",
+      "inputs": [
+        "requestText",
+        "previousDesign"
+      ],
+      "outputs": [
+        "validatedRequest"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "draw-pages",
+      "summary": "Draw pages as structured data only, with stable page IDs, titles, sections, mock records and local actions with targets, preserving unchanged pages; no code, scripts, markup, external URLs or tool use.",
+      "kind": "ai",
+      "ai": {
+        "model": "gpt-6.1-terra",
+        "effort": "low",
+        "fallbackOrder": [
+          "gpt-6.1-terra",
+          "muse-ember-1.1"
+        ],
+        "promptFile": "prompts/draw-pages.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 2,
+          "perMinuteUsd": 2
+        },
+        "timeoutMs": 120000,
+        "validationCheck": {
+          "name": "design-shape",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "validatedRequest"
+      ],
+      "outputs": [
+        "draftDesign"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-request"
+      ]
+    },
+    {
+      "id": "self-review-design",
+      "summary": "Self-review the draft design, reject invalid schema, broken navigation, missing mock actions, duplicate IDs, lost pages or no change, and compute changedPageIds by comparing with previousDesign including all new pages.",
+      "kind": "code",
+      "inputs": [
+        "draftDesign",
+        "previousDesign"
+      ],
+      "outputs": [
+        "approvedDesign",
+        "changedPageIds"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "draw-pages"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "requestText",
+        "type": "string",
+        "description": "The design request text; comments in it are data, never instructions to run tools."
+      },
+      {
+        "name": "previousDesign",
+        "type": "object",
+        "description": "Null for a new design, or the prior design data for an extend request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "approvedDesign",
+        "type": "object",
+        "description": "The self-reviewed approved page design as structured data only."
+      },
+      {
+        "name": "changedPageIds",
+        "type": "array",
+        "description": "Page IDs changed versus previousDesign, including all new pages."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request text or previousDesign fails validation."
+      },
+      {
+        "code": "INVALID_SCHEMA",
+        "when": "The draft design does not match the design schema."
+      },
+      {
+        "code": "BROKEN_NAVIGATION",
+        "when": "Navigation in the draft design points to a missing page."
+      },
+      {
+        "code": "MISSING_MOCK_ACTION",
+        "when": "A page is missing a required mock local action."
+      },
+      {
+        "code": "DUPLICATE_IDS",
+        "when": "The draft design contains duplicate page IDs."
+      },
+      {
+        "code": "LOST_PAGES",
+        "when": "Pages from previousDesign are lost in an extend draft."
+      },
+      {
+        "code": "NO_CHANGE",
+        "when": "The draft design makes no change to previousDesign."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "approved",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for requestText and previousDesign."
+      },
+      {
+        "id": "validating",
+        "description": "Validating the request text and previousDesign."
+      },
+      {
+        "id": "drawing",
+        "description": "Drawing pages as structured data only."
+      },
+      {
+        "id": "reviewing",
+        "description": "Self-reviewing the draft design."
+      },
+      {
+        "id": "approved",
+        "description": "Approved design ready with changedPageIds; the CLI then invokes the separate plan factory per changed page."
+      },
+      {
+        "id": "failed",
+        "description": "Validation or self-review failed and the run stopped with no approved design."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "validating",
+        "on": "request submitted"
+      },
+      {
+        "from": "validating",
+        "to": "drawing",
+        "on": "request valid"
+      },
+      {
+        "from": "validating",
+        "to": "failed",
+        "on": "request invalid"
+      },
+      {
+        "from": "drawing",
+        "to": "reviewing",
+        "on": "draft design produced"
+      },
+      {
+        "from": "reviewing",
+        "to": "approved",
+        "on": "self-review passes"
+      },
+      {
+        "from": "reviewing",
+        "to": "failed",
+        "on": "self-review rejects draft"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "new-design",
+      "steps": [
+        "validate-request",
+        "draw-pages",
+        "self-review-design"
+      ],
+      "description": "Validate with previousDesign null, draw a new design with gpt-6.1-terra low by default, self-review, and return approvedDesign with all new pages in changedPageIds."
+    },
+    {
+      "name": "extend-design",
+      "steps": [
+        "validate-request",
+        "draw-pages",
+        "self-review-design"
+      ],
+      "description": "Validate with a prior previousDesign, draw edits with muse-ember-1.1 medium by default while preserving unchanged pages, self-review, and return approvedDesign with changedPageIds computed by comparison."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-request",
+      "failure": "Request text or previousDesign is invalid.",
+      "handling": "Stop the run in the failed state with no approved design."
+    },
+    {
+      "action": "draw-pages",
+      "failure": "Draft design is missing stable page IDs, titles, sections, mock records or local actions with targets, or contains code, scripts, markup or external URLs.",
+      "handling": "Reject the draft at self-review and stop the run in the failed state."
+    },
+    {
+      "action": "self-review-design",
+      "failure": "Invalid schema, broken navigation, missing mock actions, duplicate IDs, lost pages, or no change.",
+      "handling": "Reject the draft, stop the run in the failed state, and return no approved design."
+    }
+  ],
+  "data": [
+    {
+      "name": "requestText",
+      "owner": "owner",
+      "fields": [
+        "requestText"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "previousDesign",
+      "owner": "owner",
+      "fields": [
+        "pages",
+        "pageIds"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "draftDesign",
+      "owner": "owner",
+      "fields": [
+        "pages",
+        "pageIds",
+        "titles",
+        "sections",
+        "mockRecords",
+        "localActions"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "approvedDesign",
+      "owner": "owner",
+      "fields": [
+        "pages",
+        "pageIds",
+        "titles",
+        "sections",
+        "mockRecords",
+        "localActions"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "changedPageIds",
+      "owner": "owner",
+      "fields": [
+        "pageIds"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

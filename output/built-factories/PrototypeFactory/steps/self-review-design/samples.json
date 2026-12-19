@@ -1,0 +1,535 @@
+{
+	"self-review-design:call": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "gallery",
+					"title": "Gallery",
+					"subtitle": "Project gallery",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Projects",
+							"records": [
+								{
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Old homepage detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-request": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-invalid-schema": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "banana",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-broken-navigation": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"navigation": [
+				{
+					"label": "Missing",
+					"target": "missing-page"
+				}
+			],
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-missing-mock-action": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": ""
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-duplicate-ids": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "board",
+					"title": "Duplicate",
+					"subtitle": "Duplicate page",
+					"layout": "list",
+					"sections": [
+						{
+							"title": "Items",
+							"records": [
+								{
+									"title": "Other",
+									"project": "Marketing Site",
+									"meta": "Today",
+									"detail": "Other detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:failure-lost-pages": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Updated homepage detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "archive",
+					"title": "Archive",
+					"subtitle": "Archived projects",
+					"layout": "list",
+					"sections": [
+						{
+							"title": "Archived",
+							"records": [
+								{
+									"title": "Old Site",
+									"project": "Marketing Site",
+									"meta": "Done",
+									"detail": "Archived detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:failure-no-change": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	},
+	"self-review-design:transition": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "gallery",
+					"title": "Gallery",
+					"subtitle": "Project gallery",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Projects",
+							"records": [
+								{
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": null
+	},
+	"self-review-design:flow-replay": {
+		"draftDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Homepage sections are in progress",
+									"action": "Open project"
+								},
+								{
+									"title": "Mobile App",
+									"project": "Field App",
+									"meta": "Due next Tuesday",
+									"detail": "Settings screen is in review",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "gallery",
+					"title": "Gallery",
+					"subtitle": "Project gallery",
+					"layout": "gallery",
+					"sections": [
+						{
+							"title": "Projects",
+							"records": [
+								{
+									"title": "Marketing Site",
+									"project": "Marketing Site",
+									"meta": "Updated today",
+									"detail": "Homepage preview",
+									"action": "Open project",
+									"preview": {
+										"view": "gallery",
+										"items": [
+											"Homepage",
+											"Portfolio"
+										]
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		"previousDesign": {
+			"title": "Projects Dashboard",
+			"pages": [
+				{
+					"id": "board",
+					"title": "Current Work",
+					"subtitle": "Board of active projects",
+					"layout": "board",
+					"sections": [
+						{
+							"title": "In Progress",
+							"view": "kanban",
+							"records": [
+								{
+									"title": "Website Redesign",
+									"project": "Marketing Site",
+									"meta": "Due Friday",
+									"detail": "Old homepage detail",
+									"action": "Open project"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	}
+}

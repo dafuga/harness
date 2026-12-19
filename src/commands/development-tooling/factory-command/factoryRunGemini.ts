@@ -4,7 +4,7 @@ import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/Boun
 import type { FactoryRunModelRequest } from './factoryRun.types';
 import { cliUsage } from './factoryRunUsage';
 
-const GEMINI_MODEL_RE = /^gemini-4-(?:hydrogen|neon)(?:-(?:low|medium|high|xhigh))?$/;
+const GEMINI_MODEL_RE = /^gemini-(?:4-(?:hydrogen|neon)|helium)(?:-(?:low|medium|high|xhigh))?$/;
 
 const env = {
 	NODE_OPTIONS: undefined,

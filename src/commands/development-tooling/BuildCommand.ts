@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { registerPrototypePlan } from '../planning-collaboration/design-command/prototypeCommand';
 import { runUiCommand } from './factory-command/uiCommandFactory';
 import { collect } from './factory-command/registerFactoryRun';
 import { Option, type Command } from 'commander';
@@ -50,6 +51,7 @@ export class BuildCommand {
 			.description('Plan a page, component, feature or factory from its approved designs.');
 		this.registerMode(plan, 'plan');
 		registerFactoryPlan(plan);
+		registerPrototypePlan(plan);
 	}
 
 	registerMode(command: Command, mode: 'design' | 'plan' | 'build') {

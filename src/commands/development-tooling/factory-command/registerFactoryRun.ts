@@ -105,13 +105,16 @@ export function factoryCommandModel(options: { model?: string; mock?: boolean })
 	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
 	const model = options.model ?? 'gpt-6-luna';
 	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
-	const gemini = /^(gemini-4-(?:hydrogen|neon))(?::(low|medium|high|xhigh))?$/.exec(model);
+	if (model === 'gemini-helium-high') return 'gemini-helium:high';
+	const gemini = /^(gemini-4-(?:hydrogen|neon)|gemini-helium)(?::(low|medium|high|xhigh))?$/.exec(
+		model
+	);
 	if (gemini) return `${gemini[1]}:${gemini[2] ?? 'medium'}`;
 	const muse = /^(muse-ember-[\w.-]+)(?::(none|minimal|low|medium|high|xhigh|max|ultra))?$/i.exec(
 		model
 	);
 	if (muse) return `${muse[1]}:${muse[2] ?? 'medium'}`;
 	throw new ExpectedCliError(
-		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, gemini-4-hydrogen / gemini-4-neon through Antigravity, or muse-ember-1.1 through Muse Code.'
+		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, gemini-4-hydrogen / gemini-4-neon / gemini-helium-high through Antigravity, or muse-ember-1.1 through Muse Code.'
 	);
 }

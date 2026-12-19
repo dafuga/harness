@@ -1,4 +1,5 @@
 // @harness-uid u_mivrfzcqpq
+import { registerPrototype } from './design-command/prototypeCommand';
 import { BuildCommand } from '../development-tooling/BuildCommand';
 import type { Command } from 'commander';
 import { registerDesignEdits } from './design-command/registerDesignEdits';
@@ -14,6 +15,7 @@ export class DesignCommand {
 			.option('--root <path>', 'Project root holding designs/.', process.cwd());
 		new BuildCommand().registerMode(design, 'design');
 		registerFactoryDesign(design);
+		registerPrototype(design);
 		registerDesignEdits(design);
 		registerDesignOutput(design);
 	}

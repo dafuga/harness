@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-19T14:14:38.811Z","name":"prototype-3tfvw6","goal":"Generate and extend a validated prototype through Ember and verify offline interactions"}
+{"event":"step.added","timestamp":"2026-12-19T14:15:24.085Z","loop":"prototype-3tfvw6","step":"design","title":"Validate design factory specification and review sheet"}
+{"event":"step.added","timestamp":"2026-12-19T14:15:26.961Z","loop":"prototype-3tfvw6","step":"proof","title":"Show Ember creation and page addition with automatic page planning and offline interactions"}
+{"event":"step.added","timestamp":"2026-12-19T14:16:17.072Z","loop":"prototype-3tfvw6","step":"compare","title":"Compare Ember Tasks and Projects against Opus screenshots, parts, contracts and recommendations"}
+{"event":"step.completed","timestamp":"2026-12-19T14:16:33.272Z","loop":"prototype-3tfvw6","step":"design","evidence":"c2b7f6d934f sheet inspected, schema and design flow checked, 15 tests pass"}
+{"event":"step.completed","timestamp":"2026-12-19T14:33:29.644Z","loop":"prototype-3tfvw6","step":"compare","evidence":"Tasks and Projects screenshots and plans sent to CoS. Ember closer, both below Opus. ~/.local/share/harness/3tfvw6-proof/comparison.png"}
