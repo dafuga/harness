@@ -4,6 +4,7 @@ import type {
 	TrackerDispatchItem,
 	TrackerDispatchPolicy,
 	TrackerDispatchSnapshot,
+	TrackerLaunchPick,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
 import { skip } from './launchEligibility';
@@ -34,7 +35,10 @@ export function monitorBlocked(
 }
 
 /** A lost session still ends blocked when a fallback route or a held ask explains it. */
-export function lostWhileBlocked(item: TrackerDispatchItem | null, route: unknown): boolean {
+export function lostWhileBlocked(
+	item: TrackerDispatchItem | null,
+	route: TrackerLaunchPick | null | undefined
+): boolean {
 	if (item?.status !== 'blocked') return false;
 	if (route) return true;
 	return Boolean(item.awaitingAnswer) && !item.blockedReason;

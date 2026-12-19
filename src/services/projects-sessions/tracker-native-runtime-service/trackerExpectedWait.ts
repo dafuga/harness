@@ -5,7 +5,8 @@ import { isTrackerBlockedOnDaniel } from '../../../utils/projects-sessions/isTra
 import { heldBlockReason } from '../../agents-providers/tracker-dispatcher-service/runBlocked';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
-export function expectedWait(item: TrackerItem, { kind, reason }: TrackerStallEvent) {
+export function expectedWait(item: TrackerItem, event: TrackerStallEvent): boolean {
+	const { kind, reason } = event;
 	// The dispatcher saw the hold; the answer may have arrived before the hub reads this.
 	if (reason === heldBlockReason) return true;
 	const awaiting = isTrackerAwaitingAnswer(item);
