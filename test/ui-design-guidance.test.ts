@@ -26,3 +26,45 @@ test('Emits the design rules into the shared UI design guidance', () => {
 		expect(uiDesignRules()).toContain(fragment);
 	}
 });
+
+import { prepareDesignStep } from '../src/commands/development-tooling/build-command/designSelfCheckShell';
+
+const html =
+	'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"><title>Row</title></head><body>Review</body></html>';
+
+function redraw(report: object, phone = html) {
+	const step = {
+		actions: {},
+		fn: async (_input: Record<string, unknown>): Promise<unknown> => 'redrawn'
+	};
+	prepareDesignStep('UIDesignFactory', process.cwd(), 'redraw-problem-layouts', step);
+	return step.fn({
+		'page-name': 'ListRow',
+		'self-check-report': report,
+		'desktop-html': html,
+		'tablet-html': html,
+		'phone-html': phone,
+		'desktop-artboard': 'desktop',
+		'tablet-artboard': 'tablet',
+		'phone-artboard': 'phone'
+	});
+}
+
+test('keeps clean reviewed layouts verbatim without asking for a new document', async () => {
+	expect(await redraw({ clean: true, issues: [] })).toEqual({
+		'revised-artboards': [],
+		'revised-html': html
+	});
+	await expect(redraw({ clean: true }, '<p>bad</p>')).rejects.toThrow('phone needs');
+});
+
+test('redraws unresolved and contradictory reviews', async () => {
+	for (const report of [
+		{},
+		{ clean: false },
+		{ clean: true, issues: ['overflow'] },
+		{ clean: true, artboards: [{ status: 'failed', issues: ['overflow'] }] }
+	]) {
+		expect(await redraw(report)).toBe('redrawn');
+	}
+});

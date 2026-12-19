@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T17:08:03.314Z","name":"hub-reviewed-layouts","goal":"Preserve reviewed HTML for clean standalone component layouts, redraw only when the review reports issues and never waive structural checks","template":"bug-fix","templateLineage":["bug-fix"]}
