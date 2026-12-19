@@ -1,0 +1,44 @@
+{
+	"emit-send-request:call": {
+		"agent-or-task": "task-42",
+		"unsent-text": {
+			"id": "unsent-cb0c3ee0",
+			"text": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"agent-or-task": "task-42"
+		},
+		"transcribed-text": {
+			"type": "transcribed-text",
+			"id": "transcribed-text:unsent-cb0c3ee0",
+			"source": "unsent-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"sourceId": "unsent-cb0c3ee0",
+			"agentOrTask": "task-42",
+			"agent-or-task": "task-42"
+		}
+	},
+	"emit-send-request:failure": {
+		"agent-or-task": "task-42",
+		"unsent-text": {
+			"id": "unsent-cb0c3ee0",
+			"text": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"agent-or-task": "task-42"
+		},
+		"transcribed-text": {
+			"type": "transcribed-text",
+			"id": "transcribed-text:unsent-other9999",
+			"source": "unsent-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"sourceId": "unsent-other9999",
+			"agentOrTask": "task-99",
+			"agent-or-task": "task-99"
+		}
+	}
+}

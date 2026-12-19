@@ -1,0 +1,40 @@
+{
+	"consume-transcription-receipt:call": {
+		"speech-transcription-request": {
+			"type": "speech-transcription-request",
+			"intent": "EmitSpeechTranscriptionRequest",
+			"id": "speech-transcription-request:unsent-cb0c3ee0",
+			"source": "unsent-text",
+			"sourceId": "unsent-cb0c3ee0",
+			"text": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42"
+		},
+		"transcription-receipt": {
+			"type": "transcription-receipt",
+			"intent": "ReceiveTranscriptionReceipt",
+			"id": "transcription-receipt:unsent-cb0c3ee0",
+			"source": "unsent-text",
+			"sourceId": "unsent-cb0c3ee0",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"status": "complete",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42"
+		}
+	},
+	"consume-transcription-receipt:failure": {
+		"speech-transcription-request": {
+			"type": "speech-transcription-request",
+			"intent": "EmitSpeechTranscriptionRequest",
+			"id": "speech-transcription-request:unsent-cb0c3ee0",
+			"source": "unsent-text",
+			"sourceId": "unsent-cb0c3ee0",
+			"text": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42"
+		}
+	}
+}

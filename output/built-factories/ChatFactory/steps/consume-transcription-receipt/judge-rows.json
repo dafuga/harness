@@ -1,0 +1,27 @@
+[
+	{
+		"id": "consume-transcription-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-transcription-receipt returns declared outputs [transcribed-text] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"speech-transcription-request",
+			"transcription-receipt"
+		],
+		"expectedOutputFields": [
+			"transcribed-text"
+		]
+	},
+	{
+		"id": "consume-transcription-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-transcription-receipt honors failurePolicy (stop) when the transcription-receipt is missing or invalid, producing no transcribed-text.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"speech-transcription-request",
+			"transcription-receipt"
+		]
+	}
+]

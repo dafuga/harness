@@ -1,0 +1,104 @@
+{
+	"read-messages:call": {
+		"actor": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"authenticated": true
+		},
+		"agent": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"agentId": "agent_789"
+		},
+		"task": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"target": "user_789"
+		},
+		"history": [
+			{
+				"id": "msg_001",
+				"stableId": "msg_001",
+				"messageId": "msg_001",
+				"account": "acct_123",
+				"instance": "inst_456",
+				"target": "user_789",
+				"sender": "agent_789",
+				"body": "Hello, how can I help?",
+				"text": "Hello, how can I help?",
+				"status": "read",
+				"sent": true,
+				"read": true,
+				"sentAt": "2026-12-20T10:00:00.000Z",
+				"readAt": "2026-12-20T10:01:00.000Z"
+			},
+			{
+				"id": "msg_002",
+				"stableId": "msg_002",
+				"messageId": "msg_002",
+				"account": "acct_123",
+				"instance": "inst_456",
+				"target": "user_789",
+				"sender": "user_789",
+				"body": "I need help with my appointment.",
+				"text": "I need help with my appointment.",
+				"status": "read",
+				"sent": true,
+				"read": true,
+				"sentAt": "2026-12-20T10:02:00.000Z",
+				"readAt": "2026-12-20T10:03:00.000Z"
+			},
+			{
+				"id": "msg_999",
+				"stableId": "msg_999",
+				"messageId": "msg_999",
+				"account": "acct_other",
+				"instance": "inst_456",
+				"target": "user_789",
+				"sender": "agent_789",
+				"body": "Another account message.",
+				"text": "Another account message.",
+				"status": "read",
+				"sent": true,
+				"read": true,
+				"sentAt": "2026-12-20T10:04:00.000Z",
+				"readAt": "2026-12-20T10:05:00.000Z"
+			}
+		]
+	},
+	"read-messages:failure": {
+		"actor": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"authenticated": false
+		},
+		"agent": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"agentId": "agent_789"
+		},
+		"task": {
+			"account": "acct_123",
+			"instance": "inst_456",
+			"target": "user_789"
+		},
+		"history": [
+			{
+				"id": "msg_001",
+				"stableId": "msg_001",
+				"messageId": "msg_001",
+				"account": "acct_123",
+				"instance": "inst_456",
+				"target": "user_789",
+				"sender": "agent_789",
+				"body": "Hello, how can I help?",
+				"text": "Hello, how can I help?",
+				"status": "read",
+				"sent": true,
+				"read": true,
+				"sentAt": "2026-12-20T10:00:00.000Z",
+				"readAt": "2026-12-20T10:01:00.000Z"
+			}
+		]
+	}
+}

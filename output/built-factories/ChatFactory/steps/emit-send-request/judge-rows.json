@@ -1,0 +1,29 @@
+[
+	{
+		"id": "emit-send-request:call",
+		"lane": "call",
+		"description": "Verify emit-send-request returns declared outputs [send-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-or-task",
+			"unsent-text",
+			"transcribed-text"
+		],
+		"expectedOutputFields": [
+			"send-request"
+		]
+	},
+	{
+		"id": "emit-send-request:failure",
+		"lane": "failure",
+		"description": "Verify emit-send-request honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-or-task",
+			"unsent-text",
+			"transcribed-text"
+		]
+	}
+]

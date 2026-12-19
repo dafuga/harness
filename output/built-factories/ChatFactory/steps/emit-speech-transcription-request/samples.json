@@ -1,0 +1,11 @@
+{
+	"emit-speech-transcription-request:call": {
+		"unsent-text": {
+			"id": "unsent-cb0c3ee0",
+			"text": "A draft reply that has not been sent yet.",
+			"status": "unsent",
+			"agent-or-task": "task-42"
+		}
+	},
+	"emit-speech-transcription-request:failure": {}
+}
