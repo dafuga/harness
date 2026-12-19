@@ -1,3 +1,4 @@
+import { TrackerNodeTransportError } from '../../../src/services/projects-sessions/tracker-node-service/TrackerNodeTransportError';
 import { once } from 'node:events';
 import { DatabaseSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
@@ -82,3 +83,48 @@ function spokeTransport() {
 	};
 	return { transport, state, operations, allowReceipt, allowPull };
 }
+
+test.each([503, 401, 504])(
+	'primary rechecks transient pull %i once before fencing launch jobs',
+	async (status) => {
+		const db = new DatabaseSync(':memory:');
+		const store = new TrackerPersistenceService(db, 'daniel-primary-mbp');
+		store.writeMeta({ hub_db_id: 'fixture-hub' });
+		const stop = new AbortController();
+		const errors = vi.fn();
+		const paths: string[] = [];
+		const page = { hub: 'fixture-hub', db_id: 'fixture-hub', ops: [], max: 0, last: 0 };
+		const loop = new TrackerSpokeLoopService({
+			store,
+			secret: 'synthetic-spoke-loop-key',
+			nodeScoped: true,
+			link: 'hub',
+			onError: errors,
+			async transport(req, signal) {
+				paths.push(req.pathAndQuery);
+				if (paths.length === 1) return page;
+				if (paths.length === 2 || status !== 503)
+					throw new TrackerNodeTransportError('fixture', status);
+				if (paths.length === 3) return page;
+				await once(signal, 'abort');
+				throw signal.reason;
+			}
+		});
+		const running = loop.run(stop.signal);
+		try {
+			await vi.waitFor(() => expect(errors.mock.calls.length || paths.length >= 4).toBeTruthy());
+			expect(paths.slice(0, 3)).toEqual(
+				Array.from(
+					{ length: status === 401 ? 2 : 3 },
+					(_, i) => '/sync/pull?since=0&wait=' + (i === 2 ? 0 : 25)
+				)
+			);
+			expect(loop.status().connected).toBe(status === 503);
+			expect(errors).toHaveBeenCalledTimes(status === 503 ? 0 : 1);
+		} finally {
+			stop.abort();
+			await running;
+			db.close();
+		}
+	}
+);
