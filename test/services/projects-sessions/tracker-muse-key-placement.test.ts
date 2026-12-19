@@ -216,7 +216,7 @@ test('host admission refuses Ember/Muse tasks when local Muse API key is missing
 			expect(admit(admissionNormalItem, intent, admissionRung)).toBeNull();
 			expect(admit(admissionEmberItem, intent, admissionRung)).toContain('Muse API key');
 			mkdirSync(join(root, '.config', 'muse'), { recursive: true, mode: 0o700 });
-			writeFileSync(join(root, '.config', 'muse', 'meta-api-key'), 'test-placeholder-key\n', {
+			writeFileSync(join(root, '.config', 'muse', 'auth.json'), '{"account":"synthetic"}\n', {
 				mode: 0o600
 			});
 			expect(admit(admissionEmberItem, intent, admissionRung)).toBeNull();

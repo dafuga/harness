@@ -6,7 +6,7 @@ import { controlledTrackerExecutable } from '../tracker-host-process-adapter/tra
 import { trackerEmberModel } from '../../../utils/agents-providers/parseTrackerModelSpec';
 import {
 	trackerHasPrivateMuseKey,
-	trackerMuseKeyPath
+	trackerMuseAuthPath
 } from '../../../utils/projects-sessions/trackerMuseKeyPath';
 import type { TrackerHostStartRequest } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
 import type {
@@ -14,7 +14,7 @@ import type {
 	TrackerManagedProfiles
 } from './trackerManagedHostLauncher.types';
 
-/** Muse uses the isolated native profile and receives its key only on standard input. */
+/** Muse uses the host account login (~/.config/muse/auth.json) with META_API_KEY unset. */
 export function trackerManagedMuseCommand(
 	profile: NonNullable<TrackerManagedProfiles['native']>,
 	input: TrackerHostStartRequest,
@@ -29,10 +29,10 @@ export function trackerManagedMuseCommand(
 		return undefined;
 	const installed = installedMuse();
 	if (!installed) return undefined;
-	const { muse, keyStdinFile } = installed;
+	const { muse, home } = installed;
 	return {
-		home: profile.profile,
-		keyStdinFile,
+		home,
+		muse: true,
 		argv: [
 			muse,
 			'exec',
@@ -42,7 +42,6 @@ export function trackerManagedMuseCommand(
 			trackerEmberModel,
 			'--reasoning-effort',
 			'max',
-			'--api-key-stdin',
 			'--prompt-file',
 			briefPath,
 			'--disable-approval',
@@ -63,11 +62,10 @@ export function trackerManagedMuseHold(now: number): string | null {
 
 function installedMuse() {
 	const account = homedir();
-	const keyStdinFile = trackerMuseKeyPath(account);
 	try {
-		if (!trackerHasPrivateMuseKey(keyStdinFile)) return undefined;
+		if (!trackerHasPrivateMuseKey(trackerMuseAuthPath(account))) return undefined;
 		const muse = controlledTrackerExecutable(join(account, '.local', 'bin', 'muse'));
-		return { muse, keyStdinFile };
+		return { muse, home: account };
 	} catch {
 		return undefined;
 	}

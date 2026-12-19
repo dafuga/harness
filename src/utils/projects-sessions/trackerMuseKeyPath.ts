@@ -7,6 +7,10 @@ export function trackerMuseKeyPath(home: string = homedir()): string {
 	return join(home, '.config', 'muse', 'meta-api-key');
 }
 
+export function trackerMuseAuthPath(home: string = homedir()): string {
+	return join(home, '.config', 'muse', 'auth.json');
+}
+
 export function trackerHasPrivateMuseKey(path: string): boolean {
 	const file = lstatSync(path, { throwIfNoEntry: false });
 	return Boolean(

@@ -5,7 +5,8 @@ umask 077
 run_dir=$1
 token=$2
 key_stdin_file=\${HARNESS_TRACKER_KEY_STDIN_FILE:-}
-unset HARNESS_TRACKER_KEY_STDIN_FILE
+muse_run=\${HARNESS_TRACKER_MUSE:-}
+unset HARNESS_TRACKER_KEY_STDIN_FILE HARNESS_TRACKER_MUSE
 shift 2
 remove_guest_auth() {
 	if [ "\${HARNESS_TRACKER_GUEST_AUTH_FILE:-}" = "$run_dir/guest-auth.json" ]; then
@@ -32,10 +33,16 @@ classify_muse_error() {
 		}'
 }
 run_muse() (
+	# Account login (~/.config/muse/auth.json) must never be overridden by META_API_KEY.
+	unset META_API_KEY
 	# Keep stdout on the pane and send stderr only to the status filter.
 	exec 3>&1
 	{
-		"$@" < "$key_stdin_file" 2>&1 1>&3 3>&-
+		if [ -n "$key_stdin_file" ]; then
+			"$@" < "$key_stdin_file" 2>&1 1>&3 3>&-
+		else
+			"$@" </dev/null 2>&1 1>&3 3>&-
+		fi
 		printf '%s\\n' "$?" > "$run_dir/muse-exit"
 	} | classify_muse_error > "$run_dir/startup-error"
 	muse_result=$(/bin/cat "$run_dir/muse-exit") || exit 125
@@ -51,7 +58,7 @@ on_signal() {
 	sig=$1
 	trap - 0 HUP INT TERM
 	finish_worker
-	[ -n "$key_stdin_file" ] || record_pane_tail
+	[ -n "$muse_run" ] || [ -n "$key_stdin_file" ] || record_pane_tail
 	[ -e "$run_dir/exit" ] || { printf '%s\\n' "$sig" > "$run_dir/exit.tmp" && /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"; }
 	exit "$sig"
 }
@@ -61,7 +68,7 @@ printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
 /bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
 began=$(/bin/date +%s)
 if "$HARNESS_EXECUTABLE" hygiene _start "$$" "$HARNESS_TRACKER_MAX_RUN_MINUTES"; then
-	if [ -n "$key_stdin_file" ]; then
+	if [ -n "$muse_run" ] || [ -n "$key_stdin_file" ]; then
 		run_muse "$@"
 	else
 		"$@"
@@ -73,7 +80,7 @@ else
 fi
 remove_guest_auth
 if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
-	if [ -n "$key_stdin_file" ]; then
+	if [ -n "$muse_run" ] || [ -n "$key_stdin_file" ]; then
 		[ -s "$run_dir/startup-error" ] ||
 			capture_pane | classify_muse_error > "$run_dir/startup-error"
 		[ -s "$run_dir/startup-error" ] ||
@@ -96,7 +103,7 @@ if [ "$result" -ne 0 ] && [ -n "\${HARNESS_TRACKER_PANE:-}" ]; then
 		capture_pane | /usr/bin/grep -iE '^[[:space:]]*(error|fatal):[[:space:]]' | /usr/bin/tail -n 1 |
 			/usr/bin/head -c 500 > "$run_dir/startup-error"
 	fi
-	if [ -z "$key_stdin_file" ] && [ ! -s "$run_dir/startup-error" ]; then record_pane_tail; fi
+	if [ -z "$muse_run" ] && [ -z "$key_stdin_file" ] && [ ! -s "$run_dir/startup-error" ]; then record_pane_tail; fi
 fi
 printf '%s\\n' "$result" > "$run_dir/exit.tmp"
 /bin/mv "$run_dir/exit.tmp" "$run_dir/exit"
