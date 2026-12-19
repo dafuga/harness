@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T17:55:30.559Z","name":"hub-feedback-receipt","goal":"POST feedback acknowledges only a correlated Tracker task write. Invalid, private, unavailable and pending feedback never receives a false confirmation.","template":"bug-fix","templateLineage":["bug-fix"]}

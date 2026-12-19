@@ -57,24 +57,24 @@ test('every bound backend API factory has a registered design and appears in Exp
 	}
 });
 
-test('dispatches FeedbackFactory and CloudGrantsFactory through hubApiFactoryDispatch', async () => {
-	const badFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+test('dispatches FeedbackServerFactory and CloudGrantsFactory through hubApiFactoryDispatch', async () => {
+	const badFeedback = await dispatchHubApiFactory('FeedbackServerFactory', {
 		request: new Request('https://hub.example/api/feedback', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ note: '', category: 'bug' })
 		})
 	});
-	expect(badFeedback.status).toBe(400);
+	expect(badFeedback.status).toBe(403);
 
-	const okFeedback = await dispatchHubApiFactory('FeedbackFactory', {
+	const okFeedback = await dispatchHubApiFactory('FeedbackServerFactory', {
 		request: new Request('https://hub.example/api/feedback', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ note: 'Factory dispatch works', category: 'idea', route: '/explore' })
 		})
 	});
-	expect(okFeedback.status).toBe(201);
+	expect(okFeedback.status).toBe(403);
 
 	const unconfiguredGrant = await dispatchHubApiFactory('CloudGrantsFactory', {
 		request: new Request('https://hub.example/api/cloud-grants/request', { method: 'POST' }),

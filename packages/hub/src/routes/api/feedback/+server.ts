@@ -1,3 +1,3 @@
 import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-export const POST = createFactoryRouteHandler('FeedbackFactory');
+export const POST = createFactoryRouteHandler('FeedbackServerFactory');

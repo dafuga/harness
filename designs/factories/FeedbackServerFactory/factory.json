@@ -1,0 +1,245 @@
+{
+	"schemaVersion": 1,
+	"name": "FeedbackServerFactory",
+	"summary": "Checks feedback and saves it for an agent to act on.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "authenticated account",
+		"readableData": []
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "check-feedback",
+			"summary": "Check the authenticated account and scope, validate the page key without query strings or private context, and reject private content before storage.",
+			"kind": "code",
+			"inputs": [
+				"feedback",
+				"actor"
+			],
+			"outputs": [
+				"checked-feedback"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "prepare-feedback-intent",
+			"summary": "Prepare a scoped Tracker task creation intent carrying a stable submission id and sanitized payload; do not call the feedback route recursively.",
+			"kind": "code",
+			"inputs": [
+				"checked-feedback"
+			],
+			"outputs": [
+				"feedback-intent",
+				"draft"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-feedback"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "confirm-feedback-receipt",
+			"summary": "Match the durable task receipt by account, submission id and payload. Never return received without confirmed task id. Retain draft on failure.",
+			"kind": "code",
+			"inputs": [
+				"feedback-intent",
+				"taskReceipt",
+				"actor"
+			],
+			"outputs": [
+				"received"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"prepare-feedback-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "feedback",
+				"type": "object",
+				"description": "Validated shape required: note, category, page key and stable submission id."
+			},
+			{
+				"name": "actor",
+				"type": "object",
+				"description": "Authenticated authorized account from trusted handler"
+			},
+			{
+				"name": "taskReceipt",
+				"type": "object",
+				"description": "Trusted durable Tracker task creation result bound to actor, submission id and payload"
+			}
+		],
+		"outputs": [
+			{
+				"name": "received",
+				"type": "string",
+				"description": "Confirmed receipt that the feedback was saved; output only after the calling handler confirms receipt."
+			},
+			{
+				"name": "feedback-intent",
+				"type": "object",
+				"description": "Scoped task intent to execute in host"
+			}
+		],
+		"errors": [
+			{
+				"code": "PRIVATE_CONTENT",
+				"when": "The feedback holds something private."
+			},
+			{
+				"code": "UNAUTHENTICATED",
+				"when": "There is no authenticated account or the account scope check fails."
+			},
+			{
+				"code": "INVALID_PAGE_KEY",
+				"when": "The page key contains a query string or private context."
+			},
+			{
+				"code": "RECEIPT_NOT_CONFIRMED",
+				"when": "The calling handler receipt for the saved feedback is not confirmed."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"received",
+			"rejected"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for feedback."
+			},
+			{
+				"id": "checking",
+				"description": "Checking account, scope, page key and private content."
+			},
+			{
+				"id": "intent-ready",
+				"description": "Checked feedback is ready as a typed save intent for the calling handler."
+			},
+			{
+				"id": "received",
+				"description": "Feedback saved and receipt confirmed."
+			},
+			{
+				"id": "rejected",
+				"description": "Feedback rejected before storage."
+			},
+			{
+				"id": "draft-retained",
+				"description": "Draft retained after a failure with no confirmed receipt."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "checking",
+				"on": "feedback-received"
+			},
+			{
+				"from": "checking",
+				"to": "intent-ready",
+				"on": "checks-passed"
+			},
+			{
+				"from": "checking",
+				"to": "rejected",
+				"on": "private-or-invalid-content"
+			},
+			{
+				"from": "checking",
+				"to": "draft-retained",
+				"on": "check-failed"
+			},
+			{
+				"from": "intent-ready",
+				"to": "received",
+				"on": "receipt-confirmed"
+			},
+			{
+				"from": "intent-ready",
+				"to": "draft-retained",
+				"on": "receipt-not-confirmed"
+			},
+			{
+				"from": "draft-retained",
+				"to": "checking",
+				"on": "retry"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "save-feedback",
+			"steps": [
+				"check-feedback",
+				"prepare-feedback-intent",
+				"confirm-feedback-receipt"
+			],
+			"description": "Check feedback, emit a typed save intent via POST /api/feedback for the calling handler, and output received only on confirmed receipt."
+		},
+		{
+			"name": "reject-and-retain-draft",
+			"steps": [
+				"check-feedback"
+			],
+			"description": "Reject private content, invalid page keys, or unauthenticated requests before storage and retain the draft on failure."
+		}
+	],
+	"failures": [
+		{
+			"action": "check-feedback",
+			"failure": "Feedback holds private content, the page key has a query string or private context, or the account is unauthenticated or out of scope.",
+			"handling": "Reject before storage, retain the draft on failure, and use no fallback to sample data."
+		},
+		{
+			"action": "prepare-feedback-intent",
+			"failure": "A typed save intent cannot be produced from the checked feedback.",
+			"handling": "Retain the draft and do not output received."
+		},
+		{
+			"action": "confirm-feedback-receipt",
+			"failure": "The calling handler receipt is not confirmed.",
+			"handling": "Do not output received and retain the draft."
+		}
+	],
+	"data": [
+		{
+			"name": "feedback",
+			"owner": "harness-hub",
+			"fields": [
+				"content",
+				"pageKey",
+				"account",
+				"scope",
+				"status",
+				"receipt"
+			],
+			"persistence": "database"
+		}
+	]
+}

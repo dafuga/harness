@@ -4,8 +4,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import FeedbackWidget from '../../built/components/feedback/FeedbackWidget.svelte';
-	import type { FeedbackSubmission } from '../../built/components/feedback/FeedbackWidget.types';
-	import { buildFeedbackRequest } from './hubFeedbackState';
+	import { feedbackSender } from '../../lib/factories/FeedbackFactory';
 
 	let { docked = true }: { docked?: boolean } = $props();
 	let viewportWidth = $state(1440);
@@ -33,26 +32,13 @@
 		};
 	});
 
-	async function submitFeedback(payload: FeedbackSubmission) {
-		const req = buildFeedbackRequest(payload);
-		const res = await fetch(req.url, {
-			method: req.method,
-			headers: req.headers,
-			body: req.body
-		});
-		if (!res.ok) throw new Error(`Feedback submit failed (${res.status})`);
-	}
+	const submitFeedback = feedbackSender();
 </script>
 
 <!-- Bottom clearance band so floating buttons never cover lower page actions on 390px phones. -->
 <hx-div class="hf-band" aria-hidden="true"></hx-div>
 <hx-div class="hf-dock" data-docked={docked ? 'true' : 'false'}>
-	<FeedbackWidget
-		route={page.url.pathname}
-		{viewportWidth}
-		{panelOpen}
-		onSubmit={submitFeedback}
-	/>
+	<FeedbackWidget route={page.url.pathname} {viewportWidth} {panelOpen} onSubmit={submitFeedback} />
 </hx-div>
 
 <style>

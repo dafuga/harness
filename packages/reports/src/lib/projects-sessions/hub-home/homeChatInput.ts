@@ -28,6 +28,7 @@ export const homeChatInput = z
 		agentId: id,
 		itemId: id,
 		kind: z.enum([
+			'feedback',
 			'task-done',
 			'task-reopen',
 			'note',
@@ -48,6 +49,14 @@ export const homeChatInput = z
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine(
+		(v) =>
+			v.kind !== 'feedback' ||
+			(v.itemId === 'feedback' &&
+				v.agentId === 'cos' &&
+				v.question === null &&
+				v.text.startsWith('[Hub '))
+	)
 	.refine((v) => (v.taskVersion !== undefined) === v.kind.startsWith('task-'))
 	.refine((v) => (v.undoOf !== undefined) === (v.kind === 'task-reopen'))
 	.refine(

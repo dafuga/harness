@@ -7,7 +7,10 @@ export function hubFeedbackVisible(routeId: string | null, signedIn: boolean): b
 }
 
 /** @pure Builds the POST request payload for the Hub feedback endpoint. */
-export function buildFeedbackRequest(payload: FeedbackSubmission): {
+export function buildFeedbackRequest(
+	payload: FeedbackSubmission,
+	id: string = crypto.randomUUID()
+): {
 	url: string;
 	method: 'POST';
 	headers: Record<string, string>;
@@ -17,6 +20,11 @@ export function buildFeedbackRequest(payload: FeedbackSubmission): {
 		url: '/api/feedback',
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(payload)
+		body: JSON.stringify({
+			id,
+			note: payload.note.trim(),
+			category: payload.category,
+			route: '/' + (payload.route.split(/[?#]/)[0].split('/')[1] || '')
+		})
 	};
 }
