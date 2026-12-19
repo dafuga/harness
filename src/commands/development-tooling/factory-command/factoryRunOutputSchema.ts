@@ -52,3 +52,23 @@ export function inferOutputSchema(
 	}
 	return inferPrimitiveSchema(sample);
 }
+
+export const uiFileBundle = z.strictObject({
+	files: z
+		.array(z.strictObject({ path: z.string(), content: z.string().max(1048576) }))
+		.min(1)
+		.max(100)
+});
+// Ask for structured files at the provider boundary. The generated step consumes JSON text.
+const uiCode = z.strictObject({ 'ui-part-code': uiFileBundle });
+const uiPrompt =
+	'Return ui-part-code as an object with a files array covering every judge row in wave dependency order. For each prepared target use its exact path and the complete Svelte source as content. Implement accessible landmarks and labels. No Markdown or bare module text.';
+
+export const uiCodeFields = {
+	schema: uiCode,
+	prompt: uiPrompt,
+	hint: '',
+	restore: (data: unknown) => ({
+		'ui-part-code': JSON.stringify(uiCode.parse(data)['ui-part-code'])
+	})
+};

@@ -147,7 +147,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		].join('\n');
 
 	return [
-		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}.',
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');
