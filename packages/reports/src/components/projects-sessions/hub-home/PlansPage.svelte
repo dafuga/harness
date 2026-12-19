@@ -1,0 +1,38 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import '$reports/lib/styles/hub-home/opus-home.css';
+	import PlanCard from './PlanCard.svelte';
+	let {
+		plans,
+		agents,
+		open
+	}: { plans: HomePlan[] | null; agents: HomeAgent[] | null; open: (id: string) => void } =
+		$props();
+	const summary = $derived(planCards(plans ?? [], agents ?? []));
+</script>
+
+<hx-section class="oh-page" aria-label="Plans" data-harness-component="plans-page">
+	{#if !plans}<hx-p role="status">Plans unavailable.</hx-p>
+	{:else if !plans.length}<hx-p>No plans yet.</hx-p>
+	{:else}
+		<hx-p role="status"
+			>{plans.length}
+			{plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p
+		>
+		<hx-div class="cards">
+			{#each summary.cards as card (card.plan.id)}<PlanCard {card} {open} />{/each}
+		</hx-div>
+	{/if}
+</hx-section>
+
+<style>
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+		gap: 14px;
+		align-items: start;
+	}
+</style>
