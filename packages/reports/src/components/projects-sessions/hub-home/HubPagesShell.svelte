@@ -21,6 +21,7 @@
 		activePage,
 		scope,
 		alerts,
+		pageScope = false,
 		mockMode = false,
 		tiles = [],
 		onNavigate,
@@ -36,6 +37,7 @@
 		activePage: HubPageId;
 		scope: HubScope;
 		alerts: HubGlobalAlerts;
+		pageScope?: boolean;
 		mockMode?: boolean;
 		tiles?: HubDashboardTile[];
 		onNavigate: (page: HubPageId) => void;
@@ -84,7 +86,7 @@
 	const workPages = PAGES.filter((page) => WORK_IDS.includes(page.id));
 
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? '');
-	const scoped = $derived(SCOPED_PAGES.includes(activePage));
+	const scoped = $derived(!pageScope && SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
 
 	// Badges and alerts always count both areas, so they do not change with the scope.

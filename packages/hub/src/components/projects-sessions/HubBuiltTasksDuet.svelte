@@ -41,6 +41,7 @@
 		now,
 		send,
 		receipt,
+		layout = 'board',
 		splitWorkPersonal = true
 	}: HubBuiltTasksDuetProps = $props();
 	let legacy = $state(false);
@@ -203,6 +204,7 @@
 {/if}
 {#if !legacy}
 	<TasksPage
+		{layout}
 		{tasks}
 		scope={duetScope}
 		{splitWorkPersonal}

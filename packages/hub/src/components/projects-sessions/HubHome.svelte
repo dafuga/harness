@@ -28,6 +28,7 @@
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
+	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
@@ -175,7 +176,7 @@
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot?.scheduled??null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} openChat={cosChat.open} />{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={false} now={view.now} send={source.send} receipt={source.receipt} />{/snippet}
+{#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/snippet}
 <hx-div class="home-scheme">
 	{#if needsOnly}
 		<hx-div class="home-page hh-home">
@@ -191,6 +192,7 @@
 	{:else}
 		<hx-div data-harness-component="hub-home">
 			<HubPersonalWorkspace
+				accountId={session.actor?.id}
 				accountName={session.actor?.name}
 				bind:this={workspace}
 				{view}

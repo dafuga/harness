@@ -68,4 +68,5 @@ export interface HubBuiltTasksDuetProps {
 	send: SendHomeChat;
 	receipt?: (id: string) => Promise<HomeChatReceipt>;
 	splitWorkPersonal?: boolean;
+	layout?: 'board' | 'list';
 }
