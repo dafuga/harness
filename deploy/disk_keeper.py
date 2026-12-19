@@ -232,7 +232,13 @@ def files(home, cutoff):
 
 def _measure_dir(label, path, timeout):
     try:
-        size = int(command('du', '-skx', path, timeout=timeout).split()[0])
+        res = subprocess.run(['du', '-skx', str(path)], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, timeout=timeout, text=True,
+                             stdin=subprocess.DEVNULL)
+        out = res.stdout.strip()
+        if not out:
+            return ('error', 0, label)
+        size = int(out.split()[0])
         return ('ok', size, label)
     except subprocess.TimeoutExpired:
         return ('timeout', 0, label)

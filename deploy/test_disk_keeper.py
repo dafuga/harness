@@ -92,25 +92,28 @@ class Keeper(unittest.TestCase):
             (self.home / rel).mkdir(parents=True, exist_ok=True)
 
         fake_kb = {
-            str(self.home / 'projects'): '740000000\tprojects',
-            str(self.home / keeper.ATTEMPTS): '427000000\tattempts',
-            str(self.home / '.codex'): '80000000\t.codex',
-            str(self.home / '.local/state/tracker'): '66000000\ttracker',
+            str(self.home / 'projects'): (0, '740000000\tprojects\n'),
+            str(self.home / keeper.ATTEMPTS): (0, '427000000\tattempts\n'),
+            str(self.home / '.codex'): (0, '80000000\t.codex\n'),
+            # Non-zero exit from a single TCC-protected subdir still produces valid stdout
+            str(self.home / 'Library/Application Support'): (1, '79000000\tLibrary/Application Support\n'),
         }
 
-        def fake_cmd(*args, timeout=30):
+        def fake_run(args, **kwargs):
             target = str(args[2])
-            if target == str(self.home / 'Library/Application Support'):
-                raise subprocess.TimeoutExpired(args, timeout)
-            return fake_kb[target]
+            if target == str(self.home / '.local/state/tracker'):
+                raise subprocess.TimeoutExpired(args, kwargs.get('timeout', 30))
+            rc, out = fake_kb[target]
+            return SimpleNamespace(returncode=rc, stdout=out)
 
-        with patch.object(keeper, 'command', side_effect=fake_cmd):
+        with patch.object(keeper.subprocess, 'run', side_effect=fake_run):
             report = keeper.largest(self.home, timeout=120)
         self.assertIn('projects 757.8 GB', report)
         self.assertIn(f'{keeper.ATTEMPTS} 437.2 GB', report)
+        self.assertIn('Library/Application Support 80.9 GB', report)
         self.assertLess(report.index('projects'), report.index(keeper.ATTEMPTS))
         self.assertLess(report.index(keeper.ATTEMPTS), report.index('.codex'))
-        self.assertIn('timed out: Library/Application Support', report)
+        self.assertIn('timed out: .local/state/tracker', report)
 
     def test_chrome_and_packages(self):
         clone = self.plant('X/com.google.Chrome.code_sign_clone/code_sign_clone.a1/'
