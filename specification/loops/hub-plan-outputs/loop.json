@@ -2,7 +2,7 @@
 	"name": "hub-plan-outputs",
 	"goal": "UI plan commit must use the four outputs of that run in their actual directory, refusing unrelated files.",
 	"createdAt": "2026-12-19T19:09:04.582Z",
-	"updatedAt": "2026-12-19T19:09:04.582Z",
+	"updatedAt": "2026-12-19T19:16:42.365Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:15:28.871Z",
+			"evidence": "NumberTile committed basenames instead of the paths the writer emitted."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:15:31.628Z",
+			"evidence": "Test the real live adapter against a local git fixture, proving unrelated files are denied."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:16:01.322Z",
+			"evidence": "Local commit refused an output of the run."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:16:06.439Z",
+			"evidence": "Map only the complete emitted quartet for a unique run."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-19T19:16:42.365Z",
+			"evidence": "Unchanged local commit regression passed. 60 focused tests green. Primary NumberTile committed all four outputs."
 		},
 		{
 			"id": "siblings",
