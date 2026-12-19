@@ -1,6 +1,6 @@
 import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accounts-access/serveCredentialBroker.types';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { request } from 'node:http';
+import { agentRequest } from './protected-flow/disposable/agent';
 import { join } from 'node:path';
 import { afterAll } from 'vitest';
 import { VaultBrokerClientAdapter } from '../../../src/adapters/accounts-access/VaultBrokerClientAdapter';
@@ -199,19 +199,4 @@ export async function privateBrowserExecutorFixture(
 	};
 }
 
-export function agentRequest(
-	socketPath: string,
-	path: string,
-	method = 'POST'
-): Promise<[number | undefined, object]> {
-	return new Promise((resolve, reject) => {
-		const call = request({ socketPath, path, method }, (response) => {
-			let body = '';
-			response.setEncoding('utf8');
-			response.on('data', (chunk: string) => (body += chunk));
-			response.on('end', () => resolve([response.statusCode, JSON.parse(body) as object]));
-		});
-		call.once('error', reject);
-		call.end();
-	});
-}
+export { agentRequest };

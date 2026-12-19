@@ -17,7 +17,7 @@ import type { GrantEnv } from '../../../../packages/hub/src/routes/api/cloud-gra
 import { VaultExecutorKeyRepository } from '../../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { serveCredentialBroker } from '../../../../src/workflows/accounts-access/serveCredentialBroker';
 import { protectedProfileContainer } from '../../protectedProfileContainer';
-import { agentRequest } from '../broker';
+import { agentRequest } from './disposable/agent';
 
 const origin = 'https://pb-mac.novaylo.com';
 const worker = 'https://harness-tracker-hub-duet-test.danielfugere28.workers.dev';
