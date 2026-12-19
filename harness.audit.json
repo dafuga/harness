@@ -53,6 +53,10 @@
 		{
 			"path": "packages/factory-runtime/",
 			"reason": "Factory runtime workspace runs its strict library audit through root check:factory-runtime."
+		},
+		{
+			"path": "packages/e2e-gate/",
+			"reason": "E2E gate workspace runs its strict library audit through root check:e2e-gate."
 		}
 	]
 }
