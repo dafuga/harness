@@ -1,0 +1,112 @@
+{
+	"decide-sign-in-state:call": {
+		"sign-in-state": {
+			"status": "signed-in",
+			"accountId": "acct_1001",
+			"authenticated": true,
+			"userApproved": true,
+			"provider": "primary-identity-provider",
+			"providerVerified": true,
+			"sessionExpiresAt": "2099-06-01T12:00:00.000Z",
+			"wrongAttempts": 0,
+			"maxWrongAttempts": 5
+		},
+		"device-code": {
+			"code": "482913",
+			"expiresAt": "2099-06-01T12:05:00.000Z",
+			"verified": true,
+			"attemptsRemaining": 4
+		},
+		"linked-devices": [
+			{
+				"id": "device-phone-1",
+				"name": "Primary Phone",
+				"trusted": true
+			},
+			{
+				"id": "device-laptop-1",
+				"name": "Work Laptop",
+				"trusted": true
+			}
+		]
+	},
+	"decide-sign-in-state:failure": {
+		"sign-in-state": {
+			"status": "waiting-for-code",
+			"accountId": "acct_1001",
+			"userApproved": true,
+			"provider": "primary-identity-provider",
+			"providerVerified": true,
+			"sessionExpiresAt": "2099-06-01T12:00:00.000Z",
+			"wrongAttempts": 0,
+			"maxWrongAttempts": 5
+		},
+		"device-code": {
+			"code": "000000",
+			"expiresAt": "2000-01-01T00:00:00.000Z",
+			"verified": false
+		},
+		"linked-devices": [
+			{
+				"id": "device-phone-1",
+				"name": "Primary Phone",
+				"trusted": true
+			}
+		]
+	},
+	"decide-sign-in-state:transition": {
+		"sign-in-state": {
+			"status": "waiting-for-code",
+			"accountId": "acct_1001",
+			"userApproved": true,
+			"provider": "primary-identity-provider",
+			"providerVerified": true,
+			"sessionExpiresAt": "2099-06-01T12:00:00.000Z",
+			"wrongAttempts": 1,
+			"maxWrongAttempts": 5
+		},
+		"device-code": {
+			"code": "731204",
+			"expiresAt": "2099-06-01T12:05:00.000Z",
+			"verified": true,
+			"attemptsRemaining": 4
+		},
+		"linked-devices": [
+			{
+				"id": "device-phone-1",
+				"name": "Primary Phone",
+				"trusted": true
+			},
+			{
+				"id": "device-laptop-1",
+				"name": "Work Laptop",
+				"trusted": true
+			}
+		]
+	},
+	"decide-sign-in-state:flow-replay": {
+		"sign-in-state": {
+			"status": "waiting-for-code",
+			"accountId": "acct_2002",
+			"userApproved": true,
+			"provider": "primary-identity-provider",
+			"providerVerified": true,
+			"sessionExpiresAt": "2099-06-01T12:00:00.000Z",
+			"wrongAttempts": 0,
+			"maxWrongAttempts": 5
+		},
+		"device-code": {
+			"code": "905617",
+			"expiresAt": "2099-06-01T12:05:00.000Z",
+			"verified": true,
+			"attemptsRemaining": 5
+		},
+		"linked-devices": [
+			{
+				"id": "device-phone-2",
+				"name": "Primary Phone",
+				"trusted": true
+			}
+		]
+	}
+}

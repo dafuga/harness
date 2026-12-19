@@ -1,0 +1,51 @@
+{
+	"list-and-create-devices:call": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google"
+		},
+		"new-device-public-key": "MFkwEwYHKoZIzIz0ODQgsAAwScBQAwEgASBsamplePublicKeyForNewDevice001",
+		"$actions": {
+			"GET /api/account/devices:list": {
+				"reply": {
+					"devices": [
+						{
+							"deviceId": "device-001",
+							"account": "daniel@example.com",
+							"email": "daniel@example.com",
+							"status": "linked"
+						}
+					]
+				}
+			},
+			"POST /api/account/devices:create": {
+				"reply": {
+					"device": {
+						"deviceId": "device-mfkweyhkoziziz0",
+						"account": "daniel@example.com",
+						"email": "daniel@example.com",
+						"publicKey": "MFkwEwYHKoZIzIz0ODQgsAAwScBQAwEgASBsamplePublicKeyForNewDevice001",
+						"status": "linked"
+					}
+				}
+			}
+		}
+	},
+	"list-and-create-devices:failure": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2000-01-01T00:00:00.000Z",
+			"provider": "google"
+		},
+		"new-device-public-key": "MFkwEwYHKoZIzIz0ODQgsAAwScBQAwEgASBsamplePublicKeyForNewDevice001"
+	}
+}

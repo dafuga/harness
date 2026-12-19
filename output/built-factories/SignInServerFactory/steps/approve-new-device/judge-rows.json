@@ -1,0 +1,49 @@
+[
+	{
+		"id": "approve-new-device:call",
+		"lane": "call",
+		"description": "Verify approve-new-device returns declared outputs [linked-device] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"new-device-public-key",
+			"connected-device-approval"
+		],
+		"expectedOutputFields": [
+			"linked-device"
+		]
+	},
+	{
+		"id": "approve-new-device:failure-session-expired",
+		"lane": "failure",
+		"description": "Verify approve-new-device fails with SESSION_EXPIRED when the connected-device approval is no longer valid and produces no linked-device.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"new-device-public-key",
+			"connected-device-approval"
+		]
+	},
+	{
+		"id": "approve-new-device:failure-account-scope-mismatch",
+		"lane": "failure",
+		"description": "Verify approve-new-device fails with ACCOUNT_SCOPE_MISMATCH when connected-device-approval belongs to a different account and produces no linked-device.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"new-device-public-key",
+			"connected-device-approval"
+		]
+	},
+	{
+		"id": "approve-new-device:failure-device-removed",
+		"lane": "failure",
+		"description": "Verify approve-new-device fails with DEVICE_REMOVED when the approving connected device was removed and produces no linked-device.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"new-device-public-key",
+			"connected-device-approval"
+		]
+	}
+]

@@ -1,0 +1,415 @@
+{
+  "schemaVersion": 1,
+  "name": "SignInServerFactory",
+  "summary": "Google sign-in, sessions and connected devices for Harness Hub on the server side, without seeing the keys that unlock user data.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "auth_sessions"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "POST /api/auth/google",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "GET /api/auth/status",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "POST /api/auth/logout",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "POST /api/auth/native/approve",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "GET /api/account/devices",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "POST /api/account/devices",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    },
+    {
+      "action": "POST /api/account/devices/approve",
+      "scope": "account",
+      "limits": {
+        "maxPerRun": 10
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-google-sign-in",
+      "summary": "Verify Google sign-in through the existing Hub handler, preserving provider checks, account scope and session expiry, and write the session and email proof.",
+      "kind": "code",
+      "inputs": [
+        "google-sign-in"
+      ],
+      "outputs": [
+        "session",
+        "email-proof"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": [
+        "POST /api/auth/google"
+      ]
+    },
+    {
+      "id": "check-session-status",
+      "summary": "Check the current auth status for the account-scoped session before any read or write.",
+      "kind": "code",
+      "inputs": [
+        "session"
+      ],
+      "outputs": [
+        "session-status"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-google-sign-in"
+      ],
+      "outsideActions": [
+        "GET /api/auth/status"
+      ]
+    },
+    {
+      "id": "approve-new-device",
+      "summary": "Approve a new device from its public key only after approval from a connected device, preserving user approval and never handling private device keys.",
+      "kind": "code",
+      "inputs": [
+        "new-device-public-key",
+        "connected-device-approval"
+      ],
+      "outputs": [
+        "linked-device"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-session-status"
+      ],
+      "outsideActions": [
+        "POST /api/auth/native/approve",
+        "POST /api/account/devices/approve"
+      ]
+    },
+    {
+      "id": "list-and-create-devices",
+      "summary": "List connected devices and register a new linked device for the verified account scope.",
+      "kind": "code",
+      "inputs": [
+        "session",
+        "new-device-public-key"
+      ],
+      "outputs": [
+        "devices",
+        "linked-device"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "approve-new-device"
+      ],
+      "outsideActions": [
+        "GET /api/account/devices",
+        "POST /api/account/devices"
+      ]
+    },
+    {
+      "id": "logout-or-end-session",
+      "summary": "Log out the session, or end it at once when its device was removed.",
+      "kind": "code",
+      "inputs": [
+        "session"
+      ],
+      "outputs": [
+        "signed-out-session"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "list-and-create-devices"
+      ],
+      "outsideActions": [
+        "POST /api/auth/logout"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "google-sign-in",
+        "type": "string",
+        "description": "Google sign-in credential verified by the existing provider checks."
+      },
+      {
+        "name": "new-device-public-key",
+        "type": "string",
+        "description": "Public key of the new device; private device keys are never received or exposed."
+      },
+      {
+        "name": "connected-device-approval",
+        "type": "string",
+        "description": "Approval from a connected device for the new device."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "session",
+        "type": "string",
+        "description": "The established account-scoped session, without session credentials, codes or provider tokens."
+      },
+      {
+        "name": "devices",
+        "type": "array",
+        "description": "The list of linked devices for the account, without private device keys or secrets."
+      }
+    ],
+    "errors": [
+      {
+        "code": "GOOGLE_REFUSED",
+        "when": "Google refuses sign-in; the user stays signed out and is told so."
+      },
+      {
+        "code": "DEVICE_REMOVED",
+        "when": "The device was removed; its session ends at once."
+      },
+      {
+        "code": "SESSION_EXPIRED",
+        "when": "The session has expired and must not be used."
+      },
+      {
+        "code": "ACCOUNT_SCOPE_MISMATCH",
+        "when": "Account or scope checks fail before a read or write."
+      }
+    ]
+  },
+  "states": {
+    "initial": "signed-out",
+    "terminal": [
+      "signed-out",
+      "session-ended"
+    ],
+    "nodes": [
+      {
+        "id": "signed-out",
+        "description": "No session exists for the account."
+      },
+      {
+        "id": "authenticating",
+        "description": "Google sign-in is being verified."
+      },
+      {
+        "id": "signed-in",
+        "description": "A valid account-scoped session exists."
+      },
+      {
+        "id": "device-pending-approval",
+        "description": "A new device awaits approval from a connected device."
+      },
+      {
+        "id": "session-ended",
+        "description": "The session has ended by logout, expiry or device removal."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "signed-out",
+        "to": "authenticating",
+        "on": "google-sign-in-started"
+      },
+      {
+        "from": "authenticating",
+        "to": "signed-in",
+        "on": "google-sign-in-verified"
+      },
+      {
+        "from": "authenticating",
+        "to": "signed-out",
+        "on": "google-refused"
+      },
+      {
+        "from": "signed-in",
+        "to": "device-pending-approval",
+        "on": "new-device-public-key-submitted"
+      },
+      {
+        "from": "device-pending-approval",
+        "to": "signed-in",
+        "on": "connected-device-approval-granted"
+      },
+      {
+        "from": "signed-in",
+        "to": "session-ended",
+        "on": "logout"
+      },
+      {
+        "from": "signed-in",
+        "to": "session-ended",
+        "on": "session-expired"
+      },
+      {
+        "from": "signed-in",
+        "to": "session-ended",
+        "on": "device-removed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "google-sign-in",
+      "steps": [
+        "verify-google-sign-in",
+        "check-session-status"
+      ],
+      "description": "Verify Google sign-in and confirm the account-scoped session status before any session use."
+    },
+    {
+      "name": "device-approval",
+      "steps": [
+        "check-session-status",
+        "approve-new-device",
+        "list-and-create-devices"
+      ],
+      "description": "Approve a new device by public key with connected-device approval, then list linked devices."
+    },
+    {
+      "name": "session-end",
+      "steps": [
+        "logout-or-end-session"
+      ],
+      "description": "End the session on logout, expiry, or removal of its device."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-google-sign-in",
+      "failure": "Google refuses sign-in.",
+      "handling": "Stay signed out and say so; create no session."
+    },
+    {
+      "action": "logout-or-end-session",
+      "failure": "The device was removed.",
+      "handling": "End its session at once."
+    },
+    {
+      "action": "approve-new-device",
+      "failure": "Approval from a connected device is missing.",
+      "handling": "Do not link the device and preserve user approval."
+    },
+    {
+      "action": "check-session-status",
+      "failure": "Account or scope check fails, or the session expired.",
+      "handling": "Stop before any read or write; never fall back to sample data and never expose private device keys, session credentials, codes or provider tokens."
+    },
+    {
+      "action": "POST /api/auth/google",
+      "failure": "Google refuses sign-in.",
+      "handling": "Stay signed out and say so; create no session and expose no provider tokens."
+    },
+    {
+      "action": "GET /api/auth/status",
+      "failure": "Account or scope check fails, or the session expired.",
+      "handling": "Stop before any read or write; never fall back to sample data and never expose private device keys, session credentials, codes or provider tokens."
+    },
+    {
+      "action": "POST /api/auth/native/approve",
+      "failure": "Approval from a connected device is missing or invalid.",
+      "handling": "Do not link the device and preserve user approval; never handle private device keys."
+    },
+    {
+      "action": "POST /api/account/devices/approve",
+      "failure": "Approval from a connected device is missing or invalid.",
+      "handling": "Do not link the device and preserve user approval; never handle private device keys."
+    },
+    {
+      "action": "GET /api/account/devices",
+      "failure": "Account or scope check fails, or the session expired.",
+      "handling": "Stop before any read or write; never expose private device keys or secrets."
+    },
+    {
+      "action": "POST /api/account/devices",
+      "failure": "Device registration fails, or account or scope checks fail.",
+      "handling": "Do not link the device; stop before any read or write and never expose private device keys or secrets."
+    },
+    {
+      "action": "POST /api/auth/logout",
+      "failure": "The device was removed, or the session expired.",
+      "handling": "End its session at once and stay signed out."
+    }
+  ],
+  "data": [
+    {
+      "name": "auth_sessions",
+      "owner": "account",
+      "fields": [
+        "accountId",
+        "scope",
+        "deviceId",
+        "expiresAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "linked-devices",
+      "owner": "account",
+      "fields": [
+        "accountId",
+        "deviceId",
+        "publicKey",
+        "approved"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "email-proofs",
+      "owner": "account",
+      "fields": [
+        "accountId",
+        "emailProof",
+        "expiresAt"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

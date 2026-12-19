@@ -1,0 +1,24 @@
+{
+	"check-session-status:call": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	},
+	"check-session-status:failure": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2000-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	}
+}

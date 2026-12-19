@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "name": "SignInFactory",
+  "summary": "SignInFactory on the App side of Harness Hub decides between signed out, waiting for a code and signed in, and connects new devices through pure projections and request intents using the existing SignInServerFactory contracts, with no writes.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "user",
+    "readableData": [
+      "sign-in-state",
+      "linked-devices"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "decide-sign-in-state",
+      "summary": "Decide signed-out, waiting-for-code or signed-in from the sign-in state, linked devices and code from the new device; produce what the sign-in page shows and the request to send as a pure projection and intent, preserving session expiry, account scope, user approval and provider checks, with no network or storage side effects and no writes.",
+      "kind": "code",
+      "inputs": [
+        "sign-in-state",
+        "device-code",
+        "linked-devices"
+      ],
+      "outputs": [
+        "sign-in-page-view",
+        "sign-in-request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "sign-in-state",
+        "type": "object",
+        "description": "The current sign-in state for the account scope, including session expiry, without session credentials."
+      },
+      {
+        "name": "device-code",
+        "type": "string",
+        "description": "The code from the new device."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "sign-in-page-view",
+        "type": "object",
+        "description": "What the sign-in page shows for the signed-out, waiting-for-code or signed-in state, never exposing private device keys, session credentials, codes or provider tokens."
+      },
+      {
+        "name": "sign-in-request",
+        "type": "object",
+        "description": "The request to send to SignInServerFactory as an intent only, never exposing private device keys, session credentials, codes or provider tokens."
+      }
+    ],
+    "errors": [
+      {
+        "code": "CODE_EXPIRED",
+        "when": "The code from the new device has expired."
+      },
+      {
+        "code": "TOO_MANY_WRONG_CODES",
+        "when": "Three wrong codes have been entered."
+      },
+      {
+        "code": "SESSION_EXPIRED",
+        "when": "The sign-in session has expired."
+      },
+      {
+        "code": "SENSITIVE_DATA",
+        "when": "An output would expose a private device key, session credential, code or provider token."
+      }
+    ]
+  },
+  "states": {
+    "initial": "signed-out",
+    "terminal": [
+      "signed-in"
+    ],
+    "nodes": [
+      {
+        "id": "signed-out",
+        "description": "Signed out: no valid session for the account scope, so the sign-in page is shown and a new device can be connected."
+      },
+      {
+        "id": "waiting-for-code",
+        "description": "Waiting for a code from a new device before the device is connected and sign-in completes."
+      },
+      {
+        "id": "signed-in",
+        "description": "Signed in: a valid, unexpired session exists within the account scope."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "signed-out",
+        "to": "signed-in",
+        "on": "valid-sign-in-state"
+      },
+      {
+        "from": "signed-out",
+        "to": "waiting-for-code",
+        "on": "new-device-connection-requested"
+      },
+      {
+        "from": "waiting-for-code",
+        "to": "signed-in",
+        "on": "correct-code-and-valid-session"
+      },
+      {
+        "from": "waiting-for-code",
+        "to": "waiting-for-code",
+        "on": "code-expired"
+      },
+      {
+        "from": "waiting-for-code",
+        "to": "waiting-for-code",
+        "on": "three-wrong-codes"
+      },
+      {
+        "from": "signed-in",
+        "to": "signed-out",
+        "on": "session-expired"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "signed-out-and-connect-new-device",
+      "steps": [
+        "decide-sign-in-state"
+      ],
+      "description": "When signed out, show the sign-in page and emit the request intent for connecting a new device, preserving user approval and existing provider checks."
+    },
+    {
+      "name": "waiting-for-code",
+      "steps": [
+        "decide-sign-in-state"
+      ],
+      "description": "Show the waiting-for-code view while awaiting the code from the new device; a correct code with a valid session moves to signed-in."
+    },
+    {
+      "name": "code-expired",
+      "steps": [
+        "decide-sign-in-state"
+      ],
+      "description": "When the code expired, offer a new one and emit only a new-code request intent."
+    },
+    {
+      "name": "three-wrong-codes",
+      "steps": [
+        "decide-sign-in-state"
+      ],
+      "description": "After three wrong codes, cancel the current code and show a new one, staying in waiting-for-code."
+    },
+    {
+      "name": "signed-in-and-session-expiry",
+      "steps": [
+        "decide-sign-in-state"
+      ],
+      "description": "Show the signed-in view while the session is valid for the account scope; on session expiry return to the signed-out view."
+    }
+  ],
+  "failures": [
+    {
+      "action": "submit-device-code",
+      "failure": "The code expired.",
+      "handling": "Offer a new code, keep the waiting-for-code view, and emit only a new-code request intent."
+    },
+    {
+      "action": "submit-device-code",
+      "failure": "Three wrong codes were entered.",
+      "handling": "Cancel the current code and show a new one."
+    },
+    {
+      "action": "evaluate-sign-in-state",
+      "failure": "The session expired.",
+      "handling": "Return to the signed-out view for the same account scope instead of showing signed-in."
+    },
+    {
+      "action": "send-request",
+      "failure": "User approval or an existing provider check has not passed.",
+      "handling": "Preserve the approval and provider checks, do not treat the intent as executed, and keep the signed-out or waiting-for-code view."
+    },
+    {
+      "action": "build-page-output",
+      "failure": "An output would expose a private device key, session credential, code or provider token.",
+      "handling": "Omit the sensitive value and emit only the pure page projection and request intent, with no network or storage side effects and no writes."
+    }
+  ],
+  "data": [
+    {
+      "name": "sign-in-state",
+      "owner": "SignInServerFactory",
+      "fields": [
+        "status",
+        "account-scope",
+        "session-expiry"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "linked-devices",
+      "owner": "SignInServerFactory",
+      "fields": [
+        "device-id"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "sign-in-page-view",
+      "owner": "SignInFactory",
+      "fields": [
+        "state",
+        "message",
+        "new-code-offered"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "sign-in-request",
+      "owner": "SignInFactory",
+      "fields": [
+        "intent",
+        "target"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+[
+	{
+		"id": "verify-google-sign-in:call",
+		"lane": "call",
+		"description": "Verify verify-google-sign-in returns declared outputs [session, email-proof] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		],
+		"expectedOutputFields": [
+			"session",
+			"email-proof"
+		]
+	},
+	{
+		"id": "verify-google-sign-in:failure",
+		"lane": "failure",
+		"description": "Verify verify-google-sign-in honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		]
+	},
+	{
+		"id": "verify-google-sign-in:failure-google-refused",
+		"lane": "failure",
+		"description": "Verify verify-google-sign-in fails with GOOGLE_REFUSED when provider refuses sign-in via POST /api/auth/google.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		]
+	},
+	{
+		"id": "verify-google-sign-in:failure-session-expired",
+		"lane": "failure",
+		"description": "Verify verify-google-sign-in fails with SESSION_EXPIRED when session expiry is exceeded.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		]
+	},
+	{
+		"id": "verify-google-sign-in:failure-account-scope-mismatch",
+		"lane": "failure",
+		"description": "Verify verify-google-sign-in fails with ACCOUNT_SCOPE_MISMATCH when account scope does not match.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		]
+	},
+	{
+		"id": "verify-google-sign-in:failure-device-removed",
+		"lane": "failure",
+		"description": "Verify verify-google-sign-in fails with DEVICE_REMOVED when device is removed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"google-sign-in"
+		]
+	}
+]

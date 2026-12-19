@@ -1,0 +1,67 @@
+[
+	{
+		"id": "logout-or-end-session:call",
+		"lane": "call",
+		"description": "Verify logout-or-end-session returns declared outputs [signed-out-session] for valid inputs via POST /api/auth/logout.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		],
+		"expectedTools": [
+			"POST /api/auth/logout"
+		],
+		"expectedOutputFields": [
+			"signed-out-session"
+		]
+	},
+	{
+		"id": "logout-or-end-session:call-device-removed",
+		"lane": "call",
+		"description": "Verify logout-or-end-session ends the session at once and returns [signed-out-session] when the session's device was removed.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		],
+		"expectedOutputFields": [
+			"signed-out-session"
+		]
+	},
+	{
+		"id": "logout-or-end-session:failure",
+		"lane": "failure",
+		"description": "Verify logout-or-end-session honors failurePolicy (stop) on error and returns no signed-out-session output.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		]
+	},
+	{
+		"id": "logout-or-end-session:transition",
+		"lane": "transition",
+		"description": "Verify logout-or-end-session transitions a valid session to the signed-out terminal state producing [signed-out-session].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		],
+		"expectedOutputFields": [
+			"signed-out-session"
+		]
+	},
+	{
+		"id": "logout-or-end-session:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SignInServerFactory, feeding [session] to logout-or-end-session and verifying [signed-out-session].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		],
+		"expectedOutputFields": [
+			"signed-out-session"
+		]
+	}
+]

@@ -1,0 +1,54 @@
+[
+	{
+		"id": "decide-sign-in-state:call",
+		"lane": "call",
+		"description": "Verify decide-sign-in-state returns declared outputs [sign-in-page-view, sign-in-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sign-in-state",
+			"device-code",
+			"linked-devices"
+		],
+		"expectedOutputFields": [
+			"sign-in-page-view",
+			"sign-in-request"
+		]
+	},
+	{
+		"id": "decide-sign-in-state:failure",
+		"lane": "failure",
+		"description": "Verify decide-sign-in-state honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sign-in-state",
+			"device-code",
+			"linked-devices"
+		]
+	},
+	{
+		"id": "decide-sign-in-state:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [signed-in].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"sign-in-state",
+			"device-code",
+			"linked-devices"
+		]
+	},
+	{
+		"id": "decide-sign-in-state:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SignInFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sign-in-state",
+			"device-code",
+			"linked-devices"
+		]
+	}
+]

@@ -1,0 +1,28 @@
+[
+	{
+		"id": "list-and-create-devices:call",
+		"lane": "call",
+		"description": "Verify list-and-create-devices returns declared outputs [devices, linked-device] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"session",
+			"new-device-public-key"
+		],
+		"expectedOutputFields": [
+			"devices",
+			"linked-device"
+		]
+	},
+	{
+		"id": "list-and-create-devices:failure",
+		"lane": "failure",
+		"description": "Verify list-and-create-devices honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"session",
+			"new-device-public-key"
+		]
+	}
+]

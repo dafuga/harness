@@ -1,0 +1,95 @@
+{
+	"verify-google-sign-in:call": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "daniel@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"audience": "123456789012-abcdefghijklmnopqrstuvwxyz.apps.googleusercontent.com",
+			"deviceId": "device-001",
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2099-01-01T00:00:00.000Z",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"verified": true,
+			"provider": "google"
+		}
+	},
+	"verify-google-sign-in:failure": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSJ9.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "daniel@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"providerRefused": true,
+			"status": "refused",
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2099-01-01T00:00:00.000Z",
+			"verified": false
+		}
+	},
+	"verify-google-sign-in:failure-google-refused": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSJ9.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "daniel@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"providerRefused": true,
+			"status": "refused",
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2099-01-01T00:00:00.000Z"
+		}
+	},
+	"verify-google-sign-in:failure-session-expired": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSJ9.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "daniel@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"deviceId": "device-001",
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2026-01-01T00:00:00.000Z",
+			"expiresAt": "2026-01-01T00:00:00.000Z",
+			"verified": true,
+			"provider": "google"
+		}
+	},
+	"verify-google-sign-in:failure-account-scope-mismatch": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSJ9.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "other@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"deviceId": "device-001",
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2099-01-01T00:00:00.000Z",
+			"verified": true,
+			"provider": "google"
+		}
+	},
+	"verify-google-sign-in:failure-device-removed": {
+		"google-sign-in": {
+			"credential": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSJ9.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"expectedAccount": "daniel@example.com",
+			"scope": "openid email profile",
+			"expectedScope": "openid email profile",
+			"deviceId": "device-001",
+			"deviceRemoved": true,
+			"now": "2026-12-20T00:00:00.000Z",
+			"sessionExpiresAt": "2099-01-01T00:00:00.000Z",
+			"verified": true,
+			"provider": "google"
+		}
+	}
+}

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "check-session-status:call",
+		"lane": "call",
+		"description": "Verify check-session-status returns declared outputs [session-status] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		],
+		"expectedOutputFields": [
+			"session-status"
+		]
+	},
+	{
+		"id": "check-session-status:failure",
+		"lane": "failure",
+		"description": "Verify check-session-status honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"session"
+		]
+	}
+]

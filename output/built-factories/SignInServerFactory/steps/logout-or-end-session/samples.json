@@ -1,0 +1,58 @@
+{
+	"logout-or-end-session:call": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	},
+	"logout-or-end-session:call-device-removed": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google",
+			"deviceRemoved": true
+		}
+	},
+	"logout-or-end-session:failure": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2000-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	},
+	"logout-or-end-session:transition": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	},
+	"logout-or-end-session:flow-replay": {
+		"session": {
+			"token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRhbmllbEBleGFtcGxlLmNvbSIsInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUifQ.signature",
+			"account": "daniel@example.com",
+			"email": "daniel@example.com",
+			"scope": "email openid profile",
+			"deviceId": "device-001",
+			"expiresAt": "2099-01-01T00:00:00.000Z",
+			"provider": "google"
+		}
+	}
+}
