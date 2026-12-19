@@ -157,17 +157,17 @@ test('SonioxSpeechProvider maps upstream auth and rate-limit failures cleanly', 
 	).rejects.toBeInstanceOf(SpeechProviderError);
 });
 
+function measuredProvider(durationSeconds?: number) {
+	return { transcribe: async () => ({ text: 'private', mock: false, durationSeconds }) };
+}
+
 test('live quota settles provider seconds and never releases unmetered text', async () => {
 	const hub = await speechHub({ mock: false, apiKey: 'fake', dailyLimitSeconds: 6 });
 	try {
 		const owner = await hub.sessions.browser();
 		const submit = (durationSeconds?: number) =>
 			hub.serve(hub.postAudio(owner, { durationSeconds: 1 }), {
-				createLiveProvider: () => ({
-					async transcribe() {
-						return { text: 'private', mock: false, durationSeconds };
-					}
-				})
+				createLiveProvider: () => measuredProvider(durationSeconds)
 			});
 		const first = await submit(3.2);
 		expect(await first.json()).toMatchObject({ durationSeconds: 4, usedSeconds: 4 });
@@ -187,11 +187,7 @@ test.each([undefined, 0, NaN, Infinity, 120.01])(
 		try {
 			const owner = await hub.sessions.browser();
 			const response = await hub.serve(hub.postAudio(owner, { durationSeconds: 1 }), {
-				createLiveProvider: () => ({
-					async transcribe() {
-						return { text: 'private', mock: false, durationSeconds };
-					}
-				})
+				createLiveProvider: () => measuredProvider(durationSeconds)
 			});
 			expect(response.status).toBe(
 				durationSeconds && durationSeconds > 120 && Number.isFinite(durationSeconds) ? 400 : 503
@@ -202,3 +198,22 @@ test.each([undefined, 0, NaN, Infinity, 120.01])(
 		}
 	}
 );
+
+test('Groq requests measured clip duration and ignores the multipart estimate', async () => {
+	let format: FormDataEntryValue | null = null;
+	const provider = createOpenAiSpeechProvider({
+		apiKey: 'fake',
+		model: 'whisper-large-v3-turbo',
+		endpointUrl: 'https://api.groq.com/openai/v1/audio/transcriptions',
+		fetchImpl: async (_, init) => {
+			format = (init?.body as FormData).get('response_format');
+			return Response.json({ text: 'local', duration: 9.25 });
+		}
+	});
+	const result = await provider.transcribe({
+		audio: new File(['sample'], 'clip.mp4', { type: 'audio/mp4' }),
+		durationSeconds: 1
+	});
+	expect(format).toBe('verbose_json');
+	expect(result.durationSeconds).toBe(9.25);
+});

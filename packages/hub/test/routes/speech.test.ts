@@ -1,3 +1,4 @@
+import { SpeechProviderError } from '../../src/routes/api/speech/SpeechProviderError';
 import { OTHER } from '../support/trackerOverviewFixture';
 import { expect, test } from 'vitest';
 import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
@@ -190,6 +191,29 @@ test('concurrent recordings share only their own browser account quota and expos
 			resetAt: '2026-11-22T00:00:00.000Z'
 		});
 		expect(hub.liveFactoryCalls()).toBe(0);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('live holds are atomic and provider failures release the reservation', async () => {
+	const hub = await speechHub({ mock: false, apiKey: 'fake', dailyLimitSeconds: 5 });
+	try {
+		const owner = await hub.sessions.browser();
+		const post = () => hub.postAudio(owner, { durationSeconds: 1 });
+
+		const failed = await hub.serve(post(), {
+			createLiveProvider: () => ({
+				async transcribe() {
+					const competing = await hub.serve(post());
+					expect(competing.status).toBe(429);
+					throw new SpeechProviderError('provider-timeout', 504);
+				}
+			})
+		});
+		expect(failed.status).toBe(504);
+
+		expect((await hub.serve(post())).status).toBe(200);
 	} finally {
 		await hub.close();
 	}

@@ -3,3 +3,4 @@
 {"event":"step.completed","timestamp":"2026-12-19T18:50:28.163Z","loop":"ya1xk4-duration","step":"coverage","evidence":"Speech fixtures supplied text only, hiding duration mismatches. Exercise provider receipts and invalid limits in route and factory tests."}
 {"event":"step.completed","timestamp":"2026-12-19T18:52:55.753Z","loop":"ya1xk4-duration","step":"red","evidence":"d631352450c Harness red checkpoint. Focused Hub tests had nine failing assertions on limits and duration."}
 {"event":"step.completed","timestamp":"2026-12-19T18:53:48.436Z","loop":"ya1xk4-duration","step":"implement","evidence":"Reserve remaining clip capacity then settle provider seconds. Only absent limits default."}
+{"event":"step.completed","timestamp":"2026-12-19T18:57:05.802Z","loop":"ya1xk4-duration","step":"green","evidence":"Harness unchanged Hub factory and route regression passed d5ad1c88574 after red d631352450c. Both snapshots ran Reports and Hub SvelteKit sync."}
