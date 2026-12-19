@@ -4,6 +4,7 @@ import type { ProjectSnapshot } from '../../../../../desktop/src/models/developm
 export const categories = ['Pages', 'Components', 'Factories'] as const;
 export type ProjectPart = {
 	id: string;
+	version?: string;
 	title: string;
 	category: (typeof categories)[number];
 	status: string;
@@ -25,6 +26,7 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		)
 		.map((row) => ({
 			id: row.id,
+			version: row.latestVersion ?? undefined,
 			title: row.title,
 			category: partCategory(row.kind === 'factory' ? 'factory' : row.category),
 			status: row.planned ? 'Planned' : row.verification,

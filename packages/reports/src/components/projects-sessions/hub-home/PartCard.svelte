@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
-	let { part }: { part: ProjectPart } = $props();
+	let { part, review }: { part: ProjectPart; review?: () => void } = $props();
 	let failed = $state(false);
 </script>
 
@@ -29,9 +29,21 @@
 	{/if}
 	{#if !part.summary && !part.usedBy && !part.contract}<hx-p>No additional details published.</hx-p
 		>{/if}
+	{#if review}<hx-button type="button" onclick={review}>Open prototype</hx-button>{/if}
 </hx-details>
 
 <style>
+	button {
+		font: inherit;
+		background: var(--oh-line);
+		color: inherit;
+		min-height: 44px;
+		padding: 0 16px;
+		border: 0;
+		border-radius: 24px;
+		margin-top: 8px;
+		cursor: pointer;
+	}
 	details {
 		overflow-wrap: anywhere;
 		min-width: 0;
