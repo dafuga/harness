@@ -206,7 +206,7 @@ describe('HubPersonalWorkspace page overrides', () => {
 
 test('Home shows four destination tiles and live scoped sections without sample data', () => {
 	const { body } = renderHome();
-	expect(body).toContain('data-harness-component="list-row"');
+
 	for (const id of ['tasks', 'reminders', 'agents', 'vault'])
 		expect(body).toContain('data-home-tile="' + id + '"');
 	for (const label of [
@@ -219,13 +219,12 @@ test('Home shows four destination tiles and live scoped sections without sample 
 	])
 		expect(body).toContain(label);
 	expect(body).not.toContain('Car service');
+	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
 	expect(body).toContain('Unavailable');
 });
 
 test('Home greets the active account and exposes its profile without assuming an owner', () => {
 	const named = renderHome('Jo Rivera').body.replace(/<!--.*?-->/g, '');
-	expect(named).toContain(', Jo');
-	expect(named).toContain('Jo Rivera, profile');
-	expect(named).toContain('>JR<');
+	for (const label of [', Jo', 'Jo Rivera, profile', '>JR<']) expect(named).toContain(label);
 	expect(renderHome().body).not.toContain('Jo Rivera');
 });

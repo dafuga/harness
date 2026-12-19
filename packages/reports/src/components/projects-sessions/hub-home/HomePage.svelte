@@ -36,6 +36,10 @@
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
+	function answer(event: MouseEvent, id: string) {
+		if (chat) chat.openAsk(event.currentTarget as HTMLElement, id);
+		else tasks();
+	}
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
@@ -94,16 +98,20 @@
 			<ListRow
 				title={ask.title}
 				quietLine={ask.agentName + ' · ' + ask.question}
-				dotColor="var(--oh-warn)"
-				open={(trigger) => (chat ? chat.openAsk(trigger, ask.itemId) : tasks())}
+				dotColor="warn"
+				open={(event) => answer(event, ask.itemId)}
+				buttons={[{ label: chat ? 'Answer' : 'Open board' }]}
+				buttonTapped={(_, event) => answer(event, ask.itemId)}
 			/>
 		{/each}
 		{#each data.replies as pair (pair.task.id)}
 			<ListRow
 				title={pair.task.title}
 				quietLine={pair.task.agent.label}
-				dotColor="var(--oh-warn)"
+				dotColor="warn"
 				open={() => openReply(pair.task.id)}
+				buttons={[{ label: 'Review reply' }]}
+				buttonTapped={() => openReply(pair.task.id)}
 			/>
 		{/each}
 		{#if !data.needs}<hx-p
@@ -116,7 +124,7 @@
 				<ListRow
 					title={row.title}
 					quietLine={[row.project, row.computer].filter(Boolean).join(' · ')}
-					dotColor="var(--oh-ok)"
+					dotColor="ok"
 					open={agents}
 				/>
 			{:else}<hx-p
@@ -137,7 +145,7 @@
 					]
 						.filter(Boolean)
 						.join(' · ')}
-					dotColor={Date.parse(entry.at) <= view.now ? 'var(--oh-warn)' : 'var(--oh-muted)'}
+					dotColor={Date.parse(entry.at) <= view.now ? 'warn' : undefined}
 					open={reminders}
 				/>
 			{:else}<hx-p>{data.reminderCount === null ? 'Reminders unavailable.' : 'No reminders.'}</hx-p

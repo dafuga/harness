@@ -66,7 +66,7 @@
 	const PAGES: HubPageLink[] = [
 		{ id: 'home', label: 'Home' },
 		{ id: 'tasks', label: 'Tasks' },
-		{ id: 'reminders', label: 'Reminders' },
+		{ id: 'reminders', label: 'Schedules' },
 		{ id: 'agents', label: 'Agents' },
 		{ id: 'projects', label: 'Projects' },
 		{ id: 'scheduled', label: 'Scheduled' },

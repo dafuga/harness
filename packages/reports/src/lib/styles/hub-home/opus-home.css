@@ -89,7 +89,63 @@
 	padding: 4px;
 	border: 0;
 }
-.oh-group [data-part='ListRow'] + [data-part='ListRow'] {
+.oh-group .li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 13px 0;
+}
+.oh-group .dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--oh-muted);
+}
+.oh-group .dot.warn {
+	background: var(--oh-warn);
+}
+.oh-group .dot.ok {
+	background: var(--oh-ok);
+}
+.oh-group .t {
+	flex: 1;
+	min-width: 0;
+	display: block;
+	text-align: left;
+	color: inherit;
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+.oh-group button.t {
+	border: 0;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
+}
+.oh-group strong {
+	font-size: 14.5px;
+	font-weight: 600;
+}
+.oh-group .sub {
+	display: block;
+	color: var(--oh-muted);
+	font-size: 13px;
+	line-height: 1.4;
+}
+.oh-group .actions button {
+	background: var(--oh-line);
+	border: 1px solid var(--oh-line);
+	border-radius: 22px;
+	padding: 0 12px;
+	min-height: 42px;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.oh-group .li + .li {
 	border-top: 1px solid var(--oh-line);
 }
 .oh-page :focus-visible {
@@ -113,45 +169,24 @@
 		gap: 10px;
 	}
 }
-.hs-shell:has(.oh-page) {
-	--hx-color-surface: #191919;
-	--hx-color-background: #191919;
-	--hx-color-text: #f5f4f1;
-	--hx-color-border: #31312e;
-}
-:root[data-theme='light'] .hs-shell:has(.oh-page) {
-	--hx-color-surface: #fbfaf8;
-	--hx-color-background: #fbfaf8;
-	--hx-color-text: #191919;
-	--hx-color-border: #dedcd6;
-}
-:root[data-theme='light'] .oh-page {
-	--oh-card: #f1f0ed;
-	--oh-line: #dedcd6;
-	--oh-muted: #65645e;
-	--oh-warn: #8a5000;
-	--oh-info: #22609e;
-	--oh-ok: #1c6b54;
-	color: #191919;
-}
-.hs-shell:has(.oh-page) {
-	--hx-color-surface-raised: #212121;
-}
-:root[data-theme='light'] .hs-shell:has(.oh-page) {
-	--hx-color-surface-raised: #f1f0ed;
-}
-.hs-brand:has(.brand-tiles) {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-.hs-brand .brand-tiles {
-	color: var(--hx-color-primary);
-}
 .oh-icon {
 	flex: none;
 }
 @media (max-width: 719px) {
+	.oh-group .li {
+		flex-wrap: wrap;
+	}
+	.oh-group .actions {
+		width: 100%;
+		padding-left: 20px;
+	}
+	.oh-group .t {
+		flex: 1 1 75%;
+	}
+	.oh-tile {
+		padding: 14px;
+		min-height: 110px;
+	}
 	.oh-heading h2 {
 		display: none;
 	}
