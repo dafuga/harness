@@ -48,7 +48,8 @@ export function assertCdpChromeRoutedViaProxy(cdpUrl, proxyUrl) {
 	if (!Number.isInteger(port) || port <= 0) {
 		throw new Error(`Invalid CDP port for proxy verification: ${cdpUrl}`);
 	}
-	const pid = execFileSync('/usr/sbin/lsof', ['-nP', '-t', `-iTCP:${port}`, '-sTCP:LISTEN'], {
+	const lsofBin = existsSync('/usr/sbin/lsof') ? '/usr/sbin/lsof' : 'lsof';
+	const pid = execFileSync(lsofBin, ['-nP', '-t', `-iTCP:${port}`, '-sTCP:LISTEN'], {
 		encoding: 'utf8',
 		stdio: ['ignore', 'pipe', 'ignore']
 	})
@@ -57,7 +58,8 @@ export function assertCdpChromeRoutedViaProxy(cdpUrl, proxyUrl) {
 	if (!pid) {
 		throw new Error(`No browser is listening on CDP port ${port}.`);
 	}
-	const cmd = execFileSync('/bin/ps', ['-ww', '-p', pid, '-o', 'command='], {
+	const psBin = existsSync('/bin/ps') ? '/bin/ps' : 'ps';
+	const cmd = execFileSync(psBin, ['-ww', '-p', pid, '-o', 'command='], {
 		encoding: 'utf8',
 		stdio: ['ignore', 'pipe', 'ignore']
 	}).trim();

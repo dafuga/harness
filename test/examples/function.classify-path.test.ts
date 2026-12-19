@@ -32,7 +32,10 @@ test('protected browser inputs are source, without treating unrelated native fil
 	};
 	for (const path of paths) {
 		expect(classifyPath(path, desktop).classification, path).toBe('source');
-		expect(classifyPath(path.replace(/[^/]+\./u, 'Other.'), desktop).classification).toBe('other');
+		const unrelated = path.endsWith('.swift')
+			? path.replace(/[^/]+\.swift$/u, 'Other.txt')
+			: path.replace(/[^/]+\./u, 'Other.');
+		expect(classifyPath(unrelated, desktop).classification, unrelated).toBe('other');
 		expect(classifyPath(path, { ...desktop, global: [path] }).classification).toBe('global');
 	}
 });

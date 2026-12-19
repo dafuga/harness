@@ -81,7 +81,8 @@ async function proveShownUntilAnswered(hub: TrackerNodeFixture, delivered: () =>
 		'Chief of Staff'
 	]);
 	expect(released).toMatchObject({ code: 0, stderr: '' });
-	if (cosSendWindowStart(Date.now()) !== null) {
+	// useOfficeHours pins all child processes to 2026-01-14T12:00:00Z (Lisbon daytime).
+	if (cosSendWindowStart(Date.parse('2026-01-14T12:00:00Z')) !== null) {
 		expect(released.stdout).toContain('DONE, NEEDS DANIEL');
 		expectEveryView(await trackerNeedsYouViews(hub, id), true);
 		expect((await node.finishedTrackerProcess(hub, ['digest'])).stdout).toContain(

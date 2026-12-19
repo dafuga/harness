@@ -24,6 +24,7 @@ test('initialize creates compatible tables and keeps the database identity on re
 		.all();
 	expect(tables.map(({ name }) => name)).toEqual([
 		'agents',
+		'chat_sessions',
 		'deliveries',
 		'item_notes',
 		'items',
