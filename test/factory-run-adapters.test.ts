@@ -172,6 +172,7 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 		'rework feedback': 'Show name',
 		unrelated: 'A'.repeat(50000)
 	};
+	const files = [{ path: 'src/Shell.svelte', content: '<main>Shell</main>' }];
 	const run = async (name: string, id: string, sample: Record<string, string>) => {
 		const spec = readRunSpec(process.cwd(), name);
 		const step = spec.steps.find((s) => s.id === id)!;
@@ -190,7 +191,6 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 					}
 					expect(prompt).toContain('every judge row');
 					expect(prompt).not.toContain('Code one UI part');
-					const files = [{ path: 'src/Shell.svelte', content: '<main>Shell</main>' }];
 					return { model, costUsd: 0, data: schema.parse({ 'ui-part-code': { files } }) };
 				}
 			},
@@ -204,16 +204,10 @@ it('keeps UI model requests aligned with the declared plan and build inputs', as
 				id === 'code-part' ? { 'judge-rows': [{ part: 'shell' }, { part: 'settings' }] } : facts
 		});
 	};
-	await expect(run('UIPlanFactory', 'plan-sections', { [label]: 'legacy prose' })).resolves.toEqual(
-		{ [label]: sections }
-	);
-	await expect(run('UIBuildFactory', 'code-part', { 'ui-part-code': 'one part' })).resolves.toEqual(
-		{
-			'ui-part-code': JSON.stringify({
-				files: [{ path: 'src/Shell.svelte', content: '<main>Shell</main>' }]
-			})
-		}
-	);
+	const plan = await run('UIPlanFactory', 'plan-sections', { [label]: 'legacy prose' });
+	expect(plan).toEqual({ [label]: sections });
+	const code = await run('UIBuildFactory', 'code-part', { 'ui-part-code': 'one part' });
+	expect(code).toEqual({ 'ui-part-code': JSON.stringify({ files }) });
 });
 
 it('resolves muse from PATH first, then falls back to ~/.local/bin/muse', async () => {
