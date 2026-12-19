@@ -89,3 +89,54 @@ describe('reminderCommand', () => {
 		});
 	});
 });
+
+import { liveTracker } from '../../support/liveTracker';
+import { createHomeChatWriter } from '../../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
+import { reminderCreator } from '../../../src/components/projects-sessions/builtRemindersView';
+import { reminderDraft } from '../../../../reports/src/lib/projects-sessions/hub-home/reminderTimes';
+
+test('a Mac edits only the listed reminder version, then cancels it without deleting the item', async () => {
+	const tracker = liveTracker();
+	try {
+		const id = 'sample1';
+		const start = new Date(Date.now() + 86400000).toISOString();
+		tracker.store.appendLocal({
+			itemId: id,
+			fields: {
+				kind: 'reminder',
+				status: 'open',
+				title: 'Original',
+				agent: 'personal',
+				remind_at: start
+			}
+		});
+		const write = createHomeChatWriter(tracker.fetcher);
+		const save = reminderCreator(
+			(message) => write(message),
+			async () => {
+				throw Error('unexpected');
+			}
+		);
+		const read = () =>
+			live(id, 1, {
+				editable: true,
+				at: tracker.items.getStored(id).remind_at!,
+				updatedAt: tracker.items.getStored(id).updated_at!
+			});
+		const first = read();
+		const draft = { ...reminderDraft(first), title: 'Edited', time: '11:00' };
+		await expect(
+			save(draft, { ...first, updatedAt: '2026-01-01T00:00:00.000Z' })
+		).rejects.toThrow();
+		await save(draft, first);
+		expect(tracker.items.getStored(id)).toMatchObject({
+			title: 'Edited',
+			agent: 'personal',
+			kind: 'reminder'
+		});
+		await save(draft, read(), true);
+		expect(tracker.items.getStored(id)).toMatchObject({ status: 'ignored', remind_at: null });
+	} finally {
+		tracker.close();
+	}
+});

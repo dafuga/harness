@@ -164,3 +164,42 @@ test('schedule taps bind to the exact open job and cannot replay or change its c
 	store.appendLocal({ itemId: id, fields: { kind: 'reminder' } });
 	expect((await post('job-run')).status).toBe(409);
 });
+
+test('editing and cancelling a reminder preserves other work and refuses a stale version', async () => {
+	const { db, store, now, advance } = fixture();
+	const items = new TrackerItemReadRepository(db, now);
+	const api = new TrackerLocalApiService(store, items, { now });
+	const edit = (verb: string, version = items.getStored(id).updated_at) => {
+		advance(1000);
+		return api.handle(
+			new Request('http://127.0.0.1:7700/items/' + id + '/' + verb, {
+				method: 'POST',
+				body: JSON.stringify({
+					expected_updated_at: version,
+					title: 'Travel plans',
+					remind_at: iso(epoch + hour),
+					agent: 'unexpected',
+					auto: true
+				})
+			})
+		);
+	};
+	expect((await edit('reminder-edit')).status).toBe(409);
+	store.appendLocal({
+		itemId: id,
+		fields: { kind: 'reminder', agent: 'personal', remind_at: iso(epoch + 2 * hour) }
+	});
+	const original = items.getStored(id).updated_at;
+	expect((await edit('reminder-edit')).status).toBe(200);
+	expect(items.getStored(id)).toMatchObject({
+		kind: 'reminder',
+		title: 'Travel plans',
+		remind_at: iso(epoch + hour),
+		agent: 'personal',
+		auto: null,
+		every: '@hourly'
+	});
+	expect((await edit('reminder-cancel', original)).status).toBe(409);
+	expect((await edit('reminder-cancel')).status).toBe(200);
+	expect(items.getStored(id)).toMatchObject({ status: 'ignored', remind_at: null });
+});

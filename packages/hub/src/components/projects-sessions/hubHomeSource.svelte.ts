@@ -23,7 +23,8 @@ const sourceKey = Symbol('hub-home-source');
 
 function needsDecisionRefresh(message: HomeChatInput, state: Readings) {
 	return (
-		(message.kind === 'answer' || Boolean(message.armed || message.jobVersion)) &&
+		(message.kind === 'answer' ||
+			Boolean(message.armed || message.jobVersion || message.reminderVersion)) &&
 		state.cached &&
 		!state.fresh
 	);

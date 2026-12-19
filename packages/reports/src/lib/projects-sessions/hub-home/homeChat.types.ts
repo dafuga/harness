@@ -17,10 +17,13 @@ export interface HomeChatInput {
 		| 'note'
 		| 'answer'
 		| 'message'
+		| 'reminder-edit'
+		| 'reminder-cancel'
 		| 'reminder-create'
 		| 'reminder-done'
 		| 'reminder-snooze';
 	question: string | null;
+	reminderVersion?: string;
 	jobVersion?: string;
 	taskVersion?: string;
 	undoOf?: string;

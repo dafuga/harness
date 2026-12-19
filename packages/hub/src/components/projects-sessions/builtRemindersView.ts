@@ -120,28 +120,59 @@ export function reminderCreator(
 			await new Promise((done) => setTimeout(done, 1200));
 			result = await receipt(id);
 		}
+		if (result.id !== id) throw new Error('Unknown reminder receipt');
 		return result;
 	}
 	let pending: { key: string; id: string } | undefined;
-	return async (draft: NewReminderInput) => {
+	return async (draft: NewReminderInput, existingItem?: HomeReminder, cancel = false) => {
 		const armed = reminderAt(draft.date, draft.time);
-		const key = JSON.stringify([draft.title, draft.area, armed]);
+		const key = reminderKey(draft, existingItem, cancel);
 		const existing = pending?.key === key ? pending : null;
 		const id = existing?.id ?? crypto.randomUUID();
 		pending = { key, id };
-		const input: HomeChatInput = {
-			id,
-			agentId: 'cos',
-			itemId: 'new:' + draft.area,
-			kind: 'reminder-create',
-			question: null,
-			text: draft.title,
-			armed
-		};
+		const input: HomeChatInput = existingItem
+			? reminderChange(id, existingItem, { title: draft.title, until: armed, cancel })
+			: {
+					id,
+					agentId: 'cos',
+					itemId: 'new:' + draft.area,
+					kind: 'reminder-create',
+					question: null,
+					text: draft.title,
+					armed
+				};
 		const result = await confirm(existing ? await receipt(id) : await send(input), id);
-		if (result.id !== id) throw new Error('Unknown reminder receipt');
 		if (result.status === 'refused') pending = undefined;
 		if (result.status !== 'sent') throw new Error('Reminder not confirmed');
 		pending = undefined;
 	};
+}
+
+function reminderChange(
+	id: string,
+	item: HomeReminder,
+	{ title, until, cancel }: { title: string; until: string; cancel: boolean }
+): HomeChatInput {
+	if (!item.editable) throw new Error('Read-only reminder');
+	const target = {
+		id,
+		agentId: 'cos',
+		itemId: item.itemId,
+		question: null,
+		reminderVersion: item.updatedAt
+	};
+	if (cancel) return { ...target, kind: 'reminder-cancel', text: 'Cancel' };
+	return { ...target, kind: 'reminder-edit', text: title, until };
+}
+
+function reminderKey(draft: NewReminderInput, item: HomeReminder | undefined, cancel: boolean) {
+	return JSON.stringify([
+		draft.title,
+		draft.area,
+		draft.date,
+		draft.time,
+		item?.itemId,
+		item?.updatedAt,
+		cancel
+	]);
 }

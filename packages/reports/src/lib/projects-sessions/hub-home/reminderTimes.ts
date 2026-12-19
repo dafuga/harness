@@ -84,3 +84,17 @@ export function reminderAt(date: string, time: string | null) {
 		throw new Error('Invalid Lisbon time');
 	return new Date(at).toISOString();
 }
+
+export function reminderDraft(reminder: HomeReminder) {
+	const { year, month, day, hour, minute } = zonedWallClock(
+		Date.parse(reminder.at),
+		trackerTimeZone
+	);
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return {
+		title: reminder.title,
+		area: reminder.group ?? 'personal',
+		date: [year, pad(month), pad(day)].join('-'),
+		time: reminder.allDay ? null : pad(hour) + ':' + pad(minute)
+	};
+}
