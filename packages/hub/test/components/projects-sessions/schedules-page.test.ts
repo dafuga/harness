@@ -1,5 +1,6 @@
 import { test, expect } from 'vitest';
 import { render } from 'svelte/server';
+import HubBuiltReminders from '../../../src/components/projects-sessions/HubBuiltReminders.svelte';
 import SchedulesPage from '../../../src/components/projects-sessions/SchedulesPage.svelte';
 test('renders supplied work and personal reminders with separate actions', () => {
 	const at = '2026-12-20T12:00:00Z';
@@ -28,4 +29,24 @@ test('renders supplied work and personal reminders with separate actions', () =>
 		'Repeating jobs'
 	])
 		expect(body).toContain(label);
+});
+
+test('default reminder screen exposes Schedules and keeps the creation action', () => {
+	const { body } = render(HubBuiltReminders, {
+		props: {
+			reminders: [],
+			stored: [],
+			scope: 'both',
+			now: Date.now(),
+			send: async () => {
+				throw Error();
+			},
+			receipt: async () => {
+				throw Error();
+			},
+			createReminder: async () => {}
+		}
+	});
+	expect(body).toContain('schedules-page');
+	expect(body).toContain('New reminder');
 });
