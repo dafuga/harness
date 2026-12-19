@@ -12,6 +12,7 @@
 		"uses": [
 			"reports.component.harness-harness-icon",
 			"reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+			"reports.component.projects-sessions-hub-home-list-row",
 			"reports.component.shared-primitives-atoms-html-button",
 			"reports.component.shared-primitives-atoms-html-div",
 			"reports.component.shared-primitives-atoms-html-li",
@@ -76,6 +77,11 @@
 		},
 		{
 			"unit": "reports.component.projects-sessions-hub-home-hub-home-reminder-detail",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-list-row",
 			"via": "import",
 			"origin": "derived"
 		},
