@@ -55,3 +55,27 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .btn,.seg button,.chip{min-height:42px}.btn.sm{min-height:40px}.seg{display:flex;flex:1 0 auto}.seg button{flex:1 0 auto}
 }
 }
+
+.duet-confirm-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-12) var(--hx-space-16);
+		margin-bottom: var(--hx-space-8);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-sm);
+	}
+	.duet-confirm-actions {
+		display: flex;
+		gap: var(--hx-space-8);
+	}
+	.duet-status-notice {
+		margin: 0 0 var(--hx-space-8);
+		padding: 0 var(--hx-space-4);
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}

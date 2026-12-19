@@ -39,6 +39,12 @@ export async function writeTrackerItem(
 	const reviewed = id && writeChiefReview(ports, id, { verb, actor, body: input });
 	if (reviewed) return reviewed;
 	if (route.release) return trackerResponse(404, { error: 'review queue unavailable' });
+	if (
+		(route.action === 'done' || route.action === 'reopen') &&
+		input.expected_updated_at !== undefined &&
+		ports.items.getStored(id).updated_at !== input.expected_updated_at
+	)
+		return trackerResponse(409, { error: 'task-changed' });
 	return applyItemWrite(ports, route, { actor, input });
 }
 

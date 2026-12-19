@@ -63,7 +63,8 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 		kind: 'message',
 		text: 'Add task: Check build'
 	});
-	expect(buildDoneMessage(task)).toMatchObject({ itemId: 'ask-1', kind: 'note' });
+	expect(buildDoneMessage(task)).toBeNull();
+	expect(buildDoneMessage(task, ask)).toBeNull();
 
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
 	const outcome = await dispatchTrackerChat({

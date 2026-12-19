@@ -42,12 +42,9 @@ export function buildAnswerMessage(input: {
 	};
 }
 
-export function buildDoneMessage(
-	task: DuetTaskItem,
-	ask?: HomeOpenAsk,
-	agent?: HomeAgent
-): HomeChatInput {
+export function buildDoneMessage(task: DuetTaskItem, ask?: HomeOpenAsk): HomeChatInput | null {
 	if (ask) {
+		if (ask.options.length || ask.confirm || task.id !== ask.itemId) return null;
 		return {
 			id: crypto.randomUUID(),
 			agentId: ask.agentId,
@@ -57,24 +54,32 @@ export function buildDoneMessage(
 			text: 'Done'
 		};
 	}
+	if (!task.taskVersion || !task.canDone || task.state !== 'ready') return null;
 	return {
 		id: crypto.randomUUID(),
-		agentId: agent?.id ?? 'cos',
+		agentId: 'cos',
 		itemId: task.id,
-		kind: 'note',
+		kind: 'task-done',
+		taskVersion: task.taskVersion,
 		question: null,
-		text: `Marked done: ${task.title}`
+		text: 'Done'
 	};
 }
 
-export function buildUndoMessage(taskId: string, agent?: HomeAgent): HomeChatInput {
+export function buildUndoMessage(
+	taskId: string,
+	taskVersion: string,
+	undoOf: string
+): HomeChatInput {
 	return {
 		id: crypto.randomUUID(),
-		agentId: agent?.id ?? 'cos',
+		agentId: 'cos',
 		itemId: taskId,
-		kind: 'note',
+		kind: 'task-reopen',
+		taskVersion,
+		undoOf,
 		question: null,
-		text: `Reopened task ${taskId}`
+		text: 'Reopen'
 	};
 }
 

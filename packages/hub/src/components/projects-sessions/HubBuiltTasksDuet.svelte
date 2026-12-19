@@ -12,6 +12,7 @@
 		type DuetTaskScope
 	} from '../../built/components/tasks-duet/duetTasks.types';
 	import TasksPage from './TasksPage.svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { onMount } from 'svelte';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 	import {
@@ -51,8 +52,13 @@
 	let doneIds = $state<string[]>([]);
 	let answeredIds = $state<string[]>([]);
 	let localReplies = $state<Record<string, DuetTaskMessage[]>>({});
-	let undoBanner = $state<{ taskId: string; title: string } | null>(null);
-	const inFlight = new Set<string>();
+	let undoBanner = $state<{
+		taskId: string;
+		title: string;
+		taskVersion: string;
+		undoOf: string;
+	} | null>(null);
+	const inFlight = new SvelteSet<string>();
 	let latest = '';
 	let statusNotice = $state<string | null>(null);
 	let pendingConfirm = $state<{
@@ -128,23 +134,31 @@
 
 	async function handleDone(task: DuetTaskItem) {
 		if (!canShowTaskDone(task)) return;
-		const msg = buildDoneMessage(
-			task,
-			findTaskAsk(openAsks, task.id),
-			findTaskAgent(agents, task.id)
-		);
+		const msg = buildDoneMessage(task, findTaskAsk(openAsks, task.id));
+		if (!msg) {
+			statusNotice = 'Open the latest task before marking it done.';
+			return;
+		}
 		if (!(await post(msg, 'Marking done…', `Marked done: ${task.title}`))) return;
+		if (!msg.taskVersion) {
+			answeredIds = [...answeredIds, task.id];
+			return;
+		}
 		doneIds = [...doneIds, task.id];
-		undoBanner = { taskId: task.id, title: task.title };
+		undoBanner = {
+			taskId: task.id,
+			title: task.title,
+			taskVersion: msg.taskVersion,
+			undoOf: msg.id
+		};
 	}
-
 	async function handleUndo(taskId: string) {
-		const msg = buildUndoMessage(taskId, findTaskAgent(agents, taskId));
+		if (undoBanner?.taskId !== taskId) return;
+		const msg = buildUndoMessage(taskId, undoBanner.taskVersion, undoBanner.undoOf);
 		if (!(await post(msg, 'Reopening task…', 'Task reopened'))) return;
 		doneIds = doneIds.filter((id) => id !== taskId);
 		if (undoBanner?.taskId === taskId) undoBanner = null;
 	}
-
 	function handleAddTask(text: string) {
 		if (!text.trim()) return;
 		void post(buildAddTaskMessage(text.trim()), 'Adding task…', 'Task sent to Chief of Staff');
@@ -204,29 +218,3 @@
 	<!-- prettier-ignore -->
 	<HubTasksDuetPage {tasks} scope={duetScope} {splitWorkPersonal} {desktopSplit} {undoBanner} onChooseOption={handleChooseOption} onDone={handleDone} onUndoDone={handleUndo} onAddTask={handleAddTask} onReply={handleReply} />
 {/if}
-
-<style>
-	.duet-confirm-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--hx-space-12);
-		padding: var(--hx-space-12) var(--hx-space-16);
-		margin-bottom: var(--hx-space-8);
-		border-radius: var(--hx-radius-sheet);
-		background: var(--hx-color-surface-raised);
-		color: var(--hx-color-text);
-		font-size: var(--hx-type-size-sm);
-	}
-	.duet-confirm-actions {
-		display: flex;
-		gap: var(--hx-space-8);
-	}
-	.duet-status-notice {
-		margin: 0 0 var(--hx-space-8);
-		padding: 0 var(--hx-space-4);
-		font-size: var(--hx-type-size-xs);
-		color: var(--hx-color-text-muted);
-	}
-</style>
