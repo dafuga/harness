@@ -7,6 +7,8 @@
 	import Modal from '$shared/Modal.svelte';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
+	import FeedbackButton from '$hub/components/projects-sessions/FeedbackButton.svelte';
+	import { nativeFeedbackSender } from '$hub/lib/factories/FeedbackFactory';
 	import HubBuiltReminders from '$hub/components/projects-sessions/HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
@@ -63,6 +65,7 @@
 			send: workspace.bridge?.homeChat,
 			inbox: workspace.bridge?.trackerInbox
 		}));
+	const submitFeedback = nativeFeedbackSender(source.send, source.receipt);
 	const cosChat =
 		homeCosChat() ??
 		provideHomeCosChat(
@@ -147,6 +150,7 @@
 				vaultError={vaultIssue}
 				pageOverrides={{ tasks: builtTasks, reminders: builtReminders }}
 			>
+				{#snippet settingsPanel()}<FeedbackButton submit={submitFeedback} />{/snippet}
 				{#snippet accountPanel()}{@render accountMenu()}{/snippet}
 			</HubPersonalWorkspace>
 			{#if source.settled && !source.home}{@render unread?.()}{/if}

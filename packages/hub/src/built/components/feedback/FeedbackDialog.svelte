@@ -32,6 +32,8 @@
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
+		if (submitting) return;
+		submitted = false;
 		const trimmed = note.trim();
 		if (!trimmed) {
 			localError = 'Please enter a short note before sending.';
@@ -42,9 +44,13 @@
 			submitted = true;
 			return;
 		}
+		if (!onSubmit) {
+			localError = 'Feedback is unavailable.';
+			return;
+		}
 		submitting = true;
 		try {
-			await onSubmit?.({ note: trimmed, category, route, viewportWidth, theme, revision });
+			await onSubmit({ note: trimmed, category, route, viewportWidth, theme, revision });
 			note = '';
 			submitted = true;
 		} catch {
@@ -73,7 +79,11 @@
 						type="button"
 						class="hx-feedback-cat"
 						aria-pressed={category === val}
-						onclick={() => (category = val)}
+						disabled={submitting}
+						onclick={() => {
+							category = val;
+							submitted = false;
+						}}
 					>
 						{label}
 					</button>
@@ -84,6 +94,7 @@
 				id="hx-feedback-note"
 				class="hx-feedback-input"
 				bind:value={note}
+				oninput={() => (submitted = false)}
 				placeholder="Describe what happened or what should change"
 				disabled={submitting}
 			></textarea>
@@ -101,7 +112,11 @@
 			{/if}
 			<footer class="hx-feedback-foot">
 				<button type="button" class="hx-btn-cancel" onclick={onClose}>Cancel</button>
-				<button type="submit" class="hx-btn-send" disabled={submitting}>
+				<button
+					type="submit"
+					class="hx-btn-send"
+					disabled={submitting || (!sampleMode && !onSubmit)}
+				>
 					{submitting ? 'Sending…' : 'Send feedback'}
 				</button>
 			</footer>

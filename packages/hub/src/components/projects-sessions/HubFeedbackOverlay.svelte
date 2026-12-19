@@ -42,6 +42,9 @@
 </hx-div>
 
 <style>
+	:global(body:has([data-harness-component='feedback-button'])) .hf-dock {
+		display: none;
+	}
 	.hf-band {
 		height: var(--hx-space-64);
 	}
