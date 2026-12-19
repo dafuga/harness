@@ -49,9 +49,8 @@ function reviewMissing(sql: SqlStorage, r: Landing) {
 	const registration = 'Ember pull request: https://github.com/' + r.repo + '/pull/' + r.pr;
 	const author = sql
 		.exec(
-			`SELECT 1 FROM runs WHERE json_extract(payload,'$.model')='muse-ember-1.1'
- AND json_extract(payload,'$.started_at') IS NOT NULL AND
- (json_extract(payload,'$.item_id')=? OR json_extract(payload,'$.item_id') IN
+			`SELECT 1 FROM review_runs WHERE ember=1 AND
+ (item=? OR item IN
  (SELECT item_id FROM item_notes WHERE text=? COLLATE NOCASE)) LIMIT 1`,
 			r.id!,
 			registration
@@ -61,9 +60,11 @@ function reviewMissing(sql: SqlStorage, r: Landing) {
 	const title = 'Sol review for ' + r.repo + '#' + r.pr + ' at ' + r.head;
 	const review = sql
 		.exec<{ payload: string }>(
-			`SELECT payload FROM runs JOIN items i ON json_extract(payload,'$.item_id')=i.id
+			`SELECT payload FROM items i
  LEFT JOIN item_notes n ON n.item_id=i.id AND n.hlc=json_extract(i.clocks,'$.title')
  AND substr(n.text,1,16)='Original title: '
+ CROSS JOIN review_runs r ON r.item=i.id
+ CROSS JOIN runs h ON h.id=r.latest AND json_extract(h.payload,'$.item_id')=i.id
  WHERE coalesce(substr(n.text,17,instr(n.text || char(10) || char(10),char(10) || char(10))-17),
  json_extract(i.state,'$.title'))=? COLLATE NOCASE AND json_extract(i.state,'$.status')='done'
  AND NOT coalesce(json_extract(i.state,'$.deleted'),0)
@@ -82,6 +83,13 @@ function reviewMissing(sql: SqlStorage, r: Landing) {
 	);
 }
 
+function authorizationBlock(sql: SqlStorage, r: Landing) {
+	if (!checked(sql, r)) return denied('Missing exact check for this ticket, base and head');
+	if (sql.exec('SELECT 1 FROM review_backfill WHERE cursor<ceiling').toArray().length)
+		return denied('Waiting for historical review checks to finish indexing');
+	if (reviewMissing(sql, r)) return denied('Waiting for independent Sol review of this head');
+}
+
 function grant(sql: SqlStorage, r: Landing) {
 	const first = sql
 		.exec<Slot>(
@@ -94,8 +102,8 @@ function grant(sql: SqlStorage, r: Landing) {
 		return { ...denied('Queued behind ' + first.id), holders: [first.id] };
 	if (first.phase === 'merging') return denied('Merge already authorized');
 	if (r.action !== 'authorize') return { allowed: true, reason: 'First in repository queue' };
-	if (!checked(sql, r)) return denied('Missing exact check for this ticket, base and head');
-	if (reviewMissing(sql, r)) return denied('Waiting for independent Sol review of this head');
+	const blocked = authorizationBlock(sql, r);
+	if (blocked) return blocked;
 	sql.exec(
 		"UPDATE landing_queue SET phase='merging',base=?,head=? WHERE ticket=?",
 		r.base!,
