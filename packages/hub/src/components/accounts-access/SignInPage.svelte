@@ -26,6 +26,13 @@
 		background: #191919;
 		color: #f5f4f1;
 	}
+	:global(html[data-environment='capacitor'] body:has(.gate)) {
+		--hx-color-background: #191919;
+	}
+	:global(html[data-environment='capacitor']) .gate {
+		min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+		padding: 16px;
+	}
 	.card {
 		box-sizing: border-box;
 		display: grid;

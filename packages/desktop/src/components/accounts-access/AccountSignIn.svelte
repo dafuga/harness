@@ -56,9 +56,9 @@
 					aria-label="Sign in with Google"
 					onclick={() => connect(true)}
 				>
-					<hx-img src={asset('/google-sign-in.svg')} alt="" />
+					Sign in with Google
 				</hx-button>
-				<hx-p class="note">Opens Google in your browser.</hx-p>
+
 				<hx-button type="button" class="recovery" disabled={busy} onclick={() => connect(false)}>
 					Use a one-time code
 				</hx-button>
@@ -83,12 +83,17 @@
 		overflow-wrap: anywhere;
 	}
 	.sign-in-button {
+		min-height: 44px;
 		border: 0;
-		background: transparent;
-		padding: 0;
+		background: #f2bf3f;
+		color: #15130d;
+		border-radius: 24px;
+		font-weight: 600;
+		padding: 0 16px;
+		cursor: pointer;
 	}
-	.sign-in-button img {
-		display: block;
+	.sign-in-button:disabled {
+		opacity: 0.6;
 	}
 	.note,
 	.recovery {
