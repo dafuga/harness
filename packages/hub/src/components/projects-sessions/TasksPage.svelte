@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
+	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
+	import TaskBottomInput from '../../built/components/tasks-duet/TaskBottomInput.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
@@ -19,6 +21,7 @@
 		onChooseOption,
 		onDone,
 		onReply,
+		onAddTask,
 		onUndoDone,
 		layout = 'board'
 	}: HubTasksDuetPageProps & { layout?: 'board' | 'list' } = $props();
@@ -55,12 +58,14 @@
 			{#each [null, ...view.projects] as name (name)}
 				<hx-button
 					type="button"
-					class={view.selected === name ? 'chip on' : 'chip'}
+					class="project-filter"
 					aria-pressed={view.selected === name}
 					onclick={() => {
 						project = name;
 						selectedId = null;
-					}}>{name ?? 'All'}</hx-button
+					}}
+					><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
+					></hx-button
 				>
 			{/each}
 		</hx-div>
@@ -72,6 +77,7 @@
 			onOpen={(task) => (selectedId = task.id)}
 			{onDone}
 		/>
+		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
 	</hx-main>
 	{#if detail.selectedTask}
 		<hx-aside class="task-panel" aria-label="Task details">

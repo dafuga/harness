@@ -37,7 +37,7 @@
 </script>
 
 <form class="duet-composer" class:reply={mode === 'reply'} onsubmit={submit}>
-	{#if mode === 'reply'}
+	{#if mode === 'reply' && onAttach}
 		<button
 			type="button"
 			class="duet-composer-icon"
@@ -64,7 +64,7 @@
 				<path d="M12 19V5M6 11l6-6 6 6" />
 			</svg>
 		</button>
-	{:else}
+	{:else if onVoice}
 		<button
 			type="button"
 			class="duet-composer-send"
