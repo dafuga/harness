@@ -140,3 +140,18 @@ test('UIPlan inventories rendered sign-in controls across sizes without hidden v
 		).toEqual(['button.signin', 'button#pending', 'input#device.wide']);
 	});
 }, 30000);
+
+test('UIPlan inventories a sign-in button after the card entrance animation', async () => {
+	await withTempDir('plan-card-', async (root) => {
+		const host = hostOutsideAdapter(root, root);
+		const html = `<style>@keyframes up{from{opacity:0}}.card{animation: up 5s ease-out}</style>
+			<div class="card"><button class="signin">Sign in with Google</button></div>`;
+		const result = await capture(
+			{ artboards: [{ id: 'phone', width: 390, height: 844, html }] },
+			(action, req) => host('playwright.launch', action, req)
+		);
+		expect(result['DOM element inventory']).toContainEqual(
+			expect.objectContaining({ selector: 'button.signin' })
+		);
+	});
+}, 15000);
