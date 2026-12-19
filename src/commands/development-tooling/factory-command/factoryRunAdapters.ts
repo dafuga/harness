@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { uiPlanOutputs } from './uiPlanOutputs';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -172,6 +173,7 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
 export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
 	const filesDir = resolve(outDir, 'files');
 	const artifacts = runArtifacts(root, filesDir);
+	const plans = uiPlanOutputs();
 	return async (family, action, request) => {
 		const exact = EXTENDED_HANDLERS[`${family}:${action}`];
 		if (exact) return exact(root, request, outDir);
@@ -179,6 +181,13 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 		checkDesignRequest(root, filesDir, key, request);
 		const [target, mappedAction] = DESIGN_ACTIONS[key] ??
 			FAMILY_ALIASES[family] ?? [family, action];
+		if (family === 'filesystem.write-plan') {
+			const reply = await fsAction(root, artifacts, mappedAction, request);
+			plans.record(request.path);
+			return reply;
+		}
+		if (family === 'git.commit')
+			return gitAction(root, artifacts, mappedAction, plans.resolve(request));
 		if (target === 'fs') return fsAction(root, artifacts, mappedAction, request);
 		if (target === 'git') {
 			return mappedAction === 'push'
