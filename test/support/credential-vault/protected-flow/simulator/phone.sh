@@ -60,6 +60,7 @@ xcodebuild test -project Proof.xcodeproj -scheme Proof -destination "platform=iO
     -maximum-test-execution-time-allowance 210 >ui.log 2>&1 || rc=$?
 if [ -f "$(cat docs)/profile-stage" ]; then grep -E "^[a-z0-9-]{1,24}$" "$(cat docs)/profile-stage" || true; echo; fi
 if [ -f "$(cat docs)/cloud-stage" ]; then grep -E "^cloud-[0-9]{3}-rows--?[0-9]+$" "$(cat docs)/cloud-stage" || true; echo; fi
+if [ -f "$(cat docs)/cloud-poll" ]; then grep -E "^[a-zA-Z0-9-]{1,35}$" "$(cat docs)/cloud-poll" || true; echo; fi
 grep -oE 'PHONE_STEP [a-z-]+|TEST (SUCCEEDED|FAILED)' ui.log || true
 if [ "$rc" -ne 0 ]; then echo 'Live approval gate failed. Hold the card.'; exit 1; fi
 grep -q 'PHONE_STEP face-id-matched' ui.log

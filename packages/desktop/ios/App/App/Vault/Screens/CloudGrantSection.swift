@@ -14,6 +14,11 @@ struct CloudGrantSection: View {
 
     private var now: Int64 { Int64(Date.now.timeIntervalSince1970 * 1000) }
 
+    private struct PollScope: Equatable {
+        let phase: ScenePhase
+        let devices: [BrokerConnection.ID]
+    }
+
     var body: some View {
         Section {
             if failed {
@@ -29,13 +34,19 @@ struct CloudGrantSection: View {
             }
         } header: {
             Text("Cloud computer")
-                .task(id: connections.map(\.id)) { await poll() }
+                .task(id: PollScope(phase: phase, devices: connections.map(\.id))) {
+                    guard phase == .active else { return }
+                    await poll()
+                }
         }
     }
 
     private func poll() async {
         while !Task.isCancelled {
-            if phase == .active && !model.workInProgress { await refresh() }
+            #if targetEnvironment(simulator)
+            ProtectedLive.cloudStep(model.workInProgress ? "busy" : "poll")
+            #endif
+            if !model.workInProgress { await refresh() }
             try? await Task.sleep(for: .seconds(5))
         }
     }
@@ -80,9 +91,20 @@ struct CloudGrantSection: View {
         let candidates = PrivateBrowserExecutorPins.keys[PrimaryBrowserAccess.origin] == nil ? connections : primary
         for connection in candidates.sorted(by: { $0 === broker && $1 !== broker }) {
             guard !Task.isCancelled, generation == start else { return }
-            guard let result = try? await CloudGrants.live.list(now, sign: model.signer(for: connection)) else { continue }
+            let result: [CloudGrant]
+            do {
+                result = try await CloudGrants.live.list(now, sign: model.signer(for: connection))
+            } catch {
+                #if targetEnvironment(simulator)
+                ProtectedLive.cloudStep("error-" + String(describing: type(of: error)))
+                #endif
+                continue
+            }
             guard !Task.isCancelled, generation == start, model.isCurrent(connection) else { return }
             broker = connection
+            #if targetEnvironment(simulator)
+            ProtectedLive.cloudStep("rows-\(result.count)")
+            #endif
             rows = result
             failed = false
             return
