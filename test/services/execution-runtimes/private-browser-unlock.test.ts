@@ -83,6 +83,7 @@ test.each([
 			)();
 			await broker.agent('/close');
 			const saved = readFileSync(browser.archive);
+			if (mode === 'wrong-key') writeFileSync(join(browser.store, '..', 'slow-listen'), '');
 			await broker.agent('/open');
 			const answer = await phone.decision(reach, mode);
 			expect(await answer()).toEqual({ status: reply });
