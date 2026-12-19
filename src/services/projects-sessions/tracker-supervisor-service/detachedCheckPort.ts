@@ -3,7 +3,8 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
+import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import { promisify } from 'node:util';
 import type { DetachedCheckRecord } from '../tracker-native-runtime-service/trackerDetachedChecks.types';
 import type {
@@ -45,9 +46,9 @@ export function inspectSharedQueue(
 }
 
 function queueStatus(path: string, requestId: string): DetachedCheckInspection['shared'] {
-	let database: DatabaseSync | undefined;
+	let database: SqliteDatabase | undefined;
 	try {
-		database = new DatabaseSync(path, { readOnly: true });
+		database = openSqlite(path, true);
 		const row = database.prepare('SELECT result FROM requests WHERE id = ?').get(requestId) as
 			| { result: string | null }
 			| undefined;
