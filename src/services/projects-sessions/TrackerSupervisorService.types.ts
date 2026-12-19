@@ -4,6 +4,7 @@ export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
 	| 'chief-review'
+	| 'dependency-release'
 	| 'dispatch'
 	| 'ignore-expiry'
 	| 'messages'

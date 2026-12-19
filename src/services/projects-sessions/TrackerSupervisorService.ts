@@ -6,6 +6,7 @@ import type {
 	TrackerSupervisorWorker
 } from './TrackerSupervisorService.types';
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
+import { releaseTrackerDependencies } from './tracker-supervisor-service/releaseTrackerDependencies';
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
 import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
@@ -87,6 +88,7 @@ export class TrackerSupervisorService {
 
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
+			...dependencyReleaseWorker(this.runtime),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -107,6 +109,10 @@ export class TrackerSupervisorService {
 			(signal: AbortSignal) => Promise<void>
 		][];
 	}
+}
+
+function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
+	return role === 'hub' && { 'dependency-release': async () => releaseTrackerDependencies(store) };
 }
 
 function ignoreExpiryWorker({ ignoreExpiry }: TrackerNativeRuntimeService) {
