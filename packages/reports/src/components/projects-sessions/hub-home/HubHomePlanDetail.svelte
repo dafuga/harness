@@ -2,6 +2,9 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_rwyjhp4g5i -->
 <script lang="ts">
+	import StepList from './StepList.svelte';
+	import ScreenGallery from './ScreenGallery.svelte';
+	import { planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import Modal from '$reports/components/Modal.svelte';
 	import TrackerPlanningDetails from '$reports/components/projects-sessions/TrackerPlanningDetails.svelte';
 	import type { HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -17,19 +20,21 @@
 	variant="section"
 	onClose={close}
 >
+	{#key plan.id}
+		<StepList
+			label="Plan steps"
+			steps={plan.steps.map((step) => ({
+				id: step.id,
+				label: step.title,
+				status: step.done ? 'done' : 'pending'
+			}))}
+		/>
+		<ScreenGallery pictures={planPictures(plan)} />
+	{/key}
 	<TrackerPlanningDetails
+		inlineImages={false}
 		stage={plan.stage}
 		planning={plan.planning}
 		linkTarget={mac ? 'tracker-artifact' : '_blank'}
 	/>
-	{#if plan.steps.length}
-		<hx-section aria-label="Plan steps">
-			<hx-h3>Steps · {plan.done} of {plan.total} complete</hx-h3>
-			<hx-ol class="hh-steps">
-				{#each plan.steps as step (step.id)}
-					<hx-li class="hh-step" data-done={step.done}>{step.title}</hx-li>
-				{/each}
-			</hx-ol>
-		</hx-section>
-	{/if}
 </Modal>

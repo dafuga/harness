@@ -3,6 +3,7 @@
 <!-- @harness-uid u_mvlweghhmy -->
 <script lang="ts">
 	import {
+		trackerArtifactUrlSchema,
 		trackerStages,
 		trackerStageLabels
 	} from '../../../../../src/utils/projects-sessions/trackerPlanning';
@@ -15,33 +16,37 @@
 	let {
 		stage,
 		planning,
+		inlineImages = true,
 		linkTarget = '_blank'
 	}: {
 		stage?: TrackerStage;
 		planning?: TrackerPlanning;
+		inlineImages?: boolean;
 		linkTarget?: '_blank' | 'tracker-artifact';
 	} = $props();
 </script>
 
 {#snippet designLinks(links: TrackerArtifact['links'])}
 	{#each links ?? [] as link (link)}
-		<hx-p>
-			{#if link.kind === 'image' || (!link.kind && /\.(?:png|webp|jpe?g|avif|gif)$/i.test(new URL(link.url).pathname))}
-				<hx-img
-					class="tracker-planning-image"
-					src={link.url}
-					alt={link.label}
-					referrerpolicy="no-referrer"
-					onerror={(event: Event) => ((event.currentTarget as HTMLImageElement).hidden = true)}
-				/>
-			{/if}
-			<hx-a
-				class="tracker-planning-link"
-				href={link.url}
-				target={linkTarget}
-				rel="noopener noreferrer">{link.label}</hx-a
-			></hx-p
-		>
+		{#if trackerArtifactUrlSchema.safeParse(link.url).success}
+			<hx-p>
+				{#if inlineImages && (link.kind === 'image' || (!link.kind && /\.(?:png|webp|jpe?g|avif|gif)$/i.test(new URL(link.url).pathname)))}
+					<hx-img
+						class="tracker-planning-image"
+						src={link.url}
+						alt={link.label}
+						referrerpolicy="no-referrer"
+						onerror={(event: Event) => ((event.currentTarget as HTMLImageElement).hidden = true)}
+					/>
+				{/if}
+				<hx-a
+					class="tracker-planning-link"
+					href={link.url}
+					target={linkTarget}
+					rel="noopener noreferrer">{link.label}</hx-a
+				></hx-p
+			>
+		{:else}<hx-p>Artifact unavailable.</hx-p>{/if}
 	{/each}
 {/snippet}
 

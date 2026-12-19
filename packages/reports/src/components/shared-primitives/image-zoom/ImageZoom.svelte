@@ -138,6 +138,7 @@
 		{#if loading}<hx-p role="status">Loading image…</hx-p>{/if}
 		{#if failed}<hx-p role="alert">Image could not be loaded.</hx-p>{/if}
 		<hx-img
+			referrerpolicy="no-referrer"
 			bind:this={image}
 			bind:clientWidth={renderedWidth}
 			{src}

@@ -38,3 +38,36 @@ test('zero-step plans omit the meter and empty data differs from unavailable', (
 	expect(page([])).toContain('No plans yet');
 	expect(page(null)).toContain('Plans unavailable');
 });
+
+test('plan detail uses shared steps and shows each authorized image once', async () => {
+	const { default: Detail } =
+		await import('../../src/components/projects-sessions/hub-home/HubHomePlanDetail.svelte');
+	const detail = {
+		...plan,
+		total: 2,
+		steps: [
+			{ id: '1', title: 'Reviewed', done: true },
+			{ id: '2', title: 'Verify', done: false }
+		]
+	};
+	const html = render(Detail, { props: { plan: detail, close: vi.fn() } }).body;
+	expect(html).toContain('1 of 2 steps done');
+	expect(html).toContain('Reviewed');
+	expect(html).toContain('Verify');
+	expect(html.match(/<img /g)).toHaveLength(1);
+	expect(html).toContain('Open screenshot: Page');
+	expect(page([plan])).toContain('data-tone="warn"');
+});
+
+test('malformed, credentialed and plain links never become screenshot previews', async () => {
+	const { planPictures } = await import('../../src/lib/projects-sessions/hub-home/PlansFactory');
+	const links = [
+		{ ...link, url: 'invalid' },
+		{ ...link, url: 'https://user@example.org/test.png' },
+		{ ...link, kind: 'link' as const },
+		{ label: 'Explicit', url: 'https://example.org/path.JPG?version=2' }
+	];
+	expect(
+		planPictures({ ...plan, planning: { promotions: [], artifacts: { design: { links } } } })
+	).toEqual([links[3]]);
+});

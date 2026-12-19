@@ -51,3 +51,23 @@ test('cards show consumers and accept only local explorer screenshots', () => {
 	for (const url of ['https://example.org/view.png', '/api/explore/screenshot/../private.png'])
 		expect(parts(url)[0].image).toBeUndefined();
 });
+
+test('part details distinguish unpublished reads and writes from declared inputs and failures', () => {
+	const part = {
+		...parts('')[1],
+		contract: { inputs: ['planId'], outputs: ['steps'], states: ['ready'], errors: ['PLAN_GONE'] }
+	};
+	const html = render(PartCard, { props: { part } }).body;
+	for (const text of [
+		'Takes in',
+		'planId',
+		'Gives back',
+		'steps',
+		'Reads',
+		'Saves',
+		'Not published',
+		'PLAN_GONE',
+		'If something goes wrong'
+	])
+		expect(html).toContain(text);
+});
