@@ -1,0 +1,67 @@
+{
+	"name": "ui-bundle-28wnwr",
+	"goal": "UIBuildFactory asks for actual Svelte files and serializes a verified bundle for code-part.",
+	"createdAt": "2026-12-19T17:58:54.947Z",
+	"updatedAt": "2026-12-19T18:05:03.760Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-19T17:58:56.032Z",
+			"evidence": "Live ListRow and DetailPanel fail bundle wiring. The code-part sample advertises plain module text and its schema accepts arbitrary strings."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-19T17:58:57.018Z",
+			"evidence": "Adapter tests accept module text and wiring fixtures bypass live prompt and decoding. Exercise the Muse decoder with the generated sample, single and multiple targets."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:04:54.110Z",
+			"evidence": "b33ecccc34 and compacted fixture ebbb3141c9 reject structured files and show the mockBuild prompt."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:04:57.567Z",
+			"evidence": "3808e7fd83 uses the wiring bundle schema for live code-part replies and serializes files once."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:05:03.760Z",
+			"evidence": "Matched regression passed on 3808e7fd83. All 28 tests across six suites passed, including the phone and desktop sheet."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

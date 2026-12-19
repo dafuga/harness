@@ -1,0 +1,67 @@
+{
+	"name": "ui-finish-28wnwr",
+	"goal": "Preserve actual module evidence and target identity through land, TestFactory and finish.",
+	"createdAt": "2026-12-19T18:17:05.842Z",
+	"updatedAt": "2026-12-19T18:20:32.723Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:17:06.595Z",
+			"evidence": "The generated wave drops paths and returns a file target. The final receipt expects the original build type. The host lacks source and module evidence."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:17:07.571Z",
+			"evidence": "factory-ui-module-tests seeded landed paths and enriched TestFactory requests by hand. Run the generated wave and finish steps with the standard host."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:18:02.797Z",
+			"evidence": "Wrong review reached TestFactory instead of stopping at land-wave. The unmodified flow failed on missing landed paths."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:19:49.931Z",
+			"evidence": "9f53b4e01b checks the reviewed files, forwards source evidence to TestFactory and restores the requested target for the receipt."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T18:20:32.723Z",
+			"evidence": "Matched recorded test passed. Swapped targets, plan mismatch, missing children and fabricated evidence fail. Both child modes and no-publish finish pass in the fixture."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

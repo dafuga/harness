@@ -128,7 +128,12 @@ export function bindUiTestChild(
 	result: FactoryJsonRecord,
 	inputs: FactoryJsonRecord
 ) {
-	return { ...request, [childProof]: { result, ...uiTarget(inputs) } };
+	return {
+		...request,
+		'ui-part-code': inputs['ui-part-code'],
+		'module-test-result': inputs['module-test-result'],
+		[childProof]: { result, ...uiTarget(inputs) }
+	};
 }
 
 const requiredSteps =

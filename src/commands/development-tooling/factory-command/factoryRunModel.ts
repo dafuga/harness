@@ -5,6 +5,7 @@ import { HAIKU, claudeSubscription } from './factoryRunClaude';
 import { geminiSubscription, isGeminiModel } from './factoryRunGemini';
 import { isMuseModel, museSubscription } from './factoryRunMuse';
 import { z } from 'zod';
+import { uiCodeFields } from './factoryRunOutputSchema';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -188,11 +189,16 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
 }
 
-function stepPrompt(name: string, id: string, prompt: string, facts: Record<string, unknown>) {
-	const rows = facts['judge-rows'];
-	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
-		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
-	return prompt;
+function responseFields(
+	name: string,
+	step: Run.FactoryRunStepSpec,
+	model: string,
+	sample?: FactoryJsonValue
+) {
+	if (name === 'UIBuildFactory' && step.id === 'code-part') return uiCodeFields;
+	const example = modelShape(name, step, sample);
+	const fields = stepFields(step.outputs ?? [], model, example);
+	return { ...fields, prompt: undefined, hint: shapeHint(example) + fields.hint };
 }
 
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
@@ -202,28 +208,25 @@ export function paidStepModel(
 	rung?: FactoryAiLadderRung,
 	shapeExample?: FactoryJsonValue
 ) {
-	const outputs = step.outputs ?? [];
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
-	const example = modelShape(ctx.spec.name, step, shapeExample);
-	const hint = shapeHint(example);
 	return async (
 		request: Pick<
 			Run.FactoryRunModelRequest,
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const fields = stepFields(outputs, model, example);
+		const fields = responseFields(ctx.spec.name, step, model, shapeExample);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
-		const promptText = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
+		const promptText = text ? request.prompt : (fields.prompt ?? request.prompt);
 		const boundary =
 			ctx.spec.name === 'UIBuildFactory' &&
 			['code-part', 'test-part-and-eye-review'].includes(step.id)
 				? 'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. '
 				: '';
-		const basePrompt = `${boundary}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const basePrompt = `${boundary}${promptText}${text ? '' : fields.hint}\n\nFacts:\n${facts}`;
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,

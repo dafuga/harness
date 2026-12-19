@@ -5,13 +5,8 @@ import { z } from 'zod';
 import { draftBindings } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
+import { uiFileBundle } from './factoryRunOutputSchema';
 
-const wave = z.strictObject({
-	files: z
-		.array(z.strictObject({ path: z.string(), content: z.string().max(1048576) }))
-		.min(1)
-		.max(100)
-});
 const control = new Set(['button', 'a', 'input', 'textarea', 'select', 'form', 'summary']);
 const roles = new Set([
 	'button',
@@ -185,9 +180,9 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 	const issues = [...plan.issues];
 	const paths = new Set(plan.bindings.map((b) => b.component));
 	const seen = new Set<string>();
-	let files: z.infer<typeof wave>['files'];
+	let files: z.infer<typeof uiFileBundle>['files'];
 	try {
-		files = wave.parse(JSON.parse(z.string().parse(code))).files;
+		files = uiFileBundle.parse(JSON.parse(z.string().parse(code))).files;
 	} catch {
 		return [...issues, 'Invalid UI file bundle. Expected JSON with Svelte files.'];
 	}
