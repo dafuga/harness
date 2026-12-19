@@ -6,7 +6,9 @@ import type {
 	TrackerSupervisorWorker
 } from './TrackerSupervisorService.types';
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
+import { backfillDetachedChecks } from './tracker-native-runtime-service/trackerDetachedCheckStore';
 import { sweepDependencyWaits } from './tracker-native-runtime-service/trackerDependencyWaits';
+import { sweepDetachedChecks } from './tracker-supervisor-service/detachedCheckRecheck';
 import { releaseTrackerDependencies } from './tracker-supervisor-service/releaseTrackerDependencies';
 import { recheckSharedCheckDependencies } from './tracker-supervisor-service/sharedCheckDependencyRecheck';
 import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSupervisorStatus';
@@ -90,6 +92,7 @@ export class TrackerSupervisorService {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime),
 			...sharedCheckRecheckWorker(this.runtime, this.options),
+			...detachedCheckWorker(this.runtime, this.options),
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
@@ -118,6 +121,21 @@ function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
 			'dependency-release': async () => {
 				releaseTrackerDependencies(store);
 				sweepDependencyWaits(store);
+				backfillDetachedChecks(store);
+			}
+		}
+	);
+}
+
+function detachedCheckWorker(
+	{ role, store, now }: TrackerNativeRuntimeService,
+	{ detachedChecks }: TrackerSupervisorOptions
+) {
+	return (
+		role === 'hub' &&
+		detachedChecks && {
+			'detached-check': async (signal: AbortSignal) => {
+				await sweepDetachedChecks(store, detachedChecks, { now, signal });
 			}
 		}
 	);
