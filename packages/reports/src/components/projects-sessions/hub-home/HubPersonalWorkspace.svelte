@@ -4,6 +4,7 @@
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
 	import HomePage from './HomePage.svelte';
+	import PlansPage from './PlansPage.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import {
 		readTaskPreferences,
@@ -179,6 +180,8 @@
 			onClearDetail={() => (navigation.detailAgentId = null)}
 			{actions}
 		/>
+	{:else if activePage === 'plans'}
+		<PlansPage plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
 		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
 			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
@@ -195,11 +198,8 @@
 				type="button"
 				class="hp-secondary-btn"
 				onclick={() =>
-					open(
-						activePage === 'projects' || activePage === 'scheduled' || activePage === 'plans'
-							? activePage
-							: 'projects'
-					)}>Open {activePage}</hx-button
+					open(activePage === 'projects' || activePage === 'scheduled' ? activePage : 'projects')}
+				>Open {activePage}</hx-button
 			>
 		</hx-section>
 	{/if}
