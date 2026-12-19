@@ -25,11 +25,36 @@ test('a message for Chief of Staff needs no choices', () => {
 	expect(request.body).toMatchObject({ question: 'CoS: please publish the canvas.' });
 });
 
+const blockNote = 'PR #2260, setup:3 failed, log /tmp/af6d.log, next: rebase';
+
 test('tracker block never asks Daniel', () => {
 	const { request } = nativeTrackerArgs(['block', 'abc123', 'waiting on d3jma2']);
 	expect(request.body).toEqual({ reason: 'waiting on d3jma2', force: undefined });
+	expect(
+		nativeTrackerArgs(['block', 'r4pexvxzcs', 'waiting on t23q83hsvn', '--note', blockNote]).request
+			.body
+	).toEqual({ reason: 'waiting on t23q83hsvn', force: undefined, note: blockNote });
 	expect(() => nativeTrackerArgs(['block', 'abc123', 'waiting', '--needs-daniel'])).toThrow();
 });
+
+test('tracker block records adjacent notes and warns on malformed dependency prose', () =>
+	withTrackerCliChannel(async ({ run, store, items }) => {
+		store.appendLocal({ itemId: 't23q83hsvn', fields: { title: 'Fix shell alias', kind: 'task' } });
+		const clean = await run('block', channelItem, 'waiting on t23q83hsvn', '--note', blockNote);
+		expect(clean.code).toBe(0);
+		expect(clean.out).not.toContain('tracker: warning:');
+		expect(items.getStored(channelItem)).toMatchObject({ blocked_reason: 'waiting on t23q83hsvn' });
+		expect(items.getStored(channelItem).notes_log.map(({ text }) => text)).toEqual([
+			'blocked: waiting on t23q83hsvn',
+			blockNote
+		]);
+		const prose = 'waiting on t23q83hsvn (PR #2261 adding $hub alias) before landing PR #2260';
+		const malformed = await run('block', channelItem, prose);
+		expect(malformed.code).toBe(0);
+		expect(malformed.out).toContain('tracker: warning:');
+		expect(malformed.out).toContain('waiting on t23q83hsvn');
+		expect(items.getStored(channelItem).blocked_reason).toBe(prose);
+	}));
 
 const outage = 'Production quote check failing {"ok":false,"status":503}';
 

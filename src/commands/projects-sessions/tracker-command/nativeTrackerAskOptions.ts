@@ -108,7 +108,7 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		throw new TypeError(
 			'tracker block never asks Daniel; use tracker flag <id> "<question>" with --option and --recommend'
 		);
-	return { reason, force: values.force };
+	return { reason, force: values.force, ...(values.note !== undefined && { note: values.note }) };
 }
 
 const textVerbs = new Set(['note', 'progress', 'alert']);

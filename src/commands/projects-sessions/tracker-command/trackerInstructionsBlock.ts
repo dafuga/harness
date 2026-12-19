@@ -18,7 +18,7 @@ ${trackerQuestionRoutingRule}
 - **Harness edits and landings:** Before editing a Harness path, acquire it with \`tracker claim <id> <path...>\`. Every session and Chief of Staff lands every Harness PR through \`tracker land <id> <PR>\` from the clean PR checkout. While the queue or shared checks are unavailable, record the wait on the item. Direct merges or pushes to main bypass repository serialization.
 - **At each meaningful milestone:** \`tracker note <id> "..."\`.
 - **A decision only Daniel can make:** run \`tracker flag <id> "<the exact question>" --option "<label>=<what happens>" --option "<label>=<what happens>" --recommend <number>\` (2 to 4 options; add \`--confirm deploy|money|secret\` when a tap would deploy, spend money or touch a secret) at the moment you ask, in addition to writing it in your terminal.
-- **Waiting on another item, computer or session** is not a question: \`tracker block <id> "waiting on <item>"\`.
+- **Waiting on another item, computer or session** is not a question: \`tracker block <id> "waiting on <item-id>" --note "<PR, check, log, next action>"\` (keep the block reason standalone for one Tracker prerequisite so dependency release works).
 - **Stopping, pausing, handing off, or out of quota:** before you stop, \`tracker note <id> "stopped: <why>; resume from: <state, branch, files>"\`.
 - **When finished:** \`tracker done <id> --note "<result, PR link, tests run, deploy and rollback IDs>"\`.
 - **Before raising something new,** check it isn't already tracked or ignored: \`tracker check "<topic>"\` (and \`tracker list --agent <project>\`). If Daniel has ignored it, don't raise it again.
