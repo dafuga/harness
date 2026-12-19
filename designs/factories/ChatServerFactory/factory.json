@@ -1,0 +1,309 @@
+{
+	"schemaVersion": 1,
+	"name": "ChatServerFactory",
+	"summary": "Saves messages for the intended agent or task on the Server side of Harness Hub and passes them to that agent, delivering later when the agent is not running.",
+	"context": {
+		"app": "hub-home",
+		"environment": "live",
+		"actsFor": "authenticated-actor",
+		"readableData": [
+			"messages"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "read-messages",
+			"summary": "Project only message history from a matching authorized account, instance and target read receipt. Reject mismatch, never use samples.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"agent",
+				"task",
+				"history"
+			],
+			"outputs": [
+				"messages"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"outsideActions": [],
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"retries": {
+				"maxAttempts": 1
+			},
+			"failurePolicy": "stop"
+		},
+		{
+			"id": "prepare-save-message",
+			"summary": "Validate the authenticated actor, stable message id and exact agent-or-task target and emit a typed save intent for POST/PUT /api/hub-home/chat; pure function only, the existing host performs the write and verification.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"message",
+				"messageId",
+				"agent",
+				"task"
+			],
+			"outputs": [
+				"save-intent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"outsideActions": [],
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"retries": {
+				"maxAttempts": 3,
+				"retryInfrastructure": false
+			},
+			"failurePolicy": "retry:3"
+		},
+		{
+			"id": "confirm-delivery",
+			"summary": "Check the trusted dispatch receipt against the save intent, actor, instance, target and messageId. Report sent only for confirmed delivery. Distinguish accepted and preserve unsent text on failure.",
+			"kind": "code",
+			"inputs": [
+				"save-intent",
+				"messageId",
+				"agent",
+				"task",
+				"actor",
+				"dispatchReceipt"
+			],
+			"outputs": [
+				"reply",
+				"delivery-status"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"prepare-save-message"
+			],
+			"outsideActions": [],
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"retries": {
+				"maxAttempts": 3,
+				"retryInfrastructure": false
+			},
+			"failurePolicy": "retry:3"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "message",
+				"type": "string",
+				"description": "Message text carrying its stable message id for idempotency; unsent text is preserved."
+			},
+			{
+				"name": "agent",
+				"type": "string",
+				"description": "The intended agent; never relay to a different account, agent, item or instance."
+			},
+			{
+				"name": "task",
+				"type": "string",
+				"description": "The intended task when the message targets a task rather than an agent."
+			},
+			{
+				"name": "actor",
+				"type": "object",
+				"description": "Trusted authenticated account and authorized instance from the existing host"
+			},
+			{
+				"name": "messageId",
+				"type": "string",
+				"description": "Stable per-message id preserved on retry"
+			},
+			{
+				"name": "history",
+				"type": "object",
+				"description": "Host read receipt including account, instance, target and ordered message rows"
+			},
+			{
+				"name": "dispatchReceipt",
+				"type": "object",
+				"description": "Trusted host write receipt scoped by actor, instance, target, messageId and delivery status"
+			}
+		],
+		"outputs": [
+			{
+				"name": "messages",
+				"type": "string",
+				"description": "Scoped message history from hub_home_chat for the authenticated account and target."
+			},
+			{
+				"name": "reply",
+				"type": "string",
+				"description": "Reply from the intended agent or task; accepted for delivery is distinguished from sent."
+			},
+			{
+				"name": "delivery-status",
+				"type": "string",
+				"description": "accepted, sent or failed-preserved"
+			},
+			{
+				"name": "save-intent",
+				"type": "object",
+				"description": "Scoped idempotent request to the existing Hub writer"
+			}
+		],
+		"errors": [
+			{
+				"code": "UNAUTHENTICATED",
+				"when": "The actor is not authenticated or the account and scope check fails before a read or write."
+			},
+			{
+				"code": "SCOPE_MISMATCH",
+				"when": "The requested account, agent, item or instance differs from the authenticated scoped target."
+			},
+			{
+				"code": "MISSING_STABLE_ID",
+				"when": "The message has no stable id to keep for idempotency."
+			},
+			{
+				"code": "NOT_SENT",
+				"when": "The agent is not running and the message is accepted for delivery but not yet sent."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"replied"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for an authenticated message with a stable id and scoped target."
+			},
+			{
+				"id": "accepted-for-delivery",
+				"description": "Message saved and accepted for delivery; not yet sent to the agent."
+			},
+			{
+				"id": "preserved-failed",
+				"description": "Unsent text preserved after a failed attempt, awaiting validated retry with the same id and target."
+			},
+			{
+				"id": "sent",
+				"description": "Message delivered to the intended agent or task."
+			},
+			{
+				"id": "replied",
+				"description": "Reply received from the intended agent or task."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "accepted-for-delivery",
+				"on": "typed save intent validated and message saved by the host"
+			},
+			{
+				"from": "accepted-for-delivery",
+				"to": "sent",
+				"on": "delivery confirmed by the host"
+			},
+			{
+				"from": "accepted-for-delivery",
+				"to": "preserved-failed",
+				"on": "delivery failed while the agent is unavailable"
+			},
+			{
+				"from": "preserved-failed",
+				"to": "accepted-for-delivery",
+				"on": "retry validated with the same message id and target"
+			},
+			{
+				"from": "sent",
+				"to": "replied",
+				"on": "reply received"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "read-messages",
+			"steps": [
+				"read-messages"
+			],
+			"description": "Read scoped message history through the existing Hub handler port using GET /api/hub-home/chat; requires the authenticated actor and scope and never performs a write."
+		},
+		{
+			"name": "prepare-save-message",
+			"steps": [
+				"prepare-save-message"
+			],
+			"description": "Prepare and save a message through POST/PUT /api/hub-home/chat as a typed intent, keeping the stable message id and exact target; the host performs the effect."
+		},
+		{
+			"name": "confirm-delivery",
+			"steps": [
+				"confirm-delivery"
+			],
+			"description": "Confirm delivery later when the agent is running, distinguishing accepted for delivery from sent and retrying the preserved-failed state with the same id and target."
+		}
+	],
+	"failures": [
+		{
+			"action": "read-messages",
+			"failure": "Unauthenticated actor or account and scope mismatch",
+			"handling": "Stop without reading data and never fall back to sample data; a read never writes."
+		},
+		{
+			"action": "prepare-save-message",
+			"failure": "Missing stable message id",
+			"handling": "Reject the save intent until a stable id is supplied so retries stay idempotent."
+		},
+		{
+			"action": "prepare-save-message",
+			"failure": "Target is a different account, agent, item or instance",
+			"handling": "Refuse to relay and keep the message scoped to the authenticated target."
+		},
+		{
+			"action": "confirm-delivery",
+			"failure": "Agent is not running or delivery fails",
+			"handling": "Keep the state as accepted-for-delivery or preserved-failed with unsent text preserved, never report it as sent, and retry after validation with the same id and target."
+		}
+	],
+	"data": [
+		{
+			"name": "messages",
+			"owner": "hub_home_chat",
+			"fields": [
+				"id",
+				"message",
+				"agent",
+				"task",
+				"account",
+				"scope",
+				"status",
+				"reply"
+			],
+			"persistence": "database"
+		}
+	]
+}

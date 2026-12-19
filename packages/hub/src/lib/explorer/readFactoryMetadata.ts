@@ -16,13 +16,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
 	FeedbackFactory: ['FeedbackWidget', '/api/feedback'],
-	HomeFactory: [
-		'HubHomePage',
-		'/api/hub-home',
-		'/api/hub-home/chat',
-		'/api/hub-home/design',
-		'/api/hub-home/doc'
-	],
+	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+	ChatServerFactory: ['/api/hub-home/chat'],
+	ChatFactory: ['HubAgentsPage', 'HubHomePage'],
 	AgentsFactory: ['HubAgentsPage', '/api/hub-home/agents'],
 	PlansFactory: ['HubPlansPage'],
 	RemindersFactory: ['HubRemindersPage'],
@@ -45,6 +41,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 const WIRED_API_FACTORY_NAMES = new Set([
 	'HubApiGatewayFactory',
 	'HomeFactory',
+	'ChatServerFactory',
 	'AgentsFactory',
 	'PersonalApiFactory',
 	'PushNotificationsFactory',

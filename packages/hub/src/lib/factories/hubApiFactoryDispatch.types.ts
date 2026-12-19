@@ -5,6 +5,7 @@
 export type HubWorkerApiFactoryName =
 	| 'HubApiGatewayFactory'
 	| 'HomeFactory'
+	| 'ChatServerFactory'
 	| 'AgentsFactory'
 	| 'PersonalApiFactory'
 	| 'PushNotificationsFactory'
