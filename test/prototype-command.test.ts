@@ -1,3 +1,7 @@
+import { Command } from 'commander';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { createPrototype } from '../src/commands/planning-collaboration/design-command/prototypeRun';
 import { prototypeHtml } from '../src/commands/planning-collaboration/design-command/prototypeView';
@@ -88,12 +92,8 @@ it('refuses lost, duplicate and unchanged pages', () => {
 });
 
 it('binds an offline review comment to the exact revision and rejects stale feedback', async () => {
-	const { Command } = await import('commander');
-	const { registerPrototype } =
+	const { registerPrototype, registerPrototypePlan } =
 		await import('../src/commands/planning-collaboration/design-command/prototypeCommand');
-	const { mkdtempSync, readFileSync, writeFileSync, rmSync } = await import('node:fs');
-	const { tmpdir } = await import('node:os');
-	const { join } = await import('node:path');
 	const root = mkdtempSync(join(tmpdir(), 'prototype-cli-'));
 	const run = (...args: string[]) => {
 		const program = new Command().option('--root <dir>', 'Root', root);
@@ -128,6 +128,19 @@ it('binds an offline review comment to the exact revision and rejects stale feed
 		await run(...args);
 		expect(readFileSync(join(root, 'second/index.html'), 'utf8')).toContain('My tasks');
 		expect(call.mock.calls.at(-2)?.[0].prompt).toContain('Rename section');
+		replies('projects', { ...plan, components: [], reuse: ['TaskCard'] });
+		await run('--from', file, 'Add projects', '--out', 'both');
+		const program = new Command();
+		registerPrototypePlan(program);
+		call.mockResolvedValueOnce({
+			data: { needs: 'Work', plan: { ...plan, components: [], reuse: ['TaskCard'] } }
+		});
+		await program.parseAsync(['prototype', join(root, 'both/prototype.json'), 'projects'], {
+			from: 'user'
+		});
+		const prompt = call.mock.calls.at(-1)?.[0].prompt;
+		expect(prompt).toContain('"pages":["tasks"]');
+		expect(prompt).toContain('A mandatory board/list switch is incompatible with a gallery');
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
