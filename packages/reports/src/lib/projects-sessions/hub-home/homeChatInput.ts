@@ -27,17 +27,34 @@ export const homeChatInput = z
 		id: chatId,
 		agentId: id,
 		itemId: id,
-		kind: z.enum(['note', 'answer', 'message', 'reminder-done', 'reminder-snooze']),
+		kind: z.enum([
+			'task-done',
+			'task-reopen',
+			'note',
+			'answer',
+			'message',
+			'reminder-done',
+			'reminder-snooze'
+		]),
 		question: text.nullable(),
 		text: text.refine((value) => value.trim().length > 0),
 		option: z.number().int().min(1).max(4).optional(),
 		confirmed: z.literal(true).optional(),
 		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
 		runId: homeRunId.optional(),
+		taskVersion: z.string().datetime().optional(),
+		undoOf: chatId.optional(),
 		armed: z.string().datetime().optional(),
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine((v) => (v.taskVersion !== undefined) === v.kind.startsWith('task-'))
+	.refine((v) => (v.undoOf !== undefined) === (v.kind === 'task-reopen'))
+	.refine(
+		(v) =>
+			!v.taskVersion ||
+			(v.agentId === 'cos' && v.question === null && /^[a-z0-9]{6,32}$/.test(v.itemId))
+	)
 	.refine((value) => (value.kind === 'answer') === Boolean(value.question))
 	.refine((value) => value.option === undefined || value.kind === 'answer')
 	.refine((value) => value.confirmed === undefined || value.kind === 'answer')

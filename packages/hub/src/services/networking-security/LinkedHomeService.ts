@@ -8,7 +8,7 @@ import type {
 	OwnerHomeSnapshot
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { RemoteFailure } from '../../../../remote/src/index';
-import { homeChatReceipt, showsHomeChatTarget } from './linkedHomeChat';
+import { taskUndo, homeChatReceipt, showsHomeChatTarget } from './linkedHomeChat';
 import { completeHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeDirectAgents';
 import { mergeHomeSnapshots } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
 import { parseLinkedHome } from '../../routes/api/hub-home/homeLivePayload';
@@ -40,6 +40,7 @@ export class LinkedHomeService {
 	private readonly open = new Map<string, BrowserComputerService>();
 	private readonly shown = new Map<string, OwnerHomeSnapshot>();
 	private closed = false;
+	private readonly undo = taskUndo();
 
 	constructor(
 		private readonly api: BrowserApi,
@@ -81,10 +82,12 @@ export class LinkedHomeService {
 	async chat(message: HomeChatInput): Promise<HomeChatReceipt | null> {
 		for (const [hostId, snapshot] of this.shown) {
 			const link = this.open.get(hostId);
+			if (!this.undo.allows(hostId, message)) continue;
 			if (!link || !showsHomeChatTarget(snapshot, message)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
-				return homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				const receipt = homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				return this.undo.track(hostId, message, receipt);
 			} catch (cause) {
 				if (cause instanceof RemoteFailure && cause.code === 'method-denied') continue;
 				this.drop(hostId, link);
@@ -114,6 +117,7 @@ export class LinkedHomeService {
 		this.closed = true;
 		for (const link of this.open.values()) link.close();
 		this.open.clear();
+		this.shown.clear();
 	}
 
 	private async computers(): Promise<RemoteAccountComputer[] | null> {

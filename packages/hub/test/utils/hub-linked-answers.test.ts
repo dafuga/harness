@@ -1,3 +1,9 @@
+import { showsHomeChatTarget } from '../../src/services/networking-security/linkedHomeChat';
+import {
+	buildDoneMessage,
+	buildUndoMessage
+} from '../../src/components/projects-sessions/builtTasksDuetActions';
+import { boardCardToDuetTask } from '../../src/components/projects-sessions/builtTasksDuetBoard';
 import { expect, test } from 'vitest';
 import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
@@ -124,6 +130,89 @@ test('the Mac answers the exact item only, and a Chief of Staff message reads no
 		};
 		await write({ ...answer, ...chief, text: 'Synthetic message' }, 'web');
 		expect(tracker.asked).toEqual(['/messages']);
+	} finally {
+		tracker.close();
+	}
+});
+
+const artwork = {
+	title: 'Check artwork',
+	agent: 'harness',
+	kind: 'task',
+	owner: 'Daniel',
+	status: 'open'
+} as const;
+
+test('an explicitly owned task can be completed from a linked board and undone', async () => {
+	const tracker = liveTracker();
+	try {
+		const itemId = 'owned1';
+		tracker.store.appendLocal({
+			itemId,
+			fields: artwork
+		});
+		const page = linkedPage(tracker.fetcher);
+		const board = await page.tasksBoard();
+		if (board.state !== 'ready') throw new Error(board.state);
+		const card = board.value.columns
+			.flatMap((col) => col.cards)
+			.find((entry) => entry.row.itemId === itemId);
+		if (!card) throw new Error('owned task missing from board');
+		const task = boardCardToDuetTask({ ...card, column: 'todo' }, Date.now(), {});
+		const done = chatInput.parse(buildDoneMessage(task));
+		const snapshot = {
+			liveOverview: { projects: [], board: { cards: [card] } }
+		} as unknown as Parameters<typeof showsHomeChatTarget>[0];
+		expect(showsHomeChatTarget(snapshot, done)).toBe(true);
+		expect(showsHomeChatTarget(snapshot, { ...done, itemId: 'other1' })).toBe(false);
+		expect(
+			showsHomeChatTarget(snapshot, { ...done, taskVersion: '2020-01-01T00:00:00.000Z' })
+		).toBe(false);
+		expect(await page.send(done)).toMatchObject({ id: done.id, status: 'sent' });
+		expect(tracker.items.get(itemId)?.status).toBe('done');
+		const undo = chatInput.parse(buildUndoMessage(itemId, card.row.updatedAt, done.id));
+		expect(await page.send({ ...undo, undoOf: crypto.randomUUID() })).toMatchObject({
+			status: 'refused'
+		});
+		expect(await page.send(undo)).toMatchObject({ id: undo.id, status: 'sent' });
+		expect(tracker.items.get(itemId)?.status).toBe('open');
+		expect(await page.send({ ...undo, id: crypto.randomUUID() })).not.toMatchObject({
+			status: 'sent'
+		});
+	} finally {
+		tracker.close();
+	}
+});
+
+test.each([
+	{ owner: 'Agent' },
+	{ status: 'in_progress' },
+	{ kind: 'reminder' },
+	{ sensitive: true },
+	{ needs_daniel: true, question: 'Ready?' }
+])('current Mac refuses completion after a change to %o', async (fields) => {
+	const tracker = liveTracker();
+	try {
+		const itemId = 'owned2';
+		tracker.store.appendLocal({
+			itemId,
+			fields: {
+				...artwork,
+				...fields
+			}
+		});
+		const write = createHomeChatWriter(tracker.fetcher);
+		const result = await write({
+			id: crypto.randomUUID(),
+			kind: 'task-done',
+			agentId: 'cos',
+			itemId,
+			question: null,
+			text: 'Done',
+			taskVersion: tracker.items.getStored(itemId).updated_at
+		});
+		expect(result.status).toBe('refused');
+		expect(tracker.asked).not.toContain('/items/owned2/done');
 	} finally {
 		tracker.close();
 	}

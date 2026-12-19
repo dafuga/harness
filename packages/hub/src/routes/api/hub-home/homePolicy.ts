@@ -189,6 +189,7 @@ function matchesListedReminder(message: HomeChatInput, reminders: HomeReminder[]
 }
 
 function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
+	if (message.taskVersion) return false; // Requires a direct, live Tracker connection.
 	const agent = snapshot.agents.find((entry) => entry.id === message.agentId);
 	if (message.kind === 'message') return matchesMessageTarget(message, agent);
 	if (message.kind === 'note') return agent?.itemId === message.itemId;

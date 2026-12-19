@@ -21,6 +21,7 @@ export async function deliverHomeChat(
 	fetcher: typeof fetch = fetch,
 	origin?: HomeAnswerOrigin
 ): Promise<HomeChatReceipt> {
+	if (input.kind.startsWith('task-')) return { id: input.id, status: 'refused' };
 	if (input.kind === 'message') return deliverHomeMessage(input, home, fetcher);
 	const id = input.id;
 	const write = input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home, origin);

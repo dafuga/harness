@@ -15,6 +15,7 @@
 		type DuetTaskScope,
 		type DuetTaskSectionId
 	} from '../components/tasks-duet/duetTasks.types';
+	import { resolveTaskDetail } from '../../lib/factories/TasksFactory';
 	import TaskBottomInput from '../components/tasks-duet/TaskBottomInput.svelte';
 	import TaskDetailPane from '../components/tasks-duet/TaskDetailPane.svelte';
 	import TaskListSection from '../components/tasks-duet/TaskListSection.svelte';
@@ -49,17 +50,8 @@
 	});
 	let activeScope = $derived(scopeOverride ?? scope);
 	let activeId = $derived(idOverride === undefined ? selectedId : idOverride);
-	let visibleTasks = $derived(
-		!splitWorkPersonal || activeScope === 'all'
-			? tasks
-			: tasks.filter((task) => task.scope === activeScope)
-	);
-	let selectedTask = $derived(
-		(activeId ? visibleTasks.find((t) => t.id === activeId) : null) ??
-			(desktopSplit ? (visibleTasks[0] ?? null) : null)
-	);
-	let selectedIndex = $derived(
-		selectedTask ? visibleTasks.findIndex((t) => t.id === selectedTask.id) : -1
+	let { visibleTasks, selectedTask, selectedIndex } = $derived(
+		resolveTaskDetail({ tasks, scope: activeScope, selectedId: activeId, desktopSplit })
 	);
 
 	function chooseScope(next: DuetTaskScope) {
