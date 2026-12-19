@@ -75,7 +75,11 @@
 </script>
 
 {#if available}
-	<hx-span class="hx-mic-wrap" data-speech-state={phase} data-speech-mock={mock ? 'true' : undefined}>
+	<hx-span
+		class="hx-mic-wrap"
+		data-speech-state={phase}
+		data-speech-mock={mock ? 'true' : undefined}
+	>
 		<hx-button
 			type="button"
 			class="hx-mic-btn"
@@ -128,6 +132,6 @@
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-2xs);
 		font-weight: var(--hx-style-weight-semibold);
-		line-height: 1;
+		line-height: var(--hx-style-leading-none);
 	}
 </style>
