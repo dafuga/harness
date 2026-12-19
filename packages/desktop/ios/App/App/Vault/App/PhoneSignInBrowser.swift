@@ -48,7 +48,7 @@ enum PrimaryBrowserAccess {
             session.protectedRequest(path, body: body) { continuation.resume(with: $0) }
         }
         #if targetEnvironment(simulator)
-        if reply.status != 200 { ProtectedLive.trace("http-\(reply.status)") }
+        if reply.status != 200 { ProtectedLive.trace((path.contains("cloud-grants") ? "cloud-" : "broker-") + "http-\(reply.status)") }
         #endif
         guard reply.status == 200 else { throw BrokerError(httpStatus: reply.status) }
         guard reply.contentType.split(separator: ";").first == "application/json",
