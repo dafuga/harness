@@ -69,3 +69,13 @@ test('decodeGeminiReply decodes required containers without changing string fiel
 		'plan.count: invalid_type'
 	);
 });
+
+test('routes the exact Helium high subscription ID without adding a second effort', () => {
+	const pin = factoryCommandModel({ model: 'gemini-helium-high' });
+	expect(pin).toBe('gemini-helium:high');
+	const [model, effort] = pin!.split(':');
+	expect(isGeminiModel(model)).toBe(true);
+	expect(agyModelName(model, effort)).toBe('gemini-helium-high');
+	expect(isGeminiModel('gemini-helium-high')).toBe(true);
+	expect(() => factoryCommandModel({ model: 'gemini-helium-high:low' })).toThrow();
+});
