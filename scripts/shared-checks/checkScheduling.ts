@@ -6,7 +6,13 @@ import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type { CheckOutcome } from './checkExecution.types';
-import type { CandidateTree, CheckPlan, SharedCheck, CheckObservation } from './sharedCheck.types';
+import type {
+	CandidateTree,
+	CheckObservation,
+	CheckPlan,
+	CheckResult,
+	SharedCheck
+} from './sharedCheck.types';
 
 export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	return (
@@ -158,7 +164,8 @@ export function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, star
 	return (
 		status: CheckOutcome['status'],
 		checks: CheckObservation[],
-		detail = plan.reason
+		detail = plan.reason,
+		failureKind?: CheckResult['failureKind']
 	): CheckOutcome => ({
 		status,
 		mode: plan.mode,
@@ -168,6 +175,7 @@ export function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, star
 		tree: candidate.tree,
 		checks,
 		detail,
+		...(failureKind ? { failureKind } : {}),
 		elapsedMs: Math.round(performance.now() - started)
 	});
 }

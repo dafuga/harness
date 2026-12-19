@@ -11,6 +11,7 @@ import {
 } from './checkPriority';
 import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './sharedCheck.types';
 
+const planVersion = 2;
 export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
 const schema = `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
@@ -99,16 +100,16 @@ export class CheckQueue {
 		const row = this.db
 			.query<
 				{ plan: string },
-				[string, string]
-			>('SELECT plan FROM plans WHERE tree = ? AND base = ? AND version = 1')
-			.get(candidate.tree, candidate.base);
+				[string, string, number]
+			>('SELECT plan FROM plans WHERE tree = ? AND base = ? AND version = ?')
+			.get(candidate.tree, candidate.base, planVersion);
 		return row ? JSON.parse(row.plan) : undefined;
 	}
 
 	storePlan(candidate: CandidateTree, plan: CheckPlan): void {
 		this.db
-			.query('INSERT OR REPLACE INTO plans VALUES (?, ?, 1, ?)')
-			.run(candidate.tree, candidate.base, JSON.stringify(plan));
+			.query('INSERT OR REPLACE INTO plans VALUES (?, ?, ?, ?)')
+			.run(candidate.tree, candidate.base, planVersion, JSON.stringify(plan));
 	}
 
 	work(action: () => Promise<void>): Promise<boolean> {

@@ -212,6 +212,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.projects-sessions-modules-status",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.projects-sessions-project-list",
 			"via": "import",
 			"origin": "derived"

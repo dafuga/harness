@@ -3,13 +3,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { checkKey, SharedCheckCache } from './checkCache';
-import { runBatchedChecks } from './checkBatching';
+import { formatCheckFailure, runBatchedChecks } from './checkBatching';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
 import type { CheckQueue } from './checkQueue';
-import type { CheckOutcome, CheckSnapshot } from './checkExecution.types';
+import type { CheckFailure, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
 import { allowsE2e, checkNeedsHeavyLane, candidateOutcome } from './checkScheduling';
 import { candidateTestFactoryChecks, isTestFactoryCheck } from './checkTestFactory';
@@ -73,7 +73,7 @@ export async function executeCandidate(
 			satisfied,
 			leaseSignal
 		);
-		return finish(failed ? 'failed' : 'passed', observed, failed ?? plan.reason);
+		return finish(failed ? 'failed' : 'passed', observed, failed?.detail, failed?.kind);
 	});
 }
 
@@ -139,7 +139,7 @@ async function runPlan(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	// GitHub Actions provisions the locked browser on its isolated runner before starting checks.
 	const provisionChromium =
 		snapshot.env.GITHUB_ACTIONS !== 'true' && hasPendingBrowserWork(plan, satisfied);
@@ -160,10 +160,10 @@ async function runPlan(
 	for (const check of setup) {
 		const result = await runCheck(checkSnapshot, check);
 		snapshot.signal.throwIfAborted();
-		if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
+		if (result.status !== 'passed') return formatCheckFailure(check, result);
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
-	let failed: string | undefined;
+	let failed: CheckFailure | undefined;
 	try {
 		failed = await runBatchedChecks(
 			{ checks: plan.checks, satisfied },
@@ -180,7 +180,7 @@ function publishChecks(
 	cache: SharedCheckCache,
 	plan: CheckPlan,
 	observed: CheckObservation[],
-	failed?: string
+	failed?: CheckFailure
 ) {
 	const executed = new Set(
 		observed.filter(({ source }) => source === 'executed').map(({ id }) => id)

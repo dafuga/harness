@@ -7,10 +7,11 @@ import { homedir, getPriority, setPriority } from 'node:os';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { checkCommit, checkGit, checkRepository, inCheckWorktree } from './checkGit';
-import { runCheck } from './checkInvocation';
+import { runCheck, runCheckAttempt } from './checkInvocation';
 import { checkPlan, installCheckDependencies } from './checkPlanning';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
-import { unitShard, unitTestCommand } from './checkUnitWorkers';
+import { unitShard, unitTestCommand, unsafeShardCleanup } from './checkUnitWorkers';
+import { hasUnsafeCheckCleanup, rootUnitTimeoutMs } from './checkTimeouts';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 import type { CheckSnapshot } from './checkExecution.types';
 
@@ -65,15 +66,19 @@ async function runPrimaryChecks(snapshot: CheckSnapshot): Promise<number> {
 		{ id: 'build:kernel', command: ['bun', 'run', 'build:kernel'] }
 	];
 	for (const check of setup) {
-		const result = await runCheck(snapshot, check);
+		const result = await runCheckAttempt(snapshot, check);
+		snapshot.signal.throwIfAborted();
 		console.log(`${check.id} ${result.status}. Primary log: ${result.log.path}`);
+		if (hasUnsafeCheckCleanup(result)) return unsafeShardCleanup;
 		if (result.status !== 'passed') return 75;
 	}
-	const result = await runCheck(
+	const result = await runCheckAttempt(
 		snapshot,
-		unitShard({ id: 'test:unit', command: unitTestCommand, timeoutMs: 3_600_000 }, 2)
+		unitShard({ id: 'test:unit', command: unitTestCommand, timeoutMs: rootUnitTimeoutMs }, 2)
 	);
+	snapshot.signal.throwIfAborted();
 	console.log(`test:unit shard 2/2 ${result.status}. Primary log: ${result.log.path}`);
+	if (hasUnsafeCheckCleanup(result)) return unsafeShardCleanup;
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	return result.status === 'passed' ? 0 : result.status === 'timeout' ? 124 : 66;
 }

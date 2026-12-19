@@ -1,0 +1,67 @@
+{
+	"name": "sqlite-open-contention",
+	"goal": "Prove queue and analytics opens tolerate SQLite lock contention while preserving schema validation and initialization",
+	"createdAt": "2026-12-03T18:36:06.868Z",
+	"updatedAt": "2026-12-03T18:46:01.234Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:36:48.020Z",
+			"evidence": "SQLite probe verified a WAL promotion can return SQLITE_BUSY before the busy handler waits, and rewriting user_version on an already initialized WAL database needs an unnecessary write lock."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:36:48.954Z",
+			"evidence": "The queue reopen example closes the first handle before reopening, its E2E initializes before spawning jobs, and the analytics durable-writers scenario releases its lock before opening finishes. Extend these existing paths to hold actual SQLite locks during open."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:38:36.594Z",
+			"evidence": "22cc8639e3: the committed one-worker matrix reproduces SQLITE_BUSY during queue and analytics reopen and reports DELETE mode after the contended cold queue open."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:40:20.186Z",
+			"evidence": "Queue startup verifies WAL and retries transient contention. Both repositories avoid assigning schema version 1 again when reopening; missing schema objects are still ensured."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-03T18:46:01.234Z",
+			"evidence": "The same seven tests passed at c33f37bb9d in a clean snapshot. Red and green used an identical allowlisted environment and unchanged test files."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

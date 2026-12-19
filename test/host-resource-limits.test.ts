@@ -26,14 +26,18 @@ test('hierarchical cgroup quotas retain the tightest CPU and memory headroom', (
 	f.put('parent/child/cpu.stat', 'usage_usec 1000');
 	f.put('parent/memory.max', '8000');
 	f.put('parent/memory.current', '7000');
+	f.put('parent/memory.stat', 'inactive_file 2000\nfile_dirty 400\nfile_writeback 100\n');
 	f.put('parent/child/memory.max', '4000');
 	f.put('parent/child/memory.current', '1000');
 	expect(hostResourceLimits(f.root, f.membership, 'linux')).toEqual({
 		cores: 2,
 		cpuUsedUs: 3000,
 		memoryTotalBytes: 4000,
-		memoryAvailableBytes: 1000
+		memoryAvailableBytes: 2500
 	});
+	// An inconsistent sample must not grant headroom based on a stale cache counter.
+	f.put('parent/memory.stat', 'inactive_file 8000\nfile_dirty 0\nfile_writeback 0\n');
+	expect(hostResourceLimits(f.root, f.membership, 'linux').memoryAvailableBytes).toBe(1000);
 });
 test('invalid v2 quotas fail closed and missing v2 leaves admission to host counters', () => {
 	const f = fixture();

@@ -66,7 +66,8 @@ const workerProof = `
 			steps.push(step.id);
 			if (mode === 'dirty') writeFileSync(directory + '/src/utils/values.js','changed');
 			return {status: mode === 'failure' ? 'failed' : 'passed'};
-		}
+		},
+		runCheckAttempt: async () => ({ status: 'passed' })
 	}));
 	const { nucWorker } = await import('./scripts/shared-checks/checkPrimaryShard');
 	process.chdir(repo);

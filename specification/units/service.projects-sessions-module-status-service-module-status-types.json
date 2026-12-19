@@ -1,0 +1,65 @@
+{
+	"schemaVersion": 1,
+	"id": "service.projects-sessions-module-status-service-module-status-types",
+	"uid": "u_v4tfl3ibac",
+	"kind": "service",
+	"title": "moduleStatus",
+	"responsibility": "Defines the module plan, queue evidence and aggregate status shared by the CLI and Hub.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/services/projects-sessions/module-status-service/moduleStatus.types.ts"],
+		"symbols": [
+			"ModuleProject",
+			"ModuleSource",
+			"ModulePlan",
+			"ModuleQueueProgress",
+			"ModuleStatus",
+			"ModuleProjectStatus",
+			"RegisteredContract",
+			"Wave",
+			"Queue",
+			"RecentBuilds",
+			"ResolvedSource",
+			"ModuleSources",
+			"StatusFlags"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "repository.agents-providers-module-task",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.projects-sessions-module-status-service-module-status-schema",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/projects-sessions/module-status-service/moduleStatus.types.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/projects-sessions/module-status-service/moduleStatus.types.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

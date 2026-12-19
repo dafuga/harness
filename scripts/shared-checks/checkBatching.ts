@@ -1,9 +1,10 @@
 // @harness-uid u_sbz3zzk4fx
 import type { BatchDescriptor, CheckGroup } from './checkBatching.types';
 import { checkKey, type SharedCheckCache } from './checkCache';
-import type { CheckSnapshot } from './checkExecution.types';
+import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
+import { hasUnsafeCheckCleanup } from './checkTimeouts';
 import type { CheckObservation, SharedCheck } from './sharedCheck.types';
 
 const vitestPattern = /^bun x (?:--no-install )?vitest run ([A-Za-z0-9._/@-]+)$/;
@@ -20,7 +21,7 @@ export async function runBatchedChecks(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	const pending: SharedCheck[] = [];
 	for (const [index, check] of checks.entries()) {
 		const previous = satisfied.get(check.id);
@@ -103,7 +104,7 @@ async function executeGroup(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	if (group.checks.length === 1 || !group.descriptor)
 		return executeSingle(group.checks[0], snapshot, cache, observed);
 	const batchCheck: SharedCheck = {
@@ -152,7 +153,7 @@ async function executeSingle(
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
-): Promise<string | undefined> {
+): Promise<CheckFailure | undefined> {
 	const result = await runCheck(snapshot, check);
 	snapshot.signal.throwIfAborted();
 	observed.push({
@@ -161,10 +162,24 @@ async function executeSingle(
 		source: 'executed',
 		ms: result.durationMs,
 		log: result.log.path,
-		...(result.shardLogs ? { shardLogs: result.shardLogs } : {})
+		...(result.shardLogs ? { shardLogs: result.shardLogs } : {}),
+		...(result.timeoutRetry ? { timeoutRetry: result.timeoutRetry } : {})
 	});
-	if (result.status !== 'passed') return `${check.id} ${result.status}. Log: ${result.log.path}`;
+	if (result.status !== 'passed') return formatCheckFailure(check, result);
 	checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	cache.save(check);
 	return undefined;
+}
+
+export function formatCheckFailure(check: SharedCheck, result: CheckAttempt): CheckFailure {
+	const retry = result.timeoutRetry ? ` Initial timeout log: ${result.timeoutRetry.log}.` : '';
+	const kind = hasUnsafeCheckCleanup(result)
+		? 'unsafe-cleanup'
+		: result.status === 'timeout'
+			? 'timeout'
+			: undefined;
+	return {
+		detail: `${check.id} ${result.status}. Log: ${result.log.path}.${retry}`,
+		kind
+	};
 }

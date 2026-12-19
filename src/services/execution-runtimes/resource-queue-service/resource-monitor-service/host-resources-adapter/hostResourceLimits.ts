@@ -58,9 +58,20 @@ function readMemoryLimits(path: string, result: HostLimits): void {
 		result.memoryTotalBytes = Math.min(result.memoryTotalBytes ?? Infinity, total);
 		result.memoryAvailableBytes = Math.min(
 			result.memoryAvailableBytes ?? Infinity,
-			Math.max(0, total - current)
+			Math.max(0, total - chargedWorkingSet(path, current))
 		);
 	}
+}
+
+/** Count only clean inactive file pages as reclaimable when the kernel exports a consistent sample. */
+function chargedWorkingSet(path: string, current: number): number {
+	const stats = readOptional(path + '/memory.stat') ?? '';
+	const inactive = Number(/^inactive_file (\d+)$/m.exec(stats)?.[1]);
+	const dirty = Number(/^file_dirty (\d+)$/m.exec(stats)?.[1]);
+	const writeback = Number(/^file_writeback (\d+)$/m.exec(stats)?.[1]);
+	if (inactive > current || ![inactive, dirty, writeback].every(Number.isSafeInteger))
+		return current;
+	return current - Math.max(0, inactive - dirty - writeback);
 }
 
 function readOptional(path: string): string | undefined {
