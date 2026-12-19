@@ -38,7 +38,12 @@ enum PrimaryBrowserAccess {
     static let origin = "https://pb-mac.novaylo.com"
 
     static func post(_ path: String, body: Data) async throws -> Data {
+        #if targetEnvironment(simulator)
+        let session = await MainActor.run { ProtectedLive.enabled ? ProtectedLive.session : HarnessAccountPlugin.sharedSession }
+        let path = ProtectedLive.enabled ? ProtectedLive.prefix + path : path
+        #else
         let session = await MainActor.run { HarnessAccountPlugin.sharedSession }
+        #endif
         let reply: HubAccountReply = try await withCheckedThrowingContinuation { continuation in
             session.protectedRequest(path, body: body) { continuation.resume(with: $0) }
         }

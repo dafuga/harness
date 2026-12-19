@@ -13,7 +13,8 @@ protocol HubAccountVault {
 /// synchronised to another device or to iCloud, and readable on this device after its first
 /// unlock only.
 struct HubAccountKeychain: HubAccountVault {
-    private let service = "com.dafuga.harness.hub"
+    private let service: String
+    init(service: String = "com.dafuga.harness.hub") { self.service = service }
     private let account = "session"
 
     private var query: [String: Any] {

@@ -16,6 +16,7 @@ import {
 } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
 import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import { serveOutgoingDrafts } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts';
+import { protectedTestScope } from './protectedTestScope';
 import { failure, relay } from '../../routes/(accounts-access)/api/protected-browser/relay';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
@@ -120,6 +121,8 @@ export async function serveProtectedBrowserRoute({
 }: HubApiFactoryEvent): Promise<Response> {
 	try {
 		const settings = mergeEnv(platform);
+		if (new URL(request.url).searchParams.get('path')?.startsWith('test/'))
+			return await protectedTestScope(request, settings);
 		const sessions = overviewSessions(hubEnvConfig(settings));
 		if (!sessions) return failure(503);
 		return await relay(request, await sessions.resolve(request), settings, (url, init) =>

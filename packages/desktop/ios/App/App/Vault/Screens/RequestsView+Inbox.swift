@@ -5,6 +5,9 @@ extension RequestsView {
     func inbox(_ connections: [BrokerConnection]) -> some View {
         let pending = pendingItems(connections)
         return List {
+            #if targetEnvironment(simulator)
+            if ProtectedLive.enabled { ProfileControls() }
+            #endif
             CloudGrantSection(model: model, connections: connections)
             ProtectedBrowserSection(model: model)
             Section("Brokers") {
@@ -104,7 +107,10 @@ extension RequestsView {
                 .foregroundStyle(.secondary)
         }
     }
+}
 
+@available(iOS 17.0, *)
+extension RequestsView {
     private func importReceipt(_ receipt: StoredImportReceipt, at connection: BrokerConnection) -> some View {
         let isLogin = receipt.isVaultAdd
         return Section("\(isLogin ? "Latest login" : "Latest import") · \(connection.machine.title)") {

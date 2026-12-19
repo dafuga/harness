@@ -29,13 +29,17 @@ struct CloudGrantSection: View {
             }
         } header: {
             Text("Cloud computer")
-                .task(id: connections.map(\.id)) { await poll() }
+                // Face ID can leave the first task holding the inactive scene phase.
+                .task(id: phase == .active ? connections.map(\.id) : []) {
+                    guard phase == .active else { return }
+                    await poll()
+                }
         }
     }
 
     private func poll() async {
         while !Task.isCancelled {
-            if phase == .active && !model.workInProgress { await refresh() }
+            if !model.workInProgress { await refresh() }
             try? await Task.sleep(for: .seconds(5))
         }
     }
