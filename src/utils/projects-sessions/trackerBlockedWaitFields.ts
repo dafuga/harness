@@ -5,13 +5,15 @@ import { normalizeBlockedGates, parseBlockedGates } from './normalizeBlockedGate
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 
-export const clearedBlockedWait = {
-	blocked_on: null,
-	blocked_owner: null,
-	blocked_recheck_at: null,
-	blocked_gates: null,
-	blocked_parked: 0
-};
+export function clearedBlockedWait(item: TrackerItemSnapshot) {
+	return {
+		blocked_on: null,
+		blocked_owner: null,
+		blocked_recheck_at: null,
+		...(item.blocked_gates && { blocked_gates: null }),
+		...(Number(item.blocked_parked ?? 0) === 1 && { blocked_parked: 0 })
+	};
+}
 
 /**
  * Structured dependency wait from a block body: `--on` upstream item, `--owner` designated owner,

@@ -83,7 +83,7 @@ function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): Tracker
 		);
 	}
 	return {
-		fields: { ...start, ...clearedWait },
+		fields: { ...start, ...clearedWait(item) },
 		appendNote: body.note ? `unblocked: ${body.note}` : 'unblocked'
 	};
 }
@@ -135,7 +135,7 @@ function finishItem(
 	if (body.failed) throw trackerItemError('--failed is only for recurring items');
 	guardOpenDecision(item, body);
 	const decision = body.next_step === undefined ? {} : trackerNextStepFields(body.next_step);
-	return { fields: { status: 'done', ...clearedWait, ...decision }, appendNote: body.note };
+	return { fields: { status: 'done', ...clearedWait(item), ...decision }, appendNote: body.note };
 }
 
 /** A finished item must not bury a question Daniel has not answered; pings and an explicit next step for Daniel do not count. */
