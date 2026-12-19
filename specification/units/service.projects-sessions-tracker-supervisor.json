@@ -4,7 +4,7 @@
 	"uid": "u_46eur7qage",
 	"kind": "service",
 	"title": "TrackerSupervisorService",
-	"responsibility": "Run and drain a Tracker node’s workers. On the hub, release blocks whose single named item is done and queue eligible tasks.",
+	"responsibility": "Run and drain a Tracker node’s workers. On the hub, release completed dependencies and recheck blocked PRs when their shared-check upstream lands on main.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -14,6 +14,10 @@
 			"src/services/projects-sessions/tracker-supervisor-service/assertTrackerLegacyRollbackSafe.ts",
 			"src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.ts",
 			"src/services/projects-sessions/tracker-supervisor-service/releaseTrackerDependencies.types.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyCommit.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyRecheck.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyRecheck.types.ts",
+			"src/services/projects-sessions/tracker-supervisor-service/sharedCheckDependencyStore.ts",
 			"src/services/projects-sessions/tracker-supervisor-service/trackerSupervisorStatus.ts"
 		],
 		"symbols": [
@@ -29,6 +33,25 @@
 			"releaseTrackerDependencies",
 			"TrackerDependencyBlock",
 			"TrackerDependencyMatch",
+			"recheckSharedCheckDependencies",
+			"recordSharedCheckDependencyBlock",
+			"listActiveSharedCheckDependencies",
+			"resolveSharedCheckDependencyLeaf",
+			"ensureSharedCheckDependencySchema",
+			"commitSharedCheckResumeOrHold",
+			"surfaceLeafToCos",
+			"formatUpstream",
+			"hasRecordedWakeup",
+			"SharedCheckDependencyInput",
+			"SharedCheckDependencyRecord",
+			"SharedCheckChainNode",
+			"SharedCheckLeafResolution",
+			"UpstreamPullInspection",
+			"SharedCheckMainRecheckInput",
+			"SharedCheckMainRecheckResult",
+			"SharedCheckDependencyRecheckPort",
+			"SharedCheckRecheckOutcome",
+			"SharedCheckBlockedItemRow",
 			"trackerSupervisorStatus"
 		]
 	},
@@ -84,6 +107,56 @@
 				"required": false,
 				"default": null,
 				"description": "Optional status overrides. Defaults to the runtime’s status values."
+			},
+			{
+				"name": "recordSharedCheckDependencyBlock.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Hub journal where the tracked shared-check dependency block and item block are recorded."
+			},
+			{
+				"name": "recordSharedCheckDependencyBlock.input",
+				"type": "SharedCheckDependencyInput",
+				"required": true,
+				"description": "Blocked PR candidate, tracked owner, repository, and upstream item or PR metadata."
+			},
+			{
+				"name": "recordSharedCheckDependencyBlock.now",
+				"type": "number",
+				"required": false,
+				"default": null,
+				"description": "Optional epoch timestamp in milliseconds for recording the dependency block."
+			},
+			{
+				"name": "resolveSharedCheckDependencyLeaf.database",
+				"type": "SqliteDatabase",
+				"required": true,
+				"description": "Tracker SQLite database containing items and tracked shared-check dependency links."
+			},
+			{
+				"name": "resolveSharedCheckDependencyLeaf.itemId",
+				"type": "string",
+				"required": true,
+				"description": "Dependent item identifier whose upstream dependency chain is walked to its leaf."
+			},
+			{
+				"name": "recheckSharedCheckDependencies.store",
+				"type": "TrackerPersistenceService",
+				"required": true,
+				"description": "Hub journal containing active shared-check dependency blocks, runs, and wakeup history."
+			},
+			{
+				"name": "recheckSharedCheckDependencies.port",
+				"type": "SharedCheckDependencyRecheckPort",
+				"required": true,
+				"description": "Upstream PR inspection, fresh main head lookup, and fresh main recheck boundary."
+			},
+			{
+				"name": "recheckSharedCheckDependencies.options",
+				"type": "{ now?: () => number; signal?: AbortSignal }",
+				"required": false,
+				"default": {},
+				"description": "Optional clock and cancellation signal for the shared-check dependency recheck pass."
 			}
 		],
 		"outputs": [
@@ -111,6 +184,21 @@
 				"name": "releaseTrackerDependencies",
 				"type": "void",
 				"description": "Returns after journaling matching unblocks and any eligible launch intents."
+			},
+			{
+				"name": "recordSharedCheckDependencyBlock",
+				"type": "SharedCheckDependencyRecord",
+				"description": "Stored shared-check dependency block record with tracked owner and blocked PR candidate."
+			},
+			{
+				"name": "resolveSharedCheckDependencyLeaf",
+				"type": "SharedCheckLeafResolution",
+				"description": "Cycle-safe dependency chain, terminal leaf node, and deepest open leaf blocker."
+			},
+			{
+				"name": "recheckSharedCheckDependencies",
+				"type": "Promise<SharedCheckRecheckOutcome[]>",
+				"description": "Per-item recheck outcomes after surfacing open leaves, verifying merges, deduplicating wakeups, and applying holds."
 			},
 			{
 				"name": "trackerSupervisorStatus",
@@ -298,6 +386,121 @@
 						"name": "SQLiteError",
 						"type": "thrown",
 						"description": "A worker status provider or database read failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "recordSharedCheckDependencyBlock",
+				"inputs": [
+					{
+						"name": "recordSharedCheckDependencyBlock.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Hub journal where the tracked shared-check dependency block and item block are recorded."
+					},
+					{
+						"name": "recordSharedCheckDependencyBlock.input",
+						"type": "SharedCheckDependencyInput",
+						"required": true,
+						"description": "Blocked PR candidate, tracked owner, repository, and upstream item or PR metadata."
+					},
+					{
+						"name": "recordSharedCheckDependencyBlock.now",
+						"type": "number",
+						"required": false,
+						"default": null,
+						"description": "Optional epoch timestamp in milliseconds for recording the dependency block."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordSharedCheckDependencyBlock",
+						"type": "SharedCheckDependencyRecord",
+						"description": "Stored shared-check dependency block record with tracked owner and blocked PR candidate."
+					}
+				],
+				"errors": [
+					{
+						"name": "TypeError",
+						"type": "thrown",
+						"description": "Required tracked owner, repository, PR number, or upstream dependency reference was missing or invalid."
+					},
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "SQLite or the operation journal refused the dependency write."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "resolveSharedCheckDependencyLeaf",
+				"inputs": [
+					{
+						"name": "resolveSharedCheckDependencyLeaf.database",
+						"type": "SqliteDatabase",
+						"required": true,
+						"description": "Tracker SQLite database containing items and tracked shared-check dependency links."
+					},
+					{
+						"name": "resolveSharedCheckDependencyLeaf.itemId",
+						"type": "string",
+						"required": true,
+						"description": "Dependent item identifier whose upstream dependency chain is walked to its leaf."
+					}
+				],
+				"outputs": [
+					{
+						"name": "resolveSharedCheckDependencyLeaf",
+						"type": "SharedCheckLeafResolution",
+						"description": "Cycle-safe dependency chain, terminal leaf node, and deepest open leaf blocker."
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "Reading items or shared-check dependency rows from SQLite failed."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "recheckSharedCheckDependencies",
+				"inputs": [
+					{
+						"name": "recheckSharedCheckDependencies.store",
+						"type": "TrackerPersistenceService",
+						"required": true,
+						"description": "Hub journal containing active shared-check dependency blocks, runs, and wakeup history."
+					},
+					{
+						"name": "recheckSharedCheckDependencies.port",
+						"type": "SharedCheckDependencyRecheckPort",
+						"required": true,
+						"description": "Upstream PR inspection, fresh main head lookup, and fresh main recheck boundary."
+					},
+					{
+						"name": "recheckSharedCheckDependencies.options",
+						"type": "{ now?: () => number; signal?: AbortSignal }",
+						"required": false,
+						"default": {},
+						"description": "Optional clock and cancellation signal for the shared-check dependency recheck pass."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recheckSharedCheckDependencies",
+						"type": "Promise<SharedCheckRecheckOutcome[]>",
+						"description": "Per-item recheck outcomes after surfacing open leaves, verifying merges, deduplicating wakeups, and applying holds."
+					}
+				],
+				"errors": [
+					{
+						"name": "SQLiteError",
+						"type": "thrown",
+						"description": "SQLite or the operation journal refused a dependency recheck read or write."
 					}
 				],
 				"errorStatus": "declared"
