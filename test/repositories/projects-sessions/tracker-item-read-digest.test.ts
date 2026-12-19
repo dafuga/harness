@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type { TrackerDigestItem } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
 import {
+	digestOpenExamples,
 	insertItem,
 	MISSED,
 	NOW,
@@ -90,7 +91,29 @@ const fixtureProject = {
 	latest_note: { id: 'abc100more', at: '1970-01-01T00:00:03.000Z', text: 'Other item note' }
 };
 
+const planHoldReason =
+	'item is a plan; only tasks can launch. Change it to a task before requesting launch.';
+const expectedDigestCounts = {
+	blocked: 1,
+	needs_daniel: 2,
+	daniel_decisions: 1,
+	needs_options: 1,
+	pings: 0,
+	stale_decisions: 1,
+	overdue: 2,
+	due_today: 3,
+	recurring_missed: 1,
+	queued: 0,
+	open_not_queued: 1,
+	launch_holds: 1,
+	chased_7d: 0,
+	projects: 1,
+	to_unblock: 1,
+	blocked_on_cos: 0
+};
+
 test('digest returns counts, unanswered asks and the configured local day', () => {
+	for (const fields of digestOpenExamples) insertItem(fixture.database, fields);
 	fixture.database.exec('PRAGMA query_only = ON');
 	expect(fixture.repository.digest(NOW)).toEqual({
 		generated_at: '2026-07-01T23:30:00.000Z',
@@ -110,34 +133,22 @@ test('digest returns counts, unanswered asks and the configured local day', () =
 		daniel_decisions: [blocked],
 		needs_options: [doneItem],
 		pings: [],
-		projects: [fixtureProject],
+		projects: [{ ...fixtureProject, open: 13 }],
 		to_unblock: [blocked],
 		blocked_on_cos: [],
 		recurring_missed: [problem],
 		queued: [],
-		launch_holds: [],
+		open_not_queued: [summary('open123456', 'Unqueued project task')],
+		launch_holds: [
+			{
+				...summary('plan123456', 'Unstartable plan request', { kind: 'plan' }),
+				reason: planHoldReason,
+				until: null
+			}
+		],
 		chased_7d: [],
-		counts: {
-			blocked: 1,
-			needs_daniel: 2,
-			daniel_decisions: 1,
-			needs_options: 1,
-			pings: 0,
-			stale_decisions: 1,
-			overdue: 2,
-			due_today: 3,
-			recurring_missed: 1,
-			queued: 0,
-			launch_holds: 0,
-			chased_7d: 0,
-			projects: 1,
-			to_unblock: 1,
-			blocked_on_cos: 0
-		}
+		counts: expectedDigestCounts
 	});
-	const utc = fixture.repository.digest(NOW, 'UTC');
-	expect(utc.local_time).toBe('2026-07-01 23:30 UTC');
-	expect(utc.due_today.map(({ id }) => id)).toEqual(['abc100more']);
 });
 
 test('digest keeps an unacknowledged miss with corrupt result metadata and resolves display time', () => {
@@ -164,6 +175,9 @@ test('digest keeps an unacknowledged miss with corrupt result metadata and resol
 });
 
 test('digestText renders legacy section order and omits blocked rows from other due or flag sections', () => {
+	const utc = fixture.repository.digest(NOW, 'UTC');
+	expect(utc.local_time).toBe('2026-07-01 23:30 UTC');
+	expect(utc.due_today.map(({ id }) => id)).toEqual(['abc100more']);
 	expect(fixture.repository.digestText(NOW)).toBe(
 		[
 			'Tracker digest - 2026-07-02 00:30 Europe/Lisbon',
@@ -176,6 +190,8 @@ test('digestText renders legacy section order and omits blocked rows from other 
 			'CoS/WORKER PINGS (0)',
 			'  (none)',
 			'QUEUED (0)',
+			'  (none)',
+			'OPEN, NOT QUEUED (0; for Chief of Staff)',
 			'  (none)',
 			'AUTOMATIC LAUNCH HOLDS (0)',
 			'  (none)',

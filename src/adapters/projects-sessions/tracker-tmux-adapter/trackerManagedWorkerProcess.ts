@@ -1,4 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
+import { trackerComputerHygieneRule } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerComputerHygieneRule';
 import { trackerSecretSafetyRule } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerSecretSafetyRule';
 import { dirname, join } from 'node:path';
 import { runTrackerHostCommand } from '../tracker-host-process-adapter/trackerHostCommand';
@@ -29,7 +30,7 @@ export { trackerManagedWorkerScript as workerScript } from './trackerManagedWork
 function launchEnvironment(
 	{ tmux, trackerBin, trackerExecutable }: TrackerManagedTarget,
 	{ node, socket, itemId, runId, tmux: pane }: TrackerManagedReceipt,
-	{ command, clientPath, guestAuthFile, cpuBudget }: TrackerManagedExec
+	{ command, clientPath, guestAuthFile, cpuBudget, maxRunMinutes }: TrackerManagedExec
 ) {
 	return [
 		...Object.entries(trackerManagedProviderEnvironment(trackerBin, command)).map(
@@ -38,8 +39,11 @@ function launchEnvironment(
 		`HARNESS_TRACKER_CONFIG=${clientPath}`,
 		`HARNESS_EXECUTABLE=${trackerExecutable}`,
 		'HARNESS_TRACKER_LEGACY_BIN=/dev/null/tracker',
+		`HARNESS_TRACKER_HYGIENE=${dirname(clientPath)}/hygiene`,
+		`HARNESS_TRACKER_MAX_RUN_MINUTES=${maxRunMinutes}`,
 		`TRACKER_ITEM_ID=${itemId}`,
 		`TRACKER_RUN_ID=${runId}`,
+		`HARNESS_TRACKER_NODE=${node}`,
 		`HARNESS_TRACKER_TMUX=${tmux}`,
 		`HARNESS_TRACKER_SOCKET=${trackerSocket(node, socket)}`,
 		`HARNESS_TRACKER_PANE=${pane}`,
@@ -114,11 +118,10 @@ const museBriefRule =
 
 export function managedBrief(input: TrackerHostStartRequest, checkout?: string): string {
 	const { backend, itemId, selection } = input;
-	const body = input.brief.startsWith(trackerSecretSafetyRule)
-		? input.brief.slice(trackerSecretSafetyRule.length).trimStart()
-		: input.brief.replace(trackerSecretSafetyRule + '\n\n', '');
+	const rules = [trackerSecretSafetyRule, trackerComputerHygieneRule];
+	const task = rules.reduce((value, rule) => value.replace(rule + '\n\n', ''), input.brief);
 	const museRule = selection?.provider === 'muse' ? museBriefRule : undefined;
-	const brief = [trackerSecretSafetyRule, checkout, museRule, body].filter(Boolean).join('\n\n');
+	const brief = [...rules, checkout, museRule, task].filter(Boolean).join('\n\n');
 	const source = Buffer.from(brief);
 	if (backend !== 'docker' || source.length <= 15_900) return brief;
 	const completion = brief.lastIndexOf('## Completion and worktree cleanup');

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { formatTrackerHostBrief } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostBrief';
 import { managedBrief } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedWorkerProcess';
+import { trackerComputerHygieneRule } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerComputerHygieneRule';
 import { trackerDoneProofRule } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDoneProofRule';
 import type { TrackerItem } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository.types';
 
@@ -12,24 +13,29 @@ const item = {
 	sensitive: false
 } as unknown as TrackerItem;
 
+const requiredBriefPhrases = [
+	trackerComputerHygieneRule,
+	'## Asking Daniel',
+	'tracker draft create <file.json>',
+	'Daniel approves the exact draft by tapping Send',
+	'--option "<label>=<what happens if chosen>"',
+	'--recommend',
+	'--confirm deploy|money|secret',
+	'plain English',
+	'what you want to do and why in one sentence',
+	'tool or process questions to Chief of Staff',
+	'Run only the tests relevant to your change',
+	'Reuse GitHub CI results when available',
+	'once per combined release',
+	'focused unit and E2E tests for changed modules and their dependents',
+	'typecheck and lint the changed files'
+];
+
 test('every session brief tells the agent to flag with 2 to 4 options and one recommendation', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
-	expect(brief).toContain('## Asking Daniel');
-	expect(brief).toContain('tracker draft create <file.json>');
-	expect(brief).toContain('Daniel approves the exact draft by tapping Send');
-	expect(brief).toContain('--option "<label>=<what happens if chosen>"');
-	expect(brief).toContain('--recommend');
-	expect(brief).toContain('--confirm deploy|money|secret');
-	expect(brief).toContain('plain English');
-	expect(brief).toContain('what you want to do and why in one sentence');
-	expect(brief).toContain('tool or process questions to Chief of Staff');
+	for (const expected of requiredBriefPhrases) expect(brief).toContain(expected);
 	expect(brief.indexOf('## Secret-safe computer use')).toBeLessThan(brief.indexOf('## Asking'));
 	expect(brief).not.toContain('bun run check --item');
-	expect(brief).toContain('Run only the tests relevant to your change');
-	expect(brief).toContain('Reuse GitHub CI results when available');
-	expect(brief).toContain('once per combined release');
-	expect(brief).toContain('focused unit and E2E tests for changed modules and their dependents');
-	expect(brief).toContain('typecheck and lint the changed files');
 	expect(brief).not.toContain('## Video evidence');
 	const video = formatTrackerHostBrief(
 		{ ...item, notes: 'Send a video of the new flow.' },
@@ -161,6 +167,7 @@ test('a truncated Docker brief keeps the done proof rule within its 15,900 byte 
 		expect(brief).toContain('an automated test proving zero paid calls in mock mode');
 		expect(brief).toContain('Run only the tests relevant to your change');
 		expect(brief).toContain('Never merge into a Greymass repository');
+		expect(brief.split(trackerComputerHygieneRule)).toHaveLength(2);
 		expect(brief).toContain('Read the full task with `tracker show abcdef1234567890`.');
 		expect(brief).not.toContain('�');
 		expect(Buffer.byteLength(brief)).toBeLessThanOrEqual(15_900);

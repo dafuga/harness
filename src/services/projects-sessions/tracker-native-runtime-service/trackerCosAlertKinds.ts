@@ -22,6 +22,7 @@ export function isOutageAlert(kind: string): boolean {
 		kind === urgentQueueAlertKind ||
 		kind === abandonedRunAlertKind ||
 		kind === urgentWorkstreamAlertKind ||
+		isRunInterventionAlert(kind) ||
 		kind === 'chief-review-emergency' ||
 		kind === staleDispatchHeartbeatKind ||
 		kind === relayDownAlertKind ||
@@ -41,4 +42,9 @@ export function isCosQuestion({ kind, reason }: TrackerWatchdogAlert): boolean {
 				reason
 			))
 	);
+}
+
+/** @pure A live run is stalled or could not receive a message. */
+export function isRunInterventionAlert(kind: string) {
+	return kind === 'run-stall' || kind === 'answer-delivery' || kind === 'pane-delivery';
 }

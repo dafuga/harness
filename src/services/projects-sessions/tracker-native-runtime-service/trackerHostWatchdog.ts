@@ -4,6 +4,7 @@ import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { WatchdogIdleService } from '../WatchdogIdleService';
+import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { WatchdogStartupService } from '../WatchdogStartupService';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -14,6 +15,7 @@ import { trackerCosRound } from './trackerCosRound';
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
 import {
 	readWatchdogAlerts,
+	sessionAlertApplies,
 	staleDispatchAlerts,
 	watchdogSnapshot
 } from './trackerHostWatchdogState';
@@ -51,7 +53,7 @@ export function trackerHostWatchdog(
 	const items = new TrackerItemReadRepository(store.database, now);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
 	const readItems = () => items.list({ status: 'all', limit: -1 }, now(), needsNoteHistory);
-	let liveSessions = new Set<string>();
+	let liveSessions = new Map<string, WatchdogPane>();
 	const relayHealth = chiefOfStaff ? trackerRelayHealthFor(config.relays, now) : undefined;
 	const cos = trackerCosRound(store, driver, {
 		now,
@@ -121,7 +123,7 @@ export function configuredHostWatchdog(
 function localAlerts(
 	store: TrackerPersistenceService,
 	now: number,
-	liveSessions: ReadonlySet<string>
+	liveSessions: ReadonlyMap<string, WatchdogPane>
 ) {
 	const active = watchdogItemStates(store.database);
 	const open = Object.values(readWatchdogAlerts(store)).filter(
@@ -140,13 +142,13 @@ function unreadMessage({ kind, at }: TrackerWatchdogAlert, now: number) {
 function stillApplies(
 	active: (id: string) => WatchdogItemState | undefined,
 	{ item_id, kind, session, identity }: TrackerWatchdogAlert,
-	liveSessions: ReadonlySet<string>
+	liveSessions: ReadonlyMap<string, WatchdogPane>
 ) {
 	// A leaked pane or idle run matters whatever its item says.
 	if (slotAlerts.has(kind)) return true;
 	const item = active(item_id);
 	if (sessionAlerts.has(kind))
-		return item?.status === 'in_progress' && liveSessions.has(String(session));
+		return sessionAlertApplies(item, liveSessions.get(String(session)), { kind, identity });
 	const rotation = exposureRotationId(kind, identity);
 	if (rotation) {
 		// The scanner uses the first ten hex digits of its event hash as the rotation item ID.
@@ -156,7 +158,6 @@ function stillApplies(
 		return item?.status === 'blocked' && item.blocked_reason?.startsWith('Tracker recovery:');
 	return Boolean(item);
 }
-
 function exposureRotationId(kind: string, identity: string) {
 	if (kind.startsWith('credential exposure:') && /^[a-f0-9]{64}:\d+$/.test(identity))
 		return identity.slice(0, 10);
@@ -217,7 +218,6 @@ function inspectHostWatchdog(
 		};
 	};
 }
-
 function watchdogLaunchHold(enabled?: () => boolean, paused?: () => boolean): string | null {
 	if (enabled?.() === false) return 'automatic launcher disabled';
 	return paused?.() === true ? 'automatic launch is paused' : null;

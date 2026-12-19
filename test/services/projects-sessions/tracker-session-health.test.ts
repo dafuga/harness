@@ -5,6 +5,10 @@ import type { TrackerItem } from '../../../src/repositories/projects-sessions/Tr
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerDispatchRepository } from '../../../src/repositories/projects-sessions/TrackerDispatchRepository';
 import { TrackerDispatcherService } from '../../../src/services/agents-providers/TrackerDispatcherService';
+import {
+	seedEndedReceipt,
+	verifyRecoveryRetryAlerts
+} from '../../support/trackerSessionRecoveryFixture';
 import { fixturePolicy } from '../../support/trackerDispatcherFixture';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import {
@@ -160,7 +164,7 @@ test.each([
 					auto: 'old-token'
 				}
 			});
-			seedEndedReceipt(db, { outcome, reason });
+			seedEndedReceipt(db, { itemId, now, outcome, reason });
 			const tick = (panes: readonly WatchdogPane[] = []) => {
 				const rows = items.list();
 				return applyTrackerSessionHealth(
@@ -183,6 +187,7 @@ test.each([
 			expect(items.getStored(itemId).status).toBe(state);
 			const runs = db.prepare("SELECT id FROM runs WHERE state = 'queued'").all();
 			expect(runs).toEqual(state === 'open' ? [{ id: 2 }] : []);
+			expect(store.getMeta('watchdog_alerts')).toBeNull();
 			if (state === 'blocked') expect(items.getStored(itemId).blocked_reason).toBe(reason);
 		} finally {
 			db.close();
@@ -190,12 +195,5 @@ test.each([
 	}
 );
 
-function seedEndedReceipt(
-	db: DatabaseSync,
-	{ outcome, reason }: { outcome: string; reason: string }
-) {
-	db.prepare(
-		`INSERT INTO runs (item_id, auto_token, rung, cli, model, state, outcome, failure_reason, queued_at, started_at, ended_at)
-		VALUES (?, 'old-token', 'sol', 'codex', 'gpt-6.2-sol', 'finished', ?, ?, ?, ?, ?)`
-	).run(itemId, outcome, reason, now - 700_000, now - 690_000, now - 60_000);
-}
+test('records retry progress and alerts only after the shared recovery budget fails', () =>
+	verifyRecoveryRetryAlerts({ host, itemId, now }));

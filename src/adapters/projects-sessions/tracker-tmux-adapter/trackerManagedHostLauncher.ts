@@ -47,7 +47,12 @@ export function trackerManagedHostLauncher(
 	config: TrackerManagedLaunchConfig,
 	options: TrackerManagedLauncherOptions
 ): TrackerHostLaunchPort {
-	const { client, platform = process.platform, transcriptRoots = [] } = options;
+	const {
+		client,
+		platform = process.platform,
+		transcriptRoots = [],
+		maxRunMinutes = 480
+	} = options;
 	const tmux = controlledTrackerExecutable(config.tmux);
 	const directory = privateTrackerDirectory(config.stateDirectory);
 	const executables = () => sessionExecutables(config);
@@ -68,7 +73,11 @@ export function trackerManagedHostLauncher(
 		confirmNeverStarted: (run, signal) =>
 			confirmManagedStartupAbsent({ directory, tmux }, run, signal),
 		start: (input, signal) =>
-			startManagedSession({ directory, tmux, executables, platform, client }, input, signal)
+			startManagedSession(
+				{ directory, tmux, executables, platform, client, maxRunMinutes },
+				input,
+				signal
+			)
 	};
 }
 
@@ -86,7 +95,7 @@ function sessionExecutables(config: TrackerManagedLaunchConfig) {
 }
 
 async function startManagedSession(
-	{ directory, tmux, executables, platform, client }: TrackerManagedStartBindings,
+	{ directory, tmux, executables, platform, client, maxRunMinutes }: TrackerManagedStartBindings,
 	input: TrackerHostStartRequest,
 	signal: AbortSignal
 ): Promise<TrackerHostStartReply> {
@@ -123,7 +132,7 @@ async function startManagedSession(
 		refusal = await launchTmux(
 			{ ...target, windowName: input.sessionName },
 			plan.receipt,
-			{ ...plan, script, cpuBudget: input.cpuBudget },
+			{ ...plan, script, cpuBudget: input.cpuBudget, maxRunMinutes },
 			signal
 		);
 	}

@@ -1,9 +1,11 @@
 // @harness-uid u_fyf7e7kyi5
+import { setTimeout as delay } from 'node:timers/promises';
 import { TrackerHostProcessError } from '../tracker-host-process-adapter/TrackerHostProcessError';
+import { codexComposer } from '../../../services/projects-sessions/watchdog-pane-service/codexPaneComposer';
 import type { TrackerTmuxPane } from '../TrackerTmuxAdapter.types';
 import type { PaneCommand } from './trackerTmuxCapture.types';
-import { trackerPaneFormat, trackerTmuxPane } from './trackerTmuxPane';
-import { trackerTmuxCwd } from './verifyTrackerTmuxSubmission';
+import { trackerPaneFormat, trackerSessionName, trackerTmuxPane } from './trackerTmuxPane';
+import { codexAccepted, trackerTmuxCwd } from './verifyTrackerTmuxSubmission';
 
 const noServer =
 	/^(?:no server running on |no sessions|error connecting to .+ \(No such file or directory\))/i;
@@ -38,6 +40,25 @@ export async function captureTrackerTmuxPane(
 	if ((await currentLayout(id, command)) !== raw) return layout;
 	const cwd = withCwd ? await trackerTmuxCwd(id, command) : undefined;
 	return { ...layout, pane: { ...pane, screen: screen.stdout, cwd } };
+}
+
+export async function trackerTmuxDraftSettled(
+	{ id, socket, pane }: TrackerTmuxPane,
+	command: PaneCommand,
+	signal: AbortSignal
+): Promise<boolean> {
+	await delay(500, undefined, { signal });
+	const raw = await currentLayout(id, command);
+	if (raw === undefined) return false;
+	const current = trackerTmuxPane(raw, {
+		socket,
+		primarySocket: pane.runnerSocket,
+		names: trackerSessionName
+	});
+	if (current?.pane.key !== pane.key || current.pane.name !== pane.name) return false;
+	const captured = (await captureTrackerTmuxPane(current, command, false)).pane;
+	const text = codexComposer(captured.screen?.split('\n') ?? [], captured.y)?.draft;
+	return codexAccepted(captured, text, true);
 }
 
 async function currentLayout(id: string, command: PaneCommand) {

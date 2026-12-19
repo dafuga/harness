@@ -5,15 +5,18 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerDispatcherService } from '../../agents-providers/TrackerDispatcherService';
+import { watchTrackerRunStalls } from './trackerRunStalls';
 import { finishReportedRuns } from './trackerFinalReports';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import { WatchdogPaneService } from '../WatchdogPaneService';
 import { WatchdogStartupService } from '../WatchdogStartupService';
-import type { WatchdogScan } from '../WatchdogPaneService.types';
+import type { WatchdogPane, WatchdogScan } from '../WatchdogPaneService.types';
+import { hasPendingTrackerAnswer } from './trackerAnswerDelivery';
 import { publishTrackerSlotAlerts } from './trackerSlotAlerts';
 import { queueIdleWork } from './trackerWatchLaunchRequests';
 import { recordStartupAlerts } from './trackerHostWatchdogAlerts';
 import { applyIdleDecision, resumeIdleSessions } from './trackerHostWatchdogIdle';
+import { watchIdleCodexDrafts } from './trackerIdleCodexDrafts';
 import {
 	activeWatchdogItem,
 	finishObservedRuns,
@@ -55,7 +58,7 @@ async function scanHostSessions(
 ) {
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
-	if (!inventory) return new Set<string>();
+	if (!inventory) return new Map<string, WatchdogPane>();
 	const roots = options.roots?.length
 		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
 		: [];
@@ -86,6 +89,7 @@ async function scanHostSessions(
 		},
 		signal
 	);
+	await watchTrackerRunStalls(hosts, { rows, snapshot }, signal);
 	// After settling, so a run the launcher just finished is never reported as idle.
 	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
 		now: snapshot.now,
@@ -93,18 +97,12 @@ async function scanHostSessions(
 	});
 	if (canLaunch && options.idleWork)
 		await queueIdleWork(hosts.store, { rows, snapshot, ...options.idleWork }, signal);
-	return new Set(panes.filter(({ live }) => live).map(({ name }) => name));
+	return new Map(panes.filter(({ live }) => live).map((pane) => [pane.name, pane]));
 }
 
 async function inspectHostSessions(
 	{ store, items, driver }: WatchdogSessionHost,
-	{
-		rows,
-		snapshot,
-		launch,
-		settle,
-		waking
-	}: {
+	input: {
 		rows: readonly TrackerItem[];
 		snapshot: WatchdogScan;
 		launch?: TrackerWatchdogLaunch;
@@ -113,7 +111,9 @@ async function inspectHostSessions(
 	},
 	signal: AbortSignal
 ) {
+	const { rows, snapshot, launch, settle, waking } = input;
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
+	await watchIdleCodexDrafts(store, driver, snapshot, signal);
 	await applyTrackerSessionHealth(
 		store,
 		readTrackerSessionHealth(store, rows, snapshot.panes, snapshot.now),
@@ -143,6 +143,7 @@ async function inspectHostSessions(
 		if (
 			!pane ||
 			handled.has(pane.key) ||
+			hasPendingTrackerAnswer(store, decision.id) ||
 			!idleWatchdogItem(activeWatchdogItem(items, decision.id), snapshot.now)
 		)
 			continue;
@@ -204,5 +205,9 @@ function canLaunchWatchdog(
 }
 
 function idleWatchdogItem(item: TrackerItem | undefined, now: number): boolean {
-	return item?.status === 'in_progress' && !trackerStoredSchedulingHold(item, now);
+	return (
+		item?.status === 'in_progress' &&
+		item.confirm !== 'deploy' &&
+		!trackerStoredSchedulingHold(item, now)
+	);
 }
