@@ -7,6 +7,7 @@ import { PermissionsCommand } from '../commands/networking-security/PermissionsC
 import { QaSyncCommand } from '../commands/agents-providers/QaSyncCommand';
 import { XDigestCommand } from '../commands/agents-providers/XDigestCommand';
 import { ContainerBrowserCommand } from '../commands/execution-runtimes/ContainerBrowserCommand';
+import { E2eCommand } from '../commands/execution-runtimes/E2eCommand';
 import { MythosCommand } from '../commands/execution-runtimes/MythosCommand';
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
 import { BuildCommand } from '../commands/development-tooling/BuildCommand';
@@ -96,6 +97,7 @@ export function buildProgram(): Command {
 	new VaultSetupCommand().register(program);
 	new VaultManagementCommand().register(program);
 	new ContainerBrowserCommand().register(program);
+	new E2eCommand().register(program);
 	new MythosCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);
