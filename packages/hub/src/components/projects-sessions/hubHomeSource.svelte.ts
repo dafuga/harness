@@ -43,7 +43,11 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			}
 			return reads.send(message);
 		},
-		receipt: (id: string) => browser.api.get<HomeChatReceipt>('/api/hub-home/chat', { id }),
+		receipt: async (id: string): Promise<HomeChatReceipt> => {
+			if (!reading.reads || browser.session.actor?.id !== state.account)
+				return { id, status: 'refused' };
+			return reading.reads.receipt(id);
+		},
 		readDocument: (async (request) =>
 			(await reading.reads?.readDocument(request)) ?? null) as HubHomeReads['readDocument'],
 		refresh: () => refreshAll(state, reading),

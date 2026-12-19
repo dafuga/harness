@@ -1,3 +1,4 @@
+import { serveChat } from './chatServerFactory';
 import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
 import { handleQuota } from './QuotaServerFactory';
@@ -39,7 +40,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	{ factory: 'QuotaServerFactory', routes: ['/api/quota'], methods: ['GET'] },
 	{
 		factory: 'HomeFactory',
-		routes: ['/api/hub-home', '/api/hub-home/chat', '/api/hub-home/design', '/api/hub-home/doc'],
+		routes: ['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+		methods: ['GET', 'POST', 'PUT']
+	},
+	{
+		factory: 'ChatServerFactory',
+		routes: ['/api/hub-home/chat'],
 		methods: ['GET', 'POST', 'PUT']
 	},
 	{
@@ -114,6 +120,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	PrototypesServerFactory: servePrototypes,
 	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	ChatServerFactory: serveChat,
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,
@@ -143,17 +150,20 @@ function currentName(name: HubWorkerApiFactoryName | LegacyServerFactoryName) {
 		: (name as HubWorkerApiFactoryName);
 }
 
+function taskOperation(event: HubApiFactoryEvent, operation: HubApiFactoryOperation) {
+	if (operation === 'personal') return serveHubPersonal(event);
+	if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
+	if (operation === 'default') return WORKER_HANDLERS.TasksServerFactory(event);
+	return new Response(null, { status: 404 });
+}
+
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
 	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
-	if (factory === 'TasksServerFactory') {
-		if (operation === 'personal') return serveHubPersonal(event);
-		if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
-		if (operation !== 'default') return new Response(null, { status: 404 });
-	}
+	if (factory === 'TasksServerFactory') return taskOperation(event, operation);
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}

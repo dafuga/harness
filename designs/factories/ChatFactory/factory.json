@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "name": "ChatFactory",
+  "summary": "One conversation model on the App side of Harness Hub for every agent and every task, using pure projections and typed intents while the host performs speech transcription and dispatch.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "agent-or-task",
+    "readableData": [
+      "messages"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.2
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "project-messages",
+      "summary": "Purely project messages in order for the addressed agent or task and preserve typed text as unsent text with a stable message id, without relaying to a different account, agent, item or instance.",
+      "kind": "code",
+      "inputs": [
+        "agent-or-task",
+        "messages",
+        "typed-text"
+      ],
+      "outputs": [
+        "messages-in-order",
+        "unsent-text"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "emit-speech-transcription-request",
+      "summary": "Emit only a typed local speech transcription request intent for SpeechServerFactory; the host performs transcription, with no direct network, IO or external adapter call in this step.",
+      "kind": "code",
+      "inputs": [
+        "unsent-text"
+      ],
+      "outputs": [
+        "speech-transcription-request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "project-messages"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "consume-transcription-receipt",
+      "summary": "Consume the explicit transcription receipt and produce transcribed text to merge into the retained unsent text under its stable message id.",
+      "kind": "code",
+      "inputs": [
+        "speech-transcription-request",
+        "transcription-receipt"
+      ],
+      "outputs": [
+        "transcribed-text"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "emit-speech-transcription-request"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "emit-send-request",
+      "summary": "Emit only a typed send request intent for ChatServerFactory, retaining text and its stable message id until confirmed and distinguishing accepted for delivery from sent.",
+      "kind": "code",
+      "inputs": [
+        "agent-or-task",
+        "unsent-text",
+        "transcribed-text"
+      ],
+      "outputs": [
+        "send-request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "project-messages",
+        "consume-transcription-receipt"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "consume-dispatch-receipt",
+      "summary": "Consume the explicit dispatch receipt to report sending, accepted for delivery, sent or failed, never marking sent without a matching sent receipt, and emit a Try again retry intent on failure while keeping the text.",
+      "kind": "code",
+      "inputs": [
+        "send-request",
+        "dispatch-receipt"
+      ],
+      "outputs": [
+        "messages-in-order",
+        "message-state",
+        "unsent-text",
+        "retry-intent"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "emit-send-request"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "agent-or-task",
+        "type": "string",
+        "description": "The agent or task addressed by the conversation; never relay to a different account, agent, item or instance."
+      },
+      {
+        "name": "messages",
+        "type": "array",
+        "description": "Existing messages read for the addressed agent or task."
+      },
+      {
+        "name": "typed-text",
+        "type": "string",
+        "description": "What you typed, kept as unsent text on this device until confirmed."
+      },
+      {
+        "name": "transcription-receipt",
+        "type": "object",
+        "description": "Explicit host receipt for a local speech transcription request."
+      },
+      {
+        "name": "dispatch-receipt",
+        "type": "object",
+        "description": "Explicit host receipt for a send request, distinguishing accepted for delivery from sent."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "messages-in-order",
+        "type": "array",
+        "description": "Messages in order for the agent or task, carrying stable message ids for idempotency."
+      },
+      {
+        "name": "message-state",
+        "type": "string",
+        "description": "Sending, accepted for delivery, sent, or failed; sent is shown only with a matching sent receipt."
+      },
+      {
+        "name": "unsent-text",
+        "type": "string",
+        "description": "Text retained on this device with its stable message id until a sent receipt confirms it."
+      },
+      {
+        "name": "speech-transcription-request",
+        "type": "object",
+        "description": "Typed intent asking the host to perform local speech transcription through SpeechServerFactory."
+      },
+      {
+        "name": "send-request",
+        "type": "object",
+        "description": "Typed intent asking the host to dispatch the message through ChatServerFactory."
+      },
+      {
+        "name": "retry-intent",
+        "type": "object",
+        "description": "Typed intent offering Try again after a failed send, reusing the retained text and stable message id."
+      }
+    ],
+    "errors": [
+      {
+        "code": "SEND_FAILED",
+        "when": "A message did not send; the unsent text is kept and Try again is offered."
+      },
+      {
+        "code": "MISSING_SENT_RECEIPT",
+        "when": "Dispatch is accepted for delivery but no matching sent receipt exists, so the message must not be marked sent."
+      },
+      {
+        "code": "CROSS_CONTEXT_RELAY",
+        "when": "An input addresses a different account, agent, item or instance than the conversation context."
+      }
+    ]
+  },
+  "states": {
+    "initial": "idle",
+    "terminal": [
+      "sent"
+    ],
+    "nodes": [
+      {
+        "id": "idle",
+        "description": "No text is being composed or transcribed."
+      },
+      {
+        "id": "transcribing",
+        "description": "A local speech transcription request has been emitted and its receipt is awaited."
+      },
+      {
+        "id": "unsent",
+        "description": "Typed or transcribed text is retained on this device with a stable message id until confirmed."
+      },
+      {
+        "id": "sending",
+        "description": "A send request intent has been emitted and dispatch is in progress."
+      },
+      {
+        "id": "accepted",
+        "description": "The host dispatch receipt says accepted for delivery, which is distinct from sent."
+      },
+      {
+        "id": "sent",
+        "description": "A matching sent receipt confirms the message was sent."
+      },
+      {
+        "id": "failed",
+        "description": "The message did not send; the text is kept and Try again is offered."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "idle",
+        "to": "transcribing",
+        "on": "speech-transcription-request"
+      },
+      {
+        "from": "transcribing",
+        "to": "unsent",
+        "on": "transcription-receipt"
+      },
+      {
+        "from": "idle",
+        "to": "unsent",
+        "on": "typed-text-receipt"
+      },
+      {
+        "from": "unsent",
+        "to": "sending",
+        "on": "send-request"
+      },
+      {
+        "from": "sending",
+        "to": "accepted",
+        "on": "accepted-for-delivery-receipt"
+      },
+      {
+        "from": "accepted",
+        "to": "sent",
+        "on": "sent-receipt"
+      },
+      {
+        "from": "sending",
+        "to": "failed",
+        "on": "dispatch-failure"
+      },
+      {
+        "from": "accepted",
+        "to": "failed",
+        "on": "dispatch-failure"
+      },
+      {
+        "from": "failed",
+        "to": "sending",
+        "on": "try-again"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "typed-message-flow",
+      "steps": [
+        "project-messages",
+        "emit-send-request",
+        "consume-dispatch-receipt"
+      ],
+      "description": "Project typed text as unsent text, emit a send request, and update state only from the dispatch receipt."
+    },
+    {
+      "name": "speech-message-flow",
+      "steps": [
+        "emit-speech-transcription-request",
+        "consume-transcription-receipt",
+        "emit-send-request",
+        "consume-dispatch-receipt"
+      ],
+      "description": "Emit a local speech transcription request, consume its receipt, then send only through a typed send request."
+    },
+    {
+      "name": "retry-failed-message",
+      "steps": [
+        "emit-send-request",
+        "consume-dispatch-receipt"
+      ],
+      "description": "After a failed send, retain the text and stable message id and emit the request again when Try again is chosen."
+    }
+  ],
+  "failures": [
+    {
+      "action": "emit-send-request",
+      "failure": "A message did not send",
+      "handling": "Keep the unsent text and stable message id on this device and offer Try again; do not mark sent without a matching sent receipt."
+    },
+    {
+      "action": "consume-dispatch-receipt",
+      "failure": "Accepted for delivery but no sent receipt",
+      "handling": "Show accepted for delivery as distinct from sent, and retain the text and stable message id until confirmed."
+    },
+    {
+      "action": "emit-speech-transcription-request",
+      "failure": "No transcription receipt",
+      "handling": "Do not invent transcribed text; retain the existing unsent text until an explicit transcription receipt is consumed."
+    },
+    {
+      "action": "project-messages",
+      "failure": "Input belongs to a different account, agent, item or instance",
+      "handling": "Refuse to relay across contexts and only project messages for the addressed agent or task."
+    }
+  ],
+  "data": [
+    {
+      "name": "messages",
+      "owner": "ChatServerFactory",
+      "fields": [
+        "stable-message-id",
+        "account",
+        "agent-or-task",
+        "item",
+        "instance",
+        "text",
+        "state"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "unsent-text",
+      "owner": "device",
+      "fields": [
+        "stable-message-id",
+        "agent-or-task",
+        "text"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "typed-intents-and-receipts",
+      "owner": "host",
+      "fields": [
+        "stable-message-id",
+        "intent-kind",
+        "transcription-receipt",
+        "dispatch-receipt"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_aigdzmrsfg -->
 <script lang="ts">
+	import { conversationKey } from './hubHomeMessages';
+	let drafts = $state<Record<string, string>>({});
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { hasWebLink } from '$reports/utils/strings/linkSegments';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
@@ -22,10 +24,7 @@
 		overviewTone,
 		messageStatusText
 	} from './hubHomePresentation';
-	import {
-		isPending,
-		receiptText
-	} from './hubHomeMessages';
+	import { isPending, receiptText } from './hubHomeMessages';
 	import { taskTypeText } from './hubHomeStatusText';
 	import type { ChangeSession, SendHomeChat } from './hubHomeView.types';
 	import HubHomeAddSession from './HubHomeAddSession.svelte';
@@ -119,7 +118,9 @@
 											<hx-span class="po-item-title">{agent.name}</hx-span>
 											{#if !linkedActivity}<hx-span class="po-item-meta">{activity}</hx-span>{/if}
 											<hx-span class="po-item-meta hh-agent-where"
-												>{[agent.machine, agent.model, taskTypeText(agent.taskType)].filter(Boolean).join(' · ')}</hx-span
+												>{[agent.machine, agent.model, taskTypeText(agent.taskType)]
+													.filter(Boolean)
+													.join(' · ')}</hx-span
 											>
 										</hx-span>
 										<Pill
@@ -149,7 +150,9 @@
 				<hx-div
 					><hx-h3 class="po-name">{active.name}</hx-h3>
 					<hx-p class="po-sessions"
-						>{[active.machine, active.model, taskTypeText(active.taskType)].filter(Boolean).join(' · ')}</hx-p
+						>{[active.machine, active.model, taskTypeText(active.taskType)]
+							.filter(Boolean)
+							.join(' · ')}</hx-p
 					>
 				</hx-div>
 				<Pill
@@ -186,7 +189,14 @@
 					>
 				{/if}
 			{:else if active.itemId}
-				{#key active.id}<HubHomeComposer {agents} agentId={active.id} {send} {submitted} />{/key}
+				{@const threadKey = conversationKey(active)}
+				{#key threadKey}<HubHomeComposer
+						bind:draft={() => drafts[threadKey] ?? '', (text) => (drafts[threadKey] = text)}
+						{agents}
+						agentId={active.id}
+						{send}
+						{submitted}
+					/>{/key}
 			{:else}
 				<hx-p class="po-sessions">This agent has no current Tracker item.</hx-p>
 			{/if}

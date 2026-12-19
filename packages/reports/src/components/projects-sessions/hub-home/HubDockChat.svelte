@@ -19,12 +19,14 @@
 	import HubHomeComposer from './HubHomeComposer.svelte';
 
 	let {
+		draft = $bindable(''),
 		agent,
 		asks,
 		now,
 		send,
 		receipt
 	}: {
+		draft?: string;
 		agent: HomeAgent;
 		asks: HomeOpenAsk[];
 		now: number;
@@ -119,6 +121,7 @@
 <hx-div class="hd-compose">
 	{#if agent.id === 'cos' || agent.itemId}
 		<HubHomeComposer
+			bind:draft
 			agents={[agent]}
 			agentId={agent.id}
 			{send}
