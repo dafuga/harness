@@ -33,12 +33,20 @@ export interface CandidateTree {
 	tree: string;
 }
 
+export interface SharedCheckE2eContainer {
+	image: string;
+	suite: string;
+	profile: string;
+	seed: number;
+}
+
 export interface SharedCheck {
 	id: string;
 	command: string[];
 	cwd?: string;
 	timeoutMs?: number;
 	browser?: boolean;
+	e2eContainer?: SharedCheckE2eContainer;
 }
 
 export interface PackageCheck {

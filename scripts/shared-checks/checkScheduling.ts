@@ -5,6 +5,7 @@ import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import type { CheckOutcome } from './checkExecution.types';
 import type {
 	CandidateTree,
@@ -94,7 +95,9 @@ const sync = ['reports', 'desktop', 'hub']
 	.map((name) => 'bun run --cwd packages/' + name + ' svelte-kit sync')
 	.join(' && ');
 
-function linuxCheck({ id, command, cwd, timeoutMs }: SharedCheck): boolean {
+function linuxCheck(check: SharedCheck): boolean {
+	const { id, command, cwd, timeoutMs } = check;
+	if (isContainerizedLinuxCheck(check)) return true;
 	if (cwd !== '.') return false;
 	if (linuxTests.has(id))
 		return (
