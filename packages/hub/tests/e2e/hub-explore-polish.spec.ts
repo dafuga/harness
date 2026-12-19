@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../../test/support/browserTest';
 
 const SHOT_DIR = process.env.EXPLORE_POLISH_SHOT_DIR;
 
