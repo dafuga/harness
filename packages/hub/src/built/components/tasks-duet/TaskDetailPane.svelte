@@ -69,6 +69,9 @@
 		{/if}
 		<p class="duet-detail-state">
 			<strong class="duet-state-word" data-state={task.state}>{task.stateLabel}</strong>
+			{#if task.modelLabel}
+				<span class="duet-detail-model"> · {task.modelLabel}</span>
+			{/if}
 			{#if task.updatedLabel}
 				<span> · {task.updatedLabel}</span>
 			{/if}

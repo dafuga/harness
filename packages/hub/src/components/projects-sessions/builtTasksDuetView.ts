@@ -1,4 +1,5 @@
 import type {
+	HomeAgent,
 	HomeOpenAsk,
 	HomePastDue,
 	HomeRun
@@ -7,6 +8,13 @@ import type {
 	DuetTaskItem,
 	DuetTaskState
 } from '../../built/components/tasks-duet/duetTasks.types';
+import { formatTaskModelMeta } from '../../built/components/tasks-duet/taskModelMeta';
+
+export interface TaskModelSourceCard {
+	itemId?: string | null;
+	model?: string | null;
+	state?: string | null;
+}
 
 const STATE_ORDER: Record<DuetTaskState, number> = {
 	'needs-input': 0,
@@ -27,7 +35,55 @@ function shortTime(iso: string, now: number): string {
 	return `${Math.round(hrs / 24)}d`;
 }
 
-function askToDuetTask(ask: HomeOpenAsk, now: number): DuetTaskItem {
+type ModelEntry = { model: string; status: 'running' | 'planned' };
+
+function addBoardCardModels(
+	map: Map<string, ModelEntry>,
+	boardCards?: TaskModelSourceCard[] | null
+): void {
+	for (const card of boardCards ?? []) {
+		if (!card.itemId || !card.model) continue;
+		const status = card.state === 'running' || card.state === 'in_progress' ? 'running' : 'planned';
+		map.set(card.itemId, { model: card.model, status });
+	}
+}
+
+function addAgentModels(map: Map<string, ModelEntry>, agents?: HomeAgent[] | null): void {
+	for (const agent of agents ?? []) {
+		if (!agent.model) continue;
+		const status = agent.state === 'working' || agent.sessions > 0 ? 'running' : 'planned';
+		if (agent.itemId) map.set(agent.itemId, { model: agent.model, status });
+		for (const task of agent.tasks ?? []) {
+			if (task.itemId) map.set(task.itemId, { model: agent.model, status: 'running' });
+		}
+	}
+}
+
+function buildModelLookup(
+	agents?: HomeAgent[] | null,
+	boardCards?: TaskModelSourceCard[] | null
+): Map<string, ModelEntry> {
+	const map = new Map<string, ModelEntry>();
+	addBoardCardModels(map, boardCards);
+	addAgentModels(map, agents);
+	return map;
+}
+
+function resolveModelLabel(
+	lookup: Map<string, { model: string; status: 'running' | 'planned' }>,
+	id: string,
+	fallbackStatus: 'running' | 'planned'
+): string | undefined {
+	const hit = lookup.get(id);
+	if (!hit) return undefined;
+	return formatTaskModelMeta(hit.model, hit.status === 'running' ? 'running' : fallbackStatus);
+}
+
+function askToDuetTask(
+	ask: HomeOpenAsk,
+	now: number,
+	models: Map<string, { model: string; status: 'running' | 'planned' }>
+): DuetTaskItem {
 	const ago = shortTime(ask.since, now);
 	const hasOptions = ask.options.length > 0;
 	return {
@@ -38,6 +94,7 @@ function askToDuetTask(ask: HomeOpenAsk, now: number): DuetTaskItem {
 		section: 'important',
 		state: 'needs-input',
 		stateLabel: 'Needs input',
+		modelLabel: resolveModelLabel(models, ask.itemId, 'planned'),
 		nextStep: ask.question,
 		timeLabel: ago,
 		updatedLabel: ago ? `Asked ${ago} ago` : 'Needs your input',
@@ -68,7 +125,11 @@ function pastDueState(item: HomePastDue): {
 	return { state: 'waiting', label: 'Waiting', canDone: false };
 }
 
-function pastDueToDuetTask(item: HomePastDue, now: number): DuetTaskItem {
+function pastDueToDuetTask(
+	item: HomePastDue,
+	now: number,
+	models: Map<string, { model: string; status: 'running' | 'planned' }>
+): DuetTaskItem {
 	const mapped = pastDueState(item);
 	const ago = shortTime(item.at, now);
 	return {
@@ -79,6 +140,7 @@ function pastDueToDuetTask(item: HomePastDue, now: number): DuetTaskItem {
 		section: 'important',
 		state: mapped.state,
 		stateLabel: mapped.label,
+		modelLabel: resolveModelLabel(models, item.id, item.state === 'running' ? 'running' : 'planned'),
 		nextStep: item.reason ?? (item.agent ? `Owner: ${item.agent}` : 'In progress'),
 		timeLabel: ago,
 		updatedLabel: ago ? `Updated ${ago} ago` : 'Active',
@@ -86,7 +148,11 @@ function pastDueToDuetTask(item: HomePastDue, now: number): DuetTaskItem {
 	};
 }
 
-function scheduledToDuetTask(run: HomeRun, now: number): DuetTaskItem {
+function scheduledToDuetTask(
+	run: HomeRun,
+	now: number,
+	models: Map<string, { model: string; status: 'running' | 'planned' }>
+): DuetTaskItem {
 	const when = shortTime(run.at, now);
 	return {
 		id: run.id,
@@ -96,6 +162,7 @@ function scheduledToDuetTask(run: HomeRun, now: number): DuetTaskItem {
 		section: 'scheduled',
 		state: 'scheduled',
 		stateLabel: run.paused ? 'Paused' : 'Scheduled',
+		modelLabel: resolveModelLabel(models, run.id, 'planned'),
 		nextStep: run.recurring ? 'Recurring' : 'Upcoming',
 		timeLabel: when,
 		updatedLabel: when ? `In ${when}` : 'Scheduled',
@@ -109,7 +176,10 @@ export function builtTasksDuetView(input: {
 	pastDue: HomePastDue[];
 	schedule: HomeRun[] | null;
 	now: number;
+	agents?: HomeAgent[] | null;
+	boardCards?: TaskModelSourceCard[] | null;
 }): DuetTaskItem[] {
+	const models = buildModelLookup(input.agents, input.boardCards);
 	const seen = new Set<string>();
 	const items: DuetTaskItem[] = [];
 	const push = (item: DuetTaskItem) => {
@@ -117,8 +187,8 @@ export function builtTasksDuetView(input: {
 		seen.add(item.id);
 		items.push(item);
 	};
-	for (const ask of input.openAsks) push(askToDuetTask(ask, input.now));
-	for (const active of input.pastDue) push(pastDueToDuetTask(active, input.now));
-	for (const run of input.schedule ?? []) push(scheduledToDuetTask(run, input.now));
+	for (const ask of input.openAsks) push(askToDuetTask(ask, input.now, models));
+	for (const active of input.pastDue) push(pastDueToDuetTask(active, input.now, models));
+	for (const run of input.schedule ?? []) push(scheduledToDuetTask(run, input.now, models));
 	return items.sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]);
 }

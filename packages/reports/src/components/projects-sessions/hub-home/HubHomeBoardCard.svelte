@@ -27,8 +27,13 @@
 	} = $props();
 	const title = $derived(boardTitle(card.row.title));
 	const model = $derived(boardModel(card.row.model));
+	const modelStatus = $derived(
+		model ? `${model} · ${card.column === 'progress' ? 'running' : 'planned'}` : null
+	);
 	const planned = $derived(
-		[model, boardComputerName(card.row.computer)].filter((value): value is string => Boolean(value))
+		[modelStatus, boardComputerName(card.row.computer)].filter((value): value is string =>
+			Boolean(value)
+		)
 	);
 </script>
 

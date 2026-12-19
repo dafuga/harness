@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import type {
+		HomeAgent,
 		HomeOpenAsk,
 		HomePastDue,
 		HomeRun,
@@ -14,12 +15,14 @@
 		type DuetTaskScope
 	} from '../../built/components/tasks-duet/duetTasks.types';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
-	import { builtTasksDuetView } from './builtTasksDuetView';
+	import { builtTasksDuetView, type TaskModelSourceCard } from './builtTasksDuetView';
 
 	let {
 		openAsks,
 		pastDue,
 		schedule,
+		agents = null,
+		boardCards = null,
 		scope,
 		now,
 		send,
@@ -28,6 +31,8 @@
 		openAsks: HomeOpenAsk[];
 		pastDue: HomePastDue[];
 		schedule: HomeRun[] | null;
+		agents?: HomeAgent[] | null;
+		boardCards?: TaskModelSourceCard[] | null;
 		scope: HubScope;
 		now: number;
 		send: SendHomeChat;
@@ -50,7 +55,7 @@
 	let duetScope = $derived<DuetTaskScope>(scope === 'work' || scope === 'personal' ? scope : 'all');
 
 	let tasks = $derived(
-		builtTasksDuetView({ openAsks, pastDue, schedule, now }).filter(
+		builtTasksDuetView({ openAsks, pastDue, schedule, agents, boardCards, now }).filter(
 			(item) => !doneIds.includes(item.id)
 		)
 	);

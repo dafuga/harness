@@ -170,7 +170,7 @@
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} openChat={cosChat.open} />{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} {scope} now={view.now} send={source.send} />{/snippet}
+{#snippet builtTasks({ scope }: { scope: HubScope })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} boardCards={snapshot?.liveOverview?.board.cards} {scope} now={view.now} send={source.send} />{/snippet}
 <hx-div class="home-scheme">
 	<hx-div class="home-page hh-home">
 		<!-- prettier-ignore -->
