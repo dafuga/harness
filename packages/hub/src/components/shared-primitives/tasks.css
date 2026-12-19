@@ -51,7 +51,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .only-p{display:flex}.task-panel{width:100%}.compact{display:flex}
 .page{padding:8px 16px 168px;gap:14px}.page.fit{overflow-y:auto;padding-bottom:168px}
 .head>div:first-child{flex-basis:120px}.head h1{font-size:18px}.head .sub{margin:0}
-.board{display:block;overflow:visible;flex:none}.board .col{display:none;border:0;background:none}.board .col.cur{display:flex}.board .col header{display:none}.col ul{padding:0;overflow:visible}.tlist{overflow:visible}
+.page>.board{display:block;overflow:visible;flex:none}.board .col{display:none;border:0;background:none}.board .col.cur{display:flex}.board .col header{display:none}.col ul{padding:0;overflow:visible}.page>.tlist{overflow:visible;flex:none}
 .btn,.seg button,.chip{min-height:42px}.btn.sm{min-height:40px}.seg{display:flex;flex:1 0 auto}.seg button{flex:1 0 auto}
 }
 }
@@ -79,3 +79,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 		font-size: var(--hx-type-size-xs);
 		color: var(--hx-color-text-muted);
 	}
+
+.opus-tasks .project-filter {flex:none}
+.opus-tasks .project-filter .chip {display:inline-flex;align-items:center}

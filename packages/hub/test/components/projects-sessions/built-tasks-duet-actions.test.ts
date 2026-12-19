@@ -120,6 +120,9 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 
 	expect(html).not.toContain('aria-label="Task scope"');
 	expect(html).toContain('Call dentist');
+	expect(html).toContain('data-harness-component="tasks-page"');
+	expect(html).toContain('Find a task');
+	expect(html).toContain('Add a task…');
 	expect(html).not.toContain('Task work-1');
 });
 
