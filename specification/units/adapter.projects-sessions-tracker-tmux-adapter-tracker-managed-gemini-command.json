@@ -4,14 +4,19 @@
 	"uid": "u_gfe5ygxpac",
 	"kind": "adapter",
 	"title": "trackerManagedGeminiCommand",
-	"responsibility": "Builds an interactive Antigravity CLI command and checks that the signed-in CLI exposes its exact Gemini model.",
+	"responsibility": "Builds an interactive Antigravity CLI command, pre-trusts its attempt worktree, and checks with short-TTL caching whether the signed-in CLI exposes its exact Gemini model.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": [
 			"src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts"
 		],
-		"symbols": ["trackerGeminiCommand", "trackerGeminiModelAvailable"]
+		"symbols": [
+			"trackerGeminiCommand",
+			"withGeminiTrustedWorkspace",
+			"trackerGeminiLaunchRejection",
+			"trackerGeminiModelAvailable"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -33,6 +38,36 @@
 				"type": "string",
 				"required": true,
 				"description": "The prepared brief for the managed attempt."
+			},
+			{
+				"name": "withGeminiTrustedWorkspace.command",
+				"type": "TrackerManagedCommand",
+				"required": true,
+				"description": "Prepared Antigravity command whose session settings should trust the attempt worktree."
+			},
+			{
+				"name": "withGeminiTrustedWorkspace.worktree",
+				"type": "string",
+				"required": true,
+				"description": "Absolute path to the prepared attempt worktree."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection.command",
+				"type": "TrackerManagedCommand",
+				"required": true,
+				"description": "Prepared Gemini command whose exact model ID must be available."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection.environment",
+				"type": "Record<string, string>",
+				"required": true,
+				"description": "Restricted environment used to start the managed session."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection.signal",
+				"type": "AbortSignal",
+				"required": true,
+				"description": "Cancels the preflight if ownership of the managed start is lost."
 			},
 			{
 				"name": "trackerGeminiModelAvailable.command",
@@ -60,13 +95,23 @@
 				"description": "The executable and arguments for the attempt, or undefined if this profile cannot run Gemini."
 			},
 			{
+				"name": "withGeminiTrustedWorkspace",
+				"type": "TrackerManagedCommand",
+				"description": "Copy of the Gemini command with the attempt worktree added to trustedWorkspaces."
+			},
+			{
+				"name": "trackerGeminiLaunchRejection",
+				"type": "Promise<TrackerHostStartReply | undefined>",
+				"description": "Undefined when available, pending when the model probe times out, or rejected when the model is unavailable."
+			},
+			{
 				"name": "trackerGeminiModelAvailable",
 				"type": "Promise<boolean>",
 				"description": "Whether the signed-in CLI reports the exact requested model ID."
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "trackerGeminiCommand",
@@ -98,7 +143,65 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "withGeminiTrustedWorkspace",
+				"inputs": [
+					{
+						"name": "withGeminiTrustedWorkspace.command",
+						"type": "TrackerManagedCommand",
+						"required": true,
+						"description": "Prepared Antigravity command whose session settings should trust the attempt worktree."
+					},
+					{
+						"name": "withGeminiTrustedWorkspace.worktree",
+						"type": "string",
+						"required": true,
+						"description": "Absolute path to the prepared attempt worktree."
+					}
+				],
+				"outputs": [
+					{
+						"name": "withGeminiTrustedWorkspace",
+						"type": "TrackerManagedCommand",
+						"description": "Copy of the Gemini command with the attempt worktree added to trustedWorkspaces."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "trackerGeminiLaunchRejection",
+				"inputs": [
+					{
+						"name": "trackerGeminiLaunchRejection.command",
+						"type": "TrackerManagedCommand",
+						"required": true,
+						"description": "Prepared Gemini command whose exact model ID must be available."
+					},
+					{
+						"name": "trackerGeminiLaunchRejection.environment",
+						"type": "Record<string, string>",
+						"required": true,
+						"description": "Restricted environment used to start the managed session."
+					},
+					{
+						"name": "trackerGeminiLaunchRejection.signal",
+						"type": "AbortSignal",
+						"required": true,
+						"description": "Cancels the preflight if ownership of the managed start is lost."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerGeminiLaunchRejection",
+						"type": "Promise<TrackerHostStartReply | undefined>",
+						"description": "Undefined when available, pending when the model probe times out, or rejected when the model is unavailable."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "trackerGeminiModelAvailable",
@@ -130,7 +233,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
