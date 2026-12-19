@@ -134,3 +134,29 @@ test('TasksFactory format-task-rows step emits modelLabel for running and planne
 	expect(rows[0]).toMatchObject({ id: 't1', modelLabel: 'Gemini Neon · running', showDone: false });
 	expect(rows[1]).toMatchObject({ id: 't2', modelLabel: 'Astra · planned', showDone: false });
 });
+
+test('a declined or failed task send keeps the draft and a late receipt cannot clear newer text', async () => {
+	const { sendTaskDraft } =
+		await import('../../src/built/components/tasks-duet/TaskBottomInput.svelte');
+	const draft = { text: '  check this  ', pending: false };
+	await sendTaskDraft(draft, async () => false);
+	expect(draft.text).toBe('  check this  ');
+	await sendTaskDraft(draft, async () => {
+		throw new Error('Offline');
+	});
+	expect(draft.text).toBe('  check this  ');
+	const pending = sendTaskDraft(draft, async (text) => text === 'check this');
+	expect(draft.pending).toBe(true);
+	let duplicate = false;
+	await sendTaskDraft(draft, () => {
+		duplicate = true;
+	});
+	expect(duplicate).toBe(false);
+	await pending;
+	const late = sendTaskDraft(Object.assign(draft, { text: 'first' }), async () => true);
+	draft.text = 'second';
+	await late;
+	expect(draft.text).toBe('second');
+	await sendTaskDraft(draft, async () => true);
+	expect(draft).toEqual({ text: '', pending: false });
+});
