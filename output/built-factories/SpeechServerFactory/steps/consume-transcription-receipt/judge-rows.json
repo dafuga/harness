@@ -1,0 +1,28 @@
+[
+	{
+		"id": "consume-transcription-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-transcription-receipt returns declared outputs [transcribedText, minutesUsedWriteIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"transcriptionIntent",
+			"transcriptionHostReceipt"
+		],
+		"expectedOutputFields": [
+			"transcribedText",
+			"minutesUsedWriteIntent"
+		]
+	},
+	{
+		"id": "consume-transcription-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-transcription-receipt honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"transcriptionIntent",
+			"transcriptionHostReceipt"
+		]
+	}
+]

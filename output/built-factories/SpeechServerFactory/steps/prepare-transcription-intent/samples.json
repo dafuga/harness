@@ -1,0 +1,46 @@
+{
+	"prepare-transcription-intent:call": {
+		"limitCheckedRequest": {
+			"correlationId": "corr-2026-001",
+			"actorId": "actor-001",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"recordingId": "rec-4821",
+			"operation": "read",
+			"accountId": "acct-001",
+			"minutesUsedToday": 45,
+			"dailyLimitMinutes": 120,
+			"limitReached": false,
+			"canDictateAgainAt": "2026-12-21T00:00:00.000Z",
+			"checkedAt": "2026-12-19T18:21:07.713Z"
+		},
+		"actor": "actor-001",
+		"authorizedScope": [
+			"recordings:read"
+		],
+		"correlationId": "corr-2026-001"
+	},
+	"prepare-transcription-intent:failure": {
+		"limitCheckedRequest": {
+			"correlationId": "corr-2026-001",
+			"actorId": "actor-001",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"recordingId": "rec-4821",
+			"operation": "read",
+			"accountId": "acct-001",
+			"minutesUsedToday": 120,
+			"dailyLimitMinutes": 120,
+			"limitReached": true,
+			"canDictateAgainAt": "2026-12-21T00:00:00.000Z",
+			"checkedAt": "2026-12-19T18:21:07.713Z"
+		},
+		"actor": "actor-001",
+		"authorizedScope": [
+			"recordings:read"
+		],
+		"correlationId": "corr-2026-001"
+	}
+}
