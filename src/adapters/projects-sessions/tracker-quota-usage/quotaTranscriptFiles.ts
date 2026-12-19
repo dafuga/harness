@@ -3,23 +3,25 @@ import { constants } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-import type { Dirent } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
 
 const maxBytes = 256 * 1024 * 1024;
 const chunkBytes = 64 * 1024;
 
 export async function quotaTranscriptFiles(root: string, depth = 0): Promise<string[]> {
+	// Large provider roots can contain hundreds of thousands of directories.
+	// Walk depth first so the scan never floods the host I/O queue.
 	const entries = await readdir(root, { withFileTypes: true });
-	return (await Promise.all(entries.map((entry) => transcriptEntry(root, depth, entry)))).flat();
-}
-
-async function transcriptEntry(root: string, depth: number, entry: Dirent): Promise<string[]> {
-	const path = join(root, entry.name);
-	if (entry.isDirectory() && depth < 4) return quotaTranscriptFiles(path, depth + 1);
-	if (entry.isFile() && /\.jsonl$/.test(entry.name) && entry.name !== 'transcript_full.jsonl')
-		return [path];
-	return [];
+	const files: string[] = [];
+	for (const entry of entries) {
+		const path = join(root, entry.name);
+		if (entry.isDirectory() && depth < 4) {
+			for (const file of await quotaTranscriptFiles(path, depth + 1)) files.push(file);
+		}
+		if (entry.isFile() && /\.jsonl$/.test(entry.name) && entry.name !== 'transcript_full.jsonl')
+			files.push(path);
+	}
+	return files;
 }
 
 export async function readQuotaTranscript(

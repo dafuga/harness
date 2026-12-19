@@ -22,6 +22,9 @@ export function trackerJobsRuntime(
 		link.link === 'peer'
 	)
 		throw new TypeError('Invalid Tracker jobs owner');
+	// Keep repeated item scans off disk while the primary renews its 30s lease.
+	// This connection-local target grows on demand and leaves durability unchanged.
+	data.store.database.exec('PRAGMA cache_size = -65536');
 	const lease = trackerJobsLease(data, link, data.now, options.requestedJobs);
 	let active: ((path: string) => TrackerNativeRuntimeService | undefined) | undefined;
 	const start: Parameters<typeof runTrackerJobs>[2] = async (term) => {

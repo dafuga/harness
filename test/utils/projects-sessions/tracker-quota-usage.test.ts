@@ -3,11 +3,15 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
-import { expect, test } from 'vitest';
+import { quotaTranscriptFiles } from '../../../src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles';
+import { expect, test, vi } from 'vitest';
 import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerQuotaUsage } from '../../../src/utils/projects-sessions/trackerQuotaUsage';
 import { trackerQuotaUsageSchema } from '../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
 
+vi.mock('node:fs/promises', async (original) => ({
+	...(await original<object>())
+}));
 const now = Date.parse('2026-11-29T18:00:00Z');
 const hour = 3_600_000;
 const attempt = 'a'.repeat(64);
@@ -132,3 +136,32 @@ async function fixture(path: string, rows: object[]) {
 	await mkdir(dirname(path), { recursive: true });
 	await writeFile(path, rows.map((value) => JSON.stringify(value)).join('\n'));
 }
+
+test('wide quota roots leave room for lease and local journal I/O', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'quota-wide-'));
+	const fs = await import('node:fs/promises');
+	let peak = 0;
+	let pending = 0;
+	const read = fs.readdir;
+	const spy = vi.spyOn(fs, 'readdir').mockImplementation(async (path, options) => {
+		peak = Math.max(peak, ++pending);
+		try {
+			return await read(path, options);
+		} finally {
+			pending--;
+		}
+	});
+	try {
+		for (let i = 0; i < 40; i++) {
+			const dir = join(root, String(i), 'nested');
+			await mkdir(dir, { recursive: true });
+			await writeFile(join(dir, 'sample.jsonl'), '');
+		}
+		expect(await quotaTranscriptFiles(root)).toHaveLength(40);
+		expect(peak).toBeGreaterThan(0);
+		expect(peak).toBeLessThanOrEqual(8);
+	} finally {
+		spy.mockRestore();
+		await rm(root, { recursive: true, force: true });
+	}
+});
