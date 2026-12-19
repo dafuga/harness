@@ -50,7 +50,8 @@ export async function speechHub(options: SpeechHubOptions = {}) {
 				liveFactoryCalls += 1;
 				return {
 					async transcribe() {
-						return { text: `live:${provider}:${model}:${apiKey.length}`, mock: false };
+						const text = `live:${provider}:${model}:${apiKey.length}`;
+						return { durationSeconds: 5, text, mock: false };
 					}
 				};
 			},
