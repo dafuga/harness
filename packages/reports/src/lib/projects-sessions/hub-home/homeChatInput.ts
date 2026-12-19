@@ -28,6 +28,9 @@ export const homeChatInput = z
 		agentId: id,
 		itemId: id,
 		kind: z.enum([
+			'job-pause',
+			'job-resume',
+			'job-run',
 			'feedback',
 			'task-done',
 			'task-reopen',
@@ -43,12 +46,19 @@ export const homeChatInput = z
 		confirmed: z.literal(true).optional(),
 		reviewScreenshot: z.string().max(reviewScreenshotMax).refine(isReviewScreenshot).optional(),
 		runId: homeRunId.optional(),
+		jobVersion: z.string().datetime().optional(),
 		taskVersion: z.string().datetime().optional(),
 		undoOf: chatId.optional(),
 		armed: z.string().datetime().optional(),
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine((v) => v.kind.startsWith('job-') === Boolean(v.jobVersion))
+	.refine(
+		(v) =>
+			!v.jobVersion ||
+			(v.agentId === 'cos' && v.question === null && /^[a-z0-9-]{1,100}$/i.test(v.itemId))
+	)
 	.refine(
 		(v) =>
 			v.kind !== 'feedback' ||
@@ -83,3 +93,29 @@ export const homeChatInput = z
 	)
 	.refine((value) => value.kind.startsWith('reminder-') === (value.armed !== undefined))
 	.refine((value) => (value.kind === 'reminder-snooze') === (value.until !== undefined));
+
+type ListedJob = {
+	id: string;
+	recurring: boolean;
+	source: string;
+	paused: boolean;
+	jobVersion?: string;
+};
+/** A schedule change is valid only against the exact active version the owner published. */
+export function listedJob(
+	message: { itemId: string; kind: string; jobVersion?: string },
+	jobs: readonly ListedJob[] = []
+) {
+	return Boolean(
+		message.jobVersion &&
+		['job-pause', 'job-resume', 'job-run'].includes(message.kind) &&
+		jobs.some(
+			(job) =>
+				job.id === message.itemId &&
+				job.source === 'tracker' &&
+				job.recurring &&
+				job.jobVersion === message.jobVersion &&
+				job.paused === (message.kind === 'job-resume')
+		)
+	);
+}

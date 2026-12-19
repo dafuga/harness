@@ -106,6 +106,9 @@ export interface HomePlan {
 }
 
 export interface HomeRun {
+	jobVersion?: string;
+	lastRunAt?: string;
+	scheduleText?: string;
 	id: string;
 	title: string;
 	at: string;

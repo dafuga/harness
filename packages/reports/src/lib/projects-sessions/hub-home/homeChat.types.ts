@@ -8,6 +8,9 @@ export interface HomeChatInput {
 	itemId: string;
 	/** `message` is typed into Chief of Staff's or one live run's prompt; a note is only stored. */
 	kind:
+		| 'job-pause'
+		| 'job-resume'
+		| 'job-run'
 		| 'feedback'
 		| 'task-done'
 		| 'task-reopen'
@@ -17,6 +20,7 @@ export interface HomeChatInput {
 		| 'reminder-done'
 		| 'reminder-snooze';
 	question: string | null;
+	jobVersion?: string;
 	taskVersion?: string;
 	undoOf?: string;
 	text: string;

@@ -8,7 +8,11 @@
 	import HubHomeReminderDetail from '$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte';
 	import HubNewReminderDialog from '$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte';
 	import { todayIso } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
-	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { jobCommand } from '../../lib/factories/SchedulesFactory';
+	import type {
+		HomeRun,
+		HomeChatReceipt
+	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import HubRemindersPage from '../../built/pages/HubRemindersPage.svelte';
 	import type { HubRemindersRow } from '../../built/pages/HubRemindersPage.types';
 	import { builtRemindersView, reminderCommand } from './builtRemindersView';
@@ -91,6 +95,40 @@
 		else if (result.status === 'refused') settle(item, refused, false);
 		else status = { key: item.key, text: 'Your Mac has not confirmed it yet.' };
 	}
+	function jobDisabled(job: HomeRun) {
+		return busy || acted.get('job-' + job.id) === jobCommand(job, 1, job.id)?.jobVersion;
+	}
+	async function jobTapped(job: HomeRun, index: number) {
+		const message = jobCommand(job, index, crypto.randomUUID());
+		if (!message || jobDisabled(job)) return;
+		const key = 'job-' + job.id;
+		busy = true;
+		acted.set(key, message.jobVersion);
+		status = { key, text: 'Waiting for your Mac…' };
+		try {
+			let result = await send(message);
+			for (let n = 0; n < 15 && result.status === 'queued'; n++) {
+				await new Promise((done) => setTimeout(done, 2000));
+				result = await receipt(message.id);
+			}
+			if (result.status === 'refused') acted.delete(key);
+			status = {
+				key,
+				text:
+					result.status === 'sent'
+						? index === 0
+							? 'Run requested'
+							: 'Schedule saved'
+						: result.status === 'refused'
+							? 'Not changed. Refresh the schedule and try again.'
+							: 'Your Mac has not confirmed it yet.'
+			};
+		} catch {
+			status = { key, text: 'Delivery unknown. Check the schedule before trying again.' };
+		} finally {
+			busy = false;
+		}
+	}
 	function newReminder(event: MouseEvent) {
 		if (createReminder || !openChat) creating = true;
 		else
@@ -105,6 +143,8 @@
 	<SchedulesPage
 		input={{ live: reminders, stored, scope, now }}
 		{runs}
+		{jobTapped}
+		{jobDisabled}
 		open={show}
 		onNewReminder={createReminder || openChat ? newReminder : undefined}
 		{actionable}

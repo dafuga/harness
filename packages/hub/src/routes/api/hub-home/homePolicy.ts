@@ -1,3 +1,4 @@
+import { listedJob } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeAgent,
 	HomeChatInput,
@@ -177,13 +178,13 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 		receipt?.status === 'queued' ? 202 : 200
 	);
 }
-
 function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
+	if (message.jobVersion)
+		return listedJob(message, snapshot.scheduled) || listedJob(message, snapshot.overdue);
 	if (message.armed) return matchesListedReminder(message, snapshot.reminders);
 	return matchesCurrentItem(message, snapshot);
 }
 
-/** A reminder tap must name a listed reminder at the time it is still armed for. */
 function matchesListedReminder(message: HomeChatInput, reminders: HomeReminder[] = []) {
 	return reminders.some((entry) => entry.itemId === message.itemId && entry.at === message.armed);
 }
@@ -212,7 +213,6 @@ function matchesMessageTarget(message: HomeChatInput, agent: HomeAgent | undefin
 	return Boolean(agent?.runId) && agent?.itemId === message.itemId && agent.runId === message.runId;
 }
 
-/** A tap must name a real option of the open ask, and a deploy, money or secret ask must be confirmed. */
 function matchesChosenOption(message: HomeChatInput, ask: HomeAgent | HomeOpenAsk) {
 	const chosen = ask.options?.[(message.option ?? 0) - 1];
 	if (!chosen || message.text !== chosen.label) return false;

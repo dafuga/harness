@@ -8,7 +8,7 @@
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import ScheduleCalendar from '../shared-primitives/ScheduleCalendar.svelte';
-	import { projectSchedules } from '../../lib/factories/SchedulesFactory';
+	import { jobCommand, jobSummary, projectSchedules } from '../../lib/factories/SchedulesFactory';
 	import type { BuiltReminderItem, BuiltRemindersInput } from './builtRemindersView.types';
 	import '../shared-primitives/tasks.css';
 	import '../shared-primitives/schedules.css';
@@ -17,6 +17,8 @@
 		runs,
 		timeZone = 'Europe/Lisbon',
 		open,
+		jobTapped,
+		jobDisabled,
 		onNewReminder,
 		done,
 		actionable
@@ -24,6 +26,8 @@
 		input: BuiltRemindersInput;
 		runs: HomeRun[] | null;
 		timeZone?: string;
+		jobTapped?: (job: HomeRun, index: number) => void;
+		jobDisabled?: (job: HomeRun) => boolean;
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
 		onNewReminder?: (event: MouseEvent) => void;
 		done: (item: BuiltReminderItem) => void;
@@ -43,6 +47,17 @@
 	const areas = $derived(scope === 'both' ? ['work', 'personal'] : [scope]);
 	function pick(day: string) {
 		selected = day;
+	}
+	let confirmation: HTMLDialogElement;
+	let chosen = $state.raw<{ job: HomeRun; index: number } | null>(null);
+	function choose(job: HomeRun, index: number) {
+		chosen = { job, index };
+		confirmation.showModal();
+	}
+	function accept() {
+		const choice = chosen;
+		confirmation.close();
+		if (choice) jobTapped?.(choice.job, choice.index);
 	}
 </script>
 
@@ -67,9 +82,14 @@
 			{:else if row.job}
 				<ListRow
 					title={row.title}
-					quietLine={(row.job.paused ? 'Paused' : 'On') +
-						' · ' +
-						new Date(row.at).toLocaleString('en-GB', { timeZone })}
+					quietLine={jobSummary(row.job, timeZone)}
+					buttons={jobTapped && jobCommand(row.job, 1, row.key)
+						? [
+								{ label: 'Run now', disabled: row.job.paused || jobDisabled?.(row.job) },
+								{ label: row.job.paused ? 'Resume' : 'Pause', disabled: jobDisabled?.(row.job) }
+							]
+						: []}
+					buttonTapped={(index) => row.job && choose(row.job, index)}
 					dotColor={row.job.paused ? undefined : 'ok'}
 				/>
 			{/if}
@@ -123,5 +143,36 @@
 		{#if onNewReminder && tab !== tabs[1]}
 			<hx-button class="btn" type="button" onclick={onNewReminder}>New reminder</hx-button>
 		{/if}
+		<dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
+			{#if chosen}
+				{@const action = jobCommand(chosen.job, chosen.index, chosen.job.id)?.text}
+				<hx-h2 id="job-title">{action} “{chosen.job.title}”?</hx-h2>
+				<hx-div class="row">
+					<hx-button type="button" class="btn" onclick={() => confirmation.close()}
+						>Cancel</hx-button
+					>
+					<hx-button type="button" class="btn primary" onclick={accept}>{action}</hx-button>
+				</hx-div>
+			{/if}
+		</dialog>
 	</hx-main>
 </hx-div>
+
+<style>
+	dialog {
+		width: min(390px, 90vw);
+		border: 1px solid var(--line);
+		border-radius: 18px;
+		color: var(--ink);
+		background: var(--surface);
+		padding: 22px;
+		overflow-wrap: anywhere;
+	}
+	dialog::backdrop {
+		background: var(--scrim);
+	}
+	dialog :global(.row) {
+		margin-top: 18px;
+		justify-content: flex-end;
+	}
+</style>
