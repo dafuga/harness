@@ -11,7 +11,6 @@ import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-
 import * as leases from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
 import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
 import { withTempDir } from '../../support/temporary';
-
 import * as fixtures from '../../support/trackerJobsAuthority';
 const { scheduledJobs, authority, synced, node, secret, raceJobs } = fixtures;
 async function racingProcesses() {
@@ -35,7 +34,6 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 		expect(await record('task', 'attempt', data.signal)).toBe(false);
 		f.at(f.now() + 10000);
 		// A primary push races the supervisor, before the reply arrives.
-
 		hub.state.max = 1;
 		// The in-flight long poll has not returned. Only an explicit wake can advance the cursor.
 		const wake = vi.fn(() => data.runtime.store.writeMeta({ pull_cursor: '1' }));
@@ -78,7 +76,7 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 	}
 });
 
-test('MOCK the native supervisor fences late writes and API requests without stopping sync', async () => {
+async function primaryJobsFixture() {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
 	hub.disabled.add('landing');
@@ -90,6 +88,13 @@ test('MOCK the native supervisor fences late writes and API requests without sto
 	options.jobs = scheduledJobs(options.jobs, f.now);
 	const jobs = trackerJobsRuntime(data.runtime, options, errors);
 	if (!jobs) throw new Error('Missing jobs');
+	expect(data.runtime.store.database.prepare('PRAGMA cache_size').get()).toEqual({
+		cache_size: -65536
+	});
+	return { f, hub, data, stop, errors, jobs };
+}
+test('MOCK the native supervisor fences late writes and API requests without stopping sync', async () => {
+	const { f, hub, data, stop, errors, jobs } = await primaryJobsFixture();
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
 	const api = (path: string) =>
 		trackerNodeApi(new Request('http://mock.test' + path), data.runtime, service, 'fixture');
