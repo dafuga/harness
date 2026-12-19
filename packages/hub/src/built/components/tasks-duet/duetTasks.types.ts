@@ -34,6 +34,8 @@ export const DUET_TASK_SECTIONS: ReadonlyArray<{ id: DuetTaskSectionId; title: s
 ];
 
 export interface DuetTaskItem {
+	project?: string;
+	paused?: boolean;
 	id: string;
 	title: string;
 	summary: string;

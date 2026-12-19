@@ -167,6 +167,7 @@ export function boardCardToDuetTask(
 	const metaParts = [project, row.computer].filter(Boolean).join(' · ');
 	return {
 		id: row.itemId,
+		project,
 		title: row.title,
 		summary: row.now ?? (project ? `Project: ${project}` : 'Tracked task.'),
 		scope: project.trim().toLowerCase() === 'personal' ? 'personal' : 'work',

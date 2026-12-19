@@ -11,6 +11,8 @@
 		type DuetTaskMessage,
 		type DuetTaskScope
 	} from '../../built/components/tasks-duet/duetTasks.types';
+	import TasksPage from './TasksPage.svelte';
+	import { onMount } from 'svelte';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 	import {
 		buildAddTaskMessage,
@@ -41,6 +43,10 @@
 		splitWorkPersonal = true
 	}: HubBuiltTasksDuetProps = $props();
 
+	let prototype = $state(false);
+	onMount(() => {
+		prototype = new URLSearchParams(window.location.search).get('hub') === 'prototype';
+	});
 	let desktopSplit = $state(true);
 	let doneIds = $state<string[]>([]);
 	let answeredIds = $state<string[]>([]);
@@ -183,8 +189,21 @@
 {#if statusNotice}
 	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
 {/if}
-<!-- prettier-ignore -->
-<HubTasksDuetPage {tasks} scope={duetScope} {splitWorkPersonal} {desktopSplit} {undoBanner} onChooseOption={handleChooseOption} onDone={handleDone} onUndoDone={handleUndo} onAddTask={handleAddTask} onReply={handleReply} />
+{#if prototype}
+	<TasksPage
+		{tasks}
+		scope={duetScope}
+		{splitWorkPersonal}
+		{undoBanner}
+		onChooseOption={handleChooseOption}
+		onDone={handleDone}
+		onUndoDone={handleUndo}
+		onReply={handleReply}
+	/>
+{:else}
+	<!-- prettier-ignore -->
+	<HubTasksDuetPage {tasks} scope={duetScope} {splitWorkPersonal} {desktopSplit} {undoBanner} onChooseOption={handleChooseOption} onDone={handleDone} onUndoDone={handleUndo} onAddTask={handleAddTask} onReply={handleReply} />
+{/if}
 
 <style>
 	.duet-confirm-bar {
