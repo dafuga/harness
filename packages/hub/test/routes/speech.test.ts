@@ -1,3 +1,4 @@
+import { OTHER } from '../support/trackerOverviewFixture';
 import { expect, test } from 'vitest';
 import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
 import { speechHub } from '../support/speechFixture';
@@ -154,4 +155,42 @@ test('OpenAiSpeechProvider sends expected multipart request and maps upstream er
 			model: 'gpt-4o-mini-transcribe'
 		}
 	]);
+});
+
+test('concurrent recordings share only their own browser account quota and expose no recording', async () => {
+	const hub = await speechHub({ dailyLimitSeconds: 5 });
+	try {
+		const owner = await hub.sessions.browser();
+		const other = await hub.sessions.browser(OTHER);
+		const submit = () =>
+			hub.serve(
+				hub.postAudio(owner, {
+					durationSeconds: 4.1,
+					bytes: new TextEncoder().encode('private-audio')
+				})
+			);
+		const responses = await Promise.all([submit(), submit()]);
+		expect(responses.map((r) => r.status).sort()).toEqual([200, 429]);
+		for (const response of responses) {
+			expect(response.headers.get('cache-control')).toContain('no-store');
+			const body = await response.json();
+			expect(body).toMatchObject({
+				usedSeconds: 5,
+				remainingSeconds: 0,
+				resetAt: '2026-11-22T00:00:00.000Z'
+			});
+			expect(JSON.stringify(body)).not.toMatch(/private-audio|clip.webm|actorId|correlationId/);
+			if (response.status === 429) expect(body).not.toHaveProperty('text');
+		}
+		expect(hub.logs).toHaveLength(1);
+		expect(hub.logs.join('')).not.toContain('private-audio');
+		expect(await (await hub.serve(hub.getStatus(other))).json()).toMatchObject({
+			usedSeconds: 0,
+			remainingSeconds: 5,
+			resetAt: '2026-11-22T00:00:00.000Z'
+		});
+		expect(hub.liveFactoryCalls()).toBe(0);
+	} finally {
+		await hub.close();
+	}
 });

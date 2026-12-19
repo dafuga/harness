@@ -1,3 +1,8 @@
+import { SpeechServerFactory, MAX_CLIP_SECONDS } from '../../../lib/factories/SpeechServerFactory';
+export {
+	DEFAULT_DAILY_LIMIT_SECONDS,
+	MAX_CLIP_SECONDS
+} from '../../../lib/factories/SpeechServerFactory';
 import { SpeechProviderError } from './SpeechProviderError';
 import { DEFAULT_OPENAI_MODEL, resolveSpeechProvider } from './speechProviderResolver';
 import type {
@@ -5,16 +10,9 @@ import type {
 	SpeechPolicyDeps,
 	SpeechTranscribeInput
 } from './speech.types';
-import {
-	readDailyUsage,
-	refundDailyUsage,
-	reserveDailyUsage,
-	usageDayKey
-} from './speechUsageStore';
+import { readDailyUsage, refundDailyUsage, reserveDailyUsage } from './speechUsageStore';
 
 export const DEFAULT_SPEECH_MODEL = DEFAULT_OPENAI_MODEL;
-export const DEFAULT_DAILY_LIMIT_SECONDS = 300;
-export const MAX_CLIP_SECONDS = 120;
 const SUPPORTED_LANGUAGES = ['en', 'fr', 'es'] as const;
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set([
@@ -28,11 +26,6 @@ const ALLOWED_MIME = new Set([
 const HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: HEADERS });
-
-function dailyLimit(value: number | undefined): number {
-	if (!value || !Number.isFinite(value) || value < 1) return DEFAULT_DAILY_LIMIT_SECONDS;
-	return Math.min(Math.floor(value), 3600);
-}
 
 function normalizeMime(raw: string): string {
 	return raw.split(';')[0]?.trim().toLowerCase() ?? '';
@@ -70,112 +63,74 @@ async function parseTranscribeInput(request: Request): Promise<SpeechTranscribeI
 	};
 }
 
-async function resolveBrowserActor(
+async function resolveFactory(
 	request: Request,
 	deps: SpeechPolicyDeps
-): Promise<string | null> {
+): Promise<SpeechServerFactory | null> {
 	const session = deps.sessions ? await deps.sessions.resolve(request) : null;
-	return session?.kind === 'browser' ? session.actor.id : null;
+	return SpeechServerFactory.authorize(session, deps.now, deps.dailyLimitSeconds);
 }
 
 async function handleStatus(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
-	const actorId = await resolveBrowserActor(request, deps);
+	const factory = await resolveFactory(request, deps);
 	const resolved = resolveSpeechProvider(deps);
-	if (!actorId || !deps.db || !resolved) return json({ available: false });
-	const limit = dailyLimit(deps.dailyLimitSeconds);
-	const usedSeconds = await readDailyUsage({
-		db: deps.db,
-		actorId,
-		usageDay: usageDayKey(deps.now)
-	});
+	if (!factory || !deps.db || !resolved) return json({ available: false });
+	const usedSeconds = await readDailyUsage({ db: deps.db, ...factory.target() });
 	return json({
 		available: true,
 		mock: resolved.mock,
 		provider: resolved.providerName,
 		languages: SUPPORTED_LANGUAGES,
-		dailyLimitSeconds: limit,
-		usedSeconds,
-		remainingSeconds: Math.max(0, limit - usedSeconds),
+		...factory.usage(usedSeconds),
 		maxClipSeconds: MAX_CLIP_SECONDS,
 		model: resolved.model
 	});
 }
 
 async function transcribeWithQuota(
-	context: {
-		db: D1Database;
-		actorId: string;
-		limit: number;
-		now: number;
-		resolved: ResolvedSpeechProvider;
-	},
+	factory: SpeechServerFactory,
+	db: D1Database,
+	resolved: ResolvedSpeechProvider,
 	input: SpeechTranscribeInput
 ): Promise<Response> {
-	const usageDay = usageDayKey(context.now);
-	const quota = await reserveDailyUsage({
-		db: context.db,
-		actorId: context.actorId,
-		usageDay,
-		seconds: input.durationSeconds,
-		limit: context.limit,
-		now: context.now
-	});
+	const reservation = factory.reservation(input.durationSeconds);
+	if (!reservation) return json({ error: 'invalid-input' }, 400);
+	const correlationId = crypto.randomUUID();
+	const quota = await reserveDailyUsage({ db, ...reservation });
+	const usageReceipt = { correlationId, quota };
 	if (!quota.allowed) {
-		return json(
-			{
-				error: 'daily-cap-reached',
-				dailyLimitSeconds: context.limit,
-				usedSeconds: quota.usedSeconds,
-				remainingSeconds: Math.max(0, context.limit - quota.usedSeconds)
-			},
-			429
-		);
+		return json({ error: 'daily-cap-reached', ...factory.usage(quota.usedSeconds) }, 429);
 	}
 	try {
-		const result = await context.resolved.provider.transcribe(input);
-		return json({
-			text: result.text,
-			durationSeconds: input.durationSeconds,
-			usedSeconds: quota.usedSeconds,
-			remainingSeconds: Math.max(0, context.limit - quota.usedSeconds),
-			dailyLimitSeconds: context.limit,
-			provider: context.resolved.providerName,
-			model: context.resolved.model,
-			mock: result.mock
-		});
+		const intent = factory.prepare(reservation.seconds, quota, correlationId);
+		if (!intent) throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
+		const result = await resolved.provider.transcribe(input);
+		const completed = factory.complete(
+			intent,
+			{ correlationId: intent.correlationId, result },
+			usageReceipt
+		);
+		if (!completed || completed.mock !== resolved.mock)
+			throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
+		return json({ ...completed, provider: resolved.providerName, model: resolved.model });
 	} catch (cause) {
-		await refundDailyUsage({
-			db: context.db,
-			actorId: context.actorId,
-			usageDay,
-			seconds: input.durationSeconds,
-			now: context.now
-		});
+		await refundDailyUsage({ db, ...reservation });
 		if (cause instanceof SpeechProviderError)
 			return json({ error: cause.code, mock: cause.mock }, cause.status);
-		return json({ error: 'provider-unavailable', mock: context.resolved.mock }, 503);
+		return json({ error: 'provider-unavailable', mock: resolved.mock }, 503);
 	}
 }
 
 async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	if (!deps.origin || request.headers.get('origin') !== deps.origin)
 		return json({ error: 'origin-denied' }, 403);
-	const actorId = await resolveBrowserActor(request, deps);
-	if (!actorId) return json({ error: 'session-required' }, 401);
+	const factory = await resolveFactory(request, deps);
+	if (!factory) return json({ error: 'session-required' }, 401);
 	const resolved = resolveSpeechProvider(deps);
 	if (!deps.db || !resolved) return json({ error: 'speech-unavailable' }, 503);
 	const input = await parseTranscribeInput(request);
 	if (!input) return json({ error: 'invalid-input' }, 400);
-	return await transcribeWithQuota(
-		{
-			db: deps.db,
-			actorId,
-			limit: dailyLimit(deps.dailyLimitSeconds),
-			now: deps.now,
-			resolved
-		},
-		input
-	);
+	return await transcribeWithQuota(factory, deps.db, resolved, input);
 }
 
 export async function serveSpeech(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
