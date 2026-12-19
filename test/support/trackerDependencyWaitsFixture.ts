@@ -8,6 +8,7 @@ import {
 import type { TrackerWatchdogAlert } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types';
 import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { trackerStallFields } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
+import { verifyTriageDependents } from './trackerTriageDependentsFixture';
 import {
 	verifyAgedLaunchAlert,
 	verifySupersededAndDuplicate
@@ -115,6 +116,7 @@ export async function verifyDependencyWaits(
 	await verifyExitedAndFailedWaits(world);
 	await verifySupersededAndDuplicate(world);
 	await verifyParkedAndGatedWaits(world);
+	await verifyTriageDependents(world);
 	await verifyAgedLaunchAlert(world);
 }
 
