@@ -1,3 +1,5 @@
+import type { Review } from './prototypeReview.types';
+import type { ExplorerUiPartSummary } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type {
 	ExplorerPartContract,
 	LiveProjectPartsSnapshot
@@ -14,6 +16,7 @@ export type ProjectPart = {
 	summary: string;
 	usedBy?: string[];
 	image?: string;
+	published?: Review;
 	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
 };
 
@@ -44,6 +47,36 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		}));
 }
 
+function publishedReview(row: ExplorerUiPartSummary): Review | undefined {
+	const images = row.captures?.filter(
+		({ path, viewport }) =>
+			(viewport === 'desktop' || viewport === 'phone') &&
+			row.screenshots?.[viewport] === path &&
+			/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(path)
+	);
+	if (!images?.length) return;
+	return {
+		images,
+		messages: [],
+		consumers: row.usedBy,
+		async image(target) {
+			const match = images.find(
+				(i) => i.sha256 === target.sha256 && i.viewport === target.viewport
+			);
+			if (!match) throw new Error('Unknown published image');
+			const response = await fetch(match.path, { redirect: 'error', cache: 'no-store' });
+			if (!response.ok || response.headers.get('content-type') !== 'image/png')
+				throw new Error('Missing published image');
+			const bytes = await response.arrayBuffer();
+			const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+			const hex = Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join('');
+			if (bytes.byteLength !== match.bytes || hex !== match.sha256)
+				throw new Error('Published image changed');
+			return URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+		}
+	};
+}
+
 export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[] {
 	return [...snapshot.pages, ...snapshot.components, ...snapshot.factories].map((row) => {
 		const image =
@@ -56,6 +89,7 @@ export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[]
 			summary: 'summary' in row ? row.summary : '',
 			usedBy: row.usedBy,
 			contract: row.contract,
+			published: 'screenshots' in row ? publishedReview(row) : undefined,
 			image:
 				image && /^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(image) ? image : undefined
 		};
