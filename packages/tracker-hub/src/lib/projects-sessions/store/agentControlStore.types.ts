@@ -12,6 +12,9 @@ export type AgentControlReceipt = AgentControlCommand & {
 	status: 'pending' | 'applied' | 'failed';
 };
 
-export type AgentControlResult = AgentControlCommand & {
-	status: 'applied' | 'failed';
-};
+export type RunIncarnation = { itemId: string; startedAt: number };
+
+export type AgentControlResult = AgentControlCommand &
+	RunIncarnation & {
+		status: 'applied' | 'failed';
+	};

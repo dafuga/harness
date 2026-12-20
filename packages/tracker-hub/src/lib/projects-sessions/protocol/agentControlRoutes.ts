@@ -38,7 +38,7 @@ export function routeAgentControl(
 	const { sql } = storage;
 	ensureAgentControlSchema(sql);
 	if (path === controlRoot + 'poll') {
-		if (Object.keys(input).length) return invalid();
+		if (Object.keys(input).length !== 1 || !label(input.nonce)) return invalid();
 		return reply(200, { commands: pollAgentControls(sql, peer) });
 	}
 	if (path === controlRoot + 'result') {
