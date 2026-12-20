@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T08:53:54.467Z","name":"hub-private-todo","goal":"Keep private To do tasks in To do, completed ones in Done and ready Work requests in Needs you.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T08:53:55.974Z","loop":"hub-private-todo","step":"spec","evidence":"New preview private card carries label To do but appears in Needs you."}
+{"event":"step.completed","timestamp":"2026-12-20T08:53:56.800Z","loop":"hub-private-todo","step":"coverage","evidence":"Assert actual column assignment through active, complete and reopen as well as a Work control."}
+{"event":"step.completed","timestamp":"2026-12-20T08:55:14.444Z","loop":"hub-private-todo","step":"red","evidence":"Observed private ready row resolved to needs instead of todo."}
+{"event":"step.completed","timestamp":"2026-12-20T08:56:42.097Z","loop":"hub-private-todo","step":"implement","evidence":"Route personal ready To do cards before Work requests. Done and paused retain priority."}
+{"event":"step.completed","timestamp":"2026-12-20T09:03:03.005Z","loop":"hub-private-todo","step":"green","evidence":"Identical task regression now passes including create, complete, reopen and Work ready."}
