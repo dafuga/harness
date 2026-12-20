@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"revision": "3bbbe7d93de599bacdaa9e3313cc2ddbec4f06ff",
+	"bugClass": {
+		"id": "delegated-heading-clipping",
+		"title": "Page heading clipped after shell hides duplicate",
+		"cause": "A shell suppresses its duplicate heading when a page declares a scoped heading, while the page’s only heading is visually removed at a responsive breakpoint, leaving no visible page heading.",
+		"criteria": "Match when both conditions occur in the same rendered page flow: the shell conditionally omits its heading based on page-scope metadata such as `embedded={pageScope}`, and the page’s only `h1` is fully clipped by a responsive style such as `clip-path: inset(50%)`. Either mechanism alone is insufficient. Do not include truncation with ellipsis or ordinary overflow clipping.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "embedded={pageScope}",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "clip-path:inset(50%)",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "clip-path: inset(50%)",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "@media",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "<h1",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "<slot",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "setContext",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "getContext",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"embedded",
+			"pagescope",
+			"clip-path",
+			"h1",
+			"@media"
+		],
+		"pathHints": [
+			{
+				"contains": "src/routes/",
+				"weight": 5
+			},
+			{
+				"contains": "src/layouts/",
+				"weight": 4
+			},
+			{
+				"contains": "src/lib/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workers/",
+				"weight": -3
+			}
+		]
+	}
+}

@@ -2,7 +2,7 @@
 	"name": "mwmt3y",
 	"goal": "Exactly one visible Tasks or Schedules title at every width with unchanged controls",
 	"createdAt": "2026-12-20T02:51:43.568Z",
-	"updatedAt": "2026-12-20T02:52:53.055Z",
+	"updatedAt": "2026-12-20T03:13:05.639Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,27 +27,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:58:41.776Z",
+			"evidence": "1169b5fb9c: phone Tasks heading viewport ratio 0 instead of 1 in assertPageTitle. Harness recorded the failing six-case header matrix."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:58:52.814Z",
+			"evidence": "Keep the delegated heading in normal flow with no clipping, leaving shell controls and title suppression intact."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:09:38.938Z",
+			"evidence": "Harness paired 1169b5fb9c (viewport ratio 0) with 3bbbe7d93d (6/6 passing) under the same fixed environment."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:12:48.124Z",
+			"evidence": "siblings-563868c8-f941-484f-ae00-efec63ee477b.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:13:05.639Z",
+			"evidence": "NUC mock fixture, six inspected captures at 390, 768 and 1440. Nine focused unit tests passed. Hub, Reports and preview types passed. Shared check 883fa873 queued separately."
 		}
 	],
 	"evaluators": [
