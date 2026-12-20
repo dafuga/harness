@@ -23,6 +23,7 @@ export function trackerBlockDependencyWarning(
 	return (
 		`dependency block will not auto-release because "${reason}" has extra text beyond "waiting on <item-id>". ` +
 		`For one prerequisite, block with "waiting on ${ref}" and put PR, check, log and next action in --note; ` +
+		`If it waits for approval of ${ref}, add --on ${ref} --approval; ` +
 		'otherwise manual follow-up is required.'
 	);
 }

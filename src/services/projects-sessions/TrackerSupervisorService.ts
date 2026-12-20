@@ -7,6 +7,7 @@ import type {
 } from './TrackerSupervisorService.types';
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
 import { backfillDetachedChecks } from './tracker-native-runtime-service/trackerDetachedCheckStore';
+import { sweepApprovalWaits } from './tracker-native-runtime-service/trackerApprovalWaits';
 import { sweepDependencyWaits } from './tracker-native-runtime-service/trackerDependencyWaits';
 import { sweepCheckHandoffs } from './tracker-native-runtime-service/trackerCheckHandoffSweep';
 import { sweepDetachedChecks } from './tracker-supervisor-service/detachedCheckRecheck';
@@ -123,6 +124,7 @@ function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
 			'dependency-release': async () => {
 				releaseTrackerDependencies(store);
 				sweepDependencyWaits(store);
+				sweepApprovalWaits(store);
 				backfillDetachedChecks(store);
 			}
 		}
