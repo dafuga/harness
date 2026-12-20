@@ -1,0 +1,95 @@
+{
+  "name": "ImageCard",
+  "kind": "component",
+  "status": "approved",
+  "contract": {
+    "k": "Component",
+    "d": "Image card",
+    "w": "Shows one static image or a list of static images with optional title, caption, safe URL validation, modal zoom lightbox, and an unavailable/empty state.",
+    "in": [
+      "images",
+      "title",
+      "caption",
+      "emptyMessage",
+      "maxWidth"
+    ],
+    "out": [
+      "open",
+      "next",
+      "previous"
+    ],
+    "was": [],
+    "fac": [
+      "TasksFactory",
+      "ChatFactory"
+    ],
+    "st": "New",
+    "er": [
+      [
+        "Data is missing",
+        "Shows an empty or unavailable message, never sample work."
+      ]
+    ]
+  },
+  "artboards": [
+    {
+      "id": "desktop",
+      "name": "ImageCard desktop",
+      "component": "ImageCard",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "path": "designs/ImageCard/imagecard-desktop.html"
+    },
+    {
+      "id": "tablet",
+      "name": "ImageCard tablet",
+      "component": "ImageCard",
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1024,
+      "path": "designs/ImageCard/imagecard-tablet.html"
+    },
+    {
+      "id": "phone",
+      "name": "ImageCard phone",
+      "component": "ImageCard",
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "path": "designs/ImageCard/imagecard-phone.html"
+    }
+  ],
+  "sharedLibrary": [
+    {
+      "name": "Modal",
+      "path": "packages/reports/src/components/Modal.svelte"
+    },
+    {
+      "name": "ImageZoom",
+      "path": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.svelte"
+    },
+    {
+      "name": "EmptyState",
+      "path": "packages/reports/src/components/explorer-ui/explorer-kit/EmptyState.svelte"
+    },
+    {
+      "name": "Notice",
+      "path": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte"
+    },
+    {
+      "name": "Card",
+      "path": "packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte"
+    }
+  ],
+  "repoModules": [
+    {
+      "name": "imageCardUrl",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/imageCardUrl.ts"
+    },
+    {
+      "name": "hubChessImage",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/hubChessImage.ts"
+    }
+  ]
+}

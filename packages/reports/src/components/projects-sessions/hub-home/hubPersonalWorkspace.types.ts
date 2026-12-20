@@ -76,11 +76,14 @@ export interface PersonalWorkspaceCalendarItem {
 }
 
 export interface PersonalWorkspaceChess {
-	/** Provider-approved SAN choices for this agent and FEN. Omit for a read-only board. */
-	legalMoves?: readonly string[];
 	agentId: string;
-	fen: string;
-	lastMove: { from: string; to: string; san: string };
+	/** Safe static image URL (or data:image URI) for the current position. */
+	imageUrl?: string;
+	alt?: string;
+	caption?: string;
+	/** Optional legacy FEN used to render a static SVG picture when imageUrl is omitted. */
+	fen?: string;
+	lastMove?: { from?: string; to: string; san: string };
 }
 
 export interface PersonalChatMessage {

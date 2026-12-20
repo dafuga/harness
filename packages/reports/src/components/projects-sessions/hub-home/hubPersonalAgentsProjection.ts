@@ -34,7 +34,7 @@ const TOOL_TITLES: Record<PersonalToolKind, string> = {
 };
 
 const DEFAULT_INSTRUCTIONS: Record<string, string> = {
-	dad: 'Keep track of my messages with Dad and tell me when he is waiting on me. We play chess by message: show me the board after each move.',
+	dad: 'Keep track of my messages with Dad and tell me when he is waiting on me. We play chess by message: show me a picture of the current position.',
 	family:
 		'Follow messages from family members, surface replies waiting on me, and draft short replies for approval.',
 	chores: 'Track household reminders, car service, permits and recurring errands.',
@@ -83,7 +83,7 @@ function toPersonalSummary(
 	const openReply = personal.replyTasks.find(
 		(task) => task.agentId === agent.id && task.column !== 'done'
 	);
-	const chessSan = chess ? chess.lastMove.san : null;
+	const chessSan = chess?.lastMove?.san ?? null;
 	return {
 		id: agent.id,
 		name: agent.name,
