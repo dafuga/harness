@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T01:27:29.341Z","name":"8y6knx-signed-incarnation","goal":"Only a signed poll matching the reserved local run may dispatch","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T01:28:08.842Z","loop":"8y6knx-signed-incarnation","step":"spec","evidence":"A reused run number after poll must never authorize the replacement item or start time."}
+{"event":"step.completed","timestamp":"2026-12-20T01:28:45.953Z","loop":"8y6knx-signed-incarnation","step":"coverage","evidence":"Store reuse tests change the row before polling. Host tests omit item/start on the wire. Extend both and verify the signed Worker response in the real client."}
