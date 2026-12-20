@@ -22,7 +22,8 @@ export async function saveSubscription(
 		.prepare(
 			`INSERT INTO web_push_subscriptions (actor_id, id, endpoint, p256dh, auth, created_at)
 			 VALUES (?, ?, ?, ?, ?, ?)
-			 ON CONFLICT (actor_id, id) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth`
+			 ON CONFLICT (actor_id, id) DO UPDATE SET
+			 p256dh = excluded.p256dh, auth = excluded.auth, created_at = excluded.created_at`
 		)
 		.bind(actor, await subscriptionId(endpoint), endpoint, keys.p256dh, keys.auth, now)
 		.run();
@@ -30,7 +31,7 @@ export async function saveSubscription(
 		.prepare(
 			`DELETE FROM web_push_subscriptions WHERE actor_id = ?1 AND id NOT IN
 			 (SELECT id FROM web_push_subscriptions WHERE actor_id = ?1
-			  ORDER BY created_at DESC LIMIT ?2)`
+			  ORDER BY created_at DESC, id DESC LIMIT ?2)`
 		)
 		.bind(actor, webPushContract.maxSubscriptions)
 		.run();
