@@ -1,3 +1,4 @@
+import { nativePreviewGrant } from '../projectPreviewOrigin';
 import { z } from 'zod';
 import type {
 	CommentsServerErrorCode,
@@ -12,12 +13,10 @@ import type {
 	ReplyCommentBody,
 	ResolveCommentBody
 } from './serveComments.types';
-
 export const COMMENTS_HEADERS = {
 	'Cache-Control': 'private, no-store',
 	'X-Content-Type-Options': 'nosniff'
 };
-
 export const COMMENTS_STATUS_BY_CODE: Record<CommentsServerErrorCode, number> = {
 	PROJECT_FORBIDDEN: 404,
 	SCOPE_UNAUTHORIZED: 403,
@@ -25,7 +24,6 @@ export const COMMENTS_STATUS_BY_CODE: Record<CommentsServerErrorCode, number> = 
 	NO_AGENT_FREE: 503,
 	AGENT_RESOLVE_FORBIDDEN: 403
 };
-
 const createBodySchema = z.strictObject({
 	commentId: z.string().trim().min(1).max(120),
 	partId: z.string().trim().min(1).max(120),
@@ -39,22 +37,18 @@ const createBodySchema = z.strictObject({
 	sendToSession: z.boolean().optional(),
 	compareVersion: z.string().trim().min(1).max(80).optional()
 });
-
 const replyBodySchema = z.strictObject({
 	body: z.string().trim().min(1).max(4000),
 	expectedRevision: z.string().trim().min(1).max(64),
 	host: z.string().trim().max(160).optional(),
 	idempotencyKey: z.string().trim().min(8).max(128).optional()
 });
-
 const resolveBodySchema = z.strictObject({
 	expectedRevision: z.string().trim().min(1).max(64),
 	host: z.string().trim().max(160).optional()
 });
-
 export const commentsJson = (body: unknown, status = 200) =>
 	Response.json(body, { status, headers: COMMENTS_HEADERS });
-
 export const commentsErrorResponse = (
 	result: Extract<CommentsServerResult<unknown>, { ok: false }>
 ) =>
@@ -79,10 +73,7 @@ const actorFromSession = (actor: { id: string; kind?: string; roles?: readonly s
 	...(actor.roles ? { roles: actor.roles } : {})
 });
 
-export async function resolveCommentsActor(
-	request: Request,
-	deps: CommentsServerDeps
-): Promise<CommentsActorContext | null> {
+export async function resolveCommentsActor(request: Request, deps: CommentsServerDeps) {
 	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
 	const session = await deps.sessions?.resolve(request);
 	const actorId = session?.actor.id;
@@ -94,21 +85,24 @@ export async function resolveCommentsActor(
 	) {
 		return null;
 	}
-	return actorFromSession(
+	const actor = actorFromSession(
 		session.actor as { id: string; kind?: string; roles?: readonly string[] }
 	);
+	return { actor, native: nativePreviewGrant(request, session) };
 }
 
 function checkCommentMutation(
 	request: Request,
 	action: Exclude<CommentsRouteAction, 'list'>,
 	projectId: string,
-	commentId?: string
+	{ commentId, native }: { commentId?: string; native: boolean }
 ): { projectId: string; commentId?: string } | Response {
 	if (request.method !== 'POST') return commentsJson({ error: 'method-denied' }, 405);
-	if (request.headers.get('origin') !== new URL(request.url).origin) {
+	if (
+		(!native || action === 'resolve') &&
+		request.headers.get('origin') !== new URL(request.url).origin
+	)
 		return commentsJson({ error: 'origin-denied' }, 403);
-	}
 	if (action === 'create') return { projectId };
 	return commentId ? { projectId, commentId } : commentsJson({ error: 'not-found' }, 404);
 }
@@ -116,14 +110,18 @@ function checkCommentMutation(
 export function checkCommentsRequest(
 	request: Request,
 	action: CommentsRouteAction,
-	params?: Record<string, string | undefined>
+	params?: Record<string, string | undefined>,
+	native = false
 ): { projectId: string; commentId?: string } | Response {
 	const projectId = params?.project?.trim() ?? '';
 	if (!projectId) return commentsJson({ error: 'not-found' }, 404);
 	if (action === 'list') {
 		return request.method === 'GET' ? { projectId } : commentsJson({ error: 'method-denied' }, 405);
 	}
-	return checkCommentMutation(request, action, projectId, params?.comment?.trim());
+	return checkCommentMutation(request, action, projectId, {
+		commentId: params?.comment?.trim(),
+		native
+	});
 }
 
 export async function readCreateBody(request: Request): Promise<CreateCommentBody | null> {

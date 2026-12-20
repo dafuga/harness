@@ -26,7 +26,7 @@ import {
 	handleBuildsList
 } from './serveAppsBuilds';
 import {
-	appsActorId,
+	appsActor,
 	appsErrorResponse,
 	appsJson,
 	checkAppsRequest,
@@ -150,9 +150,10 @@ export async function serveAppsServer(
 	params?: Record<string, string | undefined>
 ): Promise<Response> {
 	try {
-		const actorId = await appsActorId(request, deps);
-		if (!actorId) return appsJson({ error: 'not-found' }, 404);
-		const target = checkAppsRequest(request, action, params);
+		const actor = await appsActor(request, deps);
+		if (!actor) return appsJson({ error: 'not-found' }, 404);
+		const { actorId, native } = actor;
+		const target = checkAppsRequest(request, action, params, native);
 		if (target instanceof Response) return target;
 		if (!deps.store) return appsJson({ error: 'unavailable' }, 503);
 		if (action === 'list') {

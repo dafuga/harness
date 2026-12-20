@@ -1,3 +1,4 @@
+import { nativePreviewGrant } from '../projectPreviewOrigin';
 import { z } from 'zod';
 import { AppsFactoryError, prepareViewerTarget } from '../../../../../lib/factories/AppsFactory';
 import type {
@@ -63,12 +64,14 @@ const appsSessionAllowed = (session: { kind: string; resource?: string }) =>
 const appsOwnerMatches = (actorId: string, ownerId?: string) =>
 	ownerId === undefined || actorId === ownerId.trim();
 
-export async function appsActorId(request: Request, deps: AppsServerDeps): Promise<string | null> {
+export async function appsActor(request: Request, deps: AppsServerDeps) {
 	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
 	const session = await deps.sessions?.resolve(request);
 	const actorId = session?.actor.id;
 	if (!session || !actorId || !appsSessionAllowed(session)) return null;
-	return appsOwnerMatches(actorId, deps.ownerId) ? actorId : null;
+	return appsOwnerMatches(actorId, deps.ownerId)
+		? { actorId, native: nativePreviewGrant(request, session) }
+		: null;
 }
 
 function checkMutationRequest(
@@ -88,12 +91,13 @@ function checkMutationRequest(
 function checkBuildOpenRequest(
 	request: Request,
 	projectId: string,
-	params?: Record<string, string | undefined>
+	params?: Record<string, string | undefined>,
+	native = false
 ): { projectId: string; version: string } | Response {
 	const version = params?.version?.trim() ?? '';
 	if (!version) return appsJson({ error: 'not-found' }, 404);
 	if (request.method !== 'POST') return appsJson({ error: 'method-denied' }, 405);
-	if (request.headers.get('origin') !== new URL(request.url).origin) {
+	if (!native && request.headers.get('origin') !== new URL(request.url).origin) {
 		return appsJson({ error: 'origin-denied' }, 403);
 	}
 	return { projectId, version };
@@ -102,14 +106,15 @@ function checkBuildOpenRequest(
 export function checkAppsRequest(
 	request: Request,
 	action: AppsRouteAction,
-	params?: Record<string, string | undefined>
+	params?: Record<string, string | undefined>,
+	native = false
 ): { projectId: string; env?: string; version?: string } | Response {
 	const projectId = params?.project?.trim() ?? '';
 	if (!projectId) return appsJson({ error: 'not-found' }, 404);
 	if (action === 'list' || action === 'builds') {
 		return request.method === 'GET' ? { projectId } : appsJson({ error: 'method-denied' }, 405);
 	}
-	if (action === 'build-open') return checkBuildOpenRequest(request, projectId, params);
+	if (action === 'build-open') return checkBuildOpenRequest(request, projectId, params, native);
 	return checkMutationRequest(request, projectId, params);
 }
 
