@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test, type Locator, type Page } from '../../../../test/support/browserTest';
 import { hubHomeFixture, needsYouSizes } from './hub-home-fixture';
 import { checkContrast } from './hub-workspace-fixture';
 import { captureNeedsYou } from './hub-home-capture';
@@ -26,6 +26,24 @@ async function holdHome(page: Page) {
 	return release;
 }
 
+async function checkPlacement(marker: Locator, shell: Locator) {
+	const row = (await marker.boundingBox())!;
+	expect.soft(row.y + row.height).toBeLessThanOrEqual((await shell.boundingBox())!.y);
+	// Header and dock already scroll. The status must not push the Tasks bottom down.
+	const tasks = shell.locator('[data-harness-component="tasks-page"]');
+	const height = (await tasks.boundingBox())!.height;
+	expect.soft(height + row.height).toBeCloseTo(shell.page().viewportSize()!.height, 0);
+}
+
+async function checkBottom(page: Page, marker: Locator, size: string) {
+	const input = page.getByRole('textbox', { name: 'Add a task…' });
+	await input.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+	await expect(input).toBeInViewport({ ratio: 1 });
+	await input.click({ trial: true });
+	await captureNeedsYou(page, `tasks-bottom-${size}`);
+	await marker.evaluate((node) => node.scrollIntoView({ block: 'start' }));
+}
+
 test('signed Tasks identifies cached counts through incomplete and live refreshes', async ({
 	page
 }) => {
@@ -37,22 +55,19 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	const shell = page.locator('[data-harness-component="app-shell"]');
 	const shellTop = () => shell.evaluate((node) => node.getBoundingClientRect().top);
-	async function checkPlacement() {
-		const bottom = await marker.evaluate((node) => node.getBoundingClientRect().bottom);
-		expect.soft(bottom).toBeLessThanOrEqual(await shellTop());
-	}
 	const sizes = { ...needsYouSizes, narrow: { width: 320, height: 640 } };
 	await page.setViewportSize(sizes.narrow);
 	await page.goto('/tasks');
 	await expect(count).toHaveText(/^1 open /, { timeout: 45000 });
 	const liveTop = await shellTop();
+	await checkPlacement(marker, shell);
 	snapshot.incomplete = true;
 	await reloadSignedHome(page);
 	await expect(count).toHaveText(/^1 open /);
 	await expect(marker).toHaveText(/^As of /);
 	await expect(marker).toBeInViewport();
 	await captureNeedsYou(page, 'tasks-as-of');
-	await checkPlacement();
+	await checkPlacement(marker, shell);
 	expect.soft(await shellTop()).toBe(liveTop);
 
 	delete snapshot.incomplete;
@@ -66,11 +81,12 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 			await expect(marker).toHaveText('Updating…');
 			await expect(marker).toBeInViewport({ ratio: 1 });
 			await checkContrast(marker);
-			await checkPlacement();
+			await checkPlacement(marker, shell);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 				viewport.width
 			);
 			await captureNeedsYou(page, `tasks-updating-${size}`);
+			await checkBottom(page, marker, size);
 		}
 		expect.soft(await shellTop()).toBe(liveTop);
 	} finally {
@@ -78,6 +94,7 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	}
 	await expect(count).toHaveText(/^2 open /);
 	await expect(marker).toBeEmpty();
+	await checkPlacement(marker, shell);
 	expect(await shellTop()).toBe(liveTop);
 });
 
