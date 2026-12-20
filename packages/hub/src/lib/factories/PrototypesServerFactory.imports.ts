@@ -44,14 +44,33 @@ async function readAction(request: Request, maxBytes: number) {
 	return parsed.success ? parsed.data : null;
 }
 
+function parseProjectParam(url: URL): string | null {
+	const values = url.searchParams.getAll('project');
+	return values.length === 1
+		? (PrototypesFactory.importProject.safeParse(values[0]).data ?? null)
+		: null;
+}
+
+function parseRevisionParam(url: URL): string | null {
+	const values = url.searchParams.getAll('revision');
+	return values.length === 1
+		? (PrototypesFactory.importRevision.safeParse(values[0]).data ?? null)
+		: null;
+}
+
 async function handleGet(url: URL, request: Request, repo: PrototypeBundleRepository) {
 	if (request.body !== null) return reply({ error: 'invalid-input' }, 400);
 	if (url.search === '') return reply({ projects: await repo.listProjects() });
-	if (url.searchParams.size !== 1 || !url.searchParams.has('project'))
-		return reply({ error: 'invalid-input' }, 400);
-	const project = PrototypesFactory.importProject.safeParse(url.searchParams.get('project')).data;
+	const project = parseProjectParam(url);
 	if (!project) return reply({ error: 'invalid-input' }, 400);
-	return reply(await repo.readProject(project));
+	if (url.searchParams.size === 1) return reply(await repo.readProject(project));
+	if (url.searchParams.size !== 2) return reply({ error: 'invalid-input' }, 400);
+	if (url.searchParams.getAll('history').length === 1 && url.searchParams.get('history') === '1')
+		return reply(await repo.listRevisions(project));
+	const revision = parseRevisionParam(url);
+	return revision
+		? reply(await repo.readRevision(project, revision))
+		: reply({ error: 'invalid-input' }, 400);
 }
 
 async function handlePost(
