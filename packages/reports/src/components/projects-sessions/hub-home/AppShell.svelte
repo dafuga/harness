@@ -2,7 +2,9 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import BrandMark from '$reports/components/shared-primitives/BrandMark.svelte';
-	import type { Snippet } from 'svelte';
+	import { getContext, untrack, type Snippet } from 'svelte';
+	import { previewLinkKey } from './AppWindow';
+	import type { PreviewLink } from './AppWindow.types';
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
@@ -150,6 +152,38 @@
 		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'projects', 'agents'];
+	const link = getContext<PreviewLink | undefined>(previewLinkKey);
+	let scroller = $state<HTMLElement>();
+	let applied: number | undefined;
+	$effect(() => {
+		if (!link) return;
+		const page = activePage;
+		untrack(() => link.report({ page }));
+	});
+	$effect(() => {
+		const motion = link?.motion;
+		if (!motion) return;
+		if ('page' in motion) {
+			const target = PAGES.find((row) => row.id === motion.page);
+			if (target)
+				untrack(() => {
+					if (target.id !== activePage) onNavigate(target.id);
+				});
+		} else if (scroller) {
+			scroller.scrollTop = motion.scroll * (scroller.scrollHeight - scroller.clientHeight);
+			applied = scroller.scrollTop;
+		}
+	});
+	function reportScroll() {
+		if (!scroller || !link) return;
+		const { scrollHeight, clientHeight, scrollTop } = scroller;
+		if (applied === scrollTop) {
+			applied = undefined;
+			return;
+		}
+		if (scrollHeight > clientHeight)
+			link.report({ scroll: Math.max(0, Math.min(1, scrollTop / (scrollHeight - clientHeight))) });
+	}
 	const SCOPED_PAGES: HubPageId[] = ['tasks', 'reminders'];
 	const tabPages = PAGES.filter((p) => TAB_IDS.includes(p.id));
 	const morePages = PAGES.filter(
@@ -271,7 +305,7 @@
 		</hx-div>
 		<hx-div class="hs-nav-tail">{@render meter?.()}</hx-div>
 	</hx-nav>
-	<hx-div class="hs-main">
+	<hx-div class="hs-main" bind:this={scroller} onscroll={reportScroll}>
 		<hx-div class="hs-content">
 			{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
 			<HubQuickActions

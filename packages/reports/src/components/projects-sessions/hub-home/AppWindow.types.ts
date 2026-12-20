@@ -18,7 +18,8 @@ export interface AppPartSelection {
 }
 
 export interface VerifiedFrameEvent {
-	readonly kind: 'page-changed' | 'part-selected';
+	readonly kind: 'page-changed' | 'part-selected' | 'scrolled';
+	readonly scroll?: number;
 	readonly page?: string;
 	readonly part?: string;
 	readonly label?: string;
@@ -30,7 +31,14 @@ export interface HostedPreview {
 	readonly origin: string;
 	readonly component: import('svelte').Component;
 }
+export type PreviewMotion = { page: string } | { scroll: number };
+export interface PreviewLink {
+	readonly motion?: PreviewMotion;
+	report(value: PreviewMotion): void;
+}
 export interface AppWindowProps {
+	readonly motion?: PreviewMotion;
+	readonly onMotion?: (value: PreviewMotion) => void;
 	readonly projectId?: string;
 	readonly environment?: AppEnvironmentItem | null;
 	readonly address?: string | null;
