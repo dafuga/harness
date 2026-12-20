@@ -76,8 +76,23 @@
 	});
 </script>
 
-<hx-button type="button" data-action="open-app" onclick={() => (openOverride = true)}
-	>Open App</hx-button
+<hx-button
+	type="button"
+	class="po-action hh-primary"
+	data-action="open-app"
+	onclick={() => (openOverride = true)}
+	><hx-svg
+		width="18"
+		height="18"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.8"
+		aria-hidden="true"
+		><hx-svg-path
+			d="M5 4.5H19Q21 4.5 21 6.5V14.5Q21 16.5 19 16.5H5Q3 16.5 3 14.5V6.5Q3 4.5 5 4.5M9 20h6M12 16.5V20"
+		/></hx-svg
+	>Open app</hx-button
 >
 {#if isOpen}
 	<Modal

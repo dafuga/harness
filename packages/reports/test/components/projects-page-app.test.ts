@@ -36,7 +36,7 @@ describe('ProjectsPage App integration', () => {
 	test('shows Open App button only when a real project is selected', () => {
 		const withProj = render(ProjectsPage, { props: { view: makeView(true) } }).body;
 		expect(withProj).toContain('data-action="open-app"');
-		expect(withProj).toContain('Open App');
+		expect(withProj).toContain('Open app');
 
 		const empty = render(ProjectsPage, { props: { view: makeView(false) } }).body;
 		expect(empty).not.toContain('data-action="open-app"');
@@ -56,4 +56,12 @@ describe('ProjectsPage App integration', () => {
 		expect(html).toContain('Loading environments…');
 		expect(html).not.toContain('<iframe');
 	});
+});
+
+test('Harness opens from the catalog even without a collaboration project', () => {
+	const body = render(ProjectsPage, {
+		props: { view: makeView(false), readExplorer: async () => [] }
+	}).body;
+	expect(body).toContain('data-action="open-app"');
+	expect(body).toContain('Open app');
 });

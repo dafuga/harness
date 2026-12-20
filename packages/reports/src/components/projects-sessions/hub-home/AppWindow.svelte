@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import {
+		hostedPreviewKey,
 		attachFrameMessageListener,
 		buildPartSelection,
 		classifyAppWindowState
@@ -11,6 +12,10 @@
 	import EmptyMessage from './EmptyMessage.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 
+	import { getContext, setContext } from 'svelte';
+	import type { HostedPreview } from './AppWindow.types';
+	const local = getContext<HostedPreview | undefined>(hostedPreviewKey);
+	setContext(hostedPreviewKey, undefined);
 	let p: AppWindowProps = $props();
 	let frameEl = $state<HTMLIFrameElement>();
 	let frameFailed = $state(false);
@@ -21,6 +26,15 @@
 	const mode = $derived(classifyAppWindowState(env, Boolean(p.openInSecureBrowser)));
 	const urlCheck = $derived(
 		sanitizeAppUrl(p.address ?? env?.address, env?.allowedHosts ?? p.allowedHosts)
+	);
+	const LocalApp = $derived(
+		local &&
+			local.projectId === p.projectId &&
+			env?.version === local.version &&
+			urlCheck.ok &&
+			urlCheck.href === local.origin + '/'
+			? local.component
+			: null
 	);
 	const canEmbed = $derived(
 		mode === 'embed' && !p.loading && !p.error && !frameFailed && urlCheck.ok
@@ -84,7 +98,8 @@
 
 <hx-section
 	class="aw-shell"
-	data-part="AppWindow" data-harness-component="app-window"
+	data-part="AppWindow"
+	data-harness-component="app-window"
 	data-screen-size={size}
 	data-environment={env?.id ?? ''}
 	aria-label="App window"
@@ -149,19 +164,19 @@
 					{/if}
 				</hx-div>
 			{/if}
-			<hx-iframe
-				bind:this={frameEl}
-				class="aw-frame"
-				src={urlCheck.href}
-				title={`${envLabel} app (${env.version || 'unversioned'})`}
-				sandbox="allow-scripts allow-forms allow-same-origin"
-				referrerpolicy="no-referrer"
-				loading="lazy"
-				onerror={() => {
-					frameFailed = true;
-					p.onCouldNotOpen?.('load-error', 'This app could not be opened inside the Hub.');
-				}}
-			></hx-iframe>
+			{#if LocalApp}<hx-div class="aw-frame aw-hosted"><LocalApp /></hx-div>{:else}<hx-iframe
+					bind:this={frameEl}
+					class="aw-frame"
+					src={urlCheck.href}
+					title={`${envLabel} app (${env.version || 'unversioned'})`}
+					sandbox="allow-scripts allow-forms allow-same-origin"
+					referrerpolicy="no-referrer"
+					loading="lazy"
+					onerror={() => {
+						frameFailed = true;
+						p.onCouldNotOpen?.('load-error', 'This app could not be opened inside the Hub.');
+					}}
+				></hx-iframe>{/if}
 		</hx-div>
 	{/if}
 </hx-section>

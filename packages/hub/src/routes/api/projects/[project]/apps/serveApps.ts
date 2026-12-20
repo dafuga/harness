@@ -1,6 +1,8 @@
+import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
 import {
+	deployedHubProject,
 	deriveReleaseIdempotencyKey,
 	listProjectEnvironments,
 	normAppsEnv,
@@ -197,6 +199,11 @@ export function handleAppsOperation(
 	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() || '';
 	const store =
 		config.CACHE && ownerId ? createAppsBucketStore(config.CACHE, ownerId, Date.now()) : null;
+	if (store && action === 'list') {
+		const stored = store.getProject;
+		store.getProject = async (id) =>
+			(await stored(id)) ?? deployedHubProject(id, ownerId, config, version);
+	}
 	return serveAppsServer(
 		event.request,
 		action,

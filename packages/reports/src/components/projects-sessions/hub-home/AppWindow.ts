@@ -1,6 +1,7 @@
 import type { AppPartSelection, VerifiedFrameEvent } from './AppWindow.types';
 import type { AppEnvironmentItem } from './BrowserBar.types';
 
+export const hostedPreviewKey = Symbol('hosted-app-preview');
 function trimmedText(value: unknown): string | undefined {
 	return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
