@@ -26,9 +26,22 @@
 	} = $props();
 
 	const available = $derived(
-		choices.length >= 2 && choices.length <= 4 && choices.every(({ option }) => option.label.trim())
+		choices.length >= 2 &&
+			choices.length <= 4 &&
+			choices.every(
+				({ number, option }) => Number.isInteger(number) && number >= 1 && option.label.trim()
+			) &&
+			new Set(choices.map((entry) => entry.number)).size === choices.length
 	);
 	const recommended = $derived(choices.find((entry) => entry.option.recommended)?.number);
+	const ordered = $derived(
+		recommended === undefined
+			? choices
+			: [
+					...choices.filter((entry) => entry.number === recommended),
+					...choices.filter((entry) => entry.number !== recommended)
+				]
+	);
 </script>
 
 {#if available}
@@ -38,7 +51,7 @@
 		role="group"
 		aria-label="Choose an answer"
 	>
-		{#each choices as { number, option } (number)}
+		{#each ordered as { number, option } (number)}
 			{@const linkedLabel = hasWebLink(option.label)}
 			{@const linkedEffect = !compact && option.effect && hasWebLink(option.effect)}
 			{#if linkedLabel || linkedEffect}
@@ -80,12 +93,14 @@
 	<hx-button
 		type="button"
 		class={linkedLabel || linkedEffect ? 'po-action hh-linked-pick' : 'hh-choice'}
-		data-chosen={busy && number === selected ? true : undefined}
+		data-chosen={(!linkedLabel && !linkedEffect && busy && number === selected) || undefined}
 		data-recommended={(!linkedLabel && !linkedEffect && number === recommended) || undefined}
 		disabled={busy}
 		aria-haspopup={opensDialog ? 'dialog' : undefined}
 		aria-label={linkedLabel ? `Choose ${option.label}` : undefined}
-		onclick={(event) => onpick(number, event.currentTarget)}
+		onclick={(event) => {
+			if (!busy) onpick(number, event.currentTarget);
+		}}
 	>
 		{#if linkedLabel}Choose{:else}
 			<hx-strong title={compact ? option.label : undefined}>{option.label}</hx-strong>
