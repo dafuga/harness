@@ -52,10 +52,14 @@ async function checkBoardSizing(page: Page, phone: boolean) {
 	const card = board.locator('.tc:visible').first();
 	await expect(card.locator('.ttl')).toHaveCSS('font-size', '14px');
 	await expect(card.locator('.pill')).toHaveCSS('font-size', '12px');
+	const label = board.locator('.tc .pill').filter({ hasText: /^Work$/ });
+	expect.soft(await label.first().evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
 	const header = board.locator('.col header').first();
 	if (phone) {
 		await expect(header).toBeHidden();
-		await expect(board.getByPlaceholder('Find a task')).toHaveCSS('font-size', '16px');
+		const search = board.getByPlaceholder('Find a task');
+		await expect(search).toHaveCSS('font-size', '16px');
+		expect(await search.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(108);
 		await expect(board.locator('.find')).toHaveCSS('height', '44px');
 		await expect(board.locator('[data-scope="work"]')).toHaveCSS('min-width', '44px');
 		expect(await board.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
