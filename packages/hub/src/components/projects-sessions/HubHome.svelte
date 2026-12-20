@@ -191,7 +191,7 @@
 	{:else}
 		<hx-div data-harness-component="hub-home">
 			<!-- prettier-ignore -->
-			<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="position: absolute; inset-inline: 0; justify-content: center; pointer-events: none; padding-top: var(--hx-space-4)">{source.freshness}</hx-div>
+			<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
 			<HubPersonalWorkspace
 				accountId={session.actor?.id}
 				accountName={session.actor?.name}
