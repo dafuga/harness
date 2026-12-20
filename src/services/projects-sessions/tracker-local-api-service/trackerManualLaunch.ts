@@ -11,6 +11,7 @@ import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTr
 import type { TrackerItemMutationContext } from '../../../utils/projects-sessions/planTrackerItemMutation.types';
 import { trackerItemError } from '../../../utils/projects-sessions/trackerItemError';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
+import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerLaunchOverlap } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 
 export function isTrackerManualLaunch(verb: string | undefined): boolean {
@@ -29,7 +30,14 @@ export function guardTrackerLaunchOverlap(
 ) {
 	const reason = trackerLaunchOverlap(store, item.id, { now: (options.now ?? store.now)() });
 	if (reason && !force) throw trackerItemError(`${reason}. Use --force to override.`, 409);
-	return Boolean(reason);
+	return Boolean(reason) || (force && hasRunForToken(store, item));
+}
+
+function hasRunForToken(store: TrackerLocalApiDependencies['store'], item: TrackerItemSnapshot) {
+	if (!item.auto) return false;
+	return new TrackerRunReadRepository(store.database, store.node)
+		.list({ itemId: item.id })
+		.some((run) => run.auto_token === item.auto);
 }
 
 export function planTrackerManualLaunch(

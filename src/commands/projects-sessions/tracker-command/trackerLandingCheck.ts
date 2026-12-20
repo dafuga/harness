@@ -12,6 +12,7 @@ import {
 	verifyCheckReceipt
 } from './trackerLandingRemoteCheck';
 import { runRemoteCheck } from './trackerLandingRemoteRetry';
+import { describeCheckFailure } from './trackerLandingFailure';
 import { requireSharedChecks } from './trackerLandingMessages';
 import type {
 	CheckedReceipt,
@@ -50,7 +51,8 @@ export async function runLandingCheck(
 	if (local.ok) return verifyCheckReceipt(local.stdout, head, base, expectedTree);
 	if (isBehindDefaultBranch(local.stdout)) throw new CandidateBehindBaseError();
 	const host = e2eRequiredHost(local.stdout);
-	if (!host) throw new ExpectedCliError(`Landing command failed: bun run${local.reason}`);
+	if (!host)
+		throw new ExpectedCliError(`Landing command failed: bun run${describeCheckFailure(local)}`);
 	const repoSlug = repositoryName(await runner.command('git', ['remote', 'get-url', 'origin']));
 	const repoName = repoSlug.split('/')[1] ?? 'harness';
 	const remote = { id, head, base, tree: expectedTree, repoName, session: randomUUID() };
@@ -112,7 +114,7 @@ async function checkOnHost(
 				`Lost the connection to ${host} during the shared check${result.reason}. This is not a check failure: it may still be running there. Run tracker land again to reattach.`
 			);
 		throw new ExpectedCliError(
-			`Landing command failed: ${watch.bin} ${watch.args[0]}${result.reason}`
+			`Landing command failed: ${watch.bin} ${watch.args[0]}${describeCheckFailure(result)}`
 		);
 	} finally {
 		if (runner.signal.aborted) await runner.cancel(remoteCancelInvocation(host, target));

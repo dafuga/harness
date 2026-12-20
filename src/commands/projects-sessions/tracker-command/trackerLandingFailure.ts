@@ -20,3 +20,33 @@ export function describeCommandFailure(error: CommandFailureInput): string {
 	].filter(Boolean);
 	return parts.length ? ` (${parts.join('; ')})` : '';
 }
+
+/** Append the JSON receipt detail from stdout when a shared check exits non-zero. */
+export function describeCheckFailure(result: { stdout: string; reason: string }): string {
+	const detail = receiptFailureDetail(result.stdout);
+	return detail ? `${result.reason}: ${detail}` : result.reason;
+}
+
+function receiptFailureDetail(stdout: string): string | undefined {
+	const trimmed = stdout.trim();
+	if (!trimmed) return undefined;
+	const detailFrom = (text: string) => {
+		try {
+			const parsed = JSON.parse(text) as { detail?: unknown };
+			return typeof parsed.detail === 'string' && parsed.detail.trim()
+				? parsed.detail.trim().slice(0, 300)
+				: undefined;
+		} catch {
+			return undefined;
+		}
+	};
+	const whole = detailFrom(trimmed);
+	if (whole) return whole;
+	const lines = trimmed.split('\n').filter(Boolean);
+	for (let i = lines.length - 1; i >= 0; i--) {
+		if (!lines[i].startsWith('{')) continue;
+		const line = detailFrom(lines[i]);
+		if (line) return line;
+	}
+	return undefined;
+}
