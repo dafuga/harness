@@ -36,6 +36,8 @@
 		target,
 		pick = () => {},
 		sending = false,
+		motion,
+		onMotion,
 		chosen = $bindable()
 	}: {
 		review: Review;
@@ -44,18 +46,34 @@
 		target?: ReviewTarget;
 		pick?: (target: ReviewTarget) => void;
 		sending?: boolean;
+		motion?: FrameMotion;
+		onMotion?: (value: FrameMotion) => void;
 		chosen?: Review['images'][number];
 	} = $props();
-	const PROTOTYPE_CSP =
-		"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
-	function sandboxDocument(html: string): string {
-		const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">`;
-		const trimmed = html.replace(/^\uFEFF?\s*/, '');
-		const match = /^<!doctype[^>]*>/i.exec(trimmed);
-		if (match) return match[0] + meta + trimmed.slice(match[0].length);
-		return '<!doctype html>' + meta + trimmed;
+	import {
+		connectFrame,
+		previewDocument,
+		type FrameMotion
+	} from '$reports/lib/projects-sessions/hub-home/prototypeFrame';
+	const srcdoc = $derived(review.html ? previewDocument(review.html, !!onMotion) : undefined);
+	let connection = $state.raw<ReturnType<typeof connectFrame>>();
+	function attach(frame: HTMLIFrameElement) {
+		function loaded() {
+			connection?.dispose();
+			if (frame.contentWindow && onMotion)
+				connection = connectFrame(frame.contentWindow, (value) => onMotion?.(value));
+		}
+		frame.addEventListener('load', loaded);
+		return {
+			destroy() {
+				connection?.dispose();
+				frame.removeEventListener('load', loaded);
+			}
+		};
 	}
-	const srcdoc = $derived(review.html ? sandboxDocument(review.html) : undefined);
+	$effect(() => {
+		if (motion) connection?.send(motion);
+	});
 	const sharedVersion = $derived(
 		!!version && review.images.every((image) => image.state === version)
 	);
@@ -136,7 +154,8 @@
 		</hx-div>
 	{/if}
 	{#if srcdoc}
-		<hx-iframe {title} sandbox="allow-scripts" referrerpolicy="no-referrer" {srcdoc}></hx-iframe>
+		<hx-iframe use:attach {title} sandbox="allow-scripts" referrerpolicy="no-referrer" {srcdoc}
+		></hx-iframe>
 	{:else if !review.images.length}<hx-p>No design images published.</hx-p>
 	{:else if failed}<hx-p role="alert">This image is unavailable.</hx-p>
 	{:else if src && selected}
