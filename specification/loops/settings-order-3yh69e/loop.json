@@ -2,7 +2,7 @@
 	"name": "settings-order-3yh69e",
 	"goal": "Place Account before Tasks and show the real notification state after Appearance.",
 	"createdAt": "2026-12-20T03:50:17.505Z",
-	"updatedAt": "2026-12-20T03:52:42.352Z",
+	"updatedAt": "2026-12-20T03:59:55.251Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,27 +27,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:56:35.059Z",
+			"evidence": "b6f3250087 failed the Account, Tasks, Appearance and Notifications adjacency assertion at 390, 768 and 1440."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:56:59.204Z",
+			"evidence": "4b14ffc9a7 places the optional account panel first. The existing push row follows Appearance and stays absent when unavailable."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:58:17.951Z",
+			"evidence": "The unchanged Firefox Settings matrix passed at 4b14ffc9a7, including quiet hours save and unavailable reload."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:59:36.115Z",
+			"evidence": "siblings-b069e517-53b5-4531-b5e5-9a5dcf04f9a5.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:59:55.251Z",
+			"evidence": "NUC Firefox 3/3, six inspected screenshots, Reports Settings 2/2 and Hub push 8/8. Both workspace type checks and focused lint passed. Browser used fixture writes."
 		}
 	],
 	"evaluators": [
