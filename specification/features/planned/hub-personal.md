@@ -54,7 +54,7 @@ The canvas is `designs/personal` (29 artboards, light and dark).
 5. No tool lets an agent send by itself. Sending always goes through a Send card, and this cannot be turned off.
 6. **Agent cards.** The whole card is one link that opens the chat. A small arrow shows it opens. Hover raises the background and strengthens the border. Pressed darkens the card until release. Keyboard focus shows a ring, and Enter or Space opens the chat. Each card is one tab stop.
 7. **Channels.** Add to channel puts the agent in a Slack channel, a Telegram group or a Messenger group chat. The picker asks where, which channel or group, and how it behaves there: answers when mentioned (recommended) or reads along and answers when it can help. The agent page lists every channel the agent is in, with the kind, the number of people, how it behaves, and Remove. In a channel the agent posts as itself, never as the owner. A message in the owner's name still goes through a Send card.
-8. **Chess.** When the other person moves, the agent posts the move and the board in the chat and opens a "Your move" task. The owner answers in the chat ("Nf3"). The agent writes the message for the other person as a Send card. After Send, the task closes.
+8. **Chess.** When the other person moves, the agent posts the move and the board in the chat and opens a "Your move" task. The owner answers in the chat ("Nf3"). The provider may supply legal moves for this agent and position in `personal.chess.legalMoves`. Chat filters them through the board validator. Picking one appends its notation to this agent’s editable local draft. Only Send submits it. The agent writes the message for the other person as a Send card. After Send, the task closes.
 
 ## Send card
 

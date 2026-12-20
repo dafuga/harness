@@ -8,6 +8,8 @@
 	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
+	import ChessBoard from './ChessBoard.svelte';
+	import { validateChessMove } from './ChessBoard';
 	import HubChessBoard from './HubChessBoard.svelte';
 	import HubSendCard from './HubSendCard.svelte';
 	import type { PersonalChatMessage, PersonalWorkspaceChess } from './hubPersonalWorkspace.types';
@@ -33,10 +35,37 @@
 		draftActions: Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>;
 	} = $props();
 
-	let input = $state('');
-	let failed = $state(false);
-	let sending = $state(false);
-	let dictationStatus = $state('');
+	class Composer {
+		input = $state('');
+		failed = $state(false);
+		sending = $state(false);
+		dictationStatus = $state('');
+	}
+
+	const composers = new Map<string, Composer>();
+	const composer = $derived.by(() => {
+		const current = composers.get(agent.id);
+		if (current) return current;
+		const fresh = new Composer();
+		composers.set(agent.id, fresh);
+		return fresh;
+	});
+	const moves = $derived.by(() => {
+		if (!chess || chess.agentId !== agent.id || !Array.isArray(chess.legalMoves)) return [];
+		const { fen, legalMoves } = chess;
+		return [
+			...new Set(
+				legalMoves.filter((san) => typeof san === 'string' && validateChessMove(fen, san).legal)
+			)
+		];
+	});
+
+	function pick(san: string) {
+		if (composer.sending || !moves.includes(san)) return;
+		const text = composer.input;
+		composer.input = text && !/\s$/.test(text) ? text + ' ' + san : text + san;
+	}
+
 	const initials = $derived(
 		agent.name
 			.split(/\s+/)
@@ -47,17 +76,18 @@
 	const subtitle = $derived(agent.followsLabel || agent.activity);
 
 	async function submit(): Promise<void> {
-		failed = false;
-		const text = input.trim();
-		if (!text || sending) return;
-		sending = true;
+		const draft = composer;
+		draft.failed = false;
+		const text = draft.input.trim();
+		if (!text || draft.sending) return;
+		draft.sending = true;
 		try {
 			await onSendMessage(agent.id, text);
-			input = '';
+			draft.input = '';
 		} catch {
-			failed = true;
+			draft.failed = true;
 		} finally {
-			sending = false;
+			draft.sending = false;
 		}
 	}
 </script>
@@ -90,11 +120,23 @@
 				<hx-p class="hp-chat-text">
 					{agent.name} played <hx-strong>{chess.lastMove.san}</hx-strong> on iMessage. Your move.
 				</hx-p>
-				<HubChessBoard
-					fen={chess.fen}
-					lastMove={chess.lastMove}
-					caption={`Board after ${chess.lastMove.san}`}
-				/>
+				{#if moves.length && !composer.sending}
+					{#key agent.id}
+						<ChessBoard
+							fen={chess.fen}
+							lastMove={chess.lastMove}
+							caption="Pick a move to add it to your draft."
+							suggestedMoves={moves}
+							onMovePicked={(move) => pick(move.san)}
+						/>
+					{/key}
+				{:else}
+					<HubChessBoard
+						fen={chess.fen}
+						lastMove={chess.lastMove}
+						caption={`Board after ${chess.lastMove.san}`}
+					/>
+				{/if}
 			</hx-div>
 		{/if}
 
@@ -121,23 +163,27 @@
 		{/if}
 	</hx-div>
 
-	<MessageBox
-		bind:value={input}
-		{sending}
-		send={submit}
-		label={`Message ${agent.name}`}
-		action="Send"
-		chat
-	>
-		<SpeechMicButton
-			disabled={sending}
-			label={`Dictate to ${agent.name}`}
-			onTranscript={(spoken) => (input = appendDictationText(input, spoken))}
-			onStatus={(message) => (dictationStatus = message)}
-		/>
-	</MessageBox>
-	{#if failed}<hx-p role="alert"
-			>Message not confirmed. Check the conversation before trying again.</hx-p
-		>{/if}
-	{#if dictationStatus}<hx-p class="hp-chat-sub" role="status">{dictationStatus}</hx-p>{/if}
+	{#key agent.id}
+		{@const local = composer}
+		<MessageBox
+			bind:value={local.input}
+			sending={local.sending}
+			send={submit}
+			label={`Message ${agent.name}`}
+			action="Send"
+			chat
+		>
+			<SpeechMicButton
+				disabled={local.sending}
+				label={`Dictate to ${agent.name}`}
+				onTranscript={(spoken) => (local.input = appendDictationText(local.input, spoken))}
+				onStatus={(message) => (local.dictationStatus = message)}
+			/>
+		</MessageBox>
+		{#if local.failed}<hx-p role="alert"
+				>Message not confirmed. Check the conversation before trying again.</hx-p
+			>{/if}
+		{#if local.dictationStatus}<hx-p class="hp-chat-sub" role="status">{local.dictationStatus}</hx-p
+			>{/if}
+	{/key}
 </hx-aside>

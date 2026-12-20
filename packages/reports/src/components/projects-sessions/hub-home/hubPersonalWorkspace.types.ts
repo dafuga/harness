@@ -76,6 +76,8 @@ export interface PersonalWorkspaceCalendarItem {
 }
 
 export interface PersonalWorkspaceChess {
+	/** Provider-approved SAN choices for this agent and FEN. Omit for a read-only board. */
+	legalMoves?: readonly string[];
 	agentId: string;
 	fen: string;
 	lastMove: { from: string; to: string; san: string };
