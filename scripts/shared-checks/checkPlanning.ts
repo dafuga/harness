@@ -21,13 +21,14 @@ import {
 import { parseE2eConfig } from '../../packages/e2e-gate/src';
 import { configuredSuiteCheck } from './e2eContainerPlan';
 import { planCheck } from '../run-checks';
-import { scopeCheckImpact } from './checkImpactScope';
+import { narrowOwnedUncertainty, scopeCheckImpact } from './checkImpactScope';
+import { selectOwnedPrCoverage, sharedInfraChange } from './checkOwnershipSelection';
 import { packageChecksFor, withoutCheckedPackages } from './checkPackages';
 import { changedStaticFiles } from './checkStaticFiles';
 import { candidateTestFactoryChecks } from './checkTestFactory';
 import { rootUnitTimeoutMs } from './checkTimeouts';
 import { unitTestCommand } from './checkUnitWorkers';
-import { needsVisualScope, scopeVisualChecks } from './checkVisualSelection';
+import { finalizeImpactSelection } from './checkVisualSelection';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 const unitSmoke = 'test/resource-scripts.test.ts';
 const broadBrowser = new Set([
@@ -123,23 +124,13 @@ async function checkImpact(candidate: CandidateTree) {
 	const runtime = new UnitRuntimeService(repo).kernel('module');
 	const service = new ImpactService(runtime);
 	const scoped = scopeCheckImpact(withoutCheckedPackages(base), withoutCheckedPackages(head));
+	const owned = narrowOwnedUncertainty(scoped.base, scoped.head);
 	try {
-		const impact = await service.compute(scoped.base, scoped.head);
-		const affected = new Set(impact.scenarios.affected);
-		const scenarios = head.scenarios.filter((scenario) => affected.has(scenario.id));
-		const selectedTests = new Set(impact.tests.selected);
-		if (impact.expanded || !needsVisualScope(impact, scenarios))
-			return { impact, head, scenarios, selectedTests };
-		const known = await service.compute(
-			{ ...scoped.base, graph: { ...scoped.base.graph, uncertain: [] } },
-			{ ...scoped.head, graph: { ...scoped.head.graph, uncertain: [] } }
-		);
-		return {
-			impact,
-			head,
-			scenarios: scopeVisualChecks(scenarios, selectedTests, known),
-			selectedTests
-		};
+		const impact = await service.compute(owned.base, owned.head);
+		const minimal = selectOwnedPrCoverage(owned.base, owned.head, impact);
+		return minimal
+			? { impact, head: owned.head, ...minimal }
+			: await finalizeImpactSelection(service, owned, impact);
 	} finally {
 		runtime.close();
 	}
@@ -147,8 +138,10 @@ async function checkImpact(candidate: CandidateTree) {
 
 async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const analyzed = await checkImpact(candidate);
-	if ('invalid' in analyzed && analyzed.invalid) return analyzed.invalid;
+	if ('invalid' in analyzed) return analyzed.invalid;
 	const { impact, head, scenarios, selectedTests } = analyzed;
+	const infra = sharedInfraChange(impact);
+	if (infra) return broadPlan('unknown', `Shared infrastructure changed: ${infra}`);
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
 	}

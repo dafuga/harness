@@ -1,9 +1,10 @@
+import type { E2eRunOptions } from '../../src/commands/execution-runtimes/e2e-runner/e2eRunner.types';
 import {
 	focusedPlaywright,
 	playwrightSelector,
 	validFocus
 } from '../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
 	loadE2eConfigFile,
 	isPinnedImageReference,
@@ -132,7 +133,11 @@ export async function runTestFactoryE2e(
 		profile?: string;
 		seed?: string;
 		dryRun?: boolean;
-	}
+	},
+	overrides: Pick<
+		E2eRunOptions,
+		'configPath' | 'budgetMode' | 'target' | 'artifactsDir' | 'taskId' | 'workspace'
+	> = {}
 ): Promise<number> {
 	if (!kinds.has(kind)) throw new Error('Expected module, page, factory or component.');
 	if (Boolean(options.suite) === Boolean(options.cases))
@@ -144,7 +149,7 @@ export async function runTestFactoryE2e(
 		return runContractTester(['--experimental', options.cases, '--workers', '1']);
 	}
 	const suite = options.suite!;
-	const config = await loadE2eConfigFile(join(process.cwd(), 'harness.tester.json'));
+	const config = await loadE2eConfigFile(resolve(overrides.configPath ?? 'harness.tester.json'));
 	if (!Object.hasOwn(config.suites, suite)) throw new Error('Unknown E2E suite: ' + suite);
 	const runtime = config.suites[suite].runtime;
 	const check = containerCheck(
@@ -159,26 +164,39 @@ export async function runTestFactoryE2e(
 		throw new Error('Invalid suite, profile or seed.');
 	const hosts =
 		runtime === 'container' ? ['dcnuc3', 'harbor-mbp-2', 'daniel-primary-mbp'] : ['harbor-mbp-2'];
-	if (options.dryRun) {
+	if (options.dryRun && !overrides.configPath) {
 		console.log(JSON.stringify({ kind, suite, runtime, hosts, check, executed: false }));
 		return 0;
+	}
+	if (config.credentials?.envFromVault.length)
+		throw new Error('Credentialed suites require a reviewed Vault adapter.');
+	if (
+		!check &&
+		overrides.workspace &&
+		suite === 'desktop-electron' &&
+		runtime === 'macos-vm' &&
+		config.suites[suite].fallbackRuntime === 'macos-host'
+	) {
+		const { runDesktopFallback } = await import('./checkWebPlacement');
+		return runDesktopFallback(overrides.workspace.args);
 	}
 	if (!check)
 		throw new Error(
 			'The ' + runtime + ' executor is unavailable. No container substitution was made.'
 		);
-	if (config.credentials?.envFromVault.length)
-		throw new Error('Credentialed suites require a reviewed Vault adapter.');
 	const { admitWebSuite } = await import('./checkWebPlacement');
-	await admitWebSuite(suite, kind, check.e2eContainer!.memoryMiB);
+	if (!options.dryRun) await admitWebSuite(suite, kind, check.e2eContainer!.memoryMiB);
 	const { runE2eContainerSuite } =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
 	const result = await runE2eContainerSuite({
+		...overrides,
+		dryRun: options.dryRun,
 		suite,
 		profile: check.e2eContainer!.profile as E2eProfileName,
 		focus: options.focus,
 		seed: check.e2eContainer!.seed
 	});
+	if (options.dryRun) console.log(JSON.stringify(result, null, 2));
 	return result.exitCode;
 }
 

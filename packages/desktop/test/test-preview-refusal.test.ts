@@ -181,7 +181,7 @@ test('test:e2e runs headless chromium without the Electron spec, which only test
 	] as const) {
 		expect(manifest.scripts[script]).toMatch(/^bun \.\.\/\.\.\/src\/index\.ts resources run /);
 		expect(manifest.scripts[script]).toContain(
-			`-- sh -c 'playwright test --project=${project} "$@"' --`
+			`-- sh -c 'bun ../../src/index.ts test workspace desktop-${project === 'chromium' ? 'web' : 'electron'} -- "$@"' --`
 		);
 	}
 	expect(chromium?.use).toMatchObject({ browserName: 'chromium', headless: true });

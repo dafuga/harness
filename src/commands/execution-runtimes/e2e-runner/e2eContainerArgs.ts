@@ -120,9 +120,12 @@ export async function writeFocusedConfig(
 	dir: string,
 	name: string
 ) {
-	if (options.focus === undefined) return undefined;
 	const suite = config.suites[options.suite];
-	const command = focusedPlaywright(suite.command, options.focus);
+	const command =
+		options.focus === undefined
+			? workspacePlaywright(suite.command, options.workspace)
+			: focusedPlaywright(suite.command, options.focus);
+	if (!command && options.focus === undefined && !options.workspace) return undefined;
 	if (!command || (suite.target ?? 'local') !== 'local' || config.credentials?.envFromVault.length)
 		throw new Error('Invalid focused suite');
 	const file = name + '.json';
@@ -132,4 +135,45 @@ export async function writeFocusedConfig(
 		mode: 0o644
 	});
 	return file;
+}
+
+// Resolve app scripts inside the guest so its suite never submits another container.
+export function workspacePlaywright(
+	command: readonly string[],
+	workspace?: E2eRunOptions['workspace']
+) {
+	const cwd = command[3];
+	if (JSON.stringify(command) !== JSON.stringify(['bun', 'run', '--cwd', cwd, 'test:e2e']))
+		return undefined;
+	const app = cwd.split('/')[1];
+	if (!['packages/hub', 'packages/desktop', 'packages/reports'].includes(cwd)) return undefined;
+	const { name, args } = workspace ?? { name: app + '-web', args: [] };
+	if (!name.startsWith(app + '-')) return undefined;
+	const shell =
+		'bun x --no-install playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts';
+	const entities =
+		'ENTITY_PREVIEW_HOME=output/entity-preview bun x --no-install playwright test --config test/entityPreviewPlaywright.ts';
+	const picker =
+		'bun x --no-install playwright test --config src/configs/development-tooling/pickerPlaywrightConfig.ts';
+	const commands = new Map([
+		['hub-web', 'bun x --no-install playwright test'],
+		['desktop-web', 'bun x --no-install playwright test --project=chromium'],
+		['reports-shell', shell],
+		['reports-entities', entities],
+		['reports-picker', picker],
+		[
+			'reports-web',
+			[
+				'PROJECT_REPORTS_ASSET_STORAGE=local bun x --no-install playwright test',
+				shell,
+				entities,
+				picker
+			].join(' && ')
+		]
+	]);
+	if (app === 'desktop' && args.some((arg) => /^--(?:project|config)(?:=|$)|^-c/.test(arg)))
+		throw new Error('Desktop browser project is fixed.');
+	const run = commands.get(name);
+	if (!run) return undefined;
+	return ['/bin/sh', '-c', 'cd "$1" && shift && ' + run + ' "$@"', 'playwright', cwd, ...args];
 }
