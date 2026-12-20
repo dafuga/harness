@@ -182,7 +182,10 @@ test('two requests on one failing tree execute it once', async () => {
 		const logs = readdirSync(join(inputs.home, 'checks', 'logs')).map((file) =>
 			readFileSync(join(inputs.home, 'checks', 'logs', file), 'utf8')
 		);
-		expect(logs).toHaveLength(outcomes[0].result.checks.length);
+		// The worker also checks the failing test against the default branch.
+		expect(logs).toHaveLength(outcomes[0].result.checks.length + 1);
+		expect(logs.filter((log) => log.includes('fixture values 1 5'))).toHaveLength(1);
+		expect(logs.filter((log) => log.includes('fixture values 1 1'))).toHaveLength(1);
 		console.info(
 			'Duplicate failing tree (client wall ms)',
 			Math.max(...outcomes.map(({ wallMs }) => wallMs))

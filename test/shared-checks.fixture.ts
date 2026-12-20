@@ -155,6 +155,7 @@ function writeFixtureRepo(
 		`
 import { top, bottom } from '../src/utils/values.js';
 const tree = top * bottom;
+console.log('fixture values', top, bottom);
 if (tree > 4) process.exit(1);
 if (tree === 4 && ${Boolean(started)}) {
   await Bun.write(${JSON.stringify(started ?? '')}, String(process.pid));

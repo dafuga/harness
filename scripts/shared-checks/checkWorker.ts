@@ -34,7 +34,10 @@ export async function workCheckQueue(
 			const waiting = queue.pending();
 			const first = waiting[0];
 			if (first) {
-				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
+				// Results commit atomically after bisection. A failed pair costs at most three runs.
+				const batch = waiting
+					.filter((request) => batchCompatible(first, request))
+					.slice(0, first.exact ? 24 : 2);
 				const local = () => finishBatch(queue, batch, deps);
 				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
