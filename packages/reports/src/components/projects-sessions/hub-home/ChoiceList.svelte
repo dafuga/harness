@@ -46,6 +46,7 @@
 
 {#if available}
 	<hx-div
+		data-part="ChoiceList"
 		class="hh-choices"
 		class:hh-choices-compact={compact}
 		role="group"

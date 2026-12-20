@@ -35,7 +35,7 @@
 		onclick={() => onMonthChanged(scheduleMonth(model.selected, 1))}>›</hx-button
 	>
 </hx-div>
-<hx-div class="cal" data-harness-component="schedule-calendar">
+<hx-div class="cal" data-part="ScheduleCalendar" data-harness-component="schedule-calendar">
 	{#each ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as day (day)}<hx-span>{day}</hx-span
 		>{/each}
 	{#each model.cells as cell (cell.iso)}

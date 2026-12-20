@@ -57,6 +57,7 @@
 		class={`hx-detail-panel ${props.className ?? ''}`.trim()}
 		tabindex="-1"
 		aria-labelledby={titleId}
+		data-part="DetailPanel"
 		data-harness-component="detail-panel"
 		data-panel-kind={props.kind}
 	>

@@ -18,7 +18,7 @@
 	let failed = $state(false);
 </script>
 
-<hx-details class="oh-group" data-harness-component="part-card">
+<hx-details class="oh-group" data-part="PartCard" data-harness-component="part-card">
 	<hx-summary>
 		{#if part.image && !failed}<hx-img
 				src={part.image}

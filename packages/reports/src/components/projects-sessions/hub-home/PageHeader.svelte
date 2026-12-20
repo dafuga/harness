@@ -136,6 +136,7 @@
 {:else}
 	<hx-header
 		class={shell ? 'hs-page-head' : 'head'}
+		data-part="PageHeader"
 		data-harness-component={embedded ? undefined : 'page-header'}
 	>
 		{#if !embedded}
