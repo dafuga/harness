@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { type Snippet, onMount } from 'svelte';
+	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import {
 		readLastComparison,
@@ -12,7 +12,7 @@
 		CompareLastUsedStore
 	} from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import {
-		compareNote,
+		compareNote, watchComparisonRefresh,
 		loadComparison,
 		projectComparison,
 		openReference,
@@ -30,7 +30,7 @@
 		projectId,
 		projectName,
 		rightKey,
-		prototypeSlug,
+		prototypeSlug, activeCommentId,
 		nativeRequest,
 		allowedHosts,
 		size = 'desktop',
@@ -43,6 +43,7 @@
 		projectName?: string;
 		rightKey: CompareKey;
 		prototypeSlug?: string;
+		activeCommentId?: string;
 		nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[];
 		size?: AppScreenSize;
@@ -51,7 +52,9 @@
 		onComment: (context: string, version: CompareKey, page: string) => void;
 		children: Snippet<[PreviewMotion | undefined, (value: PreviewMotion) => void]>;
 	} = $props();
-	let source = $state.raw<Sources>();
+	let initial = $state.raw<Sources>();
+	let latest = $state.raw<Sources>();
+	const source = $derived(latest ?? initial);
 	let left = $state<CompareKey | null>(null);
 	let picker = $state(false);
 	let menu = $state(false);
@@ -66,7 +69,7 @@
 	let failed = $state(false);
 	let unavailable = $state(false);
 	const projection = $derived(
-		source && projectComparison(source, rightKey, left, { sync, page, override: leftIndex })
+		source && projectComparison(source, rightKey, left, { sync, page, override: leftIndex, activeCommentId })
 	);
 	const key = $derived(projection?.left.key);
 	const canOpen = $derived(projection?.left.available);
@@ -78,19 +81,25 @@
 			failed = true;
 			return;
 		}
-		source = result;
+		initial = result;
 		left = readLastComparison(stored, projectId, rightKey);
 		tab = rightKey.startsWith('p:') ? 'proto' : 'env';
 	}
-	onMount(() => {
-		void load();
+	onMount(() => void load());
+	$effect(() => {
+		if (!initial || nativeRequest) return;
+		return watchComparisonRefresh(untrack(() => latest) ?? initial, {
+			slug: prototypeSlug, refreshFirst: !!activeCommentId,
+			onUpdate: ({ source }) => { latest = source; }
+		});
 	});
 	$effect(() => {
 		reference = undefined;
 		unavailable = false;
-		if (!key || !source || !canOpen) return;
+		const snapshot = untrack(() => source);
+		if (!key || !snapshot || !canOpen) return;
 		let live = true;
-		void openReference(source, key, allowedHosts, nativeRequest).then(
+		void openReference(snapshot, key, allowedHosts, nativeRequest).then(
 			(value) => {
 				if (live) reference = value;
 			},
