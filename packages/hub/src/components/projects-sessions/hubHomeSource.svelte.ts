@@ -143,7 +143,8 @@ export function provideHubHomeSource(
 		},
 		get live() {
 			if (!mine) return null;
-			return raw ? { linked: 0, answered: 0, ...state.live, snapshot: raw } : state.live;
+			const computers = state.live ?? { linked: 0, answered: 0, unlisted: true as const };
+			return raw ? { ...computers, snapshot: raw } : state.live;
 		},
 		get link() {
 			return state.link;

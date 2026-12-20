@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
+	import { hubHomeSource } from './hubHomeSource.svelte';
+	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
 	import TaskBottomInput, {
 		provideTaskDrafts
@@ -35,11 +37,20 @@
 		addWork?: (text: string, project: string) => Promise<boolean>;
 	} = $props();
 	provideTaskDrafts();
+	const source = hubHomeSource();
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let chosen = $state<DuetTaskScope | null>(null);
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
+	const offerConnection = $derived(
+		source?.home?.granted &&
+			source.live?.linked === 0 &&
+			!source.live.unlisted &&
+			active !== 'personal' &&
+			!tasks.length &&
+			!query.trim()
+	);
 	const scoped = $derived(
 		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
 	);
@@ -86,6 +97,11 @@
 					></hx-button
 				>
 			{/each}
+			{#if offerConnection}
+				<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+					>Connect a computer</hx-a
+				>
+			{/if}
 		</hx-div>
 		<TaskBoard
 			columns={view.columns}
