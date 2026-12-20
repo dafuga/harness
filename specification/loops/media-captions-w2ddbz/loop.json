@@ -2,7 +2,7 @@
 	"name": "media-captions-w2ddbz",
 	"goal": "Typecheck caption requests and forward video and language unchanged without pagination.",
 	"createdAt": "2026-12-20T06:47:23.733Z",
-	"updatedAt": "2026-12-20T06:48:48.305Z",
+	"updatedAt": "2026-12-20T06:52:36.558Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T06:52:30.051Z",
+			"evidence": "Strict tsc failed with TS2559 and TS2345 at 4834567df8."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T06:52:32.479Z",
+			"evidence": "37449c0d97 gates page size clamping on presence of pagination."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T06:52:36.558Z",
+			"evidence": "Unchanged strict compilation passed at 37449c0d97."
 		},
 		{
 			"id": "siblings",
