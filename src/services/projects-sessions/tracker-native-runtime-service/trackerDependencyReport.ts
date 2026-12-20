@@ -137,7 +137,7 @@ function dependencyWaitDetail(evaluation: TrackerDependencyEvaluation, now: numb
 		? `latest run #${latestFinished.id} on ${latestFinished.node} ended ${latestFinished.outcome ?? 'finished'}${latestFinished.failure_reason ? `: ${latestFinished.failure_reason}` : ''}`
 		: 'no upstream run yet';
 	if (evaluation.state === 'missed')
-		return `recheck time ${new Date(wait.recheckAt ?? now).toISOString()} passed; ${runLabel}`;
+		return `recheck time ${new Date(wait.recheckAt ?? now).toISOString()} passed; ${wait.approvalSince ? 'no approval is recorded' : runLabel}`;
 	return evaluation.state === 'failed' ? runLabel : `no live upstream run; ${runLabel}`;
 }
 

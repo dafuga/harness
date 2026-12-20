@@ -1,6 +1,6 @@
 // @harness-uid u_r7qgepnoax
 import { resolve } from 'node:path';
-import { nativeTrackerAskBody } from './nativeTrackerAskOptions';
+import { nativeTrackerAskBody, nativeTrackerBlockOptions } from './nativeTrackerAskOptions';
 import type { NativeTrackerRequest } from './nativeTrackerCli.types';
 import { nativeTrackerAdapterOptions } from './nativeTrackerAdapterRequest';
 import { nativeTrackerWatchOptions } from './nativeTrackerWatchRequest';
@@ -123,10 +123,7 @@ export const nativeTrackerCommandOptions = new Map<
 	['priority', {}],
 	['park', { until: text }],
 	['move-on', {}],
-	[
-		'block',
-		{ force: flag, 'needs-daniel': flag, note: text, on: text, owner: text, recheck: text }
-	],
+	['block', nativeTrackerBlockOptions],
 	['unblock', { note: text }],
 	['ignore', { reason: text, until: text }],
 	['unignore', { note: text }],

@@ -99,6 +99,7 @@ test('Finishing an item clears its reminder', () => {
 		blocked_on: null,
 		blocked_owner: null,
 		blocked_recheck_at: null,
+		blocked_approval: null,
 		remind_at: null,
 		'note+': 'shipped'
 	});

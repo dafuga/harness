@@ -65,20 +65,23 @@ function trackerFollowThroughMetadata(item: NativeTrackerItem) {
 	];
 }
 
+function blockedWait(item: NativeTrackerItem): string {
+	const wait = [
+		item.blocked_on && `${item.blocked_approval ? 'for approval of' : 'on'} ${item.blocked_on}`,
+		item.blocked_owner && `owner ${item.blocked_owner}`,
+		item.blocked_recheck_at && `recheck ${item.blocked_recheck_at}`
+	].filter(Boolean);
+	return wait.length ? ` (${wait.join(', ')})` : '';
+}
+
 function itemStatus(item: NativeTrackerItem): string {
 	switch (item.status) {
 		case 'in_progress':
 			return 'IN PROGRESS';
 		case 'done':
 			return 'DONE';
-		case 'blocked': {
-			const wait = [
-				item.blocked_on && `on ${item.blocked_on}`,
-				item.blocked_owner && `owner ${item.blocked_owner}`,
-				item.blocked_recheck_at && `recheck ${item.blocked_recheck_at}`
-			].filter(Boolean);
-			return `BLOCKED: ${item.blocked_reason}${wait.length ? ` (${wait.join(', ')})` : ''}`;
-		}
+		case 'blocked':
+			return `BLOCKED: ${item.blocked_reason}${blockedWait(item)}`;
 		case 'ignored':
 			return `IGNORED: ${item.ignored_reason}${item.ignored_until ? ` (until ${item.ignored_until})` : ''}`;
 		default:
