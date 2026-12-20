@@ -203,18 +203,9 @@ function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
 	).toContain('session');
 	expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
 	expect(snapshot.counts.pages, 'Current Hub page count').toBe(10);
-	expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
-		'AgentsPage',
-		'HomePage',
-		'PlansPage',
-		'ProjectsPage',
-		'PrototypePage',
-		'SchedulesPage',
-		'SettingsPage',
-		'SignInPage',
-		'TasksPage',
-		'VaultPage'
-	]);
+	const pages = 'Agents Home Plans Projects Prototype Schedules Settings SignIn Tasks Vault';
+	expect(snapshot.pages.map((p) => p.name).sort()).toEqual(pages.split(' ').map((p) => p + 'Page'));
+	expect(snapshot.components.find((p) => p.name === 'AppShell')?.status).toBe('Source');
 	expect(snapshot.pages.every((p) => p.captures?.length === 2 && !p.path.includes('/built/'))).toBe(
 		true
 	);
