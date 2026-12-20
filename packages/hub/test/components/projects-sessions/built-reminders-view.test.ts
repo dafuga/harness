@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import {
 	builtRemindersView,
-	reminderCommand
+	reminderCommand,
+	scheduleReminders
 } from '../../../src/components/projects-sessions/builtRemindersView';
 import type { HomeReminder } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
@@ -139,4 +140,27 @@ test('a Mac edits only the listed reminder version, then cancels it without dele
 	} finally {
 		tracker.close();
 	}
+});
+
+test('read-only reminders cannot be edited or cancelled, and mismatched receipts are rejected', async () => {
+	let sends = 0;
+	const save = reminderCreator(
+		async () => {
+			sends++;
+			return { id: 'other-id', status: 'sent' };
+		},
+		async (id) => ({ id, status: 'sent' })
+	);
+	const readOnly = live('ro-1', 2, { editable: undefined });
+	const draft = reminderDraft(readOnly);
+	await expect(save(draft, readOnly)).rejects.toThrow('Read-only reminder');
+	await expect(save(draft, readOnly, true)).rejects.toThrow('Read-only reminder');
+	expect(sends).toBe(0);
+	await expect(save({ ...draft, title: 'New item' })).rejects.toThrow('Unknown reminder receipt');
+	expect(sends).toBe(1);
+	const farFuture = live('far-1', 24 * 30);
+	expect(scheduleReminders({ live: [farFuture], stored: [], scope: 'both', now })).toHaveLength(1);
+	expect(
+		builtRemindersView({ live: [farFuture], stored: [], scope: 'both', now }).work.items
+	).toEqual([]);
 });

@@ -16,7 +16,7 @@
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import HubRemindersPage from '../../built/pages/HubRemindersPage.svelte';
 	import type { HubRemindersRow } from '../../built/pages/HubRemindersPage.types';
-	import { builtRemindersView, reminderCommand, reminderCreator } from './builtRemindersView';
+	import * as views from './builtRemindersView';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
 	import type { HubBuiltRemindersProps } from './HubBuiltReminders.types';
 
@@ -34,13 +34,15 @@
 	onMount(() => {
 		useSchedules = new URLSearchParams(window.location.search).get('hub') !== 'legacy';
 	});
-	const view = $derived(builtRemindersView({ live: reminders, stored, scope, now }));
+	const view = $derived(views.builtRemindersView({ live: reminders, stored, scope, now }));
+	const allItems = $derived(views.scheduleReminders({ live: reminders, stored, scope, now }));
 	let detail = $state.raw<BuiltReminderItem | null>(null);
 	let trigger: HTMLElement | null = null;
 	let creating = $state(false);
 	let selectedDate = $state<string>();
-	const saveReminder = reminderCreator(
-		(input) => send(input),
+	let selectedScope = $state<HubBuiltRemindersProps['scope']>();
+	const saveReminder = views.reminderCreator(
+		(m) => send(m),
 		(id) => receipt(id)
 	);
 	let busy = $state(false);
@@ -50,7 +52,16 @@
 	const refused = 'Not changed: the reminder moved, or your Mac needs the latest Harness app.';
 	const actionable = (item: BuiltReminderItem) =>
 		item.live && acted.get(item.key) !== item.reminder.at;
+	const jobKey = (job: HomeRun) => 'job-' + job.source + '-' + job.id;
 
+	async function pollReceipt(id: string, first: HomeChatReceipt): Promise<HomeChatReceipt> {
+		let result = first;
+		for (let n = 0; n < 15 && result.status === 'queued'; n++) {
+			await new Promise((done) => setTimeout(done, 2000));
+			result = await receipt(id).catch(() => result);
+		}
+		return result.id === id ? result : { id, status: 'queued' };
+	}
 	function show(item: BuiltReminderItem, event: MouseEvent) {
 		trigger = event.currentTarget as HTMLElement;
 		detail = item;
@@ -73,7 +84,7 @@
 	}
 	async function tap(item: BuiltReminderItem, until?: string) {
 		if (busy) return;
-		const message = reminderCommand(item.reminder, crypto.randomUUID(), until);
+		const message = views.reminderCommand(item.reminder, crypto.randomUUID(), until);
 		busy = true;
 		status = { key: item.key, text: 'Sending…' };
 		try {
@@ -90,57 +101,62 @@
 		status = { key: item.key, text };
 		if (done) detail = null;
 	}
-	async function follow(item: BuiltReminderItem, id: string, result: HomeChatReceipt) {
-		if (result.status === 'queued') settle(item, 'Waiting for your Mac…', true);
-		for (let attempt = 0; attempt < 15 && result.status === 'queued'; attempt++) {
-			await new Promise((done) => setTimeout(done, 2000));
-			result = await receipt(id).catch(() => result);
-		}
+	async function follow(item: BuiltReminderItem, id: string, first: HomeChatReceipt) {
+		if (first.status === 'queued') settle(item, 'Waiting for your Mac…', true);
+		const result = await pollReceipt(id, first);
 		if (result.status === 'sent') settle(item, 'Saved', true);
 		else if (result.status === 'refused') settle(item, refused, false);
 		else status = { key: item.key, text: 'Your Mac has not confirmed it yet.' };
 	}
 	function jobDisabled(job: HomeRun) {
-		return busy || acted.get('job-' + job.id) === jobCommand(job, 1, job.id)?.jobVersion;
+		return busy || acted.get(jobKey(job)) === jobCommand(job, 1, job.id)?.jobVersion;
 	}
 	async function jobTapped(job: HomeRun, index: number) {
 		const message = jobCommand(job, index, crypto.randomUUID());
 		if (!message || jobDisabled(job)) return;
-		const key = 'job-' + job.id;
+		const key = jobKey(job);
 		busy = true;
 		acted.set(key, message.jobVersion);
 		status = { key, text: 'Waiting for your Mac…' };
 		try {
-			let result = await send(message);
-			for (let n = 0; n < 15 && result.status === 'queued'; n++) {
-				await new Promise((done) => setTimeout(done, 2000));
-				result = await receipt(message.id);
-			}
+			const result = await pollReceipt(message.id, await send(message));
 			if (result.status === 'refused') acted.delete(key);
-			status = {
-				key,
-				text:
-					result.status === 'sent'
-						? index === 0
-							? 'Run requested'
-							: 'Schedule saved'
-						: result.status === 'refused'
-							? 'Not changed. Refresh the schedule and try again.'
-							: 'Your Mac has not confirmed it yet.'
-			};
+			const text =
+				result.status === 'sent'
+					? index === 0
+						? 'Run requested'
+						: 'Schedule saved'
+					: result.status === 'refused'
+						? 'Not changed. Refresh the schedule and try again.'
+						: 'Your Mac has not confirmed it yet.';
+			status = { key, text };
 		} catch {
 			status = { key, text: 'Delivery unknown. Check the schedule before trying again.' };
 		} finally {
 			busy = false;
 		}
 	}
-	function newReminder(_event: MouseEvent, date?: string) {
+	function newReminder(_event: MouseEvent, date?: string, nextScope?: typeof scope) {
 		selectedDate = date;
+		selectedScope = nextScope;
 		creating = true;
 	}
 	const statusTitle = $derived(
-		[...view.work.items, ...view.personal.items].find((item) => item.key === status?.key)?.title
+		allItems.find((item) => item.key === status?.key)?.title ??
+			runs?.find((job) => jobKey(job) === status?.key)?.title
 	);
+	async function changeReminder(draft: Parameters<typeof saveReminder>[0] | null) {
+		if (!detail || busy) throw new Error('Reminder unavailable');
+		const item = detail;
+		busy = true;
+		try {
+			await saveReminder(draft ?? reminderDraft(item.reminder), item.reminder, !draft);
+			if (!draft) acted.set(item.key, item.reminder.at);
+			status = { key: item.key, text: draft ? 'Reminder saved' : 'Reminder cancelled' };
+		} finally {
+			busy = false;
+		}
+	}
 </script>
 
 {#if useSchedules}
@@ -178,17 +194,7 @@
 		{busy}
 		status={status?.key === detail.key ? status.text : ''}
 		actions={actionable(detail)}
-		change={async (draft) => {
-			if (!detail || busy) throw new Error('Reminder unavailable');
-			const item = detail;
-			busy = true;
-			try {
-				await saveReminder(draft ?? reminderDraft(item.reminder), item.reminder, !draft);
-				status = { key: item.key, text: draft ? 'Reminder saved' : 'Reminder cancelled' };
-			} finally {
-				busy = false;
-			}
-		}}
+		change={changeReminder}
 		tap={(until) => detail && void tap(detail, until)}
 		close={() => void closeDetail()}
 	/>
@@ -196,10 +202,10 @@
 
 {#if creating}
 	<HubNewReminderDialog
-		{scope}
+		scope={selectedScope ?? scope}
 		date={selectedDate ?? todayIso(now)}
 		onSubmit={createReminder ?? saveReminder}
-		onClose={() => (creating = false)}
+		onClose={() => ((creating = false), (selectedScope = undefined))}
 	/>
 {/if}
 
