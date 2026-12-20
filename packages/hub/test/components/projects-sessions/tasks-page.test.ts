@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
 import { personalTaskSession, taskColumn } from '../../../src/lib/factories/TasksFactory';
 import TasksPage from '../../../src/components/projects-sessions/TasksPage.svelte';
+const styles = readFileSync('src/components/shared-primitives/tasks.css', 'utf8');
 const taskData = {
 	id: 'real-id',
 	project: 'Harness',
@@ -17,6 +19,13 @@ const taskData = {
 } as const;
 test('TasksPage renders its supplied data and controls', () => {
 	const html = render(TasksPage, { props: { tasks: [taskData] } }).body;
+	expect(html).toMatch(/class="find".*class="seg ics".*aria-label="Projects"/s);
+	expect(html).toMatch(/class="project-filter"[^>]*aria-pressed="true"[^>]*>.*class="chip on"/s);
+	expect(styles).toMatch(/\.head:has\(\.ics\) \.find\s*\{[^}]*flex:\s*1 1 16ch/);
+	expect(styles).toMatch(
+		/@container app \(max-width:340px\)[\s\S]*?\.head:has\(\.ics\) \.find\s*\{order:-1;flex-basis:100%/
+	);
+	expect(styles).toMatch(/\.head \.ics button\s*\{[^}]*min-width:\s*var\(--hx-space-44\)/);
 	for (const expected of ['Find a task', 'Harness', '1 open across 1 project', 'Read &amp; review'])
 		expect(html).toContain(expected);
 });
@@ -45,7 +54,6 @@ test('Undo is offered only with an available undo handler', () => {
 });
 
 test('Undo expires at five seconds even if callbacks are delayed and cleans up on replacement', async () => {
-	const { vi } = await import('vitest');
 	const { taskUndoWindow } = await import('../../../src/lib/factories/taskUndoWindow');
 	vi.useFakeTimers();
 	try {
@@ -68,6 +76,31 @@ test('Undo expires at five seconds even if callbacks are delayed and cleans up o
 	} finally {
 		vi.useRealTimers();
 	}
+});
+
+const home = vi.hoisted(() => vi.fn());
+vi.mock('../../../src/components/projects-sessions/hubHomeSource.svelte', () => ({
+	hubHomeSource: home
+}));
+
+test('only an empty unfiltered Tasks board with no linked computer offers the Mac download', () => {
+	const props = { tasks: [] };
+	const label = 'Connect a computer';
+	for (const live of [null, { linked: 1 }, { linked: 0, unlisted: true }]) {
+		home.mockReturnValueOnce({ home: { granted: true }, live });
+		expect(render(TasksPage, { props }).body).not.toContain(label);
+	}
+	home.mockReturnValueOnce({ home: { granted: false }, live: { linked: 0 } });
+	expect(render(TasksPage, { props }).body).not.toContain(label);
+	const disconnected = { home: { granted: true }, live: { linked: 0 } };
+	home.mockReturnValueOnce(disconnected);
+	expect(render(TasksPage, { props: { tasks: [taskData] } }).body).not.toContain(label);
+	home.mockReturnValueOnce(disconnected);
+	expect(render(TasksPage, { props: { ...props, scope: 'personal' } }).body).not.toContain(label);
+	home.mockReturnValueOnce(disconnected);
+	const html = render(TasksPage, { props }).body;
+	expect(html).toContain(label);
+	expect(html).toContain('href="/downloads/Harness-mac-arm64.zip"');
 });
 
 const row = {

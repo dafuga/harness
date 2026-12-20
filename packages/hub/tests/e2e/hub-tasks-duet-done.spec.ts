@@ -34,6 +34,43 @@ async function captureScope(page: Page, name: string) {
 	});
 }
 
+async function checkBoardSizing(page: Page, phone: boolean) {
+	const board = page.locator('.opus-tasks');
+	const projects = board.getByRole('group', { name: 'Projects' });
+	const columns = board.getByRole('group', { name: 'Task columns' });
+	for (const row of phone ? [projects, columns] : [projects]) {
+		await expect(row).toHaveCSS('gap', '6px');
+		for (const active of [false, true]) {
+			const chip = row.locator(active ? '.chip.on' : '.chip:not(.on)').first();
+			await expect(chip).toBeVisible();
+			await expect(chip).toHaveCSS('font-size', '13px');
+			await expect(chip).toHaveCSS('font-weight', active ? '650' : '550');
+			await expect(chip).toHaveCSS('padding', '6px 12px');
+			if (phone) await expect(chip).toHaveCSS('min-height', '42px');
+		}
+	}
+	const card = board.locator('.tc:visible').first();
+	await expect(card.locator('.ttl')).toHaveCSS('font-size', '14px');
+	await expect(card.locator('.pill')).toHaveCSS('font-size', '12px');
+	const label = board.locator('.tc .pill').filter({ hasText: /^Work$/ });
+	expect.soft(await label.first().evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+	const header = board.locator('.col header').first();
+	if (phone) {
+		await expect(header).toBeHidden();
+		const search = board.getByPlaceholder('Find a task');
+		await expect(search).toHaveCSS('font-size', '16px');
+		expect(await search.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(108);
+		await expect(board.locator('.find')).toHaveCSS('height', '44px');
+		await expect(board.locator('[data-scope="work"]')).toHaveCSS('min-width', '44px');
+		expect(await board.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+	} else {
+		await expect(header).toBeVisible();
+		await expect(header).toHaveCSS('font-size', '14px');
+		await expect(header).toHaveCSS('font-weight', '650');
+		await expect(header).toHaveCSS('padding', '12px 12px 8px');
+	}
+}
+
 async function checkScopedBoard(page: Page, viewport: string) {
 	const fixture = await hubHomeFixture(page, 'default');
 	const snapshot = new PersonalMockStore().snapshot();
@@ -53,7 +90,15 @@ async function checkScopedBoard(page: Page, viewport: string) {
 	await expect(board.getByText(title)).toHaveCount(0);
 	await expect(board.getByText(work).first()).toBeVisible();
 	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();
+	await checkBoardSizing(page, viewport === 'mobile');
 	await captureScope(page, 'work-' + viewport);
+	if (viewport === 'mobile') {
+		await page.setViewportSize({ width: 320, height: 700 });
+		await checkBoardSizing(page, true);
+		expect(await board.locator('.head').evaluate((el) => el.clientHeight)).toBeLessThanOrEqual(112);
+		await captureScope(page, 'work-narrow');
+		await page.setViewportSize({ width: 390, height: 844 });
+	}
 	await board.locator('[data-scope="personal"]').click();
 	await expect(board.getByText(work)).toHaveCount(0);
 	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();

@@ -21,6 +21,19 @@ import {
 function renderHome(accountName?: string) {
 	return render(HubPersonalWorkspace, { props: { ...sharedProps, accountName } });
 }
+test('Quota distinguishes disconnected subscriptions from loading or connected empty readings', () => {
+	const guidance = 'Connect subscriptions in the Harness Mac app.';
+	function meter(quota: [] | null, quotaConnected: boolean) {
+		return render(HubPersonalWorkspace, {
+			props: { ...sharedProps, view: { ...view, quota, quotaConnected } }
+		}).body;
+	}
+	expect(meter(null, false)).not.toContain(guidance);
+	expect(meter([], true)).toContain('No subscription readings available.');
+	expect(meter([], true)).not.toContain(guidance);
+	expect(meter([], false)).toContain(guidance);
+});
+
 describe('hubPersonalWorkspace projection and assembly', () => {
 	test('alerts always count both work and personal, and tiles split work and personal counts', () => {
 		const alerts = buildGlobalAlerts(view, personal);
