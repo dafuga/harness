@@ -93,15 +93,17 @@ function buildInputs(
 	};
 }
 
-// Only exit 2 proves absence. An unreadable ref or repository must still fail closed.
+// `show-ref --exists` requires Git 2.43+. `for-each-ref` exits 0 with empty output when absent,
+// 0 with the ref name when present, and nonzero when the repository cannot be read.
 function missingRef(cwd: string, ref: string) {
-	const result = spawnSync('git', ['--git-dir=.git', 'show-ref', '--exists', ref], {
+	const result = spawnSync('git', ['--git-dir=.git', 'for-each-ref', '--format=%(refname)', ref], {
 		cwd,
 		env: { ...process.env, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1' },
-		stdio: 'ignore',
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'ignore'],
 		timeout: 5000
 	});
-	return result.status === 2;
+	return result.status === 0 && result.stdout.trim() === '';
 }
 
 function freshStart(
