@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-20T01:35:05.550Z","name":"fq4vkn-region","goal":"Verify selected image regions survive prototype comments and stale targets cannot post","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T01:35:29.004Z","loop":"fq4vkn-region","step":"spec","evidence":"Point at a published image and send. The reader discards the selection and posts a general comment."}
