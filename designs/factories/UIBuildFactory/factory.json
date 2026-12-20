@@ -76,6 +76,13 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "benchmark:run",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"steps": [
@@ -372,16 +379,41 @@
 			"kind": "code"
 		},
 		{
+			"id": "benchmark-page-and-modules",
+			"summary": "Measure real page and constituent module load/render time, bundle and transfer bytes, and factory call latency; fail the build if any budget is exceeded or a budgeted metric is missing.",
+			"inputs": [
+				"landed-parts",
+				"ui-part-code",
+				"initial-receipt"
+			],
+			"outputs": [
+				"benchmark-result"
+			],
+			"after": [
+				"land-wave"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"benchmark:run"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
 			"id": "run-test-factory",
 			"summary": "Call TestFactory on the built UI page in mock mode always and in live AI mode within a $0.50 cap; the build fails if TestFactory fails.",
 			"inputs": [
-				"landed-parts"
+				"landed-parts",
+				"benchmark-result"
 			],
 			"outputs": [
 				"test-factory-result"
 			],
 			"after": [
-				"land-wave"
+				"benchmark-page-and-modules"
 			],
 			"placement": "server",
 			"outsideActions": [
@@ -408,7 +440,8 @@
 			"inputs": [
 				"test-factory-result",
 				"landed-parts",
-				"initial-receipt"
+				"initial-receipt",
+				"benchmark-result"
 			],
 			"outputs": [
 				"receipt",
@@ -514,6 +547,10 @@
 			{
 				"code": "BUILD_CANCELLED",
 				"when": "The build is cancelled by request."
+			},
+			{
+				"code": "BENCHMARK_BUDGET_EXCEEDED",
+				"when": "A page or constituent module exceeds its declared performance budget, or a budgeted metric is unavailable."
 			}
 		]
 	},
@@ -556,6 +593,10 @@
 			{
 				"id": "landing",
 				"description": "Landing passed parts and updating the component registry."
+			},
+			{
+				"id": "benchmarking",
+				"description": "Measuring real page and module performance metrics and enforcing budgets."
 			},
 			{
 				"id": "final-testing",
@@ -656,7 +697,7 @@
 			},
 			{
 				"from": "landing",
-				"to": "final-testing",
+				"to": "benchmarking",
 				"on": "land-wave"
 			},
 			{
@@ -683,6 +724,16 @@
 				"from": "finishing",
 				"to": "failed",
 				"on": "failure"
+			},
+			{
+				"from": "benchmarking",
+				"to": "final-testing",
+				"on": "run-test-factory"
+			},
+			{
+				"from": "benchmarking",
+				"to": "failed",
+				"on": "failure"
 			}
 		]
 	},
@@ -701,6 +752,7 @@
 				"run-module-unit-tests",
 				"test-part-and-eye-review",
 				"land-wave",
+				"benchmark-page-and-modules",
 				"run-test-factory",
 				"finish-build"
 			],
@@ -747,6 +799,11 @@
 			"action": "test-factory:invoke",
 			"failure": "TestFactory fails the built UI page",
 			"handling": "stop"
+		},
+		{
+			"action": "benchmark:run",
+			"failure": "page or module exceeds its performance budget or a budgeted metric is missing",
+			"handling": "stop"
 		}
 	],
 	"data": [
@@ -779,6 +836,32 @@
 			"fields": [
 				"components",
 				"landed-parts"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "benchmark-budgets",
+			"owner": "requester",
+			"fields": [
+				"schemaVersion",
+				"page",
+				"moduleDefaults",
+				"modules"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "benchmark-result",
+			"owner": "requester",
+			"fields": [
+				"version",
+				"runId",
+				"commit",
+				"pageId",
+				"page",
+				"modules",
+				"violations",
+				"passed"
 			],
 			"persistence": "git"
 		}

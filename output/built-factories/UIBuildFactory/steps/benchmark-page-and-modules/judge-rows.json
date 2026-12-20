@@ -1,0 +1,30 @@
+[
+	{
+		"id": "benchmark-page-and-modules:call",
+		"lane": "call",
+		"description": "Verify benchmark-page-and-modules returns benchmark-result when page and constituent modules pass budgets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"ui-part-code",
+			"initial-receipt"
+		],
+		"expectedOutputFields": [
+			"benchmark-result"
+		]
+	},
+	{
+		"id": "benchmark-page-and-modules:budget-exceeded",
+		"lane": "failure",
+		"description": "Verify benchmark-page-and-modules fails with BENCHMARK_BUDGET_EXCEEDED when budget is exceeded.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"landed-parts",
+			"ui-part-code",
+			"initial-receipt"
+		],
+		"expectedError": "BENCHMARK_BUDGET_EXCEEDED"
+	}
+]

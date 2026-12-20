@@ -683,6 +683,74 @@
 			"proof": "call, failure"
 		},
 		{
+			"name": "BenchmarkPageAndModules",
+			"stepId": "benchmark-page-and-modules",
+			"unitId": "adapter.uibuildfactory-benchmark-page-and-modules",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Measure real page and constituent module load/render time, bundle and transfer bytes, and factory call latency; fail the build if any budget is exceeded or a budgeted metric is missing.",
+				"inputs": [
+					"landed-parts",
+					"ui-part-code",
+					"initial-receipt"
+				],
+				"outputs": [
+					"benchmark-result"
+				],
+				"errors": [
+					"INVALID_BUILD_REQUEST",
+					"TRACKER_ITEM_NOT_FOUND",
+					"RECEIPT_NOT_FOUND",
+					"BUDGET_CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"PART_REVIEW_FAILED",
+					"BENCHMARK_BUDGET_EXCEEDED",
+					"TEST_FACTORY_FAILED",
+					"BUILD_CANCELLED"
+				]
+			},
+			"dependsOn": [
+				"land-wave"
+			],
+			"designRowsCovered": [
+				"step:benchmark-page-and-modules",
+				"permission:benchmark:run",
+				"failure:benchmark:run",
+				"flow:build-approved-ui-page"
+			],
+			"judgeRows": [
+				{
+					"id": "benchmark-page-and-modules:call",
+					"lane": "call",
+					"description": "Verify benchmark-page-and-modules returns benchmark-result when page and constituent modules pass budgets.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts",
+						"ui-part-code",
+						"initial-receipt"
+					],
+					"expectedOutputFields": [
+						"benchmark-result"
+					]
+				},
+				{
+					"id": "benchmark-page-and-modules:budget-exceeded",
+					"lane": "failure",
+					"description": "Verify benchmark-page-and-modules fails with BENCHMARK_BUDGET_EXCEEDED when budget is exceeded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"landed-parts",
+						"ui-part-code",
+						"initial-receipt"
+					],
+					"expectedError": "BENCHMARK_BUDGET_EXCEEDED"
+				}
+			]
+		},
+		{
 			"name": "RunTestFactory",
 			"stepId": "run-test-factory",
 			"unitId": "adapter.uibuildfactory-run-test-factory",
