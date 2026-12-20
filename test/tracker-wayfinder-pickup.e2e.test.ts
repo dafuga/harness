@@ -198,17 +198,21 @@ test('existing different map link is preserved with one note and unknown chartin
 	}
 });
 
-test('near-identical Wayfinder titles hold the second ticket for duplicate review', async () => {
-	const { database, feed, rows, poll } = wayfinderFixture();
+test('a Wayfinder duplicate alerts without consuming a map slot', async () => {
+	const { database, feed, rows, poll, store } = wayfinderFixture({ max_concurrent: 2 });
 	try {
-		feed.maps = [wayfinderMap([wayfinderTicket(6, 'task'), wayfinderTicket(7, 'task')])];
+		const tickets = [6, 7].map((n) => wayfinderTicket(n, 'task'));
+		tickets.push(wayfinderTicket(8, 'task', { title: 'Implement account enrollment' }));
+		feed.maps = [wayfinderMap(tickets)];
 		await expect(poll()).resolves.toMatchObject({
 			actions: [
 				{ action: 'create', title: 'widgets#6: Ticket 6' },
-				{ action: 'duplicate', title: 'widgets#7: Ticket 7', auto_launch: false }
+				{ action: 'duplicate', title: 'widgets#7: Ticket 7', auto_launch: false },
+				{ action: 'create', auto_launch: true }
 			]
 		});
-		expect(rows()).toHaveLength(1);
+		expect(rows()).toHaveLength(2);
+		expect(Object.keys(readWatchdogAlerts(store))).toHaveLength(1);
 	} finally {
 		database.close();
 	}
