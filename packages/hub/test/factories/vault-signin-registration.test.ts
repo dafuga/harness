@@ -52,12 +52,12 @@ test('VaultFactory, SignInFactory, and SignInServerFactory designs are registere
 	}
 
 	const vault = byName.get('VaultFactory')!;
-	expect(vault.usedBy).toEqual(['VaultServerFactory']);
-	expect(isWiredFactory('VaultFactory')).toBe(false);
+	expect(vault.usedBy).toEqual(['VaultServerFactory', 'VaultPage', 'VaultRequest']);
+	expect(isWiredFactory('VaultFactory')).toBe(true);
 
 	const signIn = byName.get('SignInFactory')!;
 	expect(signIn.usedBy).toEqual(['LoginPanel', 'NativeApproval']);
-	expect(isWiredFactory('SignInFactory')).toBe(false);
+	expect(isWiredFactory('SignInFactory')).toBe(true);
 
 	const signInServer = byName.get('SignInServerFactory')!;
 	expect(signInServer.status).toBe('Complete');

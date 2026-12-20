@@ -17,7 +17,15 @@ function listRouteEntries(dir: string, matcher: (name: string) => boolean): stri
 
 test('every Hub +page.svelte route is a bare-bones SvelteKit wrapper without inline state or styles', () => {
 	const pages = listRouteEntries(ROUTES_DIR, (name) => name === '+page.svelte');
-	expect(pages.length).toBeGreaterThanOrEqual(15);
+	expect(pages.map((file) => relative(ROUTES_DIR, file).replaceAll('\\', '/')).sort()).toEqual([
+		'(public-site)/about/+page.svelte',
+		'+page.svelte',
+		'native/[handoffId]/+page.svelte',
+		'projects/+page.svelte',
+		'reminders/+page.svelte',
+		'settings/+page.svelte',
+		'tasks/+page.svelte'
+	]);
 	for (const file of pages) {
 		const rel = relative(HUB_ROOT, file).replace(/\\/g, '/');
 		const source = readFileSync(file, 'utf8');
