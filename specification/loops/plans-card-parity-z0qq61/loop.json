@@ -1,0 +1,67 @@
+{
+	"name": "plans-card-parity-z0qq61",
+	"goal": "Show single-column plans with decisions first, model and state, secondary metadata and segmented progress",
+	"createdAt": "2026-12-20T02:20:13.236Z",
+	"updatedAt": "2026-12-20T02:24:46.886Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:20:58.216Z",
+			"evidence": "Render running before review at desktop width. Auto-fill places plans side by side, preserves feed order and shows a continuous bar."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:22:39.552Z",
+			"evidence": "plans-page.test.ts checked one plan and text only. Exercise mixed decision order, model, secondary text and completed segments."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:22:43.046Z",
+			"evidence": "c7f6f2e13b recorded failing plans-page.test.ts: expected 1204 to be less than 645."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:22:59.449Z",
+			"evidence": "2ccd9c4d72 orders waiting plans first and renders a single column with plan metadata and bounded progress segments."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:24:46.886Z",
+			"evidence": "Matched green 2ccd9c4d72 on same plans-page.test.ts as red c7f6f2e13b. All four tests passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
