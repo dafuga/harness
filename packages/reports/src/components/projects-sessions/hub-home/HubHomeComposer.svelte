@@ -64,6 +64,10 @@
 		feedback = '';
 		try {
 			const receipt = await send(message);
+			if (receipt.id !== message.id) {
+				feedback = 'Message not confirmed. Check Tracker before retrying.';
+				return;
+			}
 			submitted?.(message, receipt);
 			if ((receipt.status === 'queued' || receipt.status === 'sent') && draft.trim() === text)
 				draft = '';
