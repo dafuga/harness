@@ -1,4 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
+import { TrackerMachineRepository } from '../../../repositories/projects-sessions/TrackerMachineRepository';
+import { trackerSampleOfflineMs } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { randomUUID } from 'node:crypto';
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import {
@@ -47,10 +49,7 @@ export function activeCheckHandoff(
 	return record && (record.state === 'active' || record.state === 'escalated') ? record : undefined;
 }
 
-/**
- * The execution-context failure behind a terminal stall: the newest relevant shared-check
- * note wins (a later pass cancels it); otherwise the stall reason itself is classified.
- */
+/** The newest relevant note wins. A later pass cancels the failure. */
 export function executionContextForItem(
 	parent: { notes_log?: readonly { text: string }[] },
 	reason: string
@@ -93,10 +92,21 @@ function firstGroup(text: string, patterns: readonly RegExp[]): string | undefin
 	return undefined;
 }
 
-/**
- * Record (or reuse) the owned handoff for one deterministic failure. The same unresolved
- * kind+candidate+request alerts Chief of Staff once; a new candidate supersedes it.
- */
+export function handoffHost(
+	store: TrackerPersistenceService,
+	kind: CheckHandoffInfo['kind'],
+	now: number
+) {
+	if (kind !== 'lease-rejected') return checkExecutionRouteHost;
+	const samples = new TrackerMachineRepository(store.database).latest();
+	for (const node of [checkExecutionRouteHost, 'daniel-primary-mbp', 'dcnuc3']) {
+		const age = now - Date.parse(samples.get(node)?.at ?? '');
+		if (age >= 0 && age <= trackerSampleOfflineMs) return node;
+	}
+	return store.node === 'dcnuc3' ? store.node : 'daniel-primary-mbp';
+}
+
+/** A new candidate supersedes the previous handoff. Replays alert only once. */
 export function prepareCheckHandoff(
 	store: TrackerPersistenceService,
 	{ itemId, info }: { itemId: string; info: CheckHandoffInfo },
@@ -115,6 +125,7 @@ export function prepareCheckHandoff(
 			kind: checkHandoffAlertKind,
 			key: `${itemId}:${checkHandoffAlertKind}`,
 			reason: handoffText(record).alertReason,
+			...(info.kind === 'lease-rejected' && { host: record.route_host }),
 			identity,
 			localOnly: true,
 			persist: () => store.writeMeta({ [stallAlertWake]: randomUUID() })
@@ -124,10 +135,6 @@ export function prepareCheckHandoff(
 	return { record, created: true, ...handoffText(record) };
 }
 
-/**
- * One watcher step: an active handoff on this item, or a newly classified failure on a
- * blocked item, is handled here (with an operation only when the handoff is new).
- */
 export function checkHandoffOperation({
 	store,
 	fresh,
@@ -184,7 +191,7 @@ function upsertHandoff(
 			info.commit ?? null,
 			info.base ?? null,
 			info.requestId ?? null,
-			checkExecutionRouteHost,
+			handoffHost(store, info.kind, now),
 			handoffOwner,
 			now + overdueRecheckMs,
 			identity,
@@ -198,10 +205,7 @@ function handoffIdentity(itemId: string, info: CheckHandoffInfo): string {
 	return `${itemId}:check-handoff:${info.kind}:${info.commit ?? ''}:${info.requestId ?? ''}`;
 }
 
-export function handoffText(record: CheckHandoffRecord): {
-	blockReason: string;
-	alertReason: string;
-} {
+export function handoffText(record: CheckHandoffRecord) {
 	const candidate = record.commit ? ` for ${record.commit}` : '';
 	const request = record.request_id ? ` for request ${record.request_id}` : '';
 	return {
@@ -209,6 +213,6 @@ export function handoffText(record: CheckHandoffRecord): {
 		alertReason:
 			`Terminal shared-check failure (${record.kind})${request}${candidate}. ` +
 			`Owner: ${handoffOwner}. Recheck deadline: ${new Date(record.recheck_at).toISOString()}. ` +
-			`Route: ${checkExecutionRoute(record.kind)}. No local retry is queued; review and queue gates are unchanged.`
+			`Route: ${checkExecutionRoute(record.kind, record.route_host)}. No local retry is queued; review and queue gates are unchanged.`
 	};
 }

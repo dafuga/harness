@@ -7,6 +7,8 @@ import type {
 export type { CheckExecutionContext, CheckExecutionContextKind };
 
 export const checkExecutionRouteHost = 'harbor-mbp-2';
+const primary = 'daniel-primary-mbp';
+const leaseRoute = (host: string) => `submit the exact candidate on ${host} under a fresh lease`;
 
 const contexts: (CheckExecutionContext & { pattern: RegExp })[] = [
 	{
@@ -23,8 +25,8 @@ const contexts: (CheckExecutionContext & { pattern: RegExp })[] = [
 	},
 	{
 		kind: 'lease-rejected',
-		routeHost: checkExecutionRouteHost,
-		route: 'submit the exact candidate on harbor-mbp-2 under a fresh lease',
+		routeHost: primary,
+		route: leaseRoute(primary) + ' or use dcnuc3 if the Mac is unavailable',
 		pattern:
 			/did not accept the check lease|check lease (?:is invalid|could not be renewed)|no longer owns the shared check lease/i
 	},
@@ -52,7 +54,8 @@ const contexts: (CheckExecutionContext & { pattern: RegExp })[] = [
 const byKind = new Map(contexts.map((context) => [context.kind, context]));
 const tagged = /execution context:\s*([a-z][a-z-]*)/i;
 
-export function checkExecutionRoute(kind: CheckExecutionContextKind): string {
+export function checkExecutionRoute(kind: CheckExecutionContextKind, host?: string): string {
+	if (kind === 'lease-rejected' && host) return leaseRoute(host);
 	return byKind.get(kind)?.route ?? contexts[4].route;
 }
 

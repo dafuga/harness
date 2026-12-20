@@ -2,7 +2,7 @@
 	"name": "70v4h3-lease-fallback",
 	"goal": "Lease-rejected shared-check notes, persisted Tracker handoffs and deadline alerts select a reachable Mac or NUC when MB2 is offline. Preserve review and exact-candidate gates.",
 	"createdAt": "2026-12-20T21:17:56.901Z",
-	"updatedAt": "2026-12-20T21:18:37.104Z",
+	"updatedAt": "2026-12-20T21:22:40.916Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T21:22:37.929Z",
+			"evidence": "Recorded failed assertion on c512e9a7652. MB2 stayed selected despite stale telemetry and live NUC."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T21:22:40.916Z",
+			"evidence": "Prefer fresh MB2, primary, then NUC. Refresh the saved host and escalation when reports expire. No implicit resubmission."
 		},
 		{
 			"id": "green",

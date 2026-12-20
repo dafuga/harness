@@ -5,6 +5,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
 	checkHandoffAlertKind,
 	ensureCheckHandoffSchema,
+	handoffHost,
 	handoffText
 } from './trackerCheckHandoffs';
 import type { CheckHandoffRecord } from './trackerCheckHandoffs.types';
@@ -36,6 +37,16 @@ export function sweepCheckHandoffs(
 	return rows.map((record) => sweepHandoff(store, record, now));
 }
 
+function refreshRoute(store: TrackerPersistenceService, record: CheckHandoffRecord, now: number) {
+	const host = handoffHost(store, record.kind, now);
+	if (record.route_host !== host) {
+		store.database
+			.prepare('UPDATE tracker_check_handoffs SET route_host = ?, updated_at = ? WHERE item_id = ?')
+			.run(host, now, record.item_id);
+		record.route_host = host;
+	}
+}
+
 function sweepHandoff(
 	store: TrackerPersistenceService,
 	record: CheckHandoffRecord,
@@ -48,6 +59,7 @@ function sweepHandoff(
 		setHandoffState(store, record, 'cleared', now);
 		return { itemId: record.item_id, action: 'cleared' };
 	}
+	refreshRoute(store, record, now);
 	if (record.state === 'escalated' || now < record.recheck_at)
 		return { itemId: record.item_id, action: 'waiting' };
 	const alert = readWatchdogAlerts(store)[`${record.item_id}:${checkHandoffAlertKind}`];
@@ -64,7 +76,7 @@ function sweepHandoff(
 			reason:
 				`Shared-check handoff deadline missed: no Chief of Staff acknowledgement by ` +
 				`${new Date(record.recheck_at).toISOString()}. Owner: ${handoffOwner}. ` +
-				`Route: ${checkExecutionRoute(record.kind)}. Handoff: ${handoffText(record).alertReason}`,
+				`Route: ${checkExecutionRoute(record.kind, record.route_host)}. Handoff: ${handoffText(record).alertReason}`,
 			identity: `${record.last_alert_key ?? record.item_id}:deadline-missed`,
 			host: record.route_host,
 			localOnly: true,
