@@ -1,7 +1,11 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	export const phoneTitleKey = Symbol('Hub phone toolbar title');
+</script>
+
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { getContext, type Snippet } from 'svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import PartContract from './PartContract.svelte';
 	import {
@@ -32,6 +36,7 @@
 		placeholder?: string;
 		children?: Snippet;
 	} = $props();
+	const inToolbar = getContext<(() => boolean) | undefined>(phoneTitleKey);
 	const groups = $derived(composition ? pageParts(composition) : []);
 	let selected = $state<PagePart>();
 	let ideas = $state(false);
@@ -138,10 +143,13 @@
 		class={shell ? 'hs-page-head' : 'head'}
 		data-harness-component={embedded ? undefined : 'page-header'}
 	>
-		{#if !embedded}
-			{#if shell}<hx-h1 class="hs-page-title">{title}</hx-h1>{:else}<hx-div
-					><hx-h1>{title}</hx-h1><hx-p class="sub">{summary}</hx-p></hx-div
-				>{/if}
+		{#if shell}
+			{#if !embedded || inToolbar?.()}<hx-h1 class="hs-page-title">{title}</hx-h1>{/if}
+		{:else if !embedded}
+			<hx-div>
+				{#if !inToolbar?.()}<hx-h1>{title}</hx-h1>{/if}
+				<hx-p class="sub">{summary}</hx-p>
+			</hx-div>
 		{/if}
 		{#if placeholder}<hx-label class="find"
 				><hx-svg viewBox="0 0 24 24" aria-hidden="true"
@@ -160,7 +168,7 @@
 {/if}
 
 <style>
-	/* The embedded shell delegates its only heading to this page, even on phones. */
+	/* Keep standalone and delegated page titles visible even in narrow containers. */
 	:global(.opus-tasks .head[data-harness-component='page-header'] h1) {
 		position: static;
 		clip-path: none;

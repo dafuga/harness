@@ -2,13 +2,14 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import BrandMark from '$reports/components/shared-primitives/BrandMark.svelte';
-	import type { Snippet } from 'svelte';
+	import { setContext, type Snippet } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
-	import PageHeader from './PageHeader.svelte';
+	import PageHeader, { phoneTitleKey } from './PageHeader.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
 	import '$reports/lib/styles/hub-home/opus-shell.css';
 	import type {
@@ -86,6 +87,8 @@
 	const workPages = PAGES.filter((page) => WORK_IDS.includes(page.id));
 
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? 'Schedules');
+	const phone = new MediaQuery('(max-width: 640px)');
+	setContext(phoneTitleKey, () => pageScope && phone.current);
 	const scoped = $derived(!pageScope && SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
 
