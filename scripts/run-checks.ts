@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { rootUnitTimeoutMs } from './shared-checks/checkTimeouts';
 import { readFileSync } from 'node:fs';
 import type { CheckPlan, SharedCheck } from './shared-checks/sharedCheck.types';
 export const unitTestCommand = [
@@ -210,9 +211,16 @@ export function releaseSelection(plan: CheckPlan) {
 		return (
 			id === release.steps[index] &&
 			cwd === undefined &&
-			timeoutMs === 3600000 &&
+			(timeoutMs === 3600000 || (id === 'test:unit' && timeoutMs === rootUnitTimeoutMs)) &&
 			JSON.stringify(command) === JSON.stringify(expected)
 		);
 	});
-	return valid ? plan : undefined;
+	if (!valid) return;
+	if (plan.checks.find((c) => c.id === 'test:unit')?.timeoutMs !== rootUnitTimeoutMs) return plan;
+	// Static checks before the kernel build and root unit tests can run on the Mac.
+	const local = new Set(release.steps.slice(0, release.steps.indexOf('build:kernel')));
+	local.delete('check:e2e-list');
+	local.add('test:unit');
+	if (plan.checks.some((step) => local.has(step.id) && (step.browser || step.e2eContainer))) return;
+	return { ...plan, checks: plan.checks.filter((step) => !local.has(step.id)) };
 }

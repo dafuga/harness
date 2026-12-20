@@ -103,3 +103,49 @@ test('routes the reviewed checks in a heavy plan and preserves the Mac launch sm
 		nucSelection({ ...plan, checks: [{ ...chromium, command: [...chromium.command, 'extra'] }] })
 	).toBeUndefined();
 });
+
+test('the installed release splits static and browser work without losing units', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const { planCheck, unitTestCommand } = await import('../scripts/run-checks');
+	const { rootUnitTimeoutMs } = await import('../scripts/shared-checks/checkTimeouts');
+	const matrix = planCheck([]);
+	const checks = matrix.steps.map((id) => ({
+		id,
+		command: id === 'test:unit' ? unitTestCommand : ['bun', ...matrix.command(id)],
+		timeoutMs: id === 'test:unit' ? rootUnitTimeoutMs : 3600000
+	}));
+	const plan = { mode: 'release' as const, checks };
+	const remote = nucSelection(plan)!;
+	expect(remote).toBeDefined();
+	const local = checks.filter((c) => !remote.checks.includes(c));
+	expect(local.map((c) => c.id)).toContain('typecheck');
+	expect(local.map((c) => c.id)).toContain('test:unit');
+	expect(remote.checks.map((c) => c.id)).toEqual(
+		expect.arrayContaining(['build:kernel', 'test:e2e', 'check:hub', 'check:desktop'])
+	);
+	expect(new Set([...local, ...remote.checks]).size).toBe(checks.length);
+	checks.find((c) => c.id === 'test:unit')!.timeoutMs++;
+	expect(nucSelection(plan)).toBeUndefined();
+});
+
+test('release needs both proofs and drains the sibling after rejection', () => {
+	const script = `
+ import {joinReleaseShards} from './scripts/shared-checks/checkNucPublisher';
+ const steps=[{id:'lint',key:'k',source:'executed'}];
+ const pass=Promise.resolve(steps);
+ const ok=await joinReleaseShards(Promise.resolve('receipt'),pass,'receipt');
+ const stale=await joinReleaseShards(Promise.resolve('stale'),pass,'receipt');
+ const missing=await joinReleaseShards(Promise.resolve('receipt'),Promise.resolve(undefined),'receipt');
+ let finished=false;
+ const delayed=new Promise(resolve=>setTimeout(()=>{finished=true;resolve(steps)},10));
+ const failure=await joinReleaseShards(Promise.reject(Error('offline')),delayed,'receipt').catch(e=>e.message);
+ console.log(JSON.stringify([ok===steps,stale,missing,failure,finished]));
+`;
+	expect(JSON.parse(execFileSync('bun', ['-e', script], { encoding: 'utf8' }))).toEqual([
+		true,
+		null,
+		null,
+		'offline',
+		true
+	]);
+});
