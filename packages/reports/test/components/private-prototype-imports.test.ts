@@ -179,7 +179,7 @@ test('owner imports join existing projects, with one initial plan and no second 
 		projectDirectory: [{ name: 'Elan', state: 'quiet' as const, needsYou: 0 }]
 	};
 	const rows = projectChoices(data, true, imports);
-	expect(rows.map((row) => row.label)).toEqual(['Harness', 'Elan', 'Nudge', 'Fluora']);
+	expect(rows.map((row) => row.label)).toEqual(['Harness', 'Élan', 'Nudge', 'Fluora']);
 	expect(rows.map((row) => row.initial?.id)).toEqual([
 		undefined,
 		'initial:elan',
@@ -197,4 +197,20 @@ test('a replaced owner request cannot publish old imports after disposal', async
 	await Promise.resolve();
 	expect(apply).not.toHaveBeenCalled();
 	expect(fail).not.toHaveBeenCalled();
+});
+test('Projects shows one Harness and uses the imported display name on the tracker chip', () => {
+	const projectDirectory = ['harness', 'Harness', 'elan', 'Elan'].map((name) => ({
+		name,
+		state: 'quiet' as const,
+		needsYou: 0
+	}));
+	const entry = { project: 'elan', name: 'Élan', revision: 'a'.repeat(64) };
+	const rows = projectChoices(
+		{ ...view, native: undefined, projects: [], projectDirectory },
+		true,
+		[entry]
+	);
+	expect(rows.map((row) => row.label)).toEqual(['Harness', 'Élan']);
+	expect(rows[1].tracker?.name).toBe('elan');
+	expect(rows[1].initial?.prototype).toBe(entry);
 });
