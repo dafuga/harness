@@ -15,7 +15,22 @@ import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 
 const offers = new HostLeaseTracker();
 export function testFactoryPlacement(plan: CheckPlan, local: string, placement?: TrackerPlacement) {
-	const partKey = codePartAffinityKey(plan);
+	const partKey = codePartAffinityKey({
+		...plan,
+		checks: plan.checks.map((check) => {
+			const suite = check.e2eContainer?.suite;
+			if (!suite) return check;
+			const id =
+				suite === 'reports-web'
+					? 'packages/reports'
+					: suite === 'hub-web'
+						? 'packages/hub'
+						: 'e2e:container:' + suite;
+			return { ...check, id };
+		})
+	});
+	if (!placement) return undefined;
+	placement = { ...placement, ranked: placement.ranked.filter((row) => row.status === 'ok') };
 	const browser = plan.checks.some((check) => check.browser);
 	if (browser && plan.checks.some((check) => check.browser && !isContainerizedLinuxCheck(check)))
 		return undefined;

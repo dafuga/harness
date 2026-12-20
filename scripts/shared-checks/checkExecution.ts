@@ -253,5 +253,9 @@ export function candidateHostGate(plan: CheckPlan) {
 			plan.checks.some((step) => step.browser && !selected.checks.includes(step)))
 	)
 		return undefined;
-	return testFactoryPlacement(selected, local, currentCheckPlacement());
+	const memory = selected.checks.reduce(
+		(peak, step) => Math.max(peak, step.e2eContainer?.memoryMiB ?? 2048),
+		0
+	);
+	return testFactoryPlacement(selected, local, currentCheckPlacement(memory));
 }

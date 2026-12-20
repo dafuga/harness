@@ -102,8 +102,9 @@ function primaryFits(partKey = 'test:unit', gate?: HostDispatchGate): boolean {
 	const parsed = currentCheckPlacement();
 	return Boolean(parsed && selectPrimaryDispatchHost(partKey, parsed, gate).host === primary);
 }
-export function currentCheckPlacement() {
-	const placement = spawnSync(tracker, ['place', '--kind', 'build', '--json'], {
+export function currentCheckPlacement(memoryMiB?: number) {
+	const demand = memoryMiB ? ['--needs-ram', String(Math.ceil(memoryMiB / 1024))] : [];
+	const placement = spawnSync(tracker, ['place', '--kind', 'build', ...demand, '--json'], {
 		encoding: 'utf8',
 		timeout: 2_500,
 		maxBuffer: 64 * 1024,
