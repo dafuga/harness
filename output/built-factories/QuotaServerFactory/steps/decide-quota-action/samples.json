@@ -1,0 +1,359 @@
+{
+	"decide-quota-action:call": {
+		"validated-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"ownerId": "owner-greymass-ops-42",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007"
+		},
+		"validated-observations": {
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"limit": 500000,
+					"used": 87500,
+					"remaining": 412500,
+					"percentUsed": 17.5,
+					"percentRemaining": 82.5,
+					"timestamp": "2026-01-15T11:59:00.000Z",
+					"ageMs": 60000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:58:30.000Z",
+					"limit": 1000,
+					"used": 640,
+					"remaining": 360,
+					"percentUsed": 64,
+					"percentRemaining": 36,
+					"timestamp": "2026-01-15T11:58:30.000Z",
+					"ageMs": 90000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:59:30.000Z",
+					"limit": 250000,
+					"used": 31250,
+					"remaining": 218750,
+					"percentUsed": 12.5,
+					"percentRemaining": 87.5,
+					"timestamp": "2026-01-15T11:59:30.000Z",
+					"ageMs": 30000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"limit": 100000,
+					"used": 45000,
+					"remaining": 55000,
+					"percentUsed": 45,
+					"percentRemaining": 55,
+					"timestamp": "2026-01-15T11:57:00.000Z",
+					"ageMs": 180000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				}
+			]
+		},
+		"action": {
+			"type": "read",
+			"operation": "read-snapshot"
+		}
+	},
+	"decide-quota-action:call-sync": {
+		"validated-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"ownerId": "owner-greymass-ops-42",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007"
+		},
+		"validated-observations": {
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"limit": 500000,
+					"used": 87500,
+					"remaining": 412500,
+					"percentUsed": 17.5,
+					"percentRemaining": 82.5,
+					"timestamp": "2026-01-15T11:59:00.000Z",
+					"ageMs": 60000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:58:30.000Z",
+					"limit": 1000,
+					"used": 640,
+					"remaining": 360,
+					"percentUsed": 64,
+					"percentRemaining": 36,
+					"timestamp": "2026-01-15T11:58:30.000Z",
+					"ageMs": 90000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:59:30.000Z",
+					"limit": 250000,
+					"used": 31250,
+					"remaining": 218750,
+					"percentUsed": 12.5,
+					"percentRemaining": 87.5,
+					"timestamp": "2026-01-15T11:59:30.000Z",
+					"ageMs": 30000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"limit": 100000,
+					"used": 45000,
+					"remaining": 55000,
+					"percentUsed": 45,
+					"percentRemaining": 55,
+					"timestamp": "2026-01-15T11:57:00.000Z",
+					"ageMs": 180000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				}
+			]
+		},
+		"action": {
+			"type": "sync",
+			"operation": "propose-sync"
+		},
+		"trusted-receipt": {
+			"trusted": true,
+			"receiptId": "trusted-receipt-quota-rev-0007-001",
+			"status": "stored",
+			"ownerId": "owner-greymass-ops-42",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"idempotencyKey": "quota-storage-intent:owner-greymass-ops-42:quota-host-primary-01:sub-quota-2026-1842:quota-rev-0007:2026-01-15T12:00:00.000Z:Claude,Codex,Gemini,Meta:4",
+			"digest": "quota-storage-intent:owner-greymass-ops-42:quota-host-primary-01:sub-quota-2026-1842:quota-rev-0007:2026-01-15T12:00:00.000Z:Claude,Codex,Gemini,Meta:4"
+		}
+	},
+	"decide-quota-action:failure-unmatched-receipt": {
+		"validated-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"ownerId": "owner-greymass-ops-42",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007"
+		},
+		"validated-observations": {
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"limit": 500000,
+					"used": 87500,
+					"remaining": 412500,
+					"percentUsed": 17.5,
+					"percentRemaining": 82.5,
+					"timestamp": "2026-01-15T11:59:00.000Z",
+					"ageMs": 60000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:58:30.000Z",
+					"limit": 1000,
+					"used": 640,
+					"remaining": 360,
+					"percentUsed": 64,
+					"percentRemaining": 36,
+					"timestamp": "2026-01-15T11:58:30.000Z",
+					"ageMs": 90000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:59:30.000Z",
+					"limit": 250000,
+					"used": 31250,
+					"remaining": 218750,
+					"percentUsed": 12.5,
+					"percentRemaining": 87.5,
+					"timestamp": "2026-01-15T11:59:30.000Z",
+					"ageMs": 30000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"limit": 100000,
+					"used": 45000,
+					"remaining": 55000,
+					"percentUsed": 45,
+					"percentRemaining": 55,
+					"timestamp": "2026-01-15T11:57:00.000Z",
+					"ageMs": 180000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				}
+			]
+		},
+		"action": {
+			"type": "sync",
+			"operation": "propose-sync"
+		},
+		"trusted-receipt": {
+			"trusted": true,
+			"receiptId": "trusted-receipt-quota-rev-9999-001",
+			"status": "stored",
+			"ownerId": "owner-greymass-ops-42",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-9999",
+			"acknowledgedRevision": "quota-rev-9999",
+			"idempotencyKey": "quota-storage-intent:owner-greymass-ops-42:quota-host-primary-01:sub-quota-2026-1842:quota-rev-9999:2026-01-15T12:00:00.000Z:Claude,Codex,Gemini,Meta:4",
+			"digest": "quota-storage-intent:owner-greymass-ops-42:quota-host-primary-01:sub-quota-2026-1842:quota-rev-9999:2026-01-15T12:00:00.000Z:Claude,Codex,Gemini,Meta:4"
+		}
+	},
+	"decide-quota-action:failure": {
+		"validated-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"ownerId": "owner-greymass-ops-42",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-other-ops-99"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-greymass-ops-42"
+			},
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007"
+		},
+		"validated-observations": {
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"limit": 500000,
+					"used": 87500,
+					"remaining": 412500,
+					"percentUsed": 17.5,
+					"percentRemaining": 82.5,
+					"timestamp": "2026-01-15T11:59:00.000Z",
+					"ageMs": 60000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:58:30.000Z",
+					"limit": 1000,
+					"used": 640,
+					"remaining": 360,
+					"percentUsed": 64,
+					"percentRemaining": 36,
+					"timestamp": "2026-01-15T11:58:30.000Z",
+					"ageMs": 90000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:59:30.000Z",
+					"limit": 250000,
+					"used": 31250,
+					"remaining": 218750,
+					"percentUsed": 12.5,
+					"percentRemaining": 87.5,
+					"timestamp": "2026-01-15T11:59:30.000Z",
+					"ageMs": 30000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"limit": 100000,
+					"used": 45000,
+					"remaining": 55000,
+					"percentUsed": 45,
+					"percentRemaining": 55,
+					"timestamp": "2026-01-15T11:57:00.000Z",
+					"ageMs": 180000,
+					"validatedAt": "2026-01-15T12:00:00.000Z"
+				}
+			]
+		},
+		"action": {
+			"type": "read",
+			"operation": "read-snapshot"
+		},
+		"trusted-receipt": {
+			"trusted": true,
+			"receiptId": "trusted-receipt-quota-rev-0007-001",
+			"status": "stored"
+		}
+	}
+}

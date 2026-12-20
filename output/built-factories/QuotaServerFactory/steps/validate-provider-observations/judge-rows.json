@@ -1,0 +1,60 @@
+[
+	{
+		"id": "validate-provider-observations:call",
+		"lane": "call",
+		"description": "Verify validate-provider-observations returns declared outputs [validated-observations] for valid provider-readings and current-time.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"provider-readings",
+			"current-time"
+		],
+		"expectedOutputFields": [
+			"validated-observations"
+		]
+	},
+	{
+		"id": "validate-provider-observations:failure",
+		"lane": "failure",
+		"description": "Verify validate-provider-observations honors failurePolicy (stop) on error when fed provider-readings and current-time.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"provider-readings",
+			"current-time"
+		]
+	},
+	{
+		"id": "validate-provider-observations:failure-malformed-data",
+		"lane": "failure",
+		"description": "Verify validate-provider-observations rejects malformed provider-readings with MALFORMED_DATA using provider-readings and current-time.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"provider-readings",
+			"current-time"
+		]
+	},
+	{
+		"id": "validate-provider-observations:failure-out-of-range-reading",
+		"lane": "failure",
+		"description": "Verify validate-provider-observations rejects out-of-range readings in provider-readings with OUT_OF_RANGE_READING using provider-readings and current-time.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"provider-readings",
+			"current-time"
+		]
+	},
+	{
+		"id": "validate-provider-observations:failure-stale-timestamp",
+		"lane": "failure",
+		"description": "Verify validate-provider-observations rejects provider-readings with stale timestamps against current-time with STALE_TIMESTAMP using provider-readings and current-time.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"provider-readings",
+			"current-time"
+		]
+	}
+]

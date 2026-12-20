@@ -1,0 +1,267 @@
+{
+	"sanitize-quota-result:call": {
+		"quota-decision": {
+			"kind": "read",
+			"action": "read",
+			"status": "authorized-projection",
+			"ownerId": "owner-greymass-ops-42",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-0007",
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"asOf": "2026-01-15T12:00:00.000Z",
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"trustedReceiptId": "receipt-quota-0007",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:58:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 64,
+					"fiveHourRemainingPercent": 82,
+					"weekResetAt": "2026-01-19T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:00:00.000Z",
+					"weekUsedPercent": 36,
+					"fiveHourUsedPercent": 18,
+					"tokensUsed": 12345
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 71,
+					"fiveHourRemainingPercent": 58,
+					"weekResetAt": "2026-01-20T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T15:30:00.000Z",
+					"usedPercent": 42
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 45,
+					"weekResetAt": "2026-01-18T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T16:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:56:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 88,
+					"fiveHourRemainingPercent": 91,
+					"weekResetAt": "2026-01-21T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:30:00.000Z"
+				}
+			]
+		}
+	},
+	"sanitize-quota-result:failure": {
+		"quota-decision": {
+			"kind": "read",
+			"action": "read",
+			"status": "authorized-projection",
+			"ownerId": "owner-wrong-9999",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-0007",
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"asOf": "2026-01-15T12:00:00.000Z",
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"trustedReceiptId": "receipt-quota-0007",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:58:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 64,
+					"fiveHourRemainingPercent": 82,
+					"weekResetAt": "2026-01-19T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 71,
+					"fiveHourRemainingPercent": 58,
+					"weekResetAt": "2026-01-20T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T15:30:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 45,
+					"fiveHourRemainingPercent": 66,
+					"weekResetAt": "2026-01-18T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T16:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:56:00.000Z",
+					"format": "v1",
+					"trustedReceiptId": "receipt-quota-0007",
+					"weekRemainingPercent": 88,
+					"fiveHourRemainingPercent": 91,
+					"weekResetAt": "2026-01-21T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:30:00.000Z"
+				}
+			]
+		}
+	},
+	"sanitize-quota-result:transition": {
+		"quota-decision": {
+			"kind": "read",
+			"action": "read",
+			"status": "authorized-projection",
+			"ownerId": "owner-greymass-ops-42",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-0008",
+			"priorRevision": "quota-rev-0008",
+			"acknowledgedRevision": "quota-rev-0008",
+			"asOf": "2026-01-15T12:00:00.000Z",
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:58:00.000Z",
+					"format": "v1",
+					"weekRemainingPercent": 60,
+					"fiveHourRemainingPercent": 77,
+					"weekResetAt": "2026-01-19T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"format": "v1",
+					"week": {
+						"remainingPercent": 73,
+						"resetAt": "2026-01-20T12:00:00.000Z"
+					},
+					"fiveHour": {
+						"remainingPercent": 52,
+						"resetAt": "2026-01-15T15:30:00.000Z"
+					}
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T09:00:00.000Z",
+					"format": "v1",
+					"weekRemainingPercent": 45,
+					"fiveHourRemainingPercent": 66,
+					"weekResetAt": "2026-01-18T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T16:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:56:00.000Z",
+					"format": "v1",
+					"windows": [
+						{
+							"name": "week",
+							"remainingPercent": 84,
+							"resetAt": "2026-01-21T12:00:00.000Z"
+						},
+						{
+							"name": "fiveHour",
+							"remainingPercent": 90,
+							"resetAt": "2026-01-15T17:30:00.000Z"
+						}
+					]
+				}
+			]
+		}
+	},
+	"sanitize-quota-result:flow-replay": {
+		"quota-decision": {
+			"kind": "read",
+			"action": "read",
+			"status": "authorized-projection",
+			"ownerId": "owner-greymass-ops-42",
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"revision": "quota-rev-0007",
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"asOf": "2026-01-15T12:00:00.000Z",
+			"currentTime": "2026-01-15T12:00:00.000Z",
+			"validatedAt": "2026-01-15T12:00:00.000Z",
+			"count": 4,
+			"providers": [
+				"Claude",
+				"Codex",
+				"Gemini",
+				"Meta"
+			],
+			"observations": [
+				{
+					"provider": "Claude",
+					"observedAt": "2026-01-15T11:58:00.000Z",
+					"weekRemainingPercent": 64,
+					"fiveHourRemainingPercent": 82,
+					"weekResetAt": "2026-01-19T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:00:00.000Z"
+				},
+				{
+					"provider": "Codex",
+					"observedAt": "2026-01-15T11:59:00.000Z",
+					"weekRemainingPercent": 71,
+					"fiveHourRemainingPercent": 58,
+					"weekResetAt": "2026-01-20T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T15:30:00.000Z"
+				},
+				{
+					"provider": "Gemini",
+					"observedAt": "2026-01-15T11:57:00.000Z",
+					"weekRemainingPercent": 45,
+					"fiveHourRemainingPercent": 66,
+					"weekResetAt": "2026-01-18T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T16:00:00.000Z"
+				},
+				{
+					"provider": "Meta",
+					"observedAt": "2026-01-15T11:56:00.000Z",
+					"weekRemainingPercent": 88,
+					"fiveHourRemainingPercent": 91,
+					"weekResetAt": "2026-01-21T12:00:00.000Z",
+					"fiveHourResetAt": "2026-01-15T17:30:00.000Z"
+				}
+			]
+		}
+	}
+}
