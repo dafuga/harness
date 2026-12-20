@@ -27,6 +27,13 @@
 				"type": "(scope: HubScope) => Promise<void>",
 				"required": true,
 				"description": "Persists the selected scope through the workspace actions supplied by the caller."
+			},
+			{
+				"name": "hubPersonalWorkspaceNavigation.accountId",
+				"type": "() => string | undefined",
+				"required": false,
+				"default": "() => undefined",
+				"description": "Reads the signed-in account for device-local scope storage. Without an account, navigation uses the owner key."
 			}
 		],
 		"outputs": [
@@ -37,7 +44,7 @@
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "hubPersonalWorkspaceNavigation",
@@ -53,6 +60,13 @@
 						"type": "(scope: HubScope) => Promise<void>",
 						"required": true,
 						"description": "Persists the selected scope through the workspace actions supplied by the caller."
+					},
+					{
+						"name": "hubPersonalWorkspaceNavigation.accountId",
+						"type": "() => string | undefined",
+						"required": false,
+						"default": "() => undefined",
+						"description": "Reads the signed-in account for device-local scope storage. Without an account, navigation uses the owner key."
 					}
 				],
 				"outputs": [
@@ -63,7 +77,7 @@
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": []
