@@ -31,7 +31,13 @@ for (const scheme of ['light', 'dark'] as const) {
 		const tabs = await boxOf(page, '.hs-tabbar');
 		expect(tabs).toMatchObject({ x: 12, y: 772, width: 366, height: 60 });
 		expect(bar).toMatchObject({ x: 258, y: 708, width: 116, height: 52 });
-		expect((await boxOf(page, '.hs-tabbar button:first-child')).height).toBe(48);
+		const targets = page.locator('.hs-tabbar > button, .hs-tabbar > details > summary');
+		await expect(targets).toHaveCount(5);
+		for (const target of await targets.all()) {
+			const rect = (await target.boundingBox())!;
+			expect(rect.height).toBe(48);
+			expect(rect.y).toBe(tabs.y + 6);
+		}
 		expect(bar.y + bar.height).toBeLessThanOrEqual(tabs.y + 0.5);
 
 		// Scrolled to the end, the last of the page stays clear of the dock.
