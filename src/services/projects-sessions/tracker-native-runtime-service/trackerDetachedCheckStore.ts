@@ -6,6 +6,13 @@ import {
 	getDetachedCheck,
 	parseDetachedCheckHandoff
 } from './trackerDetachedChecks';
+import {
+	addsPrerequisite,
+	blockingNode,
+	carriedPrerequisites,
+	resolveReviewer,
+	reviewerToken
+} from './trackerDetachedReview';
 import type { DetachedCheckInput, DetachedCheckRecord } from './trackerDetachedChecks.types';
 
 const hour = 60 * 60_000;
@@ -30,7 +37,7 @@ function pinnedHead(value: string | null | undefined): string | null {
 	return head;
 }
 
-function validated(input: DetachedCheckInput, now: number) {
+function validated(store: TrackerPersistenceService, input: DetachedCheckInput, now: number) {
 	const owner = requiredTrimmed(input.owner, 'Detached check handoff requires a tracked owner');
 	const requestId = requiredTrimmed(
 		input.requestId,
@@ -41,9 +48,12 @@ function validated(input: DetachedCheckInput, now: number) {
 	if (input.pr != null && (!Number.isSafeInteger(input.pr) || input.pr <= 0))
 		throw new TypeError('Detached check handoff requires a valid PR number');
 	const head = pinnedHead(input.head);
+	const reviewer =
+		trimmed(input.reviewer) ??
+		resolveReviewer(store.database, reviewerToken(input.reason ?? ''), owner);
 	const reason =
-		trimmed(input.reason) ?? detachedCheckBlockReason({ requestId, pr: input.pr, owner });
-	return { owner, requestId, head, reason, recheckAt: input.recheckAt ?? now + 2 * hour };
+		trimmed(input.reason) ?? detachedCheckBlockReason({ requestId, pr: input.pr, reviewer, owner });
+	return { owner, requestId, head, reviewer, reason, recheckAt: input.recheckAt ?? now + 2 * hour };
 }
 
 function prerequisitesText(input: DetachedCheckInput, valid: ReturnType<typeof validated>): string {
@@ -53,6 +63,7 @@ function prerequisitesText(input: DetachedCheckInput, valid: ReturnType<typeof v
 		input.pr ? `PR #${input.pr}` : '',
 		valid.head ? `at ${valid.head}` : '',
 		trimmed(input.githubRun) ? `GitHub ${trimmed(input.githubRun)}` : 'GitHub checks pending',
+		valid.reviewer ? `${valid.reviewer} review pending` : '',
 		`owner ${valid.owner} owns merge readiness`
 	]
 		.filter(Boolean)
@@ -65,7 +76,7 @@ export function recordDetachedCheckHandoff(
 	input: DetachedCheckInput,
 	now: number = Date.now()
 ): DetachedCheckRecord {
-	const valid = validated(input, now);
+	const valid = validated(store, input, now);
 	ensureDetachedCheckSchema(store.database);
 	return store.commitLocal(() => {
 		upsertDetachedCheck(store, {
@@ -78,6 +89,7 @@ export function recordDetachedCheckHandoff(
 			queueHost: trimmed(input.queueHost) ?? store.node,
 			queueHome: trimmed(input.queueHome) ?? null,
 			githubRun: trimmed(input.githubRun) ?? null,
+			reviewer: valid.reviewer,
 			recheckAt: valid.recheckAt,
 			now
 		});
@@ -105,6 +117,7 @@ interface UpsertRow {
 	queueHost: string | null;
 	queueHome: string | null;
 	githubRun: string | null;
+	reviewer: string | null;
 	recheckAt: number | null;
 	now: number;
 }
@@ -114,12 +127,12 @@ function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 		.prepare(
 			`INSERT INTO tracker_detached_checks(
 				item_id, owner, repo, pr, head, request_id, queue_host, queue_home, github_run,
-				state, recheck_at, last_wakeup_key, last_alert_key, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, NULL, NULL, ?, ?)
+				reviewer, state, recheck_at, last_wakeup_key, last_alert_key, created_at, updated_at
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, NULL, NULL, ?, ?)
 			ON CONFLICT(item_id) DO UPDATE SET
 				owner = excluded.owner, repo = coalesce(excluded.repo, tracker_detached_checks.repo),
 				pr = coalesce(excluded.pr, tracker_detached_checks.pr),
-				head = coalesce(excluded.head, tracker_detached_checks.head),
+				head = excluded.head, reviewer = excluded.reviewer,
 				request_id = excluded.request_id, queue_host = excluded.queue_host,
 				queue_home = excluded.queue_home, github_run = excluded.github_run,
 				state = 'waiting', recheck_at = excluded.recheck_at,
@@ -135,6 +148,7 @@ function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 			row.queueHost,
 			row.queueHome,
 			row.githubRun,
+			row.reviewer,
 			row.recheckAt,
 			row.now,
 			row.now
@@ -147,6 +161,8 @@ interface BlockedHandoffRow {
 	blocked_owner: string | null;
 	owner: string | null;
 	repo: string | null;
+	blocked_recheck_at: string | null;
+	clocks: string | null;
 }
 
 /**
@@ -160,7 +176,8 @@ export function backfillDetachedChecks(
 	ensureDetachedCheckSchema(store.database);
 	const rows = store.database
 		.prepare(
-			`SELECT id, blocked_reason, blocked_owner, owner, repo FROM items
+			`SELECT id, blocked_reason, blocked_owner, owner, repo, blocked_recheck_at, clocks
+			FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
 			AND blocked_reason LIKE '%shared check%'`
 		)
@@ -178,20 +195,33 @@ function backfillRow(
 ): DetachedCheckRecord | undefined {
 	const parsed = parseDetachedCheckHandoff(row.blocked_reason);
 	if (!parsed) return undefined;
-	const existing = getDetachedCheck(store.database, row.id);
-	if (existing?.request_id === parsed.requestId && existing.state !== 'cleared') return existing;
+	const owner =
+		[parsed.owner, trimmed(row.blocked_owner), trimmed(row.owner)].find(Boolean) ??
+		'Chief of Staff';
+	const reviewer = resolveReviewer(store.database, parsed.reviewer, owner);
+	const existing = recordedWait(store, row.id, parsed.requestId);
+	if (existing && !addsPrerequisite(existing, { ...parsed, reviewer })) return existing;
 	upsertDetachedCheck(store, {
 		itemId: row.id,
-		owner: parsed.owner ?? trimmed(row.blocked_owner) ?? trimmed(row.owner) ?? 'Chief of Staff',
-		repo: row.repo,
+		owner,
+		...carriedPrerequisites(parsed, reviewer, existing),
+		repo: parsed.repo ?? row.repo,
 		pr: parsed.pr ?? null,
-		head: parsed.head ?? null,
 		requestId: parsed.requestId,
-		queueHost: store.node,
-		queueHome: null,
+		queueHost: existing?.queue_host ?? blockingNode(row.clocks) ?? store.node,
 		githubRun: null,
-		recheckAt: now + 2 * hour,
+		recheckAt: recheckTime(row.blocked_recheck_at, now),
 		now
 	});
 	return getDetachedCheck(store.database, row.id);
+}
+
+function recordedWait(store: TrackerPersistenceService, itemId: string, requestId: string) {
+	const stored = getDetachedCheck(store.database, itemId);
+	return stored?.request_id === requestId && stored.state !== 'cleared' ? stored : undefined;
+}
+
+function recheckTime(value: string | null, now: number): number {
+	const at = Date.parse(value ?? '');
+	return at > now ? at : now + 2 * hour;
 }
