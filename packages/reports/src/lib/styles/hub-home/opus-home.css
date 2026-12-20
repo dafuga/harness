@@ -177,8 +177,6 @@
 	.oh-two .oh-group .li {
 		padding-inline-end: 116px;
 	}
-}
-@media (max-width: 359px) {
 	.oh-two .oh-group-head {
 		flex-wrap: wrap;
 		padding-inline-end: 116px;
