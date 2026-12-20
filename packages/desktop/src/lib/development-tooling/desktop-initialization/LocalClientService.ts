@@ -39,7 +39,7 @@ const words = (error: unknown) =>
 	error instanceof Error && error.message ? error.message : 'The operation failed.';
 
 function localOperations(bridge: LocalOperationsOptions['bridge'], options: LocalClientOptions) {
-	const { auth, home, homeChat } = options.shared;
+	const { auth, home, homeChat, personalTasks } = options.shared;
 	return new LocalOperationsService({
 		bridge,
 		control: options.control,
@@ -47,7 +47,8 @@ function localOperations(bridge: LocalOperationsOptions['bridge'], options: Loca
 		homeAskDesign: auth && (({ id }) => auth.homeAskDesign(id)),
 		outgoingDrafts: auth && ((input) => auth.outgoingDrafts(input)),
 		home,
-		homeChat
+		homeChat,
+		personalTasks
 	});
 }
 

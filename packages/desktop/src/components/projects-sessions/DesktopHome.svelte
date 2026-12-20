@@ -169,6 +169,7 @@
 {/snippet}
 
 {#snippet builtTasks({ scope, preferences }: HubPageContext)}<HubBuiltTasksDuet
+		personalTasks={source.personalTasks}
 		openAsks={view.openAsks}
 		pastDue={view.pastDue}
 		schedule={view.schedule}

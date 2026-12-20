@@ -22,6 +22,7 @@ export interface LocalClientOptions {
 		auth?: NativeAuthService;
 		home?: LocalOperationsOptions['home'];
 		homeChat?: LocalOperationsOptions['homeChat'];
+		personalTasks?: LocalOperationsOptions['personalTasks'];
 	};
 	accountRequired?: boolean;
 	choose: () => Promise<string | null>;
