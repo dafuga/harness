@@ -38,6 +38,7 @@
 	} = $props();
 	provideTaskDrafts();
 	const source = hubHomeSource();
+	let composing = $state(false);
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
@@ -76,6 +77,7 @@
 			{#if splitWorkPersonal}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
+						composing = false;
 						chosen = s;
 						onScopeChange?.(s);
 						project = null;
@@ -97,12 +99,27 @@
 					></hx-button
 				>
 			{/each}
+			{#if canCreate}
+				<hx-button
+					type="button"
+					class="btn sm pri"
+					aria-expanded={composing}
+					onclick={() => (composing = !composing)}>{composing ? 'Cancel' : 'New task'}</hx-button
+				>
+			{/if}
 			{#if offerConnection}
 				<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
 					>Connect a computer</hx-a
 				>
 			{/if}
 		</hx-div>
+		{#if canCreate && composing}
+			<TaskBottomInput
+				mode="add"
+				draftKey={JSON.stringify([active, view.selected])}
+				onSubmit={submitTask}
+			/>
+		{/if}
 		<TaskBoard
 			columns={view.columns}
 			{layout}
@@ -110,17 +127,6 @@
 			{selectedId}
 			onOpen={(task) => (selectedId = task.id)}
 			{onDone}
-		/>
-		<TaskBottomInput
-			mode="add"
-			disabled={!canCreate}
-			placeholder={canCreate
-				? undefined
-				: work
-					? 'Add a task… select a project'
-					: 'Add a task… unavailable'}
-			draftKey={JSON.stringify([active, view.selected])}
-			onSubmit={submitTask}
 		/>
 	</hx-main>
 	{#if detail.selectedTask}
