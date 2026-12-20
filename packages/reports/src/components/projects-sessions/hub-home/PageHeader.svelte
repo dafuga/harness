@@ -158,3 +158,11 @@
 		{@render children?.()}
 	</hx-header>
 {/if}
+
+<style>
+	/* The embedded shell delegates its only heading to this page, even on phones. */
+	:global(.opus-tasks .head[data-harness-component='page-header'] h1) {
+		position: static;
+		clip-path: none;
+	}
+</style>
