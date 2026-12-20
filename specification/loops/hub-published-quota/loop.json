@@ -1,0 +1,67 @@
+{
+	"name": "hub-published-quota",
+	"goal": "Use newer verified owner quota readings when a linked snapshot is stale without treating cached work as fresh.",
+	"createdAt": "2026-12-20T19:11:09.094Z",
+	"updatedAt": "2026-12-20T19:12:46.241Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:12:13.224Z",
+			"evidence": "Signed-in Home showed all three subscriptions stale while its owner endpoint supplied current readings under 21 minutes old."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:12:14.040Z",
+			"evidence": "Single-source tests never supplied fresh approved readings with an older linked cache. Work freshness must remain separate."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:12:16.372Z",
+			"evidence": "Loop record 3e9fd172983 returned null instead of 54 for current owner quota plus a stale snapshot."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:12:41.366Z",
+			"evidence": "QuotaFactory merges the two owner-scoped sources by subscription and preserves the existing one-hour freshness and reset rules."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:12:46.241Z",
+			"evidence": "The original isolated regression passed at the separate fix commit."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

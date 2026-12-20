@@ -8,8 +8,8 @@ export type QuotaReading = Omit<HomeSubscription, 'provider'> & { provider: Quot
 
 const knownProviders = new Set<string>(QUOTA_PROVIDERS);
 
-function newest(readings: QuotaReading[], now: number) {
-	const subscriptions = new Map<string, QuotaReading>();
+function newest<T extends QuotaReading>(readings: T[], now: number) {
+	const subscriptions = new Map<string, T>();
 	for (const reading of readings) {
 		if (!knownProviders.has(reading.provider)) continue;
 		const key = JSON.stringify([reading.provider, reading.id]);
@@ -74,4 +74,15 @@ export function quotaSummary(readings: QuotaReading[] | null, now: number) {
 	const seen = new Set(rows.map((row) => row.provider));
 	const missing = QUOTA_PROVIDERS.filter((provider) => !seen.has(provider));
 	return { left, low: weekly.some((n) => n < 20), rows, missing };
+}
+
+export function quotaForHome(
+	local: HomeSubscription[] | null | undefined,
+	published: HomeSubscription[] | null | undefined,
+	now: number
+): HomeSubscription[] | null {
+	if (!published?.length) return local ?? published ?? null;
+	// The private publisher and the linked snapshot refresh independently.
+	// Keep the owner's newest reading per subscription without changing work freshness.
+	return newest([...(local ?? []), ...published], now);
 }

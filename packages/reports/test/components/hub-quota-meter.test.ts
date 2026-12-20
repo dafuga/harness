@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
 	QUOTA_PROVIDERS,
+	quotaForHome,
 	quotaSummary,
 	type QuotaProvider,
 	type QuotaReading
@@ -83,4 +84,21 @@ test('missing providers including Meta stay explicit and unknown providers are d
 	expect(filtered.left).toBe(80);
 	expect(filtered.rows.map((r) => r.provider)).toEqual(['meta']);
 	expect(filtered.missing).toEqual(['claude', 'codex', 'gemini']);
+});
+
+test('an older linked snapshot cannot hide fresh owner readings or double count a subscription', () => {
+	const source = (left: number, age: number) => ({
+		...reading('subscription', left, age),
+		provider: 'codex' as const
+	});
+	const cached = source(7, 3_600_001);
+	const latest = source(54, 30_000);
+	const project = (a: typeof cached, b: typeof cached) => quotaForHome([a], [b], now);
+	expect(quotaSummary(project(cached, latest), now).left).toBe(54);
+	expect(project(latest, cached)).toEqual([latest]);
+	expect(project(latest, source(99, -1))).toEqual([latest]);
+	expect(quotaForHome(null, [latest], now)).toEqual([latest]);
+	expect(quotaForHome(null, null, now)).toBeNull();
+	expect(quotaForHome([], null, now)).toEqual([]);
+	expect(cached.limits[0].left).toBe(7);
 });
