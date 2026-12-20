@@ -1,0 +1,747 @@
+{
+	"mode": "LIVE",
+	"name": "CompareFactory",
+	"model": "muse-ember-1.1",
+	"effort": "max",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "max"
+		}
+	],
+	"designPath": "designs/factories/CompareFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "FallbackUnavailableVersion",
+			"stepId": "fallback-unavailable-version",
+			"unitId": "adapter.comparefactory-fallback-unavailable-version",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When an old build or environment no longer starts (off, soon, asleep, not-live), report unavailable and offer the nearest startable build or environment.",
+				"inputs": [
+					"comparison-targets",
+					"environments",
+					"builds"
+				],
+				"outputs": [
+					"unavailable-fallback"
+				],
+				"errors": [
+					"PAGE_NOT_IN_VERSION",
+					"OLD_BUILD_UNAVAILABLE",
+					"SAME_VERSION",
+					"UNAUTHORIZED_ACCESS",
+					"REVISION_CONFLICT"
+				]
+			},
+			"dependsOn": [
+				"match-synced-page"
+			],
+			"designRowsCovered": [
+				"step:fallback-unavailable-version",
+				"flow:compare-versions-unavailable-fallback"
+			],
+			"judgeRows": [
+				{
+					"id": "fallback-unavailable-version:call-off",
+					"lane": "call",
+					"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is off, returning declared output [unavailable-fallback].",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					],
+					"expectedOutputFields": [
+						"unavailable-fallback"
+					]
+				},
+				{
+					"id": "fallback-unavailable-version:call-soon",
+					"lane": "call",
+					"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is soon, returning declared output [unavailable-fallback].",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					],
+					"expectedOutputFields": [
+						"unavailable-fallback"
+					]
+				},
+				{
+					"id": "fallback-unavailable-version:call-asleep",
+					"lane": "call",
+					"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is asleep, returning declared output [unavailable-fallback].",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					],
+					"expectedOutputFields": [
+						"unavailable-fallback"
+					]
+				},
+				{
+					"id": "fallback-unavailable-version:call-not-live",
+					"lane": "call",
+					"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is not-live, returning declared output [unavailable-fallback].",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					],
+					"expectedOutputFields": [
+						"unavailable-fallback"
+					]
+				},
+				{
+					"id": "fallback-unavailable-version:call",
+					"lane": "call",
+					"description": "Verify fallback-unavailable-version returns declared outputs [unavailable-fallback] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					],
+					"expectedOutputFields": [
+						"unavailable-fallback"
+					]
+				},
+				{
+					"id": "fallback-unavailable-version:failure",
+					"lane": "failure",
+					"description": "Verify fallback-unavailable-version honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"environments",
+						"builds"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "MatchSyncedPage",
+			"stepId": "match-synced-page",
+			"unitId": "adapter.comparefactory-match-synced-page",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When sync is on match the left page by exact name to the right page name, returning not-in-version with available left pages if absent; when sync is off clamp the left page independently and preserve the left device override.",
+				"inputs": [
+					"comparison-targets",
+					"current-page",
+					"sync-mode",
+					"left-page-override",
+					"left-device-override"
+				],
+				"outputs": [
+					"matching-page",
+					"not-in-version-fallback"
+				],
+				"errors": [
+					"PAGE_NOT_IN_VERSION",
+					"OLD_BUILD_UNAVAILABLE",
+					"SAME_VERSION",
+					"UNAUTHORIZED_ACCESS",
+					"REVISION_CONFLICT"
+				]
+			},
+			"dependsOn": [
+				"prepare-comparison"
+			],
+			"designRowsCovered": [
+				"step:match-synced-page",
+				"flow:compare-versions-synced",
+				"flow:compare-versions-unsynced"
+			],
+			"judgeRows": [
+				{
+					"id": "match-synced-page:call",
+					"lane": "call",
+					"description": "When sync-mode is on, verify match-synced-page matches the left page by exact name to the right page name using comparison-targets and current-page and returns matching-page.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"current-page",
+						"sync-mode",
+						"left-page-override",
+						"left-device-override"
+					],
+					"expectedOutputFields": [
+						"matching-page"
+					]
+				},
+				{
+					"id": "match-synced-page:call:not-in-version",
+					"lane": "call",
+					"description": "When sync-mode is on and no exact-name left page is present in comparison-targets, verify match-synced-page returns not-in-version-fallback with available left pages instead of matching-page.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"current-page",
+						"sync-mode",
+						"left-page-override",
+						"left-device-override"
+					],
+					"expectedOutputFields": [
+						"not-in-version-fallback"
+					]
+				},
+				{
+					"id": "match-synced-page:call:sync-off",
+					"lane": "call",
+					"description": "When sync-mode is off, verify match-synced-page clamps the left page independently using left-page-override and preserves the left device override from left-device-override while returning matching-page.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"current-page",
+						"sync-mode",
+						"left-page-override",
+						"left-device-override"
+					],
+					"expectedOutputFields": [
+						"matching-page"
+					]
+				},
+				{
+					"id": "match-synced-page:transition",
+					"lane": "transition",
+					"description": "Verify match-synced-page runs after prepare-comparison and transitions current-page through left-page-override using comparison-targets and sync-mode without altering left-device-override when sync is off.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"current-page",
+						"sync-mode",
+						"left-page-override",
+						"left-device-override"
+					],
+					"expectedOutputFields": [
+						"matching-page",
+						"not-in-version-fallback"
+					]
+				},
+				{
+					"id": "match-synced-page:failure",
+					"lane": "failure",
+					"description": "Verify match-synced-page honors failurePolicy (stop) on PAGE_NOT_IN_VERSION error for invalid comparison-targets, current-page, sync-mode, left-page-override, or left-device-override inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison-targets",
+						"current-page",
+						"sync-mode",
+						"left-page-override",
+						"left-device-override"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PrepareComparison",
+			"stepId": "prepare-comparison",
+			"unitId": "adapter.comparefactory-prepare-comparison",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Choose the default left version (previous prototype version, or another live non-off app environment with a different version, else older build), build both sides and picker options, and flag when both sides match the same version.",
+				"inputs": [
+					"project",
+					"right-version",
+					"left-version-key",
+					"environments",
+					"builds",
+					"prototype-versions"
+				],
+				"outputs": [
+					"comparison-targets",
+					"pickable-version-groups"
+				],
+				"errors": [
+					"PAGE_NOT_IN_VERSION",
+					"OLD_BUILD_UNAVAILABLE",
+					"SAME_VERSION",
+					"UNAUTHORIZED_ACCESS",
+					"REVISION_CONFLICT"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:prepare-comparison",
+				"flow:compare-versions-synced",
+				"flow:compare-versions-unavailable-fallback",
+				"flow:compare-versions-unsynced"
+			],
+			"judgeRows": [
+				{
+					"id": "prepare-comparison:call",
+					"lane": "call",
+					"description": "Verify prepare-comparison returns declared outputs [comparison-targets, pickable-version-groups] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					],
+					"expectedOutputFields": [
+						"comparison-targets",
+						"pickable-version-groups"
+					]
+				},
+				{
+					"id": "prepare-comparison:call:previous-prototype",
+					"lane": "call",
+					"description": "Verify default left version is the previous prototype version and comparison-targets and pickable-version-groups are returned.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					],
+					"expectedOutputFields": [
+						"comparison-targets",
+						"pickable-version-groups"
+					]
+				},
+				{
+					"id": "prepare-comparison:call:live-environment-fallback",
+					"lane": "call",
+					"description": "Verify default left version falls back to another live non-off app environment with a different version when no previous prototype version exists.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					],
+					"expectedOutputFields": [
+						"comparison-targets",
+						"pickable-version-groups"
+					]
+				},
+				{
+					"id": "prepare-comparison:call:older-build-fallback",
+					"lane": "call",
+					"description": "Verify default left version falls back to an older build when no previous prototype version or different-version live environment exists.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					],
+					"expectedOutputFields": [
+						"comparison-targets",
+						"pickable-version-groups"
+					]
+				},
+				{
+					"id": "prepare-comparison:failure:same-version",
+					"lane": "failure",
+					"description": "Verify prepare-comparison fails with SAME_VERSION when both sides match the same version.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					]
+				},
+				{
+					"id": "prepare-comparison:failure:old-build-unavailable",
+					"lane": "failure",
+					"description": "Verify prepare-comparison fails with OLD_BUILD_UNAVAILABLE when no older build is available for the default left version.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					]
+				},
+				{
+					"id": "prepare-comparison:failure:page-not-in-version",
+					"lane": "failure",
+					"description": "Verify prepare-comparison fails with PAGE_NOT_IN_VERSION when the page is not in the chosen version.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					]
+				},
+				{
+					"id": "prepare-comparison:failure:unauthorized-access",
+					"lane": "failure",
+					"description": "Verify prepare-comparison fails with UNAUTHORIZED_ACCESS when access to the project or versions is unauthorized.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					]
+				},
+				{
+					"id": "prepare-comparison:failure:revision-conflict",
+					"lane": "failure",
+					"description": "Verify prepare-comparison fails with REVISION_CONFLICT when the supplied version revisions conflict.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"right-version",
+						"left-version-key",
+						"environments",
+						"builds",
+						"prototype-versions"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "RecordLastComparison",
+			"stepId": "record-last-comparison",
+			"unitId": "adapter.comparefactory-record-last-comparison",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Save the last comparison key per project/subject with a pure revision-checked, idempotent per-device save in device memory only, never sent to the server.",
+				"inputs": [
+					"project",
+					"comparison-targets"
+				],
+				"outputs": [
+					"last-comparison-record"
+				],
+				"errors": [
+					"PAGE_NOT_IN_VERSION",
+					"OLD_BUILD_UNAVAILABLE",
+					"SAME_VERSION",
+					"UNAUTHORIZED_ACCESS",
+					"REVISION_CONFLICT"
+				]
+			},
+			"dependsOn": [
+				"fallback-unavailable-version"
+			],
+			"designRowsCovered": [
+				"step:record-last-comparison",
+				"flow:compare-versions-synced",
+				"flow:compare-versions-unavailable-fallback",
+				"flow:compare-versions-unsynced"
+			],
+			"judgeRows": [
+				{
+					"id": "record-last-comparison:call",
+					"lane": "call",
+					"description": "Verify record-last-comparison returns declared outputs [last-comparison-record] for valid inputs, saving the last comparison key per project/subject with a pure revision-checked, idempotent per-device save in device memory only, never sent to the server.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"comparison-targets"
+					],
+					"expectedOutputFields": [
+						"last-comparison-record"
+					]
+				},
+				{
+					"id": "record-last-comparison:call-tools-inputs-shape",
+					"lane": "call",
+					"description": "Verify record-last-comparison calls no server tools and performs only a pure in-memory per-device save for inputs project and comparison-targets, with no network send.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"project",
+						"comparison-targets"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"last-comparison-record"
+					]
+				},
+				{
+					"id": "record-last-comparison:failure",
+					"lane": "failure",
+					"description": "Verify record-last-comparison honors failurePolicy (stop) on error such as REVISION_CONFLICT for inputs project and comparison-targets, refusing the save without overwriting the prior last-comparison-record.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"comparison-targets"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "TrackCommentProgress",
+			"stepId": "track-comment-progress",
+			"unitId": "adapter.comparefactory-track-comment-progress",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Map a Compare comment to the 4 steps (Comment sent, Session is working/changed it, New/Version X ready, Shown in Compare / Waits for your OK) and compute the version-before comparison key.",
+				"inputs": [
+					"comments",
+					"comparison-targets"
+				],
+				"outputs": [
+					"comment-progress"
+				],
+				"errors": [
+					"PAGE_NOT_IN_VERSION",
+					"OLD_BUILD_UNAVAILABLE",
+					"SAME_VERSION",
+					"UNAUTHORIZED_ACCESS",
+					"REVISION_CONFLICT"
+				]
+			},
+			"dependsOn": [
+				"record-last-comparison"
+			],
+			"designRowsCovered": [
+				"step:track-comment-progress",
+				"flow:compare-versions-synced",
+				"flow:compare-versions-unavailable-fallback",
+				"transition:preparing-comparison->matching-page",
+				"transition:matching-page->not-in-version",
+				"transition:matching-page->fallback-unavailable-version",
+				"transition:not-in-version->recording-last-comparison",
+				"transition:fallback-unavailable-version->recording-last-comparison",
+				"transition:matching-page->recording-last-comparison",
+				"transition:recording-last-comparison->tracking-comment-progress",
+				"transition:tracking-comment-progress->comparison-ready",
+				"failure:match-synced-page",
+				"failure:fallback-unavailable-version",
+				"failure:prepare-comparison",
+				"failure:record-last-comparison",
+				"permission:read:environments-builds-prototype-versions-comments"
+			],
+			"judgeRows": [
+				{
+					"id": "track-comment-progress:call",
+					"lane": "call",
+					"description": "Verify track-comment-progress returns declared outputs [comment-progress] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comments",
+						"comparison-targets"
+					],
+					"expectedOutputFields": [
+						"comment-progress"
+					]
+				},
+				{
+					"id": "track-comment-progress:failure",
+					"lane": "failure",
+					"description": "Verify track-comment-progress honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"comments",
+						"comparison-targets"
+					]
+				},
+				{
+					"id": "track-comment-progress:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [comparison-ready].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"comments",
+						"comparison-targets"
+					]
+				},
+				{
+					"id": "track-comment-progress:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against CompareFactory.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comments",
+						"comparison-targets"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:prepare-comparison",
+			"step:match-synced-page",
+			"step:fallback-unavailable-version",
+			"step:record-last-comparison",
+			"step:track-comment-progress",
+			"transition:preparing-comparison->matching-page",
+			"transition:matching-page->not-in-version",
+			"transition:matching-page->fallback-unavailable-version",
+			"transition:not-in-version->recording-last-comparison",
+			"transition:fallback-unavailable-version->recording-last-comparison",
+			"transition:matching-page->recording-last-comparison",
+			"transition:recording-last-comparison->tracking-comment-progress",
+			"transition:tracking-comment-progress->comparison-ready",
+			"flow:compare-versions-synced",
+			"flow:compare-versions-unavailable-fallback",
+			"flow:compare-versions-unsynced",
+			"failure:match-synced-page",
+			"failure:fallback-unavailable-version",
+			"failure:prepare-comparison",
+			"failure:record-last-comparison",
+			"permission:read:environments-builds-prototype-versions-comments"
+		],
+		"coveredRows": [
+			"step:prepare-comparison",
+			"step:match-synced-page",
+			"step:fallback-unavailable-version",
+			"step:record-last-comparison",
+			"step:track-comment-progress",
+			"transition:preparing-comparison->matching-page",
+			"transition:matching-page->not-in-version",
+			"transition:matching-page->fallback-unavailable-version",
+			"transition:not-in-version->recording-last-comparison",
+			"transition:fallback-unavailable-version->recording-last-comparison",
+			"transition:matching-page->recording-last-comparison",
+			"transition:recording-last-comparison->tracking-comment-progress",
+			"transition:tracking-comment-progress->comparison-ready",
+			"flow:compare-versions-synced",
+			"flow:compare-versions-unavailable-fallback",
+			"flow:compare-versions-unsynced",
+			"failure:match-synced-page",
+			"failure:fallback-unavailable-version",
+			"failure:prepare-comparison",
+			"failure:record-last-comparison",
+			"permission:read:environments-builds-prototype-versions-comments"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "e7553dedc1949f4b5f7c0654ebb6320980e6eab334d6da0237a267b94e3c06d7",
+	"judgeContentHash": "d0b82bd6eafca5df1782b622f5e87fdebcb3add16a88afb13047550b9de2ec12",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| FallbackUnavailableVersion | adapter | factory-specific | When an old build or environment no longer starts (off, soon, asleep, not-live), report unavailable and offer the nearest startable build or environment. | match-synced-page | step:fallback-unavailable-version, flow:compare-versions-unavailable-fallback | call, failure |\n| MatchSyncedPage | adapter | factory-specific | When sync is on match the left page by exact name to the right page name, returning not-in-version with available left pages if absent; when sync is off clamp the left page independently and preserve the left device override. | prepare-comparison | step:match-synced-page, flow:compare-versions-synced, flow:compare-versions-unsynced | call, failure |\n| PrepareComparison | adapter | factory-specific | Choose the default left version (previous prototype version, or another live non-off app environment with a different version, else older build), build both sides and picker options, and flag when both sides match the same version. | — | step:prepare-comparison, flow:compare-versions-synced, flow:compare-versions-unavailable-fallback, flow:compare-versions-unsynced | call, failure |\n| RecordLastComparison | adapter | factory-specific | Save the last comparison key per project/subject with a pure revision-checked, idempotent per-device save in device memory only, never sent to the server. | fallback-unavailable-version | step:record-last-comparison, flow:compare-versions-synced, flow:compare-versions-unavailable-fallback, flow:compare-versions-unsynced | call, failure |\n| TrackCommentProgress | adapter | factory-specific | Map a Compare comment to the 4 steps (Comment sent, Session is working/changed it, New/Version X ready, Shown in Compare / Waits for your OK) and compute the version-before comparison key. | record-last-comparison | step:track-comment-progress, flow:compare-versions-synced, flow:compare-versions-unavailable-fallback, transition:preparing-comparison->matching-page, transition:matching-page->not-in-version, transition:matching-page->fallback-unavailable-version, transition:not-in-version->recording-last-comparison, transition:fallback-unavailable-version->recording-last-comparison, transition:matching-page->recording-last-comparison, transition:recording-last-comparison->tracking-comment-progress, transition:tracking-comment-progress->comparison-ready, failure:match-synced-page, failure:fallback-unavailable-version, failure:prepare-comparison, failure:record-last-comparison, permission:read:environments-builds-prototype-versions-comments | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/build-plans/factories/CompareFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/build-plans/factories/CompareFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/build-plans/factories/CompareFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/build-plans/factories/CompareFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (e7553dedc194)?",
+		"approvalHash": "e7553dedc1949f4b5f7c0654ebb6320980e6eab334d6da0237a267b94e3c06d7",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.comparefactory-prepare-comparison",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.comparefactory-match-synced-page",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.comparefactory-fallback-unavailable-version",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.comparefactory-record-last-comparison",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.comparefactory-track-comment-progress",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"paidCalls": 0
+}
