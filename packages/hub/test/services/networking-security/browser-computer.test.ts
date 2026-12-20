@@ -158,3 +158,39 @@ test('personal tasks require exactly one opted-in Mac and never fan out', async 
 	expect(a.personalTasks).toHaveBeenCalledTimes(1);
 	expect(b.personalTasks).not.toHaveBeenCalled();
 });
+
+test('opening Personal during the first Home read waits for approval without queuing writes', async () => {
+	const { promise, resolve } = Promise.withResolvers<void>();
+	const computer = {
+		home: async () => {
+			await promise;
+			return {
+				overview: { status: 'ready', projects: [], machines: [], liveSessions: 0 },
+				agents: [],
+				plans: [],
+				scheduled: [],
+				providers: { routines: null, quota: null }
+			};
+		},
+		offersPersonalTasks: true,
+		personalTasks: vi.fn(async () => 'listed')
+	};
+	const computers = [{ hostId: 'one', name: 'Mac', online: true }];
+	const api = { get: async () => ({ computers }) } as unknown as BrowserApi;
+	const linked = new LinkedHomeService(
+		api,
+		'actor',
+		() => computer as unknown as BrowserComputerService
+	);
+	const first = linked.read();
+	const list = { version: 1, action: 'list' };
+	const pending = linked.personalTasks(list);
+	expect(await linked.personalTasks({ version: 1, action: 'create' })).toMatchObject({
+		status: 'unavailable'
+	});
+	expect(computer.personalTasks).not.toHaveBeenCalled();
+	resolve();
+	await first;
+	expect(await pending).toBe('listed');
+	expect(computer.personalTasks).toHaveBeenCalledExactlyOnceWith(list);
+});

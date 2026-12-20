@@ -31,6 +31,22 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 	});
 }
 
+function summarize(
+	results: (OwnerHomeSnapshot | null)[],
+	count: number,
+	online: number,
+	listed: boolean
+): LinkedHome {
+	const snapshots = results.filter((entry): entry is OwnerHomeSnapshot => entry !== null);
+	return {
+		linked: count,
+		answered: snapshots.length,
+		snapshot:
+			snapshots.length === online ? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot)) : null,
+		...(!listed && { unlisted: true as const })
+	};
+}
+
 async function personalRequest(
 	open: Map<string, BrowserComputerService>,
 	shown: Map<string, OwnerHomeSnapshot>,
@@ -59,6 +75,7 @@ async function personalRequest(
 export class LinkedHomeService {
 	private readonly open = new Map<string, BrowserComputerService>();
 	private readonly shown = new Map<string, OwnerHomeSnapshot>();
+	private pending?: Promise<LinkedHome>;
 	private closed = false;
 	private readonly undo = taskUndo();
 
@@ -69,7 +86,13 @@ export class LinkedHomeService {
 			new BrowserComputerService(this.api, () => browserDeviceKeys(this.actor, hostId))
 	) {}
 
-	async read(): Promise<LinkedHome> {
+	read(): Promise<LinkedHome> {
+		return (this.pending ??= this.load().finally(() => {
+			this.pending = undefined;
+		}));
+	}
+
+	private async load(): Promise<LinkedHome> {
 		const listed = await this.computers();
 		const computers = listed ?? [];
 		const online = computers.filter((computer) => computer.online).slice(0, parallel);
@@ -82,23 +105,10 @@ export class LinkedHomeService {
 		this.shown.clear();
 		for (const [index, snapshot] of results.entries())
 			if (snapshot) this.shown.set(online[index].hostId, completeHomeSnapshot(snapshot));
-		const snapshots = results.filter((entry): entry is OwnerHomeSnapshot => entry !== null);
-		return {
-			linked: computers.length,
-			answered: snapshots.length,
-			snapshot:
-				snapshots.length === online.length
-					? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot))
-					: null,
-			...(!listed && { unlisted: true as const })
-		};
+		return summarize(results, computers.length, online.length, !!listed);
 	}
 
-	/**
-	 * Hands an answer or note to a computer that showed the item, over its end-to-end encrypted
-	 * connection; the Hub never reads or stores it. Null when none offers that, so nothing was
-	 * sent. Once a computer may have received it, no other path is tried.
-	 */
+	/** Once a computer may have received the message, no other path is tried. */
 	async chat(message: HomeChatInput): Promise<HomeChatReceipt | null> {
 		for (const [hostId, snapshot] of this.shown) {
 			const link = this.open.get(hostId);
@@ -133,7 +143,10 @@ export class LinkedHomeService {
 		return null;
 	}
 
-	personalTasks(input: Record<string, unknown>) {
+	async personalTasks(input: Record<string, unknown>) {
+		// A cold board can open while the Mac is still attaching. Never defer a write.
+		if (!this.closed && !this.shown.size && input.action === 'list')
+			await this.read().catch(() => null);
 		return personalRequest(this.open, this.shown, input);
 	}
 	close(): void {
