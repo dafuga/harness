@@ -129,8 +129,22 @@ export function catalogDirectory(env = process.env) {
 function catalogSource() {
 	const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 	const revision = git('rev-parse', 'HEAD');
-	if (git('status', '--porcelain', '--untracked-files=normal', ':/'))
-		throw new Error('Capture from a clean checkout into a separate temporary directory.');
+	const changes = git('status', '--porcelain', '--untracked-files=all', ':/');
+	if (changes) {
+		const paths = changes
+			.split('\n')
+			.slice(0, 4)
+			.map((line) => {
+				const relative = line.trim().replace(/^[A-Z?]{1,2} +/, '');
+				return /^(?:packages|src|output|test|\.harness)\/[\w./-]+$/.test(relative)
+					? relative.slice(0, 120)
+					: '[other file]';
+			});
+		throw new Error(
+			'Capture from a clean checkout into a separate temporary directory. Changed paths: ' +
+				paths.join(', ')
+		);
+	}
 	return { revision, tree: git('rev-parse', revision + '^{tree}') };
 }
 
