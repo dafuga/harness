@@ -5,7 +5,6 @@
 	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
-	import WayfinderMap from './WayfinderMap.svelte';
 	import PlanCard from './PlanCard.svelte';
 	let {
 		maps,
@@ -19,7 +18,6 @@
 		open: (id: string) => void;
 	} = $props();
 	const summary = $derived(planCards(plans ?? [], agents ?? [], maps));
-	const ordered = $derived(summary.cards.toSorted((a, b) => Number(b.waiting) - Number(a.waiting)));
 </script>
 
 <hx-section class="oh-page" aria-label="Plans" data-harness-component="plans-page">
@@ -31,12 +29,9 @@
 			{plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p
 		>
 		<hx-div class="cards">
-			{#each ordered as card (card.plan.id)}<PlanCard {card} {open} />{/each}
+			{#each summary.cards as card (card.plan.id)}<PlanCard {card} {open} />{/each}
 		</hx-div>
 	{/if}
-	{#if maps?.size}<hx-div class="cards"
-			>{#each [...maps.values()] as map (map.itemId)}<WayfinderMap {map} />{/each}</hx-div
-		>{/if}
 </hx-section>
 
 <style>

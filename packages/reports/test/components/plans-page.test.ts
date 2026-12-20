@@ -61,7 +61,7 @@ test('review count, progress and unique screenshots come from published plans', 
 	])
 		expect(html).toContain(value);
 	expect(html).not.toContain('example.org');
-	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Publish updates'));
+	expect(html.indexOf('Publish updates')).toBeLessThan(html.indexOf('Build the Hub'));
 	const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 	expect(text).toContain('Harness Opus · needs you Build the Hub 1 of 3 steps 1 screenshot');
 	expect(text).toContain('running Publish updates');
@@ -148,7 +148,8 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 	const url = 'https://github.com/example/hub/issues/42';
 	const maps = new Map<string, MapSummary>([
 		['active-map', { itemId: 'active-map', title: 'Ship Hub', url, progress }],
-		['draft-map', { itemId: 'draft-map', title: 'Explore ideas', url, progress }]
+		['draft-map', { itemId: 'draft-map', title: 'Explore ideas', url, progress }],
+		['unlinked-map', { itemId: 'unlinked-map', title: 'Standalone map', url, progress }]
 	]);
 	const base = { ...plan, planning: undefined, steps: [], total: 4, done: 1 };
 	const html = render(PlansPage, {
@@ -166,6 +167,8 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 	const cards = [
 		...html.matchAll(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/g)
 	].map((match) => match[0]);
+	expect(cards).toHaveLength(3);
+	expect(cards[0]).toContain('data-part="PlanCard"');
 	expect(cards[0]).toContain('aria-label="2 of 5 tickets done"');
 	expect(cards[0]).toContain('2 of 5 tickets');
 	expect(cards[0]).toContain('Wayfinder map');
@@ -181,7 +184,10 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 	expect(cards[1]).not.toMatch(/data-field="(map|step)-progress"/);
 	expect(cards[2]).toContain('data-field="step-progress"');
 	expect(cards[2]).toContain('1 of 4 steps');
-	expect(html).toContain(url);
+	expect(html).not.toContain('data-part="WayfinderMap"');
+	expect(html).not.toContain('data-harness-component="wayfinder-map"');
+	expect(html).not.toContain('Standalone map');
+	expect(html).not.toContain(url);
 	expect(html.toLowerCase()).not.toContain('feedback');
 });
 
