@@ -5,6 +5,7 @@
 	import {
 		counts,
 		iconFor,
+		platformRelease,
 		type Platform,
 		type Placement
 	} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
@@ -15,6 +16,7 @@
 		children
 	}: { p: Platform; rows: Placement[]; choose?: () => void; children?: import('svelte').Snippet } =
 		$props();
+	const release = $derived(platformRelease(p));
 </script>
 
 <hx-article class="pf-box" data-part="PlatformCard">
@@ -40,9 +42,10 @@
 		<hx-span class="pd-pill">{p.status}</hx-span>
 	</hx-div>
 	{#snippet version()}
-		{#if p.version}<hx-strong>{p.version}</hx-strong
-			>{#each [p.build, p.recordedAt].filter(Boolean) as value}
-				· {value}{/each}{:else}No version yet{/if}
+		{#if release.version}
+			<hx-strong>{release.version}</hx-strong>{#if release.details}
+				· {release.details}{/if}
+		{:else}No version yet{/if}
 	{/snippet}
 	{#if choose}
 		<hx-p>{@render version()}</hx-p>
@@ -67,6 +70,13 @@
 </hx-article>
 
 <style>
+	.pf-box {
+		overflow-wrap: anywhere;
+	}
+	.pf-head .pd-pill {
+		flex: none;
+	}
+
 	.pf-head {
 		display: flex;
 		align-items: center;

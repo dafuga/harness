@@ -1,3 +1,4 @@
+import { shortCommit } from '../../../helpers/strings/shortCommit';
 import { z } from 'zod';
 import { executeClassifyParts } from '../../../../../../output/built-factories/PlatformsFactory/steps/classify-parts/classify-parts';
 import type { ProjectPart } from './ProjectsFactory';
@@ -137,4 +138,21 @@ export function counts(rows: Placement[], id: string) {
 	return kinds
 		.map((kind) => ({ kind, n: rows.filter((r) => r.kind === kind && r.on.includes(id)).length }))
 		.filter((c) => c.n);
+}
+
+const releaseDate = new Intl.DateTimeFormat('en-GB', {
+	day: 'numeric',
+	month: 'short',
+	timeZone: 'UTC'
+});
+
+/** Shorten only a Hub-generated release stamp whose commit matches this build. */
+export function platformRelease(p: Platform) {
+	const commit = p.build && /^[0-9a-f]{40}$/i.test(p.build) ? p.build : null;
+	const stamp = p.version?.match(/^([0-9]+[.][0-9]+[.][0-9]+)-([0-9a-f]{40})[.][0-9]+$/i);
+	const version = stamp && stamp[2] === commit ? stamp[1] : p.version;
+	const build = commit ? 'Commit ' + shortCommit(commit) : p.build;
+	const date = p.recordedAt && new Date(p.recordedAt);
+	const when = date && Number.isFinite(date.getTime()) ? releaseDate.format(date) : p.recordedAt;
+	return { version, details: [build, when].filter(Boolean).join(' · ') };
 }
