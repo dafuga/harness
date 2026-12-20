@@ -1,5 +1,5 @@
 {
-	"seal": "24b9803708168abc6eaca9205103e0e16a7f0cdf923e71abfcbcf141108dc63b",
+	"seal": "44bf546b21ff7537fa114c43dc9987acb029b5f0acbcadd6fe23d00e003ed3d1",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4182,7 +4182,7 @@
 			"path": "scripts/shared-checks.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 296
+			"value": 276
 		},
 		{
 			"path": "scripts/shared-checks/checkBatching.ts",
@@ -4206,7 +4206,7 @@
 			"path": "scripts/shared-checks/checkExecution.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 286
+			"value": 285
 		},
 		{
 			"path": "scripts/shared-checks/checkExecution.ts",
@@ -4695,16 +4695,6 @@
 			"value": 230
 		},
 		{
-			"path": "src/services/projects-sessions/tracker-adapter-poll-service/readWayfinderIntake.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LinkRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-adapter-poll-service/wayfinderChartingLink.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ChartingItemRow to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/projects-sessions/tracker-hub-sync/trackerAreaClaim.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4735,14 +4725,9 @@
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PlacementCapacity to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-machine-service/trackerLaunchPlacement.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 243
+			"value": 242
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerAnswerDelivery.ts",
@@ -4751,109 +4736,16 @@
 			"value": 243
 		},
 		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerApprovalWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerApproval to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerCheckHandoffSweep.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CheckHandoffSweepOutcome to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyReport.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DependencyReportRoute to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BlockedWaitRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DependencyWaitStateInput to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerDependencyEvaluation to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerDependencyWait to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerDependencyWaitItem to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerDependencyWaitState to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 249
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedCheckAlerts.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DetachedCheckAlertInput to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedCheckAlerts.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DetachedCheckStatePatch to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedCheckStore.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BlockedHandoffRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedCheckStore.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move UpsertRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedCheckStore.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerFinishedSessions.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move OrphanedRunCandidate to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostAdmission.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 234
 		},
 		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 231
-		},
-		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 235
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogConfig.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move WatchdogConfig to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
@@ -4863,54 +4755,9 @@
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move EndedRun to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
 			"rule": "small-function",
 			"subject": "trackerHubMessageDelivery",
 			"value": 56
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ParityEntry to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ParityVerdictFile to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerOverdueRecheckEscalation.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move EscalationSource to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerPendingWakeup.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerWakeupCheck to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRelayHealth.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RelayState to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRunStalls.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Progress to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRunStalls.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Running to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRunStalls.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move StallTarget to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
@@ -4926,34 +4773,9 @@
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStallRetros.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move StallReportContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStallRetros.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 247
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStartResourceGuard.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Start to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWakeupRecord.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move WakeupRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LaunchRequest to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LaunchRequestRow to a sibling .types.ts file and import its type."
+			"value": 234
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
@@ -4963,34 +4785,9 @@
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWorkerCapabilities.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerCapabilityTaskLike to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWorkerCapabilities.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 241
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-node-service/trackerJobsLease.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Grant to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-node-service/trackerJobsLease.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Link to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-node-service/trackerJobsLease.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Term to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-node-service/trackerMacStartPermits.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerStartRecordOutcome to a sibling .types.ts file and import its type."
+			"value": 236
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
@@ -5011,25 +4808,10 @@
 			"value": 230
 		},
 		{
-			"path": "src/services/projects-sessions/tracker-supervisor-service/detachedCheckPort.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RollupEntry to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-supervisor-service/detachedCheckRecheck.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DecideContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-supervisor-service/detachedCheckRecheck.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move SweepContext to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/projects-sessions/tracker-supervisor-service/detachedCheckRecheck.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 242
+			"value": 229
 		},
 		{
 			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
@@ -5107,16 +4889,6 @@
 			"value": 226
 		},
 		{
-			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Phone to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TokenCall to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "test/credential-vault-ios-private-entry.e2e.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5165,20 +4937,10 @@
 			"value": 243
 		},
 		{
-			"path": "test/factory-four-tool-audit.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ApprovalRecord to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/factory-plan-board-capture.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Row to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "test/factory-plan-board-capture.test.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 224
+			"value": 223
 		},
 		{
 			"path": "test/factory-run-adapters.test.ts",
@@ -5270,11 +5032,6 @@
 			"value": 56
 		},
 		{
-			"path": "test/services/agents-providers/media-read-contracts.fixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move XMockState to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "test/services/execution-runtimes/private-browser-phone-binding.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5297,11 +5054,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 226
-		},
-		{
-			"path": "test/services/projects-sessions/tracker-chat-sessions.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TurnHandler to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/services/projects-sessions/tracker-check-handoff.test.ts",
@@ -5395,25 +5147,15 @@
 		},
 		{
 			"path": "test/services/projects-sessions/tracker-overdue-recheck.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Runtime to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/services/projects-sessions/tracker-overdue-recheck.test.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 228
+			"value": 227
 		},
 		{
 			"path": "test/services/projects-sessions/tracker-transcript-scan.test.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 229
-		},
-		{
-			"path": "test/services/projects-sessions/tracker-unbound-child-start.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move World to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/shared-check-batching.test.ts",
@@ -5432,11 +5174,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 231
-		},
-		{
-			"path": "test/shared-check-release-shards.test.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scenario to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/shared-check-result.fixture.ts",
@@ -5487,25 +5224,10 @@
 			"value": 226
 		},
 		{
-			"path": "test/support/credential-vault/broker.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ExecutorIngress to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/credential-vault/paypalCard.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Driver to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "test/support/credential-vault/protected-flow/disposable/resources.py",
 			"rule": "max-nesting",
 			"subject": "stage",
 			"value": 5
-		},
-		{
-			"path": "test/support/credential-vault/protected-flow/disposable/route.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Proof to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/support/credential-vault/protected-flow/runner.ts",
@@ -5514,26 +5236,10 @@
 			"value": 11
 		},
 		{
-			"path": "test/support/credential-vault/protected-flow/runner.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Fixture to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "test/support/credential-vault/protected-flow/simulator/provision.py",
 			"rule": "max-nesting",
 			"subject": "change",
 			"value": 5
-		},
-		{
-			"path": "test/support/credential-vault/protected-flow/simulator/scope.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Broker to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/pageMetricsScripts.ts",
-			"rule": "max-complexity",
-			"subject": "samplePage",
-			"value": 11
 		},
 		{
 			"path": "test/support/protectedChromeExecutor.py",
@@ -5565,48 +5271,6 @@
 			"value": 222
 		},
 		{
-			"path": "test/support/trackerDependencyWaitsFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move SeedRun to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerDependencyWaitsFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move WaitItem to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerDependencyWaitsFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move WaitWorld to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerDependencyWaitsFixture.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 231
-		},
-		{
-			"path": "test/support/trackerDetachedCheckFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DetachedWorld to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerFinishedRunFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeRunTree to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerFinishedRunFixture.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move SeededRunSpec to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/trackerFinishedRunFixture.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 233
-		},
-		{
 			"path": "test/support/trackerFleetFixture.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5635,16 +5299,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 221
-		},
-		{
-			"path": "test/support/videoCaptureReal.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Page to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "test/support/videoCaptureReal.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scope to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/tracker-adapter.e2e.test.ts",
