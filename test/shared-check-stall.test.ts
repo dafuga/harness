@@ -22,13 +22,12 @@ const script = `
 	await workCheckQueue(queue, deps(waitForAbort));
 	queue.add(request('working'));
 	await workCheckQueue(queue, deps(longStep));
-	let tip = head;
 	let runs = 0;
 	for (let i = 0; i < 24; i++) {
 		const blob = checkGit(repo, ['hash-object', '-w', '--stdin'], String(i));
-		const tree = checkGit(repo, ['mktree'], '100644 blob ' + blob + '\\ta.txt\\n');
-		tip = checkGit(repo, ['-c', 'user.name=T', '-c', 'user.email=t@e.invalid', 'commit-tree',
-			tree, '-p', tip, '-m', String(i)]);
+		const tree = checkGit(repo, ['mktree'], '100644 blob ' + blob + '\\tfile-' + i + '\\n');
+		const tip = checkGit(repo, ['-c', 'user.name=T', '-c', 'user.email=t@e.invalid', 'commit-tree',
+			tree, '-p', head, '-m', String(i)]);
 		queue.add({ ...request('backlog-' + i), commit: tip });
 	}
 	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: ++runs })));
