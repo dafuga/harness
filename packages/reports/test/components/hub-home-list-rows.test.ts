@@ -2,6 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import HubHomeReminder from '../../src/components/projects-sessions/hub-home/HubHomeReminder.svelte';
+import HubHomeBoard from '../../src/components/projects-sessions/hub-home/HubHomeBoard.svelte';
 import HubHomeBoardStrip from '../../src/components/projects-sessions/hub-home/HubHomeBoardStrip.svelte';
 import DeviceListRow from '../../src/components/accounts-access/DeviceListRow.svelte';
 
@@ -157,4 +158,18 @@ test('DeviceListRow renders Unavailable when name is missing', () => {
 	expect(body).toContain('data-harness-component="list-row"');
 	expect(body).toContain('<strong data-field="title">Unavailable</strong>');
 	expect(body).toContain('Offline');
+});
+
+test('HubHomeBoard omits the retired New task button', () => {
+	const data = boardView([]);
+	const { body } = render(HubHomeBoard, {
+		props: {
+			view: data.view,
+			open: data.open,
+			send: vi.fn(),
+			receipt: vi.fn()
+		}
+	});
+	expect(body).not.toContain('New task');
+	expect(body).not.toContain('hb-new');
 });

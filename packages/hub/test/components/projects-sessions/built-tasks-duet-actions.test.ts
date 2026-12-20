@@ -184,6 +184,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 		expect(html).not.toContain(title);
 	}
 	expect(work).not.toContain('Call dentist');
+	expect(work).not.toContain('New task');
 	expect(html).not.toContain('New task');
 	const pair = props.replyPairs![0];
 	const projected = projectTaskBoard(props, {
