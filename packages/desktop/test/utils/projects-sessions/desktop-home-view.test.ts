@@ -97,3 +97,18 @@ test('native Home does not substitute an empty agent list for a failed computer 
 	const totals = homePageData(failed, null, 'both', nativeTaskCount);
 	expect(totals).toMatchObject({ taskCount: null, agentCount: null, reminderCount: null });
 });
+
+test('native Home exposes bridge prototypeRequest only when the bridge provides it', () => {
+	const without = desktopHomeView(null, idleWorkspace, { settled: true, now: 0 });
+	expect('prototypeRequest' in (without.native ?? {})).toBe(false);
+
+	const prototypeRequest = vi.fn(async () => ({ projects: [] }));
+	const withBridge = desktopHomeView(
+		null,
+		{ ...idleWorkspace, bridge: { prototypeRequest } as never },
+		{ settled: true, now: 0 }
+	);
+	expect(
+		(withBridge.native as { prototypeRequest?: typeof prototypeRequest }).prototypeRequest
+	).toBe(prototypeRequest);
+});

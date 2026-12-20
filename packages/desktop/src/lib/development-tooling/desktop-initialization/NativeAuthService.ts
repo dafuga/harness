@@ -6,6 +6,11 @@ import { NativeSignInService } from '../../../services/accounts-access/NativeSig
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { NativeHostedStatus } from '../../../models/projects-sessions/ProjectContext.types';
 import { NativeAccountStatusService } from './NativeAccountStatusService';
+import {
+	prototypeImportCall,
+	replyLimit
+} from '../../verification-evidence/select-environment/capacitor-account-adapter/capacitorAccountCodec';
+import type { NativePrototypeRequest } from '../../../models/development-tooling/DesktopBridge.types';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 
@@ -37,22 +42,52 @@ async function readOverview(options: AuthOptions): Promise<OverviewSnapshot> {
 }
 
 /** A fixed route, using only the current native account in the main process. */
-async function outgoingDrafts(
+async function accountJson(
 	{ http, store }: AuthOptions,
-	input: Record<string, unknown>,
+	path: string,
+	request: RequestInit | undefined,
 	isCurrent: () => boolean
 ): Promise<unknown> {
 	const session = store.generation;
 	const credential = await http.authorize();
 	const sameAccount = () => isCurrent() && store.generation === session;
 	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
-	const request = Object.keys(input).length
-		? { method: 'POST', body: JSON.stringify(input) }
-		: undefined;
-	const response = await http.request(homeOutgoingPath, credential, request);
-	const result: unknown = await response.json();
+	const response = await http.request(path, credential, request);
+	const text = await response.text();
+	if (new TextEncoder().encode(text).byteLength > replyLimit)
+		throw new NativeSignInError('The Harness Hub answer exceeded the size limit.');
+	let result: unknown;
+	try {
+		result = JSON.parse(text);
+	} catch {
+		throw new NativeSignInError('The Harness Hub sent an unreadable answer.');
+	}
 	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
 	return result;
+}
+
+async function readPrototype(
+	options: AuthOptions,
+	input: Parameters<NativePrototypeRequest>[0],
+	isCurrent: () => boolean
+): Promise<unknown> {
+	const call = prototypeImportCall(input);
+	const query = call.query?.project ? `?project=${encodeURIComponent(call.query.project)}` : '';
+	const request =
+		call.method === 'POST' ? { method: 'POST', body: JSON.stringify(call.body) } : undefined;
+	return accountJson(options, `${call.path}${query}`, request, isCurrent);
+}
+
+async function logoutSession(options: AuthOptions): Promise<NativeHostedStatus> {
+	const credential = await options.store.read();
+	try {
+		if (credential?.origin === options.origin)
+			await options.http.request('/api/auth/logout', credential, { method: 'POST', body: '{}' });
+	} finally {
+		await options.store.clear();
+		await options.clearCache?.();
+	}
+	return { configured: true, state: 'signed-out' };
 }
 
 export class NativeAuthService {
@@ -77,27 +112,15 @@ export class NativeAuthService {
 	disconnect(): Promise<NativeHostedStatus> {
 		this.generation++;
 		this.signedIn = false;
-		return this.serial(async () => {
+		return this.serial(() => {
 			this.options.onDisconnect?.();
 			this.clearPending();
-			const credential = await this.options.store.read();
-			try {
-				if (credential?.origin === this.options.origin)
-					await this.options.http.request('/api/auth/logout', credential, {
-						method: 'POST',
-						body: '{}'
-					});
-			} finally {
-				await this.options.store.clear();
-				await this.options.clearCache?.();
-			}
-			return { configured: true, state: 'signed-out' };
+			return logoutSession(this.options);
 		});
 	}
 	overview(): Promise<OverviewSnapshot> {
 		return readOverview(this.options);
 	}
-
 	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		if (!/^[a-f0-9]{64}$/.test(id)) return null;
 		const generation = this.generation;
@@ -108,10 +131,21 @@ export class NativeAuthService {
 			? (value as DesignCanvasData)
 			: null;
 	}
-
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		return outgoingDrafts(this.options, input, () => this.generation === generation);
+		const request = Object.keys(input).length
+			? { method: 'POST', body: JSON.stringify(input) }
+			: undefined;
+		return accountJson(
+			this.options,
+			homeOutgoingPath,
+			request,
+			() => this.generation === generation
+		);
+	}
+	prototypeRequest(input: Parameters<NativePrototypeRequest>[0]): Promise<unknown> {
+		const generation = this.generation;
+		return readPrototype(this.options, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {
