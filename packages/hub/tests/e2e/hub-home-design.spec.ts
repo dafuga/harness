@@ -103,8 +103,14 @@ test('an almost-out limit gets one callout with what, how much and the reset', a
 });
 
 test('the phone chat step names the agent in the dialog header', async ({ page }) => {
-	const fixture = await home(page, 'default', 390);
-	await discussPlan(page, fixture);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'default');
+	await page.goto('/');
+	await page
+		.getByRole('navigation', { name: 'Main tabs' })
+		.getByRole('button', { name: 'Agents', exact: true })
+		.click();
+	await page.getByRole('button', { name: 'Details for Chief of Staff', exact: true }).click();
 	const chat = page.getByRole('dialog').filter({
 		has: page.getByRole('heading', { name: 'Chief of Staff', exact: true })
 	});
