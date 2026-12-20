@@ -8,10 +8,23 @@
 	import { planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import DetailPanel from './DetailPanel.svelte';
 	import TrackerPlanningDetails from '$reports/components/projects-sessions/TrackerPlanningDetails.svelte';
-	import type { HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HomeAgent, HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { planLabels } from './hubHomePresentation';
 
-	let { plan, close, mac = false }: { plan: HomePlan; close: () => void; mac?: boolean } = $props();
+	let {
+		plan,
+		close,
+		mac = false,
+		agents,
+		discuss
+	}: {
+		plan: HomePlan;
+		close: () => void;
+		mac?: boolean;
+		agents?: HomeAgent[] | null;
+		discuss?: (id: string) => void;
+	} = $props();
+	const agent = $derived(agents?.find((entry) => entry.name === plan.project && entry.itemId));
 	const active = $derived(
 		plan.state === 'in-progress' ? plan.steps.findIndex((step) => !step.done) : -1
 	);
@@ -45,6 +58,13 @@
 		onBack={close}
 		onClose={close}
 	>
+		{#snippet actions()}
+			{#if agent && discuss}
+				<hx-button class="po-action" type="button" onclick={() => discuss?.(agent.id)}
+					>Discuss</hx-button
+				>
+			{/if}
+		{/snippet}
 		<hx-div class="content">
 			{#key plan.id}
 				<StepList

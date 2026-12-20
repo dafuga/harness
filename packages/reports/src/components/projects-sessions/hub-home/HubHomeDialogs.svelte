@@ -67,6 +67,11 @@
 	);
 	const activePlan = $derived(plans.find((plan) => plan.id === openedPlan?.id));
 
+	function discuss(id: string) {
+		openedPlan = null;
+		open('agents', id);
+	}
+
 	function closePlan() {
 		const opener = openedPlan?.trigger;
 		openedPlan = null;
@@ -112,7 +117,13 @@
 </script>
 
 {#if directPlan}
-	<HubHomePlanDetail plan={directPlan} {close} mac={Boolean(view.native)} />
+	<HubHomePlanDetail
+		agents={view.agents}
+		{discuss}
+		plan={directPlan}
+		{close}
+		mac={Boolean(view.native)}
+	/>
 {:else}
 	<Modal
 		isOpen
@@ -195,6 +206,12 @@
 		{/key}
 	</Modal>
 	{#if selected === 'plans' && activePlan}
-		<HubHomePlanDetail plan={activePlan} close={closePlan} mac={Boolean(view.native)} />
+		<HubHomePlanDetail
+			agents={view.agents}
+			{discuss}
+			plan={activePlan}
+			close={closePlan}
+			mac={Boolean(view.native)}
+		/>
 	{/if}
 {/if}
