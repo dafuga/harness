@@ -25,7 +25,9 @@
 		const limit = 88;
 		if (text.length <= limit) return text;
 		const boundary = new Intl.Segmenter().segment(text).containing(limit)?.index ?? limit;
-		return text.slice(0, boundary).trimEnd() + '…';
+		const space = text.lastIndexOf(' ', boundary);
+		const end = space > limit / 2 ? space : boundary;
+		return text.slice(0, end).trimEnd() + '…';
 	});
 	const status = $derived(
 		source?.state === 'offline'
