@@ -21,6 +21,7 @@ async function capture(page: Page, name: string) {
 	await shot(page, `${page.viewportSize()?.width}-${name}`);
 }
 
+const widths = [1440, 768, 390];
 const screens = ['desktop', 'tablet', 'phone'].map((viewport, index) => ({
 	state: 'v001',
 	viewport,
@@ -34,18 +35,18 @@ async function checkScreenSizes(page: Page, modal: Locator, width: number) {
 	await capture(page, 'ScreenSize');
 	const picker = modal.getByRole('combobox', { name: 'Screen size' });
 	await expect(picker).toBeVisible();
+	await expect(picker.locator('..').locator('svg')).toBeVisible();
 	await expect(picker.locator('option')).toHaveText(['desktop', 'tablet', 'phone']);
-	await expect(picker.locator('option:checked')).toHaveText(
-		width === 390 ? 'phone' : width === 768 ? 'tablet' : 'desktop'
-	);
+	const active = picker.locator('option:checked');
+	await expect(active).toHaveText(screens[widths.indexOf(width)].viewport);
 	await expect(modal.locator('button[aria-pressed]')).toHaveCount(0);
 	for (const [index, key] of ['Home', 'ArrowDown', 'End'].entries()) {
 		await picker.press(key);
 		await expect(image).toHaveAttribute('src', new RegExp(screens[index].sha256));
 		await expect
 			.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
-			.toBe([1440, 768, 390][index]);
-		expect((await image.boundingBox())!.width).toBe(Math.min(width - 20, [1440, 768, 390][index]));
+			.toBe(widths[index]);
+		expect((await image.boundingBox())!.width).toBe(Math.min(width - 20, widths[index]));
 	}
 	await capture(page, 'PhoneSelection');
 }
@@ -78,7 +79,7 @@ async function mockProjects(page: Page) {
 	let opens = 0;
 	await page.route(`**/api/projects/${atlas}/image?*`, (route) => {
 		const hash = new URL(route.request().url()).searchParams.get('sha256');
-		const width = [1440, 768, 390][screens.findIndex((image) => image.sha256 === hash)];
+		const width = widths[screens.findIndex((image) => image.sha256 === hash)];
 		return route.fulfill({
 			contentType: 'image/svg+xml',
 			body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="300"><rect width="100%" height="100%" fill="#eee"/><text x="25" y="60" font-size="24">Welcome · ${width}px</text></svg>`
@@ -142,6 +143,39 @@ async function contract(page: Page, scope: Locator, id: string, name: string) {
 	await expect(part).toBeFocused();
 }
 
+async function checkPrototype(page: Page, size: (typeof sizes)[number]) {
+	const region = await navigate(page, 'Projects');
+	await region.getByRole('button', { name: 'Harness', exact: true }).click();
+	await region.getByText('Welcome', { exact: true }).click();
+	const opener = region.getByRole('button', { name: 'Open prototype' });
+	await opener.click();
+	const modal = page.getByRole('dialog', { name: 'hub.page.welcome' });
+	await expect(modal.getByText('No design images published.')).toBeVisible();
+	await capture(page, 'Prototype');
+	expect(await modal.boundingBox()).toEqual({ x: 0, y: 0, ...size });
+	await expect(modal.getByText('v001', { exact: true })).toBeVisible();
+	const back = modal.getByRole('button', { name: 'Back', exact: true });
+	const comments = modal.getByRole('button', { name: 'Comments, 0 open', exact: true });
+	await expect(back.locator('svg')).toBeVisible();
+	await expect(modal.getByRole('button', { name: /close/i })).toHaveCount(0);
+	await expect(comments.locator('svg')).toBeVisible();
+	await expect(comments).toHaveText('0');
+	await expect(comments).toHaveAttribute('aria-expanded', 'false');
+	await comments.click();
+	await expect(comments).toHaveAttribute('aria-expanded', 'true');
+	await expect(modal.getByText('This design is read-only.')).toBeVisible();
+	await comments.click();
+	await expect(modal.getByRole('region', { name: 'Comments' })).toBeHidden();
+	await checkContrast(modal.getByText('No design images published.'));
+	await back.click();
+	await expect(opener).toBeFocused();
+	await opener.press('Enter');
+	await checkScreenSizes(page, modal, size.width);
+	await page.keyboard.press('Escape');
+	await expect(modal).toBeHidden();
+	await expect(opener).toBeFocused();
+}
+
 for (const size of sizes) {
 	test.describe(`Hub navigation at ${size.width}`, () => {
 		test.use({ viewport: size, reducedMotion: 'reduce' });
@@ -171,7 +205,7 @@ for (const size of sizes) {
 			await page.evaluate(() => document.fonts.ready);
 			const box = await gate.locator('.card').boundingBox();
 			const phone = size.width === 390;
-			const top = phone ? 137 : size.width === 768 ? 183 : 152;
+			const top = ({ 390: 137, 768: 183 } as Record<number, number>)[size.width] ?? 152;
 			expect(box?.width).toBe(phone ? 358 : 500);
 			expect(Math.abs(box!.height - (phone ? 330 : 324))).toBeLessThan(4);
 			expect(Math.abs(box!.y - top)).toBeLessThan(3);
@@ -180,37 +214,7 @@ for (const size of sizes) {
 		});
 
 		test('a versioned project part opens its prototype', async ({ page }) => {
-			const region = await navigate(page, 'Projects');
-			await region.getByRole('button', { name: 'Harness', exact: true }).click();
-			await region.getByText('Welcome', { exact: true }).click();
-			const opener = region.getByRole('button', { name: 'Open prototype' });
-			await opener.click();
-			const modal = page.getByRole('dialog', { name: 'hub.page.welcome' });
-			await expect(modal.getByText('No design images published.')).toBeVisible();
-			await capture(page, 'Prototype');
-			expect(await modal.boundingBox()).toEqual({ x: 0, y: 0, ...size });
-			await expect(modal.getByText('v001', { exact: true })).toBeVisible();
-			const back = modal.getByRole('button', { name: 'Back', exact: true });
-			const comments = modal.getByRole('button', { name: 'Comments, 0 open', exact: true });
-			await expect(back.locator('svg')).toBeVisible();
-			await expect(modal.getByRole('button', { name: /close/i })).toHaveCount(0);
-			await expect(comments.locator('svg')).toBeVisible();
-			await expect(comments).toHaveText('0');
-			await expect(comments).toHaveAttribute('aria-expanded', 'false');
-			await comments.click();
-			await expect(comments).toHaveAttribute('aria-expanded', 'true');
-			await expect(modal.getByText('This design is read-only.')).toBeVisible();
-			await comments.click();
-			await expect(modal.getByRole('region', { name: 'Comments' })).toBeHidden();
-			await checkContrast(modal.getByText('No design images published.'));
-			await back.click();
-			await expect(opener).toBeFocused();
-			await opener.press('Enter');
-			await checkScreenSizes(page, modal, size.width);
-			await expect(modal).toBeVisible();
-			await page.keyboard.press('Escape');
-			await expect(modal).toBeHidden();
-			await expect(opener).toBeFocused();
+			await checkPrototype(page, size);
 		});
 	});
 }
