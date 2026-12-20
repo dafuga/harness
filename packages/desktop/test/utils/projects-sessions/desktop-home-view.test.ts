@@ -112,3 +112,19 @@ test('native Home exposes bridge prototypeRequest only when the bridge provides 
 		(withBridge.native as { prototypeRequest?: typeof prototypeRequest }).prototypeRequest
 	).toBe(prototypeRequest);
 });
+
+test('native Home exposes bridge projectPreviewRequest only when the bridge provides it', () => {
+	const without = desktopHomeView(null, idleWorkspace, { settled: true, now: 0 });
+	expect('projectPreviewRequest' in (without.native ?? {})).toBe(false);
+
+	const projectPreviewRequest = vi.fn(async () => ({ status: 200, data: {} }));
+	const withBridge = desktopHomeView(
+		null,
+		{ ...idleWorkspace, bridge: { projectPreviewRequest } as never },
+		{ settled: true, now: 0 }
+	);
+	expect(
+		(withBridge.native as { projectPreviewRequest?: typeof projectPreviewRequest })
+			.projectPreviewRequest
+	).toBe(projectPreviewRequest);
+});

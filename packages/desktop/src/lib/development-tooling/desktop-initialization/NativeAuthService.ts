@@ -10,7 +10,11 @@ import {
 	prototypeImportCall,
 	replyLimit
 } from '../../verification-evidence/select-environment/capacitor-account-adapter/capacitorAccountCodec';
-import type { NativePrototypeRequest } from '../../../models/development-tooling/DesktopBridge.types';
+import { readProjectPreview } from './readProjectPreview';
+import type {
+	NativeProjectPreviewRequest,
+	NativePrototypeRequest
+} from '../../../models/development-tooling/DesktopBridge.types';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 
@@ -146,6 +150,10 @@ export class NativeAuthService {
 	prototypeRequest(input: Parameters<NativePrototypeRequest>[0]): Promise<unknown> {
 		const generation = this.generation;
 		return readPrototype(this.options, input, () => this.generation === generation);
+	}
+	projectPreviewRequest(input: Parameters<NativeProjectPreviewRequest>[0]) {
+		const generation = this.generation;
+		return readProjectPreview(this.options, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

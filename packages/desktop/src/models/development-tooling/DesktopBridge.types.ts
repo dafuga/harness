@@ -58,7 +58,6 @@ export interface EntityQuery extends ProjectContext {
 	entityId: string;
 	commit: string;
 }
-
 export interface SourceQuery extends EntityQuery {
 	path: string;
 }
@@ -147,7 +146,7 @@ export interface ProjectRunRequest extends ProjectContext {
 	designOptions?: number;
 }
 
-/** Structural match for `PrototypeRevisionRequest` in hub-home `prototypeReview.types.ts`. */
+/** Shared request shape for imported prototype revisions. */
 export type NativePrototypeRequest = (input: {
 	method: 'GET' | 'POST';
 	project?: string;
@@ -155,6 +154,12 @@ export type NativePrototypeRequest = (input: {
 	history?: boolean;
 	body?: string;
 }) => Promise<unknown>;
+/** Shared request shape for scoped project previews. */
+export type NativeProjectPreviewRequest = (input: {
+	method: 'GET' | 'POST';
+	path: string;
+	body?: string;
+}) => Promise<{ status: number; data: unknown }>;
 
 /** What the preload script exposes as `window.harness`. Without it a page is a preview. */
 export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
@@ -175,6 +180,7 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	prototypeRequest?: NativePrototypeRequest;
+	projectPreviewRequest?: NativeProjectPreviewRequest;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;

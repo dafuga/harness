@@ -46,6 +46,7 @@ function localOperations(bridge: LocalOperationsOptions['bridge'], options: Loca
 		hubOverview: auth && (() => auth.overview()),
 		homeAskDesign: auth && (({ id }) => auth.homeAskDesign(id)),
 		prototypeRequest: auth && ((input) => auth.prototypeRequest(input)),
+		projectPreviewRequest: auth && ((input) => auth.projectPreviewRequest(input)),
 		outgoingDrafts: auth && ((input) => auth.outgoingDrafts(input)),
 		home,
 		homeChat,
@@ -59,6 +60,7 @@ function authorizeLocal(method: RemoteMethod, options: LocalClientOptions) {
 		method === 'outgoingDrafts' ||
 		method === 'homeAskDesign' ||
 		method === 'prototypeRequest' ||
+		method === 'projectPreviewRequest' ||
 		homeMethods.some((name) => name === method);
 	if (requiresAccount && !options.shared.auth?.admitted && !accountMethods.has(method))
 		throw new Error('Sign in to Harness to continue.');
