@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { setContext, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import AppearanceSettings from '$reports/components/shared-primitives/AppearanceSettings.svelte';
 	import ListGroup from './ListGroup.svelte';
@@ -22,9 +22,6 @@
 		settingsPanel?: Snippet;
 		children?: Snippet;
 	} = $props();
-
-	// The hosted account menu also appears in navigation, where it needs no device inventory.
-	setContext('hub-settings-account-panel', true);
 </script>
 
 <hx-div class="oh-page settings" data-harness-component="settings-page">

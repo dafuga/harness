@@ -208,7 +208,7 @@
 				pageHeaders={['tasks', 'reminders']}
 				pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
 			>
-				{#snippet accountPanel()}<AccountMenu />{/snippet}
+				{#snippet accountPanel()}<AccountMenu settings={{ owner: view.owner }} />{/snippet}
 				{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers /><FeedbackButton
 					/>{/snippet}
 			</HubPersonalWorkspace>
