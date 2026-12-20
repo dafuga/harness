@@ -1,0 +1,53 @@
+[
+	{
+		"id": "confirm-answer-receipt:call",
+		"lane": "call",
+		"description": "Verify confirm-answer-receipt returns declared outputs [answer] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"correlationId",
+			"routedRequestIntent",
+			"routedAnswerHostReceipt"
+		],
+		"expectedOutputFields": [
+			"answer"
+		]
+	},
+	{
+		"id": "confirm-answer-receipt:failure",
+		"lane": "failure",
+		"description": "Verify confirm-answer-receipt honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"correlationId",
+			"routedRequestIntent",
+			"routedAnswerHostReceipt"
+		]
+	},
+	{
+		"id": "confirm-answer-receipt:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [answered, rateLimited, refused].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"correlationId",
+			"routedRequestIntent",
+			"routedAnswerHostReceipt"
+		]
+	},
+	{
+		"id": "confirm-answer-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against GatewayServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"correlationId",
+			"routedRequestIntent",
+			"routedAnswerHostReceipt"
+		]
+	}
+]

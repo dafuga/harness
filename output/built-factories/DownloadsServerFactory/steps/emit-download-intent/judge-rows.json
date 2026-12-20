@@ -1,0 +1,27 @@
+[
+	{
+		"id": "emit-download-intent:call",
+		"lane": "call",
+		"description": "Verify emit-download-intent returns declared outputs [downloadIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"resolvedAsset",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"downloadIntent"
+		]
+	},
+	{
+		"id": "emit-download-intent:failure",
+		"lane": "failure",
+		"description": "Verify emit-download-intent honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"resolvedAsset",
+			"correlationId"
+		]
+	}
+]

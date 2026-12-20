@@ -1,0 +1,88 @@
+{
+	"check-scope-and-resolve-asset:call": {
+		"actor": {
+			"accountId": "actor-1001",
+			"name": "Release Viewer",
+			"type": "user"
+		},
+		"authorizedScope": {
+			"access": "public-release-download",
+			"permissions": [
+				"download:public-release"
+			],
+			"method": "GET"
+		},
+		"fileName": "harbor.dmg",
+		"correlationId": "corr-check-scope-0001",
+		"inputRecord": {
+			"hostReceipt": {
+				"correlationId": "corr-check-scope-0001",
+				"fileName": "harbor.dmg",
+				"status": "received",
+				"receiptId": "receipt-1001"
+			}
+		}
+	},
+	"check-scope-and-resolve-asset:failure-not-found": {
+		"actor": {
+			"accountId": "actor-1001",
+			"name": "Release Viewer",
+			"type": "user"
+		},
+		"authorizedScope": {
+			"access": "public-release-download",
+			"permissions": [
+				"download:public-release"
+			],
+			"method": "GET"
+		},
+		"fileName": "unknown-release-404.zip",
+		"correlationId": "corr-check-scope-0002",
+		"inputRecord": {
+			"hostReceipt": {
+				"correlationId": "corr-check-scope-0002",
+				"fileName": "unknown-release-404.zip",
+				"status": "received",
+				"receiptId": "receipt-1002"
+			}
+		}
+	},
+	"check-scope-and-resolve-asset:failure-forbidden": {
+		"actor": {
+			"accountId": "actor-1001",
+			"name": "Release Viewer",
+			"type": "user"
+		},
+		"authorizedScope": "admin-only:no-download",
+		"fileName": "harbor.dmg",
+		"correlationId": "corr-check-scope-0003",
+		"inputRecord": {
+			"hostReceipt": {
+				"correlationId": "corr-check-scope-0003",
+				"fileName": "harbor.dmg",
+				"status": "received",
+				"receiptId": "receipt-1003"
+			}
+		}
+	},
+	"check-scope-and-resolve-asset:failure-host-receipt": {
+		"actor": {
+			"accountId": "actor-1001",
+			"name": "Release Viewer",
+			"type": "user"
+		},
+		"authorizedScope": {
+			"access": "public-release-download",
+			"permissions": [
+				"download:public-release"
+			],
+			"method": "GET"
+		},
+		"fileName": "harbor.dmg",
+		"correlationId": "corr-check-scope-0004",
+		"inputRecord": {
+			"source": "host",
+			"fileName": "harbor.dmg"
+		}
+	}
+}

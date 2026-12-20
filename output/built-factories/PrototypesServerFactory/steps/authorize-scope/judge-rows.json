@@ -1,0 +1,33 @@
+[
+	{
+		"id": "authorize-scope:call",
+		"lane": "call",
+		"description": "Verify authorize-scope returns declared outputs [authorizedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"plan",
+			"operation"
+		],
+		"expectedOutputFields": [
+			"authorizedRequest"
+		]
+	},
+	{
+		"id": "authorize-scope:failure",
+		"lane": "failure",
+		"description": "Verify authorize-scope refuses with SCOPE_DENIED when actor is outside authorizedScope for the plan and operation.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"plan",
+			"operation"
+		]
+	}
+]

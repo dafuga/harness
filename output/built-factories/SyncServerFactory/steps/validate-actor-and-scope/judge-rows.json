@@ -1,0 +1,41 @@
+[
+	{
+		"id": "validate-actor-and-scope:call",
+		"lane": "call",
+		"description": "Verify validate-actor-and-scope returns declared outputs [validatedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"accountId",
+			"authorizedScope",
+			"correlationId",
+			"method",
+			"syncPath",
+			"sealedChange",
+			"sinceOrder",
+			"expectedPredecessor"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-actor-and-scope:failure",
+		"lane": "failure",
+		"description": "Verify validate-actor-and-scope refuses an invalid actor, accountId, authorizedScope, correlationId or syncPath before any read or write and returns no validatedRequest.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"accountId",
+			"authorizedScope",
+			"correlationId",
+			"method",
+			"syncPath",
+			"sealedChange",
+			"sinceOrder",
+			"expectedPredecessor"
+		]
+	}
+]

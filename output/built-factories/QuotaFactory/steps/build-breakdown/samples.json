@@ -1,0 +1,92 @@
+{
+	"build-breakdown:call": {
+		"deduplicated-readings": [
+			{
+				"subscriptionId": "sub_123",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-2",
+				"timestamp": "2026-12-20T11:00:00.000Z",
+				"plan": "pro",
+				"seats": 6,
+				"sessionPercentRemaining": 15,
+				"weeklyPercentRemaining": 42,
+				"sessionResetAt": "2026-12-20T15:00:00.000Z",
+				"weeklyResetAt": "2026-12-27T11:00:00.000Z",
+				"nextResetAt": "2026-12-20T15:00:00.000Z",
+				"status": "ready"
+			},
+			{
+				"subscriptionId": "sub_456",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-1",
+				"timestamp": "2026-12-20T09:30:00.000Z",
+				"plan": "team",
+				"seats": 3,
+				"sessionPercentRemaining": 68,
+				"weeklyPercentRemaining": 81,
+				"sessionResetAt": "2026-12-20T14:30:00.000Z",
+				"weeklyResetAt": "2026-12-27T09:30:00.000Z",
+				"nextResetAt": "2026-12-20T14:30:00.000Z",
+				"status": "ready"
+			},
+			{
+				"subscriptionId": "sub_789",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-3",
+				"timestamp": "2026-12-20T10:15:00.000Z",
+				"plan": "pro",
+				"seats": 2,
+				"readable": false,
+				"status": "not-measured"
+			}
+		]
+	},
+	"build-breakdown:failure": {},
+	"build-breakdown:transition": {
+		"deduplicated-readings": [
+			{
+				"subscriptionId": "sub_123",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-2",
+				"timestamp": "2026-12-20T11:00:00.000Z",
+				"plan": "pro",
+				"seats": 6,
+				"sessionPercentRemaining": 55,
+				"weeklyPercentRemaining": 70,
+				"sessionResetAt": "2026-12-20T15:00:00.000Z",
+				"weeklyResetAt": "2026-12-27T11:00:00.000Z",
+				"status": "ready"
+			},
+			{
+				"subscriptionId": "sub_456",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-1",
+				"timestamp": "2026-12-20T09:30:00.000Z",
+				"plan": "team",
+				"seats": 3,
+				"readable": false,
+				"status": "not-measured"
+			}
+		]
+	},
+	"build-breakdown:flow-replay": {
+		"deduplicated-readings": [
+			{
+				"subscriptionId": "sub_123",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-2",
+				"timestamp": "2026-12-20T11:00:00.000Z",
+				"plan": "pro",
+				"seats": 6
+			},
+			{
+				"subscriptionId": "sub_456",
+				"accountId": "acct_42",
+				"machineId": "laptop-mac-1",
+				"timestamp": "2026-12-20T09:30:00.000Z",
+				"plan": "team",
+				"seats": 3
+			}
+		]
+	}
+}

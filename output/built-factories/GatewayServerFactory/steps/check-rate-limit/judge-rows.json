@@ -1,0 +1,82 @@
+[
+	{
+		"id": "check-rate-limit:call",
+		"lane": "call",
+		"description": "Verify check-rate-limit allows a validated actor and scope, reads the hub_rate_limits count and serverSettings, and returns gatewayDecision with a scoped typed rateLimitIntent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"serverSettings",
+			"hubRateLimitRecord",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"gatewayDecision",
+			"rateLimitIntent"
+		]
+	},
+	{
+		"id": "check-rate-limit:refused-unauthorized",
+		"lane": "call",
+		"description": "Verify check-rate-limit refuses an unauthorized actor or scope before reading counts, returns only gatewayDecision, and emits no rateLimitIntent, arbitrary path, command, or secret.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"serverSettings",
+			"hubRateLimitRecord",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"gatewayDecision"
+		]
+	},
+	{
+		"id": "check-rate-limit:refused-rate-limited",
+		"lane": "call",
+		"description": "Verify check-rate-limit returns a wait gatewayDecision with retryAfterSeconds when the hub_rate_limits count reaches the serverSettings limit, still emitting a scoped typed rateLimitIntent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"serverSettings",
+			"hubRateLimitRecord",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"gatewayDecision",
+			"rateLimitIntent"
+		]
+	},
+	{
+		"id": "check-rate-limit:failure",
+		"lane": "failure",
+		"description": "Verify check-rate-limit fails with LIMIT_STORE_DOWN and emits no gatewayDecision or rateLimitIntent when the hub_rate_limits record cannot be read.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"serverSettings",
+			"hubRateLimitRecord",
+			"correlationId"
+		]
+	},
+	{
+		"id": "check-rate-limit:transition",
+		"lane": "transition",
+		"description": "Verify check-rate-limit consumes serverSettings from read-server-settings together with validatedRequest, hubRateLimitRecord, and correlationId to produce gatewayDecision and rateLimitIntent.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"serverSettings",
+			"hubRateLimitRecord",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"gatewayDecision",
+			"rateLimitIntent"
+		]
+	}
+]

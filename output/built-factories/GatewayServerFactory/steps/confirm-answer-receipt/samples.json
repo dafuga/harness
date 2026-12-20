@@ -1,0 +1,183 @@
+{
+	"confirm-answer-receipt:call": {
+		"correlationId": "corr-123",
+		"routedRequestIntent": {
+			"type": "routedRequestIntent",
+			"intentType": "routedRequestIntent",
+			"kind": "RouteToRightFactory",
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"scope": "resource:read",
+			"authorizedScope": "resource:read",
+			"authorizedScopes": [
+				"resource:read"
+			],
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"factoryRoute": "ResourceFactory",
+			"route": "/api/resource/resource-123",
+			"path": "/api/resource/resource-123",
+			"pathPattern": "/api/resource/:resourceId"
+		},
+		"routedAnswerHostReceipt": {
+			"type": "routedAnswerHostReceipt",
+			"receiptType": "routedAnswerHostReceipt",
+			"kind": "HostAnswerReceipt",
+			"receiptId": "receipt-123",
+			"hostReceiptId": "receipt-123",
+			"id": "receipt-123",
+			"correlationId": "corr-123",
+			"trusted": true,
+			"verified": true,
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"hostFactory": "ResourceFactory",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"actorId": "actor-1",
+			"status": "answered",
+			"state": "answered",
+			"answer": {
+				"resourceId": "resource-123",
+				"resourceType": "resource",
+				"operation": "readResource",
+				"name": "Example Resource",
+				"status": "active"
+			}
+		}
+	},
+	"confirm-answer-receipt:failure": {
+		"correlationId": "corr-123",
+		"routedRequestIntent": {
+			"type": "routedRequestIntent",
+			"intentType": "routedRequestIntent",
+			"kind": "RouteToRightFactory",
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"scope": "resource:read",
+			"authorizedScope": "resource:read",
+			"authorizedScopes": [
+				"resource:read"
+			],
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"factoryRoute": "ResourceFactory",
+			"route": "/api/resource/resource-123",
+			"path": "/api/resource/resource-123",
+			"pathPattern": "/api/resource/:resourceId"
+		},
+		"routedAnswerHostReceipt": null
+	},
+	"confirm-answer-receipt:transition": {
+		"correlationId": "corr-123",
+		"routedRequestIntent": {
+			"type": "routedRequestIntent",
+			"intentType": "routedRequestIntent",
+			"kind": "RouteToRightFactory",
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"scope": "resource:read",
+			"authorizedScope": "resource:read",
+			"authorizedScopes": [
+				"resource:read"
+			],
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"factoryRoute": "ResourceFactory",
+			"route": "/api/resource/resource-123",
+			"path": "/api/resource/resource-123",
+			"pathPattern": "/api/resource/:resourceId"
+		},
+		"routedAnswerHostReceipt": {
+			"type": "routedAnswerHostReceipt",
+			"receiptType": "routedAnswerHostReceipt",
+			"kind": "HostAnswerReceipt",
+			"receiptId": "receipt-123",
+			"hostReceiptId": "receipt-123",
+			"id": "receipt-123",
+			"correlationId": "corr-123",
+			"trusted": true,
+			"verified": true,
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"hostFactory": "ResourceFactory",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"actorId": "actor-1",
+			"status": "answered",
+			"state": "answered",
+			"answer": {
+				"resourceId": "resource-123",
+				"resourceType": "resource",
+				"operation": "readResource",
+				"name": "Example Resource",
+				"status": "active"
+			}
+		}
+	},
+	"confirm-answer-receipt:flow-replay": {
+		"correlationId": "corr-123",
+		"routedRequestIntent": {
+			"type": "routedRequestIntent",
+			"intentType": "routedRequestIntent",
+			"kind": "RouteToRightFactory",
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"scope": "resource:read",
+			"authorizedScope": "resource:read",
+			"authorizedScopes": [
+				"resource:read"
+			],
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"factoryRoute": "ResourceFactory",
+			"route": "/api/resource/resource-123",
+			"path": "/api/resource/resource-123",
+			"pathPattern": "/api/resource/:resourceId"
+		},
+		"routedAnswerHostReceipt": {
+			"type": "routedAnswerHostReceipt",
+			"receiptType": "routedAnswerHostReceipt",
+			"kind": "HostAnswerReceipt",
+			"receiptId": "receipt-123",
+			"hostReceiptId": "receipt-123",
+			"id": "receipt-123",
+			"correlationId": "corr-123",
+			"trusted": true,
+			"verified": true,
+			"factory": "ResourceFactory",
+			"targetFactory": "ResourceFactory",
+			"hostFactory": "ResourceFactory",
+			"resourceId": "resource-123",
+			"resourceType": "resource",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"actorId": "actor-1",
+			"status": "answered",
+			"state": "answered",
+			"answer": {
+				"resourceId": "resource-123",
+				"resourceType": "resource",
+				"operation": "readResource",
+				"name": "Example Resource",
+				"status": "active"
+			}
+		}
+	}
+}
