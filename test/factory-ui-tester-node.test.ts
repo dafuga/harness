@@ -96,3 +96,53 @@ test.each([
 		expect(isUiPartTesterHost()).toBe(false);
 	});
 });
+
+test('admits a primary Mac web fallback only with the matching account and live placement', async () => {
+	vi.stubEnv('GITHUB_ACTIONS', 'false');
+	await profile(generic, (path) => {
+		os.platform.mockReturnValue('darwin');
+		os.arch.mockReturnValue('arm64');
+		os.userInfo.mockReturnValue({ username: 'danielfugere', homedir: os.homedir() });
+		writeFileSync(path, primary);
+		expect(isUiPartTesterHost()).toBe(false);
+		expect(isUiPartTesterHost(() => false)).toBe(false);
+		expect(isUiPartTesterHost(() => true)).toBe(true);
+		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '0');
+		expect(isUiPartTesterHost(() => true)).toBe(false);
+		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '1');
+		os.userInfo.mockReturnValue({ username: 'danielfugere', homedir: '/wrong-home' });
+		expect(isUiPartTesterHost(() => true)).toBe(false);
+	});
+});
+
+test('web placement uses the primary only when the NUC is full and MB2 unavailable', async () => {
+	const { selectWebHost } = await import('../scripts/shared-checks/checkPrimaryHostLeases');
+	const row = (node: string, fits = true, status: 'ok' | 'offline' | 'busy' = 'ok') => ({
+		node,
+		role: 'other' as const,
+		status,
+		fits,
+		score: 1,
+		reasons: []
+	});
+	const primary = row('daniel-primary-mbp'),
+		nuc = row('dcnuc3'),
+		mac = row('harbor-mbp-2');
+	const pick = (...ranked: ReturnType<typeof row>[]) =>
+		selectWebHost(
+			'packages/hub',
+			{ kind: 'build', needs_ram_gb: 2, needs_cores: 2, recommended: null, ranked },
+			'container',
+			'page'
+		);
+	expect(pick(primary, mac, nuc)).toBe(nuc.node);
+	expect(pick({ ...nuc, fits: false }, primary, mac)).toBe(mac.node);
+	expect(pick(primary, row(mac.node, false, 'offline'), row(nuc.node, false, 'busy'))).toBe(
+		primary.node
+	);
+	expect(
+		pick({ ...primary, fits: false }, row(mac.node, false, 'offline'), { ...nuc, fits: false })
+	).toBeUndefined();
+	expect(pick(primary)).toBeUndefined();
+	expect(pick(primary, nuc, nuc, mac)).toBeUndefined();
+});

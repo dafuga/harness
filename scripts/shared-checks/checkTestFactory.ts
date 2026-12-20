@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import { codePartAffinityKey } from './checkPrimaryHostCapacity';
-import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
+import { HostLeaseTracker, selectCheckHost, selectWebHost } from './checkPrimaryHostLeases';
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
 import type { CheckPlan } from './sharedCheck.types';
 import { preferredUnitWorkers } from './checkUnitWorkers';
@@ -34,7 +34,13 @@ export function testFactoryPlacement(plan: CheckPlan, local: string, placement?:
 	const browser = plan.checks.some((check) => check.browser);
 	if (browser && plan.checks.some((check) => check.browser && !isContainerizedLinuxCheck(check)))
 		return undefined;
-	const hosts = browser && local !== 'harbor-mbp-2' ? ['dcnuc3'] : [local, 'dcnuc3'];
+	if (browser) {
+		const kind = plan.checks.find((check) => check.browser)!.command[4];
+		if (selectWebHost(partKey, placement, 'container', kind, offers.activeCounts()) !== 'dcnuc3')
+			return undefined;
+		return { partKey, hosts: ['dcnuc3'], placement, leases: offers };
+	}
+	const hosts = [local, 'dcnuc3'];
 	const choice = selectCheckHost({
 		partKey,
 		hosts,

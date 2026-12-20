@@ -12,7 +12,11 @@ import { publishNucOffer } from './checkLease';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { parseTrackerPlacement } from './checkPrimaryHostCapacity';
-import { acquireHostGateLease, selectPrimaryDispatchHost } from './checkPrimaryHostLeases';
+import {
+	acquireHostGateLease,
+	selectPrimaryDispatchHost,
+	selectWebHost
+} from './checkPrimaryHostLeases';
 import type { HostDispatchGate } from './checkPrimaryHostCapacity.types';
 import { backgroundArguments, isDedicatedRunner, validNucJob } from './checkScheduling';
 import { hasUnsafeCheckCleanup } from './checkTimeouts';
@@ -102,7 +106,15 @@ function primaryFits(partKey = 'test:unit', gate?: HostDispatchGate): boolean {
 	const parsed = currentCheckPlacement();
 	return Boolean(parsed && selectPrimaryDispatchHost(partKey, parsed, gate).host === primary);
 }
-export function currentCheckPlacement(memoryMiB?: number) {
+export function primaryWebFallback(
+	partKey: string,
+	runtime: 'container' | 'web-review',
+	kind: string,
+	memoryMiB: number
+) {
+	return selectWebHost(partKey, currentCheckPlacement(memoryMiB, true), runtime, kind) === primary;
+}
+export function currentCheckPlacement(memoryMiB?: number, includeUnavailable = false) {
 	const demand = memoryMiB ? ['--needs-ram', String(Math.ceil(memoryMiB / 1024))] : [];
 	const placement = spawnSync(tracker, ['place', '--kind', 'build', ...demand, '--json'], {
 		encoding: 'utf8',
@@ -122,7 +134,9 @@ export function currentCheckPlacement(memoryMiB?: number) {
 		)
 	)
 		return undefined;
-	return { ...parsed, ranked: parsed.ranked.filter((row) => row.status === 'ok') };
+	return includeUnavailable
+		? parsed
+		: { ...parsed, ranked: parsed.ranked.filter((row) => row.status === 'ok') };
 }
 
 function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {

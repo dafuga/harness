@@ -46,7 +46,7 @@ test.each(['module', 'page', 'factory', 'component'])(
 		const plan = JSON.parse(execFileSync('bun', command, { encoding: 'utf8' }));
 		expect(plan).toMatchObject({
 			kind,
-			hosts: ['dcnuc3', 'harbor-mbp-2'],
+			hosts: ['dcnuc3', 'harbor-mbp-2', 'daniel-primary-mbp'],
 			runtime: 'container',
 			executed: false
 		});

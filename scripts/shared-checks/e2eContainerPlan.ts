@@ -157,7 +157,8 @@ export async function runTestFactoryE2e(
 	);
 	if (check && !isContainerizedLinuxCheck(check))
 		throw new Error('Invalid suite, profile or seed.');
-	const hosts = runtime === 'container' ? ['dcnuc3', 'harbor-mbp-2'] : ['harbor-mbp-2'];
+	const hosts =
+		runtime === 'container' ? ['dcnuc3', 'harbor-mbp-2', 'daniel-primary-mbp'] : ['harbor-mbp-2'];
 	if (options.dryRun) {
 		console.log(JSON.stringify({ kind, suite, runtime, hosts, check, executed: false }));
 		return 0;
@@ -170,8 +171,15 @@ export async function runTestFactoryE2e(
 		throw new Error('Credentialed suites require a reviewed Vault adapter.');
 	const { isUiPartTesterHost } =
 		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
-	if (!isUiPartTesterHost())
-		throw new Error('Submit browser suites through the shared queue on an eligible host.');
+	if (!isUiPartTesterHost()) {
+		const { primaryWebFallback } = await import('./checkPrimaryDispatch');
+		if (
+			!isUiPartTesterHost(() =>
+				primaryWebFallback(suite, 'container', kind, check.e2eContainer!.memoryMiB)
+			)
+		)
+			throw new Error('Submit browser suites through the shared queue on an eligible host.');
+	}
 	const { runE2eContainerSuite } =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
 	const result = await runE2eContainerSuite({

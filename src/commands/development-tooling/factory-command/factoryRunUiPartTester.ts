@@ -11,7 +11,7 @@ import { saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
-import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { canRunWebReview } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -110,8 +110,8 @@ export async function runUiPartTester(
 		if (request.visualFixture !== undefined) assertUiTargetFields(facts, request['ui-part-code']);
 		const modules = components(root, input);
 		requireProof(
-			isUiPartTesterHost(),
-			'Web UI rendering requires harbor-mbp-2 or the trusted dcnuc3 worker'
+			await canRunWebReview(input.proof.part),
+			'Web UI rendering requires a trusted worker or an admitted primary Mac fallback'
 		);
 		requireProof(outDir, 'Missing run directory');
 		mkdirSync(outDir, { recursive: true });
