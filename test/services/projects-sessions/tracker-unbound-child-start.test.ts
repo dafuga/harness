@@ -70,7 +70,7 @@ const unboundAlerts = (store: TrackerPersistenceService) =>
 
 async function tick(world: World, launch: TrackerWatchdogLaunch, itemId: string) {
 	const rows = world.items.list();
-	const issues = readTrackerSessionHealth(world.store, rows, [], now).filter(
+	const issues = readTrackerSessionHealth(world.store, rows, { panes: [], now }).filter(
 		({ item_id }) => item_id === itemId
 	);
 	await applyTrackerSessionHealth(world.store, issues, { now, items: rows, launch }, signal);
@@ -116,12 +116,10 @@ test('start accepts a launchable brief, a managed run, and a recorded manual ses
 		const started = await request(`/items/${bound}/start`, { session_run: String(parentRunId) });
 		expect(started.status).toBe(200);
 		expect(store.getMeta(`${trackerSessionItemPrefix}${parentRunId}:${bound}`)).toBe(bound);
-		const issues = readTrackerSessionHealth(
-			store,
-			items.list(),
-			[pane(`auto-${parentId}-r${parentRunId}`)],
+		const issues = readTrackerSessionHealth(store, items.list(), {
+			panes: [pane(`auto-${parentId}-r${parentRunId}`)],
 			now
-		);
+		});
 		expect(issues.filter(({ item_id }) => item_id === bound)).toEqual([]);
 	} finally {
 		database.close();

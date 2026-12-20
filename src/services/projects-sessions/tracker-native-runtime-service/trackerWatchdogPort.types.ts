@@ -5,6 +5,7 @@ import type {
 	TrackerTmuxNudge,
 	TrackerTmuxNudgeResult
 } from '../../../adapters/projects-sessions/TrackerTmuxAdapter.types';
+import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
@@ -16,6 +17,8 @@ export interface TrackerWatchdogPort {
 	peers?(signal: AbortSignal): Promise<TrackerWatchdogAlert[] | undefined>;
 	close?(input: TrackerTmuxClose, signal: AbortSignal): Promise<boolean>;
 	inventory?(signal: AbortSignal): Promise<WatchdogPane[]>;
+	/** Session/window names for hand-launched ownership evidence; absent means unknown. */
+	windows?(signal: AbortSignal): Promise<readonly TrackerTmuxWindow[]>;
 	recoverIdleDraft?(pane: WatchdogPane, signal: AbortSignal): Promise<boolean>;
 	scan(signal: AbortSignal): Promise<WatchdogPane[] | null>;
 	nudge(

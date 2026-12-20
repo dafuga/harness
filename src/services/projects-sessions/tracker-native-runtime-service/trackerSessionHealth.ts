@@ -15,13 +15,15 @@ import { handLaunchNode } from './trackerHandLaunchSelection';
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
 
 export const sessionHealthInterval = recoveryGrace;
-import { paneItems, unownedPane } from './trackerSessionHealthPanes';
+import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
 export const recoveryPollInterval = 60_000;
 
 export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
 	const { host, items, panes } = snapshot;
 	const byId = new Map(items.map((item) => [item.id, item]));
-	const liveItems = new Set<string>();
+	// Manually owned work is live before any pane matching: the launcher's hand-session
+	// evidence counts even when the session name never reaches the pane scan.
+	const liveItems = new Set(handOwnedItems(items, snapshot.windows));
 	const issues: TrackerSessionHealthIssue[] = [];
 	for (const pane of panes.filter(({ live }) => live)) {
 		const associated = paneItems(snapshot, pane);

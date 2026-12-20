@@ -45,7 +45,7 @@ async function proveRecovery() {
 		const items = new TrackerItemReadRepository(store.database);
 		const item = items.getStored(itemId);
 		const orphan = observedPane('auto-noitem');
-		const issues = readTrackerSessionHealth(store, items.list(), [orphan], now);
+		const issues = readTrackerSessionHealth(store, items.list(), { panes: [orphan], now });
 		expect(issues).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -70,7 +70,7 @@ async function proveRecovery() {
 				question: 'Blocked: Cannot proceed without Daniel approving the release.'
 			}
 		});
-		expect(readTrackerSessionHealth(store, items.list(), [], now)).toContainEqual(
+		expect(readTrackerSessionHealth(store, items.list(), { panes: [], now })).toContainEqual(
 			expect.objectContaining({ item_id: itemId, kind: 'missing', recover: false })
 		);
 	} finally {
@@ -173,7 +173,7 @@ test.each([
 				const rows = items.list();
 				return applyTrackerSessionHealth(
 					store,
-					readTrackerSessionHealth(store, rows, panes, now),
+					readTrackerSessionHealth(store, rows, { panes, now }),
 					{ now, items: rows, launch },
 					signal
 				);
