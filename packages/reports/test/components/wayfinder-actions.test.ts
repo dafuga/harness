@@ -124,5 +124,5 @@ test.each([
 });
 test.each([403, 409])('does not accept a receipt on HTTP %i', async (status) => {
 	mock({ receipt }, status);
-	expect((await confirmDecision(map, answer)).error).toBeTruthy();
+	expect(await confirmDecision(map, answer)).toEqual({ error: expect.any(String) });
 });

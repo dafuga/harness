@@ -41,7 +41,7 @@
 		receipt = undefined;
 		try {
 			const result = await confirmDecision(detail, decision);
-			if (result.receipt) receipt = result.receipt;
+			if ('receipt' in result) receipt = result.receipt;
 			else error = result.error;
 		} catch {
 			error = 'Action unconfirmed. Check GitHub before trying again.';
