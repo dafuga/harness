@@ -101,3 +101,19 @@ test('approved page panels resolve every part in the right section and order', (
 	expect(parts).toContain('ImageCard');
 	expect(parts).not.toContain('ChessBoard');
 });
+
+import { projectComposition } from '../../src/lib/projects-sessions/hub-home/pageContracts';
+test('the Projects header follows the nested Platforms tab only while it has platforms', () => {
+	const header = (composition: string, platforms: boolean) =>
+		render(PageHeader, {
+			props: { title: 'Projects', composition, expanded: true },
+			context: new Map([[projectComposition, { platforms }]])
+		}).body;
+	expect(header('projects', true)).toContain(
+		'34 components · 11 app factories · 20 server factories'
+	);
+	expect(header('projects', false)).toContain(
+		'35 components · 14 app factories · 23 server factories'
+	);
+	expect(header('home', true)).toContain('28 components · 11 app factories · 18 server factories');
+});
