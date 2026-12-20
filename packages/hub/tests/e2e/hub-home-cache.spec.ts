@@ -2,9 +2,18 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { hubHomeFixture, needsYouSizes } from './hub-home-fixture';
 import { checkContrast } from './hub-workspace-fixture';
 import { captureNeedsYou } from './hub-home-capture';
+import { waitForHubStatus } from './hosted-fixture';
 import { at } from './hub-home-fixture-quota';
 
 test.setTimeout(60000);
+
+/** Wait for sign-in independently of the Home response that the test may hold. */
+async function reloadSignedHome(page: Page) {
+	await Promise.all([
+		waitForHubStatus(page, '/api/auth/status', 200),
+		page.reload({ waitUntil: 'domcontentloaded' })
+	]);
+}
 
 /** Hold the next Home read across a reload without delaying sign-in. */
 async function holdHome(page: Page) {
@@ -29,7 +38,7 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	await page.goto('/tasks');
 	await expect(count).toHaveText(/^1 open /, { timeout: 45000 });
 	snapshot.incomplete = true;
-	await page.reload({ waitUntil: 'domcontentloaded' });
+	await reloadSignedHome(page);
 	await expect(count).toHaveText(/^1 open /);
 	await expect(marker).toHaveText(/^As of /);
 	await expect(marker).toBeInViewport();
@@ -39,7 +48,7 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	snapshot.scheduled.push({ ...run, id: 'second', title: 'Review the release' });
 	const release = await holdHome(page);
 	try {
-		await page.reload({ waitUntil: 'domcontentloaded' });
+		await reloadSignedHome(page);
 		for (const [size, viewport] of Object.entries(needsYouSizes)) {
 			await page.setViewportSize(viewport);
 			await expect(count).toHaveText(/^1 open /);
@@ -81,8 +90,42 @@ async function cachedAsk(page: Page, path: string) {
 	return { ...fixture, harbor };
 }
 
+async function checkCachedPhone(page: Page) {
+	const viewport = page.viewportSize()!;
+	await page.setViewportSize(needsYouSizes.phone);
+	await expect(page.getByRole('button', { name: 'Ship harbor?', exact: true })).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+		needsYouSizes.phone.width
+	);
+	const navigation = page.getByRole('navigation', { name: 'Main tabs', exact: true });
+	expect(
+		await navigation.evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)
+	).toBe(true);
+	await captureNeedsYou(page, 'hub-home-cached-phone');
+	await page.setViewportSize(viewport);
+}
+
+async function incompleteHome(
+	page: Page,
+	{ state, snapshot }: Awaited<ReturnType<typeof hubHomeFixture>>
+) {
+	await page.route(
+		'**/api/hub-home',
+		(route) =>
+			route.fulfill({
+				json: {
+					granted: true,
+					actorId: state.actor.id,
+					snapshot: { ...snapshot, incomplete: true, agents: [], openAsks: [] }
+				}
+			}),
+		{ times: 1 }
+	);
+}
+
 test('a tapped choice is checked against live Home after restoring a cached ask', async ({
 	page,
+	browserName,
 	browserErrors,
 	baseURL
 }) => {
@@ -90,47 +133,28 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	const card = page.getByRole('button', { name: 'Ship harbor?', exact: true });
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	const homeRoute = '**/api/hub-home';
-	browserErrors.expectError({
-		type: 'console',
-		message:
-			'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
-		source: new URL('/api/hub-home', baseURL).href,
-		reason: 'The Home endpoint fails once during the Tracker outage.'
-	});
+	if (browserName === 'chromium')
+		browserErrors.expectError({
+			type: 'console',
+			message:
+				'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+			source: new URL('/api/hub-home', baseURL).href,
+			reason: 'The Home endpoint fails once during the Tracker outage.'
+		});
 	await page.route(homeRoute, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
-	await page.reload({ waitUntil: 'domcontentloaded' });
+	await Promise.all([waitForHubStatus(page, '/api/hub-home', 503), reloadSignedHome(page)]);
 	await expect(marker).toHaveText(/^As of /);
 	await expect(card).toBeVisible();
-	await page.route(
-		homeRoute,
-		(route) =>
-			route.fulfill({
-				json: {
-					granted: true,
-					actorId: fixture.state.actor.id,
-					snapshot: { ...fixture.snapshot, incomplete: true, agents: [], openAsks: [] }
-				}
-			}),
-		{ times: 1 }
-	);
-	await page.reload({ waitUntil: 'domcontentloaded' });
+	await incompleteHome(page, fixture);
+	await reloadSignedHome(page);
+	await expect(card).toBeVisible();
+	await expect(marker).toHaveText(/^As of /);
 	await captureNeedsYou(page, 'hub-home-after-incomplete');
-	await expect(card).toBeVisible();
-	await expect(marker).toHaveText(/^As of /);
 	const release = await holdHome(page);
-	await page.reload({ waitUntil: 'domcontentloaded' });
+	await reloadSignedHome(page);
 	await expect(marker).toHaveText('Updating…');
 	await captureNeedsYou(page, 'hub-home-cached');
-	const viewport = page.viewportSize()!;
-	await page.setViewportSize({ width: 390, height: 844 });
-	await expect(card).toBeVisible();
-	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-	const navigation = page.getByRole('navigation', { name: 'Main tabs', exact: true });
-	expect(
-		await navigation.evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)
-	).toBe(true);
-	await captureNeedsYou(page, 'hub-home-cached-phone');
-	await page.setViewportSize(viewport);
+	await checkCachedPhone(page);
 	await card.click();
 	const choice = page.getByRole('button', { name: /Hold harbor/ });
 	await choice.click();
@@ -154,13 +178,13 @@ test('sign-out clears Home cache and another account cannot restore it', async (
 	const release = await holdHome(page);
 	try {
 		fixture.state.actor = { ...owner, id: 'fixture-other-account', name: 'Other account' };
-		await page.reload({ waitUntil: 'domcontentloaded' });
+		await reloadSignedHome(page);
 		const account = page.getByRole('button', { name: 'Account', exact: true });
 		await expect(account).toContainText('Other account');
 		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
 
 		fixture.state.actor = owner;
-		await page.reload({ waitUntil: 'domcontentloaded' });
+		await reloadSignedHome(page);
 		await expect(account).toContainText(owner.name);
 		await expect(page.getByText('Ship harbor?', { exact: true }).first()).toBeVisible();
 		await account.click();
@@ -168,7 +192,7 @@ test('sign-out clears Home cache and another account cannot restore it', async (
 		await expect(account).toHaveCount(0);
 
 		fixture.state.signedIn = true;
-		await page.reload({ waitUntil: 'domcontentloaded' });
+		await reloadSignedHome(page);
 		await expect(account).toContainText(owner.name);
 		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
 	} finally {
