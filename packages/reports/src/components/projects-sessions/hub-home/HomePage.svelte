@@ -82,7 +82,9 @@
 			id="agents"
 			label="Agents"
 			number={data.agentCount}
-			status={data.runningCount === null ? 'Status unavailable' : data.runningCount + ' running'}
+			status={data.runningAgentCount === null
+				? 'Status unavailable'
+				: data.runningAgentCount + ' running'}
 			open={agents}
 		/>
 		<NumberTile
