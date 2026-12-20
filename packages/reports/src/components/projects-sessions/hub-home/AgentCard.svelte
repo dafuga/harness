@@ -45,8 +45,7 @@
 				type="button"
 				class="chat"
 				aria-label={'Open chat with ' + agent.name}
-				onclick={(event) => chat?.(event.currentTarget)}
-				>Open chat</hx-button
+				onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
 			>
 		{/if}
 	</hx-div>
