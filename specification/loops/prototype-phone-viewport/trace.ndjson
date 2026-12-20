@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-20T03:50:01.477Z","name":"prototype-phone-viewport","goal":"Phone opens its published image with readable controls, manual choice and missing images preserved.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T03:50:41.498Z","loop":"prototype-phone-viewport","step":"spec","evidence":"Open desktop-first 2026-12-18-built images on a phone. Show phone when present and both full labels. Keep manual choice and empty/error states."}

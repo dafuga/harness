@@ -80,3 +80,42 @@ test('native pending comments remain pending and changing workspace stops writes
 	await expect(view.comment?.('Edit', crypto.randomUUID())).rejects.toThrow('Project changed');
 	expect(addComment).toHaveBeenCalledTimes(1);
 });
+
+import { render } from 'svelte/server';
+import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
+
+const screen = vi.hoisted(() => ({ phone: false }));
+vi.mock('svelte/reactivity', async (original) => ({
+	...(await original<typeof import('svelte/reactivity')>()),
+	MediaQuery: class {
+		current = screen.phone;
+	}
+}));
+
+function canvas(phone: boolean, ...viewports: string[]) {
+	screen.phone = phone;
+	const images = viewports.map((viewport) => ({
+		state: '2026-12-18-built',
+		viewport,
+		sha256: 'b'.repeat(64),
+		bytes: 100
+	}));
+	const review = { images, messages: [], consumers: [], image: vi.fn() };
+	return render(PrototypeCanvas, { props: { review, title: selection.part } }).body;
+}
+
+test('phone prefers its published image while desktop keeps the first image', () => {
+	for (const phone of [true, false]) {
+		const html = canvas(phone, 'desktop', 'phone');
+		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
+		expect(pressed).toBe('2026-12-18-built · ' + (phone ? 'phone' : 'desktop'));
+	}
+});
+
+test('missing phone keeps the published selection and empty stays empty', () => {
+	expect(canvas(true, 'desktop', 'tablet')).toMatch(
+		/aria-pressed="true"[^>]*>2026-12-18-built · desktop/
+	);
+	expect(canvas(true, 'desktop')).toContain('Loading image');
+	expect(canvas(true)).toContain('No design images published.');
+});
