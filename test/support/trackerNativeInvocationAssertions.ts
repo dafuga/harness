@@ -9,7 +9,7 @@ export function managedTrackerTools(root: string) {
 	const previous = join(root, 'previous-harness');
 	writeFileSync(
 		previous,
-		`#!/bin/sh\nprintf '%s\\n' 'command is unavailable in native mode' >&2\nexit 1\n`,
+		`#!/bin/sh\n[ "$1" = hygiene ] && exit 0\nprintf '%s\\n' 'command is unavailable in native mode' >&2\nexit 1\n`,
 		{ mode: 0o700 }
 	);
 	symlinkSync(previous, join(tools, 'harness'));
@@ -24,7 +24,7 @@ export function verifyTrackerCliUpgrade(tools: string, nativeProfile: string) {
 	const active = join(tools, 'active-harness');
 	writeFileSync(
 		active,
-		`#!/bin/sh\n[ "$1" = tracker ] || exit 2\ncase "$2" in\nalert|host-work) printf '%s\\n' "$2 reached the active CLI";;\n*) exit 2;;\nesac\n`,
+		`#!/bin/sh\n[ "$1" = hygiene ] && exit 0\n[ "$1" = tracker ] || exit 2\ncase "$2" in\nalert|host-work) printf '%s\\n' "$2 reached the active CLI";;\n*) exit 2;;\nesac\n`,
 		{ mode: 0o700 }
 	);
 	const staged = join(tools, 'next-harness');
