@@ -79,9 +79,9 @@ async function enter(page: Page, slug: string) {
 			.getByRole('main', { name: 'Sign in to Harness' })
 			.getByRole('button', { name: 'Sign in with Google' });
 	}
-	if (slug === 'home') await page.goto('/');
+	// Load from the top after a modal so restored focus cannot scroll the next capture.
+	if (['home', 'plans', 'settings'].includes(slug)) await page.goto('/?page=' + slug);
 	else {
-		if (slug === 'plans' || slug === 'settings') await page.keyboard.press('Escape');
 		const button = page.locator(
 			slug === 'vault'
 				? 'nav button[data-action="vault"]:visible'
