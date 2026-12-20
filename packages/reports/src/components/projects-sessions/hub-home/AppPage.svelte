@@ -1,14 +1,14 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import {
-		buildAppReview,
-		computeOpenCommentCounts,
-		makeCommentSender,
-		resolveScopedComments,
-		runCommentSubmit,
-		SCREEN_SIZE_OPTIONS
-	} from './AppPage';
+	import ComparePreview from './ComparePreview.svelte';
+	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
+	import type { PreviewMotion } from './AppWindow.types';
+	let stored = $state.raw<CompareLastUsedStore>({});
+	let comparing = $state(false);
+	let comparison = $state<{ note: string; version: string; page: string }>();
+
+	import { computeOpenCommentCounts, SCREEN_SIZE_OPTIONS } from './AppPage';
 	import type { AppPageProps } from './AppPage.types';
 	import type { AppPartSelection, AppScreenSize } from './AppWindow.types';
 	import AppWindow from './AppWindow.svelte';
@@ -17,92 +17,65 @@
 	import CommentList from './CommentList.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PageHeader from './PageHeader.svelte';
-	import SettingRow from './SettingRow.svelte';
+
 	import StatusLabel from './StatusLabel.svelte';
 	import UndoMessage from './UndoMessage.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 
 	let p: AppPageProps = $props();
-	let selectedEnvId = $state<string | null>(null);
-	let previousEnvId = $state<string | null>(null);
-	let screenSizeOverride = $state<AppScreenSize | null>(null);
+	import { AppPageControls } from './appPageControls.svelte';
+	const controls = new AppPageControls();
+
 	let commentMode = $state(false);
 	let commentsOpen = $state(true);
-	let showSettings = $state(false);
+
 	let replying = $state<string>();
+	const context = $derived(replying ? '' : comparison?.note ?? '');
 	let selectedPart = $state<AppPartSelection | null>(null);
 	let currentPage = $state('');
-	let sending = $state(false);
+
 	let notice = $state('');
-	let draftsByScope = $state<Record<string, string>>({});
-	let lastProjectId: string | null = null;
+
 	$effect(() => {
-		const nextProjectId = p.projectId;
-		if (lastProjectId === null) {
-			lastProjectId = nextProjectId;
-			return;
+		if (controls.reset(p.projectId)) {
+			selectedPart = null;
+			replying = undefined;
+			currentPage = notice = '';
+			comparison = undefined;
+			comparing = false;
 		}
-		if (nextProjectId === lastProjectId) return;
-		lastProjectId = nextProjectId;
-		selectedEnvId = previousEnvId = screenSizeOverride = selectedPart = null;
-		replying = undefined;
-		currentPage = notice = '';
 	});
-
-	const screenSize = $derived<AppScreenSize>(
-		screenSizeOverride ?? p.initialScreenSize ?? 'desktop'
+	const screenSize = $derived<AppScreenSize>(controls.size ?? p.initialScreenSize ?? 'desktop');
+	const activeEnv = $derived(controls.active(p));
+	const scopeKey = $derived(
+		activeEnv ? `${p.projectId}::${activeEnv.id}::${activeEnv.version}` : ''
 	);
-	const effectiveEnvId = $derived(selectedEnvId ?? p.initialEnvironmentId ?? null);
-	const commentsMap = $derived(p.commentsByEnvironment ?? {});
-	const activeEnv = $derived(
-		p.environments.find((e) => e.id === effectiveEnvId) ?? p.environments[0] ?? null
+	const openCounts = $derived(
+		computeOpenCommentCounts(p.environments, p.commentsByEnvironment ?? {})
 	);
-	const scopeKey = $derived(activeEnv ? `${p.projectId}::${activeEnv.id}` : '');
-	const openCounts = $derived(computeOpenCommentCounts(p.environments, commentsMap));
-	const scoped = $derived(resolveScopedComments(activeEnv, commentsMap));
-	const draft = $derived(scopeKey ? (draftsByScope[scopeKey] ?? '') : '');
-	const sender = $derived(
-		makeCommentSender(p.onSubmitComment, () => ({
-			projectId: p.projectId,
-			env: activeEnv,
-			selectedPart,
-			currentPage
-		}))
-	);
-	const review = $derived(buildAppReview(activeEnv, scoped, sender));
+	const review = $derived(controls.review(p, activeEnv, selectedPart, { currentPage, comparison }));
+	$effect(() => {
+		if (scopeKey) controls.initialize(scopeKey);
+	});
 	const reload = $derived(p.onReload ? () => void p.onReload?.(activeEnv?.id) : undefined);
-
-	const setDraft = (v: string) => {
-		if (scopeKey) draftsByScope = { ...draftsByScope, [scopeKey]: v };
-	};
 	function pickEnv(nextId: string) {
-		const target = p.environments.find((env) => env.id === nextId);
-		if (!target) return;
-		if (activeEnv && activeEnv.id !== nextId) previousEnvId = activeEnv.id;
-		selectedEnvId = nextId;
+		if (!controls.pick(p, activeEnv, nextId)) return;
+		currentPage = '';
+		comparison = undefined;
 		replying = undefined;
 		selectedPart = null;
-		currentPage = '';
-		notice = `Switched to ${target.name}.`;
-		p.onPickEnvironment?.(nextId);
 	}
 	async function submitDraft() {
-		if (!draft.trim() || sending || !review?.comment || !scopeKey) return;
-		sending = true;
-		const res = await runCommentSubmit(review.comment, draft, replying);
-		sending = false;
-		if (res.ok) {
-			draftsByScope = { ...draftsByScope, [scopeKey]: '' };
+		const scope = scopeKey;
+		const result = await controls.submit(review?.comment, scope, replying ? undefined : comparison, replying);
+		if (scope !== scopeKey || !result) return;
+		if (result.ok) {
+			comparison = undefined;
+			commentMode = false;
 			replying = undefined;
 			selectedPart = null;
 		}
-		if (res.notice) notice = res.notice;
-	}
-	function undoSwitch() {
-		const prev = previousEnvId;
-		previousEnvId = null;
-		if (prev) pickEnv(prev);
-		previousEnvId = null;
+		notice = result.notice;
 	}
 	import './AppPage.css';
 </script>
@@ -114,43 +87,40 @@
 	data-project-id={p.projectId}
 	aria-label="App environment viewer"
 >
-	<PageHeader
-		title={p.projectName?.trim() || 'App'}
-		summary="Inspect each environment and leave scoped comments."
-	>
+	<PageHeader title={p.projectName?.trim() || 'App'}>
 		<hx-div class="ap-actions">
-			<hx-button
-				type="button"
+			{#if activeEnv}<hx-button
+					type="button"
+					class="ap-toggle"
+					aria-label="Compare two versions"
+					aria-pressed={comparing}
+					onclick={() => {
+						comparing = !comparing;
+						comparison = undefined;
+						commentMode = false;
+					}}>Compare</hx-button
+				>{/if}
+			<hx-select
 				class="ap-toggle"
-				aria-expanded={showSettings}
-				onclick={() => (showSettings = !showSettings)}>View options</hx-button
+				aria-label="Screen size"
+				value={screenSize}
+				onchange={(event) => (controls.size = event.currentTarget.value as AppScreenSize)}
 			>
+				{#each SCREEN_SIZE_OPTIONS as option}<hx-option value={option.value}
+						>{option.label}</hx-option
+					>{/each}
+			</hx-select>
 			<hx-button
 				type="button"
 				class="ap-toggle"
 				aria-expanded={commentsOpen}
-				onclick={() => (commentsOpen = !commentsOpen)}
-				>Comments ({review?.messages.length ?? 0})</hx-button
+				onclick={() => {
+					commentsOpen = !commentsOpen;
+					commentMode = commentsOpen;
+				}}>Comments ({review?.messages.length ?? 0})</hx-button
 			>
 		</hx-div>
 	</PageHeader>
-	{#if showSettings}
-		<hx-section class="oh-group" aria-label="Viewer options">
-			<SettingRow
-				name="Comment mode"
-				help="Pick a part inside this environment to attach a comment."
-				value={commentMode}
-				changed={(v) => (commentMode = v === true)}
-			/>
-			<SettingRow
-				name="Screen size"
-				help="Preview width inside the viewer."
-				value={screenSize}
-				options={SCREEN_SIZE_OPTIONS}
-				changed={(v) => (screenSizeOverride = v === 'phone' || v === 'tablet' ? v : 'desktop')}
-			/>
-		</hx-section>
-	{/if}
 	{#if p.error}<EmptyMessage kind="error" text={p.error} retry={reload} />
 	{:else if p.loading && !p.environments.length}<EmptyMessage
 			kind="loading"
@@ -170,27 +140,52 @@
 			onReload={reload}
 		/>
 		<hx-div class="ap-layout" class:ap-with-comments={commentsOpen}>
-			<AppWindow
-				projectId={p.projectId}
-				environment={activeEnv}
-				allowedHosts={p.allowedHosts}
-				{screenSize}
-				{commentMode}
-				openInSecureBrowser={p.openInSecureBrowser}
-				loading={p.loading}
-				{currentPage}
-				parts={p.parts}
-				onPageChange={(pg) => (currentPage = pg)}
-				onPartSelect={(sel) => {
-					if (!activeEnv || sel.environmentId !== activeEnv.id) return;
-					selectedPart = sel;
-					commentsOpen = true;
-					notice = `Picked ${sel.label ?? sel.part} in ${activeEnv.name}.`;
-				}}
-				onStartEnvironment={p.onStartEnvironment}
-				onOpenSecureBrowser={p.onOpenSecureBrowser}
-				onRetry={reload}
-			/>
+			{#snippet app(motion?: PreviewMotion, onMotion?: (value: PreviewMotion) => void)}<AppWindow
+					{motion}
+					{onMotion}
+					projectId={p.projectId}
+					environment={activeEnv}
+					allowedHosts={p.allowedHosts}
+					{screenSize}
+					{commentMode}
+					openInSecureBrowser={p.openInSecureBrowser}
+					loading={p.loading}
+					{currentPage}
+					parts={p.parts}
+					onPageChange={(pg) => (currentPage = pg)}
+					onPartSelect={(sel) => {
+						if (!activeEnv || sel.environmentId !== activeEnv.id) return;
+						selectedPart = sel;
+						commentsOpen = true;
+						notice = `Picked ${sel.label ?? sel.part} in ${activeEnv.name}.`;
+					}}
+					onStartEnvironment={p.onStartEnvironment}
+					onOpenSecureBrowser={p.onOpenSecureBrowser}
+					onRetry={reload}
+				/>
+			{/snippet}
+			{#if comparing && activeEnv}
+				{#key activeEnv.id + activeEnv.version}
+					<ComparePreview
+						projectId={p.projectId}
+						projectName={p.projectName}
+						rightKey={`e:${activeEnv.id}`}
+						allowedHosts={p.allowedHosts}
+						size={screenSize}
+						bind:stored
+						{commentMode}
+						onComment={(value, version, page) => {
+							commentsOpen = true;
+							comparison = { note: value, version, page };
+							commentMode = value.endsWith('whole page');
+							selectedPart = null;
+							replying = undefined;
+						}}
+					>
+						{#snippet children(motion, report)}{@render app(motion, report)}{/snippet}
+					</ComparePreview>
+				{/key}
+			{:else}{@render app()}{/if}
 			{#if commentsOpen && review}
 				<hx-aside class="oh-group" aria-label="Environment comments">
 					<hx-div class="ap-head">
@@ -203,16 +198,20 @@
 					{#if selectedPart?.environmentId === activeEnv?.id}<hx-p class="ap-picked"
 							>Target: {selectedPart.label ?? selectedPart.part}</hx-p
 						>{/if}
-					<CommentList
+					{#if context}<hx-p class="ap-picked">{context}</hx-p>{/if}<CommentList
 						{review}
 						bind:replying
-						bind:draft={() => draft, setDraft}
-						{sending}
+						bind:draft={controls.drafts[scopeKey]}
+						sending={controls.sending}
+						sendToSession={!!context}
 						send={submitDraft}
 					/>
 				</hx-aside>
 			{/if}
 		</hx-div>
 	{/if}
-	{#if notice}<UndoMessage message={notice} undo={previousEnvId ? undoSwitch : undefined} />{/if}
+	{#if notice}<UndoMessage
+			message={notice}
+			undo={controls.previousEnvId ? () => controls.undo(pickEnv) : undefined}
+		/>{/if}
 </hx-section>

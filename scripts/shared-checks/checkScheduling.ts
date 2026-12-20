@@ -29,7 +29,7 @@ export function checkNeedsHeavyLane(plan: CheckPlan): boolean {
 	);
 }
 
-function localCheckNode(): string {
+export function localCheckNode(): string {
 	try {
 		const tracker = JSON.parse(
 			readFileSync(join(homedir(), '.config', 'harness', 'tracker.json'), 'utf8')
@@ -52,10 +52,13 @@ export function allowsE2e(): boolean {
 	return /^(?:harbor-mbp-2|daniel-primary-mbp)(?:\.|$)/i.test(localCheckNode());
 }
 
-export function backgroundArguments(args: string[]): string[] {
+/** A shared release is meant to finish fast, so it is only lowered in priority, not throttled. */
+export function backgroundArguments(args: string[], fast = false): string[] {
 	// Keep background QoS (E-core pinning + throttled I/O) for interactive Macs, not the dedicated runner.
 	const priority =
-		process.platform === 'darwin' && !isDedicatedRunner() ? ['/usr/sbin/taskpolicy', '-b'] : [];
+		process.platform === 'darwin' && !isDedicatedRunner() && !fast
+			? ['/usr/sbin/taskpolicy', '-b']
+			: [];
 	return ['-n', String(Math.max(0, 10 - getPriority())), ...priority, ...args];
 }
 
@@ -242,6 +245,7 @@ export function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, star
 	): CheckOutcome => ({
 		status,
 		mode: plan.mode,
+		...(plan.parts && { parts: plan.parts }),
 		base: candidate.base,
 		testedCommit: candidate.commit,
 		workerRssBytes: process.memoryUsage().rss,

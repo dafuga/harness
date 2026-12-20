@@ -42,10 +42,15 @@ const bind = (
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	bind('ComputersServerFactory', ['/api/computers'], ['GET']),
 	bind('ComputersServerFactory', ['/api/computers/[id]/mode'], ['POST']),
-	bind('AppsServerFactory', ['/api/projects/[project]/apps'], ['GET']),
+	bind(
+		'AppsServerFactory',
+		['/api/projects/[project]/apps', '/api/projects/[project]/apps/builds'],
+		['GET']
+	),
 	bind(
 		'AppsServerFactory',
 		[
+			'/api/projects/[project]/apps/builds/[version]/open',
 			'/api/projects/[project]/apps/[env]/open',
 			'/api/projects/[project]/apps/[env]/start',
 			'/api/projects/[project]/apps/[env]/release'

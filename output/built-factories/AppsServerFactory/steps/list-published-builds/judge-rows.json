@@ -1,0 +1,38 @@
+[
+	{
+		"id": "list-published-builds:call",
+		"lane": "call",
+		"description": "Verify list-published-builds returns build-list newest-first from owner-scoped project data, marking matching environments and safe HTTPS openability.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project"
+		],
+		"expectedOutputFields": [
+			"build-list"
+		]
+	},
+	{
+		"id": "list-published-builds:call-unopenable",
+		"lane": "call",
+		"description": "Verify list-published-builds still returns build-list when a build cannot start, marking it unopenable with nearestOpenableVersion.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project"
+		],
+		"expectedOutputFields": [
+			"build-list"
+		]
+	},
+	{
+		"id": "list-published-builds:failure",
+		"lane": "failure",
+		"description": "Verify list-published-builds honors failurePolicy (stop) on error such as PROJECT_NOT_FOUND and returns no build-list.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project"
+		]
+	}
+]

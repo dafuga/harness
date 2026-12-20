@@ -49,7 +49,8 @@ export function impossibleRequest(
 		request.memoryMiB * mib > sample.memoryTotalBytes - memoryReserve(sample, config)
 	);
 }
-/** Reservations deliberately remain additional to observed load: a newly admitted task may not be busy yet. */
+/** A started task needs this long before the measured load shows what it uses. */
+const warmUpMs = 30_000;
 export function resourcePolicy(
 	jobs: ResourceJob[],
 	sample: ResourceSnapshot,
@@ -71,14 +72,29 @@ export function resourcePolicy(
 		cpu: sample.cpuAvailableCores - (sample.usableCores * config.cpuReservePercent) / 100,
 		memory: sample.memoryAvailableBytes - memoryReserve(sample, config)
 	};
-	const granted = grantPool(roots, available.cpu, available.memory);
+	const capacity = sample.usableCores * (1 - config.cpuReservePercent / 100);
+	const cpu = poolCpu(roots, { measured: available.cpu, capacity }, now);
+	const granted = grantPool(roots, cpu, available.memory);
 	for (const job of roots) if (granted.includes(job.id)) spend(job, available);
 	granted.push(...grantChildren(admitted, available));
 	return { granted, reason: granted.length ? null : 'Waiting for CPU and memory reservations' };
 }
+/**
+ * CPU left for new tasks. Measured load already includes a busy task, so only a task that is still
+ * starting is subtracted from it. All reservations together still never exceed the computer.
+ */
+function poolCpu(jobs: ResourceJob[], room: { measured: number; capacity: number }, now: number) {
+	const running = jobs.filter((job) => job.state === 'running');
+	const reserved = (list: ResourceJob[]) => list.reduce((sum, job) => sum + job.cpus, 0);
+	const starting = running.filter((job) => {
+		const age = now - Date.parse(job.workerStarted ?? '');
+		return !(age >= warmUpMs);
+	});
+	return Math.min(room.measured - reserved(starting), room.capacity - reserved(running));
+}
+/** Memory stays additional to the measured use, because a task's use keeps growing. */
 function grantPool(jobs: ResourceJob[], cpu: number, memory: number): string[] {
 	const running = jobs.filter((j) => j.state === 'running');
-	cpu -= running.reduce((n, j) => n + j.cpus, 0);
 	memory -= running.reduce((n, j) => n + j.memoryMiB * mib, 0);
 	const queued = jobs.filter((j) => j.state === 'queued').sort(queueOrder);
 	const granted: string[] = [];

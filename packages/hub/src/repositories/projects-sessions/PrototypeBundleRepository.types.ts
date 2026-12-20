@@ -1,7 +1,7 @@
 import type { RequestSessionService } from '../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
 
 /** The R2 operations prototype bundle storage requires (the Hub's CACHE binding). */
-export type PrototypeBucket = Pick<R2Bucket, 'get' | 'put'>;
+export type PrototypeBucket = Pick<R2Bucket, 'get' | 'put'> & Partial<Pick<R2Bucket, 'list'>>;
 
 export interface PrototypeProjectSummary {
 	project: string;
@@ -30,6 +30,27 @@ export interface PrototypeBundleView {
 	messages: PrototypeComment[];
 }
 
+export interface PrototypeRevisionEntry {
+	revision: string;
+	name: string;
+	importedAt: string | null;
+	bytes?: number;
+	latest: boolean;
+	commentCount: number;
+}
+
+export interface PrototypeRevisionHistory {
+	project: string;
+	name: string;
+	latestRevision: string;
+	revisions: PrototypeRevisionEntry[];
+}
+
+export interface PrototypeRevisionView extends PrototypeBundleView {
+	latestRevision: string;
+	latest: boolean;
+}
+
 export interface PrototypeImportInput {
 	project: string;
 	name: string;
@@ -54,6 +75,17 @@ export interface PrototypeRevisionMetadata extends PrototypeProjectSummary {
 	bytes: number;
 	sha256: string;
 	importedAt: string;
+}
+
+export interface StoredPrototypeHistoryEntry {
+	revision: string;
+	name: string;
+	importedAt: string;
+	bytes?: number;
+}
+
+export interface StoredPrototypeHistory {
+	revisions: StoredPrototypeHistoryEntry[];
 }
 
 export interface PrototypeBundleRepositoryOptions {
@@ -86,4 +118,10 @@ export interface VerifiedPrototypeSession {
 	actor: { id: string };
 	kind: string;
 	resource: string;
+}
+
+export interface HistoryScope {
+	bucket: PrototypeBucket;
+	root: string;
+	project: string;
 }

@@ -2,7 +2,6 @@ import { expect, type Page, type Route } from '@playwright/test';
 import { isHubHomePreview } from './hubHomeCatalogData';
 import { revision, record } from '../../../../test/entityFixture';
 import { activity } from './activity';
-import { serveVideoPlayerFixture } from './videoPlayerFixture';
 import { liveWorkspaceFixture } from '../../../../../hub/tests/e2e/hub-workspace-fixture';
 
 /** Repository naming is scoped to this shell's caller; other component fixtures retain their data. */
@@ -65,9 +64,9 @@ async function routeDeliveredFeatures(page: Page) {
 			json: {
 				deliveries: [
 					{
-						id: 'ordersreview',
+						id: 'workspacereview',
 						project: 'Northstar Store',
-						title: 'Review the order export',
+						title: 'Review shared projects',
 						at: '2026-10-20T10:00:00.000Z',
 						stage: 'dev',
 						sha256: 'a'.repeat(64),
@@ -78,7 +77,6 @@ async function routeDeliveredFeatures(page: Page) {
 			}
 		})
 	);
-	await page.route('**/api/tracker-overview/deliveries?item=*', serveVideoPlayerFixture);
 }
 
 export async function assertHubRouteReady(page: Page, id: string) {
@@ -96,7 +94,7 @@ export async function assertHubRouteReady(page: Page, id: string) {
 			page.getByRole('link', { name: 'Open Northstar Store', exact: true })
 		).toBeVisible();
 	if (id === 'hub.component.projects-sessions-delivered-features')
-		await expect(page.getByText('Review the order export', { exact: true })).toBeVisible();
+		await expect(page.getByText('Review shared projects', { exact: true })).toBeVisible();
 	if (['hub.page.root', 'hub.component.projects-sessions-hub-home'].includes(id))
 		await expect(page.getByRole('list', { name: 'Summary', exact: true })).toContainText(
 			'Needs you 1'

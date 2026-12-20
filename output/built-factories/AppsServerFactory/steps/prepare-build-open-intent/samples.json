@@ -1,0 +1,401 @@
+{
+	"prepare-build-open-intent:call": {
+		"scoped-project": {
+			"id": "proj_acme_shop",
+			"projectId": "proj_acme_shop",
+			"slug": "acme-shop",
+			"projectSlug": "acme-shop",
+			"name": "Acme Shop",
+			"revision": 3,
+			"currentRevision": 3,
+			"authorized": true,
+			"isAuthorized": true,
+			"productionApprovalRequired": false,
+			"productionApproved": true,
+			"approvalStatus": "approved",
+			"environments": [
+				"production",
+				"staging"
+			]
+		},
+		"build-list": [
+			{
+				"buildId": "build_104",
+				"id": "build_104",
+				"version": "1.4.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commit": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commitMessage": "Release 1.4.0",
+				"publishedAt": "2026-12-18T14:20:00.000Z",
+				"createdAt": "2026-12-18T14:20:00.000Z",
+				"timestamp": "2026-12-18T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			},
+			{
+				"buildId": "build_103",
+				"id": "build_103",
+				"version": "1.3.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commit": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commitMessage": "Release 1.3.0",
+				"publishedAt": "2026-12-10T14:20:00.000Z",
+				"createdAt": "2026-12-10T14:20:00.000Z",
+				"timestamp": "2026-12-10T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			}
+		],
+		"version-to-open": {
+			"version": "1.4.0",
+			"expectedRevision": 3,
+			"revision": 3,
+			"idempotencyKey": "open-acme-shop-1.4.0-call-001"
+		}
+	},
+	"prepare-build-open-intent:failure:build-not-found": {
+		"scoped-project": {
+			"id": "proj_acme_shop",
+			"projectId": "proj_acme_shop",
+			"slug": "acme-shop",
+			"projectSlug": "acme-shop",
+			"name": "Acme Shop",
+			"revision": 3,
+			"currentRevision": 3,
+			"authorized": true,
+			"isAuthorized": true,
+			"productionApprovalRequired": false,
+			"productionApproved": true,
+			"approvalStatus": "approved",
+			"environments": [
+				"production",
+				"staging"
+			]
+		},
+		"build-list": [
+			{
+				"buildId": "build_104",
+				"id": "build_104",
+				"version": "1.4.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commit": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commitMessage": "Release 1.4.0",
+				"publishedAt": "2026-12-18T14:20:00.000Z",
+				"createdAt": "2026-12-18T14:20:00.000Z",
+				"timestamp": "2026-12-18T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			},
+			{
+				"buildId": "build_103",
+				"id": "build_103",
+				"version": "1.3.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commit": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commitMessage": "Release 1.3.0",
+				"publishedAt": "2026-12-10T14:20:00.000Z",
+				"createdAt": "2026-12-10T14:20:00.000Z",
+				"timestamp": "2026-12-10T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			}
+		],
+		"version-to-open": {
+			"version": "9.9.9",
+			"expectedRevision": 3,
+			"revision": 3,
+			"idempotencyKey": "open-acme-shop-9.9.9-notfound-001"
+		}
+	},
+	"prepare-build-open-intent:failure:build-unavailable": {
+		"scoped-project": {
+			"id": "proj_acme_shop",
+			"projectId": "proj_acme_shop",
+			"slug": "acme-shop",
+			"projectSlug": "acme-shop",
+			"name": "Acme Shop",
+			"revision": 3,
+			"currentRevision": 3,
+			"authorized": true,
+			"isAuthorized": true,
+			"productionApprovalRequired": false,
+			"productionApproved": true,
+			"approvalStatus": "approved",
+			"environments": [
+				"production",
+				"staging"
+			]
+		},
+		"build-list": [
+			{
+				"buildId": "build_105",
+				"id": "build_105",
+				"version": "1.5.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1054f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3d",
+				"commit": "a1054f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3d",
+				"commitMessage": "Release 1.5.0",
+				"publishedAt": "2026-12-19T14:20:00.000Z",
+				"createdAt": "2026-12-19T14:20:00.000Z",
+				"timestamp": "2026-12-19T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": false,
+				"isOpenable": false,
+				"shownInHub": false,
+				"showInHub": false,
+				"published": true,
+				"status": "published"
+			},
+			{
+				"buildId": "build_104",
+				"id": "build_104",
+				"version": "1.4.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commit": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commitMessage": "Release 1.4.0",
+				"publishedAt": "2026-12-18T14:20:00.000Z",
+				"createdAt": "2026-12-18T14:20:00.000Z",
+				"timestamp": "2026-12-18T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			},
+			{
+				"buildId": "build_103",
+				"id": "build_103",
+				"version": "1.3.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commit": "a1034f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3b",
+				"commitMessage": "Release 1.3.0",
+				"publishedAt": "2026-12-10T14:20:00.000Z",
+				"createdAt": "2026-12-10T14:20:00.000Z",
+				"timestamp": "2026-12-10T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			}
+		],
+		"version-to-open": {
+			"version": "1.5.0",
+			"expectedRevision": 3,
+			"revision": 3,
+			"idempotencyKey": "open-acme-shop-1.5.0-unavailable-001"
+		}
+	},
+	"prepare-build-open-intent:failure:revision-conflict": {
+		"scoped-project": {
+			"id": "proj_acme_shop",
+			"projectId": "proj_acme_shop",
+			"slug": "acme-shop",
+			"projectSlug": "acme-shop",
+			"name": "Acme Shop",
+			"revision": 3,
+			"currentRevision": 3,
+			"authorized": true,
+			"isAuthorized": true,
+			"productionApprovalRequired": false,
+			"productionApproved": true,
+			"approvalStatus": "approved",
+			"environments": [
+				"production",
+				"staging"
+			]
+		},
+		"build-list": [
+			{
+				"buildId": "build_104",
+				"id": "build_104",
+				"version": "1.4.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commit": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commitMessage": "Release 1.4.0",
+				"publishedAt": "2026-12-18T14:20:00.000Z",
+				"createdAt": "2026-12-18T14:20:00.000Z",
+				"timestamp": "2026-12-18T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			}
+		],
+		"version-to-open": {
+			"version": "1.4.0",
+			"expectedRevision": 2,
+			"revision": 2,
+			"idempotencyKey": "open-acme-shop-1.4.0-revision-001"
+		}
+	},
+	"prepare-build-open-intent:failure:refused-action": {
+		"scoped-project": {
+			"id": "proj_acme_shop",
+			"projectId": "proj_acme_shop",
+			"slug": "acme-shop",
+			"projectSlug": "acme-shop",
+			"name": "Acme Shop",
+			"revision": 3,
+			"currentRevision": 3,
+			"authorized": true,
+			"isAuthorized": true,
+			"productionApprovalRequired": true,
+			"requiresProductionApproval": true,
+			"productionApproved": false,
+			"hasProductionApproval": false,
+			"approvalStatus": "pending",
+			"approval": {
+				"required": true,
+				"status": "pending",
+				"approved": false
+			},
+			"environments": [
+				"production",
+				"staging"
+			]
+		},
+		"build-list": [
+			{
+				"buildId": "build_104",
+				"id": "build_104",
+				"version": "1.4.0",
+				"projectId": "proj_acme_shop",
+				"slug": "acme-shop",
+				"commitSha": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commit": "a1044f5c8d9b0e1a2b3c4d5e6f7a8b9c0d1e2f3c",
+				"commitMessage": "Release 1.4.0",
+				"publishedAt": "2026-12-18T14:20:00.000Z",
+				"createdAt": "2026-12-18T14:20:00.000Z",
+				"timestamp": "2026-12-18T14:20:00.000Z",
+				"environments": [
+					"production",
+					"staging"
+				],
+				"matchingEnvironments": [
+					"production",
+					"staging"
+				],
+				"environmentMatches": true,
+				"openable": true,
+				"isOpenable": true,
+				"shownInHub": true,
+				"showInHub": true,
+				"published": true,
+				"status": "published"
+			}
+		],
+		"version-to-open": {
+			"version": "1.4.0",
+			"expectedRevision": 3,
+			"revision": 3,
+			"idempotencyKey": "open-acme-shop-1.4.0-refused-001"
+		}
+	}
+}

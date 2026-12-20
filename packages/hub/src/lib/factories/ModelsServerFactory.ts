@@ -43,6 +43,10 @@ const ROUTES = new Set([
 ]);
 
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: HEADERS });
+const excludedModels = (a: readonly string[], b?: readonly string[]) =>
+	new Set([...a, ...(b ?? [])].map((m) => m.trim().toLowerCase()).filter(Boolean));
+const routeTaskType = (q: { task_type?: ModelStatusTaskType; live_deploy?: boolean }) =>
+	q.task_type ?? (q.live_deploy ? 'deploy' : 'default');
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const validGen = (v: unknown) =>
 	v === undefined || (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0);
@@ -180,17 +184,11 @@ export class ModelsServerFactory {
 		}
 		const current = this.deps.store.current();
 		if (!current) return { ok: false, status: 404, error: 'model-status table not initialized' };
-		const skip = new Set(
-			[...exhausted, ...(current.routing?.exhaustedModels ?? [])]
-				.map((m) => m.trim().toLowerCase())
-				.filter(Boolean)
-		);
+		const skip = excludedModels(exhausted, current.routing?.exhaustedModels);
 		const primary = resolveModelRoute(current, query);
-		if (primary && !skip.has(primary.model.toLowerCase())) {
+		if (primary && !skip.has(primary.model.toLowerCase()))
 			return { ok: true, decision: primary, fallback: false, exhausted };
-		}
-		const taskType = query.task_type ?? (query.live_deploy ? 'deploy' : 'default');
-		const next = pickFallback(current, taskType, skip);
+		const next = pickFallback(current, routeTaskType(query), skip);
 		if (!next) return { ok: false, status: 503, error: 'no-eligible-model-with-quota', exhausted };
 		const { version, set_at, hash } = current;
 		return { ok: true, decision: { ...next, version, set_at, hash }, fallback: true, exhausted };

@@ -201,7 +201,8 @@ test('enforces owner isolation before reading the Hub bucket and serves exact hi
 });
 
 test('marks overview-only fallback snapshot as version 0 (indexBehind with latestSourceVersion: 1)', async () => {
-	const { overviewKey } = await import('../../src/routes/api/tracker-overview/trackerOverviewCache');
+	const { overviewKey } =
+		await import('../../src/routes/api/tracker-overview/trackerOverviewCache');
 	const key = await overviewKey('owner-1');
 	const { bucket } = memoryBucket({
 		[key]: JSON.stringify({ snapshot: snapshot.overview, receivedAt: NOW })

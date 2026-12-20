@@ -58,17 +58,8 @@ export async function proveManagedHostHandoff({
 		const run = { itemId, tmux: pane.name, createdAt, cli: 'claude' as const };
 		const token = seedHandoffRun(store, { ...run, model: 'claude-opus-5-5', effort: 'medium' });
 		const repo = new TrackerItemReadRepository(store.database);
-		const idle = { ...pane, currentCommand: 'claude', screen: claudeIdle.join('\n'), y: 3 };
-		const scan = (): WatchdogScan & { canRelaunch: boolean } => ({
-			host,
-			now,
-			canRelaunch: true,
-			items: [watchdogItem(repo.getStored(itemId))],
-			runs: [
-				{ id: 9, itemId, tmux: pane.name, state: 'running', cli: 'claude', startedAt: createdAt }
-			],
-			panes: [idle]
-		});
+		const scan = (): WatchdogScan & { canRelaunch: boolean } =>
+			handoffScan({ host, now, createdAt, pane, item: repo.getStored(itemId) });
 		const { driver, nudge, close } = handoffDriver(host, token);
 		await trackerContextHandoffs(store, driver, scan(), new AbortController().signal);
 		expect(close).not.toHaveBeenCalled();
@@ -89,6 +80,34 @@ export async function proveManagedHostHandoff({
 	} finally {
 		db.close();
 	}
+}
+
+function handoffScan(input: {
+	host: string;
+	now: number;
+	createdAt: number;
+	pane: WatchdogPane;
+	item: ReturnType<TrackerItemReadRepository['getStored']>;
+}): WatchdogScan & { canRelaunch: boolean } {
+	const { host, now, createdAt, pane, item } = input;
+	const idle = { ...pane, currentCommand: 'claude', screen: claudeIdle.join('\n'), y: 3 };
+	return {
+		host,
+		now,
+		canRelaunch: true,
+		items: [watchdogItem(item)],
+		runs: [
+			{
+				id: 9,
+				itemId: item.id,
+				tmux: pane.name,
+				state: 'running',
+				cli: 'claude',
+				startedAt: createdAt
+			}
+		],
+		panes: [idle]
+	};
 }
 
 function handoffDriver(host: string, token: string) {

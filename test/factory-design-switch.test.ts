@@ -22,6 +22,8 @@ test('runDesignViaFactory runs DesignFactory in mock mode with zero paid calls',
 	const dir = mkdtempSync(join(tmpdir(), 'harness-design-switch-'));
 	try {
 		execFileSync('git', ['init', '-q'], { cwd: dir });
+		execFileSync('git', ['config', 'user.name', 'Harness Test'], { cwd: dir });
+		execFileSync('git', ['config', 'user.email', 'test@harness.invalid'], { cwd: dir });
 		const receipt = await runDesignViaFactory('NeedsYouCard', {
 			root: dir,
 			mock: true,

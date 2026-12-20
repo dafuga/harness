@@ -10,11 +10,9 @@ import {
 } from '../../../lib/projects-sessions/hub-home/SearchFactory';
 import {
 	SEARCH_KINDS,
-	type SearchFactoryDeps,
 	type SearchKind,
 	type SearchKindFilter,
 	type SearchOpenedItem,
-	type SearchRemoteResponse,
 	type SearchResultGroup,
 	type SearchResultItem
 } from '../../../lib/projects-sessions/hub-home/SearchFactory.types';
@@ -124,7 +122,13 @@ export function resolveSearchWindowState(input: {
 	if (input.loading) return emptyState('loading', DEFAULT_SEARCH_LOADING_MESSAGE, quietNotice);
 	if (text && groups.length > 0) {
 		const capped = capGroups(groups, kind);
-		return { mode: 'results', groups: capped, flatItems: capped.flatMap((g) => g.items), emptyText: '', quietNotice };
+		return {
+			mode: 'results',
+			groups: capped,
+			flatItems: capped.flatMap((g) => g.items),
+			emptyText: '',
+			quietNotice
+		};
 	}
 	if (text) {
 		const msg = input.offlineFallback ? SEARCH_OFFLINE_EMPTY_NOTICE : SEARCH_NO_MATCHES_NOTICE;
@@ -139,7 +143,10 @@ export function resolveSearchWindowState(input: {
 
 /** Returns true for `/` shortcut outside inputs, textareas, selects, or contenteditable. */
 export function isSearchSlashShortcut(event: {
-	key: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean;
+	key: string;
+	metaKey?: boolean;
+	ctrlKey?: boolean;
+	altKey?: boolean;
 	target?: EventTarget | null;
 }): boolean {
 	if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return false;
@@ -147,7 +154,8 @@ export function isSearchSlashShortcut(event: {
 	return !el?.closest?.('input,textarea,select,[contenteditable]');
 }
 function capGroups(groups: SearchResultGroup[], kind: SearchKindFilter): SearchWindowGroup[] {
-	if (kind !== 'all' || groups.length <= 1) return groups.map((g) => ({ ...g, totalCount: g.items.length }));
+	if (kind !== 'all' || groups.length <= 1)
+		return groups.map((g) => ({ ...g, totalCount: g.items.length }));
 	return groups.map((g) => ({ ...g, totalCount: g.items.length, items: g.items.slice(0, 4) }));
 }
 /** Moves the highlighted keyboard row index within [0, count - 1]. */
@@ -180,14 +188,19 @@ const KIND_ROUTE_MAP: Readonly<Record<SearchKind, { page?: HubPageId; path: stri
 	settings: { page: 'settings', path: '/settings' }
 };
 
-function safeInternalRoute(item: SearchResultItem | SearchOpenedItem, fallbackPath: string): string {
+function safeInternalRoute(
+	item: SearchResultItem | SearchOpenedItem,
+	fallbackPath: string
+): string {
 	const raw = item.route?.trim();
 	if (!isSafeSearchRoute(raw)) return `${fallbackPath}?item=${encodeURIComponent(item.id)}`;
 	const [pathPart, query = ''] = raw.split('?');
 	const [cleanPath, hash] = pathPart.split('#');
 	const bare = cleanPath.split('/').filter(Boolean).length <= 1 && cleanPath !== '/settings';
 	if (!bare || /(?:^|&)item=/.test(query)) return raw;
-	const nextQuery = query ? `${query}&item=${encodeURIComponent(item.id)}` : `item=${encodeURIComponent(item.id)}`;
+	const nextQuery = query
+		? `${query}&item=${encodeURIComponent(item.id)}`
+		: `item=${encodeURIComponent(item.id)}`;
 	return `${cleanPath}?${nextQuery}${hash ? `#${hash}` : ''}`;
 }
 
@@ -197,7 +210,12 @@ export function resolveSearchNavigation(
 ): SearchNavigationTarget {
 	const itemId = String(item.id);
 	if (item.kind === 'vault') {
-		return { action: 'vault', itemId, kind: 'vault', route: `/vault?item=${encodeURIComponent(itemId)}` };
+		return {
+			action: 'vault',
+			itemId,
+			kind: 'vault',
+			route: `/vault?item=${encodeURIComponent(itemId)}`
+		};
 	}
 	const fallback = KIND_ROUTE_MAP[item.kind];
 	const route = safeInternalRoute(item, fallback.path);
@@ -218,21 +236,4 @@ export function navigateSearchResult(
 	return target;
 }
 
-/** Calls GET /api/search via fetch; throws on error or non-OK so SearchFactory fails closed. */
-export function createHubSearchRemote(
-	fetcher: typeof fetch = fetch
-): NonNullable<SearchFactoryDeps['searchRemote']> {
-	return async ({ text, kind, limitPerKind }) => {
-		const params = new URLSearchParams({ q: text, kind: kind ?? 'all' });
-		if (limitPerKind) params.set('limit', String(limitPerKind));
-		const response = await fetcher(`/api/search?${params.toString()}`, {
-			method: 'GET',
-			headers: { accept: 'application/json' },
-			credentials: 'same-origin'
-		});
-		if (!response.ok) throw new Error(`Search request failed (${response.status})`);
-		const data = (await response.json()) as unknown;
-		if (!data || typeof data !== 'object') throw new Error('Invalid search response');
-		return data as SearchRemoteResponse;
-	};
-}
+export { createHubSearchRemote } from './SearchWindow.remote';

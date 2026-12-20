@@ -97,6 +97,15 @@ function chatQueue({ api, actor }: HubHomeReadOptions, closed: () => boolean) {
 	};
 }
 
+function notifyFollower(
+	message: { kind: string },
+	status: string,
+	follower: ReturnType<typeof freshFollower>
+) {
+	if (message.kind !== 'note' && (status === 'sent' || status === 'queued')) follower.start();
+	if (message.kind === 'answer') follower.read();
+}
+
 function homeSender(
 	queue: ReturnType<typeof chatQueue>,
 	session: () => LinkedHomeSession | undefined,
@@ -109,13 +118,9 @@ function homeSender(
 		if (!reader) return refused;
 		const linked = session();
 		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
-		const receipt =
-			sent ??
-			(reader !== current() || message.taskVersion || message.kind === 'task-create'
-				? refused
-				: await queue.send(message, reader));
-		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
-		if (message.kind === 'answer') follower.read();
+		const canQueue = reader === current() && !message.taskVersion && message.kind !== 'task-create';
+		const receipt = sent ?? (canQueue ? await queue.send(message, reader) : refused);
+		notifyFollower(message, receipt.status, follower);
 		return receipt;
 	};
 }

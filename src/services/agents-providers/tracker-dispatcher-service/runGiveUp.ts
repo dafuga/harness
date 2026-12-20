@@ -102,8 +102,8 @@ export function giveUp(
 	if (!item || (item.status === 'done' && !reopen)) return undefined;
 	const history = runs
 		.filter((attempt) => attempt.auto_token === run.auto_token && attempt.id !== run.id)
-		.map(({ rung, outcome }) => `${rung}: ${outcome}`);
-	history.push(`${run.rung}: ${run.outcome}`);
+		.map(({ id, rung, outcome }) => `#${id} ${rung}: ${outcome}`);
+	history.push(`#${run.id} ${run.rung}: ${run.outcome}`);
 	const reason = `auto-launch gave up after ${run.attempt} attempt(s) (${history.join(', ')}); last: ${run.failure_reason}`;
 	return {
 		...reopen,

@@ -8,7 +8,10 @@
 	import LoadMeter from '../components/shared-primitives/LoadMeter.svelte';
 	import DetailList from '$reports/components/shared-primitives/DetailList.svelte';
 	import { actionLabel } from '../../lib/factories/ComputersFactory';
-	import type { ComputerCard, ComputerModeAction } from '../../lib/factories/ComputersFactory.types';
+	import type {
+		ComputerCard,
+		ComputerModeAction
+	} from '../../lib/factories/ComputersFactory.types';
 	import {
 		cardSubtitle,
 		computerRunRows,
@@ -56,8 +59,7 @@
 			class="hx-btn"
 			class:is-primary={isPrimaryAction(action)}
 			disabled={pendingComputerId === card.id}
-			onclick={() => onModeIntent?.(card, action)}
-			>{isPending ? `${label}…` : label}</button
+			onclick={() => onModeIntent?.(card, action)}>{isPending ? `${label}…` : label}</button
 		>
 	{/each}
 {/snippet}
@@ -84,16 +86,27 @@
 	{#if loading && computers.length === 0}
 		<p class="hx-empty" role="status">Loading computers…</p>
 	{:else if computers.length === 0}
-		<div class="hx-empty"><strong>No computers yet</strong><span>Install Harness on a computer and connect it.</span></div>
+		<div class="hx-empty">
+			<strong>No computers yet</strong><span>Install Harness on a computer and connect it.</span>
+		</div>
 	{:else}
 		<div class="hx-two" aria-label="Computer list">
 			{#each computers as card (card.id)}
 				{@const rows = computerRunRows(card)}
 				{@const detailLine = loadDetailLine(card)}
-				<section class="hx-card" class:is-sel={selectedId === card.id} data-computer-id={card.id} data-status={card.status}>
+				<section
+					class="hx-card"
+					class:is-sel={selectedId === card.id}
+					data-computer-id={card.id}
+					data-status={card.status}
+				>
 					<div class="hx-sec">
 						<div class="hx-title-col">
-							<button type="button" class="hx-title-btn" onclick={() => (selectedId = selectedId === card.id ? null : card.id)}>
+							<button
+								type="button"
+								class="hx-title-btn"
+								onclick={() => (selectedId = selectedId === card.id ? null : card.id)}
+							>
 								<h2>{card.id}</h2>
 							</button>
 							<p class="hx-muted">{cardSubtitle(card)}</p>
@@ -102,14 +115,22 @@
 					</div>
 					{#if card.online}
 						<div class="hx-loads">
-							<LoadMeter cpu={card.load.cpu} memory={card.load.memory} disk={card.load.disk} offline={false} label={`${card.id} load`} />
+							<LoadMeter
+								cpu={card.load.cpu}
+								memory={card.load.memory}
+								disk={card.load.disk}
+								offline={false}
+								label={`${card.id} load`}
+							/>
 							{#if detailLine}<p class="hx-muted hx-detail-line">{detailLine}</p>{/if}
 						</div>
 						{#if rows.length > 0}
 							<div class="hx-runs">
 								{#each rows.slice(0, 4) as run (run.key)}
 									<div class="hx-run-row">
-										<div class="hx-run-copy"><strong>{run.title}</strong><span class="hx-muted">{run.sub}</span></div>
+										<div class="hx-run-copy">
+											<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
+										</div>
 										{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
 									</div>
 								{/each}
@@ -120,9 +141,13 @@
 						<div class="hx-cft">
 							<span class="hx-muted hx-slot">{card.slotLine}</span>
 							{#if rows.length > 4}
-								<button type="button" class="hx-lnk" onclick={() => (selectedId = card.id)}>Show all {rows.length}</button>
+								<button type="button" class="hx-lnk" onclick={() => (selectedId = card.id)}
+									>Show all {rows.length}</button
+								>
 							{/if}
-							{#if canShowAction(card)}<div class="hx-actions">{@render modeButtons(card)}</div>{/if}
+							{#if canShowAction(card)}<div class="hx-actions">
+									{@render modeButtons(card)}
+								</div>{/if}
 						</div>
 					{:else}
 						<p class="hx-muted hx-ldx">{idleCopy(card)}</p>
@@ -133,15 +158,34 @@
 	{/if}
 
 	{#if selected}
-		<aside class="hx-panel" aria-label={`Details for ${selected.id}`} data-computer-panel={selected.id}>
+		<aside
+			class="hx-panel"
+			aria-label={`Details for ${selected.id}`}
+			data-computer-panel={selected.id}
+		>
 			<div class="hx-panel-head">
-				<div><h2>{selected.id}</h2><p class="hx-muted">{cardSubtitle(selected)}</p></div>
+				<div>
+					<h2>{selected.id}</h2>
+					<p class="hx-muted">{cardSubtitle(selected)}</p>
+				</div>
 				<button type="button" class="hx-btn" onclick={() => (selectedId = null)}>Close</button>
 			</div>
-			<div class="hx-pill-row"><span class="hx-pill" data-status={selected.status}>{selected.statusLabel}</span></div>
-			{#if canShowAction(selected)}<div class="hx-actions">{@render modeButtons(selected)}</div>{/if}
+			<div class="hx-pill-row">
+				<span class="hx-pill" data-status={selected.status}>{selected.statusLabel}</span>
+			</div>
+			{#if canShowAction(selected)}<div class="hx-actions">
+					{@render modeButtons(selected)}
+				</div>{/if}
 			{#if selected.online}
-				<div class="hx-loads"><LoadMeter cpu={selected.load.cpu} memory={selected.load.memory} disk={selected.load.disk} offline={false} label={`${selected.id} load details`} /></div>
+				<div class="hx-loads">
+					<LoadMeter
+						cpu={selected.load.cpu}
+						memory={selected.load.memory}
+						disk={selected.load.disk}
+						offline={false}
+						label={`${selected.id} load details`}
+					/>
+				</div>
 				{#if selected.status === 'online'}
 					<DetailList rows={modeHelp} rowKey={(r) => r.key} grouped={false} className="hx-box">
 						{#snippet label(r)}{r.key}{/snippet}
@@ -152,11 +196,20 @@
 			{#if computerRunRows(selected).length > 0}
 				<div class="hx-box-list">
 					{#each computerRunRows(selected) as run (run.key)}
-						<div class="hx-run-row"><div class="hx-run-copy"><strong>{run.title}</strong><span class="hx-muted">{run.sub}</span></div></div>
+						<div class="hx-run-row">
+							<div class="hx-run-copy">
+								<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
+							</div>
+						</div>
 					{/each}
 				</div>
 			{/if}
-			<DetailList rows={detailRows(selected)} rowKey={(r) => r.key} grouped={false} className="hx-box">
+			<DetailList
+				rows={detailRows(selected)}
+				rowKey={(r) => r.key}
+				grouped={false}
+				className="hx-box"
+			>
 				{#snippet label(r)}{r.key}{/snippet}
 				{#snippet children(r)}{r.value}{/snippet}
 			</DetailList>
@@ -165,43 +218,237 @@
 </main>
 
 <style>
-	.hx-page { display: grid; align-content: start; box-sizing: border-box; min-width: 0; gap: var(--hx-space-16); padding: var(--hx-space-24); overflow-x: hidden; color: var(--hx-color-text); }
-	.hx-head, .hx-sec, .hx-cft, .hx-panel-head, .hx-notice, .hx-run-row, .hx-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hx-space-8); justify-content: space-between; }
-	.hx-head-copy, .hx-title-col, .hx-run-copy, .hx-empty { display: grid; gap: var(--hx-space-4); min-width: 0; }
-	.hx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hx-space-14); align-items: start; }
-	.hx-card, .hx-panel, .hx-notice { border-radius: var(--hx-radius-large); border: var(--hx-border-thin) solid var(--hx-color-border); background: var(--hx-color-surface); }
-	.hx-card { display: flex; flex-direction: column; padding: var(--hx-space-16); min-width: 0; }
-	.hx-card.is-sel { border-color: var(--hx-color-primary); background: var(--hx-color-primary-wash); }
-	.hx-sec { align-items: flex-start; flex-wrap: nowrap; padding-bottom: var(--hx-space-12); }
-	.hx-title-btn { background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; font: inherit; }
-	.hx-head h1, .hx-sec h2, .hx-panel h2, .hx-muted, .hx-empty { margin: 0; }
-	.hx-head h1 { font-size: var(--hx-type-size-2xl); }
-	.hx-sec h2, .hx-panel h2 { font-size: var(--hx-type-size-base); overflow-wrap: anywhere; }
-	.hx-muted { color: var(--hx-color-text-muted); font-size: var(--hx-type-size-xs); overflow-wrap: anywhere; }
-	.hx-loads { padding: var(--hx-space-4) 0 var(--hx-space-12); }
-	.hx-loads :global(.load-meter) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hx-space-12); }
-	.hx-loads :global(.load-fill) { background: var(--hx-color-info); }
-	.hx-loads :global(.load-fill.is-warning) { background: var(--hx-color-warning); }
-	.hx-detail-line { margin-top: var(--hx-space-6); }
-	.hx-ldx { padding: var(--hx-space-12) 0; border-top: var(--hx-border-thin) solid var(--hx-color-border); }
-	.hx-runs { display: grid; }
-	.hx-run-row { padding: var(--hx-space-10) 0; border-top: var(--hx-border-thin) solid var(--hx-color-border); font-size: var(--hx-type-size-sm); }
-	.hx-cft { border-top: var(--hx-border-thin) solid var(--hx-color-border); padding-top: var(--hx-space-12); min-height: 44px; }
-	.hx-slot { flex: 1 1 auto; }
-	.hx-actions { justify-content: flex-end; }
-	.hx-pill { display: inline-flex; flex: none; align-items: center; padding: var(--hx-space-4) var(--hx-space-10); border-radius: var(--hx-radius-pill); border: var(--hx-border-thin) solid var(--hx-color-border); background: var(--hx-color-surface-raised); color: var(--hx-color-text-muted); font-size: var(--hx-type-size-xs); font-weight: var(--hx-style-weight-semibold); white-space: nowrap; }
-	.hx-pill[data-status='online'] { border-color: var(--hx-color-success-line); background: var(--hx-color-success-soft); color: var(--hx-color-success); }
-	.hx-pill[data-status='draining'], .hx-pill[data-status='paused'] { border-color: var(--hx-color-warning-line); background: var(--hx-color-warning-soft); color: var(--hx-color-warning-ink); }
-	.hx-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--hx-space-12); border-radius: var(--hx-radius-pill); border: var(--hx-border-thin) solid var(--hx-color-border-strong); background: var(--hx-color-surface-raised); color: var(--hx-color-text); font-size: var(--hx-type-size-xs); font-weight: var(--hx-style-weight-semibold); cursor: pointer; white-space: nowrap; }
-	.hx-btn.is-primary { background: var(--hx-color-primary); border-color: var(--hx-color-primary); color: var(--hx-color-primary-contrast); }
-	.hx-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-	.hx-lnk { background: none; border: 0; padding: 0; color: var(--hx-color-text-muted); font-size: var(--hx-type-size-xs); cursor: pointer; }
-	.hx-notice { padding: var(--hx-space-12) var(--hx-space-16); border-color: var(--hx-color-warning-line); background: var(--hx-color-warning-soft); font-size: var(--hx-type-size-sm); }
-	.hx-empty { padding: var(--hx-space-24) var(--hx-space-16); text-align: center; justify-items: center; color: var(--hx-color-text-muted); border: var(--hx-border-thin) dashed var(--hx-color-border); border-radius: var(--hx-radius-large); font-size: var(--hx-type-size-sm); }
-	.hx-panel { display: grid; gap: var(--hx-space-12); padding: var(--hx-space-16); }
-	.hx-panel :global(.hx-box) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hx-space-8) var(--hx-space-16); padding: var(--hx-space-12); font-size: var(--hx-type-size-xs); border-radius: var(--hx-radius-large); border: var(--hx-border-thin) solid var(--hx-color-border); background: var(--hx-color-surface); }
-	.hx-panel :global(.hx-box dt) { color: var(--hx-color-text-muted); }
-	.hx-panel :global(.hx-box dd) { margin: 0; overflow-wrap: anywhere; }
-	@media (max-width: 960px) { .hx-two { grid-template-columns: minmax(0, 1fr); } }
-	@media (max-width: 640px) { .hx-page { padding: var(--hx-space-16); } .hx-btn { min-height: 44px; } }
+	.hx-page {
+		display: grid;
+		align-content: start;
+		box-sizing: border-box;
+		min-width: 0;
+		gap: var(--hx-space-16);
+		padding: var(--hx-space-24);
+		overflow-x: hidden;
+		color: var(--hx-color-text);
+	}
+	.hx-head,
+	.hx-sec,
+	.hx-cft,
+	.hx-panel-head,
+	.hx-notice,
+	.hx-run-row,
+	.hx-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hx-space-8);
+		justify-content: space-between;
+	}
+	.hx-head-copy,
+	.hx-title-col,
+	.hx-run-copy,
+	.hx-empty {
+		display: grid;
+		gap: var(--hx-space-4);
+		min-width: 0;
+	}
+	.hx-two {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--hx-space-14);
+		align-items: start;
+	}
+	.hx-card,
+	.hx-panel,
+	.hx-notice {
+		border-radius: var(--hx-radius-large);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface);
+	}
+	.hx-card {
+		display: flex;
+		flex-direction: column;
+		padding: var(--hx-space-16);
+		min-width: 0;
+	}
+	.hx-card.is-sel {
+		border-color: var(--hx-color-primary);
+		background: var(--hx-color-primary-wash);
+	}
+	.hx-sec {
+		align-items: flex-start;
+		flex-wrap: nowrap;
+		padding-bottom: var(--hx-space-12);
+	}
+	.hx-title-btn {
+		background: none;
+		border: 0;
+		padding: 0;
+		text-align: left;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+	}
+	.hx-head h1,
+	.hx-sec h2,
+	.hx-panel h2,
+	.hx-muted,
+	.hx-empty {
+		margin: 0;
+	}
+	.hx-head h1 {
+		font-size: var(--hx-type-size-2xl);
+	}
+	.hx-sec h2,
+	.hx-panel h2 {
+		font-size: var(--hx-type-size-base);
+		overflow-wrap: anywhere;
+	}
+	.hx-muted {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-xs);
+		overflow-wrap: anywhere;
+	}
+	.hx-loads {
+		padding: var(--hx-space-4) 0 var(--hx-space-12);
+	}
+	.hx-loads :global(.load-meter) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--hx-space-12);
+	}
+	.hx-loads :global(.load-fill) {
+		background: var(--hx-color-info);
+	}
+	.hx-loads :global(.load-fill.is-warning) {
+		background: var(--hx-color-warning);
+	}
+	.hx-detail-line {
+		margin-top: var(--hx-space-6);
+	}
+	.hx-ldx {
+		padding: var(--hx-space-12) 0;
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.hx-runs {
+		display: grid;
+	}
+	.hx-run-row {
+		padding: var(--hx-space-10) 0;
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+		font-size: var(--hx-type-size-sm);
+	}
+	.hx-cft {
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+		padding-top: var(--hx-space-12);
+		min-height: 44px;
+	}
+	.hx-slot {
+		flex: 1 1 auto;
+	}
+	.hx-actions {
+		justify-content: flex-end;
+	}
+	.hx-pill {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		padding: var(--hx-space-4) var(--hx-space-10);
+		border-radius: var(--hx-radius-pill);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-semibold);
+		white-space: nowrap;
+	}
+	.hx-pill[data-status='online'] {
+		border-color: var(--hx-color-success-line);
+		background: var(--hx-color-success-soft);
+		color: var(--hx-color-success);
+	}
+	.hx-pill[data-status='draining'],
+	.hx-pill[data-status='paused'] {
+		border-color: var(--hx-color-warning-line);
+		background: var(--hx-color-warning-soft);
+		color: var(--hx-color-warning-ink);
+	}
+	.hx-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 36px;
+		padding: 0 var(--hx-space-12);
+		border-radius: var(--hx-radius-pill);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-semibold);
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.hx-btn.is-primary {
+		background: var(--hx-color-primary);
+		border-color: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
+	}
+	.hx-btn:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+	.hx-lnk {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-xs);
+		cursor: pointer;
+	}
+	.hx-notice {
+		padding: var(--hx-space-12) var(--hx-space-16);
+		border-color: var(--hx-color-warning-line);
+		background: var(--hx-color-warning-soft);
+		font-size: var(--hx-type-size-sm);
+	}
+	.hx-empty {
+		padding: var(--hx-space-24) var(--hx-space-16);
+		text-align: center;
+		justify-items: center;
+		color: var(--hx-color-text-muted);
+		border: var(--hx-border-thin) dashed var(--hx-color-border);
+		border-radius: var(--hx-radius-large);
+		font-size: var(--hx-type-size-sm);
+	}
+	.hx-panel {
+		display: grid;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-16);
+	}
+	.hx-panel :global(.hx-box) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--hx-space-8) var(--hx-space-16);
+		padding: var(--hx-space-12);
+		font-size: var(--hx-type-size-xs);
+		border-radius: var(--hx-radius-large);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface);
+	}
+	.hx-panel :global(.hx-box dt) {
+		color: var(--hx-color-text-muted);
+	}
+	.hx-panel :global(.hx-box dd) {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 960px) {
+		.hx-two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 640px) {
+		.hx-page {
+			padding: var(--hx-space-16);
+		}
+		.hx-btn {
+			min-height: 44px;
+		}
+	}
 </style>

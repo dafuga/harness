@@ -91,7 +91,7 @@ test('CLI command factories stay valid and distinct from the built UI/feature fa
 	const planFactory = readJson<FactorySpec>('designs/factories/PlanFactory/factory.json');
 	const buildFactory = readJson<FactorySpec>('designs/factories/BuildFactory/factory.json');
 	expect(planFactory.steps).toHaveLength(15);
-	expect(buildFactory.steps).toHaveLength(16);
+	expect(buildFactory.steps).toHaveLength(17);
 });
 
 test('DesignFactory approve flow covers record-approval and package.json ships DesignFactory and TestFactory', () => {

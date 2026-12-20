@@ -39,7 +39,8 @@ export const normAppsEnv = (raw: string): string => {
 	return ALIASES[slug] ?? slug;
 };
 
-function safeAddress(raw: string, allowedHosts?: readonly string[]): string | null {
+/** Validates that an address uses HTTPS without credentials and matches allowedHosts when set. */
+export function safeAppsAddress(raw: string, allowedHosts?: readonly string[]): string | null {
 	try {
 		const url = new URL(raw.trim());
 		if (url.protocol !== 'https:' || url.username || url.password) return null;
@@ -85,7 +86,7 @@ export function listProjectEnvironments(
 		.map((entry, order) => ({
 			order,
 			environment: normAppsEnv(entry.environment),
-			address: safeAddress(entry.address, auth.data.allowedHosts),
+			address: safeAppsAddress(entry.address, auth.data.allowedHosts),
 			version: entry.version.trim(),
 			health: entry.health,
 			live: entry.live ?? entry.health !== 'not-live',
@@ -145,10 +146,23 @@ export function checkEachEnvironment(
 }
 
 export {
+	deriveBuildOpenIdempotencyKey,
+	listProjectBuilds,
+	prepareBuildOpenIntent
+} from './AppsServerFactory.builds';
+
+export {
 	deriveReleaseIdempotencyKey,
 	prepareReleaseIntent,
 	recordReleaseOutcome
 } from './AppsServerFactory.releases';
+
+function validHubOrigin(origin: string | undefined, environment: string | undefined): URL | null {
+	const trimmed = origin?.trim();
+	const envOk = environment === 'production' || environment === 'staging';
+	if (!envOk || !trimmed || !/^https:\/\/[^/?#@]+\/?$/.test(trimmed)) return null;
+	return safeAppsAddress(trimmed) ? new URL(trimmed) : null;
+}
 
 /** The host app is available at its configured origin even without a separate project publication. */
 export function deployedHubProject(
@@ -157,12 +171,9 @@ export function deployedHubProject(
 	config: { HARNESS_PUBLIC_ORIGIN?: string; HARNESS_ENVIRONMENT?: string },
 	revision: string
 ): AppsProjectRecord | null {
-	const origin = config.HARNESS_PUBLIC_ORIGIN?.trim();
-	const environment = config.HARNESS_ENVIRONMENT;
-	if (id !== 'harness' || !ownerId.trim() || !origin || !revision?.trim()) return null;
-	if (environment !== 'production' && environment !== 'staging') return null;
-	if (!/^https:\/\/[^/?#@]+\/?$/.test(origin) || !safeAddress(origin)) return null;
-	const url = new URL(origin);
+	if (id !== 'harness' || !ownerId.trim() || !revision?.trim()) return null;
+	const url = validHubOrigin(config.HARNESS_PUBLIC_ORIGIN, config.HARNESS_ENVIRONMENT);
+	if (!url) return null;
 	return {
 		id,
 		ownerId,
@@ -170,6 +181,13 @@ export function deployedHubProject(
 		memberIds: [],
 		revision,
 		allowedHosts: [url.hostname],
-		environments: [{ environment, address: url.origin, version: revision, health: 'unknown' }]
+		environments: [
+			{
+				environment: config.HARNESS_ENVIRONMENT!,
+				address: url.origin,
+				version: revision,
+				health: 'unknown'
+			}
+		]
 	};
 }

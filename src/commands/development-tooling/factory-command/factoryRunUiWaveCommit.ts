@@ -176,12 +176,15 @@ export function commitWave(root: string, bag: Row, parent: string) {
 
 export async function completeWave(root: string, bag: Row, waveCommit: string) {
 	const { receipt: base } = readBuildReceipt(root, { item: bag.item });
+	const bench = bag['benchmark-result'] as Row | undefined;
+	const benchmark = bench && typeof bench === 'object' ? (bench.benchmark ?? bench) : undefined;
 	const receipt = {
 		...base,
 		status: 'completed',
 		resumable: false,
 		testFactoryPassed: true,
-		waveCommit
+		waveCommit,
+		...(benchmark ? { benchmark } : {})
 	};
 	const result = await writeBuildReceipt(root, {
 		...pin(bag),

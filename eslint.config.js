@@ -45,6 +45,7 @@ export default [
 				Request: 'readonly',
 				Response: 'readonly',
 				setTimeout: 'readonly',
+				structuredClone: 'readonly',
 				URL: 'readonly'
 			}
 		},
@@ -95,6 +96,31 @@ export default [
 		rules: {
 			'max-lines': 'off',
 			'max-lines-per-function': 'off'
+		}
+	},
+	{
+		files: ['designs/prototype-player/**/*.js'],
+		languageOptions: {
+			globals: {
+				cancelAnimationFrame: 'readonly',
+				console: 'readonly',
+				document: 'readonly',
+				matchMedia: 'readonly',
+				performance: 'readonly',
+				requestAnimationFrame: 'readonly'
+			}
+		}
+	},
+	{
+		files: ['docs/spikes/**/*.mjs'],
+		languageOptions: {
+			globals: {
+				Buffer: 'readonly',
+				Bun: 'readonly',
+				console: 'readonly',
+				performance: 'readonly',
+				process: 'readonly'
+			}
 		}
 	}
 ];

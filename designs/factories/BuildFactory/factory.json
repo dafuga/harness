@@ -115,6 +115,13 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "benchmark:run",
+			"scope": "repo",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"parallelGroups": [
@@ -499,6 +506,32 @@
 			"kind": "code"
 		},
 		{
+			"id": "benchmark-page-and-modules",
+			"summary": "Measure real page and constituent module load/render time, bundle and transfer bytes, and factory call latency; fail the build if any budget is exceeded or a budgeted metric is missing.",
+			"inputs": [
+				"requeued-children",
+				"landed-wave-parts",
+				"build-receipt",
+				"item",
+				"kind"
+			],
+			"outputs": [
+				"benchmark-result"
+			],
+			"after": [
+				"requeue-blamed-children"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"benchmark:run"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
 			"id": "run-test-factory",
 			"summary": "Call TestFactory on the built item as the final gate; a TestFactory failure fails the build.",
 			"inputs": [
@@ -507,13 +540,14 @@
 				"build-receipt",
 				"item",
 				"kind",
-				"environment"
+				"environment",
+				"benchmark-result"
 			],
 			"outputs": [
 				"test-factory-result"
 			],
 			"after": [
-				"requeue-blamed-children"
+				"benchmark-page-and-modules"
 			],
 			"placement": "server",
 			"outsideActions": [
@@ -541,7 +575,8 @@
 				"test-factory-result",
 				"build-receipt",
 				"item",
-				"kind"
+				"kind",
+				"benchmark-result"
 			],
 			"outputs": [
 				"build-outcome",
@@ -639,6 +674,10 @@
 			{
 				"code": "TEST_FACTORY_FAILED",
 				"when": "TestFactory fails the final gate on the built item."
+			},
+			{
+				"code": "BENCHMARK_BUDGET_EXCEEDED",
+				"when": "A page or constituent module exceeds its declared performance budget, or a budgeted metric is unavailable."
 			}
 		]
 	},
@@ -708,6 +747,10 @@
 			{
 				"id": "requeued",
 				"description": "Blamed children requeued."
+			},
+			{
+				"id": "benchmarking",
+				"description": "Measuring real page and module performance metrics and enforcing budgets."
 			},
 			{
 				"id": "test-factory-running",
@@ -795,7 +838,7 @@
 			},
 			{
 				"from": "requeued",
-				"to": "test-factory-running",
+				"to": "benchmarking",
 				"on": "run-test-factory"
 			},
 			{
@@ -832,6 +875,16 @@
 				"from": "test-factory-running",
 				"to": "failed",
 				"on": "run-test-factory"
+			},
+			{
+				"from": "benchmarking",
+				"to": "test-factory-running",
+				"on": "run-test-factory"
+			},
+			{
+				"from": "benchmarking",
+				"to": "failed",
+				"on": "benchmark-page-and-modules"
 			}
 		]
 	},
@@ -853,6 +906,7 @@
 				"land-wave-parts",
 				"note-wave",
 				"requeue-blamed-children",
+				"benchmark-page-and-modules",
 				"run-test-factory",
 				"record-outcome"
 			],
@@ -928,6 +982,11 @@
 		{
 			"action": "git:push-build-branch",
 			"failure": "final build branch push is refused",
+			"handling": "stop"
+		},
+		{
+			"action": "benchmark:run",
+			"failure": "page or module exceeds its performance budget or a budgeted metric is missing",
 			"handling": "stop"
 		}
 	],
@@ -1011,6 +1070,32 @@
 				"waves",
 				"parts",
 				"outcome"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "benchmark-budgets",
+			"owner": "harness-owner",
+			"fields": [
+				"schemaVersion",
+				"page",
+				"moduleDefaults",
+				"modules"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "benchmark-result",
+			"owner": "harness-owner",
+			"fields": [
+				"version",
+				"runId",
+				"commit",
+				"pageId",
+				"page",
+				"modules",
+				"violations",
+				"passed"
 			],
 			"persistence": "git"
 		}

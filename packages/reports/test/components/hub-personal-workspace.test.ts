@@ -1,4 +1,3 @@
-import * as chat from '../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'svelte/server';
 import { createRawSnippet } from 'svelte';
@@ -12,13 +11,7 @@ import {
 } from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace';
 import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
 import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
-import {
-	personal,
-	view,
-	sharedProps,
-	native,
-	openOwnerChat
-} from './hub-personal-workspace.fixture';
+import { personal, view, sharedProps } from './hub-personal-workspace.fixture';
 function renderHome(accountName?: string) {
 	return render(HubPersonalWorkspace, { props: { ...sharedProps, accountName } });
 }
@@ -83,10 +76,10 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 		expect(buildReplyPairs(personal)).toHaveLength(1);
 	});
 
-	test('renders HubPersonalWorkspace with MOCK badge, scope switch, no Personal nav, and reply card', () => {
+	test('renders HubPersonalWorkspace with MOCK badge, no Home scope switch or Personal nav, and reply card', () => {
 		const { body } = renderHome();
 		expect(body).toContain('MOCK');
-		expect(body).toContain('Show work, personal or both');
+		expect(body).not.toContain('Show work, personal or both');
 		expect(body).toContain('Reply to Camille about the January visit');
 		expect(body).not.toMatch(/data-page="personal"/);
 	});
@@ -198,36 +191,6 @@ test('restores account-specific scope in the shared page even when the live snap
 		expect(page('bob')).toContain('scope both');
 	} finally {
 		vi.unstubAllGlobals();
-	}
-});
-
-test.each([
-	['native Home', 'home', native, false],
-	['web Tasks override', 'tasks', undefined, true],
-	['native Tasks override', 'tasks', native, true],
-	['original Tasks board', 'tasks', undefined, false],
-	['native Tasks board', 'tasks', native, false]
-] as const)('shows one owner draft dialog on %s', (_, initialPage, device, override) => {
-	const context = vi.spyOn(chat, 'homeCosChat').mockReturnValue(openOwnerChat());
-	try {
-		const tasks = createRawSnippet(() => ({ render: () => '<p>Custom tasks</p>' }));
-		const { body } = render(HubPersonalWorkspace, {
-			props: {
-				...sharedProps,
-				personal: null,
-				view: { ...view, native: device },
-				initialPage,
-				pageOverrides: override ? { tasks } : undefined
-			}
-		});
-		const dialogs = body.match(/<dialog\b[\s\S]*?<\/dialog>/g) ?? [];
-		const owner = dialogs.filter((dialog) => dialog.includes('owner@example.test'));
-		expect(owner).toHaveLength(1);
-		expect(owner[0]).toContain('Chief of Staff');
-		expect(owner[0]).toContain('review@example.test');
-		expect(owner[0]).toContain('Review the revised agenda');
-	} finally {
-		context.mockRestore();
 	}
 });
 

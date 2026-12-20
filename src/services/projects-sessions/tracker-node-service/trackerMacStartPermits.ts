@@ -39,9 +39,9 @@ export async function runMacStartPermits(
 					{
 						method: 'POST',
 						pathAndQuery: '/sync/starts/poll',
-						body: JSON.stringify({ owner, generation, waitMs: 15_000 })
+						body: JSON.stringify({ owner, generation, waitMs: 5_000 })
 					},
-					25_000
+					8_000
 				)
 			);
 			if (!reply.active) return;
@@ -73,7 +73,7 @@ async function answerRequests(
 				pathAndQuery: '/sync/starts/result',
 				body: JSON.stringify({ owner, generation, operation: request.operation, allowed })
 			},
-			4_000
+			3_000
 		);
 	}
 }
@@ -132,7 +132,7 @@ export function recordTrackerStartOutcome(
 			result
 		});
 		const reply = jobDecision.parse(
-			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 4000)
+			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 3_000)
 		);
 		return classifyStartReply(reply, { generation, result, lifetime, term });
 	};

@@ -1,0 +1,89 @@
+[
+	{
+		"id": "fallback-unavailable-version:call-off",
+		"lane": "call",
+		"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is off, returning declared output [unavailable-fallback].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		],
+		"expectedOutputFields": [
+			"unavailable-fallback"
+		]
+	},
+	{
+		"id": "fallback-unavailable-version:call-soon",
+		"lane": "call",
+		"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is soon, returning declared output [unavailable-fallback].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		],
+		"expectedOutputFields": [
+			"unavailable-fallback"
+		]
+	},
+	{
+		"id": "fallback-unavailable-version:call-asleep",
+		"lane": "call",
+		"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is asleep, returning declared output [unavailable-fallback].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		],
+		"expectedOutputFields": [
+			"unavailable-fallback"
+		]
+	},
+	{
+		"id": "fallback-unavailable-version:call-not-live",
+		"lane": "call",
+		"description": "Verify fallback-unavailable-version reports unavailable and offers the nearest startable build or environment when the old build or environment is not-live, returning declared output [unavailable-fallback].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		],
+		"expectedOutputFields": [
+			"unavailable-fallback"
+		]
+	},
+	{
+		"id": "fallback-unavailable-version:call",
+		"lane": "call",
+		"description": "Verify fallback-unavailable-version returns declared outputs [unavailable-fallback] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		],
+		"expectedOutputFields": [
+			"unavailable-fallback"
+		]
+	},
+	{
+		"id": "fallback-unavailable-version:failure",
+		"lane": "failure",
+		"description": "Verify fallback-unavailable-version honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"environments",
+			"builds"
+		]
+	}
+]

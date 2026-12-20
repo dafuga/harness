@@ -7,6 +7,10 @@ import {
 } from './lib/projects-sessions/chief/ChiefAlertsService';
 import { SqlChiefJobFence } from './lib/projects-sessions/chief/SqlChiefJobFence';
 import {
+	dispatchCommentTasks,
+	isCommentTasksPath
+} from './lib/projects-sessions/comment-tasks/commentTasksRoutes';
+import {
 	dispatchComputerMode,
 	isComputerModePath
 } from './lib/projects-sessions/protocol/computerModeDispatch';
@@ -76,6 +80,14 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 				state: this.ctx,
 				store: this.#store,
 				env: this.env
+			});
+		}
+		if (isCommentTasksPath(rawPathAndQuery(request.url))) {
+			return dispatchCommentTasks(request, {
+				state: this.ctx,
+				env: this.env,
+				hubNode: this.#store.node,
+				isRevoked: (fingerprint) => this.#store.isRevoked(fingerprint)
 			});
 		}
 		const response = await workerJobs(

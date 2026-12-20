@@ -1,0 +1,85 @@
+[
+	{
+		"id": "match-synced-page:call",
+		"lane": "call",
+		"description": "When sync-mode is on, verify match-synced-page matches the left page by exact name to the right page name using comparison-targets and current-page and returns matching-page.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"current-page",
+			"sync-mode",
+			"left-page-override",
+			"left-device-override"
+		],
+		"expectedOutputFields": [
+			"matching-page"
+		]
+	},
+	{
+		"id": "match-synced-page:call:not-in-version",
+		"lane": "call",
+		"description": "When sync-mode is on and no exact-name left page is present in comparison-targets, verify match-synced-page returns not-in-version-fallback with available left pages instead of matching-page.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"current-page",
+			"sync-mode",
+			"left-page-override",
+			"left-device-override"
+		],
+		"expectedOutputFields": [
+			"not-in-version-fallback"
+		]
+	},
+	{
+		"id": "match-synced-page:call:sync-off",
+		"lane": "call",
+		"description": "When sync-mode is off, verify match-synced-page clamps the left page independently using left-page-override and preserves the left device override from left-device-override while returning matching-page.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"current-page",
+			"sync-mode",
+			"left-page-override",
+			"left-device-override"
+		],
+		"expectedOutputFields": [
+			"matching-page"
+		]
+	},
+	{
+		"id": "match-synced-page:transition",
+		"lane": "transition",
+		"description": "Verify match-synced-page runs after prepare-comparison and transitions current-page through left-page-override using comparison-targets and sync-mode without altering left-device-override when sync is off.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"current-page",
+			"sync-mode",
+			"left-page-override",
+			"left-device-override"
+		],
+		"expectedOutputFields": [
+			"matching-page",
+			"not-in-version-fallback"
+		]
+	},
+	{
+		"id": "match-synced-page:failure",
+		"lane": "failure",
+		"description": "Verify match-synced-page honors failurePolicy (stop) on PAGE_NOT_IN_VERSION error for invalid comparison-targets, current-page, sync-mode, left-page-override, or left-device-override inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison-targets",
+			"current-page",
+			"sync-mode",
+			"left-page-override",
+			"left-device-override"
+		]
+	}
+]

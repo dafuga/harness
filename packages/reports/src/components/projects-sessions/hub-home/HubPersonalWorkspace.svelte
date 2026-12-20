@@ -15,6 +15,9 @@
 		type TaskPreferences
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import VaultPage from './VaultPage.svelte';
+	import type { VaultRequestView } from './VaultRequest.types';
+	import type { SecretKind, SecretRequirement, SecretSavedSummary } from './SecretForm.types';
+	import type { SecureBrowserStatus } from './SecureBrowser.types';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import QuotaMeter from './QuotaMeter.svelte';
@@ -54,9 +57,32 @@
 		onOpenVault,
 		vaultPending: providerCount,
 		vaultError = '',
+		vault,
 		pageHeaders = [],
 		pageOverrides
-	}: PersonalWorkspaceProps = $props();
+	}: PersonalWorkspaceProps & {
+		vault?: {
+			paired?: boolean;
+			authorized?: boolean;
+			requests?: readonly { id?: string; agent?: string; task?: string; status?: string; time?: string; outcome?: string }[];
+			pairingRows?: readonly unknown[];
+			loading?: boolean;
+			verifiedDevice?: boolean;
+			activeRequest?: VaultRequestView | null;
+			secretRequirement?: SecretRequirement | null;
+			secretSaved?: SecretSavedSummary | null;
+			secureBrowser?: { site?: string; timeLeft?: number | string; status?: SecureBrowserStatus | string; computerLabel?: string; taskTitle?: string; error?: string; busy?: boolean } | null;
+			onRetry?: () => void;
+			onApprove?: (id: string) => void;
+			onDeny?: (id: string) => void;
+			onDecision?: (intent: { action: 'approve' | 'deny'; id: string; code: string; expiresAt: number }) => void;
+			onTakeOver?: (id: string) => void;
+			onSaveSecret?: (submission: { id?: string; kind: SecretKind; label: string; site?: string; value: string }) => void | Promise<void>;
+			onScanCard?: () => void;
+			onHandBack?: () => void;
+			onStopBrowser?: () => void;
+		};
+	} = $props();
 
 	const {
 		state: navigation,
@@ -99,9 +125,14 @@
 			scope !== 'personal' &&
 			(view.owner || view.linkedComputers > 0)
 	);
-	// Only the Vault provider can confirm an empty queue.
+	// Only the verified paired Vault provider can confirm an empty queue.
+	const vaultOwner = $derived(view.owner === true);
+	const vaultAuthorized = $derived(vaultOwner && vault?.authorized !== false);
+	const isNativeVaultHost = $derived(Boolean(view.native && onOpenVault && vaultAuthorized));
+	const isVerifiedVaultDevice = $derived(isNativeVaultHost && vault?.verifiedDevice === true);
 	const vaultPending = $derived(
-		view.owner === true &&
+		vaultAuthorized &&
+			vault?.paired !== false &&
 			providerCount !== undefined &&
 			Number.isSafeInteger(providerCount) &&
 			providerCount >= 0
@@ -148,7 +179,7 @@
 	onNavigate={navigate}
 	onScopeChange={changeScope}
 	onOpenVault={openVault}
-	{vaultError}
+	vaultError={activePage === 'vault' ? '' : vaultError}
 >
 	{#snippet meter()}<QuotaMeter
 			quota={view.quotaConnected ? view.quota : null}
@@ -182,7 +213,31 @@
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
 	{:else if activePage === 'vault'}
-		<VaultPage pending={vaultPending} open={onOpenVault} />
+		<VaultPage
+			pending={vaultPending}
+			open={onOpenVault}
+			paired={vault?.paired}
+			authorized={vaultAuthorized}
+			requests={vaultAuthorized ? vault?.requests : undefined}
+			pairingRows={vaultAuthorized ? vault?.pairingRows : undefined}
+			loading={vault?.loading}
+			error={vaultError}
+			now={view.now}
+			verifiedDevice={isVerifiedVaultDevice}
+			activeRequest={vaultAuthorized ? vault?.activeRequest : vault?.activeRequest !== undefined ? null : undefined}
+			secretRequirement={vaultAuthorized ? vault?.secretRequirement : vault?.secretRequirement !== undefined ? null : undefined}
+			secretSaved={vaultAuthorized ? vault?.secretSaved : undefined}
+			secureBrowser={vaultAuthorized ? vault?.secureBrowser : vault?.secureBrowser !== undefined ? null : undefined}
+			onRetry={vault?.onRetry}
+			onApprove={isVerifiedVaultDevice ? vault?.onApprove : undefined}
+			onDeny={isVerifiedVaultDevice ? vault?.onDeny : undefined}
+			onDecision={isVerifiedVaultDevice ? vault?.onDecision : undefined}
+			onTakeOver={vaultAuthorized ? vault?.onTakeOver : undefined}
+			onSaveSecret={isVerifiedVaultDevice ? vault?.onSaveSecret : undefined}
+			onScanCard={isVerifiedVaultDevice ? vault?.onScanCard : undefined}
+			onHandBack={vaultAuthorized ? vault?.onHandBack : undefined}
+			onStopBrowser={vaultAuthorized ? vault?.onStopBrowser : undefined}
+		/>
 	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}

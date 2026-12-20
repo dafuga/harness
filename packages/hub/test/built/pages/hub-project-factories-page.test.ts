@@ -66,7 +66,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 			.filter((f) => !f.usedBy.length)
 			.map((f) => f.name)
 			.sort()
-	).toEqual(['FeedbackFactory', 'ModelsServerFactory']);
+	).toEqual(['FeedbackFactory']);
 	expect(snapshot.factories.find((f) => f.name === 'AgentsServerFactory')?.status).toBe('Complete');
 	expect(snapshot.counts.completeFactories).toBe(
 		snapshot.factories.filter((f) => f.status === 'Complete').length

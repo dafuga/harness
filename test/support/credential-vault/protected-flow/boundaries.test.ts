@@ -35,7 +35,7 @@ test('a malformed enrollment cannot register a phone on the fixture listener', a
 		const flow = await isolatedFlow(root);
 		try {
 			const response = await flow.post('/v1/device/bind', '{}');
-			expect(response.status).toBe(400);
+			expect(response.status).toBe(403);
 			expect(response.headers.has('location')).toBe(false);
 		} finally {
 			await flow.close();

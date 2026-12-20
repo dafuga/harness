@@ -4,7 +4,10 @@ import { createHash } from 'node:crypto';
 import type { FactoryLoadedStep } from '../factory-command/factoryRunLoad.types';
 import { designInstructions, frameDesign, loadSharedShell } from './designSharedShell';
 
+import { isCleanReviewReport, runWithDesignRecheck } from './designRedrawLoop';
 import { checkSnapshot } from './designHubSnapshot';
+
+export { runWithDesignRecheck };
 const devices = [
 	['desktop', 1440, 900],
 	['tablet', 768, 1024],
@@ -146,27 +149,6 @@ function prepareReview(loaded: FactoryLoadedStep) {
 	};
 }
 
-function hasReviewIssues(report: Record<string, unknown>) {
-	if (
-		Array.isArray(report.artboards) &&
-		report.artboards.some(
-			(board) =>
-				!board ||
-				board.passed === false ||
-				board.clean === false ||
-				(Boolean(board.status) && !['clean', 'passed', 'ok'].includes(board.status)) ||
-				(Array.isArray(board.issues) && board.issues.length)
-		)
-	)
-		return true;
-	return (
-		[report.issues, report['structural-problems']].some(
-			(list) => Array.isArray(list) && list.length > 0
-		) ||
-		(report.status !== undefined && report.status !== 'clean')
-	);
-}
-
 function mayRedraw(root: string, input: Record<string, unknown>) {
 	return !loadSharedShell(root, input)?.snapshot && !referencePath(root, input);
 }
@@ -175,14 +157,7 @@ function mayRedraw(root: string, input: Record<string, unknown>) {
 function preserveReviewedSnapshot(root: string, loaded: FactoryLoadedStep) {
 	const execute = loaded.fn;
 	loaded.fn = async (input, deps) => {
-		const report = input['self-check-report'] as Record<string, unknown> | undefined;
-		if (
-			!report ||
-			!(report.clean === true || report.passed === true || report.status === 'clean') ||
-			report.clean === false ||
-			report.passed === false ||
-			hasReviewIssues(report)
-		) {
+		if (!isCleanReviewReport(input['self-check-report'])) {
 			if (mayRedraw(root, input)) return execute(input, deps);
 			fail('SELF_CHECK_NOT_CLEAN', 'Resolve the Hub review findings before saving.');
 		}

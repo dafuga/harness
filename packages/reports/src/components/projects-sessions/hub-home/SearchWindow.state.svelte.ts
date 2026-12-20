@@ -23,7 +23,9 @@ import type {
 	SearchShellOptions
 } from './SearchWindow.types';
 
-const SOPEN_BY_OP: Readonly<Record<string, (a: string, b: string) => SearchOpenAction | undefined>> = {
+const SOPEN_BY_OP: Readonly<
+	Record<string, (a: string, b: string) => SearchOpenAction | undefined>
+> = {
 	task: (a) => (a ? { type: 'task', id: a } : undefined),
 	proj: (a) => (a ? { type: 'proj', name: a } : undefined),
 	app: (a) => (a ? { type: 'app', name: a } : undefined),
@@ -38,13 +40,16 @@ const SOPEN_BY_OP: Readonly<Record<string, (a: string, b: string) => SearchOpenA
 	vreq: (a) => (a ? { type: 'vreq', id: a } : undefined),
 	go: (a) => (a === 'vault' || a === 'settings' ? { type: 'go', page: a } : undefined)
 };
-const SOPEN_BY_KIND: Readonly<Record<SearchKind, (i: SearchResultItem | SearchOpenedItem) => SearchOpenAction>> = {
+const SOPEN_BY_KIND: Readonly<
+	Record<SearchKind, (i: SearchResultItem | SearchOpenedItem) => SearchOpenAction>
+> = {
 	tasks: (i) => ({ type: 'task', id: i.id }),
 	parts: (i) => ({ type: 'part', project: i.project ?? '', name: i.id }),
 	plans: (i) => ({ type: 'plan', id: i.id }),
 	agents: (i) => ({ type: 'agent', id: i.id }),
 	comments: (i) => ({ type: 'task', id: i.id }),
-	schedules: (i) => (i.route?.includes('view=jobs') ? { type: 'sjob', id: i.id } : { type: 'srem', id: i.id }),
+	schedules: (i) =>
+		i.route?.includes('view=jobs') ? { type: 'sjob', id: i.id } : { type: 'srem', id: i.id },
 	vault: () => ({ type: 'go', page: 'vault' }),
 	settings: () => ({ type: 'go', page: 'settings' })
 };
@@ -58,15 +63,28 @@ export function parseSearchAction(raw?: string): SearchOpenAction | undefined {
 export const deriveSearchAction = (item: SearchResultItem | SearchOpenedItem): SearchOpenAction =>
 	parseSearchAction(item.action) ?? SOPEN_BY_KIND[item.kind](item);
 
-const cssEscape = (id: string) => (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id.replace(/"/g, '\\"'));
+const cssEscape = (id: string) =>
+	typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id.replace(/"/g, '\\"');
 /** Scrolls and gently flashes `[data-id="<id>"]` matching `parts/search.js` `flash()`. */
 export function flashSearchTarget(id: string): void {
 	if (typeof document === 'undefined' || !id) return;
-	const el = document.querySelector(`#main [data-id="${cssEscape(id)}"], [data-id="${cssEscape(id)}"]`) as HTMLElement | null;
+	const el = document.querySelector(
+		`#main [data-id="${cssEscape(id)}"], [data-id="${cssEscape(id)}"]`
+	) as HTMLElement | null;
 	if (!el) return;
 	el.scrollIntoView?.({ block: 'center' });
-	if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-	el.animate?.([{ background: 'color-mix(in srgb, var(--hx-color-primary) 26%, transparent)' }, { background: 'transparent' }], { duration: 1400 });
+	if (
+		typeof window !== 'undefined' &&
+		window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+	)
+		return;
+	el.animate?.(
+		[
+			{ background: 'color-mix(in srgb, var(--hx-color-primary) 26%, transparent)' },
+			{ background: 'transparent' }
+		],
+		{ duration: 1400 }
+	);
 }
 
 function invokeExactSopen(a: SearchOpenAction, cb: SearchOpenHandlers): boolean {
@@ -76,13 +94,23 @@ function invokeExactSopen(a: SearchOpenAction, cb: SearchOpenHandlers): boolean 
 		app: () => (cb.openApp && a.type === 'app' ? (cb.openApp(a.name), true) : false),
 		part: () => (cb.openPart && a.type === 'part' ? (cb.openPart(a.project, a.name), true) : false),
 		plan: () => (cb.openPlan && a.type === 'plan' ? (cb.openPlan(a.id), true) : false),
-		scm: () => (cb.openPlan && a.type === 'scm' ? (cb.openPlan(a.planId, a.commentId), true) : false),
-		apo: () => (cb.openAppComment && a.type === 'apo' ? (cb.openAppComment(a.project, a.commentId), true) : false),
+		scm: () =>
+			cb.openPlan && a.type === 'scm' ? (cb.openPlan(a.planId, a.commentId), true) : false,
+		apo: () =>
+			cb.openAppComment && a.type === 'apo'
+				? (cb.openAppComment(a.project, a.commentId), true)
+				: false,
 		agent: () => (cb.openAgent && a.type === 'agent' ? (cb.openAgent(a.id), true) : false),
-		computer: () => (cb.openComputer && a.type === 'computer' ? (cb.openComputer(a.id), true) : false),
-		srem: () => (cb.openReminder && a.type === 'srem' ? (cb.openReminder(a.id), flashSearchTarget(a.id), true) : false),
-		sjob: () => (cb.openJob && a.type === 'sjob' ? (cb.openJob(a.id), flashSearchTarget(a.id), true) : false),
-		vreq: () => (cb.openVaultRequest && a.type === 'vreq' ? (cb.openVaultRequest(a.id), true) : false),
+		computer: () =>
+			cb.openComputer && a.type === 'computer' ? (cb.openComputer(a.id), true) : false,
+		srem: () =>
+			cb.openReminder && a.type === 'srem'
+				? (cb.openReminder(a.id), flashSearchTarget(a.id), true)
+				: false,
+		sjob: () =>
+			cb.openJob && a.type === 'sjob' ? (cb.openJob(a.id), flashSearchTarget(a.id), true) : false,
+		vreq: () =>
+			cb.openVaultRequest && a.type === 'vreq' ? (cb.openVaultRequest(a.id), true) : false,
 		go: () => false
 	};
 	return handlers[a.type]();
@@ -134,38 +162,53 @@ export class SearchShellState {
 		this.#cachedClient = createSearchFactory({ searchRemote, storage: this.#storage, accountId });
 		return this.#cachedClient;
 	}
-	get open(): boolean { return this.#opened ?? this.#options.getInitialOpen(); }
-	get openedLast(): SearchOpenedItem[] { return this.#openedOverride ?? this.client.getOpenedLast(); }
+	get open(): boolean {
+		return this.#opened ?? this.#options.getInitialOpen();
+	}
+	get openedLast(): SearchOpenedItem[] {
+		return this.#openedOverride ?? this.client.getOpenedLast();
+	}
 	resetForAccount(): void {
 		this.#requestId += 1;
-		this.text = '';
-		this.kind = 'all';
-		this.resultsByKind = {};
+		Object.assign(this, { text: '', kind: 'all', resultsByKind: {}, selectedItem: null });
 		this.#openedOverride = null;
-		this.selectedItem = null;
 		this.loading = this.offlineFallback = this.indexBehind = false;
 	}
 	show(origin?: EventTarget | null): void {
 		if (typeof HTMLElement !== 'undefined') {
-			if (origin instanceof HTMLElement) { origin.closest('details')?.removeAttribute('open'); this.returnFocusTo = origin; }
-			else if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) this.returnFocusTo = document.activeElement;
+			if (origin instanceof HTMLElement) {
+				origin.closest('details')?.removeAttribute('open');
+				this.returnFocusTo = origin;
+			} else if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement)
+				this.returnFocusTo = document.activeElement;
 		}
 		this.#openedOverride = this.client.getOpenedLast();
 		this.#opened = true;
 	}
-	close(): void { this.#requestId += 1; this.loading = false; this.#opened = false; }
+	close(): void {
+		this.#requestId += 1;
+		this.loading = false;
+		this.#opened = false;
+	}
 	async run(nextText: string, nextKind: SearchKindFilter): Promise<void> {
-		this.text = nextText; this.kind = nextKind;
+		this.text = nextText;
+		this.kind = nextKind;
 		const id = ++this.#requestId;
-		if (!nextText.trim()) { this.resultsByKind = {}; this.loading = this.offlineFallback = this.indexBehind = false; return; }
+		if (!nextText.trim()) {
+			this.resultsByKind = {};
+			this.loading = this.offlineFallback = this.indexBehind = false;
+			return;
+		}
 		this.loading = true;
 		const next = await this.client.search({ text: nextText, kind: nextKind });
 		if (id !== this.#requestId) return;
-		this.resultsByKind = next.resultsByKind;
+		Object.assign(this, {
+			resultsByKind: next.resultsByKind,
+			offlineFallback: next.offlineFallback,
+			indexBehind: next.indexBehind,
+			loading: false
+		});
 		this.#openedOverride = next.openedLast;
-		this.offlineFallback = next.offlineFallback;
-		this.indexBehind = next.indexBehind;
-		this.loading = false;
 	}
 	openResult(item: SearchResultItem | SearchOpenedItem): SearchNavigationTarget {
 		const safe = sanitizeSearchResultItem(item as SearchResultItem);
@@ -173,11 +216,14 @@ export class SearchShellState {
 		this.selectedItem = safe;
 		this.close();
 		const target = dispatchSearchOpen(safe, this.#options.getCallbacks());
-		if (typeof window !== 'undefined' && isSafeSearchRoute(target.route)) window.history?.replaceState?.(window.history.state, '', target.route);
+		if (typeof window !== 'undefined' && isSafeSearchRoute(target.route))
+			window.history?.replaceState?.(window.history.state, '', target.route);
 		return target;
 	}
 	handleKeydown(event: KeyboardEvent): void {
-		if (isSearchShortcut(event)) { event.preventDefault(); if (this.open) this.close(); else this.show(); return; }
-		if (!this.open && isSearchSlashShortcut(event)) { event.preventDefault(); this.show(); }
+		if (!isSearchShortcut(event) && (this.open || !isSearchSlashShortcut(event))) return;
+		event.preventDefault();
+		if (this.open) this.close();
+		else this.show();
 	}
 }

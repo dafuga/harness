@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { trackerArtifactUrlSchema, trackerPlanning } from '../../../src/utils/projects-sessions/trackerPlanning';
+import {
+	trackerArtifactUrlSchema,
+	trackerPlanning
+} from '../../../src/utils/projects-sessions/trackerPlanning';
 
 test('projects valid planning records and ignores malformed historical values', () => {
 	expect(

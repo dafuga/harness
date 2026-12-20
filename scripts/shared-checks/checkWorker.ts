@@ -10,7 +10,7 @@ import { hostname } from 'node:os';
 import {
 	CandidateConflict,
 	checkGit,
-	checkMain,
+	checkBase,
 	combineCandidates,
 	unpinCandidate
 } from './checkGit';
@@ -113,6 +113,8 @@ export function batchCompatible(first: CheckRequest, request: CheckRequest): boo
 	return (
 		first.repo === request.repo &&
 		first.release === request.release &&
+		String(first.parts) === String(request.parts) &&
+		first.share === request.share &&
 		first.base === request.base &&
 		Boolean(first.exact) === Boolean(request.exact) &&
 		(!first.exact || first.commit === request.commit)
@@ -124,7 +126,7 @@ async function runBatch(batch: CheckRequest[], deps: CheckWorkerDependencies) {
 	try {
 		deps.signal.throwIfAborted();
 		const first = batch[0]!;
-		const base = first.base ?? checkMain(first.repo);
+		const base = checkBase(first);
 		await bisectBatch(batch, { base, deps, results, trees: new Map() });
 	} catch (error) {
 		deps.signal.throwIfAborted();
@@ -189,7 +191,11 @@ async function tryBatch(batch: CheckRequest[], { base, deps, trees }: CheckBatch
 				contextKind: 'stale-candidate' as const
 			};
 		}
-		const candidate = combineCandidates(base, batch);
+		const candidate = {
+			...combineCandidates(base, batch),
+			...(first.parts && { parts: first.parts }),
+			...(first.share && { share: first.share })
+		};
 		const prior = trees.get(candidate.tree);
 		if (prior) return prior;
 		const outcome = await deps.run(candidate, first.release, deps.signal);

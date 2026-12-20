@@ -2,9 +2,18 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import Modal from '$reports/components/Modal.svelte';
-	import { readProjectApps } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
-	import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
+	import {
+		readProjectAppComments,
+		readProjectApps,
+		submitProjectAppComment
+	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
+	import type {
+		AppCommentsReader,
+		AppCommentWriter,
+		AppViewerReader
+	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 	import AppPage from './AppPage.svelte';
+	import type { AppCommentSubmission, AppEnvironmentComments } from './AppPage.types';
 	import type { AppEnvironmentItem } from './BrowserBar.types';
 
 	let {
@@ -12,6 +21,8 @@
 		projectName,
 		allowedHosts,
 		readApps = readProjectApps,
+		readComments = readProjectAppComments,
+		submitComment = submitProjectAppComment,
 		initialOpen = false,
 		onClose
 	}: {
@@ -19,6 +30,8 @@
 		projectName: string;
 		allowedHosts?: readonly string[];
 		readApps?: AppViewerReader;
+		readComments?: AppCommentsReader;
+		submitComment?: AppCommentWriter;
 		initialOpen?: boolean;
 		onClose?: () => void;
 	} = $props();
@@ -30,13 +43,33 @@
 	let error = $state<string | null>(null);
 	let environments = $state<readonly AppEnvironmentItem[]>([]);
 	let selectedEnvId = $state<string | null>(null);
+	let revision = $state<string | null>(null);
+	let commentsByEnvironment = $state<Readonly<Record<string, AppEnvironmentComments>>>({});
+	let commentsAuthorized = $state(false);
 	let openInSecureBrowser = $state(false);
 	let seq = 0;
+	let commentSeq = 0;
+
+	async function loadComments(env: AppEnvironmentItem, appRevision: string | null) {
+		const cid = ++commentSeq;
+		const res = await readComments({
+			projectId,
+			environment: env,
+			revision: env.revision ?? appRevision,
+			allowedHosts
+		});
+		if (cid !== commentSeq) return;
+		commentsByEnvironment = { [env.id]: res.comments };
+		commentsAuthorized = res.ok && res.comments.canComment === true;
+	}
 
 	async function load(preferredEnvironment?: string | null) {
 		const id = ++seq;
+		commentSeq++;
 		loading = true;
 		error = null;
+		commentsByEnvironment = {};
+		commentsAuthorized = false;
 		const res = await readApps({ projectId, projectName, allowedHosts, preferredEnvironment });
 		if (id !== seq) return;
 		loading = false;
@@ -44,23 +77,72 @@
 		if (!res.ok) {
 			environments = [];
 			selectedEnvId = null;
+			revision = null;
 			openInSecureBrowser = false;
 			error = res.message;
 			return;
 		}
 		environments = res.environments;
 		selectedEnvId = res.selectedEnvironmentId;
+		revision = res.revision;
 		openInSecureBrowser = res.openInSecureBrowser;
+		const active =
+			res.environments.find((e) => e.id === res.selectedEnvironmentId) ??
+			res.environments[0] ??
+			null;
+		if (active) await loadComments(active, res.revision);
+	}
+
+	async function handleSubmitComment(submission: AppCommentSubmission): Promise<'shared'> {
+		const active = environments.find((e) => e.id === submission.environmentId) ?? null;
+		if (
+			!commentsAuthorized ||
+			!active ||
+			submission.projectId !== projectId ||
+			active.version !== submission.version
+		) {
+			throw new Error('Comments are read-only for this environment.');
+		}
+		const opProject = projectId;
+		const opEnvId = active.id;
+		const opSeq = commentSeq;
+		const receipt = await submitComment({
+			submission,
+			environment: active,
+			revision: active.revision ?? revision,
+			allowedHosts
+		});
+		const readback = await readComments({
+			projectId: opProject,
+			environment: active,
+			revision: receipt.revision,
+			allowedHosts
+		});
+		const confirmed =
+			readback.ok &&
+			readback.comments.messages.some(
+				(msg) => msg.id === receipt.commentId && msg.threadId === receipt.threadId
+			);
+		if (!confirmed) throw new Error('Comment receipt could not be verified.');
+		if (projectId === opProject && selectedEnvId === opEnvId && commentSeq === opSeq) {
+			commentsByEnvironment = { [active.id]: readback.comments };
+			commentsAuthorized = readback.comments.canComment === true;
+		}
+		return 'shared';
 	}
 
 	function close() {
 		seq++;
+		commentSeq++;
 		openOverride = false;
 		loaded = false;
 		loading = false;
 		error = null;
 		environments = [];
 		selectedEnvId = null;
+		revision = null;
+		commentsByEnvironment = {};
+		commentsAuthorized = false;
 		openInSecureBrowser = false;
 		onClose?.();
 	}
@@ -72,6 +154,7 @@
 		void load();
 		return () => {
 			seq++;
+			commentSeq++;
 		};
 	});
 </script>
@@ -109,11 +192,13 @@
 			{environments}
 			initialEnvironmentId={selectedEnvId}
 			{allowedHosts}
+			{commentsByEnvironment}
 			loading={loading || !loaded}
 			{error}
 			{openInSecureBrowser}
 			onPickEnvironment={(envId) => void load(envId)}
 			onReload={(envId) => void load(envId)}
+			onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined}
 		/>
 	</Modal>
 {/if}

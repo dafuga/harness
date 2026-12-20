@@ -1,0 +1,65 @@
+[
+	{
+		"id": "prepare-build-open-intent:call",
+		"lane": "call",
+		"description": "Verify prepare-build-open-intent returns declared outputs [build-open-intent] for an authorized, published, openable build.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project",
+			"build-list",
+			"version-to-open"
+		],
+		"expectedOutputFields": [
+			"build-open-intent"
+		]
+	},
+	{
+		"id": "prepare-build-open-intent:failure:build-not-found",
+		"lane": "failure",
+		"description": "Verify prepare-build-open-intent fails on error (stop) with BUILD_NOT_FOUND when version-to-open is not in build-list.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project",
+			"build-list",
+			"version-to-open"
+		]
+	},
+	{
+		"id": "prepare-build-open-intent:failure:build-unavailable",
+		"lane": "failure",
+		"description": "Verify prepare-build-open-intent fails on error (stop) with BUILD_UNAVAILABLE (with nearestOpenableVersion) when the build fails the shownInHub/openable check.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project",
+			"build-list",
+			"version-to-open"
+		]
+	},
+	{
+		"id": "prepare-build-open-intent:failure:revision-conflict",
+		"lane": "failure",
+		"description": "Verify prepare-build-open-intent fails on error (stop) with REVISION_CONFLICT when the revision check fails, subject to idempotent retry.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project",
+			"build-list",
+			"version-to-open"
+		]
+	},
+	{
+		"id": "prepare-build-open-intent:failure:refused-action",
+		"lane": "failure",
+		"description": "Verify prepare-build-open-intent refuses on error (stop) with PRODUCTION_APPROVAL_REQUIRED, PROJECT_NOT_FOUND, or NEW_VERSION_DOES_NOT_START for the scoped project or version.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project",
+			"build-list",
+			"version-to-open"
+		]
+	}
+]

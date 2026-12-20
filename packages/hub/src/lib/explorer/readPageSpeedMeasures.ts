@@ -1,10 +1,13 @@
 import type { ExplorerUiPartSummary } from './readLiveProjectParts.types';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
 	aggregatePageSpeedHistory,
 	evaluatePageBudgets,
 	parsePageSpeedHistoryJsonl
+	// Loaded by vite.config.ts in Node before SvelteKit's $reports alias exists.
+	// eslint-disable-next-line harness/shared-reuse
 } from '../../../../reports/src/lib/projects-sessions/hub-home/pageSpeedProjection';
 import type {
 	PagePerformanceBudgets,
@@ -105,33 +108,81 @@ export function readPageSpeedBudgets(
 	}
 }
 
+function catalogPageId(id: string) {
+	const [app, route] = id.split('/');
+	if (app !== 'hub' || !route) return id;
+	if (route === 'sign-in' || route === 'signin') return 'SignInPage';
+	if (route === 'reminders' || route === 'scheduled') return 'SchedulesPage';
+	if (
+		!/^(home|tasks|schedules|agents|projects|plans|prototype|vault|settings|computers|app)$/.test(
+			route
+		)
+	)
+		return id;
+	return route[0].toUpperCase() + route.slice(1) + 'Page';
+}
+
+function listJsonlEntries(dir: string): string[] {
+	try {
+		return readdirSync(dir)
+			.filter((n) => n.endsWith('.jsonl'))
+			.sort()
+			.reverse();
+	} catch {
+		return [];
+	}
+}
+
+function appendHistoryRows(rows: PageSpeedHistoryRow[], text: string, onlyPageId?: string) {
+	for (const row of parsePageSpeedHistoryJsonl(text)) {
+		const pageId = catalogPageId(row.pageId);
+		if (!onlyPageId || onlyPageId === pageId) rows.push({ ...row, pageId });
+	}
+}
+
 /** Read validated E2E history v1 JSONL rows without following symlinks or exceeding byte caps. */
 export function readPageSpeedHistoryRows(options: ReadPageSpeedOptions): PageSpeedHistoryRow[] {
 	const maxFile = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
 	const maxTotal = options.maxTotalBytes ?? DEFAULT_MAX_TOTAL_BYTES;
 	if (!isRegularDirectory(options.historyDir) || maxFile <= 0 || maxTotal <= 0) return [];
-	let entries: string[];
-	try {
-		entries = readdirSync(options.historyDir)
-			.filter((name) => name.endsWith('.jsonl'))
-			.sort();
-	} catch {
-		return [];
-	}
 	const rows: PageSpeedHistoryRow[] = [];
 	let totalBytes = 0;
-	for (const name of entries) {
-		const remaining = maxTotal - totalBytes;
-		if (remaining <= 0) break;
+	for (const name of listJsonlEntries(options.historyDir)) {
+		if (totalBytes >= maxTotal) break;
 		const loaded = readRegularFileText(
 			join(options.historyDir, name),
-			Math.min(maxFile, remaining)
+			Math.min(maxFile, maxTotal - totalBytes)
 		);
 		if (!loaded) continue;
 		totalBytes += loaded.bytes;
-		rows.push(...parsePageSpeedHistoryJsonl(loaded.text, options.pageId));
+		appendHistoryRows(rows, loaded.text, options.pageId);
 	}
-	return rows;
+	return rows.sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
+}
+
+function collectLatestBundles(rows: PageSpeedHistoryRow[]) {
+	const latest = new Map<string, { recordedAt: string; bytes: number | null }>();
+	for (const row of rows) {
+		const prev = latest.get(row.pageId);
+		if (!prev || Date.parse(row.recordedAt) > Date.parse(prev.recordedAt))
+			latest.set(row.pageId, { recordedAt: row.recordedAt, bytes: row.bundleBytes ?? null });
+	}
+	return latest;
+}
+
+function buildPageSpeedData(
+	bytes: number | null | undefined,
+	budgets: PagePerformanceBudgets | undefined,
+	entry: ReturnType<typeof aggregatePageSpeedHistory> extends Map<string, infer V> ? V : never
+): PageSpeedData {
+	const data: PageSpeedData = {
+		...(bytes != null ? { bundleBytes: bytes } : {}),
+		...(budgets ? { budgets } : {}),
+		...(entry?.current.length ? { current: entry.current } : {}),
+		...(entry?.history.length ? { history: entry.history } : {})
+	};
+	const warnings = evaluatePageBudgets(data);
+	return warnings.length ? { ...data, warnings } : data;
 }
 
 /** Read and project aggregated PageSpeed data keyed by stable pageId. */
@@ -146,27 +197,19 @@ export function readPageSpeedMeasures(options: ReadPageSpeedOptions): Map<string
 	const defaults = budgetsMap.get('*');
 	budgetsMap.delete('*');
 	const pageIds = new Set<string>([...aggregated.keys(), ...budgetsMap.keys()]);
-	const latestBundles = new Map<string, { recordedAt: string; bytes: number | null }>();
-	for (const row of rows) {
-		const prev = latestBundles.get(row.pageId);
-		if (!prev || Date.parse(row.recordedAt) > Date.parse(prev.recordedAt))
-			latestBundles.set(row.pageId, { recordedAt: row.recordedAt, bytes: row.bundleBytes ?? null });
-	}
+	const latestBundles = collectLatestBundles(rows);
 	const result = new Map<string, PageSpeedData>();
 	for (const pageId of pageIds) {
 		if (options.pageId && pageId !== options.pageId) continue;
-		const entry = aggregated.get(pageId);
-		const budgets = budgetsMap.get(pageId) ?? defaults;
-		const bundleBytes = latestBundles.get(pageId)?.bytes;
-		const data: PageSpeedData = {
-			...(bundleBytes != null ? { bundleBytes } : {}),
-			...(budgets ? { budgets } : {}),
-			...(entry?.current.length ? { current: entry.current } : {}),
-			...(entry?.history.length ? { history: entry.history } : {})
-		};
-		const warnings = evaluatePageBudgets(data);
-		if (warnings.length) data.warnings = warnings;
-		result.set(pageId, data);
+		const entry = aggregated.get(pageId)!;
+		result.set(
+			pageId,
+			buildPageSpeedData(
+				latestBundles.get(pageId)?.bytes,
+				budgetsMap.get(pageId) ?? defaults,
+				entry
+			)
+		);
 	}
 	return result;
 }
@@ -178,7 +221,9 @@ export function withPageSpeed(
 ) {
 	const measures = readPageSpeedMeasures(
 		options ?? {
-			historyDir: process.env.HUB_PAGE_SPEED_HISTORY_DIR || join(root, '.harness/test/history'),
+			historyDir:
+				process.env.HUB_PAGE_SPEED_HISTORY_DIR ||
+				join(homedir(), '.local/state/harness/page-speed'),
 			budgetsFile: join(root, 'harness.build.budgets.json')
 		}
 	);

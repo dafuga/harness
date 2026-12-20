@@ -51,6 +51,7 @@ test('daniel-primary-mbp allows local E2E while keeping interactive background Q
 		expect(allowsE2e()).toBe(true);
 		expect(isDedicatedRunner()).toBe(false);
 		expect(backgroundArguments(['bun', 'test'])).toContain('/usr/sbin/taskpolicy');
+		expect(backgroundArguments(['bun', 'test'], true)).not.toContain('/usr/sbin/taskpolicy');
 	});
 	withFakeHome(
 		'daniel-primary-mbp',

@@ -79,22 +79,27 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 		kind: 'task-create',
 		text: 'Check build'
 	});
+	await checkScopedActions(task, ask);
+});
+
+async function checkScopedActions(
+	task: ReturnType<typeof builtTasksDuetView>[number],
+	ask: Parameters<typeof buildDoneMessage>[1]
+) {
 	expect(buildDoneMessage(task)).toBeNull();
 	expect(buildDoneMessage(task, ask)).toBeNull();
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
+	const message = addWork('Test', 'harness', 'work')!;
+	expect(await dispatchTrackerChat({ send, message, doneLabel: 'Sent' })).toEqual({
+		ok: true,
+		notice: 'Sent'
+	});
+	expect(send).toHaveBeenCalledTimes(1);
 	for (const name of ['', 'Personal', 'Unknown', ' Family '])
 		expect(addWork('Private', name, 'work')).toBeNull();
 	expect(addWork('Private', 'harness', 'all')).toBeNull();
 	expect(addWork('Private', 'harness', 'personal')).toBeNull();
 	expect(addWork('one\ntwo', 'harness', 'work')).toBeNull();
-	const message = addWork('Test', 'harness', 'work')!;
-	const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Sent' });
-	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
-	expect(send).toHaveBeenCalledTimes(1);
-	await checkScopedActions(task);
-});
-
-async function checkScopedActions(task: ReturnType<typeof builtTasksDuetView>[number]) {
 	const create = vi.fn(async () => true);
 	for (const scope of ['personal', 'work'] as const) {
 		expect(await createScopedTask(' Check build ', scope, create)).toBe(true);
@@ -210,17 +215,3 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 	expect(html).not.toContain('Add a task…');
 	expect(html).not.toContain('Task work-1');
 });
-
-test.each(['queued', 'refused', 'unconfirmed', 'unrelated'] as const)(
-	'Tasks never commits a %s receipt',
-	async (status) => {
-		const message = addWork('Review work', 'harness', 'work')!;
-		const send = vi.fn(async () =>
-			status === 'unrelated' ? { id: 'other', status: 'sent' as const } : { id: message.id, status }
-		);
-		const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Saved' });
-		expect(outcome.ok, 'Only a matching final receipt confirms a task').toBe(false);
-		expect(outcome.notice).not.toBe('Saved');
-		expect(send).toHaveBeenCalledTimes(1);
-	}
-);

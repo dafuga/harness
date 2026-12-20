@@ -39,6 +39,8 @@ export interface BuildOptions {
 	json?: boolean;
 	verbose?: boolean;
 	video?: boolean;
+	budget?: string;
+	benchmarkHistory?: string;
 	budgetUsd?: string;
 }
 

@@ -15,13 +15,11 @@ import { Option, type Command } from 'commander';
 import { readBuildAction } from './factory-command/uiBuildReceipt';
 
 import { previewBuild } from './build-command/previewBuild';
-
 import type { BuildOptions } from './build-command/buildStages.types';
 import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
 import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
 import { registerFactoryRun } from './factory-command/registerFactoryRun';
 import { registerFactoryPlan } from './factory-command/registerFactoryPlan';
-
 export class BuildCommand {
 	register(program: Command) {
 		const build = program
@@ -36,7 +34,6 @@ export class BuildCommand {
 	registerTest(program: Command) {
 		registerOfflineTests(program, (result) => this.print(result));
 	}
-
 	private registerActions(build: Command) {
 		registerFactoryRun(build);
 		for (const action of ['status', 'continue', 'cancel']) {
@@ -87,6 +84,8 @@ export class BuildCommand {
 					.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
 					.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
 					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
+					.option('--budget <file>', 'Performance budget JSON file.')
+					.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
 					.option('--dry-run', 'Preview the inventory without starting a factory.');
 			target.action(async (name: string, options: BuildOptions) => {
 				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);

@@ -3,6 +3,8 @@
 <script lang="ts">
 	import {
 		hostedPreviewKey,
+		previewLinkKey,
+		sendPreviewMotion,
 		attachFrameMessageListener,
 		buildPartSelection,
 		classifyAppWindowState
@@ -13,11 +15,20 @@
 	import StatusLabel from './StatusLabel.svelte';
 
 	import { getContext, setContext } from 'svelte';
-	import type { HostedPreview } from './AppWindow.types';
+	import type { HostedPreview, PreviewLink } from './AppWindow.types';
 	const local = getContext<HostedPreview | undefined>(hostedPreviewKey);
 	setContext(hostedPreviewKey, undefined);
 	let p: AppWindowProps = $props();
 	let frameEl = $state<HTMLIFrameElement>();
+	setContext<PreviewLink>(previewLinkKey, {
+		get motion() {
+			return p.motion;
+		},
+		report(value) {
+			if ('page' in value) p.onPageChange?.(value.page);
+			p.onMotion?.(value);
+		}
+	});
 	let frameFailed = $state(false);
 	let lastFailure = '';
 
@@ -63,7 +74,12 @@
 			urlCheck.origin,
 			() => frameEl,
 			(msg) => {
-				if (msg.kind === 'page-changed' && msg.page) p.onPageChange?.(msg.page);
+				if (msg.kind === 'scrolled' && msg.scroll !== undefined)
+					p.onMotion?.({ scroll: msg.scroll });
+				if (msg.kind === 'page-changed' && msg.page) {
+					p.onPageChange?.(msg.page);
+					if (/^[a-zA-Z0-9_-]{1,80}$/.test(msg.page)) p.onMotion?.({ page: msg.page });
+				}
 				if (msg.kind === 'part-selected' && msg.part) {
 					const page = msg.page ?? (p.currentPage || undefined);
 					p.onPartSelect?.(
@@ -73,6 +89,11 @@
 			}
 		);
 	});
+	function syncFrame() {
+		if (canEmbed && urlCheck.ok && frameEl?.contentWindow && p.motion)
+			sendPreviewMotion(frameEl.contentWindow, urlCheck.origin, p.motion);
+	}
+	$effect(syncFrame);
 	import './AppWindow.css';
 </script>
 
@@ -166,6 +187,7 @@
 			{/if}
 			{#if LocalApp}<hx-div class="aw-frame aw-hosted"><LocalApp /></hx-div>{:else}<hx-iframe
 					bind:this={frameEl}
+					onload={syncFrame}
 					class="aw-frame"
 					src={urlCheck.href}
 					title={`${envLabel} app (${env.version || 'unversioned'})`}

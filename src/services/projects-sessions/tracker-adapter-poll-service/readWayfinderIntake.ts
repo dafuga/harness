@@ -8,12 +8,9 @@ import type {
 import { applyTrackerIntakeEvent } from './applyTrackerIntakeEvents';
 import { planTrackerIntake } from './commitTrackerIntake';
 import { isWayfinderFrontier, planWayfinderTicket } from './planWayfinderTicket';
-import type {
-	TrackerWayfinderMap,
-	TrackerWayfinderPlan,
-	TrackerWayfinderTicket
-} from './readWayfinderIntake.types';
+import type { TrackerWayfinderMap, TrackerWayfinderTicket } from './readWayfinderIntake.types';
 import { readTrackerIssues } from './readTrackerIntake';
+import { recordDuplicateIntake } from './trackerAdapterDuplicateIntake';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
 import { resolveWayfinderChartingParent } from './wayfinderChartingLink';
 import { clearWayfinderAsk, wayfinderRecord } from './wayfinderRecord';
@@ -23,8 +20,8 @@ import {
 	countActiveMapRuns,
 	defaultWayfinderMapConcurrency,
 	hasOpenSiblingInChain,
-	isFutureStartDate,
-	readWayfinderItemState
+	holdAction,
+	routedAction
 } from './wayfinderState';
 
 type LinkRow = NonNullable<ReturnType<TrackerAdapterIntakeContext['repository']['link']>>;
@@ -141,12 +138,16 @@ function pickUp(
 	for (const member of tickets) seen.add(member.id);
 	const record = wayfinderRecord(context, source, { map, ticket, tickets, plan, parentId });
 	const planned = planTrackerIntake(context, source, record);
+	if (planned.action === 'duplicate') {
+		if (!dryRun) recordDuplicateIntake(context, source, planned);
+		return planned;
+	}
 	const held = holdAction(context, source, { planned, plan, now, budget });
 	if (held) return held;
 	const action = routedAction(planned, plan);
 	const consumesSlot = plan.route === 'launch' && source.auto_launch === 'frontier';
 	if (consumesSlot) budget.active++;
-	if (dryRun || action.action === 'held') return action;
+	if (dryRun) return action;
 	return commitWayfinderPickUp(context, source, {
 		record,
 		planned,
@@ -156,45 +157,6 @@ function pickUp(
 		now,
 		consumesSlot
 	});
-}
-
-function holdAction(
-	context: TrackerAdapterIntakeContext,
-	source: TrackerAdapterSource,
-	input: {
-		planned: TrackerAdapterAction;
-		plan: TrackerWayfinderPlan;
-		now: number;
-		budget: { active: number; cap: number };
-	}
-): TrackerAdapterAction | undefined {
-	const { planned, plan, now, budget } = input;
-	if (planned.action === 'link' && planned.item_id) {
-		const existing = readWayfinderItemState(context, planned.item_id);
-		if (isFutureStartDate(existing?.start, now))
-			return { ...planned, action: 'held', reason: 'tracker item start date is in the future' };
-	}
-	const action = routedAction(planned, plan);
-	if (action.action === 'held') return action;
-	if (plan.route === 'launch' && source.auto_launch === 'frontier' && budget.active >= budget.cap)
-		return {
-			...action,
-			action: 'held',
-			reason: `map concurrency cap reached (${budget.active}/${budget.cap})`
-		};
-	return undefined;
-}
-
-function routedAction(
-	planned: TrackerAdapterAction,
-	plan: TrackerWayfinderPlan
-): TrackerAdapterAction {
-	if (planned.action !== 'create' || plan.route === 'launch') return planned;
-	return {
-		...planned,
-		reason: plan.reason,
-		...(plan.route === 'held' ? { action: 'held' } : { chief: true })
-	};
 }
 
 function followTicket(

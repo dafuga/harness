@@ -26,6 +26,8 @@ test('every named contract resolves once on its page, with no invented Home serv
 		'projects',
 		'plans',
 		'prototype',
+		'app',
+		'computers',
 		'vault',
 		'settings',
 		'signin'
@@ -43,7 +45,7 @@ test('every named contract resolves once on its page, with no invented Home serv
 	expect(ids.has('HomeServerFactory')).toBe(false);
 	expect(ids.has('GatewayServerFactory')).toBe(true);
 	expect(ids.has('TaskCard')).toBe(true);
-	expect(recommendations).toHaveLength(26);
+	expect(recommendations).toHaveLength(27);
 	expect(pageParts('unknown')).toEqual([]);
 });
 
@@ -66,7 +68,7 @@ test('published page links separate app, server and component groups without gue
 	expect(card('HomePage', false)).not.toContain('App factories');
 });
 
-// Version 1797762855-ea72 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
+// Version 1797780265-9439 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
 // Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
 test('approved page panels resolve every part in the right section and order', () => {
 	const expected = {
@@ -77,8 +79,8 @@ test('approved page panels resolve every part in the right section and order', (
 		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
 		projects: 'c37715e08bd4622eeb8459dc63f5cd7dd0f31c2e57131be4ddc33c211ac49757',
 		plans: 'fb544ac794754d628fa11233709f85f3b340a7f552c93bbf210a9476632dfb3d',
-		prototype: '1dc06190996c156cd0a1a1435df726abc00ef31a815191413fc6a6ba12d6b7ed',
-		app: '6e79891934a0ea2cf33d3734ed4e61a80816cebc4137ab643f75f5101be46af9',
+		prototype: '85e97e0627548bbc79a660e6a58ddc81ceb867568a4ccfe95732b30301dcc578',
+		app: '124d53568b628a647067b72d8b3b850df6dea3644ab5ac19206ba088fc337513',
 		vault: '7b9edc1f55dbdeb2b8f1ebef09a379edebb5f59653f4e32bbcd86ae99d9ec330',
 		settings: '37c966c077c6c4dfd36b8bf8fb0d3e353674e90d48cad3ea7c5abe925706a711',
 		signin: '6cc95e461818badfdb98374ff67da69bd6a4eb05b5f80152de9495229fbab8a9'

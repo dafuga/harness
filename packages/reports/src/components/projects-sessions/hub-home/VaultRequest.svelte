@@ -1,10 +1,12 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
+	import { VaultFactory } from '../../../../../hub/src/lib/factories/VaultFactory';
 	import type { VaultRequestView } from './VaultRequest.types';
 	export type { VaultRequestView };
 
-	const TERMINAL = new Set(['approved', 'denied', 'expired', 'revoked']);
+	const TERMINAL = new Set(['approved', 'denied', 'expired', 'revoked', 'unavailable']);
+	const KNOWN_STATUS = new Set(['waiting', 'pending', 'approved', 'denied', 'expired', 'revoked']);
 	const CODE_RE = /^\d{6}$/;
 	const safe = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
@@ -13,6 +15,17 @@
 		const s = Math.max(0, Math.ceil((expiresAt - now) / 1000));
 		if (s === 0) return 'Expired';
 		return s < 60 ? `${s}s left` : `${Math.floor(s / 60)}m ${s % 60}s left`;
+	}
+
+	function resolveStatus(raw: string, expiresAt: number | undefined, now: number): string {
+		if (
+			raw === 'expired' ||
+			(typeof expiresAt === 'number' && Number.isSafeInteger(expiresAt) && expiresAt <= now)
+		) {
+			return 'expired';
+		}
+		if (!raw) return 'waiting';
+		return KNOWN_STATUS.has(raw) ? raw : 'unavailable';
 	}
 </script>
 
@@ -26,19 +39,25 @@
 		now = Date.now(),
 		busy = false,
 		disabled = false,
+		verifiedDevice = false,
 		error = '',
 		onApprove,
 		onDeny,
-		onTakeOver
+		onDecision,
+		onTakeOver,
+		onOpenNative
 	}: {
 		request?: VaultRequestView | null;
 		now?: number;
 		busy?: boolean;
 		disabled?: boolean;
+		verifiedDevice?: boolean;
 		error?: string;
 		onApprove?: (id: string) => void;
 		onDeny?: (id: string) => void;
+		onDecision?: (intent: NonNullable<ReturnType<typeof VaultFactory>>) => void;
 		onTakeOver?: (id: string) => void;
+		onOpenNative?: () => void;
 	} = $props();
 
 	// Explicitly project only non-secret display fields.
@@ -49,18 +68,13 @@
 		const what = safe(request.what);
 		if (!id || !who || !what) return null;
 		const rawCode = safe(request.code);
-		const rawStatus = safe(request.status) || 'waiting';
-		const expired =
-			rawStatus.toLowerCase() === 'expired' ||
-			(typeof request.expiresAt === 'number' &&
-				Number.isSafeInteger(request.expiresAt) &&
-				request.expiresAt <= now);
-		const status = expired ? 'expired' : rawStatus;
+		const status = resolveStatus(safe(request.status).toLowerCase(), request.expiresAt, now);
 		const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
 		return {
 			id,
 			who,
 			what,
+			expiresAt: request.expiresAt,
 			duration: safe(request.duration) || remainingText(request.expiresAt, now) || 'Unavailable',
 			broker: safe(request.broker),
 			accountLabel: safe(request.accountLabel),
@@ -69,10 +83,16 @@
 			code: CODE_RE.test(rawCode) ? rawCode : '',
 			status,
 			statusLabel,
-			terminal: expired || TERMINAL.has(status.toLowerCase())
+			terminal: TERMINAL.has(status)
 		};
 	});
 	const locked = $derived(busy || disabled || !view || view.terminal);
+	const approveIntent = $derived(
+		view ? VaultFactory('approve', { id: view.id, code: view.code, expiresAt: view.expiresAt }, now) : null
+	);
+	const canDecide = $derived(verifiedDevice === true && !locked && approveIntent !== null);
+	const canApprove = $derived(canDecide && Boolean(onApprove || onDecision));
+	const canDeny = $derived(canDecide && Boolean(onDeny || onDecision));
 	const rows = $derived.by(() => {
 		if (!view) return [];
 		const list: Array<{ key: string; label: string; value: string; mono?: boolean }> = [
@@ -84,6 +104,19 @@
 		if (view.code) list.push({ key: 'code', label: 'Match code', value: view.code, mono: true });
 		return list;
 	});
+
+	function decide(action: 'approve' | 'deny') {
+		if (!canDecide || !view) return;
+		const intent = VaultFactory(
+			action,
+			{ id: view.id, code: view.code, expiresAt: view.expiresAt },
+			now
+		);
+		if (!intent) return;
+		onDecision?.(intent);
+		if (action === 'approve') onApprove?.(intent.id);
+		else onDeny?.(intent.id);
+	}
 </script>
 
 <hx-article class="vr-card" data-part="VaultRequest" data-harness-component="vault-request" aria-label="Vault request">
@@ -107,28 +140,18 @@
 			{#snippet children(row)}{row.value}{/snippet}
 		</DetailList>
 		{#if view.reason}<hx-p class="vr-reason">{view.reason}</hx-p>{/if}
-		<hx-p class="vr-boundary">{view.mode}. Secrets stay on your paired phone.</hx-p>
+		<hx-p class="vr-boundary">
+			{view.mode}. {verifiedDevice ? 'Secrets stay on your paired phone.' : 'Approve or deny in Vault on your paired iPhone.'}
+		</hx-p>
 		{#if error}<hx-p class="vr-error" role="alert">{error}</hx-p>{/if}
 		<hx-footer class="vr-actions">
-			<hx-button
-				type="button"
-				class="vr-btn vr-approve"
-				disabled={locked || !onApprove}
-				onclick={() => view && onApprove?.(view.id)}>Approve</hx-button
-			>
-			<hx-button
-				type="button"
-				class="vr-btn vr-deny"
-				disabled={locked || !onDeny}
-				onclick={() => view && onDeny?.(view.id)}>Deny</hx-button
-			>
+			<hx-button type="button" class="vr-btn vr-approve" disabled={!canApprove} onclick={() => decide('approve')}>Approve</hx-button>
+			<hx-button type="button" class="vr-btn vr-deny" disabled={!canDeny} onclick={() => decide('deny')}>Deny</hx-button>
+			{#if onOpenNative && !verifiedDevice}
+				<hx-button type="button" class="vr-btn vr-takeover" disabled={busy || disabled} onclick={() => onOpenNative?.()}>Open Vault on iPhone</hx-button>
+			{/if}
 			{#if onTakeOver}
-				<hx-button
-					type="button"
-					class="vr-btn vr-takeover"
-					disabled={locked}
-					onclick={() => view && onTakeOver?.(view.id)}>Take over</hx-button
-				>
+				<hx-button type="button" class="vr-btn vr-takeover" disabled={locked} onclick={() => view && onTakeOver?.(view.id)}>Take over</hx-button>
 			{/if}
 		</hx-footer>
 	{/if}

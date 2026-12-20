@@ -17,6 +17,56 @@ import {
 import type { HubScope } from '../../../lib/projects-sessions/hub-home/hubScope.types';
 import type { HubPageId } from './hubPagesShell.types';
 
+function bindNavActions(
+	state: {
+		target: Target | null;
+		chosenPage: HubPageId | null;
+		scope: HubScope;
+		chatAgentId: string | null;
+		detailAgentId: string | null;
+		homeReplyId: string | null;
+	},
+	browserStorage: Storage | null,
+	user: () => string,
+	setScope: (scope: HubScope) => Promise<void>
+) {
+	const closeDetails = () => {
+		state.target = state.chatAgentId = state.detailAgentId = state.homeReplyId = null;
+	};
+	const changeScope = (next: HubScope) => {
+		if (state.scope !== next) closeDetails();
+		state.scope = next;
+		writeStoredScope(browserStorage, user(), next);
+		void setScope(next);
+	};
+	const navigate = (page: HubPageId) => {
+		state.target = null;
+		state.chosenPage = page;
+		if (page !== 'agents') state.detailAgentId = null;
+	};
+	const openAgentDetail = (agentId: string) => {
+		closeDetails();
+		Object.assign(state, { chosenPage: 'agents', detailAgentId: agentId });
+	};
+	const select = (kind: Target['kind'], id: string) => {
+		closeDetails();
+		navigate(kind === 'task' ? 'tasks' : 'reminders');
+		state.target = { kind, id };
+	};
+	return {
+		closeDetails,
+		changeScope,
+		navigate,
+		openAgentDetail,
+		searchActions: {
+			openTask: (id: string) => select('task', id),
+			openReminder: (id: string) => select('reminder', id),
+			openJob: (id: string) => select('job', id),
+			openAgent: openAgentDetail
+		}
+	};
+}
+
 /** Keeps the chosen tab, scope, and overlays for one mounted Home workspace. */
 export function hubPersonalWorkspaceNavigation(
 	personalScope: () => HubScope | undefined,
@@ -32,7 +82,6 @@ export function hubPersonalWorkspaceNavigation(
 		get scope(): HubScope {
 			const id = user();
 			if (choice?.user === id) return choice.scope;
-			// The live endpoint always sends Both, even when this device saved a narrower view.
 			const remote = personalScope();
 			return remote && remote !== 'both' ? remote : readStoredScope(browserStorage, id);
 		},
@@ -43,53 +92,13 @@ export function hubPersonalWorkspaceNavigation(
 		detailAgentId: null as string | null,
 		homeReplyId: null as string | null
 	});
-
-	function closeDetails(): void {
-		state.target = null;
-		state.chatAgentId = null;
-		state.detailAgentId = null;
-		state.homeReplyId = null;
-	}
-
+	const actions = bindNavActions(state, browserStorage, user, setScope);
 	let previous = user();
 	$effect(() => {
 		const id = user();
-		if (id !== previous) {
-			previous = id;
-			choice = undefined;
-			closeDetails();
-		}
+		if (id === previous) return;
+		[previous, choice] = [id, undefined];
+		actions.closeDetails();
 	});
-
-	function changeScope(next: HubScope): void {
-		if (state.scope !== next) closeDetails();
-		state.scope = next;
-		writeStoredScope(browserStorage, user(), next);
-		void setScope(next);
-	}
-
-	function navigate(page: HubPageId): void {
-		state.target = null;
-		state.chosenPage = page;
-		if (page !== 'agents') state.detailAgentId = null;
-	}
-
-	function openAgentDetail(agentId: string): void {
-		closeDetails();
-		state.chosenPage = 'agents';
-		state.detailAgentId = agentId;
-	}
-
-	function select(kind: Target['kind'], id: string) {
-		closeDetails();
-		navigate(kind === 'task' ? 'tasks' : 'reminders');
-		state.target = { kind, id };
-	}
-	const searchActions = {
-		openTask: (id: string) => select('task', id),
-		openReminder: (id: string) => select('reminder', id),
-		openJob: (id: string) => select('job', id),
-		openAgent: openAgentDetail
-	};
-	return { state, changeScope, navigate, openAgentDetail, searchActions };
+	return { state, ...actions };
 }

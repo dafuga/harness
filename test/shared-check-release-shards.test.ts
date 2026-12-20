@@ -79,20 +79,17 @@ async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: S
 const all = checks.map(({ id }) => id);
 const others = (...ids: string[]) => all.filter((id) => !ids.includes(id)).sort();
 
-test('report every release check once, with test:e2e in four slices', () => {
+test('report every release check once, with the long suites in four slices', () => {
 	const reported = planReleaseShards(checks).flatMap(({ steps }) =>
 		steps.filter((step) => step.reported).map(({ check }) => check)
 	);
-	const e2e = reported.filter(({ id }) => id === 'test:e2e');
-	expect(e2e.map(({ command }) => command.at(-1))).toEqual(
-		[1, 2, 3, 4].map((index) => `--shard=${index}/4`)
-	);
-	expect(
-		reported
-			.filter(({ id }) => id !== 'test:e2e')
-			.map(({ id }) => id)
-			.sort()
-	).toEqual(others('test:e2e'));
+	const long = ['test:unit', 'test:e2e'];
+	for (const id of long)
+		expect(
+			reported.filter((check) => check.id === id).map(({ command }) => command.at(-1))
+		).toEqual([1, 2, 3, 4].map((index) => `--shard=${index}/4`));
+	const short = reported.map(({ id }) => id).filter((id) => !long.includes(id));
+	expect(short.sort()).toEqual(others(...long));
 	expect(checkSteps.every((id) => reported.some((check) => check.id === id))).toBe(true);
 });
 
@@ -124,7 +121,7 @@ test('keep every other verdict when checks in different shards fail', async () =
 
 test('fail test:e2e when one slice fails, after all four slices ran', async () => {
 	const { failed, verdict, saved, ran, observed } = await release({
-		fails: ({ command }) => command.at(-1) === '--shard=3/4'
+		fails: ({ id, command }) => id === 'test:e2e' && command.at(-1) === '--shard=3/4'
 	});
 	expect(ran.filter((line) => line.startsWith('test:e2e'))).toHaveLength(4);
 	expect(verdict['test:e2e']).toBe('failed');
@@ -156,7 +153,7 @@ test('report a lost checkout and unsafe cleanup without losing other shards', as
 		extra: { survivors: [{ pid: 1 }] }
 	});
 	expect(unsafe.failed?.kind).toBe('unsafe-cleanup');
-	expect(unsafe.verdict['test:unit']).toBe('blocked');
+	expect(unsafe.verdict['check:kernel']).toBe('blocked');
 	expect(unsafe.verdict['check:hub']).toBe('passed');
 });
 

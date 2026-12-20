@@ -7,6 +7,7 @@ import { expect, test, vi } from 'vitest';
 import { TrackerHostProcessAdapter } from '../../../src/adapters/projects-sessions/TrackerHostProcessAdapter';
 import { runTrackerHostCommand } from '../../../src/adapters/projects-sessions/tracker-host-process-adapter/trackerHostCommand';
 import { measureWorkload } from '../../support/measureWorkload';
+import { proveDistinctHostCauses } from '../../support/trackerHostCauseFixture';
 import { withTempDir } from '../../support/temporary';
 
 vi.mock('node:child_process', { spy: true });
@@ -62,13 +63,16 @@ async function proveProcessIsolation(root: string) {
 			version: 1,
 			leaked: false
 		});
-		await expect(driver.request('start', {}, signal)).rejects.toThrow(
-			/^Tracker host process failed during start$/
-		);
+		await expect(driver.request('start', {}, signal)).rejects.toMatchObject({
+			message: 'Tracker host process failed during start',
+			phase: 'host-driver',
+			causeCode: 'nonzero-exit'
+		});
 		const aborted = new AbortController();
 		aborted.abort(new Error('fixture cancellation'));
 		expect(() => driver.request('inspect', {}, aborted.signal)).toThrow('fixture cancellation');
 		await proveCommandCause(path);
+		await proveDistinctHostCauses(path);
 		await proveMissingCompletion(driver);
 		await proveExitedWithoutCallback(driver);
 		chmodSync(path, 0o722);
@@ -91,6 +95,8 @@ async function proveCommandCause(path: string) {
 		const error = await pending;
 		expect(error).toMatchObject({
 			message: 'Tracker host command did not complete',
+			phase: 'host-command',
+			causeCode: 'timeout',
 			cause: expect.objectContaining({ message: '30-second host command deadline expired' })
 		});
 		expect(kill).toHaveBeenCalledWith('SIGKILL');

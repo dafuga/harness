@@ -110,6 +110,18 @@ function uncachedHomeReading(reader: () => NativeHomeReader) {
  * One reading of this device's Home, shared by the Home page and the agents dock on every page.
  * It reads while started: at once, on a pushed Tracker change, on return and on an interval.
  */
+function personalTasksCall(reader: () => NativeHomeReader, accountId?: () => string | undefined) {
+	const account = accountId?.();
+	const call = reader().personalTasks;
+	if (!account || !call) return undefined;
+	return async (input: Record<string, unknown>) => {
+		const unavailable = { version: 1, status: 'unavailable' };
+		if (accountId?.() !== account) return unavailable;
+		const result = await call(input);
+		return accountId?.() === account ? result : unavailable;
+	};
+}
+
 export function createNativeHomeStore(
 	reader: () => NativeHomeReader,
 	accountId?: () => string | undefined
@@ -124,10 +136,7 @@ export function createNativeHomeStore(
 	function start() {
 		reading.start();
 		const stop = follow(reader().inbox, sync, (state) => (link = state));
-		return () => {
-			reading.stop();
-			stop();
-		};
+		return () => (reading.stop(), stop());
 	}
 	return {
 		get home() {
@@ -160,15 +169,7 @@ export function createNativeHomeStore(
 			() => void sync.sync()
 		),
 		get personalTasks() {
-			const account = accountId?.();
-			const call = reader().personalTasks;
-			if (!account || !call) return;
-			return async (input: Record<string, unknown>) => {
-				const unavailable = { version: 1, status: 'unavailable' };
-				if (accountId?.() !== account) return unavailable;
-				const result = await call(input);
-				return accountId?.() === account ? result : unavailable;
-			};
+			return personalTasksCall(reader, accountId);
 		},
 		loadDocument: documentLoader(reader, () => reading.home)
 	};

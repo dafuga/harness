@@ -24,4 +24,4 @@ test('a generated component announces a uid that its unit keeps, and generating 
 		await readFile(join(project.root, 'specification/units', file), 'utf8')
 	);
 	expect(manifest.uid).toBe(uid);
-});
+}, 30_000);

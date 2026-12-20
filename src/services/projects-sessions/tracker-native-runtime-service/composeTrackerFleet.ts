@@ -20,8 +20,8 @@ import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService
 import { composeTrackerTelemetry } from './nativeTrackerTelemetry';
 import { recordingFleetStore } from './trackerFleetTelemetry';
 
-// The collector allows up to three 10-second probes in series, then the link allows 30 seconds.
-const telemetryTickLimit = 75_000;
+// Bound telemetry ticks so slow hub or probe calls cannot hold back readiness/watchdog loops.
+const telemetryTickLimit = 20_000;
 
 /** Wire fleet telemetry, placement of `auto` launches and the hub's assignment of the rest. */
 export function composeTrackerFleet(

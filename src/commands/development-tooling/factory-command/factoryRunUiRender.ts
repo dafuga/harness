@@ -69,7 +69,7 @@ async function main() {
 		return { error: 'UI part verification failed' };
 	}
 }
-if (import.meta.main) {
-	await Bun.write(Bun.stdout, JSON.stringify(await main()));
-	process.exit(0);
-}
+if (import.meta.main)
+	void main()
+		.then((result) => Bun.write(Bun.stdout, JSON.stringify(result)))
+		.then(() => process.exit(0));

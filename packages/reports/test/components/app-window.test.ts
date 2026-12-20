@@ -152,3 +152,53 @@ test('the current Hub renders locally only for its exact origin, project and bui
 	expect(view('harness', 'https://elsewhere.example.test')).not.toContain('aw-hosted');
 	expect(view('harness', origin, 'old')).not.toContain('aw-hosted');
 });
+
+test('Compare forwards only bounded motion to the approved frame origin', async () => {
+	const { sendPreviewMotion } =
+		await import('../../src/components/projects-sessions/hub-home/AppWindow');
+	const messages: unknown[] = [];
+	const frame = { postMessage: (data: unknown, origin: string) => messages.push([data, origin]) };
+	const origin = 'https://staging.example.test';
+	for (const page of ['//other.site', '?token=anything', '../', ''])
+		sendPreviewMotion(frame, origin, { page });
+	for (const scroll of [NaN, -1, 1.1, Infinity]) sendPreviewMotion(frame, origin, { scroll });
+	sendPreviewMotion(frame, origin, { page: 'tasks' });
+	sendPreviewMotion(frame, origin, { scroll: 0.75 });
+	expect(messages).toEqual([
+		[{ type: 'harness:navigate', page: 'tasks' }, origin],
+		[{ type: 'harness:scroll', scroll: 0.75 }, origin]
+	]);
+	expect(parseFrameMessage({ type: 'harness:scrolled', scroll: 0.4 })).toEqual({
+		kind: 'scrolled',
+		scroll: 0.4
+	});
+	expect(parseFrameMessage({ type: 'harness:scrolled', scroll: 2 })).toBeNull();
+});
+
+test('retrying an unconfirmed comparison keeps the same request until the target or text changes', async () => {
+	const { AppPageControls } =
+		await import('../../src/components/projects-sessions/hub-home/appPageControls.svelte');
+	const controls = new AppPageControls();
+	const keys: string[] = [];
+	const scope = 'alpha::staging::v2';
+	const reference = { note: 'A vs B', version: 'b:123', page: 'home' };
+	const next = { ...reference, version: 'b:456' };
+	controls.drafts[scope] = 'Adjust the margin';
+	const send = async (_text: string, key: string) => {
+		keys.push(key);
+		if (keys.length < 4) throw new Error('No confirmation');
+		return 'shared' as const;
+	};
+	await controls.submit(send, scope, reference);
+	await controls.submit(send, scope, reference);
+	expect(keys[1]).toBe(keys[0]);
+	await controls.submit(send, scope, next);
+	expect(keys[2]).not.toBe(keys[1]);
+	controls.drafts[scope] = 'Adjust the border';
+	await controls.submit(send, scope, next);
+	expect(keys[3]).not.toBe(keys[2]);
+	expect(controls.drafts[scope]).toBe('');
+	controls.drafts[scope] = 'Adjust the border';
+	await controls.submit(send, scope, next);
+	expect(keys[4]).not.toBe(keys[3]);
+});

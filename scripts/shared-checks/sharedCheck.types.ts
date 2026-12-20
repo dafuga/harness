@@ -14,6 +14,10 @@ export interface CheckRequest {
 	pr?: number;
 	owner?: string;
 	release: boolean;
+	/** Run only these release shards, so two computers can share one release. */
+	parts?: string[];
+	/** One ID per release shared by several computers. Each claims parts as it has room. */
+	share?: string;
 	exact?: boolean;
 	priority: CheckPriority;
 	explicitPriority?: boolean;
@@ -28,6 +32,8 @@ export interface DefaultBranchCheckFailure {
 }
 
 export interface CandidateTree {
+	parts?: string[];
+	share?: string;
 	repo: string;
 	base: string;
 	commit: string;
@@ -67,6 +73,8 @@ export interface CheckPlan {
 	importsChecked?: true;
 	reason?: string;
 	setup?: SharedCheck[];
+	/** Set when this plan covers only part of a release. */
+	parts?: string[];
 }
 
 export interface CheckObservation {
@@ -86,6 +94,8 @@ export interface CheckObservation {
 export interface CheckResult {
 	status: 'passed' | 'failed' | 'blocked' | 'cancelled';
 	mode?: CheckPlan['mode'];
+	/** A partial release is never proof of the whole release. */
+	parts?: string[];
 	base?: string;
 	testedCommit?: string;
 	workerRssBytes?: number;

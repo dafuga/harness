@@ -1,0 +1,411 @@
+{
+	"fallback-unavailable-version:call-off": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": "build-20",
+				"environmentId": "env-old",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "off"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		],
+		"builds": [
+			{
+				"id": "build-20",
+				"version": "2.0.0",
+				"revision": 2,
+				"environmentId": "env-old",
+				"status": "off",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-25",
+				"version": "2.1.0",
+				"revision": 25,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-30",
+				"version": "3.0.0",
+				"revision": 3,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			}
+		]
+	},
+	"fallback-unavailable-version:call-soon": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": "build-20",
+				"environmentId": "env-old",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "soon"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		],
+		"builds": [
+			{
+				"id": "build-20",
+				"version": "2.0.0",
+				"revision": 2,
+				"environmentId": "env-old",
+				"status": "soon",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-25",
+				"version": "2.1.0",
+				"revision": 25,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-30",
+				"version": "3.0.0",
+				"revision": 3,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			}
+		]
+	},
+	"fallback-unavailable-version:call-asleep": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": "build-20",
+				"environmentId": "env-old",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "asleep"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		],
+		"builds": [
+			{
+				"id": "build-20",
+				"version": "2.0.0",
+				"revision": 2,
+				"environmentId": "env-old",
+				"status": "asleep",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-25",
+				"version": "2.1.0",
+				"revision": 25,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-30",
+				"version": "3.0.0",
+				"revision": 3,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			}
+		]
+	},
+	"fallback-unavailable-version:call-not-live": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": "build-20",
+				"environmentId": "env-old",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "not-live"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		],
+		"builds": [
+			{
+				"id": "build-20",
+				"version": "2.0.0",
+				"revision": 2,
+				"environmentId": "env-old",
+				"status": "not-live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-25",
+				"version": "2.1.0",
+				"revision": 25,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-30",
+				"version": "3.0.0",
+				"revision": 3,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			}
+		]
+	},
+	"fallback-unavailable-version:call": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "off"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		],
+		"builds": [
+			{
+				"id": "build-20",
+				"version": "2.0.0",
+				"revision": 2,
+				"environmentId": "env-old",
+				"status": "off",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-25",
+				"version": "2.1.0",
+				"revision": 25,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			},
+			{
+				"id": "build-30",
+				"version": "3.0.0",
+				"revision": 3,
+				"environmentId": "env-prod",
+				"status": "live",
+				"pages": [
+					"home",
+					"about"
+				]
+			}
+		]
+	},
+	"fallback-unavailable-version:failure": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": "build-20",
+				"environmentId": "env-old",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		},
+		"environments": [
+			{
+				"id": "env-old",
+				"name": "Old environment",
+				"status": "off"
+			},
+			{
+				"id": "env-prod",
+				"name": "Production",
+				"status": "live"
+			}
+		]
+	}
+}

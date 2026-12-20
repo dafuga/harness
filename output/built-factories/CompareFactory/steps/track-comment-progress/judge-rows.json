@@ -1,0 +1,49 @@
+[
+	{
+		"id": "track-comment-progress:call",
+		"lane": "call",
+		"description": "Verify track-comment-progress returns declared outputs [comment-progress] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comments",
+			"comparison-targets"
+		],
+		"expectedOutputFields": [
+			"comment-progress"
+		]
+	},
+	{
+		"id": "track-comment-progress:failure",
+		"lane": "failure",
+		"description": "Verify track-comment-progress honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"comments",
+			"comparison-targets"
+		]
+	},
+	{
+		"id": "track-comment-progress:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [comparison-ready].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"comments",
+			"comparison-targets"
+		]
+	},
+	{
+		"id": "track-comment-progress:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against CompareFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comments",
+			"comparison-targets"
+		]
+	}
+]

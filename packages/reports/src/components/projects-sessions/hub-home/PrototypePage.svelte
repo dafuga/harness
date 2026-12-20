@@ -1,6 +1,15 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import './PrototypePage.css';
+	import { PrototypePageReview } from './prototypePageReview.svelte';
+	const viewer = new PrototypePageReview(() => read(selection));
+	import ComparePreview from './ComparePreview.svelte';
+	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
+	import type { PreviewMotion } from './AppWindow.types';
+	let stored = $state.raw<CompareLastUsedStore>({});
+	let comparing = $state(false);
+
 	import CommentList from './CommentList.svelte';
 	import { onMount } from 'svelte';
 	import DetailPanel from './DetailPanel.svelte';
@@ -8,91 +17,66 @@
 	import type {
 		Review,
 		ReviewReader,
+		PrototypeRevisionRequest,
 		ReviewTarget,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
-	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
-		$props();
-	let review = $state.raw<Review>();
+
+	let size = $state<'desktop' | 'tablet' | 'phone'>('desktop');
+	let {
+		selection,
+		read,
+		close,
+		prototypeSlug,
+		nativeRequest
+	}: {
+		prototypeSlug?: string;
+		nativeRequest?: PrototypeRevisionRequest;
+		selection: Selection;
+		read: ReviewReader;
+		close: () => void;
+	} = $props();
+
 	let chosen = $state.raw<Review['images'][number]>();
 	const selectImage = createImageSelector();
-	const images = $derived(review?.images ?? []);
+	const images = $derived(viewer.review?.images ?? []);
 	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
 	const selected = $derived(selectImage(images, chosen));
-	let replying = $state<string>();
-	let target = $state<ReviewTarget>();
 
 	function change(next: number) {
-		if (sending || next === images.indexOf(selected)) return;
-		chosen = images[next];
-		target = undefined;
-		replying = undefined;
+		if (!viewer.sending && next !== images.indexOf(selected)) {
+			chosen = images[next];
+			viewer.target = undefined;
+			viewer.replying = undefined;
+			viewer.context = '';
+		}
 	}
 	function pick(next?: ReviewTarget, threadId?: string) {
-		if (sending) return;
-		if (next && review) {
-			const found = review.images.findIndex(
-				(image) =>
-					image.sha256 === next.imageSha256 &&
-					image.state === next.state &&
-					image.viewport === next.viewport
+		if (viewer.sending) return;
+		const image =
+			next &&
+			images.find(
+				(row) =>
+					row.sha256 === next.imageSha256 &&
+					row.state === next.state &&
+					row.viewport === next.viewport
 			);
-			if (found < 0) return;
-			chosen = review.images[found];
-		}
-		replying = threadId;
-		target = next;
+		if (next && !image) return;
+		if (image) chosen = image;
+		viewer.replying = threadId;
+		viewer.target = next;
 		comments = true;
-		notice = '';
+		viewer.notice = viewer.context = '';
 	}
-	let draft = $state('');
-	let sending = $state(false);
-	let notice = $state('');
-	let error = $state(false);
+
 	let comments = $state(false);
-	async function refresh(keepCanvas = false) {
-		error = false;
-		if (!keepCanvas) review = undefined;
-		try {
-			const next = await read(selection);
-			review =
-				keepCanvas && review?.html && next.html === review.html
-					? { ...next, html: review.html }
-					: next;
-			return true;
-		} catch {
-			if (!keepCanvas || !review) error = true;
-			return false;
-		}
-	}
 	let dialog: HTMLDialogElement;
 	onMount(() => {
 		dialog.showModal();
-		void refresh();
+		void viewer.refresh();
 	});
-	async function send() {
-		const post = review?.comment;
-		const text = draft.trim();
-		if (!post || !text || sending) return;
-		sending = true;
-		try {
-			const state = await post(text, crypto.randomUUID(), replying, replying ? undefined : target);
-			target = undefined;
-			draft = '';
-			replying = undefined;
-			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
-			const refreshed = await refresh(Boolean(review?.html));
-			if (!refreshed) notice += ' Reload to see the latest discussion.';
-		} catch {
-			notice = 'Comment not confirmed. Check the latest comments before sending again.';
-			review = undefined;
-			error = true;
-		} finally {
-			sending = false;
-		}
-	}
 </script>
 
 <hx-dialog class="prototype" bind:this={dialog} aria-label={selection.part} onclose={close}>
@@ -103,6 +87,25 @@
 		onBack={() => dialog.close()}
 	>
 		{#snippet actions()}
+			{#if viewer.review}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-label="Compare two versions"
+					aria-pressed={comparing}
+					onclick={() => {
+						comparing = !comparing;
+						viewer.context = '';
+						viewer.commentMode = false;
+					}}>Compare</hx-button
+				>
+				{#if comparing}
+					{#if viewer.review.html}<hx-select aria-label="Screen size" bind:value={size}
+							><hx-option value="desktop">Desktop</hx-option><hx-option value="tablet"
+								>Tablet</hx-option
+							><hx-option value="phone">Phone</hx-option></hx-select
+						>{/if}
+				{/if}{/if}
 			{#if images.length > 1}
 				<hx-span class="toggle sizes">
 					<HarnessIcon name="platforms" size={20} />
@@ -120,37 +123,81 @@
 					</hx-select>
 				</hx-span>
 			{/if}
-			{#if review}
+			{#if viewer.review}
 				<hx-button
 					class="toggle"
 					type="button"
-					aria-label={`Comments, ${review.messages.length} open`}
+					aria-label={`Comments, ${viewer.review.messages.length} open`}
 					aria-expanded={comments}
 					onclick={() => (comments = !comments)}
 				>
 					<HarnessIcon name="message" size={20} />
-					{review.messages.length}
+					{viewer.review.messages.length}
 				</hx-button>
 			{/if}
 		{/snippet}
 		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
-			{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
-			{#if error}
+			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
+			{#if viewer.error}
 				<hx-p role="alert">Reload this design to check its current version.</hx-p>
-				<hx-button class="toggle" type="button" onclick={() => void refresh()}>Reload</hx-button>
-			{:else if review}
-				<hx-div class="layout" class:comments>
-					<PrototypeCanvas
-						{target}
-						{pick}
-						{sending}
-						review={selected ? { ...review, images: [selected] } : review}
-						title={selection.part}
-					/>
+				<hx-button class="toggle" type="button" onclick={() => void viewer.refresh()}
+					>Reload</hx-button
+				>
+			{:else if viewer.review}
+				{@const current = viewer.review}
+				{@const slug = prototypeSlug ?? selection.projectId.toLowerCase()}<hx-div
+					class="layout"
+					class:comments
+				>
+					{#snippet canvas(motion?: PreviewMotion, onMotion?: (value: PreviewMotion) => void)}
+						<PrototypeCanvas
+							{motion}
+							{onMotion}
+							target={viewer.target}
+							{pick}
+							sending={viewer.sending}
+							review={selected ? { ...current, images: [selected] } : current}
+							title={selection.part}
+						/>
+					{/snippet}
+					{#if comparing}
+						<ComparePreview
+							projectId={prototypeSlug ??
+								(selection.projectId === 'Harness' ? 'harness' : selection.projectId)}
+							prototypeSlug={slug}
+							{nativeRequest}
+							projectName={selection.part}
+							rightKey={`p:${slug}:${selection.commit || selection.version}`}
+							bind:stored
+							commentMode={viewer.commentMode}
+							size={selected?.viewport === 'tablet' || selected?.viewport === 'phone'
+								? selected.viewport
+								: size}
+							onComment={(value) => {
+								viewer.context = value;
+								comments = true;
+								viewer.commentMode = value.endsWith('whole page');
+								viewer.target = undefined;
+								viewer.replying = undefined;
+							}}
+						>
+							{#snippet children(motion, report)}{@render canvas(motion, report)}{/snippet}
+						</ComparePreview>
+					{:else}{@render canvas()}{/if}
 					{#if comments}
 						<hx-section class="oh-group" aria-label="Comments">
-							{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-							<CommentList {target} {pick} {review} bind:replying bind:draft {sending} {send} />
+							{#if viewer.review.consumers.length}<hx-p
+									>Used by {viewer.review.consumers.join(', ')}</hx-p
+								>{/if}
+							{#if viewer.context}<hx-p>{viewer.context}</hx-p>{/if}<CommentList
+								target={viewer.target}
+								{pick}
+								review={viewer.review}
+								bind:replying={viewer.replying}
+								bind:draft={viewer.draft}
+								sending={viewer.sending}
+								send={() => viewer.send()}
+							/>
 						</hx-section>
 					{/if}
 				</hx-div>
@@ -158,90 +205,3 @@
 		</hx-section>
 	</DetailPanel>
 </hx-dialog>
-
-<style>
-	.prototype {
-		--hx-color-surface: #191919;
-		--hx-color-text: #f5f4f1;
-		--hx-color-text-muted: #a3a19a;
-		--hx-color-border: #31312e;
-		box-sizing: border-box;
-		width: 100vw;
-		max-width: none;
-		height: 100dvh;
-		max-height: none;
-		margin: 0;
-		border: 0;
-		padding: 0;
-		background: var(--hx-color-surface);
-	}
-	.prototype :global(.hx-detail-panel) {
-		width: 100%;
-		border: 0;
-	}
-	.prototype :global(.hx-detail-panel-head) {
-		padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
-		background: #212121;
-	}
-	.prototype :global(.hx-detail-panel-title) {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-	}
-	.prototype :global(.hx-detail-panel-body) {
-		padding: 10px;
-	}
-	.prototype :global(.hx-detail-panel-icon),
-	.toggle {
-		background: var(--hx-color-border);
-		border: 0;
-		border-radius: 24px;
-		min-height: 44px;
-	}
-	.toggle {
-		display: inline-flex;
-		align-self: start;
-		cursor: pointer;
-		align-items: center;
-		gap: var(--hx-space-8);
-		padding: 0 14px;
-		font-size: 13px;
-		color: var(--hx-color-text);
-	}
-	.sizes {
-		position: relative;
-		justify-content: center;
-		width: var(--hx-space-44);
-		padding: 0;
-	}
-	.sizes select {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.sizes:focus-within,
-	.toggle[aria-expanded='true'] {
-		outline: var(--hx-border-thin) solid currentColor;
-	}
-
-	.layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 16px;
-		overflow-wrap: anywhere;
-	}
-	@media (min-width: 850px) {
-		.comments {
-			grid-template-columns: minmax(0, 1fr) minmax(240px, 31%);
-		}
-	}
-	@media (max-width: 849px) {
-		.comments section {
-			grid-row: 1;
-		}
-	}
-</style>

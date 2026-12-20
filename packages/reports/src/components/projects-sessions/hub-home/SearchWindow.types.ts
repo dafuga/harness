@@ -24,7 +24,14 @@ export type SearchOpenAction =
 	| { type: 'go'; page: 'vault' | 'settings' };
 
 export type SearchNavigationTarget =
-	| { action: 'navigate'; page: HubPageId; itemId: string; kind: SearchKind; route: string; sopen?: SearchOpenAction }
+	| {
+			action: 'navigate';
+			page: HubPageId;
+			itemId: string;
+			kind: SearchKind;
+			route: string;
+			sopen?: SearchOpenAction;
+	  }
 	| { action: 'vault'; itemId: string; kind: 'vault'; route: string; sopen?: SearchOpenAction };
 
 export type SearchClient = ReturnType<typeof createSearchFactory>;

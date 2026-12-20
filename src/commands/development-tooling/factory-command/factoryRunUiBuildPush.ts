@@ -15,6 +15,12 @@ const builds = new WeakMap<
 	FactoryRunContext,
 	{ initial: string; parts: Row[]; wave?: string; code?: unknown; child?: Row }
 >();
+const waveCommits = new WeakMap<FactoryRunContext, string>();
+
+/** Return the trusted wave commit created by `land-wave` for this run, if any. */
+export function uiBuildWaveCommit(ctx: FactoryRunContext): string | undefined {
+	return waveCommits.get(ctx) ?? builds.get(ctx)?.wave;
+}
 
 function passed(ctx: FactoryRunContext, step: string) {
 	return ctx.receipts.some((row) => row.stepId === step && row.status === 'passed');
@@ -36,6 +42,12 @@ function checkedParts(bag: Row, parts: Row[]) {
 	return proof;
 }
 
+function checkBenchmarkGate(ctx: FactoryRunContext) {
+	if (ctx.receipts.some((row) => row.stepId === 'benchmark-page-and-modules')) {
+		requireWave(passed(ctx, 'benchmark-page-and-modules'));
+	}
+}
+
 async function commit(root: string, ctx: FactoryRunContext, step: string) {
 	const { bag } = ctx;
 	const build = builds.get(ctx);
@@ -54,10 +66,12 @@ async function commit(root: string, ctx: FactoryRunContext, step: string) {
 		requireWave(!build.wave);
 		build.code = proof.codeSha256;
 		build.wave = commitWave(root, bag, build.initial);
+		waveCommits.set(ctx, build.wave);
 		return build.wave;
 	}
 	requireWave(step === 'finish-build' && build.wave);
 	requireWave(passed(ctx, 'land-wave') && passed(ctx, 'run-test-factory'));
+	checkBenchmarkGate(ctx);
 	requireWave(
 		build.code === proof.codeSha256 &&
 			build.child?.codeSha256 === build.code &&

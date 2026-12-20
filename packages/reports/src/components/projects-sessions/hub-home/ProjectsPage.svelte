@@ -205,6 +205,8 @@
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
 	<PrototypePage
 		{selection}
+		prototypeSlug={plan.prototype.project}
+		{nativeRequest}
 		read={() => proto.readImport(plan.prototype.project, nativeRequest)}
 		close={() => (selection = undefined)}
 	/>

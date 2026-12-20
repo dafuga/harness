@@ -6,7 +6,7 @@ import type {
 	AppsServerResult
 } from '../../../../../lib/factories/AppsServerFactory.types';
 import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
-import type { AppsActionBody } from './serveAppsGuard.types';
+import type { AppsActionBody, AppsBuildOpenBody } from './serveAppsGuard.types';
 
 export const APPS_HEADERS = {
 	'Cache-Control': 'private, no-store',
@@ -18,6 +18,8 @@ export const APPS_STATUS_BY_CODE: Record<AppsServerErrorCode, number> = {
 	PRODUCTION_APPROVAL_REQUIRED: 403,
 	REVISION_CONFLICT: 409,
 	NEW_VERSION_DOES_NOT_START: 422,
+	BUILD_NOT_FOUND: 404,
+	BUILD_UNAVAILABLE: 409,
 	ENVIRONMENT_ASLEEP: 409,
 	APP_NOT_SHOWN_IN_HUB: 403,
 	NOT_LIVE: 409
@@ -29,7 +31,12 @@ const actionBodySchema = z.strictObject({
 	idempotencyKey: z.string().trim().min(8).max(128).optional()
 });
 
-export type { AppsActionBody };
+const buildOpenBodySchema = z.strictObject({
+	expectedRevision: z.string().trim().min(1).max(64),
+	idempotencyKey: z.string().trim().min(8).max(128).optional()
+});
+
+export type { AppsActionBody, AppsBuildOpenBody };
 
 export const appsJson = (body: unknown, status = 200) =>
 	Response.json(body, { status, headers: APPS_HEADERS });
@@ -39,7 +46,13 @@ export const appsErrorResponse = (r: Extract<AppsServerResult<unknown>, { ok: fa
 		{
 			error: r.code,
 			message: r.message,
-			...(r.outcome ? { outcome: r.outcome } : {})
+			...(r.outcome ? { outcome: r.outcome } : {}),
+			...(r.nearestOpenableVersion !== undefined
+				? { nearestOpenableVersion: r.nearestOpenableVersion }
+				: {}),
+			...(r.code === 'APP_NOT_SHOWN_IN_HUB'
+				? { openInSecureBrowser: true, recoveryAction: 'open-secure-browser' }
+				: {})
 		},
 		APPS_STATUS_BY_CODE[r.code]
 	);
@@ -66,16 +79,31 @@ function checkMutationRequest(
 	return { projectId, env: envName };
 }
 
+function checkBuildOpenRequest(
+	request: Request,
+	projectId: string,
+	params?: Record<string, string | undefined>
+): { projectId: string; version: string } | Response {
+	const version = params?.version?.trim() ?? '';
+	if (!version) return appsJson({ error: 'not-found' }, 404);
+	if (request.method !== 'POST') return appsJson({ error: 'method-denied' }, 405);
+	if (request.headers.get('origin') !== new URL(request.url).origin) {
+		return appsJson({ error: 'origin-denied' }, 403);
+	}
+	return { projectId, version };
+}
+
 export function checkAppsRequest(
 	request: Request,
 	action: AppsRouteAction,
 	params?: Record<string, string | undefined>
-): { projectId: string; env?: string } | Response {
+): { projectId: string; env?: string; version?: string } | Response {
 	const projectId = params?.project?.trim() ?? '';
 	if (!projectId) return appsJson({ error: 'not-found' }, 404);
-	if (action === 'list') {
+	if (action === 'list' || action === 'builds') {
 		return request.method === 'GET' ? { projectId } : appsJson({ error: 'method-denied' }, 405);
 	}
+	if (action === 'build-open') return checkBuildOpenRequest(request, projectId, params);
 	return checkMutationRequest(request, projectId, params);
 }
 
@@ -124,6 +152,15 @@ export function checkOpenableViewer(
 export async function readAppsActionBody(request: Request): Promise<AppsActionBody | null> {
 	try {
 		const parsed = actionBodySchema.safeParse(await request.json());
+		return parsed.success ? parsed.data : null;
+	} catch {
+		return null;
+	}
+}
+
+export async function readAppsBuildOpenBody(request: Request): Promise<AppsBuildOpenBody | null> {
+	try {
+		const parsed = buildOpenBodySchema.safeParse(await request.json());
 		return parsed.success ? parsed.data : null;
 	} catch {
 		return null;

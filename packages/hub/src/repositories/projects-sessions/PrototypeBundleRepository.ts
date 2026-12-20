@@ -1,217 +1,170 @@
 import { hubFail, hubHash } from '../../utils/development-tooling/hubJson';
+import {
+	discoverProjectMetadata,
+	isRevisionMember,
+	loadProjectState,
+	mergeRevisionHistory,
+	upsertHistory
+} from './prototypeBundleHistory';
+import {
+	MAX_ETAG_RETRIES,
+	MAX_PROTOTYPE_HTML_BYTES,
+	MAX_PROTOTYPE_IMPORT_JSON_BYTES,
+	appendComment,
+	putConditional,
+	readJson,
+	readVerifiedHtml,
+	summarizeManifest,
+	toPublicComments,
+	upsertIndex,
+	verifyHtml,
+	writeBundle
+} from './prototypeBundleStorage';
 import type {
-	PrototypeBucket,
+	HistoryScope,
 	PrototypeBundleRepositoryOptions,
 	PrototypeBundleView,
 	PrototypeCommentInput,
 	PrototypeCurrentManifest,
 	PrototypeImportInput,
 	PrototypeProjectSummary,
-	PrototypeRevisionMetadata,
-	StoredPrototypeComment,
+	PrototypeRevisionHistory,
+	PrototypeRevisionView,
 	StoredPrototypeComments,
-	StoredPrototypeIndex,
-	VersionedJson
+	StoredPrototypeIndex
 } from './PrototypeBundleRepository.types';
 
-export const MAX_PROTOTYPE_HTML_BYTES = 5 * 1_048_576;
-export const MAX_PROTOTYPE_IMPORT_JSON_BYTES = 6 * 1_048_576 + 16_384;
-const MAX_ETAG_RETRIES = 5;
-const summarize = (m: PrototypeCurrentManifest): PrototypeProjectSummary => ({
-	project: m.project,
-	name: m.name,
-	revision: m.revision
-});
+export { MAX_PROTOTYPE_HTML_BYTES, MAX_PROTOTYPE_IMPORT_JSON_BYTES };
 
-async function readJson<T>(bucket: PrototypeBucket, key: string): Promise<VersionedJson<T> | null> {
-	const object = await bucket.get(key);
-	if (!object) return null;
-	try {
-		return { value: JSON.parse(await object.text()) as T, etag: object.etag };
-	} catch {
-		return hubFail('artifact-corrupt');
-	}
-}
-
-async function putConditional(bucket: PrototypeBucket, key: string, value: unknown, etag?: string) {
-	const onlyIf: R2Conditional = etag ? { etagMatches: etag } : { etagDoesNotMatch: '*' };
-	return bucket.put(key, JSON.stringify(value), {
-		onlyIf,
-		httpMetadata: { contentType: 'application/json' }
-	});
-}
-
-function matchesRequest(row: StoredPrototypeComment, input: PrototypeCommentInput, actor: string) {
-	if (row.actorId !== actor || row.revision !== input.revision || row.text !== input.text)
-		return false;
-	return !input.threadId || row.threadId === input.threadId;
-}
-
-async function verifyHtml(input: PrototypeImportInput) {
-	const bytes = new TextEncoder().encode(input.html);
-	const lower = input.html.toLowerCase();
-	if (!bytes.byteLength || !lower.includes('<html') || !lower.includes('</html>'))
-		return hubFail('invalid-input');
-	if (bytes.byteLength > MAX_PROTOTYPE_HTML_BYTES) return hubFail('artifact-too-large');
-	const revision = await hubHash(bytes);
-	return revision === input.sha256 ? { bytes, revision } : hubFail('invalid-input');
-}
-
-async function writeBundle(
-	bucket: PrototypeBucket,
-	root: string,
+async function syncManifest(
+	scope: HistoryScope,
 	manifest: PrototypeCurrentManifest,
-	bytes: Uint8Array
+	bytes: number,
+	previous: PrototypeCurrentManifest | null
 ) {
-	const meta: PrototypeRevisionMetadata = {
-		...summarize(manifest),
-		bytes: bytes.byteLength,
-		sha256: manifest.revision,
-		importedAt: manifest.updatedAt
+	await upsertIndex(scope.bucket, scope.root, manifest);
+	const entry = {
+		revision: manifest.revision,
+		name: manifest.name,
+		importedAt: manifest.updatedAt,
+		bytes
 	};
-	await Promise.all([
-		bucket.put(`${root}/${manifest.revision}/index.html`, bytes, {
-			httpMetadata: { contentType: 'text/html; charset=utf-8' }
-		}),
-		bucket.put(`${root}/${manifest.revision}/metadata.json`, JSON.stringify(meta), {
-			httpMetadata: { contentType: 'application/json' }
-		})
-	]);
+	await upsertHistory(scope, entry, previous);
 }
 
-async function upsertIndex(bucket: PrototypeBucket, root: string, entry: PrototypeCurrentManifest) {
-	const indexKey = `${root}/projects.json`;
-	const currentKey = `${root}/projects/${entry.project}/current.json`;
-	for (let i = 0; i < MAX_ETAG_RETRIES; i++) {
-		const [stored, latest] = await Promise.all([
-			readJson<StoredPrototypeIndex>(bucket, indexKey),
-			readJson<PrototypeCurrentManifest>(bucket, currentKey)
-		]);
-		const target = latest?.value ?? entry;
-		const rows = Array.isArray(stored?.value?.projects) ? stored.value.projects : [];
-		const next = [...rows.filter((r) => r.project !== target.project), target].sort((a, b) =>
-			a.project.localeCompare(b.project)
-		);
-		if (await putConditional(bucket, indexKey, { projects: next }, stored?.etag)) return;
-	}
-	return hubFail('conflict');
-}
-
-function appendComment(
-	rows: StoredPrototypeComment[],
-	current: PrototypeCurrentManifest,
-	input: PrototypeCommentInput,
-	meta: { actorId: string; at: string }
-): StoredPrototypeComment[] | 'idempotent' {
-	const existing = rows.find((r) => r.requestId === input.requestId);
-	if (existing) {
-		return matchesRequest(existing, input, meta.actorId)
-			? 'idempotent'
-			: hubFail('request-conflict');
-	}
-	if (current.revision !== input.revision) return hubFail('revision-mismatch');
-	if (input.threadId && !rows.some((r) => r.threadId === input.threadId))
-		return hubFail('anchor-conflict');
-	const next: StoredPrototypeComment = {
-		id: crypto.randomUUID(),
-		threadId: input.threadId ?? crypto.randomUUID(),
-		revision: input.revision,
-		text: input.text,
-		at: meta.at,
-		requestId: input.requestId,
-		actorId: meta.actorId
-	};
-	return [...rows, next];
+async function resolveConflict(scope: HistoryScope, key: string, rev: string, bytes: number) {
+	const latest = await readJson<PrototypeCurrentManifest>(scope.bucket, key);
+	if (latest?.value.revision !== rev) return hubFail('revision-mismatch');
+	await syncManifest(scope, latest.value, bytes, null);
+	return summarizeManifest(latest.value);
 }
 
 /** Private per-owner R2 repository for prototype HTML revisions, manifests and comments. */
 export class PrototypeBundleRepository {
 	constructor(private readonly options: PrototypeBundleRepositoryOptions) {}
 
-	private async root() {
-		return `prototypes/v1/${await hubHash(this.options.ownerId)}/output/prototypes`;
+	private async scope(project = ''): Promise<HistoryScope> {
+		const root = `prototypes/v1/${await hubHash(this.options.ownerId)}/output/prototypes`;
+		return { bucket: this.options.bucket, root, project };
 	}
 
 	async listProjects(): Promise<PrototypeProjectSummary[]> {
-		const index = await readJson<StoredPrototypeIndex>(
-			this.options.bucket,
-			`${await this.root()}/projects.json`
-		);
+		const { bucket, root } = await this.scope();
+		const index = await readJson<StoredPrototypeIndex>(bucket, `${root}/projects.json`);
 		const rows = Array.isArray(index?.value?.projects) ? index.value.projects : [];
-		return rows.map(summarize).sort((a, b) => a.project.localeCompare(b.project));
+		return rows.map(summarizeManifest).sort((a, b) => a.project.localeCompare(b.project));
 	}
 
 	async readProject(project: string): Promise<PrototypeBundleView> {
-		const root = await this.root();
-		const current = await readJson<PrototypeCurrentManifest>(
-			this.options.bucket,
-			`${root}/projects/${project}/current.json`
-		);
+		const scope = await this.scope(project);
+		const { current, commentRows } = await loadProjectState(scope);
 		if (!current) return hubFail('not-found');
-		const manifest = current.value;
-		const [htmlObject, comments] = await Promise.all([
-			this.options.bucket.get(`${root}/${manifest.revision}/index.html`),
-			readJson<StoredPrototypeComments>(
-				this.options.bucket,
-				`${root}/projects/${project}/comments.json`
-			)
-		]);
-		const html = htmlObject ? await htmlObject.text() : null;
-		if (html === null || (await hubHash(html)) !== manifest.revision)
-			return hubFail('artifact-corrupt');
-		const messages = (Array.isArray(comments?.value?.messages) ? comments.value.messages : []).map(
-			({ id, threadId, revision, text, at }) => ({ id, threadId, revision, text, at })
-		);
-		return { ...summarize(manifest), html, messages };
+		const html = await readVerifiedHtml(scope.bucket, scope.root, current.value.revision);
+		return { ...summarizeManifest(current.value), html, messages: toPublicComments(commentRows) };
+	}
+
+	async listRevisions(project: string): Promise<PrototypeRevisionHistory> {
+		const scope = await this.scope(project);
+		const { current, historyData, commentRows } = await loadProjectState(scope);
+		if (!current) return hubFail('not-found');
+		const known = new Set([current.value.revision, ...historyData.rows.map((r) => r.revision)]);
+		const discovered = historyData.stored ? [] : await discoverProjectMetadata(scope, known);
+		const revisions = mergeRevisionHistory({
+			current: current.value,
+			history: historyData.rows,
+			discovered,
+			comments: commentRows
+		});
+		const { name, revision: latestRevision } = current.value;
+		return { project: current.value.project, name, latestRevision, revisions };
+	}
+
+	async readRevision(project: string, revision: string): Promise<PrototypeRevisionView> {
+		const scope = await this.scope(project);
+		const { current, historyData, commentRows } = await loadProjectState(scope);
+		if (!current) return hubFail('not-found');
+		const known = { current: current.value, history: historyData.rows, comments: commentRows };
+		const name = await isRevisionMember(scope, revision, known);
+		if (name === null) return hubFail('not-found');
+		const html = await readVerifiedHtml(scope.bucket, scope.root, revision);
+		const messages = toPublicComments(commentRows).filter((m) => m.revision === revision);
+		const latestRevision = current.value.revision;
+		return {
+			project,
+			name,
+			revision,
+			latestRevision,
+			latest: revision === latestRevision,
+			html,
+			messages
+		};
 	}
 
 	async importRevision(input: PrototypeImportInput): Promise<PrototypeProjectSummary> {
 		const { bytes, revision } = await verifyHtml(input);
-		const root = await this.root();
-		const key = `${root}/projects/${input.project}/current.json`;
-		const current = await readJson<PrototypeCurrentManifest>(this.options.bucket, key);
+		const scope = await this.scope(input.project);
+		const key = `${scope.root}/projects/${input.project}/current.json`;
+		const current = await readJson<PrototypeCurrentManifest>(scope.bucket, key);
 		if (current?.value.revision === revision) {
-			await upsertIndex(this.options.bucket, root, current.value);
-			return summarize(current.value);
+			await syncManifest(scope, current.value, bytes.byteLength, null);
+			return summarizeManifest(current.value);
 		}
 		if ((current?.value.revision ?? null) !== input.previous) return hubFail('revision-mismatch');
+		const updatedAt = new Date(this.options.now()).toISOString();
 		const manifest: PrototypeCurrentManifest = {
 			project: input.project,
 			name: input.name,
 			revision,
-			updatedAt: new Date(this.options.now()).toISOString()
+			updatedAt
 		};
-		await writeBundle(this.options.bucket, root, manifest, bytes);
-		if (!(await putConditional(this.options.bucket, key, manifest, current?.etag)))
-			return this.resolveConflict(root, key, revision);
-		await upsertIndex(this.options.bucket, root, manifest);
-		return summarize(manifest);
+		await writeBundle(scope.bucket, scope.root, manifest, bytes);
+		if (!(await putConditional(scope.bucket, key, manifest, current?.etag)))
+			return resolveConflict(scope, key, revision, bytes.byteLength);
+		await syncManifest(scope, manifest, bytes.byteLength, current?.value ?? null);
+		return summarizeManifest(manifest);
 	}
 
 	async recordComment(input: PrototypeCommentInput, actorId: string): Promise<{ ok: true }> {
-		const root = await this.root();
-		const current = await readJson<PrototypeCurrentManifest>(
-			this.options.bucket,
-			`${root}/projects/${input.project}/current.json`
-		);
+		const scope = await this.scope(input.project);
+		const base = `${scope.root}/projects/${input.project}`;
+		const current = await readJson<PrototypeCurrentManifest>(scope.bucket, `${base}/current.json`);
 		if (!current) return hubFail('not-found');
-		const key = `${root}/projects/${input.project}/comments.json`;
 		const at = new Date(this.options.now()).toISOString();
 		for (let i = 0; i < MAX_ETAG_RETRIES; i++) {
-			const stored = await readJson<StoredPrototypeComments>(this.options.bucket, key);
+			const stored = await readJson<StoredPrototypeComments>(scope.bucket, `${base}/comments.json`);
 			const rows = Array.isArray(stored?.value?.messages) ? stored.value.messages : [];
 			const next = appendComment(rows, current.value, input, { actorId, at });
 			if (next === 'idempotent') return { ok: true };
-			if (await putConditional(this.options.bucket, key, { messages: next }, stored?.etag))
+			if (
+				await putConditional(
+					scope.bucket,
+					`${base}/comments.json`,
+					{ messages: next },
+					stored?.etag
+				)
+			)
 				return { ok: true };
 		}
 		return hubFail('conflict');
-	}
-
-	private async resolveConflict(root: string, key: string, revision: string) {
-		const latest = await readJson<PrototypeCurrentManifest>(this.options.bucket, key);
-		if (latest?.value.revision !== revision) return hubFail('revision-mismatch');
-		await upsertIndex(this.options.bucket, root, latest.value);
-		return summarize(latest.value);
 	}
 }

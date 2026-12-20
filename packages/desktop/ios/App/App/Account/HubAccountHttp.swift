@@ -33,6 +33,7 @@ enum HubAccountPolicy {
     private static let askDesign = "/api/hub-home/design"
     private static let prototypeImports = "/api/prototypes/imports"
     private static let slug = #"\A[a-z][a-z0-9-]{0,62}\z"#
+    private static let hex64 = #"\A[a-f0-9]{64}\z"#
 
     /// The project list, the reads, media and evidence of one project, and its comments and
     /// agent calls, with the tracker overview. Sign-in, sign-out and every other route of the Hub
@@ -43,17 +44,7 @@ enum HubAccountPolicy {
             return call.method == "GET" && call.body == nil && call.query.count == 1
                 && matches(call.query["id"] ?? "", #"\A[a-f0-9]{64}\z"#)
         }
-        if call.path == prototypeImports {
-            if call.method == "GET" {
-                return call.body == nil && (call.query.isEmpty
-                    || (call.query.count == 1 && matches(call.query["project"] ?? "", slug)))
-            }
-            guard call.method == "POST", call.query.isEmpty, let body = call.body,
-                (1...HubAccountLimits.bodyBytes).contains(body.count),
-                let object = RemoteCoding.object(body), object["action"] as? String == "comment"
-            else { return false }
-            return true
-        }
+        if call.path == prototypeImports { return allowedPrototypeImports(call) }
         if call.path == outgoing || call.path == personal {
             guard call.query.isEmpty else { return false }
             if call.method == "GET" { return call.body == nil }
@@ -93,6 +84,24 @@ enum HubAccountPolicy {
         }
         if let token = token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         return request
+    }
+
+    private static func allowedPrototypeImports(_ call: HubAccountCall) -> Bool {
+        if call.method == "GET" {
+            guard call.body == nil else { return false }
+            if call.query.isEmpty { return true }
+            guard let project = call.query["project"], matches(project, slug) else { return false }
+            if call.query.count == 1 { return true }
+            guard call.query.count == 2 else { return false }
+            if let history = call.query["history"] { return history == "1" }
+            if let revision = call.query["revision"] { return matches(revision, hex64) }
+            return false
+        }
+        guard call.method == "POST", call.query.isEmpty, let body = call.body,
+            (1...HubAccountLimits.bodyBytes).contains(body.count),
+            let object = RemoteCoding.object(body), object["action"] as? String == "comment"
+        else { return false }
+        return true
     }
 
     static func matches(_ text: String, _ pattern: String) -> Bool {

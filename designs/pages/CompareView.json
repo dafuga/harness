@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"page": "CompareView",
+	"decision": "proposed",
+	"approvalItem": "pv607r2d7s",
+	"prototype": "nk3zgh/1797780265-9439",
+	"artboards": [
+		{ "name": "CompareView: desktop 1440", "path": "designs/compare-view/Desktop.html" },
+		{ "name": "CompareView: tablet 820", "path": "designs/compare-view/Tablet.html" },
+		{ "name": "CompareView: phone 390", "path": "designs/compare-view/Phone.html" }
+	],
+	"library": ["EmptyMessage", "VersionPicker", "HarnessIcon"]
+}

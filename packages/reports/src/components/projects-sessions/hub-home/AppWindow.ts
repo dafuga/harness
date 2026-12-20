@@ -1,6 +1,21 @@
-import type { AppPartSelection, VerifiedFrameEvent } from './AppWindow.types';
+import type { AppPartSelection, VerifiedFrameEvent, PreviewMotion } from './AppWindow.types';
 import type { AppEnvironmentItem } from './BrowserBar.types';
 
+export const previewLinkKey = Symbol('hosted-preview-link');
+function fraction(value: unknown): value is number {
+	return typeof value === 'number' && value >= 0 && value <= 1;
+}
+export function sendPreviewMotion(
+	target: { postMessage: (message: unknown, origin: string) => void },
+	origin: string,
+	value: PreviewMotion
+) {
+	if ('page' in value) {
+		if (/^[a-zA-Z0-9_-]{1,80}$/.test(value.page))
+			target.postMessage({ type: 'harness:navigate', page: value.page }, origin);
+	} else if (fraction(value.scroll))
+		target.postMessage({ type: 'harness:scroll', scroll: value.scroll }, origin);
+}
 export const hostedPreviewKey = Symbol('hosted-app-preview');
 function trimmedText(value: unknown): string | undefined {
 	return typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -9,6 +24,8 @@ function trimmedText(value: unknown): string | undefined {
 export function parseFrameMessage(data: unknown): VerifiedFrameEvent | null {
 	if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
 	const record = data as Record<string, unknown>;
+	if (record.type === 'harness:scrolled' && fraction(record.scroll))
+		return { kind: 'scrolled', scroll: record.scroll };
 	if (record.type === 'harness:page-changed') {
 		const page = trimmedText(record.page);
 		return page ? { kind: 'page-changed', page } : null;

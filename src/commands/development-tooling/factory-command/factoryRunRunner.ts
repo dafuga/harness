@@ -1,17 +1,16 @@
 // @harness-uid u_kw7hf3onif
+import { bindBenchmarkStep, recordFactoryStepTiming } from './factoryRunUiBenchmark';
 import { buildStepAdapter } from './factoryRunUiBuildPush';
 import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import { wireStep } from './uiWiringRun';
-import { tokenReport } from './factoryRunUsage';
+import { writeRunReceipt } from './factoryRunReceipt';
 import type { FactoryJsonRecord } from './factoryBuild.types';
-import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type {
 	FactoryOutsideAdapter,
 	FactoryRunOptions,
-	FactoryRunReceipt,
 	FactoryRunStepReceipt,
 	FactoryRunStepSpec,
 	FactoryRunTally
@@ -20,15 +19,11 @@ import { hostOutsideAdapter, mockHostGuard } from './factoryRunAdapters';
 import { loadRunStep, pickFlow, readRunSpec } from './factoryRunLoad';
 import { liveModelCaller, mockPaidCallGuard, paidStepModel, runLedger } from './factoryRunModel';
 import type { FactoryPaidModelContext } from './factoryRunModel.types';
-import type {
-	FactoryRunConfig,
-	FactoryRunContext,
-	FactoryRunReceiptParts
-} from './factoryRunRunner.types';
+import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
-import { prepareDesignStep } from '../build-command/designSelfCheckShell';
+import { prepareDesignStep, runWithDesignRecheck } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs, factoryStepInput } from './factorySharedInputs';
 
 export { factoryStepInput };
@@ -143,14 +138,13 @@ async function runFlowStep(
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
-	const adapter = buildStepAdapter(
-		{ cfg, root: options.uiProjectRoot },
+	const adapter = bindBenchmarkStep(
 		ctx,
-		step.id,
-		calls.outsideAdapter
+		buildStepAdapter({ cfg, root: options.uiProjectRoot }, ctx, step.id, calls.outsideAdapter)
 	);
 	const operation = cfg.spec.name + '/' + step.id;
 	const bindModule = !cfg.mock && operation === 'UIBuildFactory/run-module-unit-tests';
+	const startedAt = performance.now();
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -170,11 +164,12 @@ async function runFlowStep(
 		sleep: ctx.sleep
 	});
 	await finishFactoryCalls(calls, step, stepInput, result);
+	recordFactoryStepTiming(ctx, operation, Math.max(0, performance.now() - startedAt));
 	checkGateExit(cfg.spec.name, step, result);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
 	options.onStepOutput?.(step.id, result.outputs);
-	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
+	return result;
 }
 
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
@@ -190,11 +185,20 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	)
 		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
 	let stoppedAt: string | undefined;
+	const runStep = (id: string) =>
+		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
+		const call = {
+			factoryName: cfg.spec.name,
+			bag: ctx.bag,
+			step,
+			receipts: ctx.receipts,
+			runStep
+		};
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
+		else if (await runWithDesignRecheck(call)) stoppedAt = id;
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id)))
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
@@ -205,22 +209,4 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		receipts: ctx.receipts,
 		tally: ctx.tally
 	});
-}
-
-function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
-	mkdirSync(cfg.outDir, { recursive: true });
-	const receiptPath = join(cfg.outDir, 'run-receipt.json');
-	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
-	const { name, flow, stoppedAt, receipts: steps, tally } = parts;
-	const { costUsd, paidCalls, modelCalls, actions, tokenCalls, uiWiring } = tally;
-	const status: FactoryRunReceipt['status'] = failed ? 'failed' : 'passed';
-	const mode: FactoryRunReceipt['mode'] = cfg.mock ? 'mock' : 'live';
-	const tokenUsage = tokenReport(tokenCalls);
-	const extra = uiWiring ? { uiWiring } : {};
-	const receipt: FactoryRunReceipt = {
-		...{ name, flow, mode, status, stoppedAt, steps, costUsd, paidCalls, modelCalls },
-		...{ tokenUsage, ...extra, actions, receiptPath }
-	};
-	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
-	return receipt;
 }

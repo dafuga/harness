@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-16T18:15:34.418Z","name":"rj8sjk-frames","goal":"Prove a decoded Hub frame and tightly framed thin components in Explorer","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-16T18:15:50.702Z","loop":"rj8sjk-frames","step":"spec","evidence":"Catalog DeliveredFeatures desktop shows 160x120 test bars instead of a rendered Hub screen."}
+{"event":"step.completed","timestamp":"2026-12-16T18:15:52.629Z","loop":"rj8sjk-frames","step":"coverage","evidence":"Shell catalog only checks delivery title. Require decoded application-sized video before capture across all viewports."}

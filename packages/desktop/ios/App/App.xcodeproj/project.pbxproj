@@ -147,6 +147,7 @@
 		8967C6C1CBACC046B4475BD4 /* VaultNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004403A2033D6384649EC795 /* VaultNotifications.swift */; };
 		5ADD3F65ED7DBA62BF925FB0 /* VaultNotifications+Delegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBA1883DD131ABF26F6758A /* VaultNotifications+Delegate.swift */; };
 		82675572387352E52232633C /* HarnessVaultPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DF07ACDEA7C879B4EE35892 /* HarnessVaultPlugin.swift */; };
+		33D0C0019A4B7E2F10845C01 /* VaultPendingCountProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D0C0019A4B7E2F10845C02 /* VaultPendingCountProjection.swift */; };
 		7A1C4E2B9D3F5A6B8C0D1F31 /* HubAccountHttp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */; };
 		7A1C4E2B9D3F5A6B8C0D1F32 /* HubAccountSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */; };
 		7A1C4E2B9D3F5A6B8C0D1F52 /* HubAccountComputers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */; };
@@ -321,6 +322,7 @@
 		004403A2033D6384649EC795 /* VaultNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/VaultNotifications.swift"; sourceTree = "<group>"; };
 		DFBA1883DD131ABF26F6758A /* VaultNotifications+Delegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/VaultNotifications+Delegate.swift"; sourceTree = "<group>"; };
 		5DF07ACDEA7C879B4EE35892 /* HarnessVaultPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/App/HarnessVaultPlugin.swift"; sourceTree = "<group>"; };
+		33D0C0019A4B7E2F10845C02 /* VaultPendingCountProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Vault/Core/VaultPendingCountProjection.swift"; sourceTree = "<group>"; };
 		7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountHttp.swift; sourceTree = "<group>"; };
 		7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountSession.swift; sourceTree = "<group>"; };
 		7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountComputers.swift; sourceTree = "<group>"; };
@@ -540,6 +542,7 @@
 				004403A2033D6384649EC795 /* VaultNotifications.swift */,
 				DFBA1883DD131ABF26F6758A /* VaultNotifications+Delegate.swift */,
 				5DF07ACDEA7C879B4EE35892 /* HarnessVaultPlugin.swift */,
+				33D0C0019A4B7E2F10845C02 /* VaultPendingCountProjection.swift */,
 				7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */,
 				7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */,
 				7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */,
@@ -825,6 +828,7 @@
 				8967C6C1CBACC046B4475BD4 /* VaultNotifications.swift in Sources */,
 				5ADD3F65ED7DBA62BF925FB0 /* VaultNotifications+Delegate.swift in Sources */,
 				82675572387352E52232633C /* HarnessVaultPlugin.swift in Sources */,
+				33D0C0019A4B7E2F10845C01 /* VaultPendingCountProjection.swift in Sources */,
 				7A1C4E2B9D3F5A6B8C0D1F31 /* HubAccountHttp.swift in Sources */,
 				7A1C4E2B9D3F5A6B8C0D1F32 /* HubAccountSession.swift in Sources */,
 				7A1C4E2B9D3F5A6B8C0D1F52 /* HubAccountComputers.swift in Sources */,

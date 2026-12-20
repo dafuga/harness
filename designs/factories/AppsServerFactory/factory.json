@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "AppsServerFactory",
-  "summary": "AppsServerFactory for Harness Hub knows where each project runs, its environments, their addresses, versions and health, and puts an approved version on the next one, as pure typed projections and intents only.",
+  "summary": "AppsServerFactory for Harness Hub knows where each project runs, its environments, their addresses, versions, health and published builds, and prepares approved release and build-open intents as pure typed projections and intents only.",
   "context": {
     "app": "Harness Hub",
     "environment": "mock",
@@ -9,7 +9,9 @@
     "readableData": [
       "releases",
       "health checks",
-      "project settings"
+      "project settings",
+      "published builds",
+      "commits"
     ]
   },
   "budget": {
@@ -55,6 +57,25 @@
       "outsideActions": []
     },
     {
+      "id": "list-published-builds",
+      "summary": "List actual published builds and commits newest-first from owner-scoped project data, marking matching environments, safe HTTPS openability, and nearestOpenableVersion when a build cannot start, for GET /api/projects/[project]/apps/builds.",
+      "kind": "code",
+      "inputs": [
+        "scoped-project"
+      ],
+      "outputs": [
+        "build-list"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "authorize-scoped-access"
+      ],
+      "outsideActions": []
+    },
+    {
       "id": "check-each-environment",
       "summary": "Check each environment as a typed health projection of adapter-passed health checks, for Job: check each environment.",
       "kind": "code",
@@ -70,6 +91,27 @@
       },
       "after": [
         "list-environments"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "prepare-build-open-intent",
+      "summary": "Prepare typed open intent for an authorized, published, openable build with revision check, idempotent retry, shownInHub check, and BUILD_NOT_FOUND / BUILD_UNAVAILABLE (with nearestOpenableVersion) errors, for POST /api/projects/[project]/apps/builds/[version]/open.",
+      "kind": "code",
+      "inputs": [
+        "scoped-project",
+        "build-list",
+        "version-to-open"
+      ],
+      "outputs": [
+        "build-open-intent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "list-published-builds"
       ],
       "outsideActions": []
     },
@@ -120,7 +162,7 @@
       {
         "name": "project",
         "type": "string",
-        "description": "Project whose environments and releases are requested."
+        "description": "Project whose environments, published builds and releases are requested."
       },
       {
         "name": "environment",
@@ -131,6 +173,11 @@
         "name": "version-to-release",
         "type": "string",
         "description": "Version to release: an approved version to put on the next environment."
+      },
+      {
+        "name": "version-to-open",
+        "type": "string",
+        "description": "Published build version requested for a typed open intent."
       }
     ],
     "outputs": [
@@ -143,6 +190,16 @@
         "name": "address-version-and-health",
         "type": "object",
         "description": "Address, version and health for each environment."
+      },
+      {
+        "name": "build-list",
+        "type": "array",
+        "description": "Published builds and commits sorted newest-first with openability, matching environments and nearestOpenableVersion."
+      },
+      {
+        "name": "build-open-intent",
+        "type": "object",
+        "description": "Typed open intent for an authorized, published, openable build with no live call."
       },
       {
         "name": "release-outcome",
@@ -166,6 +223,14 @@
       {
         "code": "REVISION_CONFLICT",
         "when": "The revision for a write does not match the current release."
+      },
+      {
+        "code": "BUILD_NOT_FOUND",
+        "when": "The requested version is not a published build of the scoped project."
+      },
+      {
+        "code": "BUILD_UNAVAILABLE",
+        "when": "The requested build cannot start or is not safely openable over HTTPS; includes nearestOpenableVersion."
       }
     ]
   },
@@ -180,11 +245,11 @@
     "nodes": [
       {
         "id": "checking-environments",
-        "description": "Checking the scoped project's environments in order and each environment's address, version and health."
+        "description": "Checking the scoped project's environments in order, published builds, and each environment's address, version and health."
       },
       {
         "id": "preparing-release",
-        "description": "Preparing the open and start intents for an approved version on the next environment, with revision checks and idempotent retry."
+        "description": "Preparing the open and start intents for an approved version or published build, with revision checks and idempotent retry."
       },
       {
         "id": "released",
@@ -192,7 +257,7 @@
       },
       {
         "id": "refused",
-        "description": "The release was refused, including production without your approval."
+        "description": "The release or build open was refused, including production without your approval or an unavailable build."
       },
       {
         "id": "rolled-back",
@@ -200,24 +265,24 @@
       },
       {
         "id": "not-found",
-        "description": "The project is answered as if it does not exist because the requester is not a member of the project."
+        "description": "The project or requested build is answered as if it does not exist because access is denied or the build is absent."
       }
     ],
     "transitions": [
       {
         "from": "checking-environments",
         "to": "preparing-release",
-        "on": "Approved version to release for the next environment with a matching revision."
+        "on": "Approved version to release or published build to open with a matching revision."
       },
       {
         "from": "checking-environments",
         "to": "refused",
-        "on": "Production has no approval from you."
+        "on": "Production has no approval from you or the requested build is unavailable."
       },
       {
         "from": "checking-environments",
         "to": "not-found",
-        "on": "You are not a member of the project."
+        "on": "You are not a member of the project or the build is not published."
       },
       {
         "from": "preparing-release",
@@ -227,12 +292,12 @@
       {
         "from": "preparing-release",
         "to": "rolled-back",
-        "on": "The new version does not start; the last version is put back and this is reported."
+        "on": "The new version does not start; the last version was put back and this is reported."
       },
       {
         "from": "preparing-release",
         "to": "refused",
-        "on": "Revision check fails or scoped access is not authorized."
+        "on": "Revision check fails, build cannot start, or scoped access is not authorized."
       }
     ]
   },
@@ -245,6 +310,23 @@
         "check-each-environment"
       ],
       "description": "List the environments in order with address, version and health for a scoped project the requester may access."
+    },
+    {
+      "name": "list-published-builds",
+      "steps": [
+        "authorize-scoped-access",
+        "list-published-builds"
+      ],
+      "description": "List actual published builds and commits newest-first from owner-scoped project data, marking matching environments, safe HTTPS openability and nearestOpenableVersion."
+    },
+    {
+      "name": "open-published-build",
+      "steps": [
+        "authorize-scoped-access",
+        "list-published-builds",
+        "prepare-build-open-intent"
+      ],
+      "description": "Prepare a typed open intent for an authorized, published, openable build with revision checks, idempotent retry and BUILD_NOT_FOUND / BUILD_UNAVAILABLE errors."
     },
     {
       "name": "release-approved-version",
@@ -283,6 +365,16 @@
       "handling": "Answers as if it does not exist."
     },
     {
+      "action": "build-open",
+      "failure": "Requested build is not published for the scoped project",
+      "handling": "Returns BUILD_NOT_FOUND and prepares no open intent."
+    },
+    {
+      "action": "build-open",
+      "failure": "Requested build cannot start or lacks a safe HTTPS address",
+      "handling": "Returns BUILD_UNAVAILABLE with nearestOpenableVersion and prepares no open intent."
+    },
+    {
       "action": "release",
       "failure": "Revision mismatch or a retried write",
       "handling": "Requires revision checks for writes and idempotent retry so a retried release intent is not applied twice."
@@ -313,6 +405,20 @@
         "environment",
         "version-to-release",
         "approved-by"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "published-builds",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "version",
+        "commit",
+        "builtAt",
+        "note",
+        "address",
+        "openable",
+        "unavailableReason"
       ],
       "persistence": "database"
     }

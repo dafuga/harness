@@ -864,6 +864,77 @@
 			"proof": "call, failure"
 		},
 		{
+			"name": "BenchmarkPageAndModules",
+			"stepId": "benchmark-page-and-modules",
+			"unitId": "adapter.buildfactory-benchmark-page-and-modules",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Measure real page and constituent module load/render time, bundle and transfer bytes, and factory call latency; fail the build if any budget is exceeded or a budgeted metric is missing.",
+				"inputs": [
+					"requeued-children",
+					"landed-wave-parts",
+					"build-receipt",
+					"item",
+					"kind"
+				],
+				"outputs": [
+					"benchmark-result"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"ITEM_NOT_FOUND",
+					"CAP_EXCEEDED",
+					"MODULE_UNIT_TESTS_FAILED",
+					"BENCHMARK_BUDGET_EXCEEDED",
+					"TEST_FACTORY_FAILED"
+				]
+			},
+			"dependsOn": [
+				"requeue-blamed-children"
+			],
+			"designRowsCovered": [
+				"step:benchmark-page-and-modules",
+				"permission:benchmark:run",
+				"failure:benchmark:run",
+				"flow:main"
+			],
+			"judgeRows": [
+				{
+					"id": "benchmark-page-and-modules:call",
+					"lane": "call",
+					"description": "Verify benchmark-page-and-modules returns benchmark-result when page and constituent modules pass budgets.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"requeued-children",
+						"landed-wave-parts",
+						"build-receipt",
+						"item",
+						"kind"
+					],
+					"expectedOutputFields": [
+						"benchmark-result"
+					]
+				},
+				{
+					"id": "benchmark-page-and-modules:budget-exceeded",
+					"lane": "failure",
+					"description": "Verify benchmark-page-and-modules fails with BENCHMARK_BUDGET_EXCEEDED when budget is exceeded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"requeued-children",
+						"landed-wave-parts",
+						"build-receipt",
+						"item",
+						"kind"
+					],
+					"expectedError": "BENCHMARK_BUDGET_EXCEEDED"
+				}
+			]
+		},
+		{
 			"name": "RunTestFactory",
 			"stepId": "run-test-factory",
 			"unitId": "adapter.buildfactory-run-test-factory",

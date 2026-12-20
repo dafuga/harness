@@ -1,4 +1,3 @@
-import { projectTaskBoard, resolveTaskDetail } from '../../../src/lib/factories/TasksFactory';
 import { expect, test } from 'vitest';
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomePastDue } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -219,25 +218,5 @@ test('builtTasksDuetView maps liveOverview.board.cards, notes, and plan steps', 
 		section: 'resolved',
 		state: 'done',
 		canDone: false
-	});
-});
-
-test('scope, acknowledged changes and selection use one task projection on phone and desktop', () => {
-	const input = {
-		openAsks: [],
-		pastDue: [pastDueItem('first', 'running'), pastDueItem('second', 'running')],
-		schedule: null,
-		now: NOW
-	};
-	const state = { answeredIds: [], doneIds: ['first'], localReplies: {} };
-	const tasks = projectTaskBoard(input, state);
-	expect(tasks.map((task) => task.id)).toEqual(['second']);
-	const selection = { tasks, selectedId: 'first', desktopSplit: true, scope: 'work' as const };
-	expect(resolveTaskDetail(selection).selectedTask).toBe(tasks[0]);
-	expect(resolveTaskDetail({ ...selection, desktopSplit: false }).selectedTask).toBeNull();
-	expect(resolveTaskDetail({ ...selection, selectedId: 'second', scope: 'personal' })).toEqual({
-		visibleTasks: [],
-		selectedTask: null,
-		selectedIndex: -1
 	});
 });

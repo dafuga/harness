@@ -4,3 +4,9 @@ export interface AppsActionBody {
 	readonly expectedRevision: string;
 	readonly idempotencyKey?: string;
 }
+
+/** Strict client request body for opening a published build intent. */
+export interface AppsBuildOpenBody {
+	readonly expectedRevision: string;
+	readonly idempotencyKey?: string;
+}

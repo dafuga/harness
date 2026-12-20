@@ -206,16 +206,10 @@ export function observeProjectRead<T>(
 ) {
 	let active = true;
 	request?.then(
-		(value) => {
-			if (active) update(value);
-		},
-		() => {
-			if (active) fail();
-		}
+		(value) => active && update(value),
+		() => active && fail()
 	);
-	return () => {
-		active = false;
-	};
+	return () => (active = false);
 }
 
 export function publishedSelection(part: string, review: Review): Selection {

@@ -51,11 +51,12 @@ export function makeCommentSender(
 		env: AppEnvironmentItem | null;
 		selectedPart: AppPartSelection | null;
 		currentPage: string;
+		comparison?: { version: string; page: string };
 	}
 ): Review['comment'] {
 	if (!submit) return undefined;
 	return async (text, requestId, threadId) => {
-		const { projectId, env, selectedPart, currentPage } = getTarget();
+		const { projectId, env, selectedPart, currentPage, comparison } = getTarget();
 		if (!env) return 'pending';
 		const part = selectedPart?.environmentId === env.id ? selectedPart.part : undefined;
 		return submit({
@@ -65,8 +66,9 @@ export function makeCommentSender(
 			text,
 			requestId,
 			threadId,
-			part,
-			page: currentPage || undefined
+			...(comparison && !threadId
+				? { compareVersion: comparison.version, page: comparison.page }
+				: { part, page: currentPage || undefined })
 		});
 	};
 }
@@ -74,12 +76,13 @@ export function makeCommentSender(
 export async function runCommentSubmit(
 	send: Review['comment'],
 	draft: string,
-	replying?: string
+	replying?: string,
+	requestId: string = crypto.randomUUID()
 ): Promise<{ ok: boolean; notice: string }> {
 	const text = draft.trim();
 	if (!text || !send) return { ok: false, notice: '' };
 	try {
-		const state = await send(text, crypto.randomUUID(), replying);
+		const state = await send(text, requestId, replying);
 		const notice =
 			state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
 		return { ok: true, notice };

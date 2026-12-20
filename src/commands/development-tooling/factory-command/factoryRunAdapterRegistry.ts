@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
+import { runUiBenchmark } from './factoryRunUiBenchmark';
 import { runUiModuleTests, runUiTestFactory } from './factoryRunUiModuleTests';
 import { runUiPartTester } from './factoryRunUiPartTester';
 import { updateUiRegistry } from './factoryRunUiRegistry';
@@ -144,6 +145,7 @@ export const EXTENDED_HANDLERS: Record<
 	'target:prepare': (root, req) => prepareUiTargets(root, req),
 	'module-tests:invoke': (root, req, outDir) => runUiModuleTests(root, req, outDir),
 	'part-tester:run': (root, req, outDir) => runUiPartTester(root, req, outDir),
+	'benchmark:run': (root, req, outDir) => runUiBenchmark(root, req, outDir),
 	'registry:update': (root, req, outDir) => updateUiRegistry(root, req, outDir),
 	'test-factory:invoke': (root, req, outDir) => runUiTestFactory(root, req, outDir),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED

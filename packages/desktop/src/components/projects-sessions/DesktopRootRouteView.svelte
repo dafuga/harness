@@ -128,10 +128,7 @@
 </script>
 
 <svelte:head
-	><title
-		>Harness{workspace.snapshot
-			? ' · ' + workspace.snapshot.project.name
-			: ''}</title
+	><title>Harness{workspace.snapshot ? ' · ' + workspace.snapshot.project.name : ''}</title
 	></svelte:head
 >
 {#if workspace.snapshot}
