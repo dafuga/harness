@@ -1,3 +1,5 @@
+import type { PageSpeedData } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
+
 export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
 export type ExplorerPartStatus =
 	| 'Live'
@@ -33,7 +35,7 @@ export interface ExplorerFactorySummary {
 }
 
 export interface ExplorerUiPartSummary {
-	pageSpeed?: import('../../../../reports/src/lib/projects-sessions/hub-home/pageSpeedProjection.types').PageSpeedData;
+	pageSpeed?: PageSpeedData;
 	name: string;
 	kind: 'page' | 'component';
 	group: string;

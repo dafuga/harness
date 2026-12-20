@@ -133,18 +133,35 @@ function publishedCaptures(root: string, files: Record<string, string>) {
 	});
 }
 
-function readUiParts(
-	root: string,
-	gallery?: WorkspaceGallery
-): {
-	pages: ExplorerUiPartSummary[];
-	components: ExplorerUiPartSummary[];
-} {
-	const hubSrcDir = join(root, 'packages', 'hub', 'src');
-	const builtDir = join(hubSrcDir, 'built');
+function uiPartEntry(
+	ctx: { root: string; usedBy: Map<string, string[]>; gallery?: WorkspaceGallery },
+	file: string,
+	kind: 'page' | 'component'
+): ExplorerUiPartSummary {
+	const { root, usedBy, gallery } = ctx;
+	const source = basename(file, '.svelte');
+	const name = gallery && source === 'HubComputersPage' ? 'ComputersPage' : source;
+	const rel = relative(root, file).replace(/\\/g, '/');
+	const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
+	const contract = parsePartContract(readFileSync(file, 'utf8'));
+	const screenshots = gallery ? undefined : resolvePartScreenshots(root, name);
+	return {
+		name,
+		kind,
+		group,
+		path: rel,
+		status: 'Live',
+		usedBy: usedBy.get(source) ?? [],
+		contract,
+		...(screenshots ? { screenshots, captures: publishedCaptures(root, { ...screenshots }) } : {})
+	};
+}
+
+function readUiParts(root: string, gallery?: WorkspaceGallery) {
+	const hubSrcDir = join(root, 'packages', 'hub', 'src'),
+		builtDir = join(hubSrcDir, 'built');
 	const pageFiles = gallery ? workspaceFiles(root) : listSvelteFiles(join(builtDir, 'pages'));
 	const compFiles = listSvelteFiles(join(builtDir, 'components'));
-	const routeFiles = listSvelteFiles(join(hubSrcDir, 'routes'));
 	const wrapperFiles = listSvelteFiles(join(hubSrcDir, 'components'));
 	const shared = gallery
 		? [
@@ -154,39 +171,22 @@ function readUiParts(
 				...listSvelteFiles(join(root, 'packages/reports/src/components/shared-primitives'))
 			]
 		: [];
-	const usedBy = collectUsedBy(root, [
+	const all = [
 		...pageFiles,
 		...(gallery ? listSvelteFiles(join(builtDir, 'pages')) : []),
 		...shared,
 		...compFiles,
-		...routeFiles,
+		...listSvelteFiles(join(hubSrcDir, 'routes')),
 		...wrapperFiles
-	]);
+	];
+	const ctx = { root, usedBy: collectUsedBy(root, all), gallery };
 	const pairs = gallery ? workspaceCaptures(gallery) : undefined;
-	const toEntry = (file: string, kind: 'page' | 'component'): ExplorerUiPartSummary => {
-		const source = basename(file, '.svelte');
-		const name = gallery && source === 'HubComputersPage' ? 'ComputersPage' : source;
-		const rel = relative(root, file).replace(/\\/g, '/');
-		const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
-		const contract = parsePartContract(readFileSync(file, 'utf8'));
-		const screenshots = gallery ? undefined : resolvePartScreenshots(root, name);
-		return {
-			name,
-			kind,
-			group,
-			path: rel,
-			status: 'Live',
-			usedBy: usedBy.get(source) ?? [],
-			contract,
-			...(screenshots ? { screenshots, captures: publishedCaptures(root, { ...screenshots }) } : {})
-		};
-	};
 	return {
 		pages: pageFiles
-			.map((f, i) => ({ ...toEntry(f, 'page'), ...pairs?.[i] }))
+			.map((f, i) => ({ ...uiPartEntry(ctx, f, 'page'), ...pairs?.[i] }))
 			.sort((a, b) => a.name.localeCompare(b.name)),
 		components: (gallery ? [...shared, ...wrapperFiles, ...compFiles] : compFiles)
-			.map((f) => toEntry(f, 'component'))
+			.map((f) => uiPartEntry(ctx, f, 'component'))
 			.sort((a, b) => a.name.localeCompare(b.name))
 	};
 }
