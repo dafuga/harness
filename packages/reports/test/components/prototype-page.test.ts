@@ -1,4 +1,5 @@
 import { render } from 'svelte/server';
+import PrototypePage from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
 import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
 
 import { test, expect, vi } from 'vitest';
@@ -150,4 +151,13 @@ test('the header identifies a shared build once and distinct states stay visible
 	expect(labels()).toEqual(['desktop', 'phone', 'tablet']);
 	images[2].state = 'After';
 	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
+});
+
+test('the loading viewer has a single Back action and keeps the part and version visible', () => {
+	const props = { selection, read: vi.fn(), close: vi.fn() };
+	const html = render(PrototypePage, { props }).body;
+	expect(html).toContain('Loading design…');
+	expect(html).toContain(selection.part);
+	expect(html).toContain(selection.version);
+	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
 });
