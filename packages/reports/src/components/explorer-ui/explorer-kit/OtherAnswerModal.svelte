@@ -3,7 +3,7 @@
 <!-- @harness-uid u_f6xsfq2f7u -->
 <script lang="ts">
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
-	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import Modal from '../../Modal.svelte';
 
@@ -81,7 +81,7 @@
 				oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
 			></hx-textarea>
 			<hx-div class="other-answer-actions">
-				<SpeechMicButton
+				<SpeakButton
 					disabled={busy}
 					label="Dictate answer"
 					onTranscript={(spoken) => {

@@ -77,6 +77,7 @@
 {#if available}
 	<hx-span
 		class="hx-mic-wrap"
+		data-part="SpeakButton"
 		data-speech-state={phase}
 		data-speech-mock={mock ? 'true' : undefined}
 	>
