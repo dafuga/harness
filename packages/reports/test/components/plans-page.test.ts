@@ -60,7 +60,12 @@ test('review count, progress and unique screenshots come from published plans', 
 		expect(html).toContain(value);
 	expect(html).not.toContain('example.org');
 	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Publish updates'));
-	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Harness'));
+	const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+	expect(text).toContain('Harness · Opus needs you Build the Hub 1 screenshot');
+	expect(text).toContain('running Publish updates');
+	expect(text).not.toContain('· running');
+	expect(page([plan])).not.toContain('Harness ·');
+	expect(page([{ ...plan, project: null }], [owner])).not.toContain('· Opus');
 	expect(html.match(/data-complete="true"/g)).toHaveLength(1);
 	expect(html.match(/data-complete="false"/g)).toHaveLength(2);
 });
