@@ -9,7 +9,8 @@ import {
 	runClaimedShards
 } from '../scripts/shared-checks/checkReleaseClaims';
 import { partialRelease, planReleaseShards } from '../scripts/shared-checks/checkReleasePlan';
-import { joinReleaseHosts, type HostResult } from '../scripts/shared-checks/checkReleaseShare';
+import type { HostResult } from '../scripts/shared-checks/checkRelease.types';
+import { joinReleaseHosts } from '../scripts/shared-checks/checkReleaseShare';
 import type { ResourceSnapshot } from '../src/core/execution-runtimes/resourceTypes';
 import type { CheckPlan } from '../scripts/shared-checks/sharedCheck.types';
 import { withTempDir } from './support/temporary';

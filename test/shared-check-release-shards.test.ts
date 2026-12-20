@@ -4,7 +4,8 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { checkSteps, planCheck } from '../scripts/run-checks';
 import { createTempDirectory } from './support/temporary';
 import { planReleaseShards } from '../scripts/shared-checks/checkReleasePlan';
-import { runReleaseShards, type ReleaseRun } from '../scripts/shared-checks/checkReleaseShards';
+import type { ReleaseRun } from '../scripts/shared-checks/checkRelease.types';
+import { runReleaseShards } from '../scripts/shared-checks/checkReleaseShards';
 import type { CheckAttempt, CheckSnapshot } from '../scripts/shared-checks/checkExecution.types';
 import type { CheckObservation, SharedCheck } from '../scripts/shared-checks/sharedCheck.types';
 

@@ -1,36 +1,13 @@
 import { executeGateExit } from '../../output/built-factories/TestFactory/steps/gate-exit/gate-exit';
 import { formatCheckFailure } from './checkBatching';
 import { checkKey } from './checkCache';
-import type { SharedCheckCache } from './checkCache';
 import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { isBuildStep, pendingShards, planReleaseShards } from './checkReleasePlan';
-import type { ReleaseShard } from './checkReleasePlan';
-import { runClaimedShards, type ReleaseClaims } from './checkReleaseClaims';
+import { runClaimedShards } from './checkReleaseClaims';
+import type { Piece, ReleaseRun, ReleaseShard } from './checkRelease.types';
 import type { CheckObservation, CheckPlan, SharedCheck } from './sharedCheck.types';
-
-interface Piece {
-	status: 'passed' | 'failed' | 'blocked';
-	shard: string;
-	detail?: string;
-	failure?: CheckFailure;
-	attempt?: CheckAttempt;
-	startedAt?: number;
-}
-
-export interface ReleaseRun {
-	plan: CheckPlan;
-	satisfied: ReadonlyMap<string, CheckObservation>;
-	signal: AbortSignal;
-	cache: Pick<SharedCheckCache, 'save'>;
-	observed: CheckObservation[];
-	/** Open a prepared, isolated checkout for one shard and close it when the shard ends. */
-	open: (checks: SharedCheck[], run: (snapshot: CheckSnapshot) => Promise<void>) => Promise<void>;
-	/** Set when other computers share this release: start shards as this computer wins them. */
-	claims?: ReleaseClaims;
-	invoke?: (snapshot: CheckSnapshot, check: SharedCheck) => Promise<CheckAttempt>;
-}
 
 /** Run every release shard at once. A failure never hides the verdict of an unrelated check. */
 export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | undefined> {
@@ -42,6 +19,12 @@ export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | 
 	if (run.claims) await runClaimedShards(shards, run.claims, start, run.signal);
 	else await Promise.all(shards.map(start));
 	run.signal.throwIfAborted();
+	observePieces(run, pieces);
+	return releaseVerdict(run, pieces);
+}
+
+/** Report each check in plan order, and remember the ones whose every piece passed. */
+function observePieces(run: ReleaseRun, pieces: ReadonlyMap<string, Piece[]>): void {
 	for (const check of run.plan.checks) {
 		const own = pieces.get(check.id);
 		const previous = run.satisfied.get(check.id);
@@ -49,7 +32,11 @@ export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | 
 		else if (previous) run.observed.push(previous);
 		if (own?.every(({ status }) => status === 'passed')) run.cache.save(check);
 	}
-	return releaseVerdict(run, pieces);
+}
+
+/** After a failed build or an unsafe cleanup, the rest of the shard cannot give a fair verdict. */
+function endsShard(check: SharedCheck, { status, failure }: Piece): boolean {
+	return isBuildStep(check) || status === 'blocked' || failure?.kind === 'unsafe-cleanup';
 }
 
 async function runShard(
@@ -68,11 +55,7 @@ async function runShard(
 					const piece = await runStep(run, snapshot, shard.name, check);
 					if (reported) record(check.id, piece);
 					if (piece.status === 'passed') continue;
-					if (
-						isBuildStep(check) ||
-						piece.status === 'blocked' ||
-						piece.failure?.kind === 'unsafe-cleanup'
-					) {
+					if (endsShard(check, piece)) {
 						blocked = piece.detail;
 						next++;
 						return;
@@ -84,9 +67,8 @@ async function runShard(
 		if (run.signal.aborted) return;
 		blocked = error instanceof Error ? error.message : String(error);
 	}
-	for (const { check, reported } of shard.steps.slice(next))
-		if (reported)
-			record(check.id, { status: 'blocked', shard: shard.name, detail: blocked ?? 'Not run.' });
+	for (const { check } of shard.steps.slice(next).filter(({ reported }) => reported))
+		record(check.id, { status: 'blocked', shard: shard.name, detail: blocked ?? 'Not run.' });
 }
 
 async function runStep(
