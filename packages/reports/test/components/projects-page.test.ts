@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import { render } from 'svelte/server';
 import {
 	explorerParts,
+	partsWithWork,
 	filterParts
 } from '../../src/lib/projects-sessions/hub-home/ProjectsFactory';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
@@ -206,4 +207,14 @@ test('Projects counts the selected shared snapshot with singular labels', () => 
 	const html = page({ projects, projectSnapshots, projectDirectory });
 	expect(html).toContain('Shared · 1 page, 1 component, 1 factory');
 	expect(html).toContain('Orion');
+});
+
+test('Has work narrows the chosen category and shows real counts', () => {
+	const [home] = parts('');
+	const work = new Map([['HomePage', { queued: 2, running: 1 }]]);
+	const rows = partsWithWork([{ ...home, id: 'TasksPage' }, home], work);
+	expect(filterParts(rows, 'Pages', '', true)).toEqual([rows[0]]);
+	const html = render(PartCard, { props: { part: rows[0] } }).body;
+	expect(html).toContain('2 queued');
+	expect(html).toContain('1 running now');
 });

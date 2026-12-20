@@ -7,11 +7,14 @@
 		catalogParts,
 		partCounts,
 		projectChoices,
+		projectPartWork,
+		partsWithWork,
 		categories,
 		filterParts,
 		type ProjectPart
 	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
+	import '$reports/lib/styles/hub-home/page-contracts.css';
 	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
 	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
 	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
@@ -46,7 +49,15 @@
 	const parts = $derived(
 		selected ? (snapshot ? catalogParts(snapshot) : null) : tracker ? null : explorer
 	);
-	const visible = $derived(filterParts(parts ?? [], category, query));
+	let onlyWork = $state(false);
+	const work = $derived(
+		current?.key === 'catalog' && view.owner && view.trackerConnected
+			? projectPartWork(view.projectDirectory)
+			: undefined
+	);
+	const tagged = $derived(partsWithWork(parts ?? [], work));
+	const count = $derived(tagged.filter((row) => row.category === category && row.work).length);
+	const visible = $derived(filterParts(tagged, category, query, onlyWork && !!work));
 	$effect(() => {
 		const id = selected?.id;
 		const attempt = retry;
@@ -67,7 +78,10 @@
 		};
 	});
 	function reviewPart(part: ProjectPart) {
-		if (!selected && part.published) return () => (capture = part);
+		if (!selected && part.published) {
+			// Work badges decorate the card. Retain the source row for the stale-review guard.
+			return () => (capture = explorer?.find((row) => row.published === part.published));
+		}
 		if (!selected || !snapshot || !reader || !part.version) return;
 		const { branch, commit } = snapshot.revision;
 		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
@@ -77,6 +91,7 @@
 		capture = undefined;
 		selection = undefined;
 		chosen = id;
+		onlyWork = false;
 		query = '';
 		category = 'Pages';
 	}
@@ -107,13 +122,20 @@
 	{:else}
 		{#if parts}<hx-p>{selected?.name ?? 'Harness'} · {partCounts(parts)}</hx-p>{/if}
 		<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
-		<hx-div class="strip tabs">
-			{#each categories as tab}
-				<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
-					>{tab}</hx-button
+		<hx-div class="filters"
+			><hx-div class="strip tabs">
+				{#each categories as tab}
+					<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
+						>{tab}</hx-button
+					>
+				{/each}
+				<hx-button type="button" onclick={overview}>Overview</hx-button>
+			</hx-div>
+			{#if work}
+				<hx-button type="button" aria-pressed={onlyWork} onclick={() => (onlyWork = !onlyWork)}
+					>Has work: {count}</hx-button
 				>
-			{/each}
-			<hx-button type="button" onclick={overview}>Overview</hx-button>
+			{/if}
 		</hx-div>
 		{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
 		{#if failed}<hx-p role="status"
@@ -130,7 +152,7 @@
 		{#if parts}
 			<hx-div class="cards">
 				{#each visible as part (part.id)}<PartCard {part} review={reviewPart(part)} />{:else}<hx-p
-						>{query.trim()
+						>{query.trim() || (work && onlyWork)
 							? 'No matching parts.'
 							: 'No ' + category.toLowerCase() + ' published.'}</hx-p
 					>{/each}
@@ -164,56 +186,5 @@
 <style>
 	.project-overview {
 		overflow-wrap: anywhere;
-	}
-	.strip {
-		min-width: 0;
-		display: flex;
-		gap: 8px;
-		overflow-x: auto;
-		padding: 4px;
-	}
-	input,
-	button {
-		color: inherit;
-		font: inherit;
-		font-size: 14px;
-		background: var(--oh-card);
-		border: 1px solid var(--oh-line);
-		border-radius: 24px;
-		padding: 0 14px;
-		min-height: 44px;
-		min-width: 0;
-	}
-	button {
-		cursor: pointer;
-		flex-shrink: 0;
-		font-weight: 600;
-		min-width: max-content;
-	}
-	button[aria-pressed='true'] {
-		color: var(--oh-warn);
-		border-color: currentColor;
-		background: color-mix(in srgb, var(--oh-warn) 12%, transparent);
-	}
-	.cards {
-		display: grid;
-		gap: 14px;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-		align-items: start;
-	}
-	.tabs {
-		gap: 2px;
-		border-radius: 25px;
-		background: var(--oh-card);
-	}
-	.tabs button {
-		font-size: 12.5px;
-		padding: 0 6px;
-		border: none;
-		flex-grow: 1;
-	}
-	.tabs button[aria-pressed='true'] {
-		color: inherit;
-		background: var(--oh-line);
 	}
 </style>

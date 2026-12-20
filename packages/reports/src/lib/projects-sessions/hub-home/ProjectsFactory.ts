@@ -9,6 +9,7 @@ import type { ProjectSnapshot } from '../../../../../desktop/src/models/developm
 
 export const categories = ['Pages', 'Components', 'Factories'] as const;
 export type ProjectPart = {
+	work?: { running: number; queued: number };
 	id: string;
 	version?: string;
 	title: string;
@@ -100,12 +101,14 @@ export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[]
 export function filterParts(
 	parts: ProjectPart[],
 	category: ProjectPart['category'],
-	query: string
+	query: string,
+	onlyWork = false
 ) {
 	const term = query.trim().toLowerCase();
 	return parts.filter(
 		(row) =>
 			row.category === category &&
+			(!onlyWork || !!row.work) &&
 			[row.id, row.title, row.summary].some((value) => value.toLowerCase().includes(term))
 	);
 }
@@ -151,4 +154,21 @@ export function partCounts(parts: ProjectPart[]) {
 			return total + ' ' + (total === 1 ? singular : category.toLowerCase());
 		})
 		.join(', ');
+}
+
+export function projectPartWork(directory: HomeView['projectDirectory']) {
+	const projects = directory?.filter((entry) => entry.name === 'harness');
+	if (projects?.length !== 1 || !projects[0].partWork) return;
+	return new Map(projects[0].partWork.map(({ id, running, queued }) => [id, { running, queued }]));
+}
+
+export function partsWithWork(
+	parts: ProjectPart[],
+	work: ReturnType<typeof projectPartWork>
+): ProjectPart[] {
+	if (!work) return parts;
+	const total = (row: ProjectPart) => (row.work?.running ?? 0) + (row.work?.queued ?? 0);
+	return parts
+		.map((row) => ({ ...row, work: work.get(row.id) }))
+		.sort((a, b) => total(b) - total(a));
 }
