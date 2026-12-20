@@ -109,15 +109,19 @@ export function buildDashboardTiles(
 }
 
 function liveReminderEntries(view: HomeView): HubCalendarEntry[] {
-	return (view.reminders ?? []).map((reminder) => ({
-		id: `live-${reminder.itemId}`,
-		title: reminder.title,
-		at: reminder.at,
-		area: reminder.group === 'personal' ? 'personal' : 'work',
-		kind: 'reminder',
-		context: reminder.project || (reminder.group === 'personal' ? 'Personal' : 'Work'),
-		allDay: reminder.allDay
-	}));
+	return (view.reminders ?? []).map((reminder) => {
+		// Older publishers sent only personal reminders and omitted the group.
+		const work = reminder.group === 'work';
+		return {
+			id: `live-${reminder.itemId}`,
+			title: reminder.title,
+			at: reminder.at,
+			area: work ? 'work' : 'personal',
+			kind: 'reminder',
+			context: reminder.project || (work ? 'Work' : 'Personal'),
+			allDay: reminder.allDay
+		};
+	});
 }
 
 function personalCalendarEntries(personal: PersonalWorkspaceSnapshot | null): HubCalendarEntry[] {
