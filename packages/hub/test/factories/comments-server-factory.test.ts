@@ -82,6 +82,27 @@ test('fails closed on missing requester, non-members, unauthorized host, readonl
 	expect(
 		accessFail({ id: 'owner-1' }, { host, write: true, expectedRevision: 'rev-9' })
 	).toMatchObject({ ok: false, code: 'REVISION_CONFLICT' });
+	expect(
+		checkScopedAccess({
+			requester: { id: 'owner-1' },
+			project: { ...project, allowedHosts: [] },
+			selection: { host }
+		})
+	).toMatchObject({ ok: false, code: 'SCOPE_UNAUTHORIZED' });
+	expect(
+		checkScopedAccess({
+			requester: { id: 'owner-1' },
+			project: { ...project, allowedHosts: undefined },
+			selection: { host }
+		})
+	).toMatchObject({ ok: false, code: 'SCOPE_UNAUTHORIZED' });
+	expect(
+		checkScopedAccess({
+			requester: { id: 'owner-1', allowedHosts: [] },
+			project,
+			selection: { host }
+		})
+	).toMatchObject({ ok: false, code: 'SCOPE_UNAUTHORIZED' });
 });
 
 test('projects visible scoped comments in deterministic order and returns empty when denied', () => {

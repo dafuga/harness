@@ -95,6 +95,19 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 		'download-get'
 	);
 	expect(badOp.status).toBe(404);
+	for (const deps of [
+		{ ownerId: 'owner-1', sessions: sessionsFor(makeSession('member-1')), store },
+		{ ownerId: '', sessions: sessionsFor(makeSession('owner-1')), store }
+	]) {
+		const res = await serveAppsServer(
+			new Request(`${ORIGIN}/api/projects/proj-atlas/apps`),
+			'list',
+			deps,
+			{ project: 'proj-atlas' }
+		);
+		expect(res.status).toBe(404);
+		expect(res.headers.get('cache-control')).toContain('no-store');
+	}
 });
 
 test('rejects client-provided approvals, refusals and outcomes with 400 invalid-input', async () => {

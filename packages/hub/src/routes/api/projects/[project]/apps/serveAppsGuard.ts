@@ -57,12 +57,18 @@ export const appsErrorResponse = (r: Extract<AppsServerResult<unknown>, { ok: fa
 		APPS_STATUS_BY_CODE[r.code]
 	);
 
+const appsSessionAllowed = (session: { kind: string; resource?: string }) =>
+	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
+
+const appsOwnerMatches = (actorId: string, ownerId?: string) =>
+	ownerId === undefined || actorId === ownerId.trim();
+
 export async function appsActorId(request: Request, deps: AppsServerDeps): Promise<string | null> {
+	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
 	const session = await deps.sessions?.resolve(request);
-	if (!session?.actor.id) return null;
-	const ok =
-		session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
-	return ok ? session.actor.id : null;
+	const actorId = session?.actor.id;
+	if (!session || !actorId || !appsSessionAllowed(session)) return null;
+	return appsOwnerMatches(actorId, deps.ownerId) ? actorId : null;
 }
 
 function checkMutationRequest(

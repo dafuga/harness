@@ -2,7 +2,6 @@ import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
 import {
-	deployedHubProject,
 	deriveReleaseIdempotencyKey,
 	listProjectEnvironments,
 	prepareReleaseIntent,
@@ -17,6 +16,7 @@ import type {
 	HubApiFactoryOperation
 } from '../../../../../lib/factories/hubApiFactoryDispatch.types';
 import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolicy';
+import { resolveOwnerProject } from '../ownerProjectScope';
 import { createAppsBucketStore } from './appsStore';
 import type { AppsServerReceipt } from './appsStore.types';
 import {
@@ -193,18 +193,27 @@ export function handleAppsOperation(
 	const action = APPS_OP_MAP[operation];
 	if (!action) return Promise.resolve(new Response(null, { status: 404 }));
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });
-	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() || '';
-	const store =
-		config.CACHE && ownerId ? createAppsBucketStore(config.CACHE, ownerId, Date.now()) : null;
-	if (store && action === 'list') {
-		const stored = store.getProject;
-		store.getProject = async (id) =>
-			(await stored(id)) ?? deployedHubProject(id, ownerId, config, version);
+	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() ?? '';
+	if (!ownerId) return Promise.resolve(appsJson({ error: 'not-found' }, 404));
+	const now = Date.now();
+	const store = config.CACHE ? createAppsBucketStore(config.CACHE, ownerId, now) : null;
+	if (store && config.CACHE) {
+		const bucket = config.CACHE;
+		store.getProject = async (id) => {
+			const trusted = await resolveOwnerProject(id, {
+				bucket,
+				ownerId,
+				config,
+				hubVersion: version,
+				now
+			});
+			return trusted?.appProject ?? null;
+		};
 	}
 	return serveAppsServer(
 		event.request,
 		action,
-		{ sessions: overviewSessions(config), store },
+		{ ownerId, sessions: overviewSessions(config), store },
 		event.params
 	);
 }

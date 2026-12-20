@@ -81,11 +81,21 @@ test('createAppsBucketStore isolates owners and fails closed on tampered or expi
 			recordedAt: 'not-a-date'
 		})
 	);
+	await f.bucket.put(
+		await seedKey(OWNER.id, 'projects', 'no-hosts'),
+		JSON.stringify({ ...project, id: 'no-hosts', allowedHosts: [] })
+	);
+	await f.bucket.put(
+		await seedKey(OWNER.id, 'projects', 'missing-hosts'),
+		JSON.stringify({ ...project, id: 'missing-hosts', allowedHosts: undefined })
+	);
 	const ownerStore = createAppsBucketStore(bucket, OWNER.id, f.homeDeps().now);
 	const otherStore = createAppsBucketStore(bucket, OTHER.id, f.homeDeps().now);
 	expect(await ownerStore.getProject('proj-atlas')).toEqual(project);
 	expect(await otherStore.getProject('proj-atlas')).toBeNull();
 	expect(await ownerStore.getProject('wrong-owner')).toBeNull();
+	expect(await ownerStore.getProject('no-hosts')).toBeNull();
+	expect(await ownerStore.getProject('missing-hosts')).toBeNull();
 	expect(await ownerStore.getApproval!('proj-atlas', 'prod', '2.1.0')).toBeNull();
 	expect(await ownerStore.getReceipt!('proj-atlas', 'rel-bad-date')).toBeNull();
 });

@@ -169,9 +169,11 @@ export async function seedOwnerCommentsProject(
 /** Creates an owner-scoped R2-backed CommentsRouteStore storing comments and typed-only intents. */
 export function createOwnerCommentsStore(
 	bucket: CommentsBucket,
-	ownerId: string
+	ownerId: string,
+	resolveProject?: (projectId: string) => Promise<CommentProjectRecord | null>
 ): CommentsRouteStore {
 	let lastProjectId: string | null = null;
+	const owner = ownerId.trim();
 	const requireProjectId = (fallback?: string) => {
 		const id = fallback?.trim() || lastProjectId;
 		if (!id) throw new CommentsStoreConflictError('Missing scoped project identifier.');
@@ -179,10 +181,12 @@ export function createOwnerCommentsStore(
 	};
 	return {
 		async getProject(projectId) {
-			const record = await readDocument(bucket, ownerId, projectId);
-			if (!record || record.doc.project.ownerId !== ownerId.trim()) return null;
-			lastProjectId = record.doc.project.id;
-			return record.doc.project;
+			const project = resolveProject
+				? await resolveProject(projectId)
+				: (await readDocument(bucket, ownerId, projectId))?.doc.project;
+			if (!project || project.ownerId !== owner) return null;
+			lastProjectId = project.id;
+			return project;
 		},
 		async listComments(projectId) {
 			const record = await readDocument(bucket, ownerId, projectId);

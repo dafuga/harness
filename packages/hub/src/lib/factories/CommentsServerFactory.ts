@@ -24,9 +24,8 @@ export const commentsServerFail = <T>(
 ): CommentsServerResult<T> =>
 	status ? { ok: false, code, message, status } : { ok: false, code, message };
 
-const hostAllowed = (host: string | null, allowed?: readonly string[]): boolean => {
-	if (!allowed?.length) return true;
-	if (!host) return false;
+const matchesAllowedHost = (host: string | null, allowed: readonly string[]): boolean => {
+	if (!allowed.length || !host) return false;
 	const target = host.trim().toLowerCase();
 	return allowed.some((entry) => entry.trim().toLowerCase() === target);
 };
@@ -46,17 +45,18 @@ const isReadOnly = (roles: readonly string[] = []) =>
 
 const hostOf = (value?: string) => value?.trim() || null;
 
+const hostScopeAllowed = (host: string | null, input: CheckScopedAccessInput): boolean =>
+	matchesAllowedHost(host, input.project?.allowedHosts ?? []) &&
+	(input.requester?.allowedHosts === undefined ||
+		matchesAllowedHost(host, input.requester.allowedHosts));
+
 function validateAccessScope(input: CheckScopedAccessInput): CommentsServerResult<string> {
 	const actorId = input.requester?.id.trim() ?? '';
 	if (!actorId) return commentsServerFail('SCOPE_UNAUTHORIZED', 'Requester identity is missing.');
-	const project = input.project;
-	if (!project || !isProjectMember(project, actorId)) {
+	if (!isProjectMember(input.project, actorId)) {
 		return commentsServerFail('PROJECT_FORBIDDEN', 'Requester may not open this project.');
 	}
-	const host = hostOf(input.selection.host);
-	const allowed =
-		hostAllowed(host, project.allowedHosts) && hostAllowed(host, input.requester?.allowedHosts);
-	return allowed
+	return hostScopeAllowed(hostOf(input.selection.host), input)
 		? { ok: true, data: actorId }
 		: commentsServerFail('SCOPE_UNAUTHORIZED', 'Scoped host is not authorized.');
 }
