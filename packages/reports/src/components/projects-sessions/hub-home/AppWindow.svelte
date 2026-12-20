@@ -84,7 +84,7 @@
 
 <hx-section
 	class="aw-shell"
-	data-harness-component="app-window"
+	data-part="AppWindow" data-harness-component="app-window"
 	data-screen-size={size}
 	data-environment={env?.id ?? ''}
 	aria-label="App window"

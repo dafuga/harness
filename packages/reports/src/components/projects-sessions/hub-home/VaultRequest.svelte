@@ -86,7 +86,7 @@
 	});
 </script>
 
-<hx-article class="vr-card" data-harness-component="vault-request" aria-label="Vault request">
+<hx-article class="vr-card" data-part="VaultRequest" data-harness-component="vault-request" aria-label="Vault request">
 	{#if !view}
 		<EmptyMessage text="Vault request unavailable." />
 	{:else}

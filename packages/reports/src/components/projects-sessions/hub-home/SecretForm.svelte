@@ -109,7 +109,7 @@
 	}
 </script>
 
-<hx-section class="sf-card" data-harness-component="secret-form" aria-label="Add secret to Vault">
+<hx-section class="sf-card" data-part="SecretForm" data-harness-component="secret-form" aria-label="Add secret to Vault">
 	{#if !spec}
 		<EmptyMessage text="Secret form unavailable." />
 	{:else if confirmed}
@@ -151,7 +151,8 @@
 					autocomplete="new-password"
 					spellcheck="false"
 					disabled={busy || disabled || !onSave}
-					bind:value={secretValue}
+					value={secretValue}
+					oninput={(event) => (secretValue = event.currentTarget.value)}
 					placeholder={`Enter ${spec.kindLabel.toLowerCase()}`}
 				/>
 			</hx-div>

@@ -114,7 +114,7 @@
 	});
 </script>
 
-<hx-section class="sb-card" data-harness-component="secure-browser" aria-label="Secure browser">
+<hx-section class="sb-card" data-part="SecureBrowser" data-harness-component="secure-browser" aria-label="Secure browser">
 	{#if !target}
 		<EmptyMessage text="Secure browser unavailable." />
 	{:else}
