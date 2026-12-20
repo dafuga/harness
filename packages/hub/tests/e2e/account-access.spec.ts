@@ -25,6 +25,7 @@ test('the Hub opens at Google sign-in and shows Home only after authentication',
 		});
 	}
 	await expect(page.getByRole('button', signIn)).toBeVisible();
+	await expect(page.locator('.google-button')).toHaveCSS('color-scheme', 'normal');
 	expect(state.calls.some((call) => call.path === '/api/projects')).toBe(false);
 	await page.getByRole('button', signIn).click();
 	await expect(page.locator('[data-harness-component="hub-home"]')).toBeVisible();
@@ -165,4 +166,32 @@ test('Google sign-in returns to the desktop loopback without typing a code', asy
 	} finally {
 		callback.close();
 	}
+});
+
+test('failed native return stays on the gate and switching accounts returns to Google sign-in', async ({
+	page,
+	browserErrors,
+	baseURL
+}) => {
+	await hostedFixture(page, { signedIn: false });
+	const handoffId = 'h'.repeat(43);
+	const returnUrl = new URL('/api/auth/native/return', baseURL).href;
+	browserErrors.expectError({
+		type: 'console',
+		message: 'Failed to load resource: the server responded with a status of 400 (Bad Request)',
+		source: returnUrl,
+		reason: 'Deliberately failing native return verifies the error stays on the sign-in gate.'
+	});
+	await page.route('**/api/auth/native/return', (route) =>
+		route.fulfill({ status: 400, json: { error: 'handoff-invalid' } })
+	);
+	await page.goto(`/native/${handoffId}?return=1`);
+	await page.getByRole('button', signIn).click();
+	await page.getByRole('button', { name: 'Continue to Harness' }).click();
+	await expect(page.getByRole('alert')).toContainText(
+		'This sign-in could not finish. Start again in Harness.'
+	);
+	await expect(page).toHaveURL(new RegExp(`/native/${handoffId}\\?return=1$`));
+	await page.getByRole('button', { name: 'Use another Google account' }).click();
+	await expect(page.getByRole('button', signIn)).toBeVisible();
 });
