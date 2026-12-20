@@ -1,0 +1,67 @@
+{
+	"name": "hub-vault-heading",
+	"goal": "Keep the Vault title visible even when the shell hides the duplicate Home heading",
+	"createdAt": "2026-12-20T07:55:36.662Z",
+	"updatedAt": "2026-12-20T07:58:34.649Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:55:52.820Z",
+			"evidence": "Combined 1a0a56c catalog screenshots at 768 and 1440 show no Vault title. Header clips the title on pages declaring the Home greeting."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:55:54.138Z",
+			"evidence": "Existing summary checks cover privacy and pending counts in isolation. Guard all pending states against emitting the Home title replacement marker and review integrated captures."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:57:25.591Z",
+			"evidence": "Vault SSR carries oh-heading for a status block. Harness recorded failure in the four-state test."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:57:48.707Z",
+			"evidence": "Use a Vault summary class with local paragraph spacing so only the actual Home greeting hides the shell title."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:58:34.649Z",
+			"evidence": "Unchanged SSR guard across unavailable, empty, singular and plural states passed at 8b61ba9fec1 after failing at 45b52ff595a. Desktop and tablet visual verification on the combined candidate follows."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
