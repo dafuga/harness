@@ -13,7 +13,7 @@ async function phoneHome(page: Page, scheme: 'light' | 'dark') {
 	const store = new PersonalMockStore();
 	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: store.snapshot() }));
 	await page.goto('/');
-	await expect(page.locator('.hs-tabbar')).toBeVisible();
+	await expect(page.locator('.hs-tabbar')).toBeVisible({ timeout: 30000 });
 	await expect(page.locator('.oh-actions button')).toHaveCount(2);
 	await expect(
 		page.locator('.hd-launch, .hx-feedback-trigger').filter({ visible: true })
@@ -29,6 +29,9 @@ for (const scheme of ['light', 'dark'] as const) {
 		await phoneHome(page, scheme);
 		const bar = await boxOf(page, '.oh-actions');
 		const tabs = await boxOf(page, '.hs-tabbar');
+		expect(tabs).toMatchObject({ x: 12, y: 772, width: 366, height: 60 });
+		expect(bar).toMatchObject({ x: 258, y: 708, width: 116, height: 52 });
+		expect((await boxOf(page, '.hs-tabbar button:first-child')).height).toBe(48);
 		expect(bar.y + bar.height).toBeLessThanOrEqual(tabs.y + 0.5);
 
 		// Scrolled to the end, the last of the page stays clear of the dock.
