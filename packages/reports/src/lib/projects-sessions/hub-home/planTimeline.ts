@@ -1,29 +1,47 @@
 import { z } from 'zod';
 import { timelineVersion, timelinePlayer, type TimelineScene } from './TimelinesFactory';
+import type { TrackerArtifact } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import type { HomePlan } from './hubHome.types';
 
+function publishedUrl(address: string) {
+	if (!URL.canParse(address)) return null;
+	const url = new URL(address);
+	if (url.protocol !== 'https:' || url.origin !== globalThis.location?.origin) return null;
+	return address === url.origin + url.pathname + url.search ? url : null;
+}
+
+function attachmentLinks(artifact: TrackerArtifact) {
+	return [
+		...(artifact.links ?? []),
+		...(artifact.pages ?? []).flatMap((page) => page.links ?? [])
+	].filter((link) => link.kind !== 'image');
+}
+
 export function timelineLink(plan: HomePlan) {
-	const artifact = plan.planning?.artifacts.design;
-	const links = [
-		...(artifact?.links ?? []),
-		...(artifact?.pages ?? []).flatMap((page) => page.links ?? [])
-	];
-	for (const link of links) {
-		if (link.kind === 'image' || !URL.canParse(link.url)) continue;
-		const parsed = timelineAddress(new URL(link.url));
-		if (parsed) return parsed;
+	const artifacts = plan.planning?.artifacts;
+	if (!artifacts) return null;
+	for (const stage of ['build', 'design', 'detail', 'idea'] as const) {
+		const artifact = artifacts[stage];
+		if (!artifact) continue;
+		let selected = null;
+		for (const link of attachmentLinks(artifact)) {
+			const target = timelineAddress(link.url);
+			if (!target) continue;
+			if (selected && selected.path !== target.path) return null;
+			selected = target;
+		}
+		if (selected) return selected;
 	}
 	return null;
 }
 
-function timelineAddress(url: URL) {
+function timelineAddress(address: string) {
+	const url = publishedUrl(address);
+	if (!url) return null;
 	const revision = url.pathname.match(/^\/api\/timelines\/([a-f0-9]{64})$/)?.[1];
 	const projectId = z.uuid().safeParse(url.searchParams.get('projectId')).data;
 	const commit = url.searchParams.get('commit');
 	if (
-		url.protocol !== 'https:' ||
-		url.username ||
-		url.password ||
 		!revision ||
 		!projectId ||
 		!commit ||

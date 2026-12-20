@@ -99,6 +99,20 @@ export function boardWork(work: ItemWork) {
 	return { item, row: item.status === 'blocked' ? workRow(work, 'blocked') : row };
 }
 
+function belongsInWorkList(item: TrackerItemRecord): boolean {
+	// The Work composer assigns Daniel as owner. Without a due date or alarm,
+	// that project task has no entry in Reminders and belongs on the board.
+	const group = trackerReminderGroup(item);
+	if (!group) return true;
+	return (
+		group === 'work' &&
+		item.kind === 'task' &&
+		item.project === item.agent &&
+		!item.due &&
+		!item.remindAt
+	);
+}
+
 function belongsOnBoard({ item, row }: HomeBoardWork): boolean {
 	if (homeBoardColumn(row) !== 'todo') return true;
 	return (
@@ -106,7 +120,7 @@ function belongsOnBoard({ item, row }: HomeBoardWork): boolean {
 		!item.recurring &&
 		!item.every &&
 		!trackerReminderTitle(item.title) &&
-		!trackerReminderGroup(item) &&
+		belongsInWorkList(item) &&
 		!trackerNonWorkAgent(item.agent)
 	);
 }

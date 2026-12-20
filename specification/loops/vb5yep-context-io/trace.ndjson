@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T09:51:23.099Z","name":"vb5yep-context-io","goal":"Sample Gemini context without recursively walking unrelated files or delaying launcher polling","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T09:52:03.367Z","loop":"vb5yep-context-io","step":"spec","evidence":"Avoid walking Gemini session subdirectories during watchdog sampling while retaining context counters."}
+{"event":"step.completed","timestamp":"2026-12-20T09:52:04.452Z","loop":"vb5yep-context-io","step":"coverage","evidence":"The synthetic Gemini case checked counts only. Count directory opens too."}

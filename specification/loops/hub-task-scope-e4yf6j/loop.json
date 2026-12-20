@@ -1,0 +1,67 @@
+{
+	"name": "hub-task-scope-e4yf6j",
+	"goal": "Prove scoped task reads and deny unscoped personal writes",
+	"createdAt": "2026-12-20T01:34:49.389Z",
+	"updatedAt": "2026-12-20T01:48:30.106Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T01:35:10.596Z",
+			"evidence": "Issue #2297: personal Tracker asks and runs default to work, and Add Task drops the active scope."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T01:36:47.841Z",
+			"evidence": "The Duet SSR test only checked personal replies against work runs with the switch hidden. Extend it with mixed Tracker sources, conflicting IDs and scoped dispatch."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T01:38:56.379Z",
+			"evidence": "Harness red at 4ab68671f5: work excludes personal tasks failed, showing Task private-run."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T01:45:09.390Z",
+			"evidence": "Reject private Tracker rows and conflicting IDs, isolate chat writes and require a scoped create adapter. The parent clarified privacy after the first test, revised red a22b113ab2."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T01:48:30.106Z",
+			"evidence": "Harness green b74af07f15 paired to red a22b113ab2. Same 6 tests. The revised privacy matrix excludes personal and family Tracker rows in every scope."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

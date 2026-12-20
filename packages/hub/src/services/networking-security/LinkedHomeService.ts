@@ -31,6 +31,42 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 	});
 }
 
+function summarize(
+	results: (OwnerHomeSnapshot | null)[],
+	count: number,
+	online: number,
+	listed: boolean
+): LinkedHome {
+	const snapshots = results.filter((entry): entry is OwnerHomeSnapshot => entry !== null);
+	return {
+		linked: count,
+		answered: snapshots.length,
+		snapshot:
+			snapshots.length === online ? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot)) : null,
+		...(!listed && { unlisted: true as const })
+	};
+}
+
+async function personalRequest(
+	open: Map<string, BrowserComputerService>,
+	shown: Map<string, OwnerHomeSnapshot>,
+	input: Record<string, unknown>
+) {
+	const unavailable = { version: 1, status: 'unavailable' };
+	const eligible = () =>
+		[...open].filter(([id, link]) => shown.has(id) && link.offersPersonalTasks);
+	const links = eligible();
+	if (links.length !== 1) return unavailable;
+	const [id, link] = links[0];
+	const result = await within(link.personalTasks(input), writeMs).catch(() => unavailable);
+	return open.get(id) === link &&
+		shown.has(id) &&
+		link.offersPersonalTasks &&
+		eligible().length === 1
+		? result
+		: unavailable;
+}
+
 /**
  * Home for a signed-in account: every online computer linked to it is asked for what runs
  * there, over the same end-to-end encrypted device connection as the Devices page, with no
@@ -39,6 +75,7 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 export class LinkedHomeService {
 	private readonly open = new Map<string, BrowserComputerService>();
 	private readonly shown = new Map<string, OwnerHomeSnapshot>();
+	private pending?: Promise<LinkedHome>;
 	private closed = false;
 	private readonly undo = taskUndo();
 
@@ -49,7 +86,13 @@ export class LinkedHomeService {
 			new BrowserComputerService(this.api, () => browserDeviceKeys(this.actor, hostId))
 	) {}
 
-	async read(): Promise<LinkedHome> {
+	read(): Promise<LinkedHome> {
+		return (this.pending ??= this.load().finally(() => {
+			this.pending = undefined;
+		}));
+	}
+
+	private async load(): Promise<LinkedHome> {
 		const listed = await this.computers();
 		const computers = listed ?? [];
 		const online = computers.filter((computer) => computer.online).slice(0, parallel);
@@ -62,23 +105,10 @@ export class LinkedHomeService {
 		this.shown.clear();
 		for (const [index, snapshot] of results.entries())
 			if (snapshot) this.shown.set(online[index].hostId, completeHomeSnapshot(snapshot));
-		const snapshots = results.filter((entry): entry is OwnerHomeSnapshot => entry !== null);
-		return {
-			linked: computers.length,
-			answered: snapshots.length,
-			snapshot:
-				snapshots.length === online.length
-					? mergeHomeSnapshots(snapshots.map(completeHomeSnapshot))
-					: null,
-			...(!listed && { unlisted: true as const })
-		};
+		return summarize(results, computers.length, online.length, !!listed);
 	}
 
-	/**
-	 * Hands an answer or note to a computer that showed the item, over its end-to-end encrypted
-	 * connection; the Hub never reads or stores it. Null when none offers that, so nothing was
-	 * sent. Once a computer may have received it, no other path is tried.
-	 */
+	/** Once a computer may have received the message, no other path is tried. */
 	async chat(message: HomeChatInput): Promise<HomeChatReceipt | null> {
 		for (const [hostId, snapshot] of this.shown) {
 			const link = this.open.get(hostId);
@@ -86,7 +116,7 @@ export class LinkedHomeService {
 			if (!link || !showsHomeChatTarget(snapshot, message)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
-				const receipt = homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				const receipt = homeChatReceipt(message, reply);
 				return this.undo.track(hostId, message, receipt);
 			} catch (cause) {
 				if (cause instanceof RemoteFailure && cause.code === 'method-denied') continue;
@@ -113,6 +143,12 @@ export class LinkedHomeService {
 		return null;
 	}
 
+	async personalTasks(input: Record<string, unknown>) {
+		// A cold board can open while the Mac is still attaching. Never defer a write.
+		if (!this.closed && !this.shown.size && input.action === 'list')
+			await this.read().catch(() => null);
+		return personalRequest(this.open, this.shown, input);
+	}
 	close(): void {
 		this.closed = true;
 		for (const link of this.open.values()) link.close();

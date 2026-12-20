@@ -37,7 +37,8 @@
 		createNativeHomeStore,
 		sharedNativeHome
 	} from '../../lib/stores/projects-sessions/nativeHome.svelte';
-	import { desktopHomeView } from '../../utils/projects-sessions/desktopHomeView';
+	import { homeTaskCounter } from '$reports/components/projects-sessions/hub-home/homePageData';
+	import { desktopHomeView, nativeTaskCount } from '../../utils/projects-sessions/desktopHomeView';
 	import GameCreate from '../game-authoring/GameCreate.svelte';
 	import NativeAccountMenu from './NativeAccountMenu.svelte';
 	let {
@@ -50,6 +51,7 @@
 		overview = false,
 		unread
 	}: DesktopHomeProps = $props();
+	setContext(homeTaskCounter, nativeTaskCount);
 	const shared = sharedNativeHome();
 	const source =
 		shared ??
@@ -169,6 +171,7 @@
 {/snippet}
 
 {#snippet builtTasks({ scope, preferences }: HubPageContext)}<HubBuiltTasksDuet
+		personalTasks={source.personalTasks}
 		openAsks={view.openAsks}
 		pastDue={view.pastDue}
 		schedule={view.schedule}

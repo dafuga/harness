@@ -23,14 +23,27 @@ const writeMs = 20_000;
 
 /** Any Tracker can take a Chief of Staff message; the rest needs what it was shown for. */
 function wasShown(
-	{ kind, agentId, itemId, question, armed, taskVersion, undoOf }: HomeChatInput,
-	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[]; tasks?: Map<string, string> }
+	{ kind, agentId, itemId, question, armed, taskVersion, undoOf, project }: HomeChatInput,
+	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[]; tasks?: SeenBoard }
 ): boolean {
-	if (taskVersion) return Boolean(undoOf) || seen.tasks?.get(itemId) === taskVersion;
+	if (kind === 'task-create') return showedProject(seen.tasks, project);
+	if (taskVersion) return Boolean(undoOf) || seen.tasks?.versions.get(itemId) === taskVersion;
 	if (kind === 'message') return agentId === 'cos';
 	if (kind === 'answer')
 		return !!seen.asks?.some((ask) => ask.itemId === itemId && ask.question === question);
 	return !!armed && !!seen.reminders?.some((row) => row.itemId === itemId && row.at === armed);
+}
+
+type SeenBoard = { projects: Set<string>; versions: Map<string, string> };
+
+function showedProject(board: SeenBoard | undefined, project?: string) {
+	return Boolean(project && board?.projects.has(project));
+}
+
+function unavailable(message: HomeChatInput): HomeChatReceipt | null {
+	return message.undoOf || message.kind === 'task-create'
+		? { id: message.id, status: 'refused' }
+		: null;
 }
 
 /**
@@ -43,7 +56,7 @@ export class LinkedReadsService {
 	/** What each computer showed last, which is all that may be answered there. */
 	private asks = new Map<string, LinkedOpenAsks['asks']>();
 	private readonly undo = taskUndo();
-	private tasks = new Map<string, Map<string, string>>();
+	private tasks = new Map<string, SeenBoard>();
 	private reminded = new Map<string, HomeReminder[]>();
 
 	constructor(api: BrowserApi, actor: string, create?: Connect) {
@@ -112,7 +125,7 @@ export class LinkedReadsService {
 			if (!this.undo.allows(hostId, message) || !wasShown(message, seen)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
-				const receipt = homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				const receipt = homeChatReceipt(message, reply);
 				return this.undo.track(hostId, message, receipt);
 			} catch (cause) {
 				if (unsupported(cause as Error)) continue;
@@ -122,7 +135,7 @@ export class LinkedReadsService {
 				return { id: message.id, status: 'unconfirmed' };
 			}
 		}
-		return message.undoOf ? { id: message.id, status: 'refused' } : null;
+		return unavailable(message);
 	}
 
 	close(): void {
@@ -155,12 +168,18 @@ export class LinkedReadsService {
 	}
 }
 
-function rememberBoard(tasks: Map<string, Map<string, string>>, page?: HomeTasksPage) {
+function rememberBoard(tasks: Map<string, SeenBoard>, page?: HomeTasksPage) {
 	return (host: string, { columns }: HomeTasksBoardRead, first: boolean) => {
 		if (first && !page) tasks.clear();
-		const seen = tasks.get(host) ?? new Map<string, string>();
+		const seen = tasks.get(host) ?? {
+			projects: new Set<string>(),
+			versions: new Map<string, string>()
+		};
 		for (const { cards } of columns)
-			for (const { row } of cards) seen.set(row.itemId, row.updatedAt);
+			for (const { row, project } of cards) {
+				seen.versions.set(row.itemId, row.updatedAt);
+				seen.projects.add(project);
+			}
 		tasks.set(host, seen);
 	};
 }

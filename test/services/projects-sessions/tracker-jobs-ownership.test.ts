@@ -1,4 +1,4 @@
-import { landingJobs, receiptLookup } from '../../support/trackerLandingAuthority';
+import { receiptLookup } from '../../support/trackerLandingAuthority';
 import { trackerAreaCommands } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerAreaCommands';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,10 +9,10 @@ import { loadTrackerNodeConfig } from '../../../src/services/projects-sessions/t
 import { trackerNodeRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeRuntime';
 import { trackerNodeApi } from '../../../src/services/projects-sessions/tracker-node-service/trackerNodeListeners';
 import * as leases from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsLease';
-import { trackerJobsRuntime } from '../../../src/services/projects-sessions/tracker-node-service/trackerJobsRuntime';
 import { withTempDir } from '../../support/temporary';
+import { primaryJobsFixture } from '../../support/trackerPrimaryJobs';
 import * as fixtures from '../../support/trackerJobsAuthority';
-const { scheduledJobs, authority, synced, node, secret, raceJobs } = fixtures;
+const { authority, synced, node, secret, raceJobs } = fixtures;
 async function racingProcesses() {
 	const f = phaseFiveFixture({ mock: true });
 	const hub = authority(f.now);
@@ -76,23 +76,6 @@ test('MOCK primary processes race, lose renewal, catch up and transfer individua
 	}
 });
 
-async function primaryJobsFixture() {
-	const f = phaseFiveFixture({ mock: true });
-	const hub = authority(f.now);
-	hub.disabled.add('landing');
-	hub.disabled.add('claims');
-	const data = await synced(f.now);
-	const stop = new AbortController();
-	const errors = vi.fn();
-	const options = landingJobs(f, hub.link);
-	options.jobs = scheduledJobs(options.jobs, f.now);
-	const jobs = trackerJobsRuntime(data.runtime, options, errors);
-	if (!jobs) throw new Error('Missing jobs');
-	expect(data.runtime.store.database.prepare('PRAGMA cache_size').get()).toEqual({
-		cache_size: -65536
-	});
-	return { f, hub, data, stop, errors, jobs };
-}
 test('MOCK the native supervisor fences late writes and API requests without stopping sync', async () => {
 	const { f, hub, data, stop, errors, jobs } = await primaryJobsFixture();
 	const service = new TrackerSupervisorService(data.runtime, { jobs });
@@ -145,23 +128,20 @@ test('only explicit active primary spoke configuration can construct job ports',
 		const syncSecretFile = join(root, 'key');
 		writeFileSync(syncSecretFile, secret, { mode: 0o600 });
 		const load = (overrides: object = {}) => {
-			writeFileSync(
-				path,
-				JSON.stringify({
-					version: 1,
-					node,
-					role: 'spoke',
-					jobs: true,
-					syncSecretFile,
-					database: join(root, 'db'),
-					legacyFenceFile: join(root, 'fence'),
-					apiPort: 41234,
-					upstream: { url: 'https://fixture.invalid', nodeScoped: true },
-					hostEffects: { mode: 'held' },
-					...overrides
-				}),
-				{ mode: 0o600 }
-			);
+			const config = {
+				version: 1,
+				node,
+				role: 'spoke',
+				jobs: true,
+				syncSecretFile,
+				apiPort: 41234,
+				database: join(root, 'db'),
+				legacyFenceFile: join(root, 'fence'),
+				upstream: { url: 'https://fixture.invalid', nodeScoped: true },
+				hostEffects: { mode: 'held' },
+				...overrides
+			};
+			writeFileSync(path, JSON.stringify(config), { mode: 0o600 });
 			return trackerNodeRuntime(loadTrackerNodeConfig(path));
 		};
 		expect(() => load({ node: 'dcnuc3' })).toThrow(/primary Mac/);
@@ -218,3 +198,22 @@ test('MOCK fenced starts consult the remote claim owner and hold on loss of auth
 			await data.close();
 		}
 	}));
+
+test('MOCK six successive cursor races still renew before expiry', async () => {
+	const { a, data, hub, refresh } = await racingProcesses();
+	const term = (await refresh(a))!;
+	const counts = vi.spyOn(data.runtime.store, 'countOpsSince');
+	const send = hub.link.transport.getMockImplementation()!;
+	hub.link.transport.mockImplementation(async (req) => {
+		if (JSON.parse(req.body!).job === 'starts' && hub.state.max < 6)
+			data.runtime.store.writeMeta({ pull_cursor: String(++hub.state.max) });
+		return send(req);
+	});
+	try {
+		expect((await refresh(a))?.grants.has('starts')).toBe(true);
+		expect(term.valid()).toBe(true);
+		expect(counts).not.toHaveBeenCalled();
+	} finally {
+		await data.close();
+	}
+});

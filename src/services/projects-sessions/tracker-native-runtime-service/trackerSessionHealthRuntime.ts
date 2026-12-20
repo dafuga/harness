@@ -21,27 +21,27 @@ import { flagRecoveryError, recoverTrackerSession } from './trackerSessionRecove
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type {
 	TrackerSessionHealthIssue,
+	TrackerSessionHealthReadInput,
 	TrackerWatchdogLaunch
 } from './trackerSessionHealth.types';
+import { trackerWatchdogWindows } from './trackerWatchdogPort';
 
 const healthKinds = new Set(['missing', 'launch-stuck', 'orphan', 'finished']);
 
 export function readTrackerSessionHealth(
 	store: TrackerPersistenceService,
 	items: readonly TrackerItem[],
-	panes: readonly WatchdogPane[],
-	now: number
+	snapshot: TrackerSessionHealthReadInput
 ) {
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	const clocks = store.database.prepare('SELECT clocks FROM items WHERE id = ?');
 	const links = store.database.prepare('SELECT v FROM meta WHERE k GLOB ?');
 	return trackerSessionHealth({
-		judgedByRun: runJudgedPanes(store, panes, now),
+		...snapshot,
+		judgedByRun: runJudgedPanes(store, snapshot.panes, snapshot.now),
 		host: store.node,
-		now,
 		reportUnassigned: store.node === 'daniel-primary-mbp',
 		items,
-		panes,
 		runs: (id) => runs.list({ itemId: id }),
 		scheduleAt(id) {
 			const row = clocks.get(id) as { clocks: string } | undefined;
@@ -141,12 +141,33 @@ function resolveRecoveryHold(
 	if (!item) return false;
 	if (issue.blockReason) {
 		blockMissingItem(store, { item, candidate, reason: issue.blockReason });
+		if (issue.unbound) recordUnboundStartAlert(store, item, issue, now);
 		return true;
 	}
 	if (!launch || item.launch_source !== 'recovery' || issue.kind !== 'launch-stuck') return false;
 	if (recoveryProviderHold(store, item.id, now)) return false;
 	flagRecoveryError(store, item, now, issue.reason);
 	return true;
+}
+
+/**
+ * An item started without a run, brief, or session binding cannot be relaunched, so say so to
+ * Chief of Staff once, with the fix, instead of leaving only the blocked note behind.
+ */
+function recordUnboundStartAlert(
+	store: TrackerPersistenceService,
+	item: TrackerItem,
+	issue: TrackerSessionHealthIssue,
+	now: number
+) {
+	const reason =
+		`Tracker recovery: item ${item.id} is in progress without a managed run, a launch brief, or a recorded manual session, so it cannot be relaunched. Owner: Chief of Staff. ` +
+		`Add a brief with \`tracker note ${item.id} "<resume brief>"\` or bind the working session, then unblock and start it again.`;
+	recordWatchdogAlert(
+		store,
+		{ itemId: item.id, kind: 'unbound-start', reason, identity: issue.identity },
+		now
+	);
 }
 
 /** A relaunch waiting for its provider is held, not stuck. */
@@ -209,8 +230,9 @@ export async function recheckTrackerRecovery(
 	const panes = await (driver.inventory?.(signal) ?? driver.scan(signal));
 	signal.throwIfAborted();
 	if (!panes) return { status: 'ignored', reason: 'tmux inventory unavailable' } as const;
+	const windows = await trackerWatchdogWindows(driver, signal);
 	const current = repository.getStored(item.id);
-	const issue = readTrackerSessionHealth(store, [current], panes, now).find(
+	const issue = readTrackerSessionHealth(store, [current], { panes, now, windows }).find(
 		({ item_id }) => item_id === item.id
 	);
 	if (current.auto !== item.auto || issue?.kind !== 'missing' || !issue.recover)

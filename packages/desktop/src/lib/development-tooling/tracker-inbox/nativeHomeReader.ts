@@ -1,5 +1,8 @@
 // @harness-uid u_nh4rdr2k7m
-import type { Environment } from '../../../models/development-tooling/Environment.types';
+import type {
+	Environment,
+	RemoteNativeStatus
+} from '../../../models/development-tooling/Environment.types';
 import type { NativeHomeReader } from '../../stores/projects-sessions/nativeHome.svelte.types';
 import { phoneTrackerInboxSource } from './phoneTrackerInboxSource';
 
@@ -16,7 +19,31 @@ export function nativeHomeReader(environment: Environment): NativeHomeReader {
 			return (await read?.()) ?? null;
 		},
 		send: trackerHome?.send ?? bridge?.homeChat,
+		personalTasks: personalChannel(environment),
 		design: bridge?.homeAskDesign,
 		inbox: tracker ? phoneTrackerInboxSource(tracker) : bridge?.trackerInbox
+	};
+}
+
+function personalChannel({ kind, phone, bridge, account, personalTasks }: Environment) {
+	if (kind === 'electron') return bridge?.personalTasks;
+	if (kind !== 'capacitor' || !phone || !account || !personalTasks) return;
+	const identity = async () => {
+		const status: RemoteNativeStatus = await phone.status();
+		if (
+			status.state !== 'online' ||
+			!status.methods?.includes('personalTasks') ||
+			!status.host?.id ||
+			!status.device?.id
+		)
+			return;
+		return JSON.stringify([status.origin, status.host.id, status.device.id]);
+	};
+	return async (input: Record<string, unknown>) => {
+		const unavailable = { version: 1, status: 'unavailable' };
+		const before = await identity();
+		if (!before) return unavailable;
+		const result = await personalTasks(input);
+		return before === (await identity()) ? result : unavailable;
 	};
 }

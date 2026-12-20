@@ -167,6 +167,7 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
+	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;
 	/** Direct inbox access on this Mac through the trusted local transport. */
 	trackerInbox?: TrackerInboxSource;
 	pendingComments?(input?: ProjectContext): Promise<HumanCommentResult[]>;

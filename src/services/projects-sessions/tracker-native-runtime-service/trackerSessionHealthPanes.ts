@@ -1,5 +1,7 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import { trackerHandSession } from '../../../utils/projects-sessions/trackerSessionNames';
+import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import { watchdogManualPrefix } from '../WatchdogPaneService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type {
@@ -23,6 +25,17 @@ export function paneItems(snapshot: TrackerSessionHealthSnapshot, pane: Watchdog
 			...(runId ? snapshot.linkedItems(Number(runId)) : [])
 		])
 	];
+}
+
+/** Items a hand-launched session or window already serves, by the launcher's own naming rules. */
+export function handOwnedItems(
+	items: readonly TrackerItem[],
+	windows: readonly TrackerTmuxWindow[] | undefined
+): ReadonlySet<string> {
+	if (!windows?.length) return new Set();
+	const owned = new Set<string>();
+	for (const item of items) if (trackerHandSession(windows, item)) owned.add(item.id);
+	return owned;
 }
 
 function managedOwner(

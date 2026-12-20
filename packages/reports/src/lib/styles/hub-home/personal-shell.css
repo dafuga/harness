@@ -1,12 +1,12 @@
 /* @harness-uid u_abuoytklyp */
-/* Hub Pages shell for the Work / Personal / Both scope: desktop sidebar (1100px and up), tablet rail
-   (720 to 1099px, icons with the words hidden) and a phone bottom tab bar (719px and down). Every
+/* Hub Pages shell for the Work / Personal / Both scope: desktop sidebar (961px and up), tablet rail
+   (641 to 960px, icons with the words hidden) and a phone bottom tab bar (640px and down). Every
    colour comes from a --hx-* token, so light and dark follow the theme. Class selectors only: the
    hx-* tags compile to native elements, so a tag selector would match nothing. */
 
 .hs-shell {
 	display: grid;
-	grid-template-columns: 232px minmax(0, 1fr);
+	grid-template-columns: 216px minmax(0, 1fr);
 	min-height: 100vh;
 	background: var(--hx-color-surface);
 	color: var(--hx-color-text);
@@ -15,14 +15,14 @@
 .hs-sidebar {
 	display: flex;
 	flex-direction: column;
-	gap: var(--hx-space-4);
-	padding: var(--hx-space-16);
+	gap: 14px;
+	padding: 18px 12px 14px;
 	border-right: var(--hx-border-thin) solid var(--hx-color-border);
 	background: var(--hx-color-surface-raised);
 }
 
 .hs-brand {
-	padding: var(--hx-space-8) var(--hx-space-12) var(--hx-space-16);
+	padding: 2px 10px;
 	font-weight: var(--hx-style-weight-semibold);
 }
 
@@ -144,17 +144,23 @@
 	padding: 0 var(--hx-space-32) var(--hx-space-32);
 }
 
-.hs-shell:has(.oh-page) {
+.hs-shell[data-harness-component='app-shell'] {
 	--hx-color-surface: #191919;
 	--hx-color-background: #191919;
 	--hx-color-text: #f5f4f1;
 	--hx-color-border: #31312e;
+	--hx-color-text-supporting: #cfcdc7;
+	--hx-color-text-muted: #a3a19a;
+	--hx-color-selected: #30302e;
 }
-:root[data-theme='light'] .hs-shell:has(.oh-page) {
+:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
 	--hx-color-surface: #fbfaf8;
 	--hx-color-background: #fbfaf8;
 	--hx-color-text: #191919;
 	--hx-color-border: #dedcd6;
+	--hx-color-text-supporting: #45443f;
+	--hx-color-text-muted: #65645e;
+	--hx-color-selected: #e1e0db;
 }
 /* The full-screen prototype viewer always uses the dark canvas palette. */
 :root[data-theme='light'] .oh-page:where(:not([data-harness-component='prototype-page'])) {
@@ -166,10 +172,10 @@
 	--oh-ok: #1c6b54;
 	color: #191919;
 }
-.hs-shell:has(.oh-page) {
+.hs-shell[data-harness-component='app-shell'] {
 	--hx-color-surface-raised: #212121;
 }
-:root[data-theme='light'] .hs-shell:has(.oh-page) {
+:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
 	--hx-color-surface-raised: #f1f0ed;
 }
 .hs-brand:has(.brand-tiles) {

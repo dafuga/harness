@@ -98,9 +98,10 @@ test('both native surfaces wire Schedules to the linked Home snapshot and receip
 	const { default: shell } =
 		await import('../../../src/components/projects-sessions/DesktopHome.svelte?raw');
 	expect(shell).toMatch(/reminders:\s*builtReminders/);
-	expect(shell).toContain('runs={source.home?.scheduled');
+	expect(shell).toContain('...source.home.scheduled');
+	expect(shell).toMatch(/source\.home\.overdue.*?\.filter\(\w+\s*=>\s*\w+\.recurring\)/);
 	expect(shell).toContain('reminders={view.reminders}');
 	expect(shell).toMatch(
-		/<HubBuiltReminders[^>]*send=\{source.send\}[^>]*receipt=\{source.receipt\}/
+		/<HubBuiltReminders[\s\S]*?send=\{source.send\}[^>]*receipt=\{source.receipt\}/
 	);
 });

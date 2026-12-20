@@ -83,6 +83,7 @@
 	/>
 {:else}
 	<HubBuiltTasksDuet
+		personalTasks={source.personalTasks}
 		openAsks={liveData.openAsks}
 		pastDue={liveData.pastDue}
 		schedule={liveData.schedule}

@@ -112,19 +112,13 @@ type WorkAgent = NonNullable<HomeView['agents']>[number];
 /** What a work agent is doing; an idle agent's pill already says so, so its line stays empty. */
 function workActivity(agent: WorkAgent): string {
 	if (agent.question) return `Asked: ${agent.question}`;
-	if (!agent.task || agent.task === 'No current Tracker item') return '';
-	return agent.task;
+	return agent.task === 'No current Tracker item' ? '' : agent.task || '';
 }
 
 function toWorkSummary(agent: WorkAgent): PersonalAgentSummary {
-	return {
-		id: agent.id,
-		name: agent.name,
-		area: 'work',
-		status: workAgentStatus(agent.state),
-		activity: workActivity(agent),
-		followsLabel: ''
-	};
+	const { id, name, state } = agent;
+	const status = workAgentStatus(state);
+	return { id, name, area: 'work', status, activity: workActivity(agent), followsLabel: '' };
 }
 
 /** Keeps one entry per person, preferring the busier duplicate when a name arrives twice. */
@@ -142,12 +136,31 @@ function addWorkAgent(
 	byName.set(key, { id: agent.id, rank });
 }
 
+// Home folds non-direct sessions under the first listed agent. Only Agents expands them.
+// Keep the chat and detail roster unchanged and carry no messages or action payloads.
+function directoryCard(row: WorkAgent) {
+	const { model, machine, state, itemId } = row;
+	return { agent: toWorkSummary(row), source: { model, machine, state, itemId } };
+}
+export type DirectoryAgent = PersonalAgentSummary & {
+	directory?: ReturnType<typeof directoryCard>[];
+};
+
+function attachDirectory(view: HomeView, byId: Map<string, DirectoryAgent>) {
+	const parent = [...byId.values()].find((agent) => agent.area === 'work');
+	const snapshot = view.computers?.snapshot;
+	if (!view.owner || !parent || !snapshot || snapshot.incomplete) return;
+	parent.directory = snapshot.agents
+		.filter(({ id }) => byId.get(id)?.area !== 'personal')
+		.map(directoryCard);
+}
+
 /** Merges live work agents and personal/people agents for the Agents page. */
 export function mergedAgentSummaries(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null
-): PersonalAgentSummary[] {
-	const byId = new Map<string, PersonalAgentSummary>();
+): DirectoryAgent[] {
+	const byId = new Map<string, DirectoryAgent>();
 	const byName = new Map<string, { id: string; rank: number }>();
 	for (const agent of view.agents ?? []) addWorkAgent(byId, byName, agent);
 	const seenNames = new Set([...byId.values()].map((entry) => entry.name.toLowerCase()));
@@ -159,6 +172,7 @@ export function mergedAgentSummaries(
 			}
 		}
 	}
+	attachDirectory(view, byId);
 	// Needs you first, then working, then idle: the order Daniel scans by.
 	return [...byId.values()].sort(
 		(left, right) => TONE_RANK[left.status.tone] - TONE_RANK[right.status.tone]

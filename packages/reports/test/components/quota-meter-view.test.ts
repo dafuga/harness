@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { render } from 'svelte/server';
+import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+import { sharedProps, view, native } from './hub-personal-workspace.fixture';
 import QuotaMeter from '../../src/components/projects-sessions/hub-home/QuotaMeter.svelte';
 
 test('quota has an accessible unavailable state with no fabricated percentage', () => {
@@ -34,4 +36,13 @@ test('a low weekly allowance is shown separately from a session reset', () => {
 	expect(body).toContain('79%');
 	expect(body).toContain('Claude');
 	expect(body).not.toContain('private-name');
+});
+
+test('native and non-owner quota summaries keep the unavailable message', () => {
+	for (const context of [{ native }, { owner: false }]) {
+		const { body } = render(HubPersonalWorkspace, {
+			props: { ...sharedProps, view: { ...view, ...context, quotaConnected: false } }
+		});
+		expect(body).not.toContain('Connect subscriptions in the Harness Mac app.');
+	}
 });

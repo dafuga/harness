@@ -1,3 +1,4 @@
+import type { NativeAuthService } from '../src/lib/development-tooling/desktop-initialization/NativeAuthService';
 import { expect } from '../../../test/verificationExpect';
 import { test, vi } from 'vitest';
 import type { OverviewSnapshot } from '../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
@@ -91,4 +92,41 @@ test('paired phones and devices are refused the overview', async () => {
 		{ client } = await f.device().connect();
 	expect(await outcome(client as never, 'projectOverview')).toBe('method-denied');
 	expect(reader.read).not.toHaveBeenCalled();
+}, 30000);
+
+test('personal tasks require current admission and reach only the configured host without the wire epoch', async () => {
+	const f = await localFixture();
+	let admitted = false;
+	const auth = {
+		get admitted() {
+			return admitted;
+		}
+	} as NativeAuthService;
+	const id = '0f000000-0000-4000-8000-000000000001';
+	const title = 'Private fixture task';
+	const task = { id, title, createdAt: '2026-12-20T08:00:00.000Z', done: false };
+	const reply = { version: 1, status: 'ready', tasks: [task] };
+	const personalTasks = vi.fn(async () => reply);
+	const client = f.connect(f.window({ shared: { auth, personalTasks } }));
+	const list = { version: 1, action: 'list' };
+	await expect(client.request('personalTasks', list)).rejects.toThrow('Sign in to Harness');
+	expect(personalTasks).not.toHaveBeenCalled();
+	admitted = true;
+	for (const input of [
+		list,
+		{ ...list, action: 'create', id, title },
+		{ ...list, action: 'complete', id },
+		{ ...list, action: 'reopen', id }
+	]) {
+		await expect(client.request('personalTasks', input)).resolves.toEqual(reply);
+		expect(personalTasks).toHaveBeenLastCalledWith(input);
+	}
+	const missing = f.connect(f.window({ shared: { auth } }));
+	await expect(missing.request('personalTasks', list)).resolves.toEqual({
+		version: 1,
+		status: 'unavailable'
+	});
+	admitted = false;
+	await expect(client.request('personalTasks', list)).rejects.toThrow('Sign in to Harness');
+	expect(personalTasks).toHaveBeenCalledTimes(4);
 }, 30000);

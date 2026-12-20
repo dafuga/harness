@@ -34,6 +34,7 @@ import {
 	recheckTrackerRecovery
 } from './trackerSessionHealthRuntime';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
+import { trackerWatchdogWindows } from './trackerWatchdogPort';
 import type { WatchdogSessionHost, WatchdogSessionScan } from './trackerWatchHostSessions.types';
 
 export function watchHostSessions(hosts: WatchdogSessionHost, options: WatchdogSessionScan) {
@@ -59,13 +60,13 @@ async function scanHostSessions(
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
 	if (!inventory) return new Map<string, WatchdogPane>();
-	const roots = options.roots?.length
-		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
-		: [];
+	const brain = join(homedir(), '.gemini', 'antigravity-cli', 'brain');
+	const roots = options.roots?.length ? [...options.roots, brain] : [];
 	const panes = await sampleTrackerContexts(
 		withClearedContext(hosts.store, inventory),
 		roots,
-		signal
+		signal,
+		brain
 	);
 	const rows = options.readItems();
 	const now = options.now();
@@ -114,9 +115,11 @@ async function inspectHostSessions(
 	const { rows, snapshot, launch, settle, waking } = input;
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
 	await watchIdleCodexDrafts(store, driver, snapshot, signal);
+	const windows = await trackerWatchdogWindows(driver, signal);
+	signal.throwIfAborted();
 	await applyTrackerSessionHealth(
 		store,
-		readTrackerSessionHealth(store, rows, snapshot.panes, snapshot.now),
+		readTrackerSessionHealth(store, rows, { panes: snapshot.panes, now: snapshot.now, windows }),
 		{
 			now: snapshot.now,
 			items: rows,

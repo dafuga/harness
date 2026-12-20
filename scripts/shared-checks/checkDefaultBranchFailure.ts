@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import type { CheckAttempt, ConfirmBaseFailureInput } from './checkExecution.types';
+import { checkKey } from './checkCache';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { installCheckChromium, installCheckDependencies } from './checkPlanning';
@@ -51,14 +52,15 @@ export function readConfirmedDefaultBranchFailure(
 export function saveConfirmedDefaultBranchFailure(
 	home: string,
 	repo: string,
-	failure: DefaultBranchCheckFailure
+	failure: DefaultBranchCheckFailure,
+	cacheKey = failure.checkId
 ): void {
 	const db = openFailureDb(home);
 	try {
 		db.query('INSERT OR REPLACE INTO default_branch_failures VALUES (?, ?, ?, ?)').run(
 			repo,
 			failure.base,
-			failure.checkId,
+			cacheKey,
 			JSON.stringify(failure)
 		);
 	} finally {
@@ -76,22 +78,24 @@ export async function confirmDefaultBranchFailure(
 	const { queue, candidate, plan, failed, signal } = input;
 	if (!failed?.check || failed.kind) return undefined;
 	const check = failed.check;
-	const now = input.now ?? Date.now;
 	const baseTree = resolveBaseTree(candidate);
-	if (candidate.commit === candidate.base || candidate.tree === baseTree)
-		return persistFailure(queue.home, candidate, {
+	const key = 'base:v2:' + checkKey(check);
+	const confirm = (log?: string) => {
+		const failure = {
 			checkId: check.id,
+			base: candidate.base,
 			baseTree,
-			log: failed.log,
-			now
-		});
-	if (queue.cached(baseTree, check.id)) return undefined;
-	const prior = readConfirmedDefaultBranchFailure(
-		queue.home,
-		candidate.repo,
-		candidate.base,
-		check.id
-	);
+			log,
+			confirmedAt: (input.now ?? Date.now)()
+		};
+		saveConfirmedDefaultBranchFailure(queue.home, candidate.repo, failure, key);
+		return failure;
+	};
+	if (candidate.commit === candidate.base || candidate.tree === baseTree)
+		return confirm(failed.log);
+	if (queue.cached(baseTree, key)) return undefined;
+	if (!hasBaseInputs(candidate.repo, baseTree, check)) return undefined;
+	const prior = readConfirmedDefaultBranchFailure(queue.home, candidate.repo, candidate.base, key);
 	if (prior) return prior;
 	const baseCandidate = {
 		repo: candidate.repo,
@@ -103,38 +107,36 @@ export async function confirmDefaultBranchFailure(
 		? await input.runOnBase(baseCandidate, check)
 		: await executeCheckOnBase(baseCandidate, check, { queue, plan, signal });
 	signal.throwIfAborted();
+	if (!attempt) return undefined;
 	if (attempt.status === 'passed') {
-		queue.cache(baseTree, check.id);
+		queue.cache(baseTree, key);
 		return undefined;
 	}
 	if (attempt.status === 'timeout' || hasUnsafeCheckCleanup(attempt)) return undefined;
-	return persistFailure(queue.home, candidate, {
-		checkId: check.id,
-		baseTree,
-		log: attempt.log.path,
-		now
-	});
+	return confirm(attempt.log.path);
 }
 
-function persistFailure(
-	home: string,
-	candidate: CandidateTree,
-	{
-		checkId,
-		baseTree,
-		log,
-		now
-	}: { checkId: string; baseTree: string; log?: string; now: () => number }
-): DefaultBranchCheckFailure {
-	const confirmed: DefaultBranchCheckFailure = {
-		checkId,
-		base: candidate.base,
-		baseTree,
-		log,
-		confirmedAt: now()
-	};
-	saveConfirmedDefaultBranchFailure(home, candidate.repo, confirmed);
-	return confirmed;
+// Require the complete original target set. A subset would be a different check.
+function hasBaseInputs(repo: string, tree: string, check: SharedCheck) {
+	const { id, command, cwd = '.' } = check;
+	let paths: string[];
+	if (id.startsWith('static:types:')) paths = command.slice(1).map((file) => join(cwd, file));
+	else if (id.startsWith('static:lint:'))
+		paths = command.slice(command.indexOf('--') + 1).map((file) => join(cwd, file));
+	else if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(id)) paths = [id];
+	else return true;
+	if (!paths.length) return false;
+	const names = checkGit(repo, [
+		'--literal-pathspecs',
+		'ls-tree',
+		'-rz',
+		'--name-only',
+		tree,
+		'--',
+		...paths
+	]);
+	const tracked = new Set(names.split('\0'));
+	return paths.every((path) => tracked.has(path));
 }
 
 /** Attach default-branch confirmation metadata to a candidate outcome when a check failed. */
@@ -161,7 +163,7 @@ async function executeCheckOnBase(
 	baseCandidate: CandidateTree,
 	check: SharedCheck,
 	ctx: { queue: Pick<CheckQueue, 'home'>; plan: CheckPlan; signal: AbortSignal }
-): Promise<CheckAttempt> {
+): Promise<CheckAttempt | undefined> {
 	const resources = new ResourceQueueService();
 	try {
 		return await inCheckWorktree(baseCandidate, ctx.queue.home, async (directory) => {
@@ -189,7 +191,7 @@ async function executeCheckOnBase(
 			for (const step of setup) {
 				const out = await runCheck(snapshot, step);
 				ctx.signal.throwIfAborted();
-				if (out.status !== 'passed') return out;
+				if (out.status !== 'passed') return undefined;
 			}
 			return await runCheck(snapshot, check);
 		});

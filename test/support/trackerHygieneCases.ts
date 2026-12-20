@@ -37,8 +37,8 @@ test(
 			try {
 				const control = await browser.control.newPage();
 				await control.goto('about:blank#independent-control');
-				const tab = browser.hygiene('tab');
-				const window = browser.hygiene('window');
+				const tab = browser.hygiene('tab', '--persistent');
+				const window = browser.hygiene('window', '--persistent');
 				const targetIds = async () => (await browser.targets()).map(({ id }) => id);
 				expect(await targetIds()).toEqual(expect.arrayContaining([tab.target, window.target]));
 				browser.hygiene('close', tab.resource);

@@ -15,9 +15,20 @@
 		map?: MapSummary;
 		agent: PersonalAgentSummary;
 		source?: Pick<HomeAgent, 'model' | 'machine' | 'state'>;
-		open: () => void;
-		chat: (trigger: HTMLElement) => void;
+		open?: () => void;
+		chat?: (trigger: HTMLElement) => void;
 	} = $props();
+	const activityId = $props.id();
+	let expanded = $state(false);
+	const preview = $derived.by(() => {
+		const text = agent.activity;
+		const limit = 88;
+		if (text.length <= limit) return text;
+		const boundary = new Intl.Segmenter().segment(text).containing(limit)?.index ?? limit;
+		const space = text.lastIndexOf(' ', boundary);
+		const end = space > limit / 2 ? space : boundary;
+		return text.slice(0, end).trimEnd() + '…';
+	});
 	const status = $derived(
 		source?.state === 'offline'
 			? 'offline'
@@ -31,62 +42,114 @@
 
 <hx-article class="oh-group" data-harness-component="agent-card">
 	<hx-div class="top">
-		<hx-button class="name" type="button" aria-label={'Details for ' + agent.name} onclick={open}>
-			<hx-span class="dot" data-tone={status === 'offline' ? 'offline' : agent.status.tone}
-			></hx-span>{agent.name}</hx-button
-		>
+		<hx-span class="state-dot" data-tone={status === 'offline' ? 'offline' : agent.status.tone}
+		></hx-span>
+		{#if open}
+			<hx-button class="name" type="button" aria-label={'Details for ' + agent.name} onclick={open}
+				>{agent.name}</hx-button
+			>
+		{:else}
+			<hx-strong class="name">{agent.name}</hx-strong>
+		{/if}
 		<hx-span class="badge" data-status={status}
-			>{[source?.model, status].filter(Boolean).join(' · ')}</hx-span
+			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
 		>
 	</hx-div>
-	{#if agent.activity}<hx-p>{agent.activity}</hx-p>{/if}
-	<hx-p class="muted"
-		>{source?.machine ||
-			agent.followsLabel ||
-			(agent.area === 'personal' ? 'Personal' : 'Work')}</hx-p
-	>
+	{#if agent.activity}
+		<hx-div>
+			<hx-p id={activityId}>{expanded ? agent.activity : preview}</hx-p>
+			{#if preview !== agent.activity}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-expanded={expanded}
+					aria-controls={activityId}
+					aria-label={(expanded ? 'Show less' : 'Show more') + ' activity for ' + agent.name}
+					onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</hx-button
+				>
+			{/if}
+		</hx-div>
+	{/if}
+	{#if source?.machine || agent.followsLabel}
+		<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
+	{/if}
 	{#if map}<WayfinderMap {map} />{/if}
-	<hx-button
-		type="button"
-		class="chat"
-		aria-label={'Open chat with ' + agent.name}
-		onclick={(event) => chat(event.currentTarget)}>Open chat</hx-button
-	>
+	{#if chat}
+		<hx-button
+			type="button"
+			class="chat"
+			aria-label={'Open chat with ' + agent.name}
+			onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
+		>
+	{/if}
 </hx-article>
 
 <style>
-	.top,
-	.name {
-		display: flex;
-		gap: 8px;
-		align-items: center;
-		flex-wrap: wrap;
+	article.oh-group {
+		display: grid;
+		align-content: start;
+		gap: var(--hx-space-12);
+		overflow-wrap: anywhere;
 	}
 	.top {
-		justify-content: space-between;
+		min-height: var(--hx-space-44);
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+	}
+	.meta {
+		color: var(--oh-muted);
+		font-size: var(--hx-type-size-compact);
 	}
 	button {
 		font: inherit;
 		color: inherit;
 		border: none;
 		cursor: pointer;
-		min-height: 44px;
+		min-height: var(--hx-space-44);
 		background: none;
 		padding: 0;
 	}
 	.name {
-		font-size: 16px;
-		font-weight: 600;
-		overflow-wrap: anywhere;
+		margin-inline-end: auto;
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-semibold);
 		text-align: left;
 	}
-	.dot {
+	.state-dot {
 		background: var(--oh-ok);
-		height: 8px;
-		width: 8px;
-		border-radius: 50%;
+		height: var(--hx-space-8);
+		flex: 0 0 var(--hx-space-8);
+		border-radius: var(--hx-radius-round);
 	}
-	[data-tone='working'] {
+	.chat {
+		justify-self: start;
+		padding-inline: var(--hx-space-16);
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		border-radius: var(--hx-radius-pill);
+		background: var(--oh-line);
+	}
+	.toggle {
+		font-size: var(--hx-type-size-compact);
+		text-decoration: underline;
+	}
+	.badge {
+		max-inline-size: 60%;
+		text-align: center;
+		font-size: var(--hx-type-size-compact);
+		background: var(--oh-line);
+		border-radius: var(--hx-radius-pill);
+		padding: var(--hx-space-6) var(--hx-space-12);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	.badge[data-status='Needs you'] {
+		color: var(--oh-warn);
+	}
+	article.oh-group p {
+		color: inherit;
+	}
+	.state-dot[data-tone='working'] {
 		background: var(--oh-info);
 	}
 	.badge[data-status='running'] {
@@ -97,26 +160,10 @@
 		color: var(--oh-ok);
 		background: color-mix(in srgb, var(--oh-ok) 14%, transparent);
 	}
-	[data-tone='needs'] {
+	.state-dot[data-tone='needs'] {
 		background: var(--oh-warn);
 	}
-	[data-tone='offline'] {
+	.state-dot[data-tone='offline'] {
 		background: var(--oh-muted);
-	}
-	.badge,
-	.chat {
-		background: var(--oh-line);
-		border-radius: 24px;
-		overflow-wrap: anywhere;
-		font-size: 13px;
-		padding: 6px 12px;
-		font-weight: 600;
-	}
-	.muted {
-		margin: 4px 0 12px;
-		color: var(--oh-muted);
-	}
-	p {
-		overflow-wrap: anywhere;
 	}
 </style>

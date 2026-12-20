@@ -10,4 +10,6 @@ export interface IosBuildPlan {
 	 */
 	/** Build the renderer and copy it into the native project first. */
 	sync: boolean;
+	/** Isolated Hub origin pinned into a Debug parity build, or null when unpinned. */
+	hubOrigin: string | null;
 }

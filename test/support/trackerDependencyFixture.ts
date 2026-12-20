@@ -41,10 +41,14 @@ export async function proveCompletedDependencies() {
 		await expect.poll(() => tick.mock.calls.length).toBeGreaterThan(2);
 		expect(items.get(activeId).status).toBe('blocked');
 		expect(items.get(activeId).blocked_reason).toBe(`waiting on ${dependencyId}`);
-		expect(items.get(activeId).notes_log.map(({ text }) => text)).toEqual([
-			`blocked: waiting on ${dependencyId}`,
-			checkNote
-		]);
+		const activeNotes = items.get(activeId).notes_log.map(({ text }) => text);
+		expect(activeNotes).toHaveLength(3);
+		expect(activeNotes[0]).toBe(`blocked: waiting on ${dependencyId}`);
+		// An uncheckpointed pending wait routes to its owner once instead of a stall retro.
+		expect(activeNotes[1]).toContain('watchdog dependency-wait:');
+		expect(activeNotes[1]).toContain('pending');
+		expect(activeNotes[1]).toContain('Owner: Chief of Staff');
+		expect(activeNotes[2]).toBe(checkNote);
 		expect(start).not.toHaveBeenCalled();
 		await action(runtime, dependencyId, 'done', { note: 'PR #2261 merged' });
 		await expect.poll(() => items.get(activeId).status).toBe('in_progress');

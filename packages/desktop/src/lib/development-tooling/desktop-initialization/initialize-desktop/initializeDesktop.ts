@@ -87,7 +87,7 @@ function desktopBackend() {
 	const codex = new CodexAppServerAdapter(),
 		providers = new ProviderDiscoveryService({ codex, claude: new ClaudeCliAdapter() }),
 		stores = { registry, outbox, arbiter, providers, cache };
-	const { remote, lifecycle, home, homeChat } = desktopRemote({
+	const { remote, lifecycle, home, homeChat, personalTasks } = desktopRemote({
 		directory,
 		origin,
 		sessionFile,
@@ -121,7 +121,7 @@ function desktopBackend() {
 	refreshAccount();
 	const accountTimer = connection.auth ? setInterval(refreshAccount, 60_000).unref() : undefined;
 	return {
-		shared: { ...stores, ...connection, home, homeChat },
+		shared: { ...stores, ...connection, home, homeChat, personalTasks },
 		remote,
 		lifecycle,
 		transport,

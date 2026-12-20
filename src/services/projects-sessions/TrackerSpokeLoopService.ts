@@ -27,6 +27,10 @@ export class TrackerSpokeLoopService {
 		return this.options.link ?? 'hub';
 	}
 
+	get connected(): boolean {
+		return this.state.connected;
+	}
+
 	status() {
 		return { ...this.state, pending_push: pendingPushCount(this.options) };
 	}
@@ -55,21 +59,14 @@ export class TrackerSpokeLoopService {
 		const controller = new AbortController();
 		const lifetime = AbortSignal.any([signal, controller.signal]);
 		const wake = pushWake(this.options.pushIntervalMs ?? pushInterval, lifetime);
-		const link = new TrackerSpokeSyncService({
-			...this.options,
-			onPushAcknowledged: () => {
+		const link = createSpokeSync(
+			this.options,
+			lifetime,
+			() => this.state.connected,
+			() => {
 				this.state.lastPushOk = this.timestamp();
-			},
-			transport: async (request) => {
-				lifetime.throwIfAborted();
-				const response = await this.options.transport(request, lifetime).catch((error: unknown) => {
-					if (!this.state.connected) throw error;
-					return retrySync(this.options, request, lifetime, error);
-				});
-				lifetime.throwIfAborted();
-				return response;
 			}
-		});
+		);
 		this.requestPush = wake.request;
 		const unsubscribe = this.options.store.subscribe(wake.request);
 		const workers = [this.push(link, wake.wait, lifetime), this.pull(link, lifetime)];
@@ -133,6 +130,27 @@ export class TrackerSpokeLoopService {
 	private timestamp(): string {
 		return new Date((this.options.now ?? Date.now)()).toISOString();
 	}
+}
+
+function createSpokeSync(
+	options: TrackerSpokeLoopOptions,
+	lifetime: AbortSignal,
+	isConnected: () => boolean,
+	onPushAcknowledged: () => void
+) {
+	return new TrackerSpokeSyncService({
+		...options,
+		onPushAcknowledged,
+		transport: async (request) => {
+			lifetime.throwIfAborted();
+			const response = await options.transport(request, lifetime).catch((error: unknown) => {
+				if (!isConnected()) throw error;
+				return retrySync(options, request, lifetime, error);
+			});
+			lifetime.throwIfAborted();
+			return response;
+		}
+	});
 }
 
 function pendingPushCount({ store, relayOps, link, nodeScoped }: TrackerSpokeLoopOptions): number {
