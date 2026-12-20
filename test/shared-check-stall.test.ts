@@ -22,7 +22,7 @@ const script = `
 	await workCheckQueue(queue, deps(waitForAbort));
 	queue.add(request('working'));
 	await workCheckQueue(queue, deps(longStep));
-	let runs = 0;
+	let runs = 0, active = 0, peak = 0;
 	for (let i = 0; i < 24; i++) {
 		const blob = checkGit(repo, ['hash-object', '-w', '--stdin'], String(i));
 		const tree = checkGit(repo, ['mktree'], '100644 blob ' + blob + '\\tfile-' + i + '\\n');
@@ -33,7 +33,6 @@ const script = `
 	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: ++runs })));
 	const remaining = queue.pending().length;
 	const first = queue.result('backlog-0')?.status;
-	let active=0, peak=0;
 	await workCheckQueue(queue, {...deps(async () => {
 		peak=Math.max(peak,++active);
 		await trackCheckStep(()=>Bun.sleep(200));
@@ -119,9 +118,8 @@ const peerProof = `
 	import { CheckQueue } from './scripts/shared-checks/checkQueue';
 	const [repo, home, first, second, mode] = process.argv.slice(1);
 	const queue = new CheckQueue(home);
-	const calls = [];
+	const calls = [], receipts = [];
 	const peerStarted = Promise.withResolvers();
-	const receipts = [];
 	const request = (id, commit) => ({ repo, commit, id, priority: 'normal', exact: true, release: false });
 	const test = (id) => ({ id, cwd: '.', browser: false, timeoutMs: 600000,
 		command: ['/bin/sh', '-c', 'bun x vitest run ' + id] });
@@ -134,8 +132,11 @@ const peerProof = `
 	if (mode === 'shell') plan.checks[1].command[2] += ' && echo bad';
 	if (mode === 'setup') plan.setup = [test('test/unsafe.test.ts')];
 	if (mode === 'heavy') plan.checks[1].command = ['bun', 'run', 'test:all'];
-	mock.module('./scripts/shared-checks/checkPlanning', () => ({ checkPlan: async () => plan }));
-	mock.module('./scripts/shared-checks/checkCache', () => ({ trustedCheckRemote: () => true }));
+	const cache = await import('./scripts/shared-checks/checkCache');
+	mock.module('./scripts/shared-checks/checkPlanning', () => ({
+		checkPlan: async () => plan, installCheckDependencies: {id:'mock-install'}, installCheckChromium: {id:'mock-browser'}
+	}));
+	mock.module('./scripts/shared-checks/checkCache', () => ({ ...cache, trustedCheckRemote: () => true }));
 	mock.module('./scripts/shared-checks/checkLease', () => ({
 		withSharedCheckLease: async (_, remote, signal, run) => {
 			if (remote !== 'origin') throw Error('missing authority');
@@ -147,6 +148,7 @@ const peerProof = `
 	const { nucReceipt } = await import('./scripts/shared-checks/checkScheduling');
 	mock.module('./scripts/shared-checks/checkPrimaryDispatch', () => ({
 		nucEnabled: () => mode !== 'off',
+		currentCheckPlacement: () => mode === 'missing' ? undefined : {ranked:[{node:'dcnuc3',status:'ok',fits:true,reasons:[]}]},
 		runNuc: async (home, candidate, nonce, signal) => {
 			calls.push([candidate.commit, await queue.work(async () => {}), !!queue.result('primary')]);
 			peerStarted.resolve();
@@ -205,7 +207,7 @@ test('MOCK one Linux worker overlaps the primary under one latch and reports exa
 	expect(proof.pending).toEqual([]);
 });
 
-test.each(['off', 'unknown', 'full', 'browser', 'heavy', 'mac', 'shell', 'setup'])(
+test.each(['off', 'missing', 'unknown', 'full', 'browser', 'heavy', 'mac', 'shell', 'setup'])(
 	'MOCK keeps %s on the authority',
 	(mode) => {
 		const proof = runPeer(mode);
