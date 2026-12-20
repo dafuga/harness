@@ -11,3 +11,11 @@ export interface ReleasePayload {
 	readonly appStoreUnavailable?: boolean;
 	readonly idempotencyKey: string;
 }
+export type TryRecordResult =
+	| { skipped: true; reason: string }
+	| {
+			skipped: false;
+			ok: true;
+			result: { url: string; payload: ReleasePayload; status: number; dryRun: boolean };
+	  }
+	| { skipped: false; ok: false; error: string };

@@ -3,7 +3,8 @@ import {
 	buildReleasePayload,
 	buildReleaseUrl,
 	parseRecordArgs,
-	recordPlatformRelease
+	recordPlatformRelease,
+	tryRecordPlatformRelease
 } from '../scripts/record-platform-release';
 
 test('parses flags, refuses secrets on argv, and requires a real release field', () => {
@@ -102,4 +103,38 @@ test('supports dry-run and posts bearer token from env with redirect manual and 
 			async () => new Response(null, { status: 302, headers: { location: 'https://evil.example' } })
 		)
 	).rejects.toThrow('redirect');
+});
+
+test('tryRecordPlatformRelease skips missing env and returns failures without throwing', async () => {
+	const opts = parseRecordArgs([
+		'--platform',
+		'worker',
+		'--build',
+		'relay, Version 12345678',
+		'--status',
+		'Live'
+	]);
+	const skipped = await tryRecordPlatformRelease(opts, {});
+	expect(skipped).toMatchObject({ skipped: true });
+
+	const drySkip = await tryRecordPlatformRelease({ ...opts, dryRun: true }, {});
+	expect(drySkip).toMatchObject({ skipped: true });
+
+	const failed = await tryRecordPlatformRelease(
+		opts,
+		{ HARNESS_HUB_ORIGIN: 'https://hub.example', HARNESS_HUB_TOKEN: 'synthetic-test-token' },
+		async () => new Response(null, { status: 503 })
+	);
+	expect(failed).toEqual({
+		skipped: false,
+		ok: false,
+		error: 'Hub rejected release record (503).'
+	});
+
+	const recorded = await tryRecordPlatformRelease(
+		opts,
+		{ HARNESS_HUB_ORIGIN: 'https://hub.example', HARNESS_HUB_TOKEN: 'synthetic-test-token' },
+		async () => Response.json({ ok: true }, { status: 201 })
+	);
+	expect(recorded).toMatchObject({ skipped: false, ok: true, result: { status: 201 } });
 });

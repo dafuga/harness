@@ -73,6 +73,8 @@ Set test secrets with `wrangler secret bulk` from stdin and delete them afterwar
 
 Roll back with `wrangler rollback <version-id>`, or remove the test hub and its data with `wrangler delete --name harness-tracker-hub`.
 
+To deploy and record the Workers Version ID to Hub (non-fatal when `HARNESS_HUB_ORIGIN` or `HARNESS_HUB_TOKEN` is unset), run `bun run --cwd packages/tracker-hub deploy` (or pass `-- --version-id <uuid>` to `bun scripts/record-worker-release.ts --worker tracker-hub` after a manual `wrangler deploy`).
+
 ## Isolated job rehearsal
 
 The default Worker runs a minute trigger against `authoritative`. Each job
