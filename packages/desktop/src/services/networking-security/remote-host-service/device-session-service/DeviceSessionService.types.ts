@@ -11,6 +11,7 @@ export interface DeviceSessionOptions extends Omit<ClientProjectsOptions, 'emit'
 	home?: () => Promise<unknown>;
 	/** One answer or note from that Home view, offered to the same devices. */
 	homeChat?: (input: Record<string, unknown>) => Promise<unknown>;
+	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;
 	/** One document belonging to an open ask on this computer. */
 	homeDocument?: (input: Record<string, unknown>) => Promise<unknown>;
 	/** Single Home operations, offered to the same devices. */
