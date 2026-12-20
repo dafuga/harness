@@ -1,0 +1,97 @@
+[
+	{
+		"id": "project-live-status:call",
+		"lane": "call",
+		"description": "Verify project-live-status returns declared outputs [run, live-status] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		],
+		"expectedOutputFields": [
+			"run",
+			"live-status"
+		]
+	},
+	{
+		"id": "project-live-status:failure",
+		"lane": "failure",
+		"description": "Verify project-live-status honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	{
+		"id": "project-live-status:missing-identity",
+		"lane": "call",
+		"description": "Verify project-live-status refuses with MISSING_IDENTITY when validated-request lacks account identity for scope checking on reads.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	{
+		"id": "project-live-status:scope-unauthorized",
+		"lane": "call",
+		"description": "Verify project-live-status refuses with SCOPE_UNAUTHORIZED when account and scope on reads do not authorize projecting runs, run_feed and machines.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	{
+		"id": "project-live-status:waiting-for-computer",
+		"lane": "failure",
+		"description": "Verify project-live-status fails with WAITING_FOR_COMPUTER and names the asleep computer when the required machine is not available.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	{
+		"id": "project-live-status:host-receipt-missing",
+		"lane": "failure",
+		"description": "Verify project-live-status fails with HOST_RECEIPT_MISSING when the host receipt for the target machine is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	},
+	{
+		"id": "project-live-status:run-stalled",
+		"lane": "failure",
+		"description": "Verify project-live-status fails with RUN_STALLED and marks the run stalled when a run stops answering in run_feed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"runs",
+			"run_feed",
+			"machines"
+		]
+	}
+]

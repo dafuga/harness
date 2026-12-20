@@ -1,0 +1,77 @@
+[
+	{
+		"id": "plan-start:call",
+		"lane": "call",
+		"description": "Verify plan-start returns declared outputs [start-intent] for valid inputs, emitting a scoped typed start intent for the calling handler which owns all real IO.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		],
+		"expectedOutputFields": [
+			"start-intent"
+		]
+	},
+	{
+		"id": "plan-start:missing-identity",
+		"lane": "failure",
+		"description": "Verify plan-start fails with MISSING_IDENTITY when validated-request lacks identity.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		]
+	},
+	{
+		"id": "plan-start:scope-unauthorized",
+		"lane": "failure",
+		"description": "Verify plan-start refuses with SCOPE_UNAUTHORIZED when validated-request scope is not authorized for the start intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		]
+	},
+	{
+		"id": "plan-start:waiting-for-computer",
+		"lane": "failure",
+		"description": "Verify plan-start returns WAITING_FOR_COMPUTER (waiting-for-computer) and names which computer when computer-status shows that computer is asleep.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		]
+	},
+	{
+		"id": "plan-start:host-receipt-missing",
+		"lane": "failure",
+		"description": "Verify plan-start fails with HOST_RECEIPT_MISSING when live-status lacks the host receipt for the start.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		]
+	},
+	{
+		"id": "plan-start:run-stalled",
+		"lane": "failure",
+		"description": "Verify plan-start fails with RUN_STALLED when live-status shows a stalled run.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"live-status",
+			"computer-status"
+		]
+	}
+]
