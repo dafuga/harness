@@ -2,6 +2,10 @@ import type {
 	AppsLastUsedStore,
 	AppsViewerProjection
 } from '../../../../../hub/src/lib/factories/AppsFactory.types';
+import type {
+	AppCommentSubmission,
+	AppEnvironmentComments
+} from '../../../components/projects-sessions/hub-home/AppPage.types';
 import type { AppEnvironmentItem } from '../../../components/projects-sessions/hub-home/BrowserBar.types';
 
 export type AppViewerFailureReason =
@@ -74,4 +78,91 @@ export interface AppViewerProjectConfig {
 	readonly projectName?: string;
 	readonly allowedHosts?: readonly string[];
 	readonly shownInHub?: boolean;
+}
+
+export type AppCommentsFailureReason =
+	| 'missing-scope'
+	| 'not-found'
+	| 'unauthorized'
+	| 'revision-conflict'
+	| 'host-blocked'
+	| 'unavailable'
+	| 'invalid-response';
+
+export interface AppCommentsLoadOptions {
+	readonly projectId: string;
+	readonly environment: AppEnvironmentItem;
+	readonly revision?: string | null;
+	readonly allowedHosts?: readonly string[];
+	readonly partId?: string;
+	readonly pageId?: string;
+	readonly fetcher?: AppViewerFetcher;
+}
+
+export type AppCommentsLoadResult =
+	| {
+			readonly ok: true;
+			readonly comments: AppEnvironmentComments;
+			readonly ownerGated: false;
+			readonly revision: string;
+			readonly versionId: string;
+	  }
+	| {
+			readonly ok: false;
+			readonly reason: AppCommentsFailureReason;
+			readonly status?: number;
+			readonly message: string;
+			readonly ownerGated: boolean;
+			readonly comments: AppEnvironmentComments;
+	  };
+
+export type AppCommentsReader = (options: AppCommentsLoadOptions) => Promise<AppCommentsLoadResult>;
+
+export interface AppCommentWriteOptions {
+	readonly submission: AppCommentSubmission;
+	readonly environment: AppEnvironmentItem;
+	readonly revision?: string | null;
+	readonly allowedHosts?: readonly string[];
+	readonly fetcher?: AppViewerFetcher;
+}
+
+export interface AppCommentWriteReceipt {
+	readonly state: 'shared';
+	readonly kind: 'comment' | 'reply';
+	readonly commentId: string;
+	readonly threadId: string;
+	readonly projectId: string;
+	readonly environmentId: string;
+	readonly versionId: string;
+	readonly revision: string;
+	readonly partId: string;
+	readonly pageId: string;
+	readonly idempotencyKey: string;
+	readonly taskIntentId?: string;
+	readonly replayed: boolean;
+}
+
+export type AppCommentWriter = (options: AppCommentWriteOptions) => Promise<AppCommentWriteReceipt>;
+
+export interface ResolvedCommentScope {
+	readonly ok: true;
+	readonly projectId: string;
+	readonly revision: string;
+	readonly versionId: string;
+	readonly host: string | null;
+	readonly hosts?: readonly string[];
+}
+
+export type CommentScopeResult =
+	| ResolvedCommentScope
+	| { readonly ok: false; readonly reason: 'missing-scope' | 'host-blocked' };
+
+export interface VerifiedCommentTarget {
+	readonly scope: ResolvedCommentScope;
+	readonly env: AppEnvironmentItem;
+	readonly key: string;
+	readonly text: string;
+	readonly pageId: string;
+	readonly partId: string;
+	readonly threadId?: string;
 }
