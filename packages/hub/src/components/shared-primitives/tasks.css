@@ -34,7 +34,11 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .col{display:flex;flex-direction:column;background:var(--col);border:1px solid var(--line);border-radius:14px;min-height:0}
 .col header{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;padding:12px 12px 8px}
 .col ul{flex:1;overflow-y:auto;padding:2px 8px 12px;display:flex;flex-direction:column;gap:9px}
-.col ul.tb-win{overflow-anchor:none;padding-top:calc(2px + var(--tb-top,0px));padding-bottom:calc(12px + var(--tb-bottom,0px))}
+/* Keep the flex scrollport bounded even when thousands of rows are outside the window. */
+.col ul.tb-win{overflow-anchor:none;min-height:0}
+.col ul.tb-win>li{flex:none}
+.col ul.tb-win>li:first-child{margin-block-start:var(--tb-top,0px)}
+.col ul.tb-win>li:last-child{margin-block-end:var(--tb-bottom,0px)}
 .tc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 10px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:border-color .15s,opacity .32s,transform .32s}
 .tc:hover{border-color:var(--line2)}.tc.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 6%,var(--surface))}
 .tc .btn{padding:0 7px;gap:4px}.tc .row{gap:6px}.tc .top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3)}.tc .ttl{font-size:14px;font-weight:600;line-height:1.35}
@@ -86,7 +90,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 	padding:0 var(--hx-space-8);
 }
 .chips:has(.project-filter) {touch-action:pan-x}
-.page>.board{display:block;overflow:visible;flex:none}.board .col{display:none;border:0;background:none}.board .col.cur{display:flex}.board .col header{display:none}.col ul{padding:0;overflow:visible}.col ul.tb-win{padding-top:var(--tb-top,0px);padding-bottom:var(--tb-bottom,0px)}.page>.tlist{overflow:visible;flex:none}
+.page>.board{display:block;overflow:visible;flex:none}.board .col{display:none;border:0;background:none}.board .col.cur{display:flex}.board .col header{display:none}.col ul{padding:0;overflow:visible}.page>.tlist{overflow:visible;flex:none}
 .btn,.seg button,.chip{min-height:42px}.btn.sm{min-height:40px}.seg{display:flex;flex:1 0 auto}.seg button{flex:1 0 auto}
 }
 }
