@@ -4,6 +4,22 @@ import type {
 	FactorySpecJson
 } from './readLiveProjectParts.types';
 
+const API_CONSUMER_NAMES = new Map([
+	['AccountSyncFactory', 'SyncServerFactory'],
+	['CloudGrantsFactory', 'VaultServerFactory'],
+	['DownloadsFactory', 'DownloadsServerFactory'],
+	['HubApiGatewayFactory', 'GatewayServerFactory'],
+	['OutgoingDraftsFactory', 'MessagesServerFactory'],
+	['ProtectedBrowserFactory', 'SecureBrowserServerFactory'],
+	['PrototypesFactory', 'PrototypesServerFactory'],
+	['QuotaFactory', 'QuotaServerFactory'],
+	['SpeechTranscriptionFactory', 'SpeechServerFactory'],
+	['TimelinesFactory', 'TimelinesServerFactory']
+]);
+
+const PERSONAL_ROUTES = ['/api/hub-personal'];
+const TRACKER_ROUTES = ['/api/tracker-overview', '/api/tracker-overview/deliveries'];
+
 const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TimelinesServerFactory: [
 		'/api/timelines/[design]',
@@ -36,11 +52,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	GatewayServerFactory: ['/api/[...path]'],
-	TasksServerFactory: [
-		'/api/hub-personal',
-		'/api/tracker-overview',
-		'/api/tracker-overview/deliveries'
-	],
+	PersonalApiFactory: PERSONAL_ROUTES,
+	TrackerOverviewFactory: TRACKER_ROUTES,
+	TasksServerFactory: [...PERSONAL_ROUTES, ...TRACKER_ROUTES],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
@@ -59,6 +73,8 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'HomeFactory',
 	'ChatServerFactory',
 	'AgentsFactory',
+	'PersonalApiFactory',
+	'TrackerOverviewFactory',
 	'TasksServerFactory',
 	'PushNotificationsFactory',
 	'SpeechServerFactory',
@@ -71,16 +87,23 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'ExplorerFactory'
 ]);
 
-const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);
+const WIRED_CLI_FACTORY_NAMES = new Set([
+	'FactoryBuildFactory',
+	'FactoryPlanFactory',
+	'PrototypeFactory'
+]);
 
-/** @pure Resolves declared UI and API route consumers for a registered factory. */
+/** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
-	return FACTORY_CONSUMERS[name] ?? (group === 'build-pipeline' ? ['Harness CLI'] : []);
+	const consumers = FACTORY_CONSUMERS[API_CONSUMER_NAMES.get(name) ?? name];
+	return (
+		consumers ?? (isWiredCommandFactory(name) || group === 'build-pipeline' ? ['Harness CLI'] : [])
+	);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Hub API route. */
 export function isWiredApiFactory(name: string): boolean {
-	return WIRED_API_FACTORY_NAMES.has(name);
+	return WIRED_API_FACTORY_NAMES.has(API_CONSUMER_NAMES.get(name) ?? name);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Harness CLI command runner. */
@@ -88,9 +111,10 @@ export function isWiredCommandFactory(name: string): boolean {
 	return WIRED_CLI_FACTORY_NAMES.has(name);
 }
 
-/** @pure Returns true when a factory is actively wired to a live Hub API route or CLI runner. */
+/** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
-	return WIRED_API_FACTORY_NAMES.has(name) || WIRED_CLI_FACTORY_NAMES.has(name);
+	// hubHomeReads uses the app-side ChatFactory for send, poll and receive.
+	return name === 'ChatFactory' || isWiredApiFactory(name) || isWiredCommandFactory(name);
 }
 
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */
