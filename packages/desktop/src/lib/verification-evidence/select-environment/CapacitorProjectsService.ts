@@ -116,6 +116,10 @@ export class CapacitorProjectsService {
 			projectPreviewRequest: {
 				enumerable: true,
 				get: () => this.config.cloud.projectPreviewRequest
+			},
+			projectPreviewHost: {
+				enumerable: true,
+				get: () => this.config.cloud.projectPreviewHost
 			}
 		};
 	}

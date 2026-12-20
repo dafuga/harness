@@ -10,6 +10,7 @@ import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHom
 import { soonestWork } from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 import type { HomeView } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 import type { DesktopHomeReading } from './desktopHomeView.types';
+import { readPreviewHost } from '../../lib/verification-evidence/select-environment/capacitor-account-adapter/projectPreviewValidation';
 import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
 
 const hubNotices = {
@@ -41,11 +42,13 @@ function reviewReader(workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>>
 		snapshot.revision.atTip && snapshot.capabilities?.comments !== false
 	);
 }
-function prototypeTransport(workspace: Partial<Pick<Workspace, 'bridge'>>) {
-	const { prototypeRequest, projectPreviewRequest } = workspace.bridge ?? {};
+function prototypeTransport(workspace: Partial<Pick<Workspace, 'bridge'>>, hostOverride?: string) {
+	const { prototypeRequest, projectPreviewRequest, projectPreviewHost } = workspace.bridge ?? {};
+	const host = readPreviewHost(hostOverride ?? projectPreviewHost);
 	return {
 		...(prototypeRequest ? { prototypeRequest } : {}),
-		...(projectPreviewRequest ? { projectPreviewRequest } : {})
+		...(projectPreviewRequest ? { projectPreviewRequest } : {}),
+		...(host ? { projectPreviewHost: host } : {})
 	};
 }
 function activeSnapshot(snapshot?: Workspace['snapshot']) {
@@ -64,7 +67,7 @@ export function desktopHomeView(
 			| 'hubProjectListStatus'
 			| 'localProjectListFailed'
 		>,
-	{ settled, now, surface = 'mac' }: DesktopHomeReading
+	{ settled, now, surface = 'mac', projectPreviewHost }: DesktopHomeReading
 ): HomeView {
 	const tracker = trackerHome(home, settled, now);
 	const notices = [
@@ -73,7 +76,7 @@ export function desktopHomeView(
 	].filter(Boolean);
 	const native = {
 		review: reviewReader(workspace),
-		...prototypeTransport(workspace),
+		...prototypeTransport(workspace, projectPreviewHost),
 		projects: workspace.projectListReady ? workspace.projects : null,
 		projectBusy: workspace.busy,
 		openProject: (id: string) => void workspace.switchProject(id),

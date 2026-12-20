@@ -77,6 +77,7 @@ final class HubAccountSession {
         } else if let credential = credential {
             status["state"] = "signed-in"
             status["actor"] = ["id": credential.subject, "name": credential.name, "email": credential.email]
+            if let host = origin?.host?.lowercased(), !host.isEmpty { status["projectPreviewHost"] = host }
         }
         return status
     }

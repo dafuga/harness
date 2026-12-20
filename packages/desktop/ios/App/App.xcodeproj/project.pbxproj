@@ -151,6 +151,7 @@
 		7A1C4E2B9D3F5A6B8C0D1F31 /* HubAccountHttp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */; };
 		7A1C4E2B9D3F5A6B8C0D1F32 /* HubAccountSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */; };
 		7A1C4E2B9D3F5A6B8C0D1F52 /* HubAccountComputers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */; };
+		7A1C4E2B9D3F5A6B8C0D1F61 /* HubAccountPreviewPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4E2B9D3F5A6B8C0D1F61 /* HubAccountPreviewPolicy.swift */; };
 		9C2D388F3CD53ED550EDAB5F /* HubAccountLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2256128CD49F58E586C55876 /* HubAccountLive.swift */; };
 		005FA250E16E8E4EB7C86CB1 /* TrackerDoorbellSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124F5BF92CF1132FCC03116B /* TrackerDoorbellSocket.swift */; };
 		FFA2CEE8D9816E9F9E7D864E /* TrackerDoorbell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41BD632C48BA8BA04703904 /* TrackerDoorbell.swift */; };
@@ -326,6 +327,7 @@
 		7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountHttp.swift; sourceTree = "<group>"; };
 		7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountSession.swift; sourceTree = "<group>"; };
 		7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountComputers.swift; sourceTree = "<group>"; };
+		7A1C4E2B9D3F5A6B8C0D1F61 /* HubAccountPreviewPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountPreviewPolicy.swift; sourceTree = "<group>"; };
 		2256128CD49F58E586C55876 /* HubAccountLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account/HubAccountLive.swift; sourceTree = "<group>"; };
 		124F5BF92CF1132FCC03116B /* TrackerDoorbellSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/TrackerDoorbellSocket.swift; sourceTree = "<group>"; };
 		A41BD632C48BA8BA04703904 /* TrackerDoorbell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Remote/TrackerDoorbell.swift; sourceTree = "<group>"; };
@@ -546,6 +548,7 @@
 				7A1C4E2B9D3F5A6B8C0D1E31 /* HubAccountHttp.swift */,
 				7A1C4E2B9D3F5A6B8C0D1E32 /* HubAccountSession.swift */,
 				7A1C4E2B9D3F5A6B8C0D1E52 /* HubAccountComputers.swift */,
+				7A1C4E2B9D3F5A6B8C0D1F61 /* HubAccountPreviewPolicy.swift */,
 				2256128CD49F58E586C55876 /* HubAccountLive.swift */,
 				124F5BF92CF1132FCC03116B /* TrackerDoorbellSocket.swift */,
 				A41BD632C48BA8BA04703904 /* TrackerDoorbell.swift */,
@@ -832,6 +835,7 @@
 				7A1C4E2B9D3F5A6B8C0D1F31 /* HubAccountHttp.swift in Sources */,
 				7A1C4E2B9D3F5A6B8C0D1F32 /* HubAccountSession.swift in Sources */,
 				7A1C4E2B9D3F5A6B8C0D1F52 /* HubAccountComputers.swift in Sources */,
+				7A1C4E2B9D3F5A6B8C0D1F61 /* HubAccountPreviewPolicy.swift in Sources */,
 				9C2D388F3CD53ED550EDAB5F /* HubAccountLive.swift in Sources */,
 				005FA250E16E8E4EB7C86CB1 /* TrackerDoorbellSocket.swift in Sources */,
 				FFA2CEE8D9816E9F9E7D864E /* TrackerDoorbell.swift in Sources */,

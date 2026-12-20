@@ -60,13 +60,44 @@
 	let agentId = $state<string>();
 	let vaultIssue = $state('');
 	let vaultPending = $state<number>();
+	let resolvedPreviewHost = $state<string>();
 	let opener: HTMLElement | null = null;
 	const canOpenVault = $derived(Boolean(workspace.remote.phone?.openVault));
+	$effect(() => {
+		if (!account.signedIn) {
+			resolvedPreviewHost = undefined;
+			return;
+		}
+		const direct = workspace.bridge?.projectPreviewHost;
+		if (direct) {
+			resolvedPreviewHost = direct;
+			return;
+		}
+		const read = workspace.bridge?.readProjectPreviewHost;
+		if (!read) {
+			resolvedPreviewHost = undefined;
+			return;
+		}
+		let active = true;
+		void read()
+			.then((host) => {
+				if (active) resolvedPreviewHost = host;
+			})
+			.catch(() => {
+				if (active) resolvedPreviewHost = undefined;
+			});
+		return () => {
+			active = false;
+		};
+	});
 	const view = $derived(
 		desktopHomeView(source.home, workspace, {
 			settled: source.settled,
 			now: source.now,
-			surface
+			surface,
+			projectPreviewHost: account.signedIn
+				? (workspace.bridge?.projectPreviewHost ?? resolvedPreviewHost)
+				: undefined
 		})
 	);
 	const refreshVault = () =>

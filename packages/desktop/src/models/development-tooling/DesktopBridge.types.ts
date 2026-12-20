@@ -181,6 +181,10 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	prototypeRequest?: NativePrototypeRequest;
 	projectPreviewRequest?: NativeProjectPreviewRequest;
+	/** Lowercase hostname of the current trusted Hub account origin, when signed in. */
+	projectPreviewHost?: string;
+	/** Electron preload reader for the signed-in Hub account hostname. */
+	readProjectPreviewHost?(): Promise<string | undefined>;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;

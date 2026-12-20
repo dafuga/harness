@@ -30,6 +30,7 @@ import {
 	replyLimit
 } from './capacitorAccountCodec';
 import { parsePreviewNativeReply, projectPreviewCall } from './projectPreviewCall';
+import { readPreviewHost } from './projectPreviewValidation';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
@@ -48,6 +49,20 @@ function deniedBy(cause: unknown): boolean {
 	const status = (cause as { status?: unknown } | null)?.status;
 	return typeof status === 'number' && denying.includes(status);
 }
+const isHttpOk = (status: number) => status >= 200 && status < 300;
+const statusPreviewHost = (raw: unknown, state: NativeHostedStatus['state']) =>
+	state === 'signed-in'
+		? readPreviewHost((raw as { projectPreviewHost?: unknown } | null)?.projectPreviewHost)
+		: undefined;
+const defineAccountProps = (
+	bridge: DesktopBridge,
+	overview: () => (() => Promise<OverviewSnapshot>) | undefined,
+	host: () => string | undefined
+) =>
+	Object.defineProperties(bridge, {
+		projectOverview: { enumerable: true, get: overview },
+		projectPreviewHost: { enumerable: true, get: host }
+	});
 /** A 403 of a project path clears those projects; the overview's own 403 only withdraws its offer. */
 function projectDenied(call: AccountNativeCall, status: number): boolean {
 	return (
@@ -95,12 +110,11 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 }
 /** This phone's Hub account bridge. Credentials stay in the native plugin; calls go to the Hub API. */
 export class CapacitorAccountAdapter {
-	/** Counts every change of account; an answer asked for before one is not used. */
 	private generation = 0;
 	private known: NativeHostedStatus | null = null;
 	private listeners = new Set<(event: CacheStatus) => void>();
-	/** The generation in which the Hub denied the overview; the offer stays withdrawn until the account changes. */
 	private refusedAt: number | null = null;
+	private previewHost: string | undefined;
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
 	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
 	readonly outgoing: HomeOutgoingSource = {
@@ -123,13 +137,14 @@ export class CapacitorAccountAdapter {
 			connectHosted: (input) => this.account(() => this.config.plugin.connect(input)),
 			disconnectHosted: () => this.disconnect()
 		};
-		return Object.defineProperty(bridge, 'projectOverview', {
-			enumerable: true,
-			get: () =>
+		return defineAccountProps(
+			bridge,
+			() =>
 				this.known?.state === 'signed-in' && this.refusedAt !== this.generation
 					? () => this.overview()
-					: undefined
-		});
+					: undefined,
+			() => this.previewHost
+		);
 	}
 
 	/** One fixed owner overview GET; refusals or switched accounts yield unavailable. */
@@ -145,7 +160,6 @@ export class CapacitorAccountAdapter {
 		}
 	}
 
-	/** Current shared projects for this account when the Hub offers collaboration. */
 	private async listProjects(shared: DesktopBridge): Promise<DesktopProject[]> {
 		const known = this.known ?? (await this.account(() => this.config.plugin.status()));
 		if (known.state !== 'signed-in') return [];
@@ -153,13 +167,13 @@ export class CapacitorAccountAdapter {
 		const listed = await listAccountProjects(shared);
 		return asked === this.generation ? listed : [];
 	}
-
-	/** Each status is the last one known; another person or state starts a new generation. */
 	private async account(ask: () => Promise<AccountNativeStatus>): Promise<NativeHostedStatus> {
 		const asked = this.generation;
 		let status: NativeHostedStatus;
+		let raw: AccountNativeStatus;
 		try {
-			status = publicStatus(await ask());
+			raw = await ask();
+			status = publicStatus(raw);
 		} catch (cause) {
 			if (asked !== this.generation) return this.known!;
 			const error = refusal(cause);
@@ -172,11 +186,11 @@ export class CapacitorAccountAdapter {
 		const before = principal(known);
 		if (accountIdentity(status) !== accountIdentity(known)) this.generation++;
 		this.known = status;
+		this.previewHost = statusPreviewHost(raw, status.state);
 		if (before !== null && before !== principal(status)) this.denied();
 		return status;
 	}
 
-	/** The page forgets the account before the plugin ends it, so nothing more is listed for it. */
 	private disconnect(): Promise<NativeHostedStatus> {
 		this.ended();
 		return this.account(() => this.config.plugin.disconnect());
@@ -184,15 +198,13 @@ export class CapacitorAccountAdapter {
 
 	private ended(): void {
 		this.generation++;
+		this.previewHost = undefined;
 		this.known = { configured: this.known?.configured ?? true, state: 'signed-out' };
 		this.denied();
 	}
-
 	private denied(projectId = everyProject): void {
 		this.listeners.forEach((listener) => listener({ projectId, status: 'denied' }));
 	}
-
-	/** One call through the plugin. A refusal of the Hub is an error with its status, as in a browser. */
 	private async send(call: AccountNativeCall, raw = false): Promise<AccountNativeReply> {
 		const asked = this.generation;
 		let reply: AccountNativeReply;
@@ -205,9 +217,13 @@ export class CapacitorAccountAdapter {
 		}
 		if (asked !== this.generation) throw failure(401, 'superseded', changed);
 		if (reply.status === 401) this.ended();
+		if (raw) return reply;
+		return this.checkedReply(call, reply);
+	}
+	private checkedReply(call: AccountNativeCall, reply: AccountNativeReply): AccountNativeReply {
 		if (projectDenied(call, reply.status))
 			this.denied(/^\/api\/projects\/([^/]+)/.exec(call.path)?.[1]);
-		if (raw || (reply.status >= 200 && reply.status < 300)) return reply;
+		if (isHttpOk(reply.status)) return reply;
 		throw refused(reply);
 	}
 }

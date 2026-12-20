@@ -187,3 +187,14 @@ test('exposes projectPreviewRequest from the Hub account bridge only', () => {
 		service({}, { projectPreviewRequest: macRequest } as unknown as Methods).projectPreviewRequest
 	).toBeUndefined();
 });
+
+test('exposes projectPreviewHost from the Hub account bridge only', () => {
+	const bridge = service(
+		{ projectPreviewHost: 'hub.example.test' } as unknown as Methods,
+		{ projectPreviewHost: 'mac.local' } as unknown as Methods
+	);
+	expect(bridge.projectPreviewHost).toBe('hub.example.test');
+	expect(
+		service({}, { projectPreviewHost: 'mac.local' } as unknown as Methods).projectPreviewHost
+	).toBeUndefined();
+});
