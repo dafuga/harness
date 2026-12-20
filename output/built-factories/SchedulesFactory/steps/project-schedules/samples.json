@@ -1,0 +1,94 @@
+{
+	"project-schedules:call": {
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon"
+			},
+			{
+				"id": "rem-2",
+				"title": "Call the client",
+				"dueAt": "2026-12-22T15:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"recurrence": {
+					"freq": "weekly",
+					"interval": 1
+				}
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon"
+			},
+			{
+				"id": "job-2",
+				"title": "Weekly report",
+				"nextRunAt": "2026-12-27T09:00:00Z",
+				"recurrence": {
+					"freq": "weekly",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T08:00:00Z",
+		"input-receipts": [
+			{
+				"id": "receipt-rem-1",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"status": "pending",
+				"selectedActionId": "act-rem-1"
+			},
+			{
+				"id": "receipt-job-1",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"status": "pending",
+				"selectedActionId": "act-job-1"
+			}
+		]
+	},
+	"project-schedules:failure": {
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon"
+			}
+		],
+		"now": "2026-12-20T08:00:00Z",
+		"input-receipts": [
+			{
+				"id": "receipt-rem-1",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"status": "pending",
+				"selectedActionId": "act-rem-1"
+			}
+		]
+	}
+}
