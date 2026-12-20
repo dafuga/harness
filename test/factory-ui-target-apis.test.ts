@@ -129,6 +129,59 @@ test('refuses arbitrary paths, bad pins and ambiguous identities without followi
 				read(repo.root, repo.git('rev-parse', 'HEAD'), [{ ...row, path: p, target: p }])
 			).toThrow();
 	}));
+const siblingPath = 'packages/example/src/shared/Frame.svelte';
+const siblingRow = {
+	part: 'card',
+	path: siblingPath,
+	target: siblingPath,
+	componentName: 'Frame',
+	content: 'design only',
+	sharedDependencies: [],
+	planSha256: 'c'.repeat(64)
+};
+const rowsTypes =
+	'export interface FrameRow {\n\ttitle: string;\n\tdueLabel?: string;\n\tonDone?(event: MouseEvent): void;\n}';
+const frameTypes =
+	"import type { Snippet } from 'svelte';\nimport type { FrameRow } from './rows.types';\nexport type { FrameRow };\nexport type Mode = 'list' | 'grid';\nexport interface FrameProps {\n\theading: string;\n\trows: FrameRow[];\n\tmode: Mode;\n\tcount?: string | number;\n\tonOpen?: () => void;\n\tchildren?: Snippet;\n}";
+function pinSibling({ root, git }: TemporaryRepo, rows = rowsTypes) {
+	mkdirSync(dirname(join(root, siblingPath)), { recursive: true });
+	writeFileSync(
+		join(root, siblingPath),
+		'<script lang="ts">\nimport type { FrameProps } from \'./Frame.types\';\nlet { heading, rows, mode, count, onOpen, children }: FrameProps = $props();\n</script>'
+	);
+	writeFileSync(join(root, 'packages/example/src/shared/Frame.types.ts'), frameTypes);
+	writeFileSync(join(root, 'packages/example/src/shared/rows.types.ts'), rows);
+	git('add', '--', 'packages/example');
+	git('commit', '-qm', 'pin sibling');
+	return git('rev-parse', 'HEAD');
+}
+test('resolves sibling .types contracts, transitive named deps, functions and unions on the pinned blob', () =>
+	withTempRepo((repo) => {
+		const commit = pinSibling(repo);
+		const facts = read(repo.root, commit, [siblingRow]);
+		expect(facts).toMatchObject([
+			{
+				path: siblingPath,
+				props: [
+					{ name: 'heading', type: 'string', optional: false },
+					{
+						name: 'rows',
+						type: '{ title: string; dueLabel?: string; onDone?: (MouseEvent) => void }[]',
+						optional: false
+					},
+					{ name: 'mode', type: '"grid" | "list"', optional: false },
+					{ name: 'count', type: 'number | string', optional: true },
+					{ name: 'onOpen', type: '() => void', optional: true },
+					{ name: 'children', type: 'Snippet', optional: true }
+				]
+			}
+		]);
+		// A changed sibling declaration at a new pin is read from that pin, never the worktree.
+		pinSibling(repo, rowsTypes.replace('dueLabel?:', 'dueLabel:'));
+		const changed = read(repo.root, repo.git('rev-parse', 'HEAD'), [siblingRow]);
+		expect(JSON.stringify(changed)).toContain('dueLabel: string');
+		expect(JSON.stringify(changed)).not.toContain('dueLabel?:');
+	}));
 test('new files add no API facts and imported type names never trigger reads', () =>
 	withTempRepo((repo) => {
 		const commit = pin(
