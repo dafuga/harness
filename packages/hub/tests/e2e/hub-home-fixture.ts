@@ -12,7 +12,7 @@ import {
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-import { fit, liveWorkspaceFixture, openTasks, workspaceDialog } from './hub-workspace-fixture';
+import { fit, liveWorkspaceFixture, openTasks, workspacePage } from './hub-workspace-fixture';
 
 export { fit };
 
@@ -157,24 +157,16 @@ export async function unavailableHome(
 		'href',
 		'/downloads/Harness-mac-arm64.zip'
 	);
-	const opener = await workspaceDialog(page, 'Projects');
-	const dialog = page.getByRole('dialog', { name: 'Projects', exact: true });
-	await expect(dialog.getByText('Loading projects…')).toHaveCount(0);
+	await workspacePage(page, 'Projects');
+	const projects = page.getByRole('region', { name: 'Projects', exact: true });
+	await expect(projects.getByText('Shared projects unavailable.')).toBeVisible();
 	await capture('projects');
 	fixture.release();
 	await disableCollaboration(page, browserErrors, baseURL!);
-	await dialog.getByRole('button', { name: 'Try again' }).click();
-	if (fixture.snapshot.overview.status !== 'ready')
-		throw new Error('Expected a ready Tracker fixture');
-	const name = fixture.snapshot.overview.projects[0].agent;
-	await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible();
-	await expect(dialog.getByRole('link', { name: 'Open Project Overview' })).toHaveAttribute(
-		'href',
-		'/tracker-overview'
-	);
+	await Promise.all([waitForHubStatus(page, '/api/projects', 200), page.goto('/projects')]);
+	await expect(projects.getByText('Shared projects unavailable.')).toHaveCount(0);
+	await expect(projects.getByRole('group', { name: 'Choose a project' })).toBeVisible();
 	await capture('projects-recovered');
-	await page.keyboard.press('Escape');
-	await expect(opener).toBeFocused();
 }
 
 export const needsYouSizes = {

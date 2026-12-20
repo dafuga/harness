@@ -68,7 +68,7 @@ test('the phone header is one row with a Menu button that holds the account link
 		await expect(link).toBeVisible();
 		expect((await box(link)).height).toBeGreaterThanOrEqual(touchTarget);
 	}
-	const signOut = dialog.getByRole('button', { name: 'Sign out', exact: true });
+	const signOut = dialog.getByRole('button', { name: 'Log out', exact: true });
 	await expect(signOut).toBeVisible();
 	expect((await box(signOut)).height).toBeGreaterThanOrEqual(touchTarget);
 	await expect(dialog.getByText('Ada Example', { exact: true })).toBeVisible();

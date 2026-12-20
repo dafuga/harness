@@ -220,7 +220,7 @@ test('sign-out clears Home cache and another account cannot restore it', async (
 		await expect(account).toContainText(owner.name);
 		await expect(page.getByText('Ship harbor?', { exact: true }).first()).toBeVisible();
 		await account.click();
-		await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+		await page.getByRole('button', { name: 'Log out', exact: true }).click();
 		await expect(account).toHaveCount(0);
 
 		fixture.state.signedIn = true;

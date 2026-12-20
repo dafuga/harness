@@ -3,7 +3,6 @@
 <!-- @harness-uid u_6kpzjxqlbp -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { resolve } from '$app/paths';
 	import Modal from '$reports/components/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import ProjectOverview from '$reports/components/projects-sessions/project-overview/ProjectOverview.svelte';
@@ -122,14 +121,6 @@
 					</hx-button>
 				{:else if selected === 'projects' && view.native}
 					{@render projectActions?.()}
-				{:else if selected === 'projects' && view.trackerProjects && !view.native}
-					<hx-a class="po-action" href={resolve('/tracker-overview' as '/')}
-						>Open Project Overview</hx-a
-					>
-				{:else if selected === 'projects' && !view.projectsFailed && !view.native}
-					<hx-a class="po-action hh-primary" href={resolve('/projects' as '/')}
-						>Manage projects</hx-a
-					>
 				{/if}
 			{/snippet}
 			{#key selected}

@@ -27,13 +27,11 @@
 	let {
 		view,
 		readProject,
-		readExplorer,
-		overview
+		readExplorer
 	}: {
 		view: HomeView;
 		readProject?: ReadHomeProject;
 		readExplorer?: () => Promise<ProjectPart[]>;
-		overview: () => void;
 	} = $props();
 	let capture = $state.raw<ProjectPart>();
 	let selection = $state<Selection>();
@@ -144,7 +142,6 @@
 						>{tab}</hx-button
 					>
 				{/each}
-				<hx-button type="button" onclick={overview}>Overview</hx-button>
 			</hx-div>
 			{#if filter && category !== 'Pages'}
 				<hx-button

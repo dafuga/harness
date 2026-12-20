@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubProjectFactoriesPage from '../../../src/built/pages/HubProjectFactoriesPage.svelte';
@@ -21,9 +22,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	expect(snapshot.counts.completeFactories).toBe(snapshot.counts.factories);
 	expect(snapshot.components.filter((c) => c.usedBy.length === 0)).toEqual([]);
 	expect(snapshot.components.some((c) => c.name === 'FeedbackWidget')).toBe(false);
-	expect(snapshot.components.find((c) => c.name === 'HubAppShell')?.usedBy).toEqual(
-		expect.arrayContaining(['/explore', '/tasks'])
-	);
+	expect(snapshot.components.flatMap((c) => c.usedBy)).not.toContain('/explore');
 });
 
 test('HubProjectFactoriesPage renders Hub operations and Build pipeline sections with counts and Used by', () => {
@@ -37,4 +36,25 @@ test('HubProjectFactoriesPage renders Hub operations and Build pipeline sections
 	expect(body).toContain('ExplorerFactory');
 	expect(body).toContain('TasksFactory');
 	expect(body).toContain('Used by: HubTasksDuetPage');
+});
+
+test('the Hub has one workspace and no standalone legacy or demo screens', () => {
+	const routes = new URL('../../../src/routes/', import.meta.url);
+	for (const path of [
+		'(accounts-access)/devices',
+		'x-feed',
+		'tracker-overview',
+		'explore',
+		'invite/[projectId]/[invitationId]',
+		'projects/[projectId]/harness/[...path]',
+		'projects/[projectId]/members',
+		'projects/[projectId]/designs/[[canvas]]'
+	]) {
+		expect(existsSync(new URL(path + '/+page.svelte', routes)), path).toBe(false);
+	}
+	for (const page of ['projects', 'settings', 'tasks', 'reminders']) {
+		const route = readFileSync(new URL(page + '/+page.svelte', routes), 'utf8');
+		expect(route).toContain('<HubRootPage defaultPage="' + page + '"');
+		expect(route).not.toContain('demo');
+	}
 });

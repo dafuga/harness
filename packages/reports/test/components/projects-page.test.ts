@@ -105,7 +105,6 @@ function page(data: Partial<typeof view>, catalog = false) {
 	return render(ProjectsPage, {
 		props: {
 			view: { ...view, ...data },
-			overview: () => {},
 			readExplorer: catalog ? async () => parts('') : undefined
 		}
 	}).body;

@@ -2,7 +2,6 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_mzioqvigck -->
 <script lang="ts">
-	import { base, resolve } from '$app/paths';
 	import { shortCommit } from '$reports/helpers/strings/shortCommit';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import { stateLabel } from '$reports/components/projects-sessions/project-overview/projectOverviewPresentation';
@@ -36,9 +35,6 @@
 	}
 	const noActivity = $derived(view.trackerConnected ? 'No Tracker activity · 0 need you' : '');
 
-	function trackerHref(name: string) {
-		return `${base}${view.native ? '/tracker' : '/tracker-overview'}?${new URLSearchParams({ project: name })}`;
-	}
 </script>
 
 {#each notices as notice (notice)}
@@ -61,37 +57,11 @@
 							><hx-code>{shortCommit(change.hash)}</hx-code>
 							{relativeWhen(change.authoredAt, view.now)}</hx-span
 						>{/if}
-					{#if view.native}
-						<hx-button
-							type="button"
-							class="po-action"
-							aria-label={`Open ${project.name}`}
-							disabled={view.native.projectBusy}
-							onclick={() => view.native?.openProject(project.id)}>Open</hx-button
-						>
-					{:else}
-						<hx-a
-							class="po-action"
-							aria-label={`Open ${project.name}`}
-							href={resolve(`/projects/${encodeURIComponent(project.id)}/harness/pages` as '/')}
-							>Open</hx-a
-						>
-					{/if}
 				{/snippet}
 			</HubHomeRow>
 		{/each}
 		{#each separate as project (project.name)}
-			<HubHomeRow title={project.name} meta={detail(project)}>
-				{#snippet trailing()}
-					<!-- Both apps supply a fixed route and a URL-encoded project name. -->
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<hx-a
-						class="po-action"
-						aria-label={`Open ${project.name}`}
-						href={trackerHref(project.name)}>Open</hx-a
-					>
-				{/snippet}
-			</HubHomeRow>
+			<HubHomeRow title={project.name} meta={detail(project)} />
 		{/each}
 	</hx-ul>
 {:else if available === null}

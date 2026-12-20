@@ -63,13 +63,8 @@ export async function workspacePage(
 	await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 }
 
-export async function openDialog(page: Page, title: 'Quota' | 'Projects') {
-	if (title === 'Quota') {
-		await page.getByRole('button', { name: /^Quota,/ }).click();
-	} else {
-		await workspacePage(page, 'Projects');
-		await page.getByRole('button', { name: 'Overview', exact: true }).click();
-	}
+export async function openDialog(page: Page, title: 'Quota') {
+	await page.getByRole('button', { name: /^Quota,/ }).click();
 	const dialog = page.getByRole('dialog', { name: title, exact: true });
 	await expect(dialog).toBeVisible();
 	return dialog;
