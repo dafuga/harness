@@ -126,9 +126,10 @@ export function buildImportReview(input: {
 	writable: boolean;
 	latestRevision: string;
 	comment?: Review['comment'];
+	sendToSession?: Review['sendToSession'];
 	native?: PrototypeRequest;
 }): Review {
-	const { detail, writable, latestRevision, comment } = input;
+	const { detail, writable, latestRevision, comment, sendToSession } = input;
 	return {
 		images: [],
 		html: detail.html,
@@ -146,6 +147,7 @@ export function buildImportReview(input: {
 		image: async () => {
 			throw new Error('Prototype uses interactive HTML');
 		},
-		comment: writable ? comment : undefined
+		comment: writable ? comment : undefined,
+		sendToSession: writable ? sendToSession : undefined
 	};
 }

@@ -12,6 +12,7 @@ import {
 	verifyImportRevisionDetail
 } from './prototypeImports';
 import type { importComment } from './prototypeImports';
+import { createImportSessionSender, type ImportSessionOptions } from './prototypeSessionComment';
 import type {
 	PrototypeImportHistory,
 	PrototypeImportSummary,
@@ -19,6 +20,8 @@ import type {
 	PrototypeRevisionRequest,
 	Review
 } from './prototypeReview.types';
+
+export type { ImportSessionOptions };
 
 const scope = z.strictObject({
 	projectId: z.uuid(),
@@ -120,25 +123,28 @@ export class PrototypesFactory {
 		return verifyImportHistory(raw, target);
 	}
 
-	async readImport(project: string, native?: PrototypeRequest): Promise<Review> {
+	async readImport(
+		project: string,
+		native?: PrototypeRequest,
+		options?: ImportSessionOptions
+	): Promise<Review> {
 		const target = slug.parse(project);
 		const url = IMPORTS_PATH + '?project=' + encodeURIComponent(target);
 		const raw = native
 			? await native({ method: 'GET', project: target })
 			: await readImportJson(await this.send(url, getInit));
 		const detail = await verifyImportDetail(raw, target);
-		return buildImportReview({
-			detail,
-			writable: true,
-			latestRevision: detail.revision,
-			comment: this.importCommenter(detail.project, detail.revision, native)
-		});
+		const sendToSession = this.sessionSender(detail.project, detail.revision, native, options);
+		const comment = this.importCommenter(detail.project, detail.revision, native);
+		const latestRevision = detail.revision;
+		return buildImportReview({ detail, writable: true, latestRevision, sendToSession, comment });
 	}
 
 	async readImportRevision(
 		project: string,
 		rev: string,
-		native?: PrototypeRevisionRequest
+		native?: PrototypeRevisionRequest,
+		options?: ImportSessionOptions
 	): Promise<Review> {
 		const target = slug.parse(project);
 		const expected = revision.parse(rev);
@@ -147,11 +153,24 @@ export class PrototypesFactory {
 			? await native({ method: 'GET', project: target, revision: expected })
 			: await readImportJson(await this.send(url, getInit));
 		const detail = await verifyImportRevisionDetail(raw, target, expected);
-		return buildImportReview({
-			detail,
-			writable: detail.latest,
-			latestRevision: detail.latestRevision,
-			comment: this.importCommenter(detail.project, detail.revision, native)
+		const sendToSession = this.sessionSender(detail.project, detail.revision, native, options);
+		const comment = this.importCommenter(detail.project, detail.revision, native);
+		const { latest: writable, latestRevision } = detail;
+		return buildImportReview({ detail, writable, latestRevision, sendToSession, comment });
+	}
+
+	private sessionSender(
+		project: string,
+		rev: string,
+		native?: PrototypeRequest,
+		options?: ImportSessionOptions
+	) {
+		return createImportSessionSender({
+			project,
+			revision: rev,
+			fallbackFetch: this.send,
+			native,
+			options
 		});
 	}
 
