@@ -180,3 +180,32 @@ test('MOCK Duet pulls the task, alerts Chief of Staff and reads the thread reply
 		await sink.stop();
 	}
 });
+
+test('a malformed task batch never gets a successful receipt or advances the cursor', async () => {
+	const node = 'dcnuc3';
+	const secret = chiefTestTokens.spokeSecret;
+	const hub = await startHubWorker({
+		node: 'cloudflare-hub',
+		dbId: 'cf-hub-db-1',
+		syncSecret: '',
+		nodeSecrets: { [nodeSecretEnvKey(node)]: secret }
+	});
+	try {
+		const send = (ops: unknown) =>
+			hub.send({
+				method: 'POST',
+				path: '/sync/push',
+				node,
+				secret,
+				text: JSON.stringify({ node, ops })
+			});
+		for (const invalid of [{}, null, 'wrong', undefined]) {
+			expect((await send(invalid)).status).toBe(400);
+		}
+		expect((await send([])).status).toBe(200);
+		const page = await chiefTestClient(hub).spoke('GET', '/sync/pull?since=0');
+		expect(page).toMatchObject({ ops: [], last: 0, max: 0 });
+	} finally {
+		await hub.stop();
+	}
+});

@@ -1,3 +1,8 @@
+import { routePhoneReplica } from '../phone-replica/phoneReplicaRoutes';
+import type {
+	PhoneReplicaCaller,
+	PhoneReplicaRouteContext
+} from '../phone-replica/phoneReplica.types';
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
 import { routeChiefSync } from '../chief/chiefRoutes';
 import type { ChiefAlertsService } from '../chief/ChiefAlertsService';
@@ -17,6 +22,30 @@ import {
 	recordFleetTelemetry
 } from './hubRoutes';
 import { TrackerHubPolls } from './TrackerHubPolls';
+
+/**
+ * Bind task operations to the verified caller for one request. Only the legacy shared
+ * sync authority can relay multiple nodes. Phone writes always require a scoped peer.
+ */
+export function TasksServerFactory(store: TrackerHubStore, caller: PhoneReplicaCaller) {
+	const { peer, scoped } = caller;
+	return {
+		push(body: string) {
+			if (scoped && (!peer || peer === '?')) return unauthorized();
+			return receiveJournalPush(store, body, scoped ? peer : undefined);
+		},
+		pull(polls: TrackerHubPolls, query: URLSearchParams, signal: AbortSignal) {
+			return readJournalPage(store, polls, query, signal);
+		},
+		phone(
+			input: { request: Request; pathAndQuery: string; body: string },
+			context: PhoneReplicaRouteContext
+		) {
+			if (!scoped || !peer || peer === '?') return unauthorized();
+			return routePhoneReplica({ ...input, caller: { peer, scoped } }, context);
+		}
+	};
+}
 
 /** Serves the Tracker sync protocol inside the Durable Object, for callers the Worker verified. */
 export class TrackerHubRouter {
@@ -109,9 +138,9 @@ function routeSync(
 ): Response | Promise<Response> {
 	switch (`${ctx.request.method} ${ctx.path}`) {
 		case 'POST /sync/push':
-			return receiveJournalPush(store, ctx.body, ctx.sender.scoped ? ctx.sender.peer : undefined);
+			return TasksServerFactory(store, ctx.sender).push(ctx.body);
 		case 'GET /sync/pull':
-			return readJournalPage(store, polls, ctx.query, ctx.request.signal);
+			return TasksServerFactory(store, ctx.sender).pull(polls, ctx.query, ctx.request.signal);
 		case 'GET /sync/health':
 			return trackerHubResponse(200, {
 				ok: true,
