@@ -49,7 +49,15 @@
 		/>
 		{#if !saved}<hx-p role="alert">This choice will reset when the app closes.</hx-p>{/if}
 	</ListGroup>
-	<AppearanceSettings />
+	<ListGroup title="Appearance">
+		<hx-div class="colours">
+			<hx-div>
+				<hx-strong>Colours</hx-strong>
+				<hx-p>Applies to this device only. System follows its light or dark setting.</hx-p>
+			</hx-div>
+			<AppearanceSettings />
+		</hx-div>
+	</ListGroup>
 	{#if settingsPanel}{@render settingsPanel()}{/if}
 	{@render children?.()}
 </hx-div>
@@ -59,7 +67,7 @@
 		padding-bottom: var(--hx-layout-bar-clearance-phone);
 	}
 
-	.settings :global(:is(.appearance-settings, .hub-list, .hh-notify)) {
+	.settings :global(:is(.hub-list, .hh-notify)) {
 		min-width: 0;
 		padding: var(--hx-space-16);
 		background: var(--oh-card);
@@ -67,8 +75,27 @@
 		border-radius: var(--hx-radius-panel);
 	}
 
-	.settings :global(.appearance-settings) {
-		grid-template-columns: minmax(0, 1fr);
+	.colours {
+		display: grid;
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding-block: var(--hx-space-8);
+	}
+
+	.colours p {
+		margin-top: var(--hx-space-4);
+	}
+
+	/* The workspace supplies the heading and guidance. Keep the shared picker and save alert. */
+	.colours :global(.appearance-settings) {
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.colours :global(.appearance-settings > :is(h2, small)) {
+		display: none;
 	}
 
 	.settings :global(:is(.appearance-choice, .setting [role='group'])) {
@@ -119,19 +146,9 @@
 			order: 1;
 		}
 
-		.settings :global(.appearance-settings) {
+		.colours {
 			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: center;
-			row-gap: var(--hx-space-4);
-		}
-
-		.settings :global(.appearance-settings h2) {
-			padding: 0;
-			border: 0;
-		}
-
-		.settings :global(.appearance-choice) {
-			grid-area: 1 / 2 / 3;
+			padding-block: var(--hx-space-12);
 		}
 	}
 
@@ -157,7 +174,7 @@
 	}
 
 	@media (max-width: 719px) {
-		.settings :global(:is(.appearance-settings, .hub-list, .hh-notify)) {
+		.settings :global(:is(.hub-list, .hh-notify)) {
 			padding: var(--hx-space-12);
 		}
 
