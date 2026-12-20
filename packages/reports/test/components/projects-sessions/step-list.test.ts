@@ -29,6 +29,11 @@ test('plan preview caps the list at three while detail keeps every step in sourc
 	expect(preview).toContain('Show 4 steps');
 	expect(preview).not.toContain('Publish build');
 	const { body } = render(HubHomePlanDetail, { props: { plan, close() {} } });
+	expect(body).toContain('data-harness-component="detail-panel"');
+	expect(body).toContain('data-panel-kind="plan"');
+	expect(body).toContain('aria-label="Back"');
+	expect(body).toContain('aria-label="Close"');
+	expect(body).toContain('Hub · In progress');
 	expect(body).toContain('2 of 4 complete');
 	expect(body).toContain('In progress');
 	for (const [html, expected] of [

@@ -83,3 +83,27 @@ test('removing a group hands its id to onRemoveChannel and reports a failure ins
 	};
 	expect(await removeChannel('family-chess', failing)).toBe(false);
 });
+
+test('agent detail reuses DetailPanel with Back, Close, Open chat action, and privacy footer', () => {
+	const renderDetail = (onClose?: () => void) =>
+		markup(HubAgentDetailPage, {
+			agent: detail,
+			onBack: noop,
+			onClose,
+			onOpenChat: noop,
+			onAddTool: noop,
+			onAddChannel: noop,
+			onRemoveChannel: async () => {}
+		});
+	for (const body of [renderDetail(), renderDetail(noop)]) {
+		expect(body).toContain('data-harness-component="detail-panel"');
+		expect(body).toContain('data-panel-kind="agent"');
+		expect(body).toContain('aria-label="Back to agents"');
+		expect(body).toContain('aria-label="Close"');
+		expect(body).toContain('Follows 1 person · 3 tools · in 2 channels');
+		expect(body).toContain('data-area="personal"');
+		expect(body).toContain('hx-detail-panel-actions');
+		expect(body).toContain('>Open chat<');
+		expect(body).toContain('hx-detail-panel-foot');
+	}
+});
