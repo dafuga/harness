@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T10:43:08.082Z","name":"vb5yep-lease-progress","goal":"Keep renewing current grants under repeated journal advances without extending expired authority","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T10:43:10.974Z","loop":"vb5yep-lease-progress","step":"spec","evidence":"Six consecutive waves of child job retries preceded loss of starts despite active supervisor."}
+{"event":"step.completed","timestamp":"2026-12-20T10:43:14.117Z","loop":"vb5yep-lease-progress","step":"coverage","evidence":"Existing fixture advances once. Exercise six moving cursors, final success and zero pending-push reads for guard checks."}
