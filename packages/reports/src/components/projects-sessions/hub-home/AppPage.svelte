@@ -171,6 +171,7 @@
 		/>
 		<hx-div class="ap-layout" class:ap-with-comments={commentsOpen}>
 			<AppWindow
+				projectId={p.projectId}
 				environment={activeEnv}
 				allowedHosts={p.allowedHosts}
 				{screenSize}
