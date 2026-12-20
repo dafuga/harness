@@ -1,10 +1,11 @@
+import type { PageSpeedData } from './pageSpeedProjection.types';
 import type { Review } from './prototypeReview.types';
 import type { ExplorerPartContract } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 
 export type ProjectCategory = 'Pages' | 'Components' | 'Factories';
 export type ProjectTab = ProjectCategory | 'Overview';
 
-export type PageMeasurements = import('./pageSpeedProjection.types').PageSpeedData;
+export type PageMeasurements = PageSpeedData;
 
 export type ProjectPart = {
 	pageSpeed?: PageMeasurements;

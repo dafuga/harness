@@ -137,7 +137,9 @@ describe('VersionPicker rendering', () => {
 		expect(html).toContain('Not live yet');
 		expect(html).toContain('is-disabled');
 	});
+});
 
+describe('VersionPicker builds and prototypes', () => {
 	test('renders builds tab with deployed pill and unavailable fallback button', () => {
 		const html = render(VersionPicker, {
 			props: {

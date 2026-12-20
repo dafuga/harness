@@ -5,11 +5,9 @@ import {
 	type SearchKindFilter,
 	type SearchOpenedItem,
 	type SearchQueryInput,
-	type SearchRemoteResponse,
 	type SearchResultGroup,
 	type SearchResultItem,
-	type SearchState,
-	type SearchStorage
+	type SearchState
 } from './SearchFactory.types';
 
 export const SEARCH_OPENED_LAST_KEY = 'harness-hub-search-opened-last';
@@ -41,7 +39,6 @@ export const SEARCH_KIND_LABELS: Record<SearchKind, string> = {
 export const isSearchKind = (v: unknown): v is SearchKind =>
 	typeof v === 'string' && (SEARCH_KINDS as readonly string[]).includes(v);
 const optString = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
-const trimField = (v: Record<string, unknown>, k: string): string => (optString(v[k]) ?? '').trim();
 const SAFE_ACTION_RE =
 	/^(task|proj|app|part|plan|scm|apo|agent|computer|srem|sjob|vreq|go):[^\r\n]+$/;
 export const foldSearchText = (s: string): string =>
@@ -137,95 +134,10 @@ const SAFE_OPENED_ROUTE = /^\/(?![/\\])[^\r\n\\]*$/;
 /** Returns true only for safe relative internal Hub routes (no scheme, protocol-relative, or backslash). */
 export const isSafeSearchRoute = (route?: string): route is string =>
 	Boolean(route && SAFE_OPENED_ROUTE.test(route.trim()) && !route.includes('://'));
-const safeAction = (raw?: string): string | undefined => {
-	const v = raw?.trim();
-	return v && SAFE_ACTION_RE.test(v) ? v : undefined;
-};
-const optMeta = (v: Record<string, unknown>) => {
-	const project = optString(v.project);
-	const route = optString(v.route)?.trim();
-	const action = safeAction(optString(v.action));
-	return {
-		...(project ? { project } : {}),
-		...(isSafeSearchRoute(route) ? { route } : {}),
-		...(action ? { action } : {})
-	};
-};
-function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
-	if (!raw || typeof raw !== 'object') return null;
-	const v = raw as Record<string, unknown>;
-	const id = trimField(v, 'id');
-	const title = trimField(v, 'title');
-	if (!isSearchKind(v.kind) || !id || !title) return null;
-	return { id, kind: v.kind, title, openedAt: optString(v.openedAt) ?? '', ...optMeta(v) };
-}
+import { loadOpenedLast, recordOpenedItem } from './SearchFactory.storage';
+export { loadOpenedLast, recordOpenedItem } from './SearchFactory.storage';
 
-export function loadOpenedLast(
-	storage?: SearchStorage | null,
-	accountId?: string | null
-): SearchOpenedItem[] {
-	const key = openedLastStorageKey(accountId);
-	if (!key) return [];
-	try {
-		const raw = JSON.parse(storage?.getItem(key) ?? 'null');
-		if (!Array.isArray(raw)) return [];
-		return raw
-			.map(normalizeOpenedItem)
-			.filter((e): e is SearchOpenedItem => e !== null)
-			.slice(0, 5);
-	} catch {
-		return [];
-	}
-}
-export function recordOpenedItem(
-	item: SearchResultItem | SearchOpenedItem,
-	current: readonly SearchOpenedItem[],
-	storage?: SearchStorage | null,
-	opts: { nowIso?: string; accountId?: string | null } = {}
-): SearchOpenedItem[] {
-	const safe = normalizeOpenedItem({ ...item, openedAt: opts.nowIso ?? new Date().toISOString() });
-	if (!safe) return [...current];
-	const next = [
-		safe,
-		...current.filter((e) => `${e.kind}:${e.id}` !== `${safe.kind}:${safe.id}`)
-	].slice(0, 5);
-	const key = openedLastStorageKey(opts.accountId);
-	try {
-		if (key) storage?.setItem(key, JSON.stringify(next));
-	} catch {
-		/* ignore */
-	}
-	return next;
-}
-
-const OFFLINE_FLAGS = { offlineFallback: true, indexBehind: false, catchUpScheduled: false };
-const flattenRemote = (r: SearchRemoteResponse): SearchResultItem[] =>
-	r.results ?? r.groups?.flatMap((g) => g.items) ?? [];
-function buildState(
-	input: Required<Pick<SearchQueryInput, 'text' | 'kind'>>,
-	groups: SearchResultGroup[],
-	openedLast: SearchOpenedItem[],
-	flags: { offlineFallback: boolean; indexBehind: boolean; catchUpScheduled: boolean }
-): SearchState {
-	const noMatches = input.text.trim().length > 0 && groups.length === 0;
-	let notice: string | null = flags.indexBehind ? SEARCH_INDEX_BEHIND_NOTICE : null;
-	if (flags.offlineFallback)
-		notice = groups.length ? SEARCH_OFFLINE_NOTICE : SEARCH_OFFLINE_EMPTY_NOTICE;
-	else if (noMatches) notice = SEARCH_NO_MATCHES_NOTICE;
-	let error: SearchState['error'] = null;
-	if (flags.offlineFallback) error = 'SERVER_OFFLINE';
-	else if (noMatches) error = 'NO_MATCHES';
-	return {
-		...input,
-		groups,
-		resultsByKind: toResultsByKind(groups),
-		openedLast,
-		...flags,
-		suggestion: noMatches && !flags.offlineFallback ? SEARCH_NO_MATCHES_SUGGESTION : null,
-		notice,
-		error
-	};
-}
+import { buildSearchState, flattenRemote, OFFLINE_FLAGS } from './SearchFactory.state';
 
 /** Creates the SearchFactory client controller backed by injected remote, cache, and storage. */
 export function createSearchFactory(deps: SearchFactoryDeps = {}) {
@@ -233,7 +145,7 @@ export function createSearchFactory(deps: SearchFactoryDeps = {}) {
 	const accountId = deps.accountId ?? null;
 	let openedLast = loadOpenedLast(deps.storage, accountId);
 	const offline = (text: string, kind: SearchKindFilter, limit: number) =>
-		buildState(
+		buildSearchState(
 			{ text, kind },
 			text.trim() ? groupAndRankResults(deps.cachedEntries?.() ?? [], text, kind, limit) : [],
 			openedLast,
@@ -247,7 +159,7 @@ export function createSearchFactory(deps: SearchFactoryDeps = {}) {
 		try {
 			const res = await deps.searchRemote({ text, kind, limitPerKind: limit });
 			const groups = groupAndRankResults(flattenRemote(res), text, kind, limit);
-			return buildState({ text, kind }, groups, openedLast, {
+			return buildSearchState({ text, kind }, groups, openedLast, {
 				offlineFallback: false,
 				indexBehind: Boolean(res.indexBehind),
 				catchUpScheduled: Boolean(res.catchUpScheduled)

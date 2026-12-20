@@ -40,6 +40,63 @@ export type HomeTaskCounter = (
 	scope: HubScope
 ) => number;
 
+function scopedPersonalTasks(
+	personal: PersonalWorkspaceSnapshot | null,
+	accepts: (area: string) => boolean
+) {
+	return (personal?.replyTasks ?? []).filter(
+		(t) =>
+			t.column !== 'done' &&
+			accepts(personal?.agents.find((a) => a.id === t.agentId)?.scope ?? 'personal')
+	);
+}
+
+function workRunningRows(projects: ReturnType<typeof workProjects>) {
+	return projects.flatMap((project) =>
+		project.rows
+			.filter((row) => row.state === 'running')
+			.map((row) => ({ ...row, project: project.agent }))
+	);
+}
+
+function isPersonalUnavailable(
+	view: HomeView,
+	personal: PersonalWorkspaceSnapshot | null,
+	scope: HubScope
+) {
+	// Native Both reads its entire board from the linked computer. Private tasks stay in Personal.
+	return (
+		missingPersonal(scope, personal) &&
+		!(view.native && view.computers?.snapshot && scope === 'both')
+	);
+}
+
+function mergedReminders(
+	view: HomeView,
+	personal: PersonalWorkspaceSnapshot | null,
+	accepts: (area: string) => boolean
+) {
+	return mergedCalendarEntries(view, personal)
+		.filter((e) => e.kind === 'reminder' && accepts(e.area) && Number.isFinite(Date.parse(e.at)))
+		.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+}
+
+function resolvedTaskCount(input: {
+	view: HomeView;
+	personal: PersonalWorkspaceSnapshot | null;
+	scope: HubScope;
+	countTasks: HomeTaskCounter | undefined;
+	tasks: number | null;
+	personalTasks: number;
+	missing: boolean;
+}) {
+	return combinedTasks(
+		input.countTasks?.(input.view, input.personal, input.scope) ?? input.tasks,
+		input.countTasks ? 0 : input.personalTasks,
+		input.missing
+	);
+}
+
 export function homePageData(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null,
@@ -53,32 +110,19 @@ export function homePageData(
 	const replies = buildReplyPairs(personal).filter(
 		(p) => accepts(p.area) && p.draft.status === 'draft'
 	);
-	const entries = mergedCalendarEntries(view, personal)
-		.filter((e) => e.kind === 'reminder' && accepts(e.area) && Number.isFinite(Date.parse(e.at)))
-		.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+	const entries = mergedReminders(view, personal, accepts);
 	const due = entries.filter((e) => Date.parse(e.at) <= view.now).length;
 	const agents = mergedAgentSummaries(view, personal).filter((a) => accepts(a.area));
 	const cards = visibleAgentCards(agents, view.agents);
 	const projects = workProjects(live);
-	const running = projects.flatMap((project) =>
-		project.rows
-			.filter((row) => row.state === 'running')
-			.map((row) => ({ ...row, project: project.agent }))
-	);
+	const running = workRunningRows(projects);
 	const tasks = total(
 		projects.flatMap((p) => [p.counts?.open, p.counts?.in_progress, p.counts?.blocked])
 	);
-	// Native Both reads its entire board from the linked computer. Private tasks stay in Personal.
-	const unavailable =
-		missingPersonal(scope, personal) &&
-		!(view.native && view.computers?.snapshot && scope === 'both');
+	const unavailable = isPersonalUnavailable(view, personal, scope);
 	const missingWork = work && !live;
 	const missingAgents = unavailable || (work && !view.agents);
-	const personalTasks = (personal?.replyTasks ?? []).filter(
-		(t) =>
-			t.column !== 'done' &&
-			accepts(personal?.agents.find((a) => a.id === t.agentId)?.scope ?? 'personal')
-	);
+	const personalTasks = scopedPersonalTasks(personal, accepts);
 	return {
 		asks,
 		replies,
@@ -87,11 +131,15 @@ export function homePageData(
 		agents,
 		running,
 		needs: asks.length + replies.length,
-		taskCount: combinedTasks(
-			countTasks?.(view, personal, scope) ?? tasks,
-			countTasks ? 0 : personalTasks.length,
-			unavailable || missingWork
-		),
+		taskCount: resolvedTaskCount({
+			view,
+			personal,
+			scope,
+			countTasks,
+			tasks,
+			personalTasks: personalTasks.length,
+			missing: unavailable || missingWork
+		}),
 		agentCount: visibleCount(missingAgents, cards.length),
 		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),

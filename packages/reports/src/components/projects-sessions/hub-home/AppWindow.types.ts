@@ -1,3 +1,4 @@
+import type { Component } from 'svelte';
 import type { AppEnvironmentItem, AppUrlRejectionReason } from './BrowserBar.types';
 
 export type AppScreenSize = 'desktop' | 'tablet' | 'phone';
@@ -29,7 +30,7 @@ export interface HostedPreview {
 	readonly projectId: string;
 	readonly version: string;
 	readonly origin: string;
-	readonly component: import('svelte').Component;
+	readonly component: Component;
 }
 export type PreviewMotion = { page: string } | { scroll: number };
 export interface PreviewLink {

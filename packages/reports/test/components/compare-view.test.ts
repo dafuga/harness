@@ -163,7 +163,9 @@ describe('CompareView rendering', () => {
 		expect(commentModeHtml).toContain('Pick a spot on Production 2.15.0 to comment');
 		expect(commentModeHtml).toContain('Pick a spot on Staging 2.15.1 to comment');
 	});
+});
 
+describe('CompareView fallback states', () => {
 	test('renders same-version label, missing page state, timeline single-side, and fallback card', () => {
 		const same = render(CompareView, {
 			props: { projection: { ...BASE_PROJECTION, sameVersion: true, sync: false } }

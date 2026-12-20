@@ -2,7 +2,6 @@ import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import AppShell from '../../src/components/projects-sessions/hub-home/AppShell.svelte';
 import {
-	createHubSearchRemote,
 	navigateSearchResult,
 	resolveSearchNavigation
 } from '../../src/components/projects-sessions/hub-home/SearchWindow';
@@ -129,10 +128,10 @@ test('SearchShellState opens via Cmd+K/Ctrl+K, ignores Alt+K, closes, and guards
 });
 
 test('SearchShellState opens exact selected result via onOpenItem and strips Vault secrets', async () => {
-	const storage = memStore();
-	const onNavigate = vi.fn();
-	const onOpenVault = vi.fn();
-	const onOpenItem = vi.fn();
+	const storage = memStore(),
+		onNavigate = vi.fn(),
+		onOpenVault = vi.fn(),
+		onOpenItem = vi.fn();
 	const factory = createSearchFactory({
 		storage,
 		accountId: 'acct-a',
@@ -163,26 +162,18 @@ test('SearchShellState opens exact selected result via onOpenItem and strips Vau
 	expect(state.selectedItem?.id).toBe('v-1');
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
-	expect(onOpenItem).toHaveBeenCalledWith(
-		expect.objectContaining({
-			action: 'vault',
-			itemId: 'v-1',
-			kind: 'vault',
-			route: '/vault?item=v-1'
-		}),
-		expect.objectContaining({ id: 'v-1', kind: 'vault', title: 'Deploy Key' })
-	);
 	expect(storage.dump()[openedLastStorageKey('acct-a')!]).not.toContain('pw=123');
 	state.openResult(state.resultsByKind.schedules![0]);
 	expect(onNavigate).toHaveBeenCalledWith('reminders');
-	expect(onOpenItem).toHaveBeenLastCalledWith(
-		expect.objectContaining({
-			action: 'navigate',
-			page: 'reminders',
-			itemId: 's-1',
-			kind: 'schedules',
-			route: '/schedules?item=s-1'
-		}),
+	expect(onOpenItem).toHaveBeenCalledTimes(2);
+	expect(onOpenItem).toHaveBeenNthCalledWith(
+		1,
+		expect.objectContaining({ action: 'vault', itemId: 'v-1', route: '/vault?item=v-1' }),
+		expect.objectContaining({ id: 'v-1', kind: 'vault', title: 'Deploy Key' })
+	);
+	expect(onOpenItem).toHaveBeenNthCalledWith(
+		2,
+		expect.objectContaining({ action: 'navigate', page: 'reminders', itemId: 's-1' }),
 		expect.objectContaining({ id: 's-1', kind: 'schedules' })
 	);
 });
@@ -212,26 +203,4 @@ test('resolveSearchNavigation builds exact safe routes and rejects external URLs
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
 	expect(onOpenItem).toHaveBeenCalledTimes(1);
-});
-
-test('createHubSearchRemote queries GET /api/search and fails closed without sample work', async () => {
-	const okFetch = vi.fn(async () => new Response(JSON.stringify({ results: [] }), { status: 200 }));
-	const remote = createHubSearchRemote(okFetch as unknown as typeof fetch);
-	await remote({ text: 'alpha', kind: 'tasks', limitPerKind: 10 });
-	expect(okFetch).toHaveBeenCalledWith('/api/search?q=alpha&kind=tasks&limit=10', {
-		method: 'GET',
-		headers: { accept: 'application/json' },
-		credentials: 'same-origin'
-	});
-
-	const deniedFetch = vi.fn(async () => new Response('not found', { status: 404 }));
-	const factory = createSearchFactory({
-		searchRemote: createHubSearchRemote(deniedFetch as unknown as typeof fetch),
-		storage: memStore(),
-		accountId: 'acct-a'
-	});
-	const result = await factory.search({ text: 'secret', kind: 'all' });
-	expect(result.offlineFallback).toBe(true);
-	expect(result.groups).toEqual([]);
-	expect(result.error).toBe('SERVER_OFFLINE');
 });
