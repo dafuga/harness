@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
@@ -9,19 +8,8 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { prepareUiTargets } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 import { withTempRepo } from './support/temporary';
+import { branch, item, receipt, targetPrepareRequest } from './support/factoryRunEffectsFixture';
 import type { TemporaryRepo } from './support/temporary.types';
-
-const item = 'UI-1042';
-const branch = 'build/' + item;
-const receipt = {
-	item,
-	branch,
-	from: 'main',
-	file: 'build.json',
-	status: 'initial',
-	mock: false,
-	parts: ['card']
-};
 
 function commitReceipt(repo: TemporaryRepo, content: string) {
 	writeFileSync(join(repo.root, 'build.json'), content);
@@ -124,7 +112,6 @@ test.each([
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
-	'part-tester:run',
 	'judge:prepare',
 	'factory:run-module-unit-tests',
 	'test-factory:invoke',
@@ -168,35 +155,25 @@ test('module-tests:invoke is wired but refuses direct calls without runner proof
 	});
 });
 
-function targetPrepareRequest(repo: TemporaryRepo) {
-	const approvedPlan = {
-		schemaVersion: 1,
-		name: 'Card',
-		parts: ['card'],
-		sections: [{ id: 'card', content: 'Show card', path: 'src/Card.svelte' }],
-		shared: []
-	};
-	const bytes = JSON.stringify(approvedPlan, null, 2) + '\n';
-	mkdirSync(join(repo.root, 'src'), { recursive: true });
-	writeFileSync(join(repo.root, 'plan.json'), bytes);
-	writeFileSync(join(repo.root, 'src/Card.svelte'), '<p>Card</p>');
-	repo.git('add', '.');
-	repo.git('commit', '-qm', 'plan');
-	const planCommit = repo.git('rev-parse', 'HEAD');
-	const planSha256 = createHash('sha256').update(bytes).digest('hex');
-	const plan = { item, name: 'Card', branch, target: 'page', from: planCommit, parts: ['card'] };
-	const request = {
-		item,
-		buildName: 'Card',
-		planPath: 'plan.json',
-		planCommit,
-		planSha256,
-		approvedPlan,
-		plan,
-		targets: ['page']
-	};
-	return { request, planSha256 };
-}
+test('part-tester:run is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [
+			{},
+			{ part: 'card', target: 'src/Card.svelte' },
+			{ item, part: 'card', target: 'src/Card.svelte' }
+		]) {
+			await expect(host('part-tester', 'run', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['part-tester:run'])).toEqual([]);
+		expect(EXTENDED_HANDLERS['part-tester:run'], 'part-tester:run must be registered').toBeTypeOf(
+			'function'
+		);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
 
 test('target:prepare is wired to the real adapter and rejects malformed requests', async () => {
 	await withTempRepo(async (repo) => {

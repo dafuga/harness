@@ -93,6 +93,41 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
+const partTesterProof = Symbol('UI part tester invocation');
+
+/** The symbol travels through trusted adapter spreads but cannot come from JSON or a previous run. */
+export function bindUiPartTester(
+	request: Record<string, unknown>,
+	inputs: Record<string, unknown>
+) {
+	return { ...request, [partTesterProof]: { inputs } };
+}
+
+/**
+ * Consume this run's bag-bound tester inputs once per part. Never run the tester from
+ * caller-supplied JSON. Transport seam: a cross-host transport replaces the direct
+ * runUiPartTester call below behind this same verified-proof check.
+ */
+export async function runBoundUiPartTester(
+	root: string,
+	request: Record<string, unknown>,
+	outDir?: string
+): Promise<Record<string, unknown>> {
+	const proof = (request as Record<symbol, unknown>)[partTesterProof] as
+		| { inputs: Record<string, unknown> }
+		| undefined;
+	if (!proof) throw coded('E_ACTION_NOT_WIRED', 'part-tester:run has no live adapter');
+	return runUiPartTester(
+		root,
+		{ ...proof.inputs, part: request.part, target: request.target },
+		outDir
+	);
+}
+
+function coded(code: string, message: string): Error {
+	return Object.assign(new Error(`${code}: ${message}`), { code });
+}
+
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(
 	root: string,
