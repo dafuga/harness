@@ -128,7 +128,11 @@
 	onOpenVault={openVault}
 	{vaultError}
 >
-	{#snippet meter()}<QuotaMeter quota={view.quotaConnected ? view.quota : null} now={view.now} />
+	{#snippet meter()}<QuotaMeter
+			quota={view.quotaConnected ? view.quota : null}
+			disconnected={view.owner && !view.native && !view.quotaConnected && view.quota?.length === 0}
+			now={view.now}
+		/>
 		{#if initials}
 			<hx-button
 				class="oq-profile"

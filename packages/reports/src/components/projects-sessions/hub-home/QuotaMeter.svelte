@@ -4,7 +4,11 @@
 	import { quotaSummary } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
 	import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import '$reports/lib/styles/hub-home/opus-quota.css';
-	let { quota, now }: { quota: HomeSubscription[] | null; now: number } = $props();
+	let {
+		quota,
+		now,
+		disconnected = false
+	}: { quota: HomeSubscription[] | null; now: number; disconnected?: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	const summary = $derived(quotaSummary(quota, now));
 	const names = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
@@ -57,5 +61,11 @@
 					>{/if}
 			{/each}
 		</hx-section>
-	{:else}<hx-p>No subscription readings available.</hx-p>{/each}
+	{:else}
+		<hx-p
+			>{disconnected
+				? 'Connect subscriptions in the Harness Mac app.'
+				: 'No subscription readings available.'}</hx-p
+		>
+	{/each}
 </hx-dialog>
