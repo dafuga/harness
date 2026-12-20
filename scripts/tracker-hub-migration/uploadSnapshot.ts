@@ -68,41 +68,12 @@ function compare(report: Report, receipt: Receipt, rows: Row[], columns: string[
 	report.rows += rows.length;
 }
 
-/** Send a fenced native snapshot and verify every persisted column without returning row contents. */
-export async function uploadSnapshot(
-	root: string,
-	source: string,
-	options: UploadTrackerHubOptions
+async function verifyUploadedSnapshot(
+	options: UploadTrackerHubOptions,
+	manifest: ReturnType<typeof verifyTrackerHubBundle>,
+	report: Record<string, Report>
 ) {
-	const manifest = verifyTrackerHubBundle(root);
 	const { ops, items, item_notes, meta, optionalTables } = manifest.counts;
-	if (
-		manifest.excludedMetaKeys.length ||
-		!('items' in optionalTables) ||
-		!('item_notes' in optionalTables)
-	)
-		throw new Error('Full snapshot required. Export with --include-spoke-cursors');
-	const report: Record<string, Report> = Object.create(null);
-	for (const chunk of manifest.chunks) {
-		const { table } = chunk;
-		const current = (report[table] ??= { rows: 0, columns: Object.create(null) });
-		const decoded = decode(root, chunk);
-		if (decoded.offset !== undefined && decoded.offset !== current.rows)
-			throw new Error('Snapshot gap in ' + table);
-		for (const rows of split(decoded.rows, options)) {
-			const payload = { source, table, offset: current.rows, columns: decoded.columns, rows };
-			try {
-				compare(
-					current,
-					(await send(options, 'snapshot', payload)) as Receipt,
-					rows,
-					decoded.columns
-				);
-			} catch (error) {
-				throw new Error(table + ' offset ' + current.rows + ': ' + (error as Error).message);
-			}
-		}
-	}
 	for (const [table, n] of Object.entries({ ...optionalTables, ops, items, item_notes, meta })) {
 		if (
 			report[table]?.rows !== n ||
@@ -137,7 +108,45 @@ export async function uploadSnapshot(
 		status.counts.item_notes !== item_notes
 	)
 		throw new Error('Live Worker projection mismatch');
-	return { report, counts: { ...status.counts, ...inventory.counts } };
+	return { ...status.counts, ...inventory.counts };
+}
+
+/** Send a fenced native snapshot and verify every persisted column without returning row contents. */
+export async function uploadSnapshot(
+	root: string,
+	source: string,
+	options: UploadTrackerHubOptions
+) {
+	const manifest = verifyTrackerHubBundle(root);
+	const { optionalTables } = manifest.counts;
+	if (
+		manifest.excludedMetaKeys.length ||
+		!('items' in optionalTables) ||
+		!('item_notes' in optionalTables)
+	)
+		throw new Error('Full snapshot required. Export with --include-spoke-cursors');
+	const report: Record<string, Report> = Object.create(null);
+	for (const chunk of manifest.chunks) {
+		const { table } = chunk;
+		const current = (report[table] ??= { rows: 0, columns: Object.create(null) });
+		const decoded = decode(root, chunk);
+		if (decoded.offset !== undefined && decoded.offset !== current.rows)
+			throw new Error('Snapshot gap in ' + table);
+		for (const rows of split(decoded.rows, options)) {
+			const payload = { source, table, offset: current.rows, columns: decoded.columns, rows };
+			try {
+				compare(
+					current,
+					(await send(options, 'snapshot', payload)) as Receipt,
+					rows,
+					decoded.columns
+				);
+			} catch (error) {
+				throw new Error(table + ' offset ' + current.rows + ': ' + (error as Error).message);
+			}
+		}
+	}
+	return { report, counts: await verifyUploadedSnapshot(options, manifest, report) };
 }
 
 if (import.meta.main) {

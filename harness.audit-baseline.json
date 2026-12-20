@@ -1,5 +1,5 @@
 {
-	"seal": "04b0528781e4c6f1b52d8fbe5455cd0979eaf75aa2424d239d757dfb907e6cda",
+	"seal": "d4df66fe29334512afddabfbeb7440040cf813f580723669f761d043724a735b",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4161,12 +4161,6 @@
 			"subject": "Shell scripts should use set -euo pipefail."
 		},
 		{
-			"path": "scripts/contract-tester/fakeClock.ts",
-			"rule": "small-function",
-			"subject": "createFakeClock",
-			"value": 72
-		},
-		{
 			"path": "scripts/nuc-offline-worker.ts",
 			"rule": "small-function",
 			"subject": "runMockRehearsal",
@@ -4291,30 +4285,6 @@
 			"rule": "max-complexity",
 			"subject": "runTarget",
 			"value": 12
-		},
-		{
-			"path": "scripts/tracker-hub-export.ts",
-			"rule": "max-complexity",
-			"subject": "main",
-			"value": 21
-		},
-		{
-			"path": "scripts/tracker-hub-export.ts",
-			"rule": "small-function",
-			"subject": "main",
-			"value": 84
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
-			"rule": "max-complexity",
-			"subject": "uploadSnapshot",
-			"value": 14
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
-			"rule": "small-function",
-			"subject": "uploadSnapshot",
-			"value": 70
 		},
 		{
 			"path": "specification/features/planned/chat-choice-card/directions-dark.png",
@@ -4459,12 +4429,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 222
-		},
-		{
-			"path": "src/cli/program.ts",
-			"rule": "small-function",
-			"subject": "buildProgram",
-			"value": 58
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/buildBenchmark.ts",
@@ -4701,11 +4665,6 @@
 			"value": 221
 		},
 		{
-			"path": "src/services/projects-sessions/tracker-hub-sync/trackerEmberLandingReview.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LandingHead to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4746,18 +4705,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 235
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
-			"rule": "max-complexity",
-			"subject": "trackerHubMessageDelivery",
-			"value": 11
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHubMessages.ts",
-			"rule": "small-function",
-			"subject": "trackerHubMessageDelivery",
-			"value": 56
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.ts",
