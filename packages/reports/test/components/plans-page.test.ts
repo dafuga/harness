@@ -61,13 +61,16 @@ test('review count, progress and unique screenshots come from published plans', 
 	expect(html).not.toContain('example.org');
 	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Publish updates'));
 	const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-	expect(text).toContain('Harness · Opus needs you Build the Hub 1 screenshot');
+	expect(text).toContain('Harness Opus · needs you Build the Hub 1 of 3 steps 1 screenshot');
 	expect(text).toContain('running Publish updates');
 	expect(text).not.toContain('· running');
 	expect(page([plan])).not.toContain('Harness ·');
 	expect(page([{ ...plan, project: null }], [owner])).not.toContain('· Opus');
-	expect(html.match(/data-complete="true"/g)).toHaveLength(1);
-	expect(html.match(/data-complete="false"/g)).toHaveLength(2);
+	expect(html).toContain('data-field="project"');
+	expect(html).toContain('data-field="step-progress"');
+	expect(html).toMatch(/width:\s*33\.33/);
+	expect(html).not.toContain('data-complete');
+	expect(page([plan])).not.toContain('· needs you');
 });
 test('zero-step plans omit the meter and empty data differs from unavailable', () => {
 	expect(page([{ ...plan, total: 0, done: 0, state: 'done' }])).not.toContain('0 of 0');
