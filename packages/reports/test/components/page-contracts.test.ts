@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import PageHeader from '../../src/components/projects-sessions/hub-home/PageHeader.svelte';
@@ -41,6 +42,38 @@ test('every named contract resolves once on its page, with no invented Home serv
 	expect(ids.has('HomeServerFactory')).toBe(false);
 	expect(ids.has('GatewayServerFactory')).toBe(true);
 	expect(ids.has('TaskCard')).toBe(true);
-	expect(recommendations).toHaveLength(25);
+	expect(recommendations).toHaveLength(26);
 	expect(pageParts('unknown')).toEqual([]);
+});
+
+// Version 1797762855-ea72 plus Daniel’s static ImageCard substitution.
+// Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
+test('approved page panels resolve every part in the right section and order', () => {
+	const expected = {
+		home: '3eb8680a5cb080f4c7e9d63beaaf110abc65ab786d4d3d1350600ed3dce5d2b2',
+		tasks: '81f31983b7b8b84bdeb75915fb34e91c8c74df40eaedb9b9b2e7078eca09bb5d',
+		reminders: '4aab24eb1cd7aeb34c48d6077eb9fb520a282ee5353edb60d720b9e5aa6d1a23',
+		agents: '098cd4cc542cdcd0809430681bf3fc11d5c4919bf5a21ab8b8c78235de706c27',
+		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
+		projects: 'c37715e08bd4622eeb8459dc63f5cd7dd0f31c2e57131be4ddc33c211ac49757',
+		plans: 'fb544ac794754d628fa11233709f85f3b340a7f552c93bbf210a9476632dfb3d',
+		prototype: '1dc06190996c156cd0a1a1435df726abc00ef31a815191413fc6a6ba12d6b7ed',
+		app: '6e79891934a0ea2cf33d3734ed4e61a80816cebc4137ab643f75f5101be46af9',
+		vault: '7b9edc1f55dbdeb2b8f1ebef09a379edebb5f59653f4e32bbcd86ae99d9ec330',
+		settings: '7e293f7b9614026e805c487d7cdd411e3092f894dc6488d87d2725d2f183d07a',
+		signin: '6cc95e461818badfdb98374ff67da69bd6a4eb05b5f80152de9495229fbab8a9'
+	};
+	for (const [route, expectedHash] of Object.entries(expected)) {
+		const groups = pageParts(route).map((group) =>
+			group.sections.map((section) => section.parts.map((part) => part.id))
+		);
+		expect(createHash('sha256').update(JSON.stringify(groups)).digest('hex'), route).toBe(
+			expectedHash
+		);
+	}
+	const home = pageParts('home');
+	expect(home.map((group) => group.count)).toEqual([11, 18, 28]);
+	const parts = home.flatMap((g) => g.sections.flatMap((s) => s.parts.map((p) => p.id)));
+	expect(parts).toContain('ImageCard');
+	expect(parts).not.toContain('ChessBoard');
 });
