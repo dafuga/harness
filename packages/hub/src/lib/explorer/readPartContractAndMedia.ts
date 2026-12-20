@@ -165,6 +165,7 @@ export function workspaceCaptures(input: WorkspaceGallery) {
 export const designPath = 'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json';
 const shared = 'packages/reports/src/components/projects-sessions/hub-home/';
 const hub = 'packages/hub/src/components/';
+// Platforms is a nested Projects tab. The gallery manifest indexes standalone routes.
 const workspacePaths = {
 	home: shared + 'HomePage',
 	tasks: hub + 'projects-sessions/TasksPage',
@@ -178,7 +179,7 @@ const workspacePaths = {
 	vault: shared + 'VaultPage',
 	settings: shared + 'SettingsPage',
 	signin: hub + 'accounts-access/SignInPage'
-} satisfies Record<keyof typeof contracts.pages, string>;
+} satisfies Record<Exclude<keyof typeof contracts.pages, 'platforms'>, string>;
 export function workspaceFiles(root: string) {
 	const keys = Object.keys(workspacePaths) as (keyof typeof workspacePaths)[];
 	return keys.map((key) => join(root, workspacePaths[key] + '.svelte'));
