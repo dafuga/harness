@@ -55,7 +55,7 @@ const runNucProof = `
 	mock.module('./scripts/shared-checks/checkCache', () => ({ trustedCheckRemote: () => true }));
 	const { HostLeaseTracker } = await import('./scripts/shared-checks/checkPrimaryHostLeases');
 	const leases = new HostLeaseTracker();
-	mock.module('./scripts/shared-checks/checkLease', () => ({
+	mock.module('./scripts/shared-checks/checkNucOffer', () => ({
 		publishNucOffer: async () => {
 			published++;
 			duringPublish = leases.activeCounts().get('dcnuc3') ?? 0;

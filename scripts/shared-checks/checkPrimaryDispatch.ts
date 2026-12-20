@@ -8,7 +8,7 @@ import {
 	runIsolated,
 	type IsolatedResult
 } from '../../src/utils/reports-media/run-isolated/runIsolated';
-import { publishNucOffer } from './checkLease';
+import { publishNucOffer } from './checkNucOffer';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
 import { parseTrackerPlacement } from './checkPrimaryHostCapacity';
