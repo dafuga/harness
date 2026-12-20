@@ -32,7 +32,11 @@ const gitRepoSetup = `
 	git('config', 'user.email', 'test@example.com');
 	writeFileSync(join(repo, 'app.txt'), 'base\\n');
 	git('add', '.');
+	mkdirSync(join(repo, 'packages/hub'), { recursive: true });
+	for (const file of ['first.ts', 'second.ts', 'third.ts']) writeFileSync(join(repo, 'packages/hub', file), '');
+	git('add', '.');
 	git('commit', '-m', 'base');
+	writeFileSync(join(repo, 'packages/hub/NotificationsServerFactory.ts'), '');
 	const base = git('rev-parse', 'HEAD');
 	const baseTree = git('rev-parse', 'HEAD^{tree}');
 	writeFileSync(join(repo, 'app.txt'), 'candidate\\n');
@@ -136,4 +140,35 @@ test('does not escalate candidate-only failures or healthy queued checks', async
 	expect(result.timeoutFailure).toBeNull();
 	expect(result.escalatedCount).toBe(0);
 	expect(result.fixCount).toBe(1);
+});
+
+test('base confirmation requires all candidate files and caches each file list separately', async () => {
+	const result = await runBun(`${gitRepoSetup}
+		const calls = [];
+		const compare = (command, id = 'static:types:packages/hub') => confirmDefaultBranchFailure({
+			queue, candidate, plan, signal: new AbortController().signal,
+			failed: { check: { id, cwd: 'packages/hub', command }, detail: 'failed' },
+			runOnBase: async (_, check) => {
+				const file = check.command.at(-1);
+				calls.push(file);
+				return { status: file === 'second.ts' ? 'passed' : 'failed', survivors: [], log: { path: file } };
+			}
+		});
+		const missing = 'NotificationsServerFactory.ts';
+		const mixed = await compare(['tsc-files', 'first.ts', missing]);
+		const lint = await compare(['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--', missing], 'static:lint:packages/hub');
+		const first = await compare(['tsc-files', 'first.ts']);
+		const repeat = await compare(['tsc-files', 'first.ts']);
+		const second = await compare(['tsc-files', 'second.ts']);
+		const third = await compare(['tsc-files', 'third.ts']);
+		queue.close();
+		console.log(JSON.stringify({ calls, mixed, lint, first, repeat, second, third }));
+	`);
+	expect(result.mixed, 'missing base file must not be confirmed').toBeUndefined();
+	expect(result.lint).toBeUndefined();
+	expect(result.calls).toEqual(['first.ts', 'second.ts', 'third.ts']);
+	expect(result.first).toMatchObject({ checkId: 'static:types:packages/hub', log: 'first.ts' });
+	expect(result.repeat).toEqual(result.first);
+	expect(result.second).toBeUndefined();
+	expect(result.third.log).toBe('third.ts');
 });

@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T10:19:21.455Z","name":"shared-check-base-inputs","goal":"Only confirm failures for matching check inputs available on the exact base.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T10:19:23.639Z","loop":"shared-check-base-inputs","step":"spec","evidence":"Mixed plan 435 classified a missing candidate file on 3074ffcf0be as an existing Hub type failure."}
+{"event":"step.completed","timestamp":"2026-12-20T10:19:24.722Z","loop":"shared-check-base-inputs","step":"coverage","evidence":"Existing tests repeated one command only. Exercise missing inputs and distinct file sets under one ID."}
