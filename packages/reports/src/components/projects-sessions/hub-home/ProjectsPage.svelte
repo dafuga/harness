@@ -189,17 +189,18 @@
 		{/if}
 	{/if}
 </hx-section>
-{#if detailPart}
+<!-- Keep the selected row alive while a sheet action closes it and opens the next view. -->
+{#each detailPart ? [detailPart] : [] as part (part.id)}
 	<PartDetailSheet
-		part={detailPart}
+		{part}
 		showGroups={isCatalog}
 		returnFocusTo={detailOrigin}
 		onClose={() => (detailPart = undefined)}
 		onBrowse={isCatalog ? browse : undefined}
 		onOpenPart={openPartById}
-		onReview={reviewPart(detailPart)}
+		onReview={reviewPart(part)}
 	/>
-{/if}
+{/each}
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
 	<PrototypePage
 		{selection}
