@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { homeClock } from './hub-home-fixture-data';
 import { hubHomeFixture } from './hub-home-fixture';
 import { snoozeChoices } from '../../../reports/src/lib/projects-sessions/hub-home/reminderTimes';
+import type { HomeReminder } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /** Schedules uses the Home fixture for Tracker reminders at /?page=reminders. */
@@ -19,7 +20,7 @@ const reminders = [
 	{ itemId: 'w-1', title: 'Send the sample invoice', project: 'sample-hub', at: armed(26) },
 	{ itemId: 'w-2', title: 'Review the sample release', project: 'sample-chain', at: armed(90) }
 ]
-	.map((entry) => ({ ...base, ...entry, group: 'work' as const }))
+	.map<HomeReminder>((entry) => ({ ...base, ...entry, group: 'work' }))
 	.concat(
 		[
 			{ itemId: 'p-0', title: 'Water the sample plant', at: armed(-1), repeats: 'Weekly' },
