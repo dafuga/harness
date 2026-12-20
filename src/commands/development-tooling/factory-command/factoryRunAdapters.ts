@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { uiPlanOutputs } from './uiPlanOutputs';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,7 +105,7 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 	try {
 		const file = join(dir, 'render.png');
 		const size = board ?? Number(request.width ?? 390);
-		await shootSheetPng(root, String(request.html ?? ''), size, file);
+		const rendered = await shootSheetPng(root, String(request.html ?? ''), size, file);
 		const png = readFileSync(file);
 		if (
 			board &&
@@ -113,7 +114,7 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 				png.readUInt32BE(20) !== board.height)
 		)
 			throw coded('E_BAD_ACTION_RESULT', 'Captured PNG differs from the declared artboard size');
-		return { png: png.toString('base64'), format: 'png' };
+		return { png: png.toString('base64'), format: 'png', ...(rendered ? { rendered } : {}) };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -172,7 +173,7 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
 export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
 	const filesDir = resolve(outDir, 'files');
 	const artifacts = runArtifacts(root, filesDir);
-	return async (family, action, request) => {
+	return uiPlanOutputs(async (family, action, request) => {
 		const exact = EXTENDED_HANDLERS[`${family}:${action}`];
 		if (exact) return exact(root, request, outDir);
 		const key = `${family}:${action}`;
@@ -190,5 +191,5 @@ export function hostOutsideAdapter(root: string, outDir: string): FactoryOutside
 		const handler = EXTENDED_HANDLERS[family];
 		if (handler) return handler(root, request, outDir);
 		throw coded('E_ACTION_NOT_WIRED', `${family}:${action} has no live adapter`);
-	};
+	});
 }

@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T00:55:48.497Z","name":"hub-admission-order","goal":"Verify the tracker identity before initializing pinned UI build branches and save failed run receipts","template":"bug-fix","templateLineage":["bug-fix"]}
