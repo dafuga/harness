@@ -60,13 +60,13 @@ async function scanHostSessions(
 	const inventory = await hosts.driver.scan(signal);
 	signal.throwIfAborted();
 	if (!inventory) return new Map<string, WatchdogPane>();
-	const roots = options.roots?.length
-		? [...options.roots, join(homedir(), '.gemini', 'antigravity-cli', 'brain')]
-		: [];
+	const brain = join(homedir(), '.gemini', 'antigravity-cli', 'brain');
+	const roots = options.roots?.length ? [...options.roots, brain] : [];
 	const panes = await sampleTrackerContexts(
 		withClearedContext(hosts.store, inventory),
 		roots,
-		signal
+		signal,
+		brain
 	);
 	const rows = options.readItems();
 	const now = options.now();
