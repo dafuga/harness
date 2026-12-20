@@ -12,6 +12,7 @@ import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from '
 import { planUi, uiStates, wiring } from './uiWiringPlan';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
+import { bindUiDelivery } from './factoryRunUiRegistry';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
@@ -147,7 +148,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		].join('\n');
 
 	return [
-		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}.',
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');
@@ -188,6 +189,7 @@ export function wireStep(
 		const { fn } = loaded;
 		const root = options.uiProjectRoot ?? cfg.root;
 		const operation = cfg.spec.name + '/' + step;
+		if (!cfg.mock) loaded.fn = bindUiDelivery(operation, fn);
 		if (operation === 'UIPlanFactory/load-and-capture') {
 			loaded.fn = (input, deps) => {
 				const hydrated = {
