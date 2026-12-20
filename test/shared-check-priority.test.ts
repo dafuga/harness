@@ -1,3 +1,4 @@
+import { withTempDir } from './support/temporary';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -163,3 +164,47 @@ test('CheckQueue backfills legacy queue rows so promoted rows revert when waiter
 	]);
 	expect(result.reverted).toEqual([{ id: 'legacy-lone', priority: 'normal' }]);
 });
+
+test('MOCK exact slots isolate stalls, commit verdicts separately and hold the latch through cleanup', async () => {
+	const module = (name: string) =>
+		JSON.stringify(process.cwd() + '/scripts/shared-checks/' + name + '.ts');
+	await withTempDir('parallel-exact-', (folder) => {
+		const proof = `
+ import {CheckQueue} from ${module('checkQueue')};
+ import {checkGit} from ${module('checkGit')};
+ import {workCheckQueue} from ${module('checkWorker')};
+ import {trackCheckStep} from ${module('checkStall')};
+ const repo=process.argv[1];
+ checkGit(repo,['init','-q']);
+ const commit=(msg)=>checkGit(repo,['-c','user.name=T','-c','user.email=t@e.invalid','commit','--allow-empty','-qm',msg]);
+ const head=()=>checkGit(repo,['rev-parse','HEAD']);
+ commit('base'); const base=head();
+ const queue=new CheckQueue(repo+'/queue');
+ for(const id of ['slow','stuck','waiting']){
+ checkGit(repo,['update-index','--add','--cacheinfo','100644',checkGit(repo,['hash-object','-w','--stdin'],id),id]);
+ commit(id); queue.add({id,repo,base,commit:head(),exact:true,release:false,priority:'normal'});
+ }
+ let early,locked;
+ const slow=queue.pending()[0].commit;
+ await workCheckQueue(queue,{candidateSlots:async()=>2,signal:new AbortController().signal,note:async()=>{},stallLimitMs:100,
+ run:async(tree,release,signal)=>{
+ if(tree.commit!==slow) return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)));
+ return trackCheckStep(async()=>{
+ await Bun.sleep(450);
+ early=queue.result('stuck')?.status;
+ locked=!(await queue.work(async()=>{}));
+ return {status:'passed',checks:[],elapsedMs:450};
+ });
+ }});
+ console.log(JSON.stringify([early,locked,queue.result('slow')?.status,queue.pending().map(r=>r.id)]));
+ queue.close();
+ `;
+		const out = execFileSync('bun', ['-e', proof, folder], { encoding: 'utf8', timeout: 8000 });
+		expect(JSON.parse(out.trim().split('\n').at(-1)!)).toEqual([
+			'blocked',
+			true,
+			'passed',
+			['waiting']
+		]);
+	});
+}, 10000);

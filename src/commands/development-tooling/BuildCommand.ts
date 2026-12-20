@@ -167,6 +167,17 @@ function registerOfflineTests(program: Command, print: (result: object) => void)
 	const test = program
 		.command('test')
 		.description('Check a generated UI bundle or replay a trusted local factory offline.');
+	test
+		.command('gate')
+		.description('Run TestFactory for changed factories with explicit gate options.')
+		.allowUnknownOption()
+		.allowExcessArguments()
+		.action(async (_options, command: Command) => {
+			const { runTestGateCli } = await import('../../../scripts/check-test-factory');
+			if (!command.args.includes('--mode'))
+				throw new ExpectedCliError('Specify --mode mock, live or both.');
+			process.exitCode = await runTestGateCli(command.args);
+		});
 	for (const kind of ['page', 'component', 'factory'] as const) {
 		const target = test
 			.command(kind + (kind === 'factory' ? ' <name>' : ' <path>'))

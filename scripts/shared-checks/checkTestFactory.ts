@@ -2,10 +2,46 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { codePartAffinityKey } from './checkPrimaryHostCapacity';
+import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
+import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
+import type { CheckPlan } from './sharedCheck.types';
+import { preferredUnitWorkers } from './checkUnitWorkers';
 import { checkGit } from './checkGit';
 import type { FactoryRunReceipt } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
 import type { GateMode, TestFactoryPlanOptions } from './checkTestFactory.types';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
+
+const offers = new HostLeaseTracker();
+export function testFactoryPlacement(plan: CheckPlan, local: string, placement?: TrackerPlacement) {
+	const partKey = codePartAffinityKey(plan);
+	const hosts = [local, 'dcnuc3'];
+	const choice = selectCheckHost({
+		partKey,
+		hosts,
+		placement,
+		activeLeases: offers.activeCounts(),
+		browserRequired: plan.checks.some((check) => check.browser),
+		allowedBrowserHosts: ['harbor-mbp-2']
+	});
+	if (choice.host !== 'dcnuc3') return undefined;
+	return { partKey, hosts, placement, leases: offers };
+}
+
+// Each isolated snapshot still acquires its own heavy lane and resource reservations.
+export async function testFactorySlots(): Promise<number> {
+	if (process.env.GITHUB_ACTIONS === 'true' || process.env.HARNESS_RESOURCE_LEASE) return 1;
+	const { ResourceQueueService } =
+		await import('../../src/services/execution-runtimes/ResourceQueueService');
+	const resources = new ResourceQueueService();
+	try {
+		return await preferredUnitWorkers(resources, process.env, 3);
+	} catch {
+		return 1;
+	} finally {
+		resources.close();
+	}
+}
 
 export const DEFAULT_TEST_FACTORY_MAX_MODEL = 'muse-ember-1.1';
 export const DEFAULT_TEST_FACTORY_BUDGET_USD = 0.25;
@@ -70,7 +106,7 @@ export function testFactoryChecks(
 		const checks: SharedCheck[] = [
 			{
 				id: `test-factory:${name}:mock`,
-				command: ['bun', 'scripts/check-test-factory.ts', '--factory', name, '--mode', 'mock']
+				command: ['bun', 'src/index.ts', 'test', 'gate', '--factory', name, '--mode', 'mock']
 			}
 		];
 		if (includeLive) {
@@ -78,7 +114,9 @@ export function testFactoryChecks(
 				id: `test-factory:${name}:live`,
 				command: [
 					'bun',
-					'scripts/check-test-factory.ts',
+					'src/index.ts',
+					'test',
+					'gate',
 					'--factory',
 					name,
 					'--mode',

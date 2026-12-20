@@ -89,6 +89,7 @@ export interface CheckResult {
 export interface CheckWorkerDependencies {
 	/** The candidate executor handles the NUC offer under its own tree lease. */
 	routeCandidate?: boolean;
+	candidateSlots?: () => Promise<number>;
 	run: (
 		tree: CandidateTree,
 		release: boolean,

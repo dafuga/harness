@@ -6,7 +6,7 @@ import { checkKey, SharedCheckCache } from './checkCache';
 import { formatCheckFailure, runBatchedChecks } from './checkBatching';
 import { finalizeCandidateOutcome } from './checkDefaultBranchFailure';
 import { routeNucCandidate } from './checkNucPublisher';
-import { nucEnabled } from './checkPrimaryDispatch';
+import { currentCheckPlacement, nucEnabled } from './checkPrimaryDispatch';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
@@ -14,8 +14,18 @@ import { checkPlan, installCheckChromium, installCheckDependencies } from './che
 import type { CheckQueue } from './checkQueue';
 import type { CheckFailure, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
-import { allowsE2e, checkNeedsHeavyLane, candidateOutcome } from './checkScheduling';
-import { candidateTestFactoryChecks, isTestFactoryCheck } from './checkTestFactory';
+import {
+	isDedicatedRunner,
+	nucSelection,
+	allowsE2e,
+	checkNeedsHeavyLane,
+	candidateOutcome
+} from './checkScheduling';
+import {
+	testFactoryPlacement,
+	candidateTestFactoryChecks,
+	isTestFactoryCheck
+} from './checkTestFactory';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type { CandidateTree, CheckObservation, CheckPlan, CandidateRun } from './sharedCheck.types';
 
@@ -70,7 +80,11 @@ export async function executeCandidate(
 		};
 	}
 	if (cache.remote === 'origin' && nucEnabled(queue.home)) {
-		const proof = await routeNucCandidate({ queue, candidate, plan }, signal);
+		const selected = nucSelection(plan);
+		const local = isDedicatedRunner() ? 'harbor-mbp-2' : 'daniel-primary-mbp';
+		const hostGate = selected && testFactoryPlacement(selected, local, currentCheckPlacement());
+		const proof =
+			hostGate && (await routeNucCandidate({ queue, candidate, plan, hostGate }, signal));
 		if (proof) return finish('passed', proof.checks, proof.detail);
 	}
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {

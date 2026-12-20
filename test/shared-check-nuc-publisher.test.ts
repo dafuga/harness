@@ -26,7 +26,7 @@ const stop=new AbortController();
 const before=readdirSync(state);
 let active,refused=false;
 try{
- const work=publisher({home,repo,node:mode==='wrong'?'other':'harbor-mbp-2',platform:'darwin',ci:false},mode!=='dry',stop.signal);
+ const work=publisher({home,repo,node:mode==='wrong'?'other':mode==='primary'?'daniel-primary-mbp':'harbor-mbp-2',platform:'darwin',ci:false},mode!=='dry',stop.signal);
  if(existsSync(marker))active=readFileSync(marker,'utf8');
  stop.abort();
  await work;
@@ -36,7 +36,7 @@ db.close();
 console.log(JSON.stringify({active,refused,same,
 sibling:readFileSync(join(state,'sibling'),'utf8'),after:existsSync(marker)?readFileSync(marker,'utf8'):null}));
 `;
-test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
+test.each(['primary', 'dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 	'MOCK MB2 queue marker %s',
 	async (mode) => {
 		const home = await createTempDirectory('mock-mb2-');
@@ -51,11 +51,11 @@ test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 				encoding: 'utf8',
 				timeout: 5000
 			});
-			const expected = mode === 'publish' ? 'dcnuc3\n' : undefined;
+			const expected = ['publish', 'primary'].includes(mode) ? 'dcnuc3\n' : undefined;
 			const kept = mode === 'existing' ? 'other' : null;
 			expect(JSON.parse(result.trim().split('\n').at(-1)!)).toEqual({
 				active: kept ?? expected,
-				refused: !['dry', 'publish'].includes(mode),
+				refused: !['primary', 'dry', 'publish'].includes(mode),
 				same: true,
 				sibling: 'untouched',
 				after: kept
@@ -156,4 +156,43 @@ test('routes nested browser, video and kernel checks from a shared plan', async 
 	expect(nucSelection(plan)).toBe(plan);
 	checks[0].cwd = '../outside';
 	expect(nucSelection(plan)?.checks).toEqual(checks.slice(1));
+});
+
+test('MOCK TestFactory routes portable work only to an available NUC and protects browser work', async () => {
+	const { testFactoryPlacement } = await import('../scripts/shared-checks/checkTestFactory');
+	const plan = {
+		mode: 'focused' as const,
+		checks: [{ id: 'packages/desktop/example.test.ts', command: ['vitest'], browser: false }]
+	};
+	const placement = {
+		kind: 'build' as const,
+		needs_ram_gb: 2,
+		needs_cores: 1,
+		recommended: 'dcnuc3',
+		ranked: [
+			{
+				node: 'dcnuc3',
+				role: 'other' as const,
+				status: 'ok' as const,
+				fits: true,
+				score: 1,
+				reasons: []
+			}
+		]
+	};
+	const place = () => testFactoryPlacement(plan, 'daniel-primary-mbp', placement);
+	const gate = place()!;
+	expect(gate.partKey).toBe('packages/desktop');
+	const active = gate.leases.acquire('dcnuc3', gate.partKey, 1)!;
+	try {
+		expect(place()).toBeUndefined();
+	} finally {
+		active.release();
+	}
+	expect(place()?.partKey).toBe(gate.partKey);
+	plan.checks[0].browser = true;
+	expect(place()).toBeUndefined();
+	plan.checks[0].browser = false;
+	placement.ranked[0].fits = false;
+	expect(place()).toBeUndefined();
 });

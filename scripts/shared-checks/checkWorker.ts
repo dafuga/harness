@@ -3,6 +3,7 @@ import {
 	checkExecutionRoute,
 	classifyCheckExecutionContext
 } from '../../src/utils/projects-sessions/checkExecutionContext';
+import { trustedCheckRemote } from './checkCache';
 import { markChecking } from './checkProgressAlert';
 import { reportDefaultBranchOutcome } from './checkDefaultBranchFailure';
 import { nucEnabled } from './checkPrimaryDispatch';
@@ -29,16 +30,44 @@ export async function workCheckQueue(
 	deps: CheckWorkerDependencies
 ): Promise<boolean> {
 	return await queue.work(async () => {
+		let delivery = Promise.resolve();
+		const report = () => (delivery = delivery.then(() => reportCompleted(queue, deps)));
 		if (queue.pending().length) {
 			await Bun.sleep(750);
 			const waiting = queue.pending();
 			const first = waiting[0];
-			if (first) {
+			if (
+				first &&
+				!first.release &&
+				deps.candidateSlots &&
+				waiting.length > 1 &&
+				(first.exact || trustedCheckRemote(first.repo))
+			) {
+				const slots = await deps.candidateSlots();
+				const batches = new Map<string, CheckRequest[]>();
+				for (const request of waiting) {
+					if (
+						Boolean(request.exact) !== Boolean(first.exact) ||
+						request.release ||
+						request.repo !== first.repo ||
+						request.base !== first.base
+					)
+						break;
+					const batch = batches.get(request.commit);
+					if (batch && batch.length < 24) batch.push(request);
+					else if (!batch && (batches.size < slots || !batches.size))
+						batches.set(request.commit, [request]);
+				}
+				const outcomes = await Promise.allSettled(
+					[...batches.values()].map((batch) => finishBatch(queue, batch, deps, report).then(report))
+				);
+				for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
+			} else if (first) {
 				// Results commit atomically after bisection. A failed pair costs at most three runs.
 				const batch = waiting
 					.filter((request) => batchCompatible(first, request))
 					.slice(0, first.exact ? 24 : 2);
-				const local = () => finishBatch(queue, batch, deps);
+				const local = () => finishBatch(queue, batch, deps, report);
 				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
 					await alongsideNuc(queue, first, deps, local);
@@ -52,7 +81,8 @@ export async function workCheckQueue(
 async function finishBatch(
 	queue: CheckQueue,
 	batch: CheckRequest[],
-	deps: CheckWorkerDependencies
+	deps: CheckWorkerDependencies,
+	report: () => Promise<void>
 ) {
 	while (batch.length) {
 		const interruption = new AbortController();
@@ -65,7 +95,7 @@ async function finishBatch(
 		const done = markChecking(queue.home, batch);
 		try {
 			inspect();
-			const results = await runBatch(batch, { ...deps, signal });
+			const results = await stall.run(() => runBatch(batch, { ...deps, signal }));
 			deps.signal.throwIfAborted();
 			stall.signal.throwIfAborted();
 			if (queue.finish(results, batch)) return;
@@ -78,7 +108,7 @@ async function finishBatch(
 			done();
 			stall.stop();
 		}
-		await reportCompleted(queue, deps);
+		await report();
 		batch = batch.filter(({ id }) => !queue.result(id));
 	}
 }

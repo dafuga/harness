@@ -56,7 +56,8 @@ const workerProof = `
 			{id, cwd:'.', command:['/bin/sh','-c','bun x vitest run ' + id], timeoutMs:600000, browser:false}
 		] };
 	const steps = [];
-	mock.module('./scripts/shared-checks/checkCache', () => ({trustedCheckRemote: () => mode !== 'origin'}));
+	const cacheModule=await import('./scripts/shared-checks/checkCache');
+ mock.module('./scripts/shared-checks/checkCache', () => ({...cacheModule,trustedCheckRemote: () => mode !== 'origin'}));
 	mock.module('./scripts/shared-checks/checkPlanning', () => ({
 		checkPlan: async () => plan, installCheckDependencies: {id: 'mock-install'}, installCheckChromium: {id: 'mock-browser'}
 	}));

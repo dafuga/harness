@@ -1,0 +1,7 @@
+{
+	"name": "parallel-owned-checks",
+	"goal": "Measure concurrent owned checks with bounded host placement and independent verdicts through TestFactory",
+	"createdAt": "2026-12-20T10:42:54.037Z",
+	"updatedAt": "2026-12-20T10:42:54.037Z",
+	"steps": []
+}

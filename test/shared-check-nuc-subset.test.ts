@@ -19,7 +19,8 @@ const expected=nucReceipt(candidate,plan,nonce);
 if(mode==='changed') rest.command.push('another.ts');
 if(mode==='unsafe')reviewed.command[2]+=' && false';
 const steps=[];
-mock.module('./scripts/shared-checks/checkCache',()=>({trustedCheckRemote:()=>true}));
+const cacheModule=await import('./scripts/shared-checks/checkCache');
+ mock.module('./scripts/shared-checks/checkCache',()=>({...cacheModule,trustedCheckRemote:()=>true}));
 mock.module('./scripts/shared-checks/checkPlanning',()=>({checkPlan:async()=>plan,installCheckDependencies:{id:'mock-install'},installCheckChromium:{id:'mock-browser'}}));
 mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
  if(!snapshot.directory.startsWith(process.env.HOME+'/.local/'))throw Error('wrong worktree');
