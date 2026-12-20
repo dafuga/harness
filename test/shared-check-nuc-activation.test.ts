@@ -179,29 +179,7 @@ describe('MOCK NUC lifecycle', () => {
 		const before = files();
 		expect(preflight(host)).toBe(host.repo);
 		expect(files()).toEqual(before);
-		for (const override of [
-			{ user: 'root' },
-			{ node: 'other' },
-			{ platform: 'darwin' },
-			{ arch: 'arm64' },
-			{ ci: true },
-			{ tool: () => false }
-		])
-			expect(() => preflight({ ...host, ...override })).toThrow();
-		checkGit(host.repo, ['remote', 'set-url', '--push', 'origin', 'https://example.invalid/repo']);
-		expect(() => preflight(host)).toThrow();
-		checkGit(host.repo, ['remote', 'set-url', '--push', 'origin', origin]);
-		checkGit(host.repo, ['remote', 'set-url', 'origin', 'https://example.invalid/repo']);
-		expect(() => preflight(host)).toThrow();
-		checkGit(host.repo, ['remote', 'set-url', 'origin', origin]);
-		for (const name of ['exact-worker', 'exact-pull', 'linux-worker.lock']) {
-			const file = join(host.state, name);
-			symlinkSync(join(home, 'sibling'), file);
-			expect(() => preflight(host)).toThrow();
-			rmSync(file);
-		}
-		rmSync(join(host.repo, 'scripts/shared-checks/checkPrimaryShard.ts'));
-		expect(() => preflight(host)).toThrow();
+		assertPreflightRejections(preflight, host);
 	});
 	test('stops without taking a second job and releases the worker lock on failure', async () => {
 		const stop = new AbortController();
@@ -216,3 +194,31 @@ describe('MOCK NUC lifecycle', () => {
 		expect(release).toHaveBeenCalledOnce();
 	});
 });
+
+function assertPreflightRejections(
+	preflight: (host: ReturnType<typeof machine>) => string,
+	host: ReturnType<typeof machine>
+) {
+	for (const override of [
+		{ user: 'root' },
+		{ node: 'other' },
+		{ platform: 'darwin' },
+		{ arch: 'arm64' },
+		{ ci: true },
+		{ tool: () => false }
+	])
+		expect(() => preflight({ ...host, ...override })).toThrow();
+	for (const remote of [['--push', 'origin'], ['origin']] as const) {
+		checkGit(host.repo, ['remote', 'set-url', ...remote, 'https://example.invalid/repo']);
+		expect(() => preflight(host)).toThrow();
+		checkGit(host.repo, ['remote', 'set-url', ...remote, origin]);
+	}
+	for (const name of ['exact-worker', 'exact-pull', 'linux-worker.lock']) {
+		const file = join(host.state, name);
+		symlinkSync(join(home, 'sibling'), file);
+		expect(() => preflight(host)).toThrow();
+		rmSync(file);
+	}
+	rmSync(join(host.repo, 'scripts/shared-checks/checkPrimaryShard.ts'));
+	expect(() => preflight(host)).toThrow();
+}

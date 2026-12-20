@@ -36,16 +36,18 @@ export function classifyPath(path: string, config: UnitsConfig): PathClass {
 	}
 	const identity = unitIdentity(relative, workspace.name);
 	if (identity) return { ...base, classification: 'source', identity };
-	if (protectedBrowserSources.has(path)) return { ...base, classification: 'source' };
-	// Route-local modules participate in impact analysis without defining endpoints of their own.
-	if (/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative)) {
-		return { ...base, classification: 'source' };
-	}
-	// Factory targets are source even before a unit manifest supplies their identity.
-	if (/^src\/built\/(?:pages|components)\/(?:[\w-]+\/)*[A-Z]\w*\.svelte$/.test(relative)) {
-		return { ...base, classification: 'source' };
-	}
+	if (isExtraSource(path, relative)) return { ...base, classification: 'source' };
 	return { ...base, classification: 'other' };
+}
+
+function isExtraSource(path: string, relative: string): boolean {
+	return (
+		protectedBrowserSources.has(path) ||
+		// Route-local modules participate in impact analysis without defining endpoints of their own.
+		/^src\/routes\/.+\.(?:[cm]?[jt]sx?|svelte)$/.test(relative) ||
+		// Factory targets are source even before a unit manifest supplies their identity.
+		/^src\/built\/(?:pages|components)\/(?:[\w-]+\/)*[A-Z]\w*\.svelte$/.test(relative)
+	);
 }
 
 function owningWorkspace(path: string, config: UnitsConfig): UnitsConfig['workspaces'][number] {
