@@ -1,5 +1,6 @@
 import type { ExplorerUiPartSummary } from './readLiveProjectParts.types';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import {
 	aggregatePageSpeedHistory,
@@ -105,6 +106,20 @@ export function readPageSpeedBudgets(
 	}
 }
 
+function catalogPageId(id: string) {
+	const [app, route] = id.split('/');
+	if (app !== 'hub' || !route) return id;
+	if (route === 'sign-in' || route === 'signin') return 'SignInPage';
+	if (route === 'reminders' || route === 'scheduled') return 'SchedulesPage';
+	if (
+		!/^(home|tasks|schedules|agents|projects|plans|prototype|vault|settings|computers|app)$/.test(
+			route
+		)
+	)
+		return id;
+	return route[0].toUpperCase() + route.slice(1) + 'Page';
+}
+
 /** Read validated E2E history v1 JSONL rows without following symlinks or exceeding byte caps. */
 export function readPageSpeedHistoryRows(options: ReadPageSpeedOptions): PageSpeedHistoryRow[] {
 	const maxFile = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
@@ -114,7 +129,8 @@ export function readPageSpeedHistoryRows(options: ReadPageSpeedOptions): PageSpe
 	try {
 		entries = readdirSync(options.historyDir)
 			.filter((name) => name.endsWith('.jsonl'))
-			.sort();
+			.sort()
+			.reverse();
 	} catch {
 		return [];
 	}
@@ -129,9 +145,12 @@ export function readPageSpeedHistoryRows(options: ReadPageSpeedOptions): PageSpe
 		);
 		if (!loaded) continue;
 		totalBytes += loaded.bytes;
-		rows.push(...parsePageSpeedHistoryJsonl(loaded.text, options.pageId));
+		for (const row of parsePageSpeedHistoryJsonl(loaded.text)) {
+			const pageId = catalogPageId(row.pageId);
+			if (!options.pageId || options.pageId === pageId) rows.push({ ...row, pageId });
+		}
 	}
-	return rows;
+	return rows.sort((a, b) => Date.parse(a.recordedAt) - Date.parse(b.recordedAt));
 }
 
 /** Read and project aggregated PageSpeed data keyed by stable pageId. */
@@ -178,7 +197,9 @@ export function withPageSpeed(
 ) {
 	const measures = readPageSpeedMeasures(
 		options ?? {
-			historyDir: process.env.HUB_PAGE_SPEED_HISTORY_DIR || join(root, '.harness/test/history'),
+			historyDir:
+				process.env.HUB_PAGE_SPEED_HISTORY_DIR ||
+				join(homedir(), '.local/state/harness/page-speed'),
 			budgetsFile: join(root, 'harness.build.budgets.json')
 		}
 	);
