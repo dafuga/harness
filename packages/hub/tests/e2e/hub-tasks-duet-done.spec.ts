@@ -95,6 +95,7 @@ async function checkScopedBoard(page: Page, viewport: string) {
 	if (viewport === 'mobile') {
 		await page.setViewportSize({ width: 320, height: 700 });
 		await checkBoardSizing(page, true);
+		expect(await board.locator('.head').evaluate((el) => el.clientHeight)).toBeLessThanOrEqual(112);
 		await captureScope(page, 'work-narrow');
 		await page.setViewportSize({ width: 390, height: 844 });
 	}
