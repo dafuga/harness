@@ -1,0 +1,1845 @@
+{
+	"pages": {
+		"home": {
+			"name": "Home",
+			"own": {
+				"c": [
+					"NumberTile",
+					"ListGroup",
+					"ListRow",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": [
+					"HomeFactory",
+					"TasksFactory",
+					"PlansFactory",
+					"SchedulesFactory",
+					"AgentsFactory",
+					"VaultFactory"
+				],
+				"s": [
+					"TasksServerFactory",
+					"SchedulesServerFactory",
+					"AgentsServerFactory",
+					"VaultServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory",
+					"ModelsServerFactory",
+					"SecureBrowserServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["TimelinesFactory"],
+				"s": ["TimelinesServerFactory"]
+			}
+		},
+		"tasks": {
+			"name": "Tasks",
+			"own": {
+				"c": [
+					"TaskBoard",
+					"ListGroup",
+					"ScopeSwitch",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["TasksFactory", "PlansFactory"],
+				"s": [
+					"TasksServerFactory",
+					"AgentsServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"ListRow",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["TimelinesFactory", "VaultFactory"],
+				"s": ["TimelinesServerFactory", "SecureBrowserServerFactory"]
+			}
+		},
+		"reminders": {
+			"name": "Schedules",
+			"own": {
+				"c": [
+					"ListGroup",
+					"ListRow",
+					"ScheduleCalendar",
+					"ScopeSwitch",
+					"DetailPanel",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["SchedulesFactory", "TasksFactory", "PlansFactory"],
+				"s": [
+					"SchedulesServerFactory",
+					"AgentsServerFactory",
+					"TasksServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": [
+					"TaskCard",
+					"TimelineCard",
+					"TimelinePlayer",
+					"VaultRequest",
+					"SecretForm",
+					"SecureBrowser"
+				],
+				"a": ["TimelinesFactory", "VaultFactory"],
+				"s": ["TimelinesServerFactory", "SecureBrowserServerFactory"]
+			}
+		},
+		"agents": {
+			"name": "Agents",
+			"own": {
+				"c": [
+					"AgentCard",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["AgentsFactory", "TasksFactory", "PlansFactory"],
+				"s": [
+					"AgentsServerFactory",
+					"ModelsServerFactory",
+					"TasksServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"ListRow",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["TimelinesFactory", "VaultFactory"],
+				"s": ["TimelinesServerFactory", "SecureBrowserServerFactory"]
+			}
+		},
+		"projects": {
+			"name": "Projects",
+			"own": {
+				"c": [
+					"PartCard",
+					"PartContract",
+					"PageSpeed",
+					"NumberTile",
+					"ListGroup",
+					"ListRow",
+					"TimelineCard",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": [
+					"ProjectsFactory",
+					"TasksFactory",
+					"PlansFactory",
+					"TimelinesFactory",
+					"AgentsFactory",
+					"SchedulesFactory"
+				],
+				"s": [
+					"ProjectsServerFactory",
+					"PartsServerFactory",
+					"TasksServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory",
+					"AgentsServerFactory",
+					"TimelinesServerFactory",
+					"ModelsServerFactory",
+					"SchedulesServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["VaultFactory"],
+				"s": ["SecureBrowserServerFactory"]
+			}
+		},
+		"plans": {
+			"name": "Plans",
+			"own": {
+				"c": [
+					"PlanCard",
+					"TimelineCard",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["PlansFactory", "TasksFactory", "TimelinesFactory"],
+				"s": [
+					"PlansServerFactory",
+					"AgentsServerFactory",
+					"TasksServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"TimelinesServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"ListRow",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["VaultFactory"],
+				"s": ["SecureBrowserServerFactory"]
+			}
+		},
+		"prototype": {
+			"name": "Prototype",
+			"own": {
+				"c": [
+					"PrototypeCanvas",
+					"TimelinePlayer",
+					"CommentList",
+					"ListRow",
+					"MessageBubble",
+					"MessageBox",
+					"SpeakButton",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage"
+				],
+				"a": ["PrototypesFactory", "TimelinesFactory"],
+				"s": [
+					"PrototypesServerFactory",
+					"TimelinesServerFactory",
+					"AgentsServerFactory",
+					"PlansServerFactory"
+				]
+			},
+			"all": {
+				"c": [],
+				"a": [],
+				"s": []
+			},
+			"via": {
+				"c": [],
+				"a": [],
+				"s": []
+			}
+		},
+		"vault": {
+			"name": "Vault",
+			"own": {
+				"c": ["ListGroup", "ListRow", "VaultRequest", "SecretForm", "SecureBrowser", "DetailPanel"],
+				"a": ["VaultFactory"],
+				"s": ["VaultServerFactory", "SecureBrowserServerFactory"]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"MessageBubble",
+					"MessageBox",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"TasksServerFactory"
+				]
+			},
+			"via": {
+				"c": [
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"TimelineCard",
+					"TimelinePlayer"
+				],
+				"a": ["TasksFactory", "PlansFactory", "TimelinesFactory"],
+				"s": [
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory",
+					"AgentsServerFactory",
+					"TimelinesServerFactory"
+				]
+			}
+		},
+		"settings": {
+			"name": "Settings",
+			"own": {
+				"c": ["ListGroup", "ListRow", "SettingRow", "FeedbackButton"],
+				"a": ["SettingsFactory", "SignInFactory", "FeedbackFactory"],
+				"s": [
+					"NotificationsServerFactory",
+					"ModelsServerFactory",
+					"AgentsServerFactory",
+					"ComputersServerFactory",
+					"SyncServerFactory",
+					"SignInServerFactory",
+					"FeedbackServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"MessageBubble",
+					"MessageBox",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SpeechServerFactory",
+					"TasksServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": [
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ChessBoard",
+					"TimelineCard",
+					"TimelinePlayer",
+					"VaultRequest",
+					"SecretForm",
+					"SecureBrowser"
+				],
+				"a": ["TasksFactory", "PlansFactory", "TimelinesFactory", "VaultFactory"],
+				"s": [
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory",
+					"TimelinesServerFactory",
+					"SecureBrowserServerFactory"
+				]
+			}
+		},
+		"signin": {
+			"name": "Sign-in",
+			"own": {
+				"c": ["EmptyMessage"],
+				"a": ["SignInFactory"],
+				"s": ["GatewayServerFactory", "SignInServerFactory", "DownloadsServerFactory"]
+			},
+			"all": {
+				"c": [],
+				"a": [],
+				"s": []
+			},
+			"via": {
+				"c": [],
+				"a": [],
+				"s": []
+			}
+		}
+	},
+	"contracts": {
+		"AppShell": {
+			"id": "AppShell",
+			"name": "Menu and page frame",
+			"description": "The menu, the page area, the side panel and the chat button. Every page sits inside it.",
+			"contract": {
+				"inputs": ["current page", "menu counts", "who is signed in"],
+				"outputs": ["open a page", "open the profile menu"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PageHeader": {
+			"id": "PageHeader",
+			"name": "Page title and search",
+			"description": "The title, one line of summary, and search on the right.",
+			"contract": {
+				"inputs": ["title", "summary", "search text"],
+				"outputs": ["search changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ScopeSwitch": {
+			"id": "ScopeSwitch",
+			"name": "Work, Personal, All",
+			"description": "Three icons that filter any list by work or personal.",
+			"contract": {
+				"inputs": ["current choice"],
+				"outputs": ["choice changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"DetailPanel": {
+			"id": "DetailPanel",
+			"name": "Side panel",
+			"description": "The panel on the right. On a phone it fills the screen. Tasks, plans, agents, requests and parts all open in it.",
+			"contract": {
+				"inputs": ["title", "content", "buttons at the top"],
+				"outputs": ["close", "back"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ListRow": {
+			"id": "ListRow",
+			"name": "List row",
+			"description": "A dot, a title, one quiet line and up to two buttons. Used for reminders, jobs, requests, logins, devices, computers, the bell, the list of agents and comments.",
+			"contract": {
+				"inputs": ["title", "quiet line", "dot colour or number", "buttons, switch or label"],
+				"outputs": ["open", "button tapped"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ListGroup": {
+			"id": "ListGroup",
+			"name": "Group of rows",
+			"description": "A card with a heading and rows inside.",
+			"contract": {
+				"inputs": ["heading", "rows"],
+				"outputs": ["open all"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"NumberTile": {
+			"id": "NumberTile",
+			"name": "Number tile",
+			"description": "One big number with a label and a short status. Tapping it opens the page.",
+			"contract": {
+				"inputs": ["label", "number", "status"],
+				"outputs": ["open"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"StatusLabel": {
+			"id": "StatusLabel",
+			"name": "Status label",
+			"description": "A small coloured word such as Running or Needs you. One colour per meaning everywhere.",
+			"contract": {
+				"inputs": ["status"],
+				"outputs": [],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"UndoMessage": {
+			"id": "UndoMessage",
+			"name": "Undo message",
+			"description": "Says what just happened and offers Undo for five seconds.",
+			"contract": {
+				"inputs": ["message", "can undo"],
+				"outputs": ["undo"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"EmptyMessage": {
+			"id": "EmptyMessage",
+			"name": "Empty or failed message",
+			"description": "What a page says when there is nothing to show, it is loading, or it failed.",
+			"contract": {
+				"inputs": ["kind: empty, loading, failed or offline", "text"],
+				"outputs": ["try again"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"TaskCard": {
+			"id": "TaskCard",
+			"name": "Task card",
+			"description": "Project, title, agent, status and the one button that matters. The same card everywhere, drawn as a card on the board or as a row in a list.",
+			"contract": {
+				"inputs": ["task", "layout: card or row"],
+				"outputs": ["open", "done", "resume"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"TaskBoard": {
+			"id": "TaskBoard",
+			"name": "Task board",
+			"description": "Task cards in columns, or as one list.",
+			"contract": {
+				"inputs": ["tasks by column", "layout"],
+				"outputs": ["open a task", "change column"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"StepList": {
+			"id": "StepList",
+			"name": "Steps",
+			"description": "What is done, what is happening now and what is next. Used by tasks, plans and sessions started from a reminder.",
+			"contract": {
+				"inputs": ["steps"],
+				"outputs": [],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ChoiceList": {
+			"id": "ChoiceList",
+			"name": "Choices for you",
+			"description": "A question with two to four answers, one recommended, and a way to write your own. The same in tasks, plans, maps and chat.",
+			"contract": {
+				"inputs": ["question", "choices", "recommended"],
+				"outputs": ["choice picked", "own answer sent"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"DraftCard": {
+			"id": "DraftCard",
+			"name": "Message to send",
+			"description": "A message an agent wrote for you, with Edit, Discard, Copy and Send. Works for email, Slack and every other channel.",
+			"contract": {
+				"inputs": ["draft", "state: draft, sending, sent, failed, unconfirmed"],
+				"outputs": ["edit", "discard", "copy", "send"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ChessBoard": {
+			"id": "ChessBoard",
+			"name": "Chess board",
+			"description": "Draws a position, the last move and the move you picked.",
+			"contract": {
+				"inputs": ["position", "last move", "your move", "suggested moves"],
+				"outputs": ["move picked"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"WayfinderMap": {
+			"id": "WayfinderMap",
+			"name": "Wayfinder map",
+			"description": "Where a big task is heading, its tickets, who is working on each, and what is decided.",
+			"contract": {
+				"inputs": ["destination", "tickets", "decisions", "open questions"],
+				"outputs": ["start a map", "approve the map", "answer a ticket"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"TimelineCard": {
+			"id": "TimelineCard",
+			"name": "Timeline",
+			"description": "The conversations of a plan, how many endings each has, and whether they pass the check. Tap one to play it. The agent adds it when an idea plays out over time.",
+			"contract": {
+				"inputs": ["plan name", "conversations", "check result"],
+				"outputs": ["play a conversation"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"TimelinePlayer": {
+			"id": "TimelinePlayer",
+			"name": "Timeline player",
+			"description": "Plays a conversation, call or video and stops at each decision. You can scrub, change speed, change an answer, and read the transcript and all paths. One shared player for every project.",
+			"contract": {
+				"inputs": ["conversations", "what to draw for each moment", "speed"],
+				"outputs": ["moment changed", "answer picked", "ending reached"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ScreenGallery": {
+			"id": "ScreenGallery",
+			"name": "Screenshots",
+			"description": "Pictures of a plan or a page. Tap one to see it large.",
+			"contract": {
+				"inputs": ["pictures"],
+				"outputs": ["open", "next", "previous"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ChatWindow": {
+			"id": "ChatWindow",
+			"name": "Chat window",
+			"description": "One window to talk to any agent, with a list to switch between them.",
+			"contract": {
+				"inputs": ["agent", "messages"],
+				"outputs": ["send", "switch agent", "close"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"MessageBubble": {
+			"id": "MessageBubble",
+			"name": "Message",
+			"description": "A message from you or an agent, with an optional link to what it made.",
+			"contract": {
+				"inputs": ["who", "text", "link", "how many are hidden"],
+				"outputs": ["open link", "hide earlier messages", "show them again"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"MessageBox": {
+			"id": "MessageBox",
+			"name": "Message box",
+			"description": "The box you type in. Enter sends it. It keeps your text if you leave.",
+			"contract": {
+				"inputs": ["hint", "text", "photos and files", "who it goes to"],
+				"outputs": ["send", "text changed", "file added or removed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"NotificationList": {
+			"id": "NotificationList",
+			"name": "Notifications",
+			"description": "Vault requests and work waiting for you, behind the bell.",
+			"contract": {
+				"inputs": ["requests", "tasks that need you"],
+				"outputs": ["open one"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"QuotaMeter": {
+			"id": "QuotaMeter",
+			"name": "Quota",
+			"description": "A small ring in the menu. Tapping it shows each subscription.",
+			"contract": {
+				"inputs": ["what is left per subscription", "reset times"],
+				"outputs": ["open details"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"AgentCard": {
+			"id": "AgentCard",
+			"name": "Agent card",
+			"description": "Name, what it is doing now, its model and how to open its chat.",
+			"contract": {
+				"inputs": ["agent"],
+				"outputs": ["open", "chat"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"ScheduleCalendar": {
+			"id": "ScheduleCalendar",
+			"name": "Calendar",
+			"description": "A month of reminders and repeating jobs, with the chosen day below.",
+			"contract": {
+				"inputs": ["month", "items", "chosen day"],
+				"outputs": ["day picked", "month changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PlanCard": {
+			"id": "PlanCard",
+			"name": "Plan card",
+			"description": "Title, how far along it is, and whether it waits for you.",
+			"contract": {
+				"inputs": ["plan"],
+				"outputs": ["open"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PartCard": {
+			"id": "PartCard",
+			"name": "Part card",
+			"description": "A page, component or factory, with a picture, a plain name and how much work is queued.",
+			"contract": {
+				"inputs": ["part", "picture", "queued work"],
+				"outputs": ["open"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PartContract": {
+			"id": "PartContract",
+			"name": "Contract",
+			"description": "What a part takes in, gives back, reads, saves and does when something fails.",
+			"contract": {
+				"inputs": ["contract"],
+				"outputs": ["open a part"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PageSpeed": {
+			"id": "PageSpeed",
+			"name": "Size and speed",
+			"description": "How big a page is and how fast it opens on each device.",
+			"contract": {
+				"inputs": ["size", "load time per device", "change since last release"],
+				"outputs": [],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PrototypeCanvas": {
+			"id": "PrototypeCanvas",
+			"name": "Design you can point at",
+			"description": "The design of a plan, almost full screen. Play with it, or tap a part to comment on it.",
+			"contract": {
+				"inputs": ["design", "version", "selected part"],
+				"outputs": ["part picked", "screen changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"CommentList": {
+			"id": "CommentList",
+			"name": "Comments",
+			"description": "Comments on a design, opening from the bottom. Each one has replies and says whether an agent has updated it.",
+			"contract": {
+				"inputs": ["comments", "selected part"],
+				"outputs": ["comment added", "reply sent", "resolved"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SettingRow": {
+			"id": "SettingRow",
+			"name": "Setting",
+			"description": "A name, one line of help and a switch or a list.",
+			"contract": {
+				"inputs": ["name", "help", "value"],
+				"outputs": ["changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"VaultRequest": {
+			"id": "VaultRequest",
+			"name": "Vault request",
+			"description": "Who asks, what for and for how long, with Approve and Deny.",
+			"contract": {
+				"inputs": ["request, never the secret"],
+				"outputs": ["approve", "deny", "take over"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SecretForm": {
+			"id": "SecretForm",
+			"name": "Add a card or password",
+			"description": "The agent fills in what it knows, you add the secret or scan your card. It goes straight into the Vault.",
+			"contract": {
+				"inputs": ["what is needed"],
+				"outputs": ["saved, without the value"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SecureBrowser": {
+			"id": "SecureBrowser",
+			"name": "Take over a sign-in",
+			"description": "You finish a step in a browser the agent cannot watch, then hand it back.",
+			"contract": {
+				"inputs": ["site", "time left"],
+				"outputs": ["hand back", "stop"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SpeakButton": {
+			"id": "SpeakButton",
+			"name": "Dictation",
+			"description": "Turns speech into text in any message box.",
+			"contract": {
+				"inputs": ["microphone allowed"],
+				"outputs": ["text ready"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"FeedbackButton": {
+			"id": "FeedbackButton",
+			"name": "Feedback",
+			"description": "Opens your agent with the Hub as the subject. What you write becomes a task. It sits in Settings.",
+			"contract": {
+				"inputs": ["what it is about", "text"],
+				"outputs": ["sent"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"HomeFactory": {
+			"id": "HomeFactory",
+			"name": "Home numbers",
+			"description": "Adds up the other factories for Home. It has no data of its own.",
+			"contract": {
+				"inputs": ["tasks, reminders, agents and requests"],
+				"outputs": ["number tiles", "short lists"],
+				"reads": ["Tasks, Schedules, Agents and Vault factories"],
+				"saves": [],
+				"states": [],
+				"errors": ["One source is offline — Shows that tile as unavailable and keeps the rest."]
+			}
+		},
+		"TasksFactory": {
+			"id": "TasksFactory",
+			"name": "Tasks",
+			"description": "Sorts tasks into columns, prepares the open task, and handles answer, done, undo, pause and send.",
+			"contract": {
+				"inputs": ["tasks", "filters: work or personal, project, text", "what you tapped"],
+				"outputs": ["board columns", "open task", "change to save"],
+				"reads": ["tasks", "your layout setting"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": [
+					"The server refuses a change — Puts the task back and says why.",
+					"You are offline — Marks the change as waiting and sends it later."
+				]
+			}
+		},
+		"SchedulesFactory": {
+			"id": "SchedulesFactory",
+			"name": "Schedules",
+			"description": "Reminders and repeating jobs in one model, as a list or a calendar.",
+			"contract": {
+				"inputs": ["reminders", "repeating jobs", "time zone"],
+				"outputs": [
+					"groups for today and later",
+					"calendar days",
+					"snooze, done or start a session",
+					"pause or run now"
+				],
+				"reads": ["reminders", "jobs"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": [
+					"A reminder was already handled elsewhere — Refreshes it and does not act twice."
+				]
+			}
+		},
+		"AgentsFactory": {
+			"id": "AgentsFactory",
+			"name": "Agents",
+			"description": "The list of agents, what each is doing and where to chat with it.",
+			"contract": {
+				"inputs": ["agents", "live runs"],
+				"outputs": ["agent cards", "chat to open"],
+				"reads": ["agents", "runs"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": ["Live status is old — Shows when it was last seen."]
+			}
+		},
+		"PrototypesFactory": {
+			"id": "PrototypesFactory",
+			"name": "Prototypes",
+			"description": "Shows the design of a plan and turns each comment into work on the right component.",
+			"contract": {
+				"inputs": ["plan", "design version", "comments", "picked part"],
+				"outputs": ["design to show", "comment threads", "parts to change"],
+				"reads": ["plans", "designs", "comments"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": [
+					"The part you picked is gone in the new version — Keeps the comment and points at its page.",
+					"An agent cannot make the change — Says why in the thread and leaves it open."
+				]
+			}
+		},
+		"ProjectsFactory": {
+			"id": "ProjectsFactory",
+			"name": "Projects",
+			"description": "Projects, their pages, components and factories, and the work queued for each.",
+			"contract": {
+				"inputs": ["projects", "parts", "tasks"],
+				"outputs": ["project list", "part cards", "part contract"],
+				"reads": ["projects", "parts", "tasks by part"],
+				"saves": [],
+				"states": [],
+				"errors": ["You lost access to a project — Closes it and goes back to the list."]
+			}
+		},
+		"TimelinesFactory": {
+			"id": "TimelinesFactory",
+			"name": "Timelines",
+			"description": "Spots an idea that plays out over time, adds the shared player to its prototype, and prepares each moment to show.",
+			"contract": {
+				"inputs": ["idea of the plan", "declared conversations", "your answers"],
+				"outputs": [
+					"needs a timeline: yes or no",
+					"step, time and path",
+					"what to draw now",
+					"endings you have seen"
+				],
+				"reads": ["timelines", "player version"],
+				"saves": ["Your place and speed, on this device"],
+				"states": [],
+				"errors": [
+					"A conversation does not pass the check — Names the step and does not play it.",
+					"A moment has no drawing — Shows the transcript and says which screen is missing."
+				]
+			}
+		},
+		"PlansFactory": {
+			"id": "PlansFactory",
+			"name": "Plans and Wayfinder maps",
+			"description": "Plans with their steps and screenshots, and the Wayfinder map of a big task.",
+			"contract": {
+				"inputs": ["plans", "maps", "tickets"],
+				"outputs": ["plan cards", "map summary", "progress per ticket"],
+				"reads": ["plans", "maps", "screenshots"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": ["GitHub cannot be reached — Shows the last map and when it was read."]
+			}
+		},
+		"SettingsFactory": {
+			"id": "SettingsFactory",
+			"name": "Settings",
+			"description": "Your choices: layout, colours, notifications, default agent and model.",
+			"contract": {
+				"inputs": ["saved settings", "what you changed"],
+				"outputs": ["settings to show", "change to save"],
+				"reads": ["settings"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": ["A change is not allowed on this device — Hides the setting instead of failing."]
+			}
+		},
+		"SignInFactory": {
+			"id": "SignInFactory",
+			"name": "Sign-in",
+			"description": "Decides between signed out, waiting for a code and signed in, and connects new devices.",
+			"contract": {
+				"inputs": ["sign-in state", "code from the new device"],
+				"outputs": ["what the sign-in page shows", "request to send"],
+				"reads": ["sign-in state", "linked devices"],
+				"saves": [],
+				"states": [],
+				"errors": [
+					"The code expired — Offers a new one.",
+					"Three wrong codes — Cancels the code and shows a new one."
+				]
+			}
+		},
+		"VaultFactory": {
+			"id": "VaultFactory",
+			"name": "Vault requests",
+			"description": "Lists requests without any secret in them and opens the right approval.",
+			"contract": {
+				"inputs": ["requests without secrets"],
+				"outputs": ["requests to show", "approval to open"],
+				"reads": ["request summaries"],
+				"saves": [],
+				"states": [],
+				"errors": ["You are not allowed to see a request — Shows nothing about it."]
+			}
+		},
+		"ChatFactory": {
+			"id": "ChatFactory",
+			"name": "Chat",
+			"description": "One conversation model for every agent and every task.",
+			"contract": {
+				"inputs": ["agent or task", "messages", "what you typed"],
+				"outputs": ["messages in order", "sending, sent or failed"],
+				"reads": ["messages"],
+				"saves": ["Unsent text, on this device"],
+				"states": [],
+				"errors": ["A message did not send — Keeps your text and offers Try again."]
+			}
+		},
+		"NotificationsFactory": {
+			"id": "NotificationsFactory",
+			"name": "Notifications",
+			"description": "Puts Vault requests first, then work that needs you, and counts them for the bell.",
+			"contract": {
+				"inputs": ["requests", "tasks that need you"],
+				"outputs": ["grouped list", "count"],
+				"reads": ["requests", "tasks"],
+				"saves": [],
+				"states": [],
+				"errors": ["One source is offline — Shows the rest and says what is missing."]
+			}
+		},
+		"QuotaFactory": {
+			"id": "QuotaFactory",
+			"name": "Quota",
+			"description": "Turns each subscription into one number and a breakdown.",
+			"contract": {
+				"inputs": ["readings per subscription"],
+				"outputs": ["one number", "breakdown", "reset times"],
+				"reads": ["quota readings"],
+				"saves": [],
+				"states": [],
+				"errors": [
+					"A subscription cannot be read — Shows Not measured and leaves it out of the number."
+				]
+			}
+		},
+		"FeedbackFactory": {
+			"id": "FeedbackFactory",
+			"name": "Feedback",
+			"description": "Opens your agent with the Hub as the subject, and checks the text before sending.",
+			"contract": {
+				"inputs": ["text", "what it is about"],
+				"outputs": ["feedback to send"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Sending fails — Keeps the text and offers Try again."]
+			}
+		},
+		"GatewayServerFactory": {
+			"id": "GatewayServerFactory",
+			"name": "Front door",
+			"description": "Every request passes here first. It limits how many can come in and checks who is asking.",
+			"contract": {
+				"inputs": ["request"],
+				"outputs": ["answer from the right factory"],
+				"reads": ["settings of the server"],
+				"saves": ["request counts (hub_rate_limits)"],
+				"states": [],
+				"errors": [
+					"Too many requests — Says to wait, and for how long.",
+					"The limit store is down — Refuses the request."
+				]
+			}
+		},
+		"SignInServerFactory": {
+			"id": "SignInServerFactory",
+			"name": "Sign-in",
+			"description": "Google sign-in, sessions and connected devices. It never sees the keys that unlock your data.",
+			"contract": {
+				"inputs": ["Google sign-in", "new device’s public key", "approval from a connected device"],
+				"outputs": ["session", "list of devices"],
+				"reads": ["sessions (auth_sessions)"],
+				"saves": ["sessions", "linked devices", "email proofs"],
+				"states": [],
+				"errors": [
+					"Google refuses — Stays signed out and says so.",
+					"A device was removed — Ends its session at once."
+				]
+			}
+		},
+		"TasksServerFactory": {
+			"id": "TasksServerFactory",
+			"name": "Tasks",
+			"description": "The one place tasks are kept, work and personal. Every computer sends its changes here and reads everyone else’s.",
+			"contract": {
+				"inputs": ["change to a task", "last change seen", "filter: work, personal or both"],
+				"outputs": ["tasks", "changes since then"],
+				"reads": ["tasks (items, item_notes)", "changes (ops)"],
+				"saves": ["tasks", "notes", "a log of every change"],
+				"states": [],
+				"errors": [
+					"The same change arrives twice — Saves it once.",
+					"Two devices change one task — Keeps the newest and records both."
+				]
+			}
+		},
+		"SchedulesServerFactory": {
+			"id": "SchedulesServerFactory",
+			"name": "Schedules",
+			"description": "Wakes every minute, sends what is due and starts repeating jobs.",
+			"contract": {
+				"inputs": ["clock", "reminders", "job times"],
+				"outputs": ["reminder sent", "job started"],
+				"reads": ["reminders (timer_reminders)", "jobs (timer_recurring)"],
+				"saves": ["when each one last ran", "a lock so only one computer acts"],
+				"states": [],
+				"errors": [
+					"Two computers wake at once — Only the one holding the lock sends.",
+					"It was down at the due time — Sends once when it is back."
+				]
+			}
+		},
+		"AgentsServerFactory": {
+			"id": "AgentsServerFactory",
+			"name": "Agents",
+			"description": "Starts, pauses and resumes agent sessions on the right computer, and reports what they do.",
+			"contract": {
+				"inputs": ["task to start", "pause or resume"],
+				"outputs": ["run", "live status"],
+				"reads": ["runs (runs, run_feed)", "computers, from Computers"],
+				"saves": ["runs", "who holds which computer"],
+				"states": [],
+				"errors": [
+					"The computer is asleep — Keeps the start waiting and says which computer.",
+					"A run stops answering — Marks it stalled and keeps its place."
+				]
+			}
+		},
+		"ChatServerFactory": {
+			"id": "ChatServerFactory",
+			"name": "Chat",
+			"description": "Saves messages and passes them to the agent you are talking to.",
+			"contract": {
+				"inputs": ["message", "agent or task"],
+				"outputs": ["messages", "reply"],
+				"reads": ["messages (hub_home_chat)"],
+				"saves": ["messages"],
+				"states": [],
+				"errors": ["The agent is not running — Saves the message and delivers it later."]
+			}
+		},
+		"MessagesServerFactory": {
+			"id": "MessagesServerFactory",
+			"name": "Sending messages for you",
+			"description": "Keeps drafts and sends one only after you tap Send.",
+			"contract": {
+				"inputs": ["draft", "send, edit or discard"],
+				"outputs": ["sent, failed or unconfirmed", "receipt"],
+				"reads": ["drafts (outgoing_drafts)"],
+				"saves": ["drafts", "receipts"],
+				"states": [],
+				"errors": [
+					"You did not approve it — Refuses to send.",
+					"The service does not confirm — Says Unconfirmed and never sends twice."
+				]
+			}
+		},
+		"DecisionsServerFactory": {
+			"id": "DecisionsServerFactory",
+			"name": "Questions for you",
+			"description": "Chief of Staff checks each question first. Only real decisions reach you, and not at night.",
+			"contract": {
+				"inputs": ["question from an agent"],
+				"outputs": ["answered, or sent to you"],
+				"reads": ["waiting questions (chief_inbox)"],
+				"saves": ["answers", "what was sent (chief_outbox)"],
+				"states": [],
+				"errors": ["Chief of Staff is away — Holds the question and alerts after a while."]
+			}
+		},
+		"ModelsServerFactory": {
+			"id": "ModelsServerFactory",
+			"name": "Which model to use",
+			"description": "Picks the cheapest model that can do a task, and knows which ones are out of quota.",
+			"contract": {
+				"inputs": ["kind of task"],
+				"outputs": ["model to use", "why"],
+				"reads": ["model list (model_status_versions)"],
+				"saves": ["model list"],
+				"states": [],
+				"errors": ["The chosen model has no quota — Returns the next one that can do it."]
+			}
+		},
+		"QuotaServerFactory": {
+			"id": "QuotaServerFactory",
+			"name": "Quota",
+			"description": "One reader for every subscription: Claude, Codex, Gemini and Meta. Each computer reads its own and sends only the numbers.",
+			"contract": {
+				"inputs": ["usage on each computer, per subscription"],
+				"outputs": ["left this week", "left this session", "reset time"],
+				"reads": ["usage records on each computer"],
+				"saves": ["latest reading per subscription"],
+				"states": [],
+				"errors": ["A provider changes its format — Says Not measured instead of guessing."]
+			}
+		},
+		"PrototypesServerFactory": {
+			"id": "PrototypesServerFactory",
+			"name": "Prototypes",
+			"description": "Keeps every version of a design and its comments, and wakes an agent when you comment.",
+			"contract": {
+				"inputs": ["plan", "comment with the picked part"],
+				"outputs": ["design versions", "comments", "which parts changed"],
+				"reads": ["designs in git", "comments"],
+				"saves": ["comments", "new design versions, made by the agent"],
+				"states": [],
+				"errors": [
+					"Two comments change the same part — One agent takes both, in order.",
+					"No agent is free — Keeps the comment as waiting and says so."
+				]
+			}
+		},
+		"TimelinesServerFactory": {
+			"id": "TimelinesServerFactory",
+			"name": "Timelines",
+			"description": "Reads the conversations a prototype declares, without running the page, and checks every path.",
+			"contract": {
+				"inputs": ["prototype version", "declared conversations (data-temporal-design)"],
+				"outputs": [
+					"kind: temporal-design",
+					"name and player version",
+					"conversations",
+					"every state, overlay and path in them",
+					"what changed since the last version"
+				],
+				"reads": ["prototype files in git"],
+				"saves": ["check results", "one picture per state"],
+				"states": [],
+				"errors": [
+					"A path loops, or points to something missing — Fails the check and names the place.",
+					"A state or overlay has no drawing — Fails the check and lists it.",
+					"The format is newer than the player — Keeps the older player for designs you already approved."
+				]
+			}
+		},
+		"PlansServerFactory": {
+			"id": "PlansServerFactory",
+			"name": "Plans and Wayfinder maps",
+			"description": "Reads plans and the Wayfinder map and tickets kept as GitHub issues.",
+			"contract": {
+				"inputs": ["project", "approve or answer"],
+				"outputs": ["plans", "map", "tickets and who has them"],
+				"reads": ["GitHub issues", "plan documents and design pictures"],
+				"saves": ["answers and closed tickets on GitHub", "plan documents"],
+				"states": [],
+				"errors": [
+					"Two agents take one ticket — The first claim wins, the other takes the next.",
+					"GitHub is down — Returns the last copy with its time."
+				]
+			}
+		},
+		"ProjectsServerFactory": {
+			"id": "ProjectsServerFactory",
+			"name": "Projects",
+			"description": "Which projects exist, who may open them and which repository each uses.",
+			"contract": {
+				"inputs": ["who is asking"],
+				"outputs": ["projects", "members", "repository"],
+				"reads": ["projects", "members", "GitHub repositories"],
+				"saves": ["projects", "invitations"],
+				"states": [],
+				"errors": ["You are not a member — Answers as if it does not exist."]
+			}
+		},
+		"PartsServerFactory": {
+			"id": "PartsServerFactory",
+			"name": "Pages, components and factories",
+			"description": "Reads every part from the code with its contract, screenshots, size and speed.",
+			"contract": {
+				"inputs": ["project", "version of the code"],
+				"outputs": ["parts", "contracts", "screenshots", "size and speed"],
+				"reads": ["code and designs in git", "screenshots", "measurements from checks"],
+				"saves": [],
+				"states": [],
+				"errors": ["No measurement for this version — Says Not measured."]
+			}
+		},
+		"SyncServerFactory": {
+			"id": "SyncServerFactory",
+			"name": "Device sync",
+			"description": "Keeps settings and private data the same on your devices. The server cannot read it.",
+			"contract": {
+				"inputs": ["sealed change"],
+				"outputs": ["sealed changes since then"],
+				"reads": ["sealed data (sealed_objects, sealed_ops)"],
+				"saves": ["sealed data", "order of changes"],
+				"states": [],
+				"errors": [
+					"A change is missing from the chain — Refuses it and asks the device to catch up."
+				]
+			}
+		},
+		"NotificationsServerFactory": {
+			"id": "NotificationsServerFactory",
+			"name": "Notifications",
+			"description": "Remembers which devices want notifications and sends them.",
+			"contract": {
+				"inputs": ["device", "message", "quiet hours"],
+				"outputs": ["delivered or not"],
+				"reads": ["devices (web_push_subscriptions)", "quiet hours"],
+				"saves": ["devices", "what was sent"],
+				"states": [],
+				"errors": ["A device is gone — Removes it and stops trying."]
+			}
+		},
+		"VaultServerFactory": {
+			"id": "VaultServerFactory",
+			"name": "Vault requests",
+			"description": "Carries an agent’s request to your phone and the signed answer back. It never sees a secret.",
+			"contract": {
+				"inputs": ["request", "signed answer"],
+				"outputs": ["approved, denied or expired"],
+				"reads": ["requests (cloud_grants)"],
+				"saves": ["requests", "signed answers"],
+				"states": [],
+				"errors": [
+					"The answer is not signed by your phone — Refuses it.",
+					"Nobody answers in time — The request ends and nothing is granted."
+				]
+			}
+		},
+		"SecureBrowserServerFactory": {
+			"id": "SecureBrowserServerFactory",
+			"name": "Secure browser",
+			"description": "Passes your approval to the protected browser, where an agent can work but not read passwords.",
+			"contract": {
+				"inputs": ["signed approval"],
+				"outputs": ["browser opened", "handed back"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["The browser computer is off — Says so and changes nothing."]
+			}
+		},
+		"SpeechServerFactory": {
+			"id": "SpeechServerFactory",
+			"name": "Speech to text",
+			"description": "Turns a recording into text and limits minutes per day.",
+			"contract": {
+				"inputs": ["recording"],
+				"outputs": ["text"],
+				"reads": ["minutes used today (speech_daily_usage)"],
+				"saves": ["minutes used"],
+				"states": [],
+				"errors": ["The daily limit is reached — Says when you can dictate again."]
+			}
+		},
+		"FeedbackServerFactory": {
+			"id": "FeedbackServerFactory",
+			"name": "Feedback",
+			"description": "Checks feedback and saves it as a task, so it cannot get lost.",
+			"contract": {
+				"inputs": ["feedback"],
+				"outputs": ["received, with the task it became"],
+				"reads": [],
+				"saves": ["a task, through the Tasks server factory"],
+				"states": [],
+				"errors": [
+					"It holds something private — Refuses it.",
+					"The task cannot be saved — Says so. It never answers received for something it lost."
+				]
+			}
+		},
+		"DownloadsServerFactory": {
+			"id": "DownloadsServerFactory",
+			"name": "App downloads",
+			"description": "Gives the checked Mac app to people who ask for it.",
+			"contract": {
+				"inputs": ["file name"],
+				"outputs": ["the app"],
+				"reads": ["released apps"],
+				"saves": [],
+				"states": [],
+				"errors": ["The file is not a released one — Answers not found."]
+			}
+		},
+		"ComputersServerFactory": {
+			"id": "ComputersServerFactory",
+			"name": "Computers",
+			"description": "Knows every computer, checks its key, and decides which one runs each timer.",
+			"contract": {
+				"inputs": ["signed message from a computer"],
+				"outputs": ["accepted or refused", "which computer runs a timer"],
+				"reads": [
+					"computers (machines, machine_state)",
+					"keys (revoked_keys)",
+					"who runs what (job_owners, job_fences)"
+				],
+				"saves": ["what each computer reports", "who runs each timer", "keys that no longer work"],
+				"states": [],
+				"errors": [
+					"A key was cancelled — Refuses it on the next request.",
+					"A computer stops while it runs a timer — Another one can take over, and nothing runs twice."
+				]
+			}
+		},
+		"MergesServerFactory": {
+			"id": "MergesServerFactory",
+			"name": "Merging code",
+			"description": "One line per repository, so two agents never edit the same files or merge over each other.",
+			"contract": {
+				"inputs": ["files an agent will edit", "change ready to merge", "passed check"],
+				"outputs": ["your turn, wait or refused"],
+				"reads": [
+					"claimed files (area_claims)",
+					"waiting merges (landing_queue)",
+					"checks (landing_checks)"
+				],
+				"saves": ["claims", "places in line", "check results"],
+				"states": [],
+				"errors": [
+					"Two agents want the same file — The second one is told who has it.",
+					"The main code moved since the check — Asks for a new check.",
+					"The answer to a merge got lost — Looks at the real code before letting the next one in."
+				]
+			}
+		},
+		"BackupServerFactory": {
+			"id": "BackupServerFactory",
+			"name": "Backups",
+			"description": "Copies the tracker database on a timer, checks the copy opens, and can load one into a new server.",
+			"contract": {
+				"inputs": ["clock"],
+				"outputs": ["backup", "checked or failed"],
+				"reads": ["whole tracker database"],
+				"saves": ["backups"],
+				"states": [],
+				"errors": ["A copy does not open — Keeps the last good one and alerts."]
+			}
+		},
+		"DesignFactory": {
+			"id": "DesignFactory",
+			"name": "Design a part",
+			"description": "Draws a page or component, or writes the contract of a factory.",
+			"contract": {
+				"inputs": ["name and kind: page, component or factory"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"PlanFactory": {
+			"id": "PlanFactory",
+			"name": "Plan a part",
+			"description": "Splits an approved design into small steps.",
+			"contract": {
+				"inputs": ["name and kind: page, component or factory"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"BuildFactory": {
+			"id": "BuildFactory",
+			"name": "Build a part",
+			"description": "Builds an approved plan and takes screenshots.",
+			"contract": {
+				"inputs": ["name and kind: page, component or factory"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"TestFactory": {
+			"id": "TestFactory",
+			"name": "Test a part",
+			"description": "Runs the right tests and records proof.",
+			"contract": {
+				"inputs": ["name and kind: page, component or factory"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		}
+	},
+	"recommendations": [
+		{
+			"group": "Use one part for each idea",
+			"title": "One task card everywhere",
+			"reason": "Home, the board, plans and project pages each draw a task their own way today. One card means one fix, and Done always behaves the same."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "One row for every list",
+			"reason": "Reminders, jobs, requests, logins and computers are all a title, a quiet line and a button. Six row parts become one."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "One side panel",
+			"reason": "Tasks, plans, agents, requests and parts open in the same panel, with the same Back and Close, and full screen on a phone."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "One chat window",
+			"reason": "There are several chat windows and message boxes today. One window, one bubble and one box cover agents and tasks."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "One list of choices",
+			"reason": "Answering a question looks the same in tasks, plans and chat, with one recommended answer."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "One message card for every channel",
+			"reason": "Email, Slack and Telegram already share one draft card in the code. Keep it, and add Copy."
+		},
+		{
+			"group": "Use one part for each idea",
+			"title": "Keep the chess board you already have",
+			"reason": "The Hub already has a chess board part. The prototype draws its own, but the real app should use the existing one."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "Reminders and repeating jobs",
+			"reason": "Both are things that happen at a time. One Schedules page and one factory replace two of each."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "Task list and task detail",
+			"reason": "Two factories prepare the same task today, so they can disagree. One keeps the board and the panel in step."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "A prototype page for plans",
+			"reason": "The only new page. You point at a part of the design and comment, and an agent changes that component everywhere it is used."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "A timeline for anything that changes over time",
+			"reason": "Conversations, calls, chats and video are hard to judge from a picture. The agent adds a timeline by itself, and you play every path. All projects use the same player."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "Projects, project detail and parts",
+			"reason": "Three pages become one, with tabs for pages, components and factories."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "App and Server, with matching names",
+			"reason": "A factory called Tasks runs on your device and prepares the screen. Tasks on the server keeps the data. The label says which one you are looking at, and each contract links to its other half."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "Write down what the tracker server does",
+			"reason": "It keeps every task, reminder and run, but has no factory contract at all. Ten contracts now cover it: tasks, schedules, agents, questions, models, messages, notifications, computers, merging and backups. This is the biggest gap, so do it first."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "The server’s Home factory",
+			"reason": "One server factory answers Home, chat, plans and designs today. Each now has its own contract, and Home only adds them up."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "Contracts for sign-in, chat, projects and agent runs",
+			"reason": "These work today, but as code spread behind the pages. Give each one a contract before moving it."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "Personal tasks are tasks",
+			"reason": "There is a separate server door for personal work. Personal should be a filter on the same tasks, not a second system."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "One quota reader",
+			"reason": "Each computer reads its own subscriptions and sends only the numbers, so every page shows the same figure. Meta needs a reader too."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "Feedback is not kept",
+			"reason": "Today the server checks your feedback and answers that it was received, but that code does not appear to save it. Here, feedback from Settings becomes a task."
+		},
+		{
+			"group": "Give the server its own contracts",
+			"title": "Keep the two Vault factories apart",
+			"reason": "Approvals and the secure browser stay separate on purpose. If one has a problem, the other still protects you."
+		},
+		{
+			"group": "Use plain names",
+			"title": "Say what it is",
+			"reason": "TasksPage instead of HubTasksDuetPage, TaskCard instead of TaskRow, SignInFactory instead of AuthDevicesFactory. Every contract lists the old names."
+		},
+		{
+			"group": "Use plain names",
+			"title": "Ten build tools become four",
+			"reason": "Design, Plan, Build and Test. Each one is told whether it makes a page, a component or a factory."
+		},
+		{
+			"group": "Order I would do it in",
+			"title": "Tasks on the server, then Tasks in the app",
+			"reason": "Everything else shows tasks, so this gives the most reuse. It also proves that one change reaches all devices."
+		},
+		{
+			"group": "Order I would do it in",
+			"title": "The shared parts",
+			"reason": "Task card, row, side panel, choices and chat. Pages then become small."
+		},
+		{
+			"group": "Order I would do it in",
+			"title": "One page at a time",
+			"reason": "Schedules first, because it has the most copies today. Keep the old page until the new one passes on web, Mac and iPhone."
+		}
+	]
+}

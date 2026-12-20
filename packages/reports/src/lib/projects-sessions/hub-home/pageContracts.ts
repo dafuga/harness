@@ -1,0 +1,45 @@
+import design from './hubContracts.json';
+
+// The Opus page contract is a design declaration. Runtime availability belongs
+// to Explore and must never be inferred from the presence of a name here.
+const kinds = [
+	{ id: 'a', title: 'App factories', hint: 'Run on your device' },
+	{ id: 's', title: 'Server factories', hint: 'Handle requests, storage and timers' },
+	{ id: 'c', title: 'Components', hint: 'What you see' }
+] as const;
+const sections = [
+	{ id: 'own', title: '' },
+	{ id: 'all', title: 'On every page' },
+	{ id: 'via', title: 'Opened from chat or notifications' }
+] as const;
+
+export const recommendations = design.recommendations;
+export type PagePart = (typeof design.contracts)[keyof typeof design.contracts];
+const contracts: Record<string, PagePart> = design.contracts;
+const pages: Record<string, typeof design.pages.home> = design.pages;
+export function pageParts(route: string) {
+	const key = route === 'scheduled' ? 'reminders' : route;
+	if (!Object.hasOwn(pages, key)) return [];
+	const page = pages[key];
+	return kinds.map((kind) => {
+		const groups = sections
+			.map((section) => ({
+				title: section.title,
+				parts: page[section.id][kind.id].map((id) => contracts[id])
+			}))
+			.filter((group) => group.parts.length);
+		return {
+			...kind,
+			sections: groups,
+			count: groups.reduce((total, g) => total + g.parts.length, 0)
+		};
+	});
+}
+
+export function consumersOf(id: string) {
+	return Object.values(pages)
+		.filter((page) =>
+			sections.some((section) => kinds.some((kind) => page[section.id][kind.id].includes(id)))
+		)
+		.map((page) => page.name);
+}

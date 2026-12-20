@@ -8,6 +8,7 @@
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
+	import PageHeader from './PageHeader.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
 	import '$reports/lib/styles/hub-home/opus-shell.css';
 	import type {
@@ -174,6 +175,7 @@
 			{mockMode}
 		/>
 		<hx-div class="hs-content">
+			{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
 			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
 			{#if activePage === 'home' && home}
 				{@render home()}
