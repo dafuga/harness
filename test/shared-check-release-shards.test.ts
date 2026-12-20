@@ -8,6 +8,7 @@ import type { ReleaseRun } from '../scripts/shared-checks/checkRelease.types';
 import { runReleaseShards } from '../scripts/shared-checks/checkReleaseShards';
 import type { CheckAttempt, CheckSnapshot } from '../scripts/shared-checks/checkExecution.types';
 import type { CheckObservation, SharedCheck } from '../scripts/shared-checks/sharedCheck.types';
+import type { Scenario } from './shared-check-release-shards.types';
 
 const matrix = planCheck([]);
 const factory: SharedCheck = { id: 'test-factory:Tasks:mock', command: ['bun', 'mock'] };
@@ -33,15 +34,6 @@ const attempt = (status: CheckAttempt['status'], id: string, extra = {}) =>
 		log: { path: `${id}.log` },
 		...extra
 	}) as unknown as CheckAttempt;
-
-interface Scenario {
-	fails?: (check: SharedCheck, shard: string[]) => boolean;
-	extra?: object;
-	noCheckout?: string;
-	satisfied?: Map<string, CheckObservation>;
-	signal?: AbortSignal;
-	onRun?: (check: SharedCheck) => void;
-}
 
 async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: Scenario = {}) {
 	const observed: CheckObservation[] = [];

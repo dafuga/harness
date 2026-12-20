@@ -11,14 +11,13 @@ import { TrackerLocalApiService } from '../../../src/services/projects-sessions/
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerHubChatDelivery } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHubChatMessages';
 import { hubSessionMessages } from '../../../src/utils/projects-sessions/hubSessionMessages';
+import type { TurnHandler } from './tracker-chat-sessions.types';
 
 const baseNow = Date.parse('2026-12-19T22:00:00.000Z');
 const openDatabases: DatabaseSync[] = [];
 afterEach(() => {
 	while (openDatabases.length) openDatabases.pop()?.close();
 });
-
-type TurnHandler = (text: string, emit: (delta: ModelChatDelta) => void) => Promise<string>;
 
 class FakeChatAdapter implements ModelChatSessionAdapter {
 	status: ModelChatStatus = 'idle';

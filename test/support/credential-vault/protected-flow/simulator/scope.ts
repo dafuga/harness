@@ -8,6 +8,7 @@ import { importSPKI, jwtVerify } from 'jose';
 import { brokerAt } from '../fixture';
 import { chrome } from '../disposable/chrome';
 import { route, pins, ready } from '../disposable/route';
+import type { Broker } from './scope.types';
 
 const support = process.argv[2],
 	work = process.argv[3];
@@ -15,7 +16,6 @@ const run = randomBytes(16).toString('hex');
 const pem = readFileSync(join(support, 'hub-public.pem'), 'utf8');
 const browser = chrome(work);
 const display = readFileSync(join(support, 'display.py'), 'utf8');
-type Broker = Awaited<ReturnType<typeof brokerAt>>;
 
 async function provision(port: number, action: string, data: unknown = {}) {
 	const script =

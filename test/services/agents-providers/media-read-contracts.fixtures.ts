@@ -9,8 +9,9 @@ import {
 	type YouTubeReadAdapter
 } from '../../../src/core/agents-providers/mediaReadContracts.types';
 import { MediaReadBrokerService } from '../../../src/services/agents-providers/MediaReadBrokerService';
+import type { XMockState } from './media-read-contracts.fixtures.types';
 
-export type XMockState = 'ok' | 'empty' | 'signed-out' | 'site-check';
+export type { XMockState };
 
 function makeProvenance(
 	provider: MediaReadProvider,

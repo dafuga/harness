@@ -7,6 +7,9 @@ import { trackerManagedToken } from '../../src/adapters/projects-sessions/tracke
 import { ensureTrackerRunSchema } from '../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerPersistenceService } from '../../src/services/projects-sessions/TrackerPersistenceService';
 import type { WatchdogPane } from '../../src/services/projects-sessions/WatchdogPaneService.types';
+import type { FakeRunTree, SeededRunSpec } from './trackerFinishedRunFixture.types';
+
+export type { FakeRunTree };
 
 const fakeAgentScript = `
 const { spawn } = require('node:child_process');
@@ -25,14 +28,6 @@ run_dir=$1; token=$2; shift 2
 trap 'exit 129' HUP
 "$@"
 `;
-
-export interface FakeRunTree {
-	shPid: number;
-	agentPid: number;
-	childPid: number;
-	token: string;
-	cleanup(): void;
-}
 
 export function processAlive(pid: number): boolean {
 	if (!Number.isSafeInteger(pid) || pid <= 1) throw new Error('Invalid fixture PID');
@@ -166,17 +161,6 @@ export function finishedRunPane(
 		y: 1,
 		...overrides
 	};
-}
-
-interface SeededRunSpec {
-	node?: string;
-	id: number;
-	itemId: string;
-	autoToken: string;
-	cli: string;
-	state: 'finished' | 'running';
-	startedAt: number;
-	endedAt: number | null;
 }
 
 export async function spawnSeededRun(

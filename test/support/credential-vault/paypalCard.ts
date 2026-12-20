@@ -1,10 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { expect } from 'vitest';
-import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accounts-access/serveCredentialBroker.types';
+import type { Driver } from './paypalCard.types';
 
-type Driver = Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'> & {
-	arm(page: Page): Promise<void>;
-};
 const target = 'https://www.paypal.com/myaccount/money/cards/new';
 
 async function cardDriver(enabled?: boolean): Promise<Driver> {
