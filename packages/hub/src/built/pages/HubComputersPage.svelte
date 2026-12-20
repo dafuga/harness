@@ -30,7 +30,7 @@
 	};
 </script>
 
-<main class="hx-page" aria-label="Computers">
+<main data-part="ComputersPage" class="hx-page" aria-label="Computers">
 	<header class="hx-head">
 		<div class="hx-head-copy">
 			<h1>Computers</h1>
