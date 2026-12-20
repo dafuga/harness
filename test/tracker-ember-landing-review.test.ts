@@ -48,4 +48,14 @@ test('a separate landing item needs a completed Sol review on the exact candidat
 	expect(authorize().allowed).toBe(false);
 	run.run('fresh-review', 'codex', 'gpt-6.2-sol', 'medium');
 	expect(authorize()).toMatchObject({ allowed: true });
+
+	const plan = db
+		.prepare(
+			`EXPLAIN QUERY PLAN SELECT DISTINCT item_id FROM item_notes
+			 WHERE instr(lower(text), 'ember pull request: https://github.com/') = 1
+			   AND text = ? COLLATE NOCASE`
+		)
+		.all(`Ember pull request: https://github.com/${repo}/pull/${pr}`)
+		.map(({ detail }) => String(detail));
+	expect(plan).toEqual([expect.stringMatching(/COVERING INDEX item_notes_ember_pr/)]);
 });
