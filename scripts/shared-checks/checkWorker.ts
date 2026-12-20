@@ -29,30 +29,56 @@ export async function workCheckQueue(
 	deps: CheckWorkerDependencies
 ): Promise<boolean> {
 	return await queue.work(async () => {
+		let delivery = Promise.resolve();
+		const report = () => (delivery = delivery.then(() => reportCompleted(queue, deps)));
 		if (queue.pending().length) {
 			await Bun.sleep(750);
 			const waiting = queue.pending();
 			const first = waiting[0];
 			if (first) {
-				// Results commit atomically after bisection. A failed pair costs at most three runs.
-				const batch = waiting
-					.filter((request) => batchCompatible(first, request))
-					.slice(0, first.exact ? 24 : 2);
-				const local = () => finishBatch(queue, batch, deps);
+				const run = (batch: CheckRequest[]) => finishBatch(queue, batch, deps, report);
 				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
-					await alongsideNuc(queue, first, deps, local);
-				} else await local();
+					await alongsideNuc(queue, first, deps, () => run(takeBatch(waiting)));
+				} else {
+					const slots =
+						first.release || waiting.length < 2 ? 1 : ((await deps.candidateSlots?.()) ?? 1);
+					const batches = [takeBatch(waiting)];
+					const next = waiting[0];
+					if (
+						slots >= 2 &&
+						next &&
+						!next.release &&
+						next.priority === first.priority &&
+						Boolean(next.exact) === Boolean(first.exact)
+					)
+						batches.push(takeBatch(waiting));
+					// No sibling may outlive the latch, even if cancellation or delivery throws.
+					const outcomes = await Promise.allSettled(
+						batches.map((batch) => run(batch).then(report))
+					);
+					for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
+				}
 			}
 		}
 		await reportCompleted(queue, deps);
 	});
 }
 
+function takeBatch(waiting: CheckRequest[]) {
+	const first = waiting[0]!;
+	const batch = waiting
+		.filter((request) => batchCompatible(first, request))
+		.slice(0, first.exact ? 24 : 2);
+	for (const request of batch) waiting.splice(waiting.indexOf(request), 1);
+	return batch;
+}
+
 async function finishBatch(
 	queue: CheckQueue,
 	batch: CheckRequest[],
-	deps: CheckWorkerDependencies
+	deps: CheckWorkerDependencies,
+	report: () => Promise<void>
 ) {
 	while (batch.length) {
 		const interruption = new AbortController();
@@ -65,7 +91,7 @@ async function finishBatch(
 		const done = markChecking(queue.home, batch);
 		try {
 			inspect();
-			const results = await runBatch(batch, { ...deps, signal });
+			const results = await stall.run(() => runBatch(batch, { ...deps, signal }));
 			deps.signal.throwIfAborted();
 			stall.signal.throwIfAborted();
 			if (queue.finish(results, batch)) return;
@@ -78,7 +104,7 @@ async function finishBatch(
 			done();
 			stall.stop();
 		}
-		await reportCompleted(queue, deps);
+		await report();
 		batch = batch.filter(({ id }) => !queue.result(id));
 	}
 }
