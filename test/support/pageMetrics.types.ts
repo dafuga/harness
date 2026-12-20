@@ -46,3 +46,9 @@ export interface MeasuredPage extends Window {
 	__harnessSendSample?: () => Promise<void> | undefined;
 	__harnessView?: PageView;
 }
+
+/** One folder of a project's routes: its literal children, and the one that takes any value. */
+export interface RouteFolder {
+	fixed: Map<string, RouteFolder>;
+	dynamic?: RouteFolder;
+}

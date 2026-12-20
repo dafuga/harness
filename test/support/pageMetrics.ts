@@ -1,7 +1,8 @@
 import type { BrowserContext } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
 import { identifyPage, samplePage, watchPage } from './pageMetricsScripts';
-import type { PageMetricsRun, PageSample } from './pageMetrics.types';
+import { isShellPage, routeName, routeTree } from './pageMetricsRoutes';
+import type { PageMetricsRun, PageSample, RouteFolder } from './pageMetrics.types';
 
 /** Present only when the Harness test engine asked this run to keep page measurements. */
 export function pageMetricsRun(
@@ -14,24 +15,18 @@ export function pageMetricsRun(
 	return file && runId && commit && app ? { file, runId, commit, app } : undefined;
 }
 
-/** Keep route words and replace anything that could be an ID, name or address. */
-export function routeName(path: string): string {
-	const words = path
-		.split('/')
-		.filter(Boolean)
-		.slice(0, 5)
-		.map((part) => (/^[a-z][a-z-]{0,23}$/.test(part) ? part : ':id'));
-	return words.join('/') || 'home';
-}
-
 /**
  * A preview is named by its component and a single-page app by the page it shows, because neither is
  * in the route. Queries are never read. The test engine keeps only previews of registered units.
  */
-export function pageIdFor(app: string, { path, page, unit }: PageSample): string {
+export function pageIdFor(
+	app: string,
+	{ path, page, unit }: PageSample,
+	routes: RouteFolder
+): string {
 	if (unit && /^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+$/.test(unit)) return `${app}/unit/${unit}`;
-	const route = routeName(path);
-	if (!page || routeName(page) !== page) return `${app}/${route}`;
+	const route = routeName(path, routes);
+	if (!page || !isShellPage(page)) return `${app}/${route}`;
 	return `${app}/${route.split('/')[0] === page ? route : page}`;
 }
 
@@ -40,12 +35,17 @@ export function deviceFor(width: number): 'desktop' | 'tablet' | 'mobile' {
 	return width < 1100 ? 'tablet' : 'desktop';
 }
 
-export function historyRow(run: PageMetricsRun, sample: PageSample, now = new Date()) {
+export function historyRow(
+	run: PageMetricsRun,
+	sample: PageSample,
+	routes: RouteFolder,
+	now = new Date()
+) {
 	return {
 		version: 1 as const,
 		runId: run.runId,
 		commit: run.commit,
-		pageId: pageIdFor(run.app, sample),
+		pageId: pageIdFor(run.app, sample, routes),
 		device: deviceFor(sample.width),
 		width: sample.width,
 		height: sample.height,
@@ -59,7 +59,7 @@ export function historyRow(run: PageMetricsRun, sample: PageSample, now = new Da
 		interactionMs: sample.interactionMs,
 		calls: sample.calls.map(({ path, durationMs }) => ({
 			kind: 'api' as const,
-			name: routeName(path),
+			name: routeName(path, routes),
 			durationMs
 		})),
 		transferBytes: sample.transferBytes,
@@ -74,7 +74,8 @@ export function historyRow(run: PageMetricsRun, sample: PageSample, now = new Da
  */
 export async function recordPageMetrics(
 	context: BrowserContext,
-	run = pageMetricsRun()
+	run = pageMetricsRun(),
+	routes = routeTree()
 ): Promise<() => Promise<void>> {
 	if (!run) return async () => {};
 	const latest = new Map<string, PageSample>();
@@ -98,7 +99,9 @@ export async function recordPageMetrics(
 		const limit = new Promise((done) => setTimeout(done, 1_000));
 		await Promise.race([Promise.allSettled(open), limit]);
 		try {
-			const rows = [...latest.values()].map((sample) => JSON.stringify(historyRow(run, sample)));
+			const rows = [...latest.values()].map((sample) =>
+				JSON.stringify(historyRow(run, sample, routes))
+			);
 			if (rows.length) appendFileSync(run.file, `${rows.join('\n')}\n`);
 		} catch {
 			// The test result matters more than its measurement.

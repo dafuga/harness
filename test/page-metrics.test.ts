@@ -11,8 +11,10 @@ import {
 } from '../src/commands/execution-runtimes/e2e-runner/e2ePageHistory';
 import { namePreviewRows } from '../src/commands/execution-runtimes/e2e-runner/namePreviewRows';
 import { browserTestFiles } from '../src/templates/development-tooling/browserTest';
-import { pageIdFor, pageMetricsRun, recordPageMetrics, routeName } from './support/pageMetrics';
-import type { PageSample } from './support/pageMetrics.types';
+import { pageIdFor, pageMetricsRun, recordPageMetrics } from './support/pageMetrics';
+import { isShellPage, routeName, routeTree } from './support/pageMetricsRoutes';
+import type { HubPageId } from '../packages/reports/src/components/projects-sessions/hub-home/hubPagesShell.types';
+import type { PageSample, RouteFolder } from './support/pageMetrics.types';
 import { withTempDir, withTempRepo } from './support/temporary';
 
 const commit = 'a'.repeat(40);
@@ -37,6 +39,29 @@ const sample: PageSample = {
 	calls: [{ path: '/api/projects/ada@example.com/plans', durationMs: 7 }]
 };
 
+const hubPages: Record<HubPageId, true> = {
+	home: true,
+	tasks: true,
+	projects: true,
+	agents: true,
+	computers: true,
+	reminders: true,
+	scheduled: true,
+	plans: true,
+	vault: true,
+	settings: true
+};
+const folder = (fixed: Record<string, RouteFolder> = {}, dynamic?: RouteFolder): RouteFolder => ({
+	fixed: new Map(Object.entries(fixed)),
+	...(dynamic && { dynamic })
+});
+const routes = folder({
+	tasks: folder({}, folder()),
+	users: folder({}, folder({ edit: folder() })),
+	projects: folder({}, folder()),
+	api: folder({ projects: folder({}, folder({ plans: folder() })) })
+});
+
 /** A context that keeps the binding, so a test can report samples as a page would. */
 function fakeContext(refuse = false) {
 	const page = { evaluate: () => new Promise(() => {}) };
@@ -59,7 +84,11 @@ test('keeps the last sample of every page load in the format the PageSpeed panel
 	await withTempDir('page-metrics-', async (directory) => {
 		const file = join(directory, 'rows.jsonl');
 		const { context, send } = fakeContext();
-		const finish = await recordPageMetrics(context, { file, runId: 'run-1', commit, app: 'hub' });
+		const finish = await recordPageMetrics(
+			context,
+			{ file, runId: 'run-1', commit, app: 'hub' },
+			routes
+		);
 		send({ ...sample, requestCount: 3, lcpMs: null });
 		send(sample);
 		send({ ...sample, load: 2, path: '/', width: 390, height: 844 });
@@ -99,10 +128,13 @@ test('stays off without the engine and never fails a test it cannot measure', as
 });
 
 test('a page is named by what it shows, and never by an unsafe value', () => {
-	const name = (over: Partial<PageSample>) => pageIdFor('hub', { ...sample, path: '/', ...over });
+	const name = (over: Partial<PageSample>) =>
+		pageIdFor('hub', { ...sample, path: '/', ...over }, routes);
 	expect(name({ page: 'tasks' })).toBe('hub/tasks');
 	expect(name({ page: 'tasks', path: '/tasks/70v4h3' })).toBe('hub/tasks/:id');
 	expect(name({ page: 'Ada Example' })).toBe('hub/home');
+	expect(name({ page: 'alice' })).toBe('hub/home');
+	expect(Object.keys(hubPages).every(isShellPage)).toBe(true);
 	expect(name({ unit: 'reports.component.footer' })).toBe('hub/unit/reports.component.footer');
 	expect(name({ unit: '../ada@example.com?x=1' })).toBe('hub/home');
 });
@@ -131,10 +163,34 @@ test('previews are named by their registered component and unknown ones are drop
 	});
 });
 
-test('route names hide IDs, names and addresses', () => {
-	expect(routeName('/')).toBe('home');
-	expect(routeName('/tasks/70v4h3')).toBe('tasks/:id');
-	expect(routeName('/Ada/a%20b')).toBe(':id/:id');
+test('route names keep only literal route folders, in their own position', () => {
+	const name = (path: string) => routeName(path, routes);
+	expect([name('/'), name('/tasks/70v4h3')]).toEqual(['home', 'tasks/:id']);
+	expect(name('/users/alice')).toBe('users/:id');
+	expect(name('/users/alice/edit')).toBe('users/:id/edit');
+	expect(name('/api/projects/private-name')).toBe('api/projects/:id');
+	// A known word is still a value when it stands where the routes take any value.
+	expect(name('/users/tasks')).toBe('users/:id');
+	expect(name('/alice/tasks')).toBe(':id/:id');
+	expect(name('/tasks/a/b/c/d/e/f')).toBe('tasks/:id/:id/:id/:id');
+	expect(routeName('/users/alice', folder())).toBe(':id/:id');
+});
+
+test('route folders come from the project, with groups merged and parameters hidden', async () => {
+	await withTempDir('page-routes-', async (root) => {
+		for (const path of ['(app)/api/users/[id]/edit', '(site)/api/health', 'docs/[...rest]'])
+			mkdirSync(join(root, path), { recursive: true });
+		const tree = routeTree(root);
+		expect(routeName('/api/users/alice/edit', tree)).toBe('api/users/:id/edit');
+		expect(routeName('/api/health', tree)).toBe('api/health');
+		expect(routeName('/docs/private/name', tree)).toBe('docs/:id/:id');
+		expect(routeName('/(app)/[id]', tree)).toBe(':id/:id');
+		expect(routeTree(join(root, 'missing')).fixed.size).toBe(0);
+	});
+	const hub = routeTree('packages/hub/src/routes');
+	expect(routeName('/api/projects/private-name', hub)).toBe('api/projects/:id');
+	expect(routeName('/tasks', hub)).toBe('tasks');
+	expect(routeName('/users/alice', hub)).toBe(':id/:id');
 });
 
 test('only a clean commit is measured, and each run keeps its own file', async () => {
@@ -168,6 +224,7 @@ test('generated projects receive the same recorder', () => {
 		'pageMetrics.ts',
 		'pageMetrics.types.ts',
 		'pageMetricsScripts.ts',
+		'pageMetricsRoutes.ts',
 		'browserTest.ts'
 	])
 		expect(browserTestFiles().find(({ path }) => path.endsWith('/' + name))?.contents).toBe(
