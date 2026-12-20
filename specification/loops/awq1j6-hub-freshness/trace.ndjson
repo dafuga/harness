@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T02:38:37.555Z","name":"awq1j6-hub-freshness","goal":"Show one accessible freshness label on cached Tasks across widths until current.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T02:38:54.269Z","loop":"awq1j6-hub-freshness","step":"spec","evidence":"Reload signed Tasks while Home is held. Cached tasks need Updating, failed reads need As of, and fresh reads clear the status."}
+{"event":"step.completed","timestamp":"2026-12-20T02:40:54.462Z","loop":"awq1j6-hub-freshness","step":"coverage","evidence":"hub-home-cache assumes old board selectors. Exercise the current Tasks workspace with held Home and verify accessible status and fit across three sizes."}

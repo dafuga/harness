@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { needsYouHome } from './hub-home-fixture';
+import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture';
+import { checkContrast } from './hub-workspace-fixture';
 import { captureNeedsYou } from './hub-home-capture';
 import { openAsk, rowOf, showColumn } from './hub-home-click-through';
 
@@ -15,6 +16,47 @@ async function holdHome(page: Page) {
 	});
 	return release;
 }
+
+test('signed Tasks identifies cached counts through incomplete and live refreshes', async ({
+	page
+}) => {
+	const { snapshot } = await hubHomeFixture(page, 'default');
+	const run = { ...snapshot.scheduled[0], at: '2026-11-22T12:00:00.000Z' };
+	snapshot.scheduled = [run];
+	snapshot.agents = [];
+	const count = page.getByText(/^\d+ open across/);
+	const marker = page.getByRole('status', { name: 'Home data freshness' });
+	await page.goto('/tasks');
+	await expect(count).toHaveText(/^1 open /);
+	snapshot.incomplete = true;
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(count).toHaveText(/^1 open /);
+	await expect(marker).toHaveText(/^As of /);
+	await expect(marker).toBeInViewport();
+	await captureNeedsYou(page, 'tasks-as-of');
+
+	delete snapshot.incomplete;
+	snapshot.scheduled.push({ ...run, id: 'second', title: 'Review the release' });
+	const release = await holdHome(page);
+	try {
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		for (const [size, viewport] of Object.entries(needsYouSizes)) {
+			await page.setViewportSize(viewport);
+			await expect(count).toHaveText(/^1 open /);
+			await expect(marker).toHaveText('Updating…');
+			await expect(marker).toBeInViewport({ ratio: 1 });
+			await checkContrast(marker);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+				viewport.width
+			);
+			await captureNeedsYou(page, `tasks-updating-${size}`);
+		}
+	} finally {
+		release();
+	}
+	await expect(count).toHaveText(/^2 open /);
+	await expect(marker).toBeEmpty();
+});
 
 test('a tapped choice is checked against live Home after restoring a cached ask', async ({
 	page,
