@@ -1,6 +1,12 @@
 // @harness-uid u_ril3sjm5nl
 import { setTimeout as delay } from 'node:timers/promises';
-import { readSync, fstatSync } from 'node:fs';
+import {
+	hygieneDirectory,
+	readResource,
+	isClosing
+} from '../../../src/commands/projects-sessions/tracker-hygiene-command/hygieneLedger';
+import { resolve } from 'node:path';
+import { existsSync, readSync, fstatSync } from 'node:fs';
 /**
  * TEST ONLY. The guards of the native acceptance run that hold without a simulator: where it may
  * talk to, and what it may never print or write.
@@ -92,10 +98,12 @@ export async function previewApproval(input: {
 	return approved(result);
 }
 
-/** Only the hidden target allocated for this attempt. No browser-wide discovery. */
-export async function approveInPreview(
+/** Only the managed target allocated for this attempt. No browser-wide discovery. */
+async function withTarget(
 	target: string,
-	request: Parameters<typeof previewApproval>[0]
+	use: (
+		message: (method: string, params: object) => Promise<Record<string, unknown>>
+	) => Promise<boolean>
 ) {
 	if (!/^[a-f0-9]{32}$/i.test(target)) return false;
 	const socket = new WebSocket('ws://127.0.0.1:9333/devtools/page/' + target);
@@ -104,6 +112,7 @@ export async function approveInPreview(
 	function message(method: string, params: object) {
 		return new Promise<Record<string, unknown>>((resolve, reject) => {
 			const refuse = () => reject(new Error('Preview tab unavailable'));
+			if (timeout.aborted || socket.readyState > WebSocket.OPEN) return refuse();
 			timeout.addEventListener('abort', refuse, { once: true });
 			socket.onerror = socket.onclose = refuse;
 			socket.onmessage = (event) => {
@@ -119,6 +128,37 @@ export async function approveInPreview(
 		});
 	}
 	try {
+		return await use(message);
+	} finally {
+		socket.close();
+	}
+}
+
+export function preparePreview(target: string, resource: string) {
+	return withTarget(target, async (message) => {
+		const frame = async () => {
+			const tree = await message('Page.getFrameTree', {});
+			return (tree.frameTree as { frame: { id: string; url: string; urlFragment?: string } }).frame;
+		};
+		const blank = await frame();
+		const marker = 'about:blank#harness-' + resource;
+		if (!blank.id || blank.url + (blank.urlFragment ?? '') !== marker) return false;
+		const navigation = await message('Page.navigate', { url: privatePreview, frameId: blank.id });
+		if (navigation.errorText || navigation.isDownload || navigation.frameId !== blank.id)
+			return false;
+		for (let i = 0; i < 50; i++) {
+			const current = await frame();
+			if (current.id !== blank.id) return false;
+			if (current.url + (current.urlFragment ?? '') !== marker)
+				return new URL(current.url).origin === privatePreview;
+			await delay(100);
+		}
+		return false;
+	});
+}
+
+export function approveInPreview(target: string, request: Parameters<typeof previewApproval>[0]) {
+	return withTarget(target, async (message) => {
 		const tree = await message('Page.getFrameTree', {});
 		const { frame } = tree.frameTree as { frame: { id: string; url: string } };
 		if (new URL(frame.url).origin !== privatePreview) return false;
@@ -135,9 +175,7 @@ export async function approveInPreview(
 			returnByValue: true
 		});
 		return !result.exceptionDetails && (result.result as { value: unknown }).value === true;
-	} finally {
-		socket.close();
-	}
+	});
 }
 
 export async function packet(fd: number) {
@@ -158,4 +196,23 @@ export async function packet(fd: number) {
 		}
 	}
 	throw new Error('Simulator timeout.');
+}
+
+export function activeReceipt(resource: string) {
+	if (
+		typeof resource !== 'string' ||
+		!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(resource)
+	)
+		throw new Error('Invalid managed resource.');
+	const root = hygieneDirectory();
+	const entry = resolve(root, resource);
+	const receipt = readResource(entry);
+	if (
+		isClosing(root) ||
+		isClosing(entry) ||
+		!existsSync(resolve(entry, 'ready')) ||
+		existsSync(resolve(entry, 'closed'))
+	)
+		throw new Error('Inactive managed resource.');
+	return receipt;
 }

@@ -10,11 +10,13 @@ import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { constants, existsSync, openSync, closeSync, unlinkSync } from 'node:fs';
 import {
-	hygieneDirectory,
-	readResource,
-	isClosing
-} from '../../../src/commands/projects-sessions/tracker-hygiene-command/hygieneLedger';
-import { approveInPreview, packet, managedPreview, privatePreview } from './ios-acceptance-guards';
+	activeReceipt,
+	preparePreview,
+	approveInPreview,
+	packet,
+	managedPreview,
+	privatePreview
+} from './ios-acceptance-guards';
 import { builtProduct, tool, tried } from './ios-products';
 
 /**
@@ -133,17 +135,8 @@ function managedDevice(resource: string) {
 			process.env.HARNESS_TRACKER_NODE === 'daniel-primary-mbp' &&
 			/^[a-f0-9-]{36}$/.test(resource)
 	);
-	const root = hygieneDirectory();
-	const entry = resolve(root, resource);
-	const receipt = readResource(entry);
-	checked(
-		receipt.kind === 'simulator' &&
-			receipt.udid &&
-			!isClosing(root) &&
-			!isClosing(entry) &&
-			existsSync(resolve(entry, 'ready')) &&
-			!existsSync(resolve(entry, 'closed'))
-	);
+	const receipt = activeReceipt(resource);
+	checked(receipt.kind === 'simulator' && receipt.udid);
 	const { devices } = JSON.parse(simctl('list', 'devices', '-j'));
 	checked(
 		managedPreview(
@@ -199,11 +192,17 @@ async function approveSimulator(resource: string, target: string) {
 export async function previewMain([flag, resource, ...extra]: string[]) {
 	checked(flag === '--preview-owner' && !!resource && extra.length === 0);
 	managedDevice(resource);
-	const tab = JSON.parse(command('harness', 'hygiene', 'tab', privatePreview));
+	const tab = JSON.parse(command('harness', 'hygiene', 'tab', '--persistent', 'about:blank'));
+	const receipt = activeReceipt(tab.resource);
+	checked(receipt.kind === 'tab');
 	try {
-		await approveSimulator(resource, tab.target);
+		checked(receipt.target && receipt.target === tab.target);
+		checked(await preparePreview(receipt.target, tab.resource));
+		await approveSimulator(resource, receipt.target);
 	} finally {
-		command('harness', 'hygiene', 'close', tab.resource);
+		checked(
+			JSON.parse(command('harness', 'hygiene', 'close', tab.resource)).closed === tab.resource
+		);
 	}
 }
 if (import.meta.main)
