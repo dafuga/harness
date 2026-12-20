@@ -10,6 +10,7 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { weakText } from '../../../../test/support/weakText';
 import { boardClock, boardSample } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
+import { webPushFixture } from './hub-web-push-fixture';
 import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 
@@ -156,7 +157,7 @@ async function settingsGeometry(settings: Locator, width: number) {
 for (const width of [390, 768, 1440]) {
 	test(`workspace Settings choices and account at ${width}`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		await hubHomeFixture(page, 'empty');
+		const { writes } = await webPushFixture(page, { permission: 'default' });
 		const devices = ['Phone', 'Laptop'].map((name) => ({
 			id: name,
 			name,
@@ -165,23 +166,43 @@ for (const width of [390, 768, 1440]) {
 		await page.route('**/api/account/devices', (route) =>
 			route.fulfill({ json: { devices, currentDeviceId: 'Phone' } })
 		);
-		await page.route('**/api/push', (route) => route.fulfill({ json: { available: true } }));
 		await page.goto('/?page=settings');
 		const settings = page.locator('[data-harness-component="settings-page"]');
 		await settings.waitFor({ timeout: 45000 });
 		const account = settings.getByRole('region', { name: 'Account' });
 		await expect(account).toContainText('ada@example.invalid');
-		await expect(settings.getByRole('group', { name: 'Notifications' })).toBeVisible();
+		const notifications = settings.getByRole('group', { name: 'Notifications' });
+		const enable = notifications.getByRole('button', { name: 'Turn on notifications' });
+		await expect(enable).toBeVisible();
+		await expect(account).toContainText('2 signed-in devices');
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await Promise.all([...document.images].map((image) => image.decode()));
 		});
 		await shot(page, `workspace-settings-${width}`);
 		await settingsGeometry(settings, width);
-		await account.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-		await shot(page, `workspace-account-${width}`);
+		await notifications.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+		await shot(page, `workspace-notifications-${width}`);
 		await expect(account).toContainText('Owner');
-		await expect(account).toContainText('2 signed-in devices');
+		await expect(page.locator('.page-contracts')).toBeVisible();
+		await expect(settings.locator(':scope > :first-child')).toHaveAttribute(
+			'aria-label',
+			'Account'
+		);
+		await expect(
+			settings.locator(
+				'[aria-label="Account"] + [aria-label="Tasks"] + .appearance-settings + [aria-label="Notifications"]'
+			)
+		).toBeVisible();
+		await enable.click();
+		await expect(notifications).toContainText('quiet 22:00–08:00 Lisbon');
+		expect(writes[0]).toMatchObject({ method: 'POST', path: '/api/push/subscription' });
+		await notifications.getByRole('button', { name: 'Notification settings' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Notifications' });
+		await dialog.getByLabel('Until').fill('07:30');
+		await dialog.getByRole('button', { name: 'Save' }).click();
+		await expect(notifications).toContainText('quiet 22:00–07:30');
+		expect(writes.at(-1)?.body).toEqual({ quiet: { enabled: true, start: '22:00', end: '07:30' } });
 		await expect(account.getByRole('link', { name: 'Devices' })).toHaveAttribute(
 			'href',
 			'/devices'
@@ -195,7 +216,7 @@ for (const width of [390, 768, 1440]) {
 		);
 		await page.route('**/api/account/devices', (route) => route.fulfill({ json: {} }));
 		await page.route('**/api/push', (route) => route.fulfill({ json: { available: false } }));
-		await page.reload();
+		await Promise.all([page.waitForResponse(/\/api\/push$/), page.reload()]);
 		await expect(split).toHaveAttribute('aria-checked', 'false');
 		await expect(settings.getByRole('button', { name: 'List', exact: true })).toHaveAttribute(
 			'aria-pressed',
@@ -203,6 +224,6 @@ for (const width of [390, 768, 1440]) {
 		);
 		await expect(account).toContainText('ada@example.invalid');
 		await expect(account).not.toContainText(/Owner|\d+ signed-in device/);
-		await expect(settings.getByRole('group', { name: 'Notifications' })).toHaveCount(0);
+		await expect(notifications).toHaveCount(0);
 	});
 }
