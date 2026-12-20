@@ -1,6 +1,11 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubProjectFactoriesPage from '../../../src/built/pages/HubProjectFactoriesPage.svelte';
+import {
+	isWiredApiFactory,
+	isWiredCommandFactory,
+	isWiredFactory
+} from '../../../src/lib/explorer/readFactoryMetadata';
 import { readLiveProjectParts } from '../../../src/lib/explorer/readLiveProjectParts';
 
 test('readLiveProjectParts reads live domain factories, excludes legacy page factories, and links Used by', () => {
@@ -16,6 +21,37 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	const explorer = snapshot.factories.find((f) => f.name === 'ExplorerFactory')!;
 	expect(explorer.status).toBe('Complete');
 	expect(explorer.usedBy).toContain('HubProjectFactoriesPage');
+	const routes = {
+		AccountSyncFactory: ['/api/sync/v1/[...path]'],
+		CloudGrantsFactory: ['/api/cloud-grants/[action]'],
+		DownloadsFactory: ['/downloads/[asset]'],
+		HubApiGatewayFactory: ['/api/[...path]'],
+		OutgoingDraftsFactory: ['/api/outgoing-drafts'],
+		PersonalApiFactory: ['/api/hub-personal'],
+		ProtectedBrowserFactory: ['/api/protected-browser'],
+		PrototypesFactory: ['/api/prototypes/[plan]'],
+		QuotaFactory: ['/api/quota'],
+		SpeechTranscriptionFactory: ['/api/speech'],
+		TimelinesFactory: [
+			'/api/timelines/[design]',
+			'/api/timelines/[design]/play',
+			'/api/timelines/[design]/compare'
+		],
+		TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries']
+	};
+	for (const [name, usedBy] of Object.entries(routes)) {
+		expect(snapshot.factories.find((f) => f.name === name), name).toMatchObject({
+			usedBy,
+			status: 'Complete'
+		});
+		expect(isWiredApiFactory(name), name).toBe(true);
+	}
+	expect(snapshot.factories.find((f) => f.name === 'PrototypeFactory')?.usedBy).toEqual([
+		'Harness CLI'
+	]);
+	expect(isWiredCommandFactory('PrototypeFactory')).toBe(true);
+	expect(isWiredApiFactory('PrototypeFactory')).toBe(false);
+	expect(isWiredFactory('UnknownServerFactory')).toBe(false);
 	expect(snapshot.factories.filter((f) => f.usedBy.length === 0)).toEqual([]);
 	expect(snapshot.factories.filter((f) => f.status !== 'Complete')).toEqual([]);
 	expect(snapshot.counts.completeFactories).toBe(snapshot.counts.factories);
