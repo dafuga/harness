@@ -1,6 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { constants } from 'node:fs';
-import { open, opendir } from 'node:fs/promises';
+import { open, opendir, stat as statPath } from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -27,7 +27,7 @@ export function trackerTranscriptScan(
 		if (store.getMeta(marker) == null) store.writeMeta({ [marker]: String(started) });
 		let remaining = windowsPerTick;
 		for (const root of new Set(roots)) {
-			for await (const file of transcriptFiles(root)) {
+			for await (const file of transcriptFiles(root, 0, started)) {
 				signal.throwIfAborted();
 				if (await scanTranscript(store, file, started, now())) remaining--;
 				if (!remaining) return;
@@ -36,17 +36,56 @@ export function trackerTranscriptScan(
 	};
 }
 
-export async function* transcriptFiles(directory: string, depth = 0): AsyncGenerator<string> {
+const skipDir = (parent: string, name: string, minDateMs?: number) =>
+	minDateMs !== undefined && isPastDateDir(parent, name, minDateMs);
+
+export async function* transcriptFiles(
+	directory: string,
+	depth = 0,
+	minDateMs?: number
+): AsyncGenerator<string> {
 	if (depth > 4) return;
 	try {
 		for await (const entry of await opendir(directory)) {
 			const path = join(directory, entry.name);
-			if (entry.isDirectory()) yield* transcriptFiles(path, depth + 1);
+			if (entry.isDirectory() && !skipDir(directory, entry.name, minDateMs))
+				yield* transcriptFiles(path, depth + 1, minDateMs);
 			if (entry.isFile() && transcriptName.test(entry.name)) yield path;
 		}
 	} catch (error) {
 		if (!isMissing(error)) throw error;
 	}
+}
+
+function isPastDateDir(parent: string, name: string, minDateMs: number): boolean {
+	const margin = 86_400_000;
+	if (/^\d{4}$/.test(name)) return Date.UTC(Number(name) + 1, 0, 1) + margin <= minDateMs;
+	const parts = parent.split(/[\\/]/);
+	const prev = parts.at(-1) ?? '';
+	if (/^\d{4}$/.test(prev) && /^(0[1-9]|1[0-2])$/.test(name))
+		return Date.UTC(Number(prev), Number(name), 1) + margin <= minDateMs;
+	const year = parts.at(-2) ?? '';
+	if (
+		/^\d{4}$/.test(year) &&
+		/^(0[1-9]|1[0-2])$/.test(prev) &&
+		/^(0[1-9]|[12]\d|3[01])$/.test(name)
+	)
+		return Date.UTC(Number(year), Number(prev) - 1, Number(name) + 1) + margin <= minDateMs;
+	return false;
+}
+
+async function openFreshTranscript(path: string, started: number): Promise<FileHandle | undefined> {
+	const precheck = await statPath(path).catch((error: unknown) => {
+		if (isMissing(error)) return undefined;
+		throw error;
+	});
+	if (!precheck?.isFile() || precheck.mtimeMs < started) return undefined;
+	return open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(
+		(error: unknown) => {
+			if (isMissing(error)) return undefined;
+			throw error;
+		}
+	);
 }
 
 async function scanTranscript(
@@ -57,13 +96,7 @@ async function scanTranscript(
 ): Promise<boolean> {
 	const session = transcriptName.exec(basename(path))?.[1];
 	if (!session) return false;
-	const file = await open(
-		path,
-		constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
-	).catch((error: unknown) => {
-		if (isMissing(error)) return undefined;
-		throw error;
-	});
+	const file = await openFreshTranscript(path, started);
 	if (!file) return false;
 	try {
 		const stat = await file.stat();

@@ -1,6 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { constants } from 'node:fs';
-import { open, readdir } from 'node:fs/promises';
+import { open, readdir, stat as statPath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { transcriptFiles } from './trackerTranscriptScan';
@@ -8,9 +8,7 @@ import { lastWakeupAt } from './trackerWakeupRecord';
 
 const headerBytes = 128 * 1024;
 const tailBytes = 512 * 1024;
-
 export const trackerContextCheckpointPrefix = 'stopped: watchdog context handoff; resume from:';
-
 import type { TrackerContextSample, TrackerTranscriptRecord } from './trackerWatchdogContext.types';
 
 export function isContextCheckpoint(text: string): boolean {
@@ -32,7 +30,7 @@ export async function sampleTrackerContexts(
 	const activeSince = Math.min(...candidates.map(({ createdAt }) => createdAt - 1000));
 	const samples = new Map<string, TrackerContextSample[]>();
 	for (const root of new Set(roots)) {
-		for await (const file of contextTranscriptFiles(root, brain)) {
+		for await (const file of contextTranscriptFiles(root, brain, activeSince)) {
 			signal.throwIfAborted();
 			const sample = await contextSample(file, activeSince, candidates);
 			if (sample) {
@@ -45,11 +43,12 @@ export async function sampleTrackerContexts(
 	return panes.map((pane) => withContext(pane, samples));
 }
 
-async function* contextTranscriptFiles(root: string, brain?: string) {
+async function* contextTranscriptFiles(root: string, brain?: string, activeSince?: number) {
 	// The managed Gemini root has fixed transcript paths, never UUID rollouts.
-	if (root !== brain) yield* transcriptFiles(root);
-	for (const entry of await readdir(root).catch(() => [] as string[]))
-		yield join(root, entry, '.system_generated', 'logs', 'transcript.jsonl');
+	if (root !== brain) yield* transcriptFiles(root, 0, activeSince);
+	else
+		for (const entry of await readdir(root).catch(() => [] as string[]))
+			yield join(root, entry, '.system_generated', 'logs', 'transcript.jsonl');
 }
 
 function withContext(
@@ -76,10 +75,10 @@ async function contextSample(
 	activeSince: number,
 	panes: readonly WatchdogPane[]
 ): Promise<TrackerContextSample | undefined> {
-	const file = await open(
-		path,
-		constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
-	).catch(() => undefined);
+	const precheck = await statPath(path).catch(() => undefined);
+	if (!precheck?.isFile() || precheck.mtimeMs < activeSince) return undefined;
+	const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
+	const file = await open(path, flags).catch(() => undefined);
 	if (!file) return undefined;
 	try {
 		const stat = await file.stat();

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
+import { transcriptFiles } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerTranscriptScan';
 import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
 import { trackerContextHandoffs } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerContextHandoff';
 import { trackerWatchdogPort } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort';
@@ -175,3 +176,18 @@ test('a managed-launch host settles a self-written Claude handoff and relaunches
 		'watchdog-managed-host-handoff',
 		() => proveManagedHostHandoff({ itemId, host: 'dcnuc3', createdAt, pane })
 	));
+
+test('transcriptFiles skips date-partitioned rollout directories older than minDateMs', () =>
+	withTempDir('hnt-watch-prune-', async (root) => {
+		const oldDay = join(root, '2026', '11', '01');
+		const freshDay = join(root, '2027', '01', '15');
+		mkdirSync(oldDay, { recursive: true });
+		mkdirSync(freshDay, { recursive: true });
+		const oldFile = join(oldDay, '00000000-0000-0000-0000-000000000001.jsonl');
+		const freshFile = join(freshDay, '00000000-0000-0000-0000-000000000002.jsonl');
+		writeFileSync(oldFile, '{}\n');
+		writeFileSync(freshFile, '{}\n');
+		const found: string[] = [];
+		for await (const file of transcriptFiles(root, 0, Date.UTC(2027, 0, 14))) found.push(file);
+		expect(found).toEqual([freshFile]);
+	}));

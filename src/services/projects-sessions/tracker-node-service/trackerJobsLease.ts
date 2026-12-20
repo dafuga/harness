@@ -82,7 +82,7 @@ function fenceClient(
 			const attempt = (cursor: number) => {
 				const operation = randomUUID();
 				const body = JSON.stringify({ job, action, operation, owner, generation, db_id, cursor });
-				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 10_000);
+				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 5_000);
 			};
 			let retried = false;
 			for await (const cursor of cursors(store, db_id, signal, term)) {
