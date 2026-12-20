@@ -162,32 +162,7 @@ test('workspace catalog requires both verified images of the current ten Hub pag
 			return { snapshot, images };
 		};
 		const { snapshot, images } = publish(manifest);
-		expect(snapshot.counts.components, 'Current Hub component count').toBe(39);
-		expect(snapshot.counts.factories).toBe(44);
-		expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
-		expect(
-			snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length
-		).toBeGreaterThan(0);
-		expect(
-			snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
-		).toContain('session');
-		expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
-		expect(snapshot.counts.pages, 'Current Hub page count').toBe(10);
-		expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
-			'AgentsPage',
-			'HomePage',
-			'PlansPage',
-			'ProjectsPage',
-			'PrototypePage',
-			'SchedulesPage',
-			'SettingsPage',
-			'SignInPage',
-			'TasksPage',
-			'VaultPage'
-		]);
-		expect(
-			snapshot.pages.every((p) => p.captures?.length === 2 && !p.path.includes('/built/'))
-		).toBe(true);
+		checkInventory(snapshot);
 		expect(Object.keys(images)).toHaveLength(20);
 		for (const bad of [
 			{ revision: tree },
@@ -215,3 +190,32 @@ test('workspace catalog requires both verified images of the current ten Hub pag
 		rmSync(directory, { recursive: true, force: true });
 	}
 });
+
+function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
+	expect(snapshot.counts.components, 'Current Hub component count').toBe(39);
+	expect(snapshot.counts.factories).toBe(44);
+	expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
+	expect(
+		snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length
+	).toBeGreaterThan(0);
+	expect(
+		snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
+	).toContain('session');
+	expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
+	expect(snapshot.counts.pages, 'Current Hub page count').toBe(10);
+	expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
+		'AgentsPage',
+		'HomePage',
+		'PlansPage',
+		'ProjectsPage',
+		'PrototypePage',
+		'SchedulesPage',
+		'SettingsPage',
+		'SignInPage',
+		'TasksPage',
+		'VaultPage'
+	]);
+	expect(snapshot.pages.every((p) => p.captures?.length === 2 && !p.path.includes('/built/'))).toBe(
+		true
+	);
+}
