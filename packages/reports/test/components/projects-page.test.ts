@@ -65,11 +65,14 @@ test('search scopes results to the selected category, including factory summarie
 test('cards use ImageCard for non-factory parts and accept only local explorer screenshots', () => {
 	const safe = '/api/explore/screenshot/home-page.png';
 	const html = render(PartCard, { props: { part: parts(safe)[0] } }).body;
+	expect(html.match(/data-part="PartCard"/g)).toHaveLength(1);
 	expect(html).toContain(safe);
 	expect(html).toContain('data-part="ImageCard"');
 	expect(html).toContain('AppShell');
 	for (const url of ['https://example.org/view.png', '/api/explore/screenshot/../private.png'])
 		expect(parts(url)[0].image).toBeUndefined();
+	const openHtml = render(PartCard, { props: { part: parts(safe)[0], onOpen: () => {} } }).body;
+	expect(openHtml.match(/data-part="PartCard"/g)).toHaveLength(1);
 	const factoryHtml = render(PartCard, {
 		props: { part: { ...parts(safe)[1], image: safe } }
 	}).body;

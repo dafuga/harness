@@ -48,18 +48,18 @@
 	{/if}
 {/snippet}
 
-{#if onOpen}
-	<hx-article
-		class="oh-group part-card"
-		class:sel={selected}
-		data-part="PartCard"
-		data-harness-component="part-card"
-	>
-		{#if showImage}
-			<hx-div class="pc-media">
-				<ImageCard src={part.image} alt={'Picture of ' + part.title} />
-			</hx-div>
-		{/if}
+<hx-article
+	class="oh-group part-card"
+	class:sel={Boolean(onOpen && selected)}
+	data-part="PartCard"
+	data-harness-component="part-card"
+>
+	{#if showImage}
+		<hx-div class="pc-media">
+			<ImageCard src={part.image} alt={'Picture of ' + part.title} />
+		</hx-div>
+	{/if}
+	{#if onOpen}
 		<hx-button
 			type="button"
 			class="pc-open"
@@ -68,14 +68,7 @@
 		>
 			{@render face()}
 		</hx-button>
-	</hx-article>
-{:else}
-	<hx-article class="oh-group part-card" data-part="PartCard" data-harness-component="part-card">
-		{#if showImage}
-			<hx-div class="pc-media">
-				<ImageCard src={part.image} alt={'Picture of ' + part.title} />
-			</hx-div>
-		{/if}
+	{:else}
 		<hx-details>
 			<hx-summary>{@render face()}</hx-summary>
 			{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
@@ -110,8 +103,8 @@
 			{/each}
 			{#if review}<hx-button type="button" onclick={review}>Open prototype</hx-button>{/if}
 		</hx-details>
-	</hx-article>
-{/if}
+	{/if}
+</hx-article>
 
 <style>
 	.part-card {
