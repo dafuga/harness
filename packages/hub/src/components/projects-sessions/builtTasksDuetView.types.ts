@@ -2,6 +2,7 @@ import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/home
 import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 import type {
 	HomeAgent,
+	HomeAskConfirm,
 	HomeChatReceipt,
 	HomeOpenAsk,
 	HomePastDue,
@@ -13,6 +14,7 @@ import type { HubArea, HubScope } from '$reports/lib/projects-sessions/hub-home/
 import type { HomeOutgoingDraft } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { HubReplyTask } from '$reports/components/projects-sessions/hub-home/hubReplyTasks.types';
 import type {
+	DuetTaskItem,
 	DuetTaskMessage,
 	DuetTaskStep
 } from '../../built/components/tasks-duet/duetTasks.types';
@@ -43,6 +45,7 @@ export interface EnrichmentLookups {
 }
 
 export interface BuiltTasksDuetInput {
+	scope?: HubScope;
 	openAsks: HomeOpenAsk[];
 	pastDue: HomePastDue[];
 	schedule: HomeRun[] | null;
@@ -66,7 +69,16 @@ export interface HubBuiltTasksDuetProps {
 	scope: HubScope;
 	now: number;
 	send: SendHomeChat;
+	createTask?: (request: { scope: HubArea; text: string }) => Promise<boolean>;
 	receipt?: (id: string) => Promise<HomeChatReceipt>;
 	splitWorkPersonal?: boolean;
 	layout?: 'board' | 'list';
+}
+
+export interface PendingTaskChoice {
+	task: DuetTaskItem;
+	optionNumber: number;
+	label: string;
+	snapshot: string;
+	kind: HomeAskConfirm;
 }
