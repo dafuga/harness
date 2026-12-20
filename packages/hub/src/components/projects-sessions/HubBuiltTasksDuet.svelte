@@ -62,13 +62,13 @@
 		if (session) void untrack(session.load);
 		return () => session?.close();
 	});
-	const shared = $derived(
+	const tasks = $derived(
 		projectTaskBoard(
 			{ ...sources, scope: duetScope === 'all' ? 'both' : duetScope },
-			{ doneIds, answeredIds, localReplies }
+			{ doneIds, answeredIds, localReplies },
+			personal ? privateRows : []
 		)
 	);
-	const tasks = $derived(personal ? [...shared, ...privateRows] : shared);
 	async function post(message: Chat, pending: string, done: string, task?: duet.DuetTaskItem) {
 		if (task ? !actions.canSendTaskChat(task, tasks, duetScope) : duetScope === 'personal') {
 			statusNotice = 'Tracker actions are unavailable for this task.';

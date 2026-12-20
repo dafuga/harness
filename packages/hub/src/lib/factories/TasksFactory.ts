@@ -8,11 +8,15 @@ import type {
 import type { TaskBoardState, TaskSelection } from './TasksFactory.types';
 
 /** Both the board and the panel consume the same authorized projection. */
-export function projectTaskBoard(input: BuiltTasksDuetInput, state: TaskBoardState) {
+export function projectTaskBoard(
+	input: BuiltTasksDuetInput,
+	state: TaskBoardState,
+	privateRows: readonly DuetTaskItem[] = []
+) {
 	const answered = new Set(state.answeredIds);
 	const done = new Set(state.doneIds);
 	const openAsks = input.openAsks.filter((ask) => !answered.has(ask.itemId));
-	return builtTasksDuetView({ ...input, openAsks })
+	const projected = builtTasksDuetView({ ...input, openAsks })
 		.filter((item) => item.scope !== 'work' || !done.has(item.id))
 		.map((item) => {
 			if (item.scope !== 'work') return item;
@@ -25,6 +29,7 @@ export function projectTaskBoard(input: BuiltTasksDuetInput, state: TaskBoardSta
 				messages: [...messages, ...added.filter((message) => !known.has(message.id))]
 			};
 		});
+	return input.scope === 'personal' ? projected.concat(privateRows) : projected;
 }
 
 /** A scope change cannot leave a hidden task open. Phones return to the list. */
@@ -153,7 +158,6 @@ export function personalTaskSession(
 			if (closed) return false;
 			const result = readPersonalBoard(snapshot, input);
 			cards = result.cards;
-
 			publish(cards, result.ok ? null : 'The change was not confirmed. Try again.');
 			return result.ok;
 		} catch {
