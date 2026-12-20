@@ -14,8 +14,13 @@ test('native Vault omits unconfirmed alert and view-scoped counts', () => {
 	const bridge = native('HarnessVaultPlugin')
 		.split('@objc func pendingCount')[1]
 		.split('@objc func open')[0];
-	expect(bridge).toContain('call.resolve([:])');
-	expect(bridge).not.toContain('getDeliveredNotifications');
+	expect(bridge).toContain('call.resolve(VaultPendingCountResult.unpaired.dictionary())');
+	expect(bridge).toContain('await Self.readVerifiedPendingCount()');
+	expect(bridge).toContain('call.resolve(result.dictionary())');
+	expect(native('HarnessVaultPlugin')).toContain('await VaultPendingCountProjection.aggregate(');
+	const projection = native('../Core/VaultPendingCountProjection');
+	expect(projection).toContain('if let count, paired, verified, !stale, count >= 0');
+	expect(native('HarnessVaultPlugin')).not.toContain('getDeliveredNotifications');
 	expect(bridge).not.toContain('VaultNotifications.shared.pendingCount');
 	expect(native('VaultRootView+Polling')).not.toContain('notifications.pendingCount');
 	expect(native('VaultNotifications')).not.toContain('var pendingCount');
