@@ -67,6 +67,23 @@ test('speech binds to the original draft and failed sends retry the same immutab
 	expect(chat.receive(queued, { scope, id, status: 'sent' })).toBeNull();
 });
 
+test('blank ids are rejected, transcription avoids double spaces, and stale queued keeps failed retryable', () => {
+	expect(chat.edit([], scope, '   ', 'hello')).toEqual([]);
+	expect(chat.send({ ...draft, id: ' ' })).toBeNull();
+	const trailing = chat.edit([], scope, id, 'hello ')[0];
+	expect(chat.transcribe(trailing, chat.speech(trailing)!, ' world ')).toMatchObject({
+		text: 'hello world'
+	});
+	const blank = chat.edit([], scope, id, '   ')[0];
+	expect(chat.transcribe(blank, chat.speech(blank)!, ' world ')).toMatchObject({ text: 'world' });
+	const first = chat.send(draft)!;
+	const failed = chat.receive(first.draft, { scope, id, status: 'refused' })!;
+	expect(failed.state).toBe('failed');
+	expect(chat.receive(failed, { scope, id, status: 'queued' })).toBe(failed);
+	expect(chat.send(failed)).toEqual(first);
+	expect(chat.receive(failed, { scope, id, status: 'sent' })).toBeNull();
+});
+
 test('invalid or ambiguous targets never become a save intent', () => {
 	const intent = chat.send(draft)!.intent;
 	for (const invalid of [
