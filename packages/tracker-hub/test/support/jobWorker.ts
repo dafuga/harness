@@ -9,6 +9,11 @@ const secret = 'mock-scoped-primary';
 export const noon = Date.parse('2036-12-18T12:00:00Z');
 const sink = 'https://tracker-sink.invalid';
 
+const agentBindings = {
+	TRACKER_AGENT_OWNER_NODE: { type: 'text', value: 'primary' },
+	TRACKER_AGENT_OWNER_ID: { type: 'text', value: 'owner' },
+	TRACKER_NODE_SECRET_OTHER: { type: 'text', value: 'mock-scoped-other' }
+} as const;
 async function createWorker(environment: string, delivery?: Delivery) {
 	const { receipts, handler, result } = await bundle(delivery);
 	const mf = new Miniflare({
@@ -52,8 +57,7 @@ async function createWorker(environment: string, delivery?: Delivery) {
 							value: environment === 'live' ? 'authoritative' : 'workers-dev-test'
 						},
 						TRACKER_JOBS_NODE: { type: 'text', value: 'primary' },
-						TRACKER_AGENT_OWNER_NODE: { type: 'text', value: 'primary' },
-						TRACKER_AGENT_OWNER_ID: { type: 'text', value: 'owner' },
+						...agentBindings,
 						TRACKER_NODE_SECRET_PRIMARY: { type: 'text', value: secret },
 						TRACKER_HUB_IMPORT_TOKEN: { type: 'text', value: 'mock-admin' }
 					},
