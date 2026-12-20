@@ -1,6 +1,9 @@
 import { render } from 'svelte/server';
 import { test, expect } from 'vitest';
-import TaskBoard from '../../../src/components/shared-primitives/TaskBoard.svelte';
+import TaskBoard, {
+	TASK_WINDOW_MAX,
+	computeTaskWindow
+} from '../../../src/components/shared-primitives/TaskBoard.svelte';
 import {
 	filterTaskBoard,
 	personalTaskSession,
@@ -90,4 +93,88 @@ test('TaskBoard renders Resume only on paused tasks when onResume is supplied', 
 	expect(
 		render(TaskBoard, { props: { columns, onOpen: () => {}, onResume: () => {} } }).body
 	).toContain('>Resume<');
+});
+
+function makeTodoTasks(count: number) {
+	return Array.from({ length: count }, (_, index) => ({
+		id: `todo-${index}`,
+		project: 'garden-app',
+		scope: 'work' as const,
+		title: `Check sample bed ${index}`,
+		summary: '',
+		nextStep: '',
+		timeLabel: '1h',
+		updatedLabel: '1h',
+		state: 'scheduled' as const,
+		stateLabel: 'To do',
+		section: 'important' as const
+	}));
+}
+
+function countRenderedCards(html: string) {
+	return (html.match(/data-part="TaskCard"/g) ?? []).length;
+}
+
+test('TaskBoard bounds a 1,202-card column while preserving its full count and list layout', () => {
+	const columns = filterTaskBoard(makeTodoTasks(1202), null, '').columns;
+	for (const layout of ['board', 'list'] as const) {
+		const html = render(TaskBoard, { props: { columns, layout, onOpen: () => {} } }).body;
+		const mounted = countRenderedCards(html);
+		expect(mounted).toBeGreaterThan(0);
+		expect(mounted).toBeLessThan(22);
+		expect(html).toContain('>1202<');
+		expect(html).toContain('tb-win');
+		expect(html).toContain('--tb-bottom:');
+		expect(html).toContain('Check sample bed 0');
+	}
+});
+
+test('TaskBoard renders every card directly when a column has 18 tasks', () => {
+	const columns = filterTaskBoard(makeTodoTasks(18), null, '').columns;
+	const html = render(TaskBoard, { props: { columns, layout: 'board', onOpen: () => {} } }).body;
+	expect(countRenderedCards(html)).toBe(18);
+	expect(html).toContain('>18<');
+	expect(html).not.toContain('tb-win');
+	expect(html).toContain('Check sample bed 17');
+});
+
+test('TaskBoard clears cards cleanly when a 1,202-card column filters to no matches', () => {
+	const columns = filterTaskBoard(makeTodoTasks(1202), null, 'no synthetic work matches').columns;
+	const html = render(TaskBoard, {
+		props: { columns, query: 'no synthetic work matches', onOpen: () => {} }
+	}).body;
+	expect(countRenderedCards(html)).toBe(0);
+	expect(html).toContain('No match.');
+	expect(html).not.toContain('tb-win');
+});
+
+test('TaskBoard keeps a selected task id intact on an initial bounded window', () => {
+	const columns = filterTaskBoard(makeTodoTasks(1202), null, '').columns;
+	const html = render(TaskBoard, {
+		props: { columns, selectedId: 'todo-2', onOpen: () => {} }
+	}).body;
+	expect(countRenderedCards(html)).toBeLessThan(22);
+	expect(html).toMatch(/class="tc sel[^"]*"[^>]*data-task-id="todo-2"/);
+});
+
+test('computeTaskWindow keeps variable heights, bottom reach and huge viewports bounded', () => {
+	const tasks = makeTodoTasks(1202);
+	const heights: Record<string, number> = { 'todo-0': 160, 'todo-1201': 180 };
+	const top = computeTaskWindow(tasks, heights, { top: 0, height: 700 });
+	expect(top.start).toBe(0);
+	expect(top.end - top.start).toBeLessThan(22);
+	expect(top.style).toMatch(/^--tb-top:0px;--tb-bottom:\d+px$/);
+	const mid = computeTaskWindow(tasks, heights, { top: 60000, height: 700 });
+	expect(mid.start).toBeGreaterThan(400);
+	expect(mid.end - mid.start).toBeLessThanOrEqual(TASK_WINDOW_MAX);
+	const huge = computeTaskWindow(tasks, heights, { top: 20000, height: 5000 });
+	expect(huge.end - huge.start).toBe(TASK_WINDOW_MAX);
+	const end = computeTaskWindow(tasks, heights, { top: 999999, height: 700 });
+	expect(end.end).toBe(1202);
+	expect(end.end - end.start).toBeLessThanOrEqual(TASK_WINDOW_MAX);
+	expect(end.style).toMatch(/--tb-bottom:0px$/);
+	const pinned = computeTaskWindow(tasks, heights, { top: 1000, height: 700, bottom: true });
+	expect(pinned.end).toBe(1202);
+	expect(pinned.style).toMatch(/--tb-bottom:0px$/);
+	expect(computeTaskWindow(makeTodoTasks(18), {}, { top: 500, height: 700 }).style).toBeUndefined();
 });

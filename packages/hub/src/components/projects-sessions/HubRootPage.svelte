@@ -5,6 +5,9 @@
 	import SignInPage from '../accounts-access/SignInPage.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
+	import { browser, version } from '$app/environment';
+	import { hostedPreviewKey } from '$reports/components/projects-sessions/hub-home/AppWindow';
+	import type { HostedPreview } from '$reports/components/projects-sessions/hub-home/AppWindow.types';
 	import { setContext } from 'svelte';
 	import {
 		homeTaskCounter,
@@ -16,6 +19,13 @@
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { session } = browserContext();
+	if (browser)
+		setContext<HostedPreview>(hostedPreviewKey, {
+			component: HubHome,
+			projectId: 'harness',
+			origin: location.origin,
+			version
+		});
 	setContext<HomeTaskCounter>(homeTaskCounter, (view, personal, scope) =>
 		openTaskCount({
 			scope,

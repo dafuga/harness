@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import AppWindow from '../../src/components/projects-sessions/hub-home/AppWindow.svelte';
 import {
 	buildPartSelection,
+	hostedPreviewKey,
 	parseFrameMessage
 } from '../../src/components/projects-sessions/hub-home/AppWindow';
 import type { AppEnvironmentItem } from '../../src/components/projects-sessions/hub-home/BrowserBar.types';
@@ -133,4 +134,21 @@ describe('AppWindow safety states', () => {
 		expect(secure).toContain('Open in secure browser');
 		expect(secure).toContain('comments stay attached');
 	});
+});
+
+test('the current Hub renders locally only for its exact origin, project and build', () => {
+	const origin = 'https://staging.example.test';
+	const hosted = { projectId: 'harness', version: READY_ENV.version, origin, component: AppWindow };
+	function view(projectId = 'harness', address = origin, version = READY_ENV.version) {
+		return render(AppWindow, {
+			context: new Map([[hostedPreviewKey, hosted]]),
+			props: { projectId, environment: { ...READY_ENV, address, version } }
+		}).body;
+	}
+	expect(view()).toContain('aw-hosted');
+	expect(view()).not.toContain('<iframe');
+	expect(view('other')).not.toContain('aw-hosted');
+	expect(view('harness', origin + '/orders')).not.toContain('aw-hosted');
+	expect(view('harness', 'https://elsewhere.example.test')).not.toContain('aw-hosted');
+	expect(view('harness', origin, 'old')).not.toContain('aw-hosted');
 });

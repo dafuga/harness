@@ -56,6 +56,7 @@
 		activeTab === 'Overview' ? 'Pages' : activeTab
 	);
 	const isCatalog = $derived(current?.key === 'catalog');
+	const appId = $derived(selected?.id ?? (isCatalog && view.owner ? 'harness' : undefined));
 	const work = $derived(
 		isCatalog && view.owner && view.trackerConnected
 			? PF.projectPartWork(view.projectDirectory)
@@ -127,10 +128,10 @@
 >
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
-		{#if selected}{#key selected.id}<AppPageModal
-					projectId={selected.id}
-					projectName={selected.name}
-					allowedHosts={trustedAppHosts?.[selected.id]}
+		{#if appId}{#key appId}<AppPageModal
+					projectId={appId}
+					{projectName}
+					allowedHosts={trustedAppHosts?.[appId]}
 					{readApps}
 				/>{/key}{/if}
 	</hx-div>

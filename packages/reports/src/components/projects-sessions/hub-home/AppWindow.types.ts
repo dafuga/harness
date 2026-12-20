@@ -24,7 +24,14 @@ export interface VerifiedFrameEvent {
 	readonly label?: string;
 }
 
+export interface HostedPreview {
+	readonly projectId: string;
+	readonly version: string;
+	readonly origin: string;
+	readonly component: import('svelte').Component;
+}
 export interface AppWindowProps {
+	readonly projectId?: string;
 	readonly environment?: AppEnvironmentItem | null;
 	readonly address?: string | null;
 	readonly allowedHosts?: readonly string[];

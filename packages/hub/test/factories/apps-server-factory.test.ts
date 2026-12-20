@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
 	authorizeScopedProject,
+	deployedHubProject,
 	checkEachEnvironment,
 	listProjectEnvironments,
 	prepareReleaseIntent,
@@ -186,4 +187,32 @@ test('records refusal and rollback when new version fails to start', () => {
 		liveCall: false,
 		executedProductionAction: false
 	});
+});
+
+test('the deployed Harness preview lists only the configured HTTPS origin for its owner', () => {
+	const deployment = {
+		HARNESS_PUBLIC_ORIGIN: 'https://preview.example',
+		HARNESS_ENVIRONMENT: 'staging' as const
+	};
+	const project = deployedHubProject('harness', 'owner-1', deployment, 'r123');
+	expect(listProjectEnvironments(project, 'someone-else').ok).toBe(false);
+	expect(listProjectEnvironments(project, 'owner-1')).toMatchObject({
+		ok: true,
+		data: {
+			revision: 'r123',
+			environmentsInOrder: [
+				{ address: 'https://preview.example', version: 'r123', environment: 'staging' }
+			]
+		}
+	});
+	expect(deployedHubProject('other', 'owner-1', deployment, 'r123')).toBeNull();
+	expect(
+		deployedHubProject(
+			'harness',
+			'owner-1',
+			{ ...deployment, HARNESS_PUBLIC_ORIGIN: 'https://user@other.example/hidden' },
+			'r123'
+		)
+	).toBeNull();
+	expect(deployedHubProject('harness', '', deployment, 'r123')).toBeNull();
 });

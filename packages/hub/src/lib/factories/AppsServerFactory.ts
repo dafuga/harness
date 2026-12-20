@@ -149,3 +149,27 @@ export {
 	prepareReleaseIntent,
 	recordReleaseOutcome
 } from './AppsServerFactory.releases';
+
+/** The host app is available at its configured origin even without a separate project publication. */
+export function deployedHubProject(
+	id: string,
+	ownerId: string,
+	config: { HARNESS_PUBLIC_ORIGIN?: string; HARNESS_ENVIRONMENT?: string },
+	revision: string
+): AppsProjectRecord | null {
+	const origin = config.HARNESS_PUBLIC_ORIGIN?.trim();
+	const environment = config.HARNESS_ENVIRONMENT;
+	if (id !== 'harness' || !ownerId.trim() || !origin || !revision?.trim()) return null;
+	if (environment !== 'production' && environment !== 'staging') return null;
+	if (!/^https:\/\/[^/?#@]+\/?$/.test(origin) || !safeAddress(origin)) return null;
+	const url = new URL(origin);
+	return {
+		id,
+		ownerId,
+		name: 'Harness',
+		memberIds: [],
+		revision,
+		allowedHosts: [url.hostname],
+		environments: [{ environment, address: url.origin, version: revision, health: 'unknown' }]
+	};
+}
