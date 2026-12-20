@@ -1,5 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
-import { Database } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
+import { openCheckSqlite } from './checkSqlite';
 import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -22,7 +23,7 @@ export class CheckQueue {
 
 	constructor(readonly home: string) {
 		mkdirSync(home, { recursive: true, mode: 0o700 });
-		this.db = new Database(join(home, 'queue.sqlite'));
+		this.db = openCheckSqlite(join(home, 'queue.sqlite'));
 		this.db.exec('PRAGMA busy_timeout=5000');
 		ensureQueueSchema(this.db);
 		ensureQueuePrioritySchema(this.db);
@@ -163,7 +164,7 @@ function pendingExactRequest(db: Database, request: CheckRequest): string | unde
 }
 
 async function withWorkerLatch(home: string, action: () => Promise<void>): Promise<boolean> {
-	const latch = new Database(join(home, 'worker.sqlite'));
+	const latch = openCheckSqlite(join(home, 'worker.sqlite'));
 	try {
 		latch.exec('PRAGMA busy_timeout=0');
 		try {
@@ -185,12 +186,10 @@ function cancelRequest(
 	id: string,
 	replacement?: CheckRequest
 ): CheckResult {
-	const row = db
-		.query<
-			{ request: string; result: string | null },
-			[string]
-		>('SELECT request, result FROM requests WHERE id = ?')
-		.get(id);
+	const row = db.query('SELECT request, result FROM requests WHERE id = ?').get(id) as {
+		request: string;
+		result: string | null;
+	} | null;
 	const request: CheckRequest | undefined = row ? JSON.parse(row.request) : undefined;
 	if (!request || request.repo !== repo)
 		throw new ExpectedCliError('No matching shared check request in this repository.');

@@ -4,6 +4,7 @@ import { constants } from 'node:fs';
 import { mkdir, open, rename, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { ModuleTaskRunnerAdapter } from '../../../adapters/agents-providers/ModuleTaskRunnerAdapter';
+import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
 import { contextThreshold } from '../../../adapters/agents-providers/module-task-runner-adapter/sessionPolicy';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 import type { OrchestratorFlags } from '../../../commands/agents-providers/TaskOrchestrationCommand.types';
@@ -32,8 +33,7 @@ export async function runTaskOrchestration(
 	const common = resolve(root, await git.run(['rev-parse', '--git-common-dir']));
 	const lockDirectory = join(common, 'harness-orchestration');
 	await mkdir(lockDirectory, { recursive: true, mode: 0o700 });
-	const { Database } = await import('bun:sqlite');
-	const database = new Database(join(lockDirectory, `${flags.tracker}.sqlite`));
+	const database = openSqlite(join(lockDirectory, `${flags.tracker}.sqlite`));
 	try {
 		try {
 			database.exec('BEGIN IMMEDIATE');
