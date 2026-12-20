@@ -4,7 +4,9 @@ import PageHeader from '../../src/components/projects-sessions/hub-home/PageHead
 import { pageParts, recommendations } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 
 test('the page breakdown separates its own parts from global and chat controls', () => {
-	const { body } = render(PageHeader, { props: { title: 'Schedules', composition: 'reminders' } });
+	const { body } = render(PageHeader, {
+		props: { title: 'Schedules', composition: 'reminders', expanded: true }
+	});
 	expect(body).toContain('How this page is made');
 	expect(body).toContain('Server factories');
 	expect(body).toContain('SchedulesServerFactory');

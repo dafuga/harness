@@ -1,0 +1,86 @@
+.page-contracts {
+	flex: none;
+	border: 1px dashed var(--hx-color-border-strong);
+	border-radius: 12px;
+	font-size: 13px;
+	line-height: 1.4;
+}
+.page-contracts summary {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	font-weight: 650;
+	padding: 6px 12px;
+	cursor: pointer;
+	min-height: 40px;
+	box-sizing: border-box;
+}
+.page-contracts summary::-webkit-details-marker {
+	display: none;
+}
+.page-contracts summary::after {
+	content: '›';
+	margin-left: auto;
+	font-size: 18px;
+}
+.page-contracts[open] summary::after {
+	transform: rotate(90deg);
+}
+.page-contracts section {
+	padding: 12px;
+	border-top: 1px solid var(--hx-color-border);
+}
+.page-contracts h3 {
+	margin: 0 0 8px;
+	font-size: 14px;
+}
+.page-contracts :is(span, p) {
+	font-weight: 400;
+	color: var(--hx-color-text-muted);
+}
+.page-contracts .part-buttons {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+.page-contracts button {
+	border: 1px solid var(--hx-color-border);
+	border-radius: 22px;
+	background: var(--hx-color-surface-raised);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	min-height: 40px;
+	padding: 6px 12px;
+}
+.page-contracts button:hover {
+	background: var(--hx-color-selected);
+}
+.page-contracts > button {
+	margin: 0 12px 12px;
+}
+@media (max-width: 719px) {
+	.page-contracts summary span {
+		display: none;
+	}
+	.page-contracts summary {
+		min-height: 36px;
+	}
+}
+.contract-sheet {
+	width: min(100vw, 36rem);
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	background: var(--hx-color-surface);
+}
+.contract-sheet::backdrop {
+	background: #0006;
+}
+.contract-sheet .hx-detail-panel {
+	width: 100%;
+}
