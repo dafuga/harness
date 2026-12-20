@@ -162,6 +162,35 @@ test('the owner snapshot validates both subscriptions and routine freshness with
 	}
 });
 
+test.each([
+	[4400, 'ready'],
+	[9000, 'unavailable']
+])('owner publication handles a %i ms local Tracker read as %s', async (delay, status) => {
+	const authority = fakeAuthority();
+	const publisher = createTrackerOverviewPublisher({
+		authority,
+		env: {
+			HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
+			HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: OWNER_ACTOR_ID
+		}
+	})!;
+	vi.stubGlobal('fetch', async () => {
+		await new Promise((resolve) => setTimeout(resolve, delay));
+		return Response.json([]);
+	});
+	try {
+		publisher.start();
+		await vi.advanceTimersByTimeAsync(8100);
+		expect(authority.put).toHaveBeenCalledWith(
+			credential,
+			expect.stringContaining(JSON.stringify(status))
+		);
+	} finally {
+		publisher.stop();
+		vi.unstubAllGlobals();
+	}
+});
+
 vi.mock('electron', () => ({ app: {}, powerMonitor: {}, safeStorage: {} }));
 test('only the configured Mac owner can reach private tasks and switching accounts hides pending replies', async () => {
 	let account = OWNER_ACTOR_ID;

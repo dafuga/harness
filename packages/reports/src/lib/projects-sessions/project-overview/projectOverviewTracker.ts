@@ -23,9 +23,9 @@ const homeTrackerReadMs = 8000;
 /** Read and validate items, runs and machines. The native tracker exposes machines in /status. */
 export async function readTrackerSources(
 	fetcher: typeof fetch,
-	includeHomeFields = false
+	includeHomeFields = false,
+	timeoutMs: number | undefined = includeHomeFields ? homeTrackerReadMs : undefined
 ): Promise<Tracker.TrackerSources> {
-	const timeoutMs = includeHomeFields ? homeTrackerReadMs : undefined;
 	const [items, runs, machines, providerPreference] = await Promise.all([
 		getTrackerJson(fetcher, TRACKER_GET_URLS.items, timeoutMs),
 		getTrackerJson(
