@@ -4,6 +4,7 @@ import { failure } from './capacitorAccountCodec';
 const hostLabelRe = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const ipv6HostRe = /^\[[0-9a-f:]+\]$/i;
 const safeCodeRe = /^[A-Za-z0-9._:-]+$/;
+const catalogFileRe = /^catalog\/[a-z0-9-]{1,100}\.png$/;
 const controlChars = /[\p{Cc}]/u;
 const forbiddenKeys = new Set(['__proto__', 'constructor', 'prototype']);
 const encoder = new TextEncoder();
@@ -17,6 +18,8 @@ export const onlyPreviewKeys = (row: Record<string, unknown>, allowed: readonly 
 	Object.keys(row).every((k) => !forbiddenKeys.has(k) && allowed.includes(k));
 export const isSafePreviewSegment = (value: string, pattern: RegExp) =>
 	pattern.test(value) && !value.includes('..');
+export const isHarnessCatalogRoute = (slug: string, route: string) =>
+	slug === 'harness' && (route === 'catalog' || catalogFileRe.test(route));
 
 export function textField(row: Record<string, unknown>, key: string, max: number, min = 1): string {
 	const raw = row[key];
