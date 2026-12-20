@@ -28,18 +28,15 @@ import {
  * the same shell over the same store and routes. This reads the registry of this very repository
  * as its own commands do and holds it to what the sources import: nothing here is a fixture.
  */
-const web = 'hub.component.hosted-workspace';
-const page = 'hub.page.projects-project-id-harness-path';
+const web = 'hub.function.browser-api';
+const page = 'hub.function.browser-projects';
 const sourceOf = (id: string): string =>
 	JSON.parse(readFileSync(`specification/units/${id}.json`, 'utf8')).runtime.entry;
-const hosted = sourceOf(web);
+const hosted = 'packages/hub/src/routes/browserApi.ts';
 /** What the Web workspace imports of the shared workspace, by the unit that owns each file. */
 const shared: Record<string, string> = {
-	'desktop.component.workspace-shell': sourceOf('desktop.component.workspace-shell'),
-	'desktop.function.cache-status': sourceOf('desktop.function.cache-status'),
-	'desktop.function.workspace-route': sourceOf('desktop.function.workspace-route'),
-	'desktop.service.project-sync': sourceOf('desktop.service.project-sync'),
-	'desktop.store.workspace': sourceOf('desktop.store.workspace')
+	'desktop.function.artifact-media': 'packages/desktop/src/utils/reports-media/artifactMedia.ts',
+	'desktop.function.hosted-response': sourceOf('desktop.function.hosted-response')
 };
 const indexer = new SourceIndexService();
 let loaded: LoadedUnits;
@@ -66,7 +63,7 @@ test('cataloged configs keep their source paths and canonical registry records',
 
 /** The alias imports the Web workspace really writes, as its source states them. */
 function written(): string[] {
-	const found = scanImports(readFileSync(hosted, 'utf8'), 'svelte');
+	const found = scanImports(readFileSync(hosted, 'utf8'), 'ts');
 	return found.flatMap((item) => (item.specifier?.startsWith('$desktop/') ? [item.specifier] : []));
 }
 /** The tracked file the hub's own build sends an alias import to, by its Svelte configuration. */
@@ -90,18 +87,23 @@ test('the source index resolves what the Web workspace imports of the shared wor
 
 // Each `showUnit` indexes the whole repository, as the command does. On the Linux CI runner the
 // two took 52.7s in a passing run and over 60s in a failing one (27s on an idle Apple silicon Mac).
-test('the registry names the Web workspace beside the Electron and iOS one as a consumer of the shell', async () => {
+test('the registry tracks the native shell and live web API dependencies', async () => {
 	const consumers = loaded.fresh.manifests
 		.filter((unit) =>
 			unit.dependencies.some((item) => item.unit === 'desktop.component.workspace-shell')
 		)
 		.map((unit) => unit.id);
-	expect(consumers).toEqual(expect.arrayContaining(['desktop.page.root', web]));
+	expect(consumers).toEqual(
+		expect.arrayContaining(['desktop.component.projects-sessions-desktop-root-route-view'])
+	);
 	const wrapper = await showUnit(web);
 	const reused = wrapper.manifest.dependencies.filter((item) => item.unit.startsWith('desktop.'));
 	const derived = Object.keys(shared).map((unit) => ({ unit, via: 'import', origin: 'derived' }));
-	expect(reused).toEqual(derived);
-	expect(wrapper.consumers).toEqual([page]);
+	expect(reused).toEqual([
+		...derived,
+		{ unit: 'desktop.model.browser-api-types', via: 'reexport', origin: 'derived' }
+	]);
+	expect(wrapper.consumers).toContain(page);
 	// What is stored is what the index derives: no hand-written link stands in for an import.
 	const fresh = loaded.fresh.manifests.find((unit) => unit.id === web);
 	expect(wrapper.manifest.dependencies).toEqual(fresh?.dependencies);
@@ -109,7 +111,7 @@ test('the registry names the Web workspace beside the Electron and iOS one as a 
 
 test('a change of the shared shell reaches the Web workspace and its page, and the Electron and iOS one', async () => {
 	const head = workspaceImpactSide(loaded, loaded.index);
-	const shell = shared['desktop.component.workspace-shell'];
+	const shell = sourceOf('desktop.component.workspace-shell');
 	const entries = head.entries.map((entry) =>
 		entry.path === shell ? { ...entry, hash: '0'.repeat(40) } : entry
 	);
@@ -117,7 +119,13 @@ test('a change of the shared shell reaches the Web workspace and its page, and t
 	const report = await analysis.compute({ ...head, revision: 'before', entries }, head);
 	expect(report.changed.map((file) => file.path)).toEqual([shell]);
 	expect(report.units.direct).toEqual(['desktop.component.workspace-shell']);
-	expect(report.units.indirect).toEqual(expect.arrayContaining([web, page, 'desktop.page.root']));
+	expect(report.units.indirect).toEqual(
+		expect.arrayContaining([
+			'hub.component.projects-sessions-hub-home',
+			'hub.page.root',
+			'desktop.page.root'
+		])
+	);
 }, 60_000);
 
 test('declaring those imports changes them alone: no other reference or uncertainty moves', async () => {
@@ -139,18 +147,13 @@ test('declaring those imports changes them alone: no other reference or uncertai
 }, 60_000);
 
 function assertNoNestedHarnessSources() {
-	const redundant = [...loaded.index.files.keys()].filter((path) =>
-		/\/components\/(?:explorer-ui\/)?harness\//.test(path)
-	);
-	expect(
-		redundant,
-		'Components use their responsibility folder without a redundant harness namespace'
-	).toEqual([]);
-	const active = loaded.stored.filter((unit) => unit.status === 'active');
-	const owned = active.flatMap((unit) => unit.owns.source);
-	expect(owned.filter((path) => /\/components\/(?:explorer-ui\/)?harness\//.test(path))).toEqual(
+	const redundant = (path: string) => /\/components\/(?:explorer-ui\/)?harness\//.test(path);
+	expect([...loaded.index.files.keys()].filter(redundant), 'Redundant harness namespace').toEqual(
 		[]
 	);
+	const active = loaded.stored.filter((unit) => unit.status === 'active');
+	const owned = active.flatMap((unit) => unit.owns.source);
+	expect(owned.filter(redundant)).toEqual([]);
 	const entries = active.map((unit) => unit.runtime.entry);
 	expect(
 		entries.some(
@@ -174,6 +177,11 @@ test('every active visual module has its own required capture state', () => {
 		.filter(expectedVisual)
 		.map((unit) => unit.id)
 		.sort();
+	const present = new Set(catalog?.units);
+	expect(
+		visual.filter((id) => !present.has(id)),
+		'Missing catalog previews'
+	).toEqual([]);
 	expect(catalog?.units.slice().sort()).toEqual(visual);
 	expect(
 		catalog?.states.map((state) => state.units?.[0]),

@@ -130,6 +130,7 @@ test('Home shows four destination tiles and live scoped sections without sample 
 	])
 		expect(body).toContain(label);
 	expect(body).not.toContain('Car service');
+	expect(body).toContain('data-task-id="item-1"');
 	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
 	expect(body).toContain('Unavailable');
 });
@@ -228,4 +229,14 @@ test.each([
 	} finally {
 		context.mockRestore();
 	}
+});
+
+test('Vault renders in the workspace with its own current navigation and one disclosure', () => {
+	const { body } = render(HubPersonalWorkspace, {
+		props: { ...sharedProps, initialPage: 'vault', vaultPending: 2 }
+	});
+	expect(body.includes('2 requests waiting for review.')).toBe(true);
+	expect(body).toMatch(/data-action="vault"[^>]+aria-current="page"/);
+	expect(body.match(/How this page is made/g)).toHaveLength(1);
+	expect(body).not.toContain('role="dialog"');
 });

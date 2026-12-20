@@ -3,6 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
+	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
 	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
@@ -13,7 +14,6 @@
 		saveTaskPreferences,
 		type TaskPreferences
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
-	import Modal from '$reports/components/Modal.svelte';
 	import VaultPage from './VaultPage.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
@@ -115,7 +115,7 @@
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
 	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
-	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
+	const openVault = $derived(onOpenVault ?? (() => navigate('vault')));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const selectedDetail = $derived(
 		navigation.detailAgentId ? buildAgentDetail(navigation.detailAgentId, view, personal) : null
@@ -181,6 +181,8 @@
 	{/snippet}
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
+	{:else if activePage === 'vault'}
+		<VaultPage pending={vaultPending} open={onOpenVault} />
 	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
@@ -270,13 +272,4 @@
 
 <Modal isOpen={profileOpen} title="Profile" variant="text" onClose={() => (profileOpen = false)}>
 	{#if profileOpen}{@render accountPanel?.()}{/if}
-</Modal>
-
-<Modal
-	isOpen={navigation.vaultOpen}
-	title="Vault"
-	variant="section"
-	onClose={() => (navigation.vaultOpen = false)}
->
-	<VaultPage pending={vaultPending} open={onOpenVault} />
 </Modal>

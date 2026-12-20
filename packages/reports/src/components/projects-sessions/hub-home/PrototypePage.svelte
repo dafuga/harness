@@ -8,6 +8,7 @@
 	import type {
 		Review,
 		ReviewReader,
+		ReviewTarget,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
@@ -21,6 +22,31 @@
 	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
 	const selected = $derived(selectImage(images, chosen));
 	let replying = $state<string>();
+	let target = $state<ReviewTarget>();
+
+	function change(next: number) {
+		if (sending || next === images.indexOf(selected)) return;
+		chosen = images[next];
+		target = undefined;
+		replying = undefined;
+	}
+	function pick(next?: ReviewTarget, threadId?: string) {
+		if (sending) return;
+		if (next && review) {
+			const found = review.images.findIndex(
+				(image) =>
+					image.sha256 === next.imageSha256 &&
+					image.state === next.state &&
+					image.viewport === next.viewport
+			);
+			if (found < 0) return;
+			chosen = review.images[found];
+		}
+		replying = threadId;
+		target = next;
+		comments = true;
+		notice = '';
+	}
 	let draft = $state('');
 	let sending = $state(false);
 	let notice = $state('');
@@ -52,7 +78,8 @@
 		if (!post || !text || sending) return;
 		sending = true;
 		try {
-			const state = await post(text, crypto.randomUUID(), replying);
+			const state = await post(text, crypto.randomUUID(), replying, replying ? undefined : target);
+			target = undefined;
 			draft = '';
 			replying = undefined;
 			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
@@ -83,7 +110,7 @@
 						aria-label="Screen size"
 						title="Screen size"
 						value={images.indexOf(selected)}
-						onchange={(event) => (chosen = images[event.currentTarget.selectedIndex])}
+						onchange={(event) => change(event.currentTarget.selectedIndex)}
 					>
 						{#each images as image, index}
 							<hx-option value={index}
@@ -114,13 +141,16 @@
 			{:else if review}
 				<hx-div class="layout" class:comments>
 					<PrototypeCanvas
+						{target}
+						{pick}
+						{sending}
 						review={selected ? { ...review, images: [selected] } : review}
 						title={selection.part}
 					/>
 					{#if comments}
 						<hx-section class="oh-group" aria-label="Comments">
 							{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-							<CommentList {review} bind:replying bind:draft {sending} {send} />
+							<CommentList {target} {pick} {review} bind:replying bind:draft {sending} {send} />
 						</hx-section>
 					{/if}
 				</hx-div>
