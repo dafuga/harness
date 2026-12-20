@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import Modal from '$reports/components/Modal.svelte';
 	import {
 		readProjectAppComments,
@@ -36,6 +37,8 @@
 		onClose?: () => void;
 	} = $props();
 
+	const bridges = usePreview();
+	const fetcher = $derived(previewFetcher(bridges(), projectId));
 	let openOverride = $state<boolean | null>(null);
 	const isOpen = $derived(openOverride ?? initialOpen);
 	let loaded = $state(false);
@@ -52,7 +55,7 @@
 
 	async function loadComments(env: AppEnvironmentItem, appRevision: string | null) {
 		const cid = ++commentSeq;
-		const res = await readComments({
+		const res = await readComments({ fetcher,
 			projectId,
 			environment: env,
 			revision: env.revision ?? appRevision,
@@ -70,7 +73,7 @@
 		error = null;
 		commentsByEnvironment = {};
 		commentsAuthorized = false;
-		const res = await readApps({ projectId, projectName, allowedHosts, preferredEnvironment });
+		const res = await readApps({ fetcher, projectId, projectName, allowedHosts, preferredEnvironment });
 		if (id !== seq) return;
 		loading = false;
 		loaded = true;
@@ -106,13 +109,13 @@
 		const opProject = projectId;
 		const opEnvId = active.id;
 		const opSeq = commentSeq;
-		const receipt = await submitComment({
+		const receipt = await submitComment({ fetcher,
 			submission,
 			environment: active,
 			revision: active.revision ?? revision,
 			allowedHosts
 		});
-		const readback = await readComments({
+		const readback = await readComments({ fetcher,
 			projectId: opProject,
 			environment: active,
 			revision: receipt.revision,
