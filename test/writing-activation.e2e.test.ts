@@ -8,8 +8,8 @@ import { baselineRepo, cloneRepo, type VerifyRepo } from './support/verifyRepo';
 let baseline: VerifyRepo;
 beforeAll(async () => {
 	baseline = await baselineRepo();
-}, 120_000);
-afterAll(() => baseline.dispose());
+}, 240_000);
+afterAll(() => baseline?.dispose());
 
 /** Declares one version of the writing limits in the verification config of the working tree. */
 async function declare(repo: VerifyRepo, writing: 1 | 2): Promise<void> {

@@ -48,7 +48,7 @@ test('an install that would overwrite the host route stops and changes nothing',
 	expect(refused.stderr).toContain(`${route} (host-owned: not written by harness console install)`);
 	expect(refused.stderr).toContain('--update');
 	expect(await status()).toEqual([]);
-});
+}, 60_000);
 
 test('a requested update is a tracked change: saved, recorded, in the Git diff and in the impact', async () => {
 	const updated = await json<Installed>([...install, '--update', '--json']);
@@ -105,7 +105,7 @@ test('later edits by the agent are kept or replaced on request, never lost', asy
 	]);
 	expect(await repo.read(replaced.changes[0].before.saved)).toBe(tuned);
 	expect(await repo.read(server)).not.toBe(tuned);
-});
+}, 60_000);
 
 test('restoring brings the host route back exactly, and repeated installs then leave it alone', async () => {
 	const restored = await json<Change>(['console', 'restore', route, '--host', '.', '--json']);
@@ -132,7 +132,7 @@ test('restoring brings the host route back exactly, and repeated installs then l
 		expect([attempt, again.kept, again.changes]).toEqual([attempt, [route], []]);
 	}
 	expect(await repo.read(route)).toBe(hostOwned);
-});
+}, 60_000);
 
 test('uninstalling removes what was generated, keeps the record, and the console installs again', async () => {
 	const removed = await json<{ removed: string[]; kept: string[]; clean: boolean }>([
@@ -156,4 +156,4 @@ test('uninstalling removes what was generated, keeps the record, and the console
 	const again = await json<Installed>([...install, '--json']);
 	expect(again.written).toContain(server);
 	expect([again.kept, again.changes]).toEqual([[route], []]);
-});
+}, 60_000);

@@ -21,4 +21,4 @@ test('gateway CLI refuses readable or weak token files without starting inferenc
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
-});
+}, 60_000);

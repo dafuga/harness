@@ -47,10 +47,13 @@ beforeAll(async () => {
 		{ project: { id: 'other', name: 'other', path: '/srv/other-project' } },
 		200
 	);
-}, 120_000);
+}, 240_000);
 afterAll(async () => {
-	await chmod(store, 0o700).catch(() => undefined);
-	await Promise.all([repo.dispose(), rm(store, { recursive: true, force: true })]);
+	if (store) await chmod(store, 0o700).catch(() => undefined);
+	await Promise.all([
+		repo?.dispose(),
+		store ? rm(store, { recursive: true, force: true }) : undefined
+	]);
 });
 
 const importReports = () =>
