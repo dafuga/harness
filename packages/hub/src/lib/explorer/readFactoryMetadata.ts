@@ -1,3 +1,4 @@
+import { trackerFactoryConsumers } from './trackerFactoryConsumers';
 import type {
 	ExplorerFactoryGroup,
 	ExplorerPartContract,
@@ -21,12 +22,14 @@ const API_CONSUMER_NAMES = new Map([
 ]);
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
+	...trackerFactoryConsumers,
+	CompareFactory: ['PrototypePage', 'AppPage'],
 	TimelinesServerFactory: [
 		'/api/timelines/[design]',
 		'/api/timelines/[design]/play',
 		'/api/timelines/[design]/compare'
 	],
-	PrototypesServerFactory: ['/api/prototypes/[plan]'],
+	PrototypesServerFactory: ['/api/prototypes/[plan]', '/api/prototypes/imports'],
 	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
 	SearchServerFactory: ['/api/search'],
@@ -137,6 +140,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
+	...Object.keys(trackerFactoryConsumers),
 	'AgentsServerFactory',
 	'GatewayServerFactory',
 	'ComputersServerFactory',
@@ -167,20 +171,12 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'PartsServerFactory'
 ]);
 
-const WIRED_CLI_FACTORY_NAMES = new Set([
-	'FactoryBuildFactory',
-	'FactoryPlanFactory',
-	'PrototypeFactory'
-]);
-
 /** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
 	const server = API_CONSUMER_NAMES.get(name);
 	if (server) return [server];
-	const consumers = FACTORY_CONSUMERS[name];
-	return (
-		consumers ?? (isWiredCommandFactory(name) || group === 'build-pipeline' ? ['Harness CLI'] : [])
-	);
+	const cli = isWiredCommandFactory(name) || group === 'build-pipeline';
+	return FACTORY_CONSUMERS[name] ?? (cli ? ['Harness CLI'] : []);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Hub API route. */
@@ -190,15 +186,15 @@ export function isWiredApiFactory(name: string): boolean {
 
 /** @pure Returns true when a factory is actively wired to a live Harness CLI command runner. */
 export function isWiredCommandFactory(name: string): boolean {
-	return WIRED_CLI_FACTORY_NAMES.has(name);
+	return ['FactoryBuildFactory', 'FactoryPlanFactory', 'PrototypeFactory'].includes(name);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
-	// hubHomeReads uses the app-side ChatFactory for send, poll and receive.
 	return (
 		[
 			'ChatFactory',
+			'CompareFactory',
 			'AppsFactory',
 			'ComputersFactory',
 			'SchedulesFactory',
