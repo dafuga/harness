@@ -189,3 +189,24 @@ test.each(['HomePage', 'AppShell'])(
 	},
 	30000
 );
+
+import { redrawCases, runRedrawScenario } from './support/factories/uiRedrawFixture';
+
+test.each(redrawCases)('redraw recheck ($kind)', async (row) => {
+	const result = await runRedrawScenario(row);
+	expect(result.receipt.status).toBe(row.status);
+	expect(result.redraws).toBe(row.redraws);
+	expect(result.reviews).toBe(row.reviews);
+	if (row.status !== 'passed') {
+		expect(result.receipt.steps.find((s) => s.stepId === 'save-run-json')?.status).toBe('skipped');
+		expect(result.receipt.steps.some((s) => s.errorCode === 'SELF_CHECK_NOT_CLEAN')).toBe(true);
+		return;
+	}
+	const boards = result.reviewFacts[1]['rendered-artboards'] as { device: string; html: string }[];
+	expect(
+		boards.some((b) => b.device === row.failDevice && b.html.includes('data-revised="true"'))
+	).toBe(true);
+	const runJson = JSON.parse(String(result.saved.find((f) => f.path === 'run.json')?.content));
+	expect(runJson['self-check-report'].status).toBe('clean');
+	expect(runJson['revised-html']).toBe(row.secondRevisedHtml ?? row.revisedHtml);
+});
