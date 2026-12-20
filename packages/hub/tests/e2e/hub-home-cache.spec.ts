@@ -35,36 +35,50 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	snapshot.agents = [];
 	const count = page.getByText(/^\d+ open across/);
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
+	const shell = page.locator('[data-harness-component="app-shell"]');
+	const shellTop = () => shell.evaluate((node) => node.getBoundingClientRect().top);
+	async function checkPlacement() {
+		const bottom = await marker.evaluate((node) => node.getBoundingClientRect().bottom);
+		expect.soft(bottom).toBeLessThanOrEqual(await shellTop());
+	}
+	const sizes = { ...needsYouSizes, narrow: { width: 320, height: 640 } };
+	await page.setViewportSize(sizes.narrow);
 	await page.goto('/tasks');
 	await expect(count).toHaveText(/^1 open /, { timeout: 45000 });
+	const liveTop = await shellTop();
 	snapshot.incomplete = true;
 	await reloadSignedHome(page);
 	await expect(count).toHaveText(/^1 open /);
 	await expect(marker).toHaveText(/^As of /);
 	await expect(marker).toBeInViewport();
 	await captureNeedsYou(page, 'tasks-as-of');
+	await checkPlacement();
+	expect.soft(await shellTop()).toBe(liveTop);
 
 	delete snapshot.incomplete;
 	snapshot.scheduled.push({ ...run, id: 'second', title: 'Review the release' });
 	const release = await holdHome(page);
 	try {
 		await reloadSignedHome(page);
-		for (const [size, viewport] of Object.entries(needsYouSizes)) {
+		for (const [size, viewport] of Object.entries(sizes)) {
 			await page.setViewportSize(viewport);
 			await expect(count).toHaveText(/^1 open /);
 			await expect(marker).toHaveText('Updating…');
 			await expect(marker).toBeInViewport({ ratio: 1 });
 			await checkContrast(marker);
+			await checkPlacement();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 				viewport.width
 			);
 			await captureNeedsYou(page, `tasks-updating-${size}`);
 		}
+		expect.soft(await shellTop()).toBe(liveTop);
 	} finally {
 		release();
 	}
 	await expect(count).toHaveText(/^2 open /);
 	await expect(marker).toBeEmpty();
+	expect(await shellTop()).toBe(liveTop);
 });
 
 async function cachedAsk(page: Page, path: string) {
