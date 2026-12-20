@@ -53,8 +53,16 @@
 		>
 			<hx-span class="day">{cell.day}</hx-span>
 			{#each cell.items.slice(0, 2) as item (item.key)}
-				<hx-span class={item.area === 'personal' ? 'event p' : 'event'}>{item.title}</hx-span>
+				<hx-span
+					class={item.area === 'personal' ? 'event p' : 'event'}
+					data-kind={item.job ? 'job' : 'reminder'}
+					data-paused={item.job?.paused ? 'true' : undefined}
+					title={item.job?.paused ? item.title + ' (Paused)' : item.title}>{item.title}</hx-span
+				>
 			{/each}
+			{#if cell.items.length > 2}
+				<hx-span class="event" data-overflow="true">+{cell.items.length - 2} more</hx-span>
+			{/if}
 		</hx-button>
 	{/each}
 </hx-div>

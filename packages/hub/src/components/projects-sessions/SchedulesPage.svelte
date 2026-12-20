@@ -29,7 +29,11 @@
 		jobTapped?: (job: HomeRun, index: number) => void;
 		jobDisabled?: (job: HomeRun) => boolean;
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
-		onNewReminder?: (event: MouseEvent, date?: string) => void;
+		onNewReminder?: (
+			event: MouseEvent,
+			date?: string,
+			scope?: BuiltRemindersInput['scope']
+		) => void;
 		done: (item: BuiltReminderItem) => void;
 		actionable: (item: BuiltReminderItem) => boolean;
 	} = $props();
@@ -41,7 +45,9 @@
 	const model = $derived(projectSchedules({ ...input, scope, runs, timeZone, selected }));
 	const summary = $derived(
 		tab === tabs[1]
-			? model.active + ' repeating jobs on · ' + (model.jobs.length - model.active) + ' paused'
+			? runs === null
+				? 'Repeating jobs unavailable'
+				: model.active + ' repeating jobs on · ' + (model.jobs.length - model.active) + ' paused'
 			: model.due + ' due now · ' + (model.reminders.length - model.due) + ' coming up'
 	);
 	const areas = $derived(scope === 'both' ? ['work', 'personal'] : [scope]);
@@ -51,13 +57,20 @@
 	let confirmation: HTMLDialogElement;
 	let chosen = $state.raw<{ job: HomeRun; index: number } | null>(null);
 	function choose(job: HomeRun, index: number) {
+		if (jobDisabled?.(job) || !jobCommand(job, index, job.id)) return;
 		chosen = { job, index };
 		confirmation.showModal();
 	}
 	function accept() {
 		const choice = chosen;
 		confirmation.close();
-		if (choice) jobTapped?.(choice.job, choice.index);
+		if (
+			!choice ||
+			jobDisabled?.(choice.job) ||
+			!jobCommand(choice.job, choice.index, choice.job.id)
+		)
+			return;
+		jobTapped?.(choice.job, choice.index);
 	}
 </script>
 
@@ -106,7 +119,7 @@
 				onChange={(value) => (filter = value === 'all' ? 'both' : value)}
 			/></PageHeader
 		>
-		<hx-div class="row"
+		<hx-div class="row controls"
 			><hx-div class="seg" role="group" aria-label="Schedule view">
 				{#each tabs as name (name)}<hx-button
 						type="button"
@@ -114,7 +127,15 @@
 						aria-pressed={tab === name}
 						onclick={() => (tab = name)}>{name}</hx-button
 					>{/each}
-			</hx-div></hx-div
+			</hx-div>{#if onNewReminder && tab !== tabs[1]}
+				<hx-button
+					class="btn sm pri"
+					type="button"
+					onclick={(event: MouseEvent) =>
+						onNewReminder?.(event, tab === tabs[2] ? model.selected : undefined, scope)}
+					>New reminder</hx-button
+				>
+			{/if}</hx-div
 		>
 		{#if input.live === null && tab !== tabs[1]}<hx-p class="sub" role="status"
 				>Live reminders unavailable.</hx-p
@@ -140,16 +161,7 @@
 				{/each}
 			</hx-div>
 		{/if}
-		{#if onNewReminder && tab !== tabs[1]}
-			<hx-button
-				class="btn"
-				type="button"
-				onclick={(event: MouseEvent) =>
-					onNewReminder?.(event, tab === tabs[2] ? model.selected : undefined)}
-				>New reminder</hx-button
-			>
-		{/if}
-		<dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
+		<hx-dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
 			{#if chosen}
 				{@const action = jobCommand(chosen.job, chosen.index, chosen.job.id)?.text}
 				<hx-h2 id="job-title">{action} “{chosen.job.title}”?</hx-h2>
@@ -157,14 +169,17 @@
 					<hx-button type="button" class="btn" onclick={() => confirmation.close()}
 						>Cancel</hx-button
 					>
-					<hx-button type="button" class="btn primary" onclick={accept}>{action}</hx-button>
+					<hx-button type="button" class="btn pri" onclick={accept}>{action}</hx-button>
 				</hx-div>
 			{/if}
-		</dialog>
+		</hx-dialog>
 	</hx-main>
 </hx-div>
 
 <style>
+	:global(.controls) {
+		justify-content: space-between;
+	}
 	dialog {
 		width: min(390px, 90vw);
 		border: 1px solid var(--line);

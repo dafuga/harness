@@ -59,22 +59,28 @@ test('no demo data or one-shot jobs, display the full chosen month', () => {
 	expect(next.selectedRows.map((row) => row.key)).toEqual(['live-2']);
 	expect(next.jobs).toEqual([]);
 });
-
 test('job actions require the current tracker version and never invent a last run', () => {
 	const paused = { ...input.runs[0], jobVersion: instant };
 	expect(jobCommand(paused, 0, 'id')).toBeNull();
 	expect(jobCommand(paused, 1, 'id')?.kind).toBe('job-resume');
 	const live = { ...paused, paused: false };
-	expect(jobCommand(live, 0, 'id')).toMatchObject({
-		itemId: '1',
-		kind: 'job-run',
-		jobVersion: instant
-	});
+	expect(jobCommand(live, 0, 'id')).toMatchObject({ itemId: '1', kind: 'job-run' });
+	expect(jobCommand(live, 0, 'id')?.jobVersion).toBe(instant);
 	expect(jobCommand(live, 1, 'id')?.kind).toBe('job-pause');
 	expect(jobCommand({ ...live, source: 'claude' }, 0, 'id')).toBeNull();
 	expect(jobCommand(input.runs[0], 1, 'id')).toBeNull();
+	expect(jobCommand({ ...live, recurring: false }, 0, 'id')).toBeNull();
+	expect(jobCommand({ ...live, jobVersion: 'not-a-date' }, 1, 'id')).toBeNull();
 	expect(jobSummary(live, 'UTC')).toContain('Last: Not reported');
 	expect(jobSummary({ ...live, lastRunAt: instant }, 'UTC')).toContain('17:15');
+});
+
+test('repeating jobs project active and paused counts across scopes', () => {
+	const runs = [input.runs[0], { ...input.runs[0], id: '2', title: 'Hourly', paused: false }];
+	const all = projectSchedules({ ...input, runs });
+	const work = projectSchedules({ ...input, scope: 'work', runs });
+	const personal = projectSchedules({ ...input, scope: 'personal', runs });
+	expect([all.jobs.length, all.active, work.reminders, personal.jobs]).toEqual([2, 1, [], []]);
 });
 
 test('next due and most recent real run survive the home payload without exposing reminders or a busy job action', () => {
@@ -205,9 +211,8 @@ test('an owner reminder is claimed once and retry checks its receipt without ano
 		const { messages } = (await (await publish()).json()) as { messages: unknown[] };
 		expect(messages).toHaveLength(1);
 		const { id, status } = await createHomeChatWriter(tracker.fetcher)(messages[0], 'web');
-		expect(
-			(await serveHubHome(homeRequest('PUT', { bearer }, '/chat', { id, status }), deps)).status
-		).toBe(200);
+		const put = await serveHubHome(homeRequest('PUT', { bearer }, '/chat', { id, status }), deps);
+		expect(put.status).toBe(200);
 		await submit(draft);
 		expect(sends).toBe(1);
 		expect(tracker.asked).toEqual(['/items']);
