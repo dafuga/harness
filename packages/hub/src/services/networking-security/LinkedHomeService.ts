@@ -86,7 +86,7 @@ export class LinkedHomeService {
 			if (!link || !showsHomeChatTarget(snapshot, message)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
-				const receipt = homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
+				const receipt = homeChatReceipt(message, reply);
 				return this.undo.track(hostId, message, receipt);
 			} catch (cause) {
 				if (cause instanceof RemoteFailure && cause.code === 'method-denied') continue;
