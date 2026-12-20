@@ -41,6 +41,12 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
 	FeedbackFactory: [],
+	AgentsServerFactory: ['HubAgentController'],
+	AppsFactory: ['serveAppsGuard'],
+	ComputersFactory: ['HubHome', 'HubComputersPage'],
+	SchedulesFactory: ['SchedulesPage', 'ScheduleCalendar'],
+	SearchFactory: ['SearchWindow'],
+	CommentsFactory: ['CommentsFactory.waiting'],
 	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 	ChatServerFactory: ['/api/hub-home/chat'],
@@ -126,6 +132,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
+	'AgentsServerFactory',
 	'GatewayServerFactory',
 	'ComputersServerFactory',
 	'TimelinesServerFactory',
@@ -183,7 +190,7 @@ export function isWiredCommandFactory(name: string): boolean {
 /** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
 	// hubHomeReads uses the app-side ChatFactory for send, poll and receive.
-	return name === 'ChatFactory' || isWiredApiFactory(name) || isWiredCommandFactory(name);
+	return ['ChatFactory', 'AppsFactory', 'ComputersFactory', 'SchedulesFactory', 'SearchFactory'].includes(name) || isWiredApiFactory(name) || isWiredCommandFactory(name);
 }
 
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */

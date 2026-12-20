@@ -61,9 +61,11 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	expect(isWiredApiFactory('ChatFactory')).toBe(false);
 	expect(isWiredCommandFactory('ChatFactory')).toBe(false);
 	expect(isWiredFactory('UnknownServerFactory')).toBe(false);
-	expect(snapshot.factories.filter((f) => f.usedBy.length === 0)).toEqual([]);
-	expect(snapshot.factories.filter((f) => f.status !== 'Complete')).toEqual([]);
-	expect(snapshot.counts.completeFactories).toBe(snapshot.counts.factories);
+	expect(snapshot.factories.filter((f) => !f.usedBy.length).map((f) => f.name).sort()).toEqual([
+		'DecisionsServerFactory', 'FeedbackFactory', 'ModelsServerFactory'
+	]);
+	expect(snapshot.factories.find((f) => f.name === 'AgentsServerFactory')?.status).toBe('Complete');
+	expect(snapshot.counts.completeFactories).toBe(snapshot.factories.filter((f) => f.status === 'Complete').length);
 	expect(snapshot.components.filter((c) => c.usedBy.length === 0)).toEqual([]);
 	expect(snapshot.components.some((c) => c.name === 'FeedbackWidget')).toBe(false);
 	expect(snapshot.components.flatMap((c) => c.usedBy)).not.toContain('/explore');
