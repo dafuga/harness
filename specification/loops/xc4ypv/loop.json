@@ -2,7 +2,7 @@
 	"name": "xc4ypv",
 	"goal": "Place build details first above 640px, retain phone titles and one accessible Home heading alongside the visible greeting.",
 	"createdAt": "2026-12-20T04:05:33.559Z",
-	"updatedAt": "2026-12-20T04:07:15.791Z",
+	"updatedAt": "2026-12-20T04:15:08.706Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T04:14:33.789Z",
+			"evidence": "e47879caed failed. Home remained unclipped on desktop and tablet. The Tasks and Schedules disclosure ended at 110px below a toolbar starting at 0px."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T04:14:40.091Z",
+			"evidence": "ec514a3c7e moves keyed rows across breakpoints and visually hides the Home h1 only when the greeting is present on wider screens."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T04:15:08.706Z",
+			"evidence": "Harness paired e47879caed with ec514a3c7e. All nine Chromium header cases passed on dcnuc3, including 640/641px and 719/720px. Inspected fresh mock screenshots. 25 unit tests and Hub and Reports typechecks passed."
 		},
 		{
 			"id": "siblings",
