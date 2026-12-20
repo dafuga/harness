@@ -110,6 +110,9 @@ test('non-UI changes drop only shell captures without a known dependency', () =>
 	const selected = new Set([ui, owned]);
 	expect(scopeVisualChecks([visual], selected, known)).toEqual([]);
 	expect(selected).toEqual(new Set([owned]));
+	const changedVisual = new Set([ui, owned]);
+	expect(scopeVisualChecks([visual], changedVisual, known, new Set([ui]))).toEqual([]);
+	expect(changedVisual).toEqual(new Set([ui, owned]));
 	known.scenarios.affected.push(visual.id);
 	expect(scopeVisualChecks([visual], selected, known)).toEqual([visual]);
 });
