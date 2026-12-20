@@ -84,7 +84,12 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 	).toBeVisible();
 	const summary = await openDialog(page, 'Quota');
 	await expect(summary.locator('.oq-reading')).toHaveCount(4);
-	await expect(summary.locator('.oq-reading[data-status="not-measured"]')).toHaveCount(2);
+	await expect(summary.locator('.oq-reading[data-status="available"]')).toHaveCount(2);
+	const missing = summary.locator('.oq-reading[data-status="not-measured"]');
+	await expect(missing).toHaveCount(2);
+	for (const provider of ['Gemini', 'Meta']) {
+		await expect(missing.getByText(provider + ' · Not measured', { exact: true })).toBeVisible();
+	}
 	await expect(summary.locator('[data-low="true"]')).toHaveCount(1);
 	await expect(summary.locator('.oq-reading').filter({ hasText: 'Codex' })).toContainText('18%');
 	await expect(summary.getByText('Low', { exact: true })).toBeVisible();
