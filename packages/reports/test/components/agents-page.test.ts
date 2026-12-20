@@ -91,8 +91,11 @@ function directory(
 	}).body;
 }
 
-test('work directory includes folded agents without adding chat or detail targets', () => {
-	const detach = hubDockRequest.attach(() => {});
+test('work directory includes folded agents and offers chat only for dock-known ones', () => {
+	const detach = hubDockRequest.attach(
+		() => {},
+		() => ['cos', 'project-0']
+	);
 	let work = '';
 	try {
 		work = directory(true, 'work');
@@ -101,7 +104,7 @@ test('work directory includes folded agents without adding chat or detail target
 	}
 	expect(work).not.toContain('Agent conversations');
 	expect(work).not.toContain('Add agent');
-	expect(work.replace(/<!--.*?-->/g, '').match(/>\s*Open chat\s*<\/button>/g)).toHaveLength(1);
+	expect(work.replace(/<!--.*?-->/g, '').match(/>\s*Open chat\s*<\/button>/g)).toHaveLength(2);
 	expect(work.match(/data-harness-component="agent-card"/g)).toHaveLength(26);
 	for (const text of ['24 running', '1 offline', '1 needs you', 'Project 24'])
 		expect(work).toContain(text);
@@ -109,12 +112,13 @@ test('work directory includes folded agents without adding chat or detail target
 		'Directory model',
 		'Workstation',
 		'Review changes',
-		'Open chat with Chief of Staff'
+		'Open chat with Chief of Staff',
+		'Open chat with Project 0'
 	])
 		expect(work).toContain(text);
 	for (const text of [
 		'Details for Project',
-		'Open chat with Project',
+		'Open chat with Project 1',
 		'Private thread',
 		'Details for Dad'
 	])

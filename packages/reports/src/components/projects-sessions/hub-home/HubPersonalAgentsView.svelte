@@ -18,7 +18,8 @@
 	import HubAgentDetailPage from './HubAgentDetailPage.svelte';
 	import { defaultChannelOptions } from './hubPersonalWorkspace';
 	import type { PersonalWorkspaceActions } from './hubPersonalWorkspace.types';
-	import type { PersonalAgentDetail, PersonalAgentSummary } from './personalAgents.types';
+	import type { DirectoryAgent } from './hubPersonalAgentsProjection';
+	import type { PersonalAgentDetail } from './personalAgents.types';
 
 	let {
 		maps,
@@ -32,7 +33,7 @@
 		onClearDetail,
 		actions
 	}: {
-		agents: readonly PersonalAgentSummary[];
+		agents: readonly DirectoryAgent[];
 		maps?: ReadonlyMap<string, MapSummary>;
 		live?: HomeAgent[] | null;
 		openWork?: (id: string) => void;
@@ -48,16 +49,30 @@
 	let showAddChannel = $state(false);
 
 	const visible = $derived(filterByScope(agents, scope, (agent) => agent.area));
+	const foldedWorkIds = $derived(
+		new Set(
+			visible
+				.filter((agent) => agent.area === 'work')
+				.flatMap((agent) => agent.directory?.map((row) => row.agent.id) ?? [])
+		)
+	);
 	const cos = homeCosChat();
 	function work(id: string) {
 		return live?.some((agent) => agent.id === id);
+	}
+	function canChat(id: string) {
+		const isWork =
+			Boolean(work(id)) ||
+			foldedWorkIds.has(id) ||
+			visible.some((agent) => agent.id === id && agent.area === 'work');
+		return isWork && hubDockRequest.canOpen(id);
 	}
 	function detail(id: string) {
 		if (work(id) && openWork) openWork(id);
 		else onSelectDetail(id);
 	}
 	function chat(id: string, trigger: HTMLElement) {
-		if (!work(id)) onOpenChat(id, trigger);
+		if (!work(id) && !canChat(id)) onOpenChat(id, trigger);
 		else if (id === chiefId && cos) cos.open(trigger);
 		else if (hubDockRequest.available) hubDockRequest.open(id);
 		else onOpenChat(id, trigger);
@@ -99,6 +114,6 @@
 	/>
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
-		<AgentsPage {maps} agents={visible} {live} open={detail} {chat} />
+		<AgentsPage {maps} agents={visible} {live} open={detail} {chat} {canChat} />
 	</hx-section>
 {/if}

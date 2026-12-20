@@ -11,13 +11,15 @@
 		agents,
 		live,
 		open,
-		chat
+		chat,
+		canChat
 	}: {
 		maps?: ReadonlyMap<string, MapSummary>;
 		agents: readonly DirectoryAgent[];
 		live: AgentSources;
 		open: (id: string) => void;
 		chat: (id: string, trigger: HTMLElement) => void;
+		canChat?: (id: string) => boolean;
 	} = $props();
 	const cards = $derived(visibleAgentCards(agents, live));
 	const summary = $derived.by(() => {
@@ -57,7 +59,7 @@
 				{agent}
 				{source}
 				open={actionable ? () => open(agent.id) : undefined}
-				chat={actionable ? (trigger) => chat(agent.id, trigger) : undefined}
+				chat={actionable || canChat?.(agent.id) ? (trigger) => chat(agent.id, trigger) : undefined}
 			/>
 		{:else}<hx-p>{live === null ? 'Agents unavailable.' : 'No agents in this view.'}</hx-p>
 		{/each}
