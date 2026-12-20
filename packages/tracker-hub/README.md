@@ -12,6 +12,29 @@ Cloudflare Worker + SQLite-backed Durable Object implementing the authoritative 
 - `POST /admin/revoke` — refuse a node key or the one-time token at once (404 unless the token is set)
 - `POST /sync/machine` — HMAC-authenticated fleet telemetry and run-history exchange
 
+## Persistence contract for SchedulesServerFactory
+
+The Worker owns these records in Durable Object SQLite. A caller can distinguish a successful empty read from an unavailable Hub by checking the HTTP result before using the response. Keep the last confirmed cursor on transport or authentication failure.
+
+### Tasks and reminder schedules
+
+1. [Push and pull routes](src/lib/projects-sessions/protocol/hubRoutes.ts) validate the request before writing. Malformed operation fields return 400. A scoped batch containing another node’s operation returns 403 as a whole.
+2. [TrackerHubSqlStore](src/lib/projects-sessions/store/TrackerHubSqlStore.ts) inserts new operation IDs into `ops` and updates the projection in one transaction. After a lost response, resend the same IDs. Already stored IDs contribute zero to `applied`, even if the sender changed the payload. Use a new operation for an edit.
+3. [Item projection](src/lib/projects-sessions/store/applyItemProjection.ts) compares each field’s hybrid logical clock with `items.clocks`. Only a strictly newer stamp replaces that field in `items.state`. An older operation can still populate a missing field. Appended notes use `item_notes` keyed by item and clock.
+4. Pull reads `ops` in sequence order after `since`, including edits that lost a field conflict. Apply the page before advancing to `last`. Check `db_id` for a changed journal and use `max` to detect more pages.
+
+### Reminder delivery
+
+[The reminder job](src/lib/projects-sessions/timers/remindersJob.ts) reads the projected `remind_at` and its clock. A valid time on a task also qualifies. Done and ignored items and blocked reminders are excluded. The active Worker generation reconciles `timer_reminders` by item and schedule stamp, closing obsolete schedules on cancellation or reschedule. A failed sink reply moves `next_at` forward one minute. A recorded effect closes the row and suppresses replay. A schedule alone proves no delivery.
+
+### Run history
+
+[Machine reports](src/lib/projects-sessions/store/trackerHubTelemetry.ts) store the latest sample per authenticated node in `machines`. A malformed sample returns 400 before run import. The separate run transaction skips entries without a safe integer or nonempty string ID. It keys `runs` by the JSON pair of peer and ID, so peers can reuse local IDs. An identical retry leaves the feed unchanged. A different payload replaces the row in arrival order, so a stale report can replace a newer status.
+
+The response joins `run_feed` to `runs` for up to 200 recent updates from other nodes. A peer cannot use that response to confirm its own run or infer that older runs are absent. Archived rows outside the feed remain in storage.
+
+[Restart coverage](test/persistence-and-restart.test.ts) reopens isolated SQLite through Miniflare, then checks signed retries, conflicts and peer reads. [Timer coverage](test/timers-dispatch.test.ts) reopens a temporary SQLite file after a simulated 503. It checks that a rescheduled reminder waits the full minute, delivers once and stays closed on another restart. The cancelled reminder stays silent. This verifies storage with a fake clock and sink. It does not exercise live alarm scheduling or provider delivery.
+
 ## Secrets
 
 Configure per-node HMAC secrets as Worker secrets named `TRACKER_NODE_SECRET_<UPPER_SNAKE_NODE>`:

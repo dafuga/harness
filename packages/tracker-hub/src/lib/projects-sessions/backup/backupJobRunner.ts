@@ -41,6 +41,9 @@ export class TrackerBackupJobRunner {
 				generation: acquired.generation,
 				nowMs
 			});
+		} catch (error) {
+			console.error('Tracker backup failed', cadence);
+			throw error;
 		} finally {
 			await this.#options.fence.fence({
 				job: backupJobName,

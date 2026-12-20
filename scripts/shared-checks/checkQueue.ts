@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../src/core/errors';
+import { ensureHeadGuardSchema, pendingRequestsSql } from './checkHeadGuard';
 import {
 	checkPriorityRank,
 	ensureQueuePrioritySchema,
@@ -31,6 +32,7 @@ export class CheckQueue {
 		this.db.exec('PRAGMA busy_timeout=5000');
 		this.db.exec(schema);
 		ensureQueuePrioritySchema(this.db);
+		ensureHeadGuardSchema(this.db);
 	}
 
 	add(request: CheckRequest, superseded?: string): string {
@@ -48,13 +50,10 @@ export class CheckQueue {
 	}
 
 	pending(): CheckRequest[] {
-		const rows = this.db
-			.query<
-				{ request: string },
-				[]
-			>('SELECT request FROM requests WHERE result IS NULL ORDER BY priority, rowid')
-			.all();
-		return rows.map((row) => JSON.parse(row.request));
+		return this.db
+			.query<{ request: string }, []>(pendingRequestsSql)
+			.all()
+			.map((row) => JSON.parse(row.request));
 	}
 
 	finish(results: ReadonlyMap<string, CheckResult>, batch: CheckRequest[]): boolean {

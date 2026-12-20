@@ -22,6 +22,25 @@ import type { CandidateTree, CheckObservation, CheckPlan, CandidateRun } from '.
 // The worker holds the queue latch and a lease, so load pressure may delay a start but not pin it.
 const workerLoadWaitCapMs = 10 * 60_000;
 
+/** Admit a second snapshot only with room for two minimum reservations plus session headroom. */
+export async function candidateSlots(): Promise<number> {
+	if (process.env.GITHUB_ACTIONS === 'true' || process.env.HARNESS_RESOURCE_LEASE) return 1;
+	const resources = new ResourceQueueService();
+	try {
+		const sample = await resources.snapshot();
+		return sample.status === 'available' &&
+			sample.memoryPressure === 'normal' &&
+			sample.cpuAvailableCores >= 6 &&
+			sample.memoryAvailableBytes >= 12 * 1024 ** 3
+			? 2
+			: 1;
+	} catch {
+		return 1;
+	} finally {
+		resources.close();
+	}
+}
+
 export async function executeCandidate(
 	queue: CheckQueue,
 	candidate: CandidateTree,

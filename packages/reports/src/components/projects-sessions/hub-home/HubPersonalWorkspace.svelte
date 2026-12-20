@@ -18,8 +18,6 @@
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import QuotaMeter from './QuotaMeter.svelte';
-	import HubHomeQuota from './HubHomeQuota.svelte';
-	import HubHomeUsage from './HubHomeUsage.svelte';
 	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
@@ -51,7 +49,7 @@
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
-		vaultPending,
+		vaultPending: providerCount,
 		vaultError = '',
 		pageHeaders = [],
 		pageOverrides
@@ -77,6 +75,7 @@
 		preferences = next;
 		saved = saveTaskPreferences(accountId, next);
 	}
+	let profileOpen = $state(false);
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
 		names
@@ -93,6 +92,15 @@
 			!pageOverrides?.tasks &&
 			scope !== 'personal' &&
 			(view.owner || view.linkedComputers > 0)
+	);
+	// Only the Vault provider can confirm an empty queue.
+	const vaultPending = $derived(
+		view.owner === true &&
+			providerCount !== undefined &&
+			Number.isSafeInteger(providerCount) &&
+			providerCount >= 0
+			? providerCount
+			: undefined
 	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
@@ -138,7 +146,8 @@
 				class="oq-profile"
 				type="button"
 				aria-label={accountName + ', profile'}
-				onclick={() => navigate('settings')}
+				aria-haspopup="dialog"
+				onclick={() => (profileOpen = true)}
 			>
 				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
 			</hx-button>
@@ -195,20 +204,11 @@
 				{view}
 				{readProject}
 				{readExplorer}
-				overview={() => open('projects')}
 			/>{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
-		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
-			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
-			{#if view.quota?.length}<HubHomeQuota
-					quota={view.quota}
-					now={view.now}
-					connected={view.quotaConnected}
-					reload={() => {}}
-				/>{/if}
-		</SettingsPage>
+		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel} />
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}
@@ -257,6 +257,10 @@
 		onClose={() => (navigation.chatAgentId = null)}
 	/>
 {/if}
+
+<Modal isOpen={profileOpen} title="Profile" variant="text" onClose={() => (profileOpen = false)}>
+ {#if profileOpen}{@render accountPanel?.()}{/if}
+</Modal>
 
 <Modal
 	isOpen={navigation.vaultOpen}

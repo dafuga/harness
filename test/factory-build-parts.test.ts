@@ -109,3 +109,38 @@ it('keeps --parts local even when the limit covers every step', async () => {
 	expect(receipt.pr).toBeUndefined();
 	expect(pr.calls).toHaveLength(0);
 });
+
+it('checks the exact exclusive outcome on call rows and still requires errors on failure rows', async () => {
+	const pin = readDoorLockPlan(await approvedPlanRepo(repos.make('factory-outcome-'))).parts.find(
+		(candidate) => candidate.stepId === 'verify-pin'
+	)!;
+	const outputs = ['approved', 'denied', 'expired'];
+	const call = pin.judgeRows.find((r) => r.lane === 'call')!;
+	const judgeRows = outputs.map((field, i) => ({
+		...call,
+		id: pin.stepId + ':call-' + field,
+		scenario: (['success', 'refused-action', 'failure'] as const)[i],
+		expectedOutputFields: [field]
+	}));
+	const failure = { ...judgeRows[2], lane: 'failure' as const, id: pin.stepId + ':failure' };
+	const part = {
+		...pin,
+		contract: { ...pin.contract, outputs },
+		judgeRows: [...judgeRows, failure]
+	};
+	for (const result of [
+		{ approved: false, denied: false, expired: true },
+		{ approved: true, denied: false, expired: true },
+		{ approved: false, denied: false, expired: false },
+		{ expired: true }
+	]) {
+		const code = 'export async function executeVerifyPin(){return ' + JSON.stringify(result) + ';}';
+		const judged = await judgeFactoryStep(part, code);
+		expect(judged.verdicts.map((v) => v.passed)).toEqual([
+			false,
+			false,
+			result.approved === false && result.expired,
+			false
+		]);
+	}
+});

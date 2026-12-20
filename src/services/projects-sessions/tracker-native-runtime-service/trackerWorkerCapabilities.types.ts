@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerProvider } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
+import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe';
 
 export interface TrackerWorkerCapabilityProfile {
 	/** Capabilities explicitly verified for each provider CLI or all providers (`'*'`). */
@@ -8,6 +9,8 @@ export interface TrackerWorkerCapabilityProfile {
 	>;
 	/** Host-level capabilities verified on this computer. */
 	readonly hostCapabilities?: readonly string[];
+	/** Latest read-only Docker daemon probe for this host, when one has run. */
+	readonly dockerDaemonProbe?: DockerDaemonProbeResult;
 }
 
 export interface TrackerWorkerCapabilityRequirement {

@@ -74,3 +74,51 @@ test('a disconnected native shell offers no creation button without a writer or 
 	expect(body).toContain('Live reminders unavailable.');
 	expect(body).not.toContain('New reminder');
 });
+
+test('SchedulesPage places primary New reminder above list and guards dialog actions', () => {
+	const pageSource = readFileSync('src/components/projects-sessions/SchedulesPage.svelte', 'utf8');
+	const builtSource = readFileSync(
+		'src/components/projects-sessions/HubBuiltReminders.svelte',
+		'utf8'
+	);
+	const at = '2026-12-20T12:00:00Z';
+	const { body } = render(SchedulesPage, {
+		props: {
+			input: {
+				live: [{ itemId: '1', at, updatedAt: at, title: 'Read-only item', repeats: null }],
+				scope: 'both',
+				now: Date.parse(at) + 1000,
+				stored: []
+			},
+			runs: [],
+			open: () => {},
+			done: () => {},
+			onNewReminder: () => {},
+			actionable: () => false
+		}
+	});
+	expect(body).toContain('class="btn sm pri"');
+	expect(body.indexOf('New reminder')).toBeLessThan(body.indexOf('Read-only item'));
+	expect(body).not.toContain('Snooze');
+	expect(body).not.toContain('Done');
+	expect(body).toContain('1 due now');
+	expect(pageSource).not.toContain('<dialog ');
+	expect(pageSource).not.toContain('btn primary');
+	expect(pageSource).toContain('Repeating jobs unavailable');
+	expect(pageSource).toMatch(
+		/function choose[\s\S]*jobDisabled\?\.\(job\)[\s\S]*jobCommand\(job,\s*index/
+	);
+	expect(pageSource).toMatch(
+		/function accept[\s\S]*jobDisabled\?\.\(choice\.job\)[\s\S]*jobCommand\(choice\.job,\s*choice\.index/
+	);
+	expect(pageSource).toContain(
+		'onNewReminder?.(event, tab === tabs[2] ? model.selected : undefined, scope)'
+	);
+	expect(builtSource).toContain(
+		"const jobKey = (job: HomeRun) => 'job-' + job.source + '-' + job.id"
+	);
+	expect(builtSource).toContain('result.id === id');
+	expect(builtSource).toContain('scheduleReminders({ live: reminders, stored, scope, now })');
+	expect(builtSource).toContain('if (!draft) acted.set(item.key, item.reminder.at)');
+	expect(builtSource).toContain('scope={selectedScope ?? scope}');
+});

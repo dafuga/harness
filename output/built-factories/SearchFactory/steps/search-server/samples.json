@@ -1,0 +1,25 @@
+{
+	"search-server:call": {
+		"text": "quarterly revenue report",
+		"kind": "documents",
+		"who": {
+			"authenticated": true,
+			"authorized": true,
+			"id": "owner-1",
+			"ownerId": "owner-1",
+			"roles": [
+				"owner"
+			]
+		}
+	},
+	"search-server:failure": {
+		"$actions": {
+			"searchServerFactory": {
+				"error": {
+					"code": "SERVER_OFFLINE",
+					"message": "SearchServerFactory unavailable"
+				}
+			}
+		}
+	}
+}

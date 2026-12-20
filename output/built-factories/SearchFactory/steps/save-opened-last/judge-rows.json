@@ -1,0 +1,49 @@
+[
+	{
+		"id": "save-opened-last:call",
+		"lane": "call",
+		"description": "Verify save-opened-last returns declared outputs [opened-last] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"openedItem",
+			"openedLast"
+		],
+		"expectedOutputFields": [
+			"opened-last"
+		]
+	},
+	{
+		"id": "save-opened-last:failure",
+		"lane": "failure",
+		"description": "Verify save-opened-last honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"openedItem",
+			"openedLast"
+		]
+	},
+	{
+		"id": "save-opened-last:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"openedItem",
+			"openedLast"
+		]
+	},
+	{
+		"id": "save-opened-last:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SearchFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"openedItem",
+			"openedLast"
+		]
+	}
+]

@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "name": "VaultFactory",
+  "summary": "Pure App-side client helper in packages/hub/src/lib/factories/VaultFactory.ts consumed by VaultServerFactory.ts, strictly separate from SecureBrowserServerFactory, validating pairing rows and approve/deny intents without secrets, storage, network IO or browser grants.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "VaultServerFactory",
+    "readableData": [
+      "rows"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "project-requests",
+      "summary": "Validate pairing rows and return only unexpired rows where status is approved or pairUntil is greater than now.",
+      "kind": "code",
+      "inputs": [
+        "rows",
+        "now"
+      ],
+      "outputs": [
+        "projected-rows"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "build-decision-intent",
+      "summary": "Validate approve/deny action and body fields id, code and expiresAt, returning a decision intent only if unexpired, otherwise null.",
+      "kind": "code",
+      "inputs": [
+        "projected-rows",
+        "action",
+        "body",
+        "now"
+      ],
+      "outputs": [
+        "decision-intent"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "project-requests"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "rows",
+        "type": "array",
+        "description": "Pairing rows with id (uuid), code (6 digits), expiresAt (int), node (claude-cloud), pairUntil (int) and status (pending or approved)."
+      },
+      {
+        "name": "now",
+        "type": "integer",
+        "description": "Current time used to check expiresAt and pairUntil."
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Approve or deny action."
+      },
+      {
+        "name": "body",
+        "type": "object",
+        "description": "Decision body validated only on id, code and expiresAt."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "projected-rows",
+        "type": "array",
+        "description": "Only unexpired validated rows where status is approved or pairUntil is greater than now, with no secret bytes, poll hashes, public keys, signatures, sessions or caller-provided trust flags."
+      },
+      {
+        "name": "decision-intent",
+        "type": "object",
+        "description": "Valid unexpired approve/deny intent, or null if invalid or if expiresAt is not greater than now."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Rows or decision body are malformed; fail closed with null or validation error and no sample fallback."
+      },
+      {
+        "code": "EXPIRED",
+        "when": "expiresAt is not greater than now, or a row is expired."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "intent-ready",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for pairing rows to be validated."
+      },
+      {
+        "id": "projected",
+        "description": "Rows validated and projected to unexpired rows."
+      },
+      {
+        "id": "intent-ready",
+        "description": "Valid unexpired approve/deny intent ready."
+      },
+      {
+        "id": "rejected",
+        "description": "Invalid or expired input rejected; fail closed with null or validation error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "projected",
+        "on": "rows are validated"
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "invalid/expired rows"
+      },
+      {
+        "from": "projected",
+        "to": "intent-ready",
+        "on": "valid unexpired approve/deny intent"
+      },
+      {
+        "from": "projected",
+        "to": "rejected",
+        "on": "invalid/expired intent"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "project-and-decide",
+      "steps": [
+        "project-requests",
+        "build-decision-intent"
+      ],
+      "description": "Project unexpired pairing rows, then validate the approve/deny intent, failing closed on invalid or expired input."
+    }
+  ],
+  "failures": [
+    {
+      "action": "project-requests",
+      "failure": "Invalid or expired pairing rows",
+      "handling": "Transition to rejected and fail closed with null or validation error, with no sample fallback."
+    },
+    {
+      "action": "build-decision-intent",
+      "failure": "Invalid body or expiresAt not greater than now",
+      "handling": "Return null, transition to rejected, and emit no decision intent."
+    },
+    {
+      "action": "project-requests",
+      "failure": "Secret bytes, poll hashes, public keys, signatures, sessions or caller-provided trust flags present in input",
+      "handling": "Exclude them from every projected row and decision intent; Vault approval intents and browser grants remain independent trust boundaries."
+    }
+  ],
+  "data": [
+    {
+      "name": "projected-rows",
+      "owner": "VaultFactory",
+      "fields": [
+        "id",
+        "code",
+        "expiresAt",
+        "node",
+        "pairUntil",
+        "status"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "decision-intent",
+      "owner": "VaultFactory",
+      "fields": [
+        "action",
+        "id",
+        "code",
+        "expiresAt"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

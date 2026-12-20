@@ -6,7 +6,7 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<hx-main class="gate" aria-label="Sign in to Harness">
+<hx-main data-part="SignInPage" class="gate" aria-label="Sign in to Harness">
 	<hx-div class="card">
 		<hx-span class="logo"><BrandMark size={36} label="Harness" /></hx-span>
 		<hx-h1 class="title">Harness Hub</hx-h1>

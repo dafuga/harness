@@ -1,0 +1,36 @@
+{
+	"scope-comment-target:call": {
+		"picked part": {
+			"id": "part-comments-header-42",
+			"name": "Comments header",
+			"type": "header",
+			"revision": 7
+		},
+		"design version": {
+			"id": "comments-factory-design",
+			"version": "v18",
+			"revision": 7
+		},
+		"environment and app version": {
+			"environment": "staging",
+			"appVersion": "4.2.1"
+		}
+	},
+	"scope-comment-target:failure": {
+		"picked part": {
+			"id": "part-comments-removed-09",
+			"name": "Removed comment block",
+			"status": "gone",
+			"revision": 3
+		},
+		"design version": {
+			"id": "comments-factory-design",
+			"version": "v18",
+			"revision": 3
+		},
+		"environment and app version": {
+			"environment": "staging",
+			"appVersion": "4.2.1"
+		}
+	}
+}

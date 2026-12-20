@@ -1,427 +1,291 @@
 {
   "schemaVersion": 1,
   "name": "QuotaServerFactory",
-  "summary": "Reads local Claude, Codex, Gemini and Meta quota snapshots on each known computer, projects only safe quota fields, re-validates them on sync, and serves available and stale snapshots without contacting live providers.",
+  "summary": "Deterministic, side-effect-free quota decision module for the Harness Hub quota gateway that validates supplied provider readings and authorized context and returns a sanitized quota projection or a scoped sync intent without performing any IO.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
     "actsFor": "owner",
-    "readableData": [
-      "claude-local-quota-snapshots",
-      "codex-local-quota-snapshots",
-      "gemini-local-quota-snapshots",
-      "meta-local-quota-snapshots"
-    ]
+    "readableData": []
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "quota:read-local",
-      "scope": "known-hosts",
-      "limits": {
-        "maxPerRun": 100
-      }
-    },
-    {
-      "action": "quota:sync",
-      "scope": "host-and-subscription",
-      "limits": {
-        "maxPerRun": 100
-      }
-    },
-    {
-      "action": "quota:read",
-      "scope": "snapshots",
-      "limits": {
-        "maxPerRun": 100
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
-      "id": "read-local-snapshots",
-      "summary": "On each known computer, read its own Claude, Codex, Gemini and Meta (Muse) quota snapshots through injected local snapshot readers and the dedicated Meta adapter, using the injected clock.",
+      "id": "validate-authorized-context",
+      "summary": "Separate host and subscription identity and reject wrong owner, invalid host, or prior revision mismatch.",
       "kind": "code",
       "inputs": [
-        "known-hosts",
-        "injected-readers",
-        "clock"
+        "authorized-context",
+        "prior-revision-or-acknowledgement"
       ],
       "outputs": [
-        "raw-local-snapshots"
-      ],
-      "placement": "host:local",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "outsideActions": [
-        "quota:read-local"
-      ]
-    },
-    {
-      "id": "project-quota-snapshots",
-      "summary": "Project each local snapshot to only closed host and provider identifiers, finite session and weekly remaining percentages 0..100, and numeric measured and reset epoch times, dropping raw objects, provider strings, account data, errors, credentials, paths and transcripts.",
-      "kind": "code",
-      "inputs": [
-        "raw-local-snapshots"
-      ],
-      "outputs": [
-        "projected-snapshots"
-      ],
-      "placement": "host:local",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "read-local-snapshots"
-      ]
-    },
-    {
-      "id": "sync-validated-snapshots",
-      "summary": "Re-validate projected readings on sync for the parent-owned POST /sync/quota operation, retain newest per host and subscription, reject future or malformed readings, and mark missing or changed formats Not measured.",
-      "kind": "code",
-      "inputs": [
-        "projected-snapshots"
-      ],
-      "outputs": [
-        "validated-snapshots"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "fixture"
-      },
-      "after": [
-        "project-quota-snapshots"
-      ],
-      "outsideActions": [
-        "quota:sync"
-      ]
-    },
-    {
-      "id": "separate-stale-readings",
-      "summary": "Separate expired readings as visibly stale from available values, keeping Not measured hosts and providers distinct from both.",
-      "kind": "code",
-      "inputs": [
-        "validated-snapshots"
-      ],
-      "outputs": [
-        "available-snapshots",
-        "stale-snapshots",
-        "not-measured-snapshots"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "fixture"
-      },
-      "after": [
-        "sync-validated-snapshots"
-      ]
-    },
-    {
-      "id": "serve-quota-snapshots",
-      "summary": "Provide the snapshot operation behind parent-owned GET /api/quota, returning available and stale snapshots separately without registering routes and without forwarding raw provider data.",
-      "kind": "code",
-      "inputs": [
-        "available-snapshots",
-        "stale-snapshots",
-        "not-measured-snapshots"
-      ],
-      "outputs": [
-        "quota-snapshot-response"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "fixture"
-      },
-      "after": [
-        "separate-stale-readings"
-      ],
-      "outsideActions": [
-        "quota:read"
-      ]
-    },
-    {
-      "id": "run-synthetic-tests",
-      "summary": "Run deterministic synthetic tests covering host isolation, the dedicated Meta adapter, stale and unavailable readings, and injected sensitive fields that must never be projected or forwarded.",
-      "kind": "code",
-      "inputs": [
-        "available-snapshots",
-        "stale-snapshots"
-      ],
-      "outputs": [
-        "synthetic-test-result"
+        "validated-context"
       ],
       "placement": "server",
       "mock": {
         "mode": "fixture"
       }
+    },
+    {
+      "id": "validate-provider-observations",
+      "summary": "Validate supplied Claude, Codex, Gemini and Meta readings for malformed data, out-of-range values, and stale timestamps against current time.",
+      "kind": "code",
+      "inputs": [
+        "provider-readings",
+        "current-time"
+      ],
+      "outputs": [
+        "validated-observations"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-authorized-context"
+      ]
+    },
+    {
+      "id": "decide-quota-action",
+      "summary": "For a read, yield the authorized projection of the last valid snapshot; for a proposed sync, yield only a scoped idempotent storage intent, requiring a matching trusted receipt before claiming success.",
+      "kind": "code",
+      "inputs": [
+        "validated-context",
+        "validated-observations",
+        "action",
+        "trusted-receipt"
+      ],
+      "outputs": [
+        "quota-decision"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-provider-observations"
+      ]
+    },
+    {
+      "id": "sanitize-quota-result",
+      "summary": "Return only sanitized remaining week and five-hour percentages and reset times, or Not measured for missing, invalid, stale or changed formats, with no secret, raw usage record or guessed number.",
+      "kind": "code",
+      "inputs": [
+        "quota-decision"
+      ],
+      "outputs": [
+        "sanitized-result"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "decide-quota-action"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "known-hosts",
-        "type": "array",
-        "description": "Closed identifiers of known computers, each reading only its own local quota snapshots."
+        "name": "provider-readings",
+        "type": "object",
+        "description": "Already supplied provider observations for Claude, Codex, Gemini and Meta."
       },
       {
-        "name": "injected-readers",
+        "name": "authorized-context",
         "type": "object",
-        "description": "Injected local snapshot readers for Claude, Codex, Gemini and the dedicated Meta adapter; no live provider contact."
+        "description": "Authorized host and account context, with host and subscription identity separated."
       },
       {
-        "name": "clock",
-        "type": "object",
-        "description": "Injected clock used to validate measured and reset epoch times and to judge staleness."
+        "name": "action",
+        "type": "string",
+        "description": "Requested action to decide: a read of the last valid snapshot or a proposed sync."
       },
       {
-        "name": "sync-request",
-        "type": "object",
-        "description": "Projected quota readings received through the parent-owned POST /sync/quota operation and re-validated on sync."
+        "name": "current-time",
+        "type": "string",
+        "description": "Current time used to reject stale timestamps."
       },
       {
-        "name": "quota-request",
+        "name": "prior-revision-or-acknowledgement",
+        "type": "string",
+        "description": "Prior revision or acknowledgement checked for mismatch."
+      },
+      {
+        "name": "trusted-receipt",
         "type": "object",
-        "description": "Request served through the parent-owned GET /api/quota operation using the provided snapshot operation."
+        "description": "Receipt that must match before success is claimed for a proposed sync."
       }
     ],
     "outputs": [
       {
-        "name": "available-snapshots",
+        "name": "sanitized-result",
         "type": "object",
-        "description": "Newest retained projected snapshots per host and subscription with finite session and weekly remaining percentages 0..100 and numeric measured and reset epoch times."
-      },
-      {
-        "name": "stale-snapshots",
-        "type": "object",
-        "description": "Expired readings kept visibly stale and separate from available values."
-      },
-      {
-        "name": "not-measured-snapshots",
-        "type": "object",
-        "description": "Hosts or providers with missing or changed snapshot formats marked Not measured, without raw provider data."
-      },
-      {
-        "name": "quota-snapshot-response",
-        "type": "object",
-        "description": "Response for the parent-owned GET /api/quota operation, with available, stale and Not measured snapshots kept separate."
+        "description": "For a read, the authorized projection of the last valid snapshot containing only sanitized remaining week and five-hour percentages and reset times, or Not measured for missing, invalid, stale or changed formats. For a proposed sync, only a scoped idempotent storage intent for the caller."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_READING",
-        "when": "A projected reading is malformed, has non-finite or out-of-range percentages, or has non-numeric measured or reset times."
+        "code": "WRONG_OWNER",
+        "when": "The authorized context owner does not match the authorized owner."
       },
       {
-        "code": "FUTURE_READING",
-        "when": "A reading measured time is in the future relative to the injected clock."
+        "code": "INVALID_HOST",
+        "when": "The host identity is invalid or host and subscription identity are not separated."
       },
       {
-        "code": "NOT_MEASURED",
-        "when": "A host or provider snapshot is missing, unavailable, or its format has changed."
+        "code": "PRIOR_REVISION_MISMATCH",
+        "when": "The supplied prior revision or acknowledgement does not match the expected revision."
       },
       {
-        "code": "NO_AVAILABLE_SNAPSHOT",
-        "when": "No available snapshot exists for a host and subscription; only stale or Not measured state can be returned."
+        "code": "MALFORMED_DATA",
+        "when": "A provider observation is malformed."
+      },
+      {
+        "code": "OUT_OF_RANGE_READING",
+        "when": "A provider reading is out of range."
+      },
+      {
+        "code": "STALE_TIMESTAMP",
+        "when": "A provider observation timestamp is stale relative to current time."
+      },
+      {
+        "code": "CHANGED_FORMAT",
+        "when": "A provider observation uses a missing, invalid or changed format, yielding Not measured."
+      },
+      {
+        "code": "UNMATCHED_TRUSTED_RECEIPT",
+        "when": "No matching trusted receipt is supplied before claiming success for a proposed sync."
       }
     ]
   },
   "states": {
-    "initial": "idle",
+    "initial": "awaiting-input",
     "terminal": [
-      "served"
+      "completed",
+      "not-measured",
+      "rejected"
     ],
     "nodes": [
       {
-        "id": "idle",
-        "description": "Waiting for a sync of projected local quota snapshots or a quota request."
+        "id": "awaiting-input",
+        "description": "Waiting for already supplied provider readings, authorized context, action, current time, and prior revision or acknowledgement."
       },
       {
-        "id": "reading",
-        "description": "Reading local Claude, Codex, Gemini and Meta snapshots through injected readers on each known computer."
+        "id": "validating",
+        "description": "Validating authorized context and provider observations as a pure transformation of arguments."
       },
       {
-        "id": "projected",
-        "description": "Only closed host and provider identifiers and safe numeric quota fields remain; all other raw fields are dropped."
+        "id": "deciding",
+        "description": "Deciding the read projection or the scoped idempotent storage intent for a proposed sync."
       },
       {
-        "id": "validated",
-        "description": "Readings re-validated on sync; newest retained per host and subscription, future or malformed readings rejected."
-      },
-      {
-        "id": "available",
-        "description": "Available snapshots separated from expired readings."
-      },
-      {
-        "id": "stale",
-        "description": "Expired readings kept visibly stale and separate from available values."
+        "id": "completed",
+        "description": "Sanitized result produced; sync success is claimed only with a matching trusted receipt."
       },
       {
         "id": "not-measured",
-        "description": "Missing or changed formats marked Not measured."
+        "description": "Missing, invalid, stale, out-of-range or changed-format data, so Not measured is returned with no guessed number."
       },
       {
-        "id": "served",
-        "description": "Snapshot operations return available and stale snapshots to parent-owned routes without registering routes."
+        "id": "rejected",
+        "description": "Wrong owner, invalid host, or prior revision mismatch rejected with no quota values."
       }
     ],
     "transitions": [
       {
-        "from": "idle",
-        "to": "reading",
-        "on": "local-read-started"
+        "from": "awaiting-input",
+        "to": "validating",
+        "on": "inputs-supplied"
       },
       {
-        "from": "reading",
-        "to": "projected",
-        "on": "safe-fields-projected"
+        "from": "validating",
+        "to": "deciding",
+        "on": "context-and-observations-valid"
       },
       {
-        "from": "projected",
-        "to": "validated",
-        "on": "sync-revalidated-newest-retained"
+        "from": "validating",
+        "to": "rejected",
+        "on": "wrong-owner-invalid-host-or-revision-mismatch"
       },
       {
-        "from": "validated",
-        "to": "available",
-        "on": "readings-available"
-      },
-      {
-        "from": "validated",
-        "to": "stale",
-        "on": "readings-expired"
-      },
-      {
-        "from": "validated",
+        "from": "validating",
         "to": "not-measured",
-        "on": "missing-or-changed-format"
+        "on": "missing-invalid-stale-out-of-range-or-changed-format"
       },
       {
-        "from": "available",
-        "to": "served",
-        "on": "quota-request-served"
+        "from": "deciding",
+        "to": "completed",
+        "on": "sanitized-result-or-sync-intent-produced"
       },
       {
-        "from": "stale",
-        "to": "served",
-        "on": "quota-request-served"
-      },
-      {
-        "from": "not-measured",
-        "to": "served",
-        "on": "quota-request-served"
+        "from": "deciding",
+        "to": "not-measured",
+        "on": "no-valid-snapshot-or-trusted-receipt-not-matched"
       }
     ]
   },
   "flows": [
     {
-      "name": "sync-quota",
+      "name": "read-projection",
       "steps": [
-        "read-local-snapshots",
-        "project-quota-snapshots",
-        "sync-validated-snapshots",
-        "separate-stale-readings"
+        "validate-authorized-context",
+        "validate-provider-observations",
+        "decide-quota-action",
+        "sanitize-quota-result"
       ],
-      "description": "Each known computer reads its own Claude, Codex, Gemini and Meta quota snapshots locally, projects only safe numeric fields, and syncs them for re-validation; newest is retained per host and subscription, future or malformed readings are rejected, missing or changed formats are Not measured, and expired readings stay visibly stale separate from available values."
+      "description": "A read yields the authorized projection of the last valid snapshot, returning only sanitized remaining week and five-hour percentages and reset times, or Not measured."
     },
     {
-      "name": "serve-quota",
+      "name": "proposed-sync",
       "steps": [
-        "separate-stale-readings",
-        "serve-quota-snapshots"
+        "validate-authorized-context",
+        "validate-provider-observations",
+        "decide-quota-action",
+        "sanitize-quota-result"
       ],
-      "description": "The parent-owned GET /api/quota operation returns available and stale snapshots separately through the provided snapshot operation, without registering routes in this factory and without contacting live providers."
-    },
-    {
-      "name": "verify-synthetic",
-      "steps": [
-        "run-synthetic-tests"
-      ],
-      "description": "Deterministic synthetic tests cover host isolation, the dedicated Meta adapter, stale and unavailable readings, and injected sensitive fields that must be dropped and never forwarded."
+      "description": "A proposed sync yields only a scoped idempotent storage intent for the caller to execute; success is claimed only when a matching trusted receipt is supplied."
     }
   ],
   "failures": [
     {
-      "action": "read-local-snapshots",
-      "failure": "A known host or provider snapshot is unavailable.",
-      "handling": "Mark that host and provider Not measured and continue with other hosts; never contact live providers."
+      "action": "validate-authorized-context",
+      "failure": "Wrong owner, invalid host, or prior revision mismatch.",
+      "handling": "Reject the request and return no quota values."
     },
     {
-      "action": "project-quota-snapshots",
-      "failure": "A raw snapshot contains account data, credentials, errors, paths, transcripts or provider strings.",
-      "handling": "Drop every field except closed host and provider identifiers, finite session and weekly remaining percentages 0..100, and numeric measured and reset epoch times; never forward raw objects."
+      "action": "validate-provider-observations",
+      "failure": "Malformed, out-of-range, stale, missing, invalid or changed-format provider observations.",
+      "handling": "Return Not measured with no guessed number, secret or raw usage record."
     },
     {
-      "action": "sync-validated-snapshots",
-      "failure": "A reading is future-dated, malformed, non-finite or outside 0..100.",
-      "handling": "Reject the reading on re-validation and retain the previous newest valid reading per host and subscription."
+      "action": "decide-quota-action",
+      "failure": "No matching trusted receipt for a proposed sync.",
+      "handling": "Yield only the scoped idempotent storage intent for the caller and do not claim success."
     },
     {
-      "action": "sync-validated-snapshots",
-      "failure": "A snapshot format is missing or changed.",
-      "handling": "Mark the affected host and subscription Not measured instead of guessing fields from raw provider data."
-    },
-    {
-      "action": "separate-stale-readings",
-      "failure": "A reading has expired.",
-      "handling": "Keep it visibly stale and separate from available values; do not present it as available."
-    },
-    {
-      "action": "serve-quota-snapshots",
-      "failure": "No available snapshot exists for a host or subscription.",
-      "handling": "Return only stale or Not measured state, with no values fabricated from raw provider data."
-    },
-    {
-      "action": "run-synthetic-tests",
-      "failure": "An injected sensitive field appears in projected output.",
-      "handling": "Fail the deterministic synthetic test, including host isolation, Meta, stale and unavailable cases."
-    },
-    {
-      "action": "quota:read-local",
-      "failure": "A known host or provider local snapshot is unavailable, missing, or its format has changed.",
-      "handling": "Mark that host and provider Not measured and continue with other hosts; never contact live providers."
-    },
-    {
-      "action": "quota:sync",
-      "failure": "A synced projected reading is future-dated, malformed, non-finite, outside 0..100, or has non-numeric measured or reset times.",
-      "handling": "Reject the reading on re-validation, retain the previous newest valid reading per host and subscription, and mark missing or changed formats Not measured."
-    },
-    {
-      "action": "quota:read",
-      "failure": "No available snapshot exists for a host or subscription, or raw provider data would be forwarded.",
-      "handling": "Return only stale or Not measured state separately, with available, stale and Not measured kept distinct and no raw provider data forwarded."
+      "action": "sanitize-quota-result",
+      "failure": "The result would contain a secret, raw usage record or guessed number.",
+      "handling": "Suppress it and return only sanitized percentages and reset times, or Not measured."
     }
   ],
   "data": [
     {
-      "name": "retained-quota-snapshots",
-      "owner": "Harness Hub",
+      "name": "quota-snapshot",
+      "owner": "existing-authenticated-handler",
       "fields": [
-        "hostId",
-        "providerId",
-        "subscriptionId",
-        "sessionRemainingPercent",
-        "weeklyRemainingPercent",
-        "measuredAtEpochMs",
-        "resetAtEpochMs",
-        "status"
-      ],
-      "persistence": "memory"
-    },
-    {
-      "name": "projected-quota-snapshots",
-      "owner": "known-host",
-      "fields": [
-        "hostId",
-        "providerId",
-        "subscriptionId",
-        "sessionRemainingPercent",
-        "weeklyRemainingPercent",
-        "measuredAtEpochMs",
-        "resetAtEpochMs"
+        "provider",
+        "remainingWeekPercent",
+        "remainingFiveHourPercent",
+        "weekResetTime",
+        "fiveHourResetTime",
+        "observedAt",
+        "revision"
       ],
       "persistence": "memory"
     }

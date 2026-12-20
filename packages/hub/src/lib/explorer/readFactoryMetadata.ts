@@ -23,7 +23,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
-	FeedbackFactory: ['FeedbackWidget'],
+	FeedbackFactory: [],
 	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 	ChatServerFactory: ['/api/hub-home/chat'],
@@ -36,6 +36,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	GatewayServerFactory: ['/api/[...path]'],
+	ComputersServerFactory: ['/api/computers', '/api/computers/[id]/mode'],
 	TasksServerFactory: [
 		'/api/hub-personal',
 		'/api/tracker-overview',
@@ -45,13 +46,48 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
+	VaultFactory: ['VaultServerFactory'],
+	SignInFactory: ['LoginPanel', 'NativeApproval'],
+	SignInServerFactory: [
+		'HubAuthController',
+		'/api/auth/status',
+		'/api/auth/challenge',
+		'/api/auth/google',
+		'/api/auth/logout',
+		'/api/auth/email/start',
+		'/api/auth/email/verify',
+		'/api/auth/native/start',
+		'/api/auth/native/approve',
+		'/api/auth/native/return',
+		'/api/auth/native/devices',
+		'/api/account/devices',
+		'/api/auth/native/poll',
+		'/api/auth/native/exchange',
+		'/api/github/status',
+		'/api/github/connect',
+		'/api/github/callback',
+		'/api/github/repositories',
+		'/api/github/disconnect'
+	],
 	DownloadsServerFactory: ['/downloads/[asset]'],
 	SyncServerFactory: ['/api/sync/v1/[...path]'],
-	SecureBrowserServerFactory: ['/api/protected-browser']
+	SecureBrowserServerFactory: ['/api/protected-browser'],
+	AppsServerFactory: [
+		'/api/projects/[project]/apps',
+		'/api/projects/[project]/apps/[env]/open',
+		'/api/projects/[project]/apps/[env]/start',
+		'/api/projects/[project]/apps/[env]/release'
+	],
+	CommentsServerFactory: [
+		'/api/projects/[project]/comments',
+		'/api/projects/[project]/comments/[comment]/reply',
+		'/api/projects/[project]/comments/[comment]/resolve'
+	]
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
 	'GatewayServerFactory',
+	'ComputersServerFactory',
 	'TimelinesServerFactory',
 	'PrototypesServerFactory',
 	'SchedulesServerFactory',
@@ -64,11 +100,14 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'SpeechServerFactory',
 	'MessagesServerFactory',
 	'VaultServerFactory',
+	'SignInServerFactory',
 	'DownloadsServerFactory',
 	'SyncServerFactory',
 	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
-	'ExplorerFactory'
+	'ExplorerFactory',
+	'AppsServerFactory',
+	'CommentsServerFactory'
 ]);
 
 const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);

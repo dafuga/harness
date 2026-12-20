@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "name": "CommentsFactory",
+  "summary": "One set of comments for designs and real apps that turns each comment into work on the right component, projecting comment threads, markers and what waits for you from scoped inputs.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "comments",
+      "tasks made from them"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "scope-comment-target",
+      "summary": "Resolve the picked part against the design version, or environment and app version, with authorized access to the scoped project and host, revision checks for writes and idempotent retry.",
+      "kind": "code",
+      "inputs": [
+        "picked part",
+        "design version, or environment and app version"
+      ],
+      "outputs": [
+        "scoped target"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3
+      },
+      "failurePolicy": "retry:3",
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    },
+    {
+      "id": "project-comment-thread",
+      "summary": "Project text, photos and files on the scoped target into comment threads and markers, keeping unsent text on this device.",
+      "kind": "code",
+      "inputs": [
+        "scoped target",
+        "text, photos and files",
+        "comments"
+      ],
+      "outputs": [
+        "comment threads",
+        "markers"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "scope-comment-target"
+      ],
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3
+      },
+      "failurePolicy": "retry:3",
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    },
+    {
+      "id": "project-waiting-work",
+      "summary": "Project tasks made from comments as what waits for you, leaving a thread open with its reason when an agent cannot make the change.",
+      "kind": "code",
+      "inputs": [
+        "comment threads",
+        "markers",
+        "tasks made from them"
+      ],
+      "outputs": [
+        "what waits for you"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "project-comment-thread"
+      ],
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3
+      },
+      "failurePolicy": "retry:3",
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "picked part",
+        "type": "string",
+        "description": "The part picked in a design or real app."
+      },
+      {
+        "name": "text, photos and files",
+        "type": "string",
+        "description": "Comment text with any attached photos and files."
+      },
+      {
+        "name": "design version, or environment and app version",
+        "type": "string",
+        "description": "The design version, or the environment and app version the comment targets."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "comment threads",
+        "type": "string",
+        "description": "Comment threads projected for the scoped target."
+      },
+      {
+        "name": "markers",
+        "type": "string",
+        "description": "Markers anchoring each comment thread to its picked part or page."
+      },
+      {
+        "name": "what waits for you",
+        "type": "string",
+        "description": "Tasks made from comments that are waiting for the user."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MICROPHONE_NOT_ALLOWED",
+        "when": "The microphone is not allowed."
+      },
+      {
+        "code": "PICKED_PART_GONE",
+        "when": "The part picked is gone in the new version."
+      },
+      {
+        "code": "AGENT_CANNOT_MAKE_CHANGE",
+        "when": "An agent cannot make the change."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "waiting-for-you"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a picked part and comment content."
+      },
+      {
+        "id": "composing",
+        "description": "Comment is being composed from text, photos and files."
+      },
+      {
+        "id": "open",
+        "description": "Comment thread is projected and open."
+      },
+      {
+        "id": "waiting-for-you",
+        "description": "Work made from the comment is waiting for the user."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "composing",
+        "on": "picked part and content provided"
+      },
+      {
+        "from": "composing",
+        "to": "open",
+        "on": "comment thread projected"
+      },
+      {
+        "from": "open",
+        "to": "waiting-for-you",
+        "on": "task made from comment waits for user"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "create-comment",
+      "steps": [
+        "scope-comment-target",
+        "project-comment-thread"
+      ],
+      "description": "Turn a picked part with text, photos and files into comment threads and markers for the given design or app version."
+    },
+    {
+      "name": "show-waiting-work",
+      "steps": [
+        "project-waiting-work"
+      ],
+      "description": "Project tasks made from comments as what waits for you."
+    }
+  ],
+  "failures": [
+    {
+      "action": "capture speech for a comment",
+      "failure": "The microphone is not allowed",
+      "handling": "Opens the comment with the keyboard instead."
+    },
+    {
+      "action": "anchor a comment to a picked part",
+      "failure": "The part you picked is gone in the new version",
+      "handling": "Keeps the comment and points at its page."
+    },
+    {
+      "action": "turn a comment into agent work",
+      "failure": "An agent cannot make the change",
+      "handling": "Says why in the thread and leaves it open."
+    }
+  ],
+  "data": [
+    {
+      "name": "comments",
+      "owner": "CommentsFactory",
+      "fields": [
+        "picked part",
+        "text, photos and files",
+        "design version, or environment and app version",
+        "comment threads",
+        "markers"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "tasks made from them",
+      "owner": "CommentsFactory",
+      "fields": [
+        "comment threads",
+        "what waits for you"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "Unsent text",
+      "owner": "this device",
+      "fields": [
+        "unsent text"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

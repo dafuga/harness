@@ -172,3 +172,38 @@ test('Schedules exposes only the owner-scoped read and no public alarm', async (
 	expect(response.status).toBe(404);
 	expect(response.headers.get('cache-control')).toContain('no-store');
 });
+
+test('every factory route declares its URL and HTTP method in the manifest', () => {
+	for (const file of listServerRoutes(ROUTES_DIR)) {
+		const route =
+			'/' +
+			relative(ROUTES_DIR, file)
+				.replace(/\\/g, '/')
+				.replace(/\([^)]+\)\//g, '')
+				.replace('/+server.ts', '');
+		const source = readFileSync(file, 'utf8');
+		for (const [, method, name] of source.matchAll(
+			/export const (GET|POST|HEAD|PUT|DELETE|PATCH)\s*=\s*createFactoryRouteHandler\(\s*['"]([A-Za-z]+Factory)['"]/g
+		)) {
+			const found = HUB_API_FACTORY_BINDINGS.some(
+				(b) => b.factory === name && b.routes.includes(route) && b.methods.includes(method)
+			);
+			expect.soft(found, method + ' ' + route + ' via ' + name).toBe(true);
+		}
+	}
+});
+
+test('computer list and mode dispatch use the owner gate before any upstream call', async () => {
+	const list = await import('../../src/routes/api/computers/+server');
+	const mode = await import('../../src/routes/api/computers/[id]/mode/+server');
+	const url = 'https://hub.example/api/computers';
+	const read = await list.GET({ request: new Request(url) });
+	const write = await mode.POST({
+		request: new Request(url + '/desk/mode', { method: 'POST' }),
+		params: { id: 'desk' }
+	});
+	for (const response of [read, write]) {
+		expect(response.status).toBe(404);
+		expect(response.headers.get('cache-control')).toContain('no-store');
+	}
+});

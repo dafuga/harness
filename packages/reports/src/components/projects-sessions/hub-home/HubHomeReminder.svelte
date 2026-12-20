@@ -15,6 +15,7 @@
 	import { tick } from 'svelte';
 	import type { SendHomeChat } from './hubHomeView.types';
 	import HubHomeReminderDetail from './HubHomeReminderDetail.svelte';
+	import ListRow from './ListRow.svelte';
 
 	let {
 		reminder,
@@ -95,45 +96,49 @@
 	}
 </script>
 
+{#snippet reminderMeta()}
+	<hx-span class="hh-reminder-meta">
+		<hx-span class="hh-reminder-chip" data-tone={next.tone}>{next.label}</hx-span>
+		{#if facts}<hx-span class="hh-reminder-facts">{facts}</hx-span>{/if}
+	</hx-span>
+{/snippet}
+{#snippet reminderActions()}
+	<hx-div class="hh-reminder-actions">
+		<hx-button
+			type="button"
+			class="hh-reminder-icon"
+			aria-label={`Done: ${title}`}
+			disabled={busy}
+			onclick={() => void tap()}
+			><hx-span><HarnessIcon name="check" size={16} /></hx-span></hx-button
+		>
+		<hx-button
+			type="button"
+			class="hh-reminder-icon"
+			aria-label={`Snooze: ${title}`}
+			aria-haspopup="dialog"
+			disabled={busy}
+			onclick={(event) => (detail = event.currentTarget)}
+			><hx-span><HarnessIcon name="clock" size={16} /></hx-span></hx-button
+		>
+	</hx-div>
+{/snippet}
+
 <hx-li
 	class="hh-reminder"
 	data-due={next.due}
 	data-saved={status === 'Saved' && !open}
 	out:slide|global={{ duration: reduceMotion.current ? 0 : 320 }}
 >
-	<hx-div class="hh-reminder-text">
-		<hx-button
-			type="button"
-			class="hh-reminder-title"
-			aria-haspopup="dialog"
-			onclick={(event) => (detail = event.currentTarget)}>{title}</hx-button
-		>
-		<hx-span class="hh-reminder-meta">
-			<hx-span class="hh-reminder-chip" data-tone={next.tone}>{next.label}</hx-span>
-			{#if facts}<hx-span class="hh-reminder-facts">{facts}</hx-span>{/if}
-		</hx-span>
-	</hx-div>
-	{#if open}
-		<hx-div class="hh-reminder-actions">
-			<hx-button
-				type="button"
-				class="hh-reminder-icon"
-				aria-label={`Done: ${title}`}
-				disabled={busy}
-				onclick={() => void tap()}
-				><hx-span><HarnessIcon name="check" size={16} /></hx-span></hx-button
-			>
-			<hx-button
-				type="button"
-				class="hh-reminder-icon"
-				aria-label={`Snooze: ${title}`}
-				aria-haspopup="dialog"
-				disabled={busy}
-				onclick={(event) => (detail = event.currentTarget)}
-				><hx-span><HarnessIcon name="clock" size={16} /></hx-span></hx-button
-			>
-		</hx-div>
-	{/if}
+	<ListRow
+		{title}
+		dotColor={next.due ? 'warn' : undefined}
+		open={(event) => (detail = event.currentTarget as HTMLElement)}
+		openPopup="dialog"
+		openClass="hh-reminder-title"
+		meta={reminderMeta}
+		actions={open ? reminderActions : undefined}
+	/>
 	{#if status && !detail}<hx-p class="hh-reminder-status" role="status">{status}</hx-p>{/if}
 	{#if detail}
 		<HubHomeReminderDetail
@@ -148,3 +153,32 @@
 		/>
 	{/if}
 </hx-li>
+
+<style>
+	.hh-reminder > :global(.li) {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		min-width: 0;
+	}
+	.hh-reminder > :global(.li > .t) {
+		position: relative;
+		display: grid;
+		flex: 1;
+		align-content: center;
+		gap: var(--hx-space-4);
+		min-width: 0;
+		min-height: var(--hx-space-44);
+	}
+	.hh-reminder > :global(.li > .dot) {
+		flex: none;
+		width: var(--hx-space-8);
+		height: var(--hx-space-8);
+		border-radius: var(--hx-radius-round);
+		background: var(--home-accent);
+	}
+	.hh-reminder :global(.hh-reminder-title > strong) {
+		font-weight: inherit;
+	}
+</style>

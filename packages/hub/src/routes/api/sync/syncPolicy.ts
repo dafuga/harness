@@ -1,5 +1,11 @@
 import type { Handler } from './syncRoutes.types';
 import type { SyncCall, SyncDeps } from './syncPolicy.types';
+import {
+	confirmSyncReceipt,
+	hasDisallowedSyncPath,
+	prepareSyncIntent,
+	validateSyncRequest
+} from '../../../lib/factories/SyncServerFactory';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import { appendChain, readChain } from './syncChain';
 import { enroll } from './syncEnroll';
@@ -54,9 +60,51 @@ function namedRoute(method: string, parts: string[]) {
 	return route;
 }
 
+function isConfirmedHttpStatus(status: number): boolean {
+	return status === 101 || (status >= 200 && status < 300);
+}
+
+async function runConfirmedSync(
+	call: SyncCall,
+	handler: Handler,
+	authorizedScope: string
+): Promise<Response> {
+	if (!call.deps.db) return syncProblem(503, 'unavailable');
+	const validated = validateSyncRequest({
+		actor: call.account,
+		accountId: call.account,
+		authorizedScope,
+		correlationId: crypto.randomUUID(),
+		method: call.request.method,
+		syncPath: call.url.pathname
+	});
+	if (!validated.ok) {
+		return validated.code === 'SCOPE_CHECK_FAILED'
+			? syncProblem(401, 'session-required')
+			: syncProblem(404, 'not-found');
+	}
+	const prepared = prepareSyncIntent(validated.value);
+	if (!prepared.ok) return syncProblem(404, 'not-found');
+	const intent = prepared.value;
+	const response = await handler(call);
+	const isResponse = response instanceof Response;
+	if (isResponse && !isConfirmedHttpStatus(response.status)) return response;
+	const confirmed = confirmSyncReceipt(intent, {
+		trusted: isResponse,
+		storeVerified: Boolean(call.deps.db),
+		correlationId: intent.correlationId,
+		accountId: intent.accountId,
+		syncPath: intent.syncPath,
+		operation: intent.operation,
+		status: isResponse ? response.status : 0
+	});
+	return confirmed.ok && isResponse ? response : syncProblem(503, 'unavailable');
+}
+
 async function dispatch(request: Request, deps: SyncDeps): Promise<Response> {
 	const url = new URL(request.url);
-	if (!deps.db || !url.pathname.startsWith(SYNC_PREFIX)) return syncProblem(404, 'not-found');
+	if (!deps.db || !url.pathname.startsWith(SYNC_PREFIX) || hasDisallowedSyncPath(url.pathname))
+		return syncProblem(404, 'not-found');
 	const parts = url.pathname.slice(SYNC_PREFIX.length).split('/');
 	const route = namedRoute(request.method, parts);
 	if (route instanceof Response) return route;
@@ -73,5 +121,5 @@ async function dispatch(request: Request, deps: SyncDeps): Promise<Response> {
 		deps: { ...deps, db: deps.db },
 		parts
 	};
-	return route.handler(call);
+	return runConfirmedSync(call, route.handler, session.resource);
 }

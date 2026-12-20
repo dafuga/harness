@@ -34,15 +34,11 @@ function makeView(withProject: boolean): HomeView {
 
 describe('ProjectsPage App integration', () => {
 	test('shows Open App button only when a real project is selected', () => {
-		const withProj = render(ProjectsPage, {
-			props: { view: makeView(true), overview: () => {} }
-		}).body;
+		const withProj = render(ProjectsPage, { props: { view: makeView(true) } }).body;
 		expect(withProj).toContain('data-action="open-app"');
 		expect(withProj).toContain('Open App');
 
-		const empty = render(ProjectsPage, {
-			props: { view: makeView(false), overview: () => {} }
-		}).body;
+		const empty = render(ProjectsPage, { props: { view: makeView(false) } }).body;
 		expect(empty).not.toContain('data-action="open-app"');
 	});
 

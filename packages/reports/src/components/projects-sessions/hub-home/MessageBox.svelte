@@ -35,7 +35,12 @@
 	}
 </script>
 
-<hx-form class:hp-chat-compose={chat} data-harness-component="message-box" onsubmit={submit}>
+<hx-form
+	class:hp-chat-compose={chat}
+	data-part="MessageBox"
+	data-harness-component="message-box"
+	onsubmit={submit}
+>
 	<hx-textarea
 		class:hp-chat-input={chat}
 		rows={chat ? 1 : 3}

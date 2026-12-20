@@ -4,6 +4,7 @@ import type { hub } from './trackerPhoneFixture';
 export type LifecycleFixture = ReturnType<typeof hub>;
 
 export interface LifecycleRow {
+	id: string;
 	status: string;
 	attentionRevision: string;
 }

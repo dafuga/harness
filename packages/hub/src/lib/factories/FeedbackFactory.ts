@@ -1,4 +1,4 @@
-import type { FeedbackSubmission } from '../../built/components/feedback/FeedbackWidget.types';
+import type { FeedbackSubmission } from '../../built/components/feedback/FeedbackSubmission.types';
 import { buildFeedbackRequest } from '../../components/projects-sessions/hubFeedbackState';
 
 function canonicalDraft(payload: FeedbackSubmission, id: string) {

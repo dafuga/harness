@@ -26,8 +26,34 @@ export function pinUiPartTestRepo(root: string) {
 	return git('rev-parse', 'HEAD');
 }
 
-export function configureTestProfile(root: string) {
+export function configureTestProfile(root: string, node = 'harbor-mbp-2') {
 	const profile = join(root, 'profile', '.config', 'harness');
 	mkdirSync(profile, { recursive: true });
-	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node }));
 }
+
+const target = 'packages/reports/src/Header.svelte';
+const planSha256 = 'a'.repeat(64);
+const section = { part: 'Header', componentName: 'Header', content: 'Show account actions' };
+const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
+const path = 'src/Footer.svelte';
+const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
+const markup = '<footer data-part="Footer">Help</footer>';
+const footerMarkup =
+	`<script lang="ts">let {label='Help'}:{label:string}=$props();</script>` + markup;
+const files = [
+	{ path, content: footerMarkup },
+	{ path: target, content: '<header data-part="Header">My account</header>' }
+];
+
+export const partFixture = {
+	target,
+	header,
+	footer,
+	path,
+	files,
+	planSha256,
+	section,
+	markup,
+	footerMarkup
+};

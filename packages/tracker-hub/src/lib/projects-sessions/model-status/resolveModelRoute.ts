@@ -34,13 +34,18 @@ function matchesEmberEscape(
 }
 
 function configuredRoute(
-	record: ModelStatusRecord,
+	specs: readonly string[],
+	exhausted: readonly string[],
 	taskType: ModelStatusTaskType
 ): { model: string; effort: ModelStatusEffort; reason: string } | undefined {
-	const specs = record.routing?.taskRoutes?.[taskType];
-	if (!specs?.length) return undefined;
-	const parsed = parseModelSpec(specs[0]);
-	return { ...parsed, reason: `configured taskRoutes.${taskType}` };
+	// Publishers order capable candidates cheapest first. Never leave an explicit list.
+	for (const [index, spec] of specs.entries()) {
+		const parsed = parseModelSpec(spec);
+		if (exhausted.includes(parsed.model)) continue;
+		const suffix = index === 0 ? '' : ' (quota fallback)';
+		return { ...parsed, reason: `configured taskRoutes.${taskType}${suffix}` };
+	}
+	return undefined;
 }
 
 function deployTableRoute(
@@ -112,17 +117,28 @@ function defaultPolicyRoute(
 export function resolveModelRoute(
 	record: ModelStatusRecord,
 	query: ModelRouteQuery
-): ModelRouteDecision {
+): ModelRouteDecision | undefined {
 	const taskType: ModelStatusTaskType =
 		query.task_type ?? (query.live_deploy ? 'deploy' : 'default');
-	const chosen =
-		configuredRoute(record, taskType) ??
-		fixedTableRoute(record, query, taskType) ??
-		defaultPolicyRoute(record, query, taskType);
+	const chosen = selectAvailable(record, query, taskType);
+	if (!chosen) return undefined;
 	return {
 		...chosen,
 		version: record.version,
 		set_at: record.set_at,
 		hash: record.hash
 	};
+}
+
+function selectAvailable(
+	record: ModelStatusRecord,
+	query: ModelRouteQuery,
+	taskType: ModelStatusTaskType
+) {
+	const specs = record.routing?.taskRoutes?.[taskType];
+	const exhausted = record.routing?.exhaustedModels ?? [];
+	if (specs?.length) return configuredRoute(specs, exhausted, taskType);
+	const chosen =
+		fixedTableRoute(record, query, taskType) ?? defaultPolicyRoute(record, query, taskType);
+	return exhausted.includes(chosen.model) ? undefined : chosen;
 }

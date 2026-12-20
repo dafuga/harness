@@ -53,3 +53,41 @@ test('The shared feed excludes signed-in tasks even when Personal rows survive a
 		expect(snapshots.get(scope)).not.toContain(row.id);
 	}
 });
+
+test('TaskBoard column chips show matching status dots, tabular counts and fall back to the first column', () => {
+	const custom = [
+		{ id: 'todo' as const, label: 'To do' as const, tone: '' as const, tasks: [] },
+		{ id: 'done' as const, label: 'Done' as const, tone: 'ok' as const, tasks: [] }
+	];
+	const html = render(TaskBoard, {
+		props: { columns: custom, onOpen: () => {} }
+	}).body;
+	expect(html).toMatch(/aria-label="Task columns"[\s\S]*?aria-pressed="true"[\s\S]*?To do/);
+	expect(html).toMatch(/class="col cur[^"]*"[^>]*aria-label="To do"/);
+	expect(html).toMatch(/class="dot ok[^"]*"[^>]*aria-hidden="true"/);
+	expect(html).toContain('class="col-count');
+});
+
+test('TaskBoard renders Resume only on paused tasks when onResume is supplied', () => {
+	const paused = {
+		id: 'paused-task',
+		project: 'Harness',
+		scope: 'work' as const,
+		title: 'Paused check',
+		summary: 'Later',
+		nextStep: '',
+		timeLabel: '2m',
+		updatedLabel: '2m',
+		state: 'ready' as const,
+		stateLabel: 'Paused',
+		section: 'important' as const,
+		paused: true
+	};
+	const columns = filterTaskBoard([paused], null, '').columns;
+	expect(render(TaskBoard, { props: { columns, onOpen: () => {} } }).body).not.toContain(
+		'>Resume<'
+	);
+	expect(
+		render(TaskBoard, { props: { columns, onOpen: () => {}, onResume: () => {} } }).body
+	).toContain('>Resume<');
+});

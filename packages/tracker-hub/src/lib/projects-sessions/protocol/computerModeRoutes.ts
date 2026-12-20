@@ -46,8 +46,8 @@ function handleList(
 	now: number
 ): Response {
 	const requestedProject = query?.get('project')?.trim() || undefined;
-	if (requestedProject && !isProjectAllowed(caller, requestedProject)) {
-		return errorReply(403, 'UNAUTHORIZED', 'Project scope is not authorized');
+	if (!hasListScope(caller, requestedProject)) {
+		return errorReply(403, 'UNAUTHORIZED', 'Scoped project and host access is not authorized');
 	}
 	let rows = projectComputers(deps.storage.sql, {
 		now,
@@ -63,6 +63,11 @@ function handleList(
 		rows = rows.filter((row) => allowedHosts.has(row.id));
 	}
 	return jsonReply(200, { ok: true, computers: rows });
+}
+
+function hasListScope(caller: ComputerModeCaller, requestedProject: string | undefined): boolean {
+	if (caller.verified !== 'admin' && (!caller.projects || !caller.hosts)) return false;
+	return !requestedProject || isProjectAllowed(caller, requestedProject);
 }
 
 function handleModeChange(

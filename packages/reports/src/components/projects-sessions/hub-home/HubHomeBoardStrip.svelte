@@ -11,6 +11,7 @@
 	import { shortNames } from './hubQuotaPills';
 	import { shortLine } from './hubQuotaWindows';
 	import HubHomeComputerDetail from './HubHomeComputerDetail.svelte';
+	import ListRow from './ListRow.svelte';
 	import type { HomeView, OpenHomeSection } from './hubHomeView.types';
 	import type {
 		HomeComputer,
@@ -92,9 +93,12 @@
 								chosen = machine.name;
 							}}
 						>
-							<hx-span class="hb-meter-head">
-								<hx-strong title={state.name}>{boardComputerName(state.name)}</hx-strong>
-								<hx-span class="hb-word">{state.word}</hx-span>
+							<hx-span class="hb-meter-head" title={state.name}>
+								<ListRow
+									inline
+									title={boardComputerName(state.name) ?? state.name}
+									quietLine={state.word}
+								/>
 								{#if state.activity}
 									<hx-span class="hb-sub hb-computer-work">{state.activity}</hx-span>
 								{/if}
@@ -163,3 +167,24 @@
 		</hx-span>
 	</hx-span>
 {/snippet}
+
+<style>
+	.hb-computer :global(.li),
+	.hb-computer :global(.t) {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		gap: inherit;
+		padding: 0;
+		border: none;
+	}
+	.hb-computer[data-state='ok'] :global(.sub) {
+		color: var(--hx-color-success);
+	}
+	.hb-computer:is([data-state='busy'], [data-state='overloaded']) :global(.sub) {
+		color: var(--home-accent);
+	}
+	.hb-computer[data-state='offline'] :global(.sub) {
+		color: var(--hx-color-error);
+	}
+</style>

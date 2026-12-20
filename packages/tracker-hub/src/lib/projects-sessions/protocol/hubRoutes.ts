@@ -54,7 +54,14 @@ export function grantDuePermission(body: string, automatic: boolean): Response {
 }
 
 export function recordFleetTelemetry(store: TrackerHubStore, body: string, peer: string): Response {
-	const { sample, runs } = parseBody(body);
+	return recordMachineReport(store, parseBody(body), peer);
+}
+
+export function recordMachineReport(
+	store: TrackerHubStore,
+	{ sample, runs }: Record<string, unknown>,
+	peer: string
+): Response {
 	if (sample !== undefined && sample !== null) {
 		if (!isRecord(sample)) throw new TrackerHubInputError(400, 'malformed machine sample');
 		store.recordMachine({ ...sample, node: peer });

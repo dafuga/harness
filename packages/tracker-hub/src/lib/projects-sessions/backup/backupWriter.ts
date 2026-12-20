@@ -2,9 +2,9 @@ import {
 	exportHubSnapshot,
 	normalizePrefix,
 	pointerObjectKey,
-	snapshotObjectKey,
-	verifyBackupSnapshot
+	snapshotObjectKey
 } from './backupFormat';
+import { BackupServerFactory } from './backupVerify';
 import type { WriteHubBackupOptions } from './backupInternal.types';
 import type {
 	TrackerBackupBucket,
@@ -32,7 +32,13 @@ export async function writeHubBackup(
 ): Promise<TrackerBackupWriteResult> {
 	const prefix = normalizePrefix(options.prefix ?? '');
 	const snapshot = await exportHubSnapshot(storage, options);
-	const key = snapshotObjectKey(prefix, options.cadence, snapshot.snapshotId);
+	// A retry can reuse the same hour/day after a lost fence receipt.
+	const previous = await readLatestBackupPointer(bucket, options.cadence, prefix);
+	const base = snapshotObjectKey(prefix, options.cadence, snapshot.snapshotId);
+	const key =
+		previous?.key === base
+			? snapshotObjectKey(prefix, options.cadence, snapshot.snapshotId + '-' + crypto.randomUUID())
+			: base;
 	const { verified, size } = await writeAndVerifyObject(bucket, key, snapshot);
 	const pointer: TrackerBackupPointer = {
 		cadence: options.cadence,
@@ -74,7 +80,8 @@ async function writeAndVerifyObject(
 	key: string,
 	snapshot: Awaited<ReturnType<typeof exportHubSnapshot>>
 ) {
-	await bucket.put(key, JSON.stringify(snapshot), {
+	const serialized = JSON.stringify(snapshot);
+	await bucket.put(key, serialized, {
 		customMetadata: {
 			cadence: snapshot.cadence,
 			db_id: snapshot.db_id,
@@ -86,8 +93,9 @@ async function writeAndVerifyObject(
 	if (!readBack) {
 		throw new Error(`backup verification failed: missing written object ${key}`);
 	}
-	const verified = await verifyBackupSnapshot(await readBack.text());
-	if (verified.checksum !== snapshot.checksum || verified.db_id !== snapshot.db_id) {
+	const raw = await readBack.text();
+	const verified = await BackupServerFactory.open(raw);
+	if (raw !== serialized) {
 		await bucket.delete(key);
 		throw new Error(`backup verification failed: read-back mismatch for ${key}`);
 	}
@@ -103,7 +111,10 @@ export async function readLatestBackupPointer(
 	const object = await bucket.get(pointerObjectKey(prefix, cadence));
 	if (!object) return null;
 	const parsed = JSON.parse(await object.text()) as unknown;
-	if (!isValidPointer(parsed, cadence)) {
+	if (
+		!isValidPointer(parsed, cadence) ||
+		!parsed.key.startsWith(normalizePrefix(prefix) + 'snapshots/' + cadence + '/')
+	) {
 		throw new Error(`corrupt backup pointer for ${cadence}`);
 	}
 	return parsed;

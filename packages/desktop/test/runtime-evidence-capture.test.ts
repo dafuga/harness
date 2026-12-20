@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { Page, TestInfo } from '@playwright/test';
+import { scenarioManifestSchema } from '../../../src/core/unitTypes';
 import type * as Capture from '../../../src/utils/reports-media/record-capture/recordCapture';
 import { recordCapture } from '../../../src/utils/reports-media/record-capture/recordCapture';
+import { scenarioCoverage } from '../../../src/utils/verification-evidence/scenarioCoverage';
 import { runtimeAudio, runtimeEvidence } from '../tests/e2e/runtime-evidence';
 import { evidenceData, recordedClip } from '../tests/e2e/ui-evidence-fixture';
 
@@ -98,11 +101,7 @@ test('bytes that are not the recorded clip are never kept as it', async () => {
 });
 
 // These modeled capture descriptors exercise the real scenario gate, not renderer pixels.
-test('the runtime scenario refuses missing current, comparison, inherited and audio evidence', async () => {
-	const { scenarioManifestSchema } = await import('../../../src/core/unitTypes');
-	const { scenarioCoverage } =
-		await import('../../../src/utils/verification-evidence/scenarioCoverage');
-	const { readFileSync } = await import('node:fs');
+test('the runtime scenario refuses missing current, comparison, inherited and audio evidence', () => {
 	const scenario = scenarioManifestSchema.parse(
 		JSON.parse(
 			readFileSync(

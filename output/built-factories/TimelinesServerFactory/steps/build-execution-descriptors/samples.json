@@ -1,0 +1,256 @@
+{
+	"build-execution-descriptors:call": {
+		"projection": {
+			"kind": "temporal-design",
+			"name": "Temporal Design Demo",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome to the temporal design."
+				},
+				{
+					"id": "conversation-2",
+					"from": "details",
+					"to": "playing",
+					"state": "details",
+					"text": "Details before playing."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				}
+			]
+		},
+		"receipt": {
+			"id": "receipt-1",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"status": "completed",
+			"scope": {
+				"projectId": "project-temporal-1",
+				"version": "1.2.0",
+				"designVersion": "1.2.0",
+				"playerVersion": "2.1.0"
+			}
+		}
+	},
+	"build-execution-descriptors:failure": {
+		"projection": {
+			"kind": "temporal-design",
+			"name": "Temporal Design Demo",
+			"playerVersion": "9.9.9",
+			"approvedPlayerVersion": "2.1.0",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome to the temporal design."
+				},
+				{
+					"id": "conversation-2",
+					"from": "details",
+					"to": "playing",
+					"state": "details",
+					"text": "Details before playing."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				}
+			]
+		},
+		"receipt": {
+			"id": "receipt-failure-1",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "9.9.9",
+			"approvedPlayerVersion": "2.1.0",
+			"status": "completed",
+			"scope": {
+				"projectId": "project-temporal-1",
+				"version": "1.2.0",
+				"designVersion": "1.2.0",
+				"playerVersion": "9.9.9"
+			}
+		}
+	},
+	"build-execution-descriptors:transition": {
+		"projection": {
+			"kind": "temporal-design",
+			"name": "Temporal Design Demo",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome to the temporal design."
+				},
+				{
+					"id": "conversation-2",
+					"from": "start",
+					"to": "details",
+					"state": "start",
+					"text": "Proceed to the details."
+				},
+				{
+					"id": "conversation-3",
+					"from": "details",
+					"to": "playing",
+					"state": "details",
+					"text": "Details before playing."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				}
+			]
+		},
+		"receipt": {
+			"id": "receipt-transition-1",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"status": "completed",
+			"scope": {
+				"projectId": "project-temporal-1",
+				"version": "1.2.0",
+				"designVersion": "1.2.0",
+				"playerVersion": "2.1.0"
+			}
+		}
+	},
+	"build-execution-descriptors:flow-replay": {
+		"projection": {
+			"kind": "temporal-design",
+			"name": "Temporal Design Demo",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome to the temporal design."
+				},
+				{
+					"id": "conversation-2",
+					"from": "start",
+					"to": "details",
+					"state": "start",
+					"text": "Proceed to the details."
+				},
+				{
+					"id": "conversation-3",
+					"from": "details",
+					"to": "playing",
+					"state": "details",
+					"text": "Details before playing."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				}
+			]
+		},
+		"receipt": {
+			"id": "receipt-flow-1",
+			"projectId": "project-temporal-1",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersion": "2.1.0",
+			"status": "approved",
+			"scope": {
+				"projectId": "project-temporal-1",
+				"version": "1.2.0",
+				"designVersion": "1.2.0",
+				"playerVersion": "2.1.0"
+			}
+		}
+	}
+}

@@ -22,7 +22,9 @@ export type HubWorkerApiFactoryName =
 	| 'SyncServerFactory'
 	| 'SecureBrowserServerFactory'
 	| 'FeedbackServerFactory'
-	| 'AppsServerFactory';
+	| 'ComputersServerFactory'
+	| 'AppsServerFactory'
+	| 'CommentsServerFactory';
 
 export type LegacyServerFactoryName =
 	| 'HubApiGatewayFactory'
@@ -45,10 +47,15 @@ export type HubApiFactoryOperation =
 	| 'download-head'
 	| 'explore-parts'
 	| 'explore-screenshot'
+	| 'computer-mode'
 	| 'apps-list'
 	| 'apps-open'
 	| 'apps-start'
-	| 'apps-release';
+	| 'apps-release'
+	| 'comments-list'
+	| 'comments-create'
+	| 'comments-reply'
+	| 'comments-resolve';
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {

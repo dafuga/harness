@@ -36,24 +36,26 @@
 	const messages = $derived((personal?.messages ?? []).filter((m) => m.agentId === agent.id));
 </script>
 
-<HubPersonalChatOverlay
-	{agent}
-	{drafts}
-	{messages}
-	chess={personal?.chess ?? null}
-	agents={visible}
-	{onSwitch}
-	{onOpenDetail}
-	{onClose}
-	canSend={Boolean(personal?.mock)}
-	onSendMessage={actions.sendChat}
-	liveChat={live ? thread : undefined}
-	draftActions={{
-		send: (version) => actions.sendDraft(version.id, version.revision),
-		discard: (version) => actions.discardDraft(version.id, version.revision),
-		edit: (version, fields) => actions.editDraft(version.id, version.revision, fields.body)
-	}}
-/>
+<hx-div data-part="ChatWindow" style="display: contents">
+	<HubPersonalChatOverlay
+		{agent}
+		{drafts}
+		{messages}
+		chess={personal?.chess ?? null}
+		agents={visible}
+		{onSwitch}
+		{onOpenDetail}
+		{onClose}
+		canSend={Boolean(personal?.mock)}
+		onSendMessage={actions.sendChat}
+		liveChat={live ? thread : undefined}
+		draftActions={{
+			send: (version) => actions.sendDraft(version.id, version.revision),
+			discard: (version) => actions.discardDraft(version.id, version.revision),
+			edit: (version, fields) => actions.editDraft(version.id, version.revision, fields.body)
+		}}
+	/>
+</hx-div>
 
 {#snippet thread()}
 	{#if live}{#key JSON.stringify([agent.id, live?.itemId, live?.runId])}<HubDockChat

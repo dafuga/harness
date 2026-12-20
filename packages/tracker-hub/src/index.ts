@@ -6,7 +6,12 @@ import {
 	readChiefConfig
 } from './lib/projects-sessions/chief/ChiefAlertsService';
 import { SqlChiefJobFence } from './lib/projects-sessions/chief/SqlChiefJobFence';
+import {
+	dispatchComputerMode,
+	isComputerModePath
+} from './lib/projects-sessions/protocol/computerModeDispatch';
 import { forwardVerified } from './lib/projects-sessions/protocol/hubGate';
+import { rawPathAndQuery } from './lib/projects-sessions/protocol/hubHttp';
 import { jobRoutes } from './lib/projects-sessions/protocol/jobRoutes';
 import { MacStartPermitRelay } from './lib/projects-sessions/protocol/macStartPermits';
 import { TrackerHubRouter } from './lib/projects-sessions/protocol/TrackerHubRouter';
@@ -66,6 +71,13 @@ export class TrackerHubObject extends DurableObject<TrackerHubEnv> {
 
 	async fetch(request: Request): Promise<Response> {
 		if (!this.#indexed && !this.#indexing) this.ctx.waitUntil(this.#indexStarts());
+		if (isComputerModePath(rawPathAndQuery(request.url))) {
+			return dispatchComputerMode(request, {
+				state: this.ctx,
+				store: this.#store,
+				env: this.env
+			});
+		}
 		const response = await workerJobs(
 			request,
 			{ state: this.ctx, store: this.#store, env: this.env },

@@ -1,7 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { trackerManagedMuseHold } from '../../../adapters/projects-sessions/tracker-tmux-adapter/trackerManagedMuseCommand';
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
-import { statSync } from 'node:fs';
 import {
 	adapterProjectCapacity,
 	freeHostSessionSlots,
@@ -25,8 +24,7 @@ import type {
 import type {
 	TrackerHostDispatchSettings,
 	TrackerHostRoute,
-	TrackerHostRouteItem,
-	TrackerHostTarget
+	TrackerHostRouteItem
 } from './trackerHostLaunch.types';
 import { clearTrackerQuotaHold, configuredTrackerProviderHold } from './trackerProviderHolds';
 import { trackerHostRunner } from './trackerHostRunner';
@@ -36,11 +34,18 @@ import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './tracker
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { hasLocalMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
 import {
+	dockerDaemonCapability,
 	preflightTrackerCapabilities,
+	trackerTaskNeedsDockerDaemon,
 	type TrackerWorkerCapabilityProfile
 } from './trackerWorkerCapabilities';
-
-const macNodes = new Set(['daniel-primary-mbp', 'harbor-mbp-2']);
+import {
+	cachedDockerDaemonProbe,
+	dockerProbeProfilePatch,
+	probeDockerDaemon,
+	type DockerDaemonProbeResult
+} from './trackerDockerDaemonProbe';
+import { approvedRoute, chooseTrackerHost } from './trackerHostRouteApproval';
 const verifyFor =
 	(repositories: ReadonlyMap<string, TrackerHostRepository>) =>
 	(run: { source_repo?: string | null }) =>
@@ -58,6 +63,8 @@ type TrackerHostLaunchEffects = {
 	ladderConfig?: TrackerLadderConfig;
 	hostResources?: TrackerHostResources;
 	capabilities?: TrackerWorkerCapabilityProfile;
+	/** Read-only Docker daemon probe override (tests inject simulated outcomes). */
+	dockerProbe?: () => DockerDaemonProbeResult;
 };
 
 export function trackerHostLaunch(
@@ -65,7 +72,6 @@ export function trackerHostLaunch(
 	config: TrackerHostLaunchConfig,
 	effects: TrackerHostLaunchEffects = {}
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
-	const { adapter, now, automaticEnabled, paused } = effects;
 	const driver = trackerHostLaunchPort(config, effects.workerClient, effects.transcriptRoots);
 	const node = canonicalNode(store.node, {});
 	const repositories = new Map(
@@ -76,21 +82,16 @@ export function trackerHostLaunch(
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
-	const host = trackerHostRunner(store, driver, routeFor, {
-		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
-		legacyRunDirectory: config.legacyRunDirectory,
-		verifyCommand: verifyFor(repositories),
-		now,
-		automaticEnabled,
-		paused,
-		limits: { maxRunMinutes: config.maxRunMinutes, stallMinutes: config.stallMinutes }
-	});
+	const { dockerProbe, advertisesDocker } = dockerProbeFor(effects, config);
+	const host = hostRunnerFor({ store, driver, routeFor, config, effects, node, repositories });
+	const adapterDue = effects.adapter?.scheduleDue === true;
 	return {
 		runner: trackerCapacityRunner(host, store, config, {
 			repositories,
 			hostResources,
 			routeFor,
-			now
+			now: effects.now,
+			...(advertisesDocker && { dockerProbe })
 		}),
 		sessions: host.sessions,
 		policy: {
@@ -108,19 +109,56 @@ export function trackerHostLaunch(
 				checkoutBusy: driver.checkoutBusy
 			}),
 			providerHold: configuredTrackerProviderHold(store, config.codexPausedUntil, effects.now),
-			preflightCapabilities: (item, target) =>
-				preflightTrackerCapabilities(item, target, effects.capabilities ?? config.capabilities),
+			preflightCapabilities: hostPreflightCapabilities(effects, config, dockerProbe),
 			...trackerHostModelPolicy(store, config, { ...effects, routeFor })
 		},
-		...hostDueSchedule(config, adapter)
+		scheduleDue: config.due !== false || adapterDue,
+		due: () => ({ enabled: config.due !== false, paused: false, localDue: true, adapterDue })
 	};
 }
 
-function hostDueSchedule(config: TrackerHostLaunchConfig, adapter?: TrackerHostAdapterConfig) {
-	const [enabled, adapterDue] = [config.due !== false, adapter?.scheduleDue === true];
+function dockerProbeFor(effects: TrackerHostLaunchEffects, config: TrackerHostLaunchConfig) {
 	return {
-		scheduleDue: enabled || adapterDue,
-		due: () => ({ enabled, paused: false, localDue: true, adapterDue })
+		dockerProbe: cachedDockerDaemonProbe(effects.dockerProbe ?? (() => probeDockerDaemon({}))),
+		advertisesDocker:
+			Boolean(effects.dockerProbe) || ('managed' in config && Boolean(config.managed.docker))
+	};
+}
+
+function hostRunnerFor(input: {
+	store: TrackerPersistenceService;
+	driver: ReturnType<typeof trackerHostLaunchPort>;
+	routeFor: TrackerHostRoute;
+	config: TrackerHostLaunchConfig;
+	effects: TrackerHostLaunchEffects;
+	node: string;
+	repositories: ReadonlyMap<string, TrackerHostRepository>;
+}) {
+	const { store, driver, routeFor, config, effects, node, repositories } = input;
+	return trackerHostRunner(store, driver, routeFor, {
+		tmux: trackerLaunchTmux(config, node, effects.tmuxExecutable),
+		legacyRunDirectory: config.legacyRunDirectory,
+		verifyCommand: verifyFor(repositories),
+		now: effects.now,
+		automaticEnabled: effects.automaticEnabled,
+		paused: effects.paused,
+		limits: { maxRunMinutes: config.maxRunMinutes, stallMinutes: config.stallMinutes }
+	});
+}
+
+function hostPreflightCapabilities(
+	effects: TrackerHostLaunchEffects,
+	config: TrackerHostLaunchConfig,
+	dockerProbe: () => DockerDaemonProbeResult
+): TrackerDispatchPolicy['preflightCapabilities'] {
+	return (item, target) => {
+		const base = effects.capabilities ?? config.capabilities;
+		if (!trackerTaskNeedsDockerDaemon(item))
+			return preflightTrackerCapabilities(item, target, base);
+		return preflightTrackerCapabilities(item, target, {
+			...base,
+			...dockerProbeProfilePatch(dockerProbe(), dockerDaemonCapability, base?.hostCapabilities)
+		});
 	};
 }
 
@@ -138,9 +176,10 @@ function trackerCapacityRunner(
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
+		dockerProbe?: () => DockerDaemonProbeResult;
 	}
 ) {
-	const { repositories, hostResources, routeFor, now = Date.now } = deps;
+	const { repositories, hostResources, routeFor, now = Date.now, dockerProbe } = deps;
 	const agy = 'managed' in config ? config.managed.native?.agy : undefined;
 	const refreshQuota = trackerAntigravityQuotaRefresh(store, agy, {
 		now,
@@ -159,52 +198,12 @@ function trackerCapacityRunner(
 				? { museReady: trackerManagedMuseHold(now()) === null }
 				: {}),
 			projects: adapterProjectCapacity(config, repositories),
-			capabilities: { museKey: hasLocalMuseKey() }
+			capabilities: {
+				museKey: hasLocalMuseKey(),
+				...(dockerProbe && { dockerDaemon: dockerProbe().state === 'ok' })
+			}
 		})
 	};
-}
-
-function chooseTrackerHost(
-	routeFor: TrackerHostRoute,
-	node: string
-): TrackerDispatchPolicy['chooseHost'] {
-	return (item, { requestedNode }) => {
-		const route = routeFor(item);
-		if (!route || (requestedNode && canonicalNode(requestedNode, {}) !== node))
-			return {
-				node: null,
-				why: 'no approved Tracker repository or operations workdir on the selected computer'
-			};
-		return {
-			node,
-			why:
-				'workdir' in route
-					? 'approved local operations workdir'
-					: 'approved local Tracker repository'
-		};
-	};
-}
-
-function approvedRoute(
-	item: TrackerHostRouteItem,
-	repositories: ReadonlyMap<string, TrackerHostRepository>,
-	node: string,
-	opsWorkdir?: string
-): TrackerHostTarget | undefined {
-	const project = (item.project ?? item.agent)?.toLowerCase();
-	const route = project
-		? repositories.get(project)
-		: [...repositories.values()].find(({ repo }) => item.repo === repo);
-	if (!route) return approvedOpsWorkdir(item, node, opsWorkdir);
-	if (item.repo && item.repo !== route.repo) return undefined;
-	return route.platform !== 'macos' || macNodes.has(node) ? route : undefined;
-}
-
-function approvedOpsWorkdir(item: TrackerHostRouteItem, node: string, workdir?: string) {
-	if (item.repo || item.project || !workdir || !macNodes.has(node)) return undefined;
-	return statSync(workdir, { throwIfNoEntry: false })?.isDirectory()
-		? ({ workdir, platform: 'macos' } as const)
-		: undefined;
 }
 
 /** Build the host launch dispatch from configured host effects, when launch is enabled. */

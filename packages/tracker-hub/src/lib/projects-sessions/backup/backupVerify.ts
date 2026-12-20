@@ -1,5 +1,6 @@
 import { sha256Hex } from './backupFormat';
-import type { TrackerBackupSnapshot } from './backupTypes';
+import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
+import type { TrackerBackupPointer, TrackerBackupSnapshot } from './backupTypes';
 
 /** Parse and cryptographically verify a serialized snapshot, throwing on any corruption. */
 export async function verifyBackupSnapshot(raw: string): Promise<TrackerBackupSnapshot> {
@@ -19,6 +20,8 @@ export async function verifyBackupSnapshot(raw: string): Promise<TrackerBackupSn
 		throw new Error('corrupt backup snapshot: checksum mismatch');
 	}
 	assertPayloadArrays(snapshot);
+	if (snapshot.payload.meta.find((row) => row.k === 'db_id')?.v !== snapshot.db_id)
+		throw new Error('corrupt backup snapshot: database mismatch');
 	assertCountsAndCursor(snapshot);
 	return snapshot;
 }
@@ -73,4 +76,40 @@ function assertCountsAndCursor(snapshot: TrackerBackupSnapshot): void {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Shared checks after Worker authorization or fenced timer admission. Never trusts caller scope. */
+export class BackupServerFactory {
+	static async open(raw: string, pointer?: TrackerBackupPointer) {
+		const copy = await verifyBackupSnapshot(raw);
+		if (
+			pointer &&
+			(copy.cadence !== pointer.cadence ||
+				copy.snapshotId !== pointer.snapshotId ||
+				copy.takenAt !== pointer.takenAt ||
+				copy.db_id !== pointer.db_id ||
+				copy.cursor.maxSeq !== pointer.maxSeq ||
+				copy.checksum !== pointer.checksum)
+		)
+			throw new Error('backup pointer mismatch');
+		return copy;
+	}
+
+	/** Both native import and backup restore must start on an unused target. */
+	static emptyTarget(sql: SqlStorage) {
+		initializeOutgoingDrafts(sql);
+		for (const table of ['items', 'ops', 'item_notes', 'machines', 'runs', 'outgoing_drafts']) {
+			if (sql.exec('SELECT 1 FROM ' + table + ' LIMIT 1').toArray().length) return false;
+		}
+		for (const table of ['pending_state', 'native_snapshot']) {
+			const exists = sql.exec("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", table);
+			if (
+				exists.toArray().length &&
+				sql.exec('SELECT 1 FROM ' + table + ' LIMIT 1').toArray().length
+			)
+				return false;
+		}
+		return !sql.exec("SELECT 1 FROM meta WHERE k NOT IN ('db_id','created_at') LIMIT 1").toArray()
+			.length;
+	}
 }

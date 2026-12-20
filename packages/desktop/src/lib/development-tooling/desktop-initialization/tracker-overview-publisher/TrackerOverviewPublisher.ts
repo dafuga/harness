@@ -4,6 +4,8 @@ import type {
 	TrackerOverviewPublisherOptions,
 	TrackerOverviewTimers
 } from './TrackerOverviewPublisher.types';
+import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
+import type { TrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import type { NativeHostedCredential } from '../remote-http-project-adapter/RemoteHttpProjectAdapter';
 import { HostedFailureValidator } from '../../../../validators/development-tooling/HostedFailureValidator';
@@ -80,43 +82,56 @@ export class TrackerOverviewPublisher {
 		const authority: TrackerOverviewAuthority = this.options.authority;
 		const version = authority.version();
 		if (this.blocked === version) return;
-		let credential: NativeHostedCredential;
-		try {
-			credential = await authority.authorize();
-		} catch (error) {
-			if (isDenied(error)) this.block(version);
-			return;
-		}
-		if (credential.principalId !== this.options.ownerActorId) {
-			this.block(version);
-			return;
-		}
-		const snapshot = await this.read();
-		if (!this.current(epoch, version, authority)) return;
-		try {
-			await authority.put(credential, JSON.stringify(snapshot));
-		} catch (error) {
-			if (isDenied(error)) this.block(version);
-		}
-		if (this.blocked === version) return;
+		const credential = await this.authorizeOwner(authority, version);
+		if (!credential) return;
+		const current = () => this.current(epoch, version, authority);
+		if (!current()) return;
+		const now = Date.now();
+		const sources = this.options.publishHome
+			? await readTrackerSources(fetch, true).catch(() => null)
+			: null;
+		if (!current()) return;
+		const snapshot = await this.read(sources, now);
+		if (!current()) return;
+		await this.putOverview(credential, snapshot, version);
+		if (this.blocked === version || !current()) return;
 		// The opt-in Home publisher is independent of the read-only overview route.
-		await this.options
-			.publishHome?.(credential, () => this.current(epoch, version, authority))
-			.catch(() => {});
+		await this.options.publishHome?.(credential, current, sources, now).catch(() => {});
 	}
 
-	/** Holds publishing for this connection only; a new sign-in changes the version and resumes. */
-	private block(version: number): void {
-		this.blocked = version;
+	private async authorizeOwner(
+		authority: TrackerOverviewAuthority,
+		version: number
+	): Promise<NativeHostedCredential | null> {
+		try {
+			const credential = await authority.authorize();
+			if (credential.principalId === this.options.ownerActorId) return credential;
+			this.blocked = version;
+		} catch (error) {
+			if (isDenied(error)) this.blocked = version;
+		}
+		return null;
+	}
+
+	private async putOverview(
+		credential: NativeHostedCredential,
+		snapshot: OverviewSnapshot,
+		version: number
+	): Promise<void> {
+		try {
+			await this.options.authority.put(credential, JSON.stringify(snapshot));
+		} catch (error) {
+			if (isDenied(error)) this.blocked = version;
+		}
 	}
 
 	private current(epoch: number, version: number, authority: TrackerOverviewAuthority): boolean {
 		return this.running && epoch === this.epoch && authority.version() === version;
 	}
 
-	private async read(): Promise<OverviewSnapshot> {
+	private async read(sources: TrackerSources | null, now: number): Promise<OverviewSnapshot> {
 		try {
-			return await this.options.read();
+			return await this.options.read(sources, now);
 		} catch {
 			return { status: 'unavailable' };
 		}

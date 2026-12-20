@@ -1,0 +1,54 @@
+{
+	"validate-authorized-context:call": {
+		"authorized-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-greymass-ops-42",
+				"status": "active"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-greymass-ops-42",
+				"plan": "growth"
+			},
+			"expectedOwnerId": "owner-greymass-ops-42",
+			"ownerId": "owner-greymass-ops-42",
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"revision": "quota-rev-0007"
+		},
+		"prior-revision-or-acknowledgement": {
+			"revision": "quota-rev-0007",
+			"acknowledged": true,
+			"acknowledgedBy": "owner-greymass-ops-42"
+		}
+	},
+	"validate-authorized-context:failure": {
+		"authorized-context": {
+			"hostId": "quota-host-primary-01",
+			"subscriptionId": "sub-quota-2026-1842",
+			"host": {
+				"id": "quota-host-primary-01",
+				"ownerId": "owner-greymass-ops-42",
+				"status": "active"
+			},
+			"subscription": {
+				"id": "sub-quota-2026-1842",
+				"ownerId": "owner-wrong-9917",
+				"plan": "growth"
+			},
+			"expectedOwnerId": "owner-greymass-ops-42",
+			"ownerId": "owner-greymass-ops-42",
+			"priorRevision": "quota-rev-0007",
+			"acknowledgedRevision": "quota-rev-0007",
+			"revision": "quota-rev-0007"
+		},
+		"prior-revision-or-acknowledgement": {
+			"revision": "quota-rev-0007",
+			"acknowledged": true,
+			"acknowledgedBy": "owner-greymass-ops-42"
+		}
+	}
+}

@@ -24,6 +24,8 @@ export interface ModelStatusLadderEntry {
 }
 
 export interface ModelStatusRoutingConfig {
+	/** Model IDs unavailable across all efforts for this published version. */
+	exhaustedModels?: readonly string[];
 	ladder?: readonly ModelStatusLadderEntry[];
 	learning?: { minSamples?: number; upBelow?: number };
 	claudeOnlyUntil?: string;

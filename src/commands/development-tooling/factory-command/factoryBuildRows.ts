@@ -11,7 +11,16 @@ import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
 import { replayDeps, scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
-import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
+import {
+	callOutcome,
+	failureVerdict,
+	shapeVerdict,
+	verdict,
+	isRecord,
+	keptSample,
+	rowInput,
+	splitScripts
+} from './factoryBuildRowSamples';
 import {
 	factoryStepExportName,
 	isAiPart,
@@ -21,35 +30,8 @@ import {
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
-function verdict(row: FactoryJudgeRow, passed: boolean, reason: string): FactoryJudgeRowVerdict {
-	return { rowId: row.id, lane: row.lane, passed, reason };
-}
-
-function shapeVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, value: unknown) {
-	if (!isRecord(value)) return verdict(row, false, 'Returned no output object.');
-	const expected = row.expectedOutputFields ?? part.contract.outputs;
-	const missing = expected.find((field) => !(field in value));
-	if (missing) return verdict(row, false, `Missing output field: ${missing}`);
-	const unknown = Object.keys(value).find((field) => !part.contract.outputs.includes(field));
-	if (unknown) return verdict(row, false, `Unknown output field: ${unknown}`);
-	return verdict(row, true, `Returned [${expected.join(', ')}] for ${row.scenario}.`);
-}
-
-function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome: Outcome) {
-	if (!outcome.error)
-		return verdict(row, false, 'Accepted the row inputs without a declared error.');
-	const declared = part.contract.errors;
-	const raw = outcome.error.code;
-	if (declared.length > 0 && (raw === undefined || raw === null || raw === '')) {
-		const msg = `Threw an error with no code: ${outcome.error.message}. Set error.code to one of ${declared.join(', ')}.`;
-		return verdict(row, false, msg);
-	}
-	const code = String(raw);
-	if (declared.length > 0 && !declared.includes(code))
-		return verdict(row, false, `Undeclared error code: ${code}`);
-	return verdict(row, true, `Refused the row inputs with ${code}.`);
-}
-
+const requiresReply = (row: FactoryJudgeRow, failure: boolean) =>
+	!failure && !STOP_SCENARIOS.has(row.scenario);
 const STOP_SCENARIOS = new Set<string>(['refused-action', 'transition']);
 
 const passingOutput = (passed: boolean, failure: boolean, value: unknown) =>
@@ -86,8 +68,13 @@ function codeRowVerdict(
 	outcome: Outcome,
 	{ failure, missing }: { failure: boolean; missing?: string }
 ) {
-	const finishes = !failure && !STOP_SCENARIOS.has(row.scenario);
-	if (finishes && missing) return verdict(row, false, missing);
+	const exclusive = callOutcome(part, row, outcome.value);
+	if (exclusive !== undefined) {
+		if (missing) return verdict(row, false, missing);
+		if (!exclusive) return verdict(row, false, 'Expected exactly the named outcome.');
+		return shapeVerdict(part, row, outcome.value);
+	}
+	if (requiresReply(row, failure) && missing) return verdict(row, false, missing);
 	if (failure || (outcome.error && STOP_SCENARIOS.has(row.scenario)))
 		return failureVerdict(part, row, outcome);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);

@@ -66,6 +66,8 @@
 			}
 			if (!target.isConnected || target !== dialog || !shown) return;
 		}
+		// Let the browser restore focus before the parent unmounts the dialog.
+		target?.close();
 		onClose?.();
 		onclose?.();
 	}

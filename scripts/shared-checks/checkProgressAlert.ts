@@ -1,4 +1,10 @@
 // @harness-uid u_sbz3zzk4fx
+import {
+	finishHeadAttempt,
+	headDemotionText,
+	startHeadAttempt,
+	type DemotedRequest
+} from './checkHeadGuard';
 import type { QueueStallWatch } from './sharedCheck.types';
 import { Database } from 'bun:sqlite';
 import { hostname } from 'node:os';
@@ -55,10 +61,23 @@ function stallText(pending: number, minutes: number): string {
 }
 
 /** Refresh a short-lived marker so a dead worker cannot report a running check indefinitely. */
-export function markChecking(home: string, batch: { id: string }[]) {
+export function markChecking(
+	home: string,
+	batch: { id: string }[],
+	onDemote: (entry: DemotedRequest, message: string) => void = defaultDemoteAlert
+) {
 	const db = new Database(join(home, 'queue.sqlite'));
 	db.exec('PRAGMA busy_timeout=5000');
-	const keys = batch.map(({ id }) => 'running:' + id);
+	const ids = batch.map(({ id }) => id);
+	const keys = ids.map((id) => 'running:' + id);
+	const report = (entries: DemotedRequest[]) => {
+		for (const entry of entries) onDemote(entry, headDemotionText(entry));
+	};
+	try {
+		report(startHeadAttempt(db, ids));
+	} catch {
+		/* Guard bookkeeping must not interrupt checks. */
+	}
 	const refresh = db.transaction(() => {
 		const update = db.query('INSERT OR REPLACE INTO queue_progress VALUES (?,?)');
 		for (const key of keys) update.run(key, Date.now());
@@ -75,6 +94,7 @@ export function markChecking(home: string, batch: { id: string }[]) {
 	return () => {
 		clearInterval(timer);
 		try {
+			report(finishHeadAttempt(db, ids));
 			for (const key of keys) db.query('DELETE FROM queue_progress WHERE key=?').run(key);
 		} catch {
 			/* Heartbeats expire even when cleanup fails. */
@@ -82,6 +102,10 @@ export function markChecking(home: string, batch: { id: string }[]) {
 			db.close();
 		}
 	};
+}
+
+function defaultDemoteAlert(_entry: DemotedRequest, message: string): void {
+	console.error(message);
 }
 
 /** Report this request independently of the queue-wide no-progress alarm. */

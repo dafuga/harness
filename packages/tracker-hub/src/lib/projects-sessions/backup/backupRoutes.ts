@@ -1,4 +1,4 @@
-import { verifyBackupSnapshot } from './backupFormat';
+import { BackupServerFactory } from './backupVerify';
 import type { BackupAdminDeps } from './backupInternal.types';
 import type { TrackerBackupCadence } from './backupTypes';
 import { readLatestBackupPointer } from './backupWriter';
@@ -34,12 +34,15 @@ export async function routeAdminBackup(
 async function handleVerify(deps: BackupAdminDeps, body: string): Promise<Response> {
 	const cadence = parseCadence(body);
 	if (!cadence) return jsonResponse(400, { error: 'cadence must be hourly or daily' });
-	const pointer = await readLatestBackupPointer(deps.bucket, cadence, deps.prefix ?? '');
-	if (!pointer) return jsonResponse(404, { error: `no ${cadence} backup found` });
-	const object = await deps.bucket.get(pointer.key);
-	if (!object) return jsonResponse(404, { error: `missing object ${pointer.key}` });
 	try {
-		const snapshot = await verifyBackupSnapshot(await object.text());
+		const pointer = await readLatestBackupPointer(deps.bucket, cadence, deps.prefix ?? '');
+		if (!pointer) return jsonResponse(404, { error: `no ${cadence} backup found` });
+		const object = await deps.bucket.get(pointer.key);
+		if (!object) {
+			console.error('Tracker backup verification failed', cadence);
+			return jsonResponse(404, { error: 'missing backup object' });
+		}
+		const snapshot = await BackupServerFactory.open(await object.text(), pointer);
 		return jsonResponse(200, {
 			ok: true,
 			cadence,
@@ -49,10 +52,9 @@ async function handleVerify(deps: BackupAdminDeps, body: string): Promise<Respon
 			counts: snapshot.counts,
 			checksum: snapshot.checksum
 		});
-	} catch (error) {
-		return jsonResponse(422, {
-			error: error instanceof Error ? error.message : String(error)
-		});
+	} catch {
+		console.error('Tracker backup verification failed', cadence);
+		return jsonResponse(422, { error: 'backup verification failed' });
 	}
 }
 

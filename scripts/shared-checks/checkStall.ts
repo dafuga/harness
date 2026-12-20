@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { ExpectedCliError } from '../../src/core/errors';
 import type { CheckRequest, CheckResult } from './sharedCheck.types';
 
@@ -6,18 +7,19 @@ export const workerStallLimitMs = 30 * 60_000;
 export const workerStallDetail =
 	'The shared check worker made no progress for 30 minutes (no check step started or finished), so it released the queue. Resubmit the candidate.';
 
-let runningSteps = 0;
-let lastProgress = Date.now();
+const progress = new AsyncLocalStorage<{ runningSteps: number; lastProgress: number }>();
 
 /** Count a check step as progress for the worker latch; the step's own timeout bounds it. */
 export async function trackCheckStep<T>(step: () => Promise<T>): Promise<T> {
-	runningSteps++;
-	lastProgress = Date.now();
+	const state = progress.getStore();
+	if (!state) return step();
+	state.runningSteps++;
+	state.lastProgress = Date.now();
 	try {
 		return await step();
 	} finally {
-		runningSteps--;
-		lastProgress = Date.now();
+		state.runningSteps--;
+		state.lastProgress = Date.now();
 	}
 }
 
@@ -28,14 +30,18 @@ export async function trackCheckStep<T>(step: () => Promise<T>): Promise<T> {
 export function watchWorkerStall(
 	limitMs: number = workerStallLimitMs,
 	intervalMs: number = Math.min(30_000, limitMs)
-): { signal: AbortSignal; stop: () => void } {
+) {
 	const stall = new AbortController();
-	lastProgress = Date.now();
+	const state = { runningSteps: 0, lastProgress: Date.now() };
 	const timer = setInterval(() => {
-		if (runningSteps === 0 && Date.now() - lastProgress >= limitMs)
+		if (state.runningSteps === 0 && Date.now() - state.lastProgress >= limitMs)
 			stall.abort(new ExpectedCliError(workerStallDetail));
 	}, intervalMs);
-	return { signal: stall.signal, stop: () => clearInterval(timer) };
+	return {
+		run: <T>(fn: () => Promise<T>) => progress.run(state, fn),
+		signal: stall.signal,
+		stop: () => clearInterval(timer)
+	};
 }
 
 export function stalledResults(batch: CheckRequest[]): Map<string, CheckResult> {

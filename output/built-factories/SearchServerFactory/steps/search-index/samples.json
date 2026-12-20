@@ -1,0 +1,24 @@
+{
+	"search-index:call": {
+		"text": "alpha search index plan",
+		"kind": "document",
+		"caller": "owner-1"
+	},
+	"search-index:call-kind-filter": {
+		"text": "project launch plan",
+		"kind": "project",
+		"caller": "owner-1"
+	},
+	"search-index:failure-unauthorized": {
+		"text": "alpha search index plan",
+		"kind": "document",
+		"caller": "unauthorized-caller"
+	},
+	"search-index:transition-index-behind": {
+		"text": "alpha search index plan",
+		"kind": "document",
+		"caller": "owner-1",
+		"indexBehind": true,
+		"indexStatus": "INDEX_BEHIND"
+	}
+}

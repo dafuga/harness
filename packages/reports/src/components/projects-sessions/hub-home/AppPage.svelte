@@ -109,6 +109,7 @@
 
 <hx-section
 	class="oh-page"
+	data-part="AppPage"
 	data-harness-component="app-page"
 	data-project-id={p.projectId}
 	aria-label="App environment viewer"
