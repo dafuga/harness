@@ -3,6 +3,9 @@ import { test, vi } from 'vitest';
 import type { OverviewSnapshot } from '../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
 import { remoteFixture } from './remote-fixture';
 import { localFixture } from './local-transport-fixture';
+import { prepareFeedback } from '../../hub/src/lib/factories/FeedbackServerFactory';
+import { liveTracker } from '../../hub/test/support/liveTracker';
+import { createHomeChatWriter } from '../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 
 const reader = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock('../../reports/src/lib/projects-sessions/project-overview/readProjectOverview', () => ({
@@ -92,3 +95,39 @@ test('paired phones and devices are refused the overview', async () => {
 	expect(await outcome(client as never, 'projectOverview')).toBe('method-denied');
 	expect(reader.read).not.toHaveBeenCalled();
 }, 30000);
+
+test.each([
+	'Toolbar covers the filter',
+	'Toolbar covers the filter. The last two rows disappear when the keyboard opens on a narrow phone.'
+])('local Tracker matches design feedback by report and journals its context: %s', async (note) => {
+	const tracker = liveTracker();
+	try {
+		tracker.store.appendLocal({
+			itemId: 'review1',
+			fields: { title: 'Hub design review', agent: 'harness', status: 'ignored' }
+		});
+		const prepare = (note: string) =>
+			prepareFeedback(
+				{ id: crypto.randomUUID(), category: 'design', route: '/tasks', note },
+				'owner'
+			);
+		const intent = (await prepare(note))!;
+		const write = createHomeChatWriter(tracker.fetcher);
+		const receipt = await write(intent);
+		expect(receipt.status).toBe('sent');
+		const saved = tracker.items.getStored(receipt.messageId!);
+		expect(saved.title).toBe('Toolbar covers the filter');
+		expect(tracker.store.opsSince(0, 10)).toMatchObject([
+			{ fields: { status: 'ignored' } },
+			{ fields: { notes: intent.text, owner: 'Hub feedback', agent: 'harness' } }
+		]);
+		expect((await write(await prepare(note))).status).toBe('refused');
+		expect((await write(await prepare('Hub design review'))).status).toBe('refused');
+		const partial = async () => Response.json({ ...saved, notes: note }, { status: 201 });
+		expect(
+			(await createHomeChatWriter(Object.assign(partial, { preconnect: vi.fn() }))(intent)).status
+		).toBe('unconfirmed');
+	} finally {
+		tracker.close();
+	}
+});
