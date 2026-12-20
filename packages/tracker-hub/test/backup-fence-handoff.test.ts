@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
 	backupJobName,
 	createMockBackupBucket,
@@ -195,6 +195,23 @@ test('admin backup HTTP routes report status and verify snapshots', async () => 
 			JSON.stringify({ cadence: 'daily' })
 		);
 		expect(verifyRes?.status).toBe(200);
+		const { daily } = await runner.status();
+		const copy = await r2.bucket.get(daily!.key);
+		const snapshot = JSON.parse(await copy!.text());
+		r2.corruptObject(daily!.key, JSON.stringify({ ...snapshot, snapshotId: 'wrong' }));
+		const alert = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			const response = await routeAdminBackup(
+				deps,
+				'POST',
+				'/admin/backup/verify',
+				JSON.stringify({ cadence: 'daily' })
+			);
+			expect(response?.status).toBe(422);
+			expect(alert).toHaveBeenCalledWith('Tracker backup verification failed', 'daily');
+		} finally {
+			alert.mockRestore();
+		}
 	} finally {
 		hub.close();
 	}

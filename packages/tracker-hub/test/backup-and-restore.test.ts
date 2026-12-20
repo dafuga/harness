@@ -101,7 +101,7 @@ test('rejects corrupt or partial snapshots and retains the previous good backup'
 			writeHubBackup(source.storage, r2.bucket, {
 				cadence: 'hourly',
 				hub: 'test-cf-hub',
-				nowMs: baseMs + 3_600_000,
+				nowMs: baseMs + 1000,
 				prefix: 'isolated-test'
 			})
 		).rejects.toThrow(/corrupt backup snapshot/);
@@ -152,5 +152,33 @@ test('rotates old snapshots per retention limit and refuses restore into non-emp
 		).rejects.toThrow(/non-empty store/);
 	} finally {
 		source.close();
+	}
+});
+
+test('restore rejects a different valid snapshot and a target with only pending work', async () => {
+	const source = createDisposableHubStorage({ dbId: 'source' });
+	const target = createDisposableHubStorage({ dbId: 'target' });
+	const mock = createMockBackupBucket({ mock: true });
+	try {
+		seedSyntheticHubState(source, baseMs);
+		const options = { cadence: 'hourly' as const, hub: 'fixture', nowMs: baseMs };
+		const first = await writeHubBackup(source.storage, mock.bucket, options);
+		const second = await writeHubBackup(source.storage, mock.bucket, {
+			...options,
+			nowMs: baseMs + 3600000
+		});
+		const original = await mock.bucket.get(second.key);
+		const replacement = await mock.bucket.get(first.key);
+		mock.corruptObject(second.key, await replacement!.text());
+		const restore = () => restoreHubBackup(mock.bucket, target.storage, options);
+		await expect(restore()).rejects.toThrow(/pointer mismatch/);
+		expect(target.store.maxSeq()).toBe(0);
+		mock.corruptObject(second.key, await original!.text());
+		target.storage.sql.exec("INSERT INTO pending_state VALUES ('local','test','{}',0)");
+		await expect(restore()).rejects.toThrow(/non-empty store/);
+		expect(target.store.maxSeq()).toBe(0);
+	} finally {
+		source.close();
+		target.close();
 	}
 });
