@@ -94,6 +94,7 @@ function directory(
 
 test('work directory includes folded agents without adding chat or detail targets', () => {
 	const work = directory(true, 'work');
+	expect(work.replace(/<!--.*?-->/g, '').match(/>\s*Open chat\s*<\/button>/g)).toHaveLength(1);
 	expect(work.match(/data-harness-component="agent-card"/g)).toHaveLength(26);
 	for (const text of [
 		'24 running',
@@ -118,7 +119,7 @@ test('work directory includes folded agents without adding chat or detail target
 		expect(body).not.toContain('Directory model');
 });
 
-test('chat uses an accessible icon and progress belongs to the matching item', () => {
+test('chat has a visible label and progress belongs to the matching item', () => {
 	const map = {
 		itemId: 'ticket',
 		title: 'Release plan',
@@ -142,7 +143,7 @@ test('chat uses an accessible icon and progress belongs to the matching item', (
 	});
 	expect(body).toContain('3 of 7 tickets done');
 	expect(body.replace(/<!--.*?-->/g, '')).toMatch(
-		/aria-label="Open chat with Reviewer"[^>]*> *<svg/
+		/aria-label="Open chat with Reviewer"[^>]*>\s*Open chat\s*<\/button>/
 	);
 });
 
