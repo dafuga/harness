@@ -1,39 +1,124 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import MessageBox from './MessageBox.svelte';
+
 	let {
 		review,
 		replying = $bindable(),
 		draft = $bindable(),
 		sending,
-		send
+		send,
+		resolve,
+		resolvedThreadIds = [],
+		canResolve
 	}: {
 		review: Review;
 		replying?: string;
 		draft: string;
 		sending: boolean;
 		send: () => Promise<void>;
+		resolve?: (threadId: string) => Promise<void> | void;
+		resolvedThreadIds?: readonly string[];
+		canResolve?: boolean;
 	} = $props();
+
+	let resolvingId = $state<string>();
+	let resolveError = $state<{ threadId: string; message: string }>();
+	const threads = $derived(groupThreads(review.messages));
+	const resolvedSet = $derived(new Set(resolvedThreadIds));
+	const allowResolve = $derived(Boolean(review.comment && resolve && (canResolve ?? true)));
+	const replyingIndex = $derived(replying ? threads.findIndex((t) => t.id === replying) : -1);
+	const authorLabel = (name?: string | null) => name?.trim() || 'Contributor';
+	const replyBusy = $derived(sending || Boolean(resolvingId));
+	const replyBanner = $derived(
+		replyingIndex >= 0 ? `Replying to comment ${replyingIndex + 1}` : 'Replying to selected thread'
+	);
+	function groupThreads(messages: Review['messages']) {
+		const byId = new Map<string, Review['messages']>();
+		for (const m of messages) byId.set(m.threadId, [...(byId.get(m.threadId) ?? []), m]);
+		return [...byId.entries()].map(([id, items]) => ({ id, messages: items }));
+	}
+	async function handleResolve(threadId: string) {
+		if (!allowResolve || !resolve || replyBusy || resolvedSet.has(threadId)) return;
+		resolvingId = threadId;
+		resolveError = undefined;
+		try {
+			await resolve(threadId);
+			if (replying === threadId && resolvedSet.has(threadId)) replying = undefined;
+		} catch {
+			resolveError = { threadId, message: 'Could not resolve this comment. Try again.' };
+		} finally {
+			resolvingId = undefined;
+		}
+	}
 </script>
 
-<hx-div data-part="CommentList" data-harness-component="comment-list">
-	{#each review.messages as message, index (message.id)}
-		<hx-span class="number">{index + 1}</hx-span>
-		<hx-strong>{message.authorName || 'Contributor'}</hx-strong><hx-p>{message.text}</hx-p>
-		{#if review.comment}<hx-button
-				type="button"
-				disabled={sending}
-				aria-pressed={replying === message.threadId}
-				onclick={() => (replying = message.threadId)}>Reply</hx-button
-			>{/if}
-	{:else}<hx-p>No comments yet.</hx-p>{/each}
+<hx-div class="comment-list" data-part="CommentList" data-harness-component="comment-list">
+	{#each threads as thread, index (thread.id)}
+		{@const root = thread.messages[0]}
+		{@const replies = thread.messages.slice(1)}
+		{@const isResolved = resolvedSet.has(thread.id)}
+		<hx-article
+			class="thread"
+			class:is-replying={replying === thread.id}
+			aria-label={`Comment ${index + 1}`}
+			data-thread-id={thread.id}
+			data-resolved={isResolved ? 'true' : undefined}
+		>
+			<hx-div class="row">
+				<hx-span class="number">{index + 1}</hx-span>
+				<hx-strong>{authorLabel(root.authorName)}</hx-strong>
+				{#if replies.length}<hx-span class="meta"
+						>{replies.length === 1 ? '1 reply' : `${replies.length} replies`}</hx-span
+					>{/if}
+				{#if isResolved}<hx-span class="badge" role="status">Resolved</hx-span>{/if}
+			</hx-div>
+			<hx-p><LinkifiedText text={root.text} /></hx-p>
+			{#if replies.length}
+				<hx-ol class="replies" aria-label={`Replies to comment ${index + 1}`}>
+					{#each replies as reply (reply.id)}
+						<hx-li>
+							<hx-strong>{authorLabel(reply.authorName)}</hx-strong>
+							<hx-p><LinkifiedText text={reply.text} /></hx-p>
+						</hx-li>
+					{/each}
+				</hx-ol>
+			{/if}
+			{#if resolveError?.threadId === thread.id}<hx-p class="error" role="alert"
+					>{resolveError.message}</hx-p
+				>{/if}
+			{#if review.comment && !isResolved}
+				<hx-div class="row">
+					<hx-button
+						type="button"
+						disabled={sending || resolvingId === thread.id}
+						aria-pressed={replying === thread.id}
+						onclick={() => (replying = replying === thread.id ? undefined : thread.id)}
+						>Reply</hx-button
+					>
+					{#if allowResolve}<hx-button
+							type="button"
+							class="resolve"
+							disabled={replyBusy}
+							onclick={() => void handleResolve(thread.id)}
+							>{resolvingId === thread.id ? 'Resolving…' : 'Resolve'}</hx-button
+						>{/if}
+				</hx-div>
+			{/if}
+		</hx-article>
+	{:else}<hx-p class="meta">No comments yet.</hx-p>{/each}
 	{#if review.comment}
-		{#if replying}<hx-button type="button" disabled={sending} onclick={() => (replying = undefined)}
-				>Cancel reply</hx-button
-			>{/if}
-
+		{#if replying}
+			<hx-div class="row">
+				<hx-span class="meta" role="status">{replyBanner}</hx-span>
+				<hx-button type="button" disabled={replyBusy} onclick={() => (replying = undefined)}
+					>Cancel reply</hx-button
+				>
+			</hx-div>
+		{/if}
 		<MessageBox
 			bind:value={draft}
 			{sending}
@@ -43,33 +128,90 @@
 			action={replying ? 'Send reply' : 'Send comment'}
 			maxlength={12000}
 		/>
-	{:else}<hx-p>This design is read-only.</hx-p>{/if}
+	{:else}<hx-p class="meta">This design is read-only.</hx-p>{/if}
 </hx-div>
 
 <style>
+	.comment-list,
+	.thread,
+	.replies {
+		display: grid;
+		gap: var(--hx-space-8);
+		min-width: 0;
+	}
+	.comment-list :global(a.hx-text-link) {
+		color: var(--oh-info, var(--hx-color-info));
+	}
+	.thread {
+		padding: var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+		border-radius: var(--hx-radius-large);
+		background: var(--oh-card, var(--hx-color-surface));
+		overflow-wrap: anywhere;
+	}
+	.is-replying {
+		border-color: var(--hx-color-primary-line);
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hx-space-8);
+	}
 	.number {
-		color: var(--oh-gold, #edc77a);
-		font-variant-numeric: tabular-nums;
+		color: var(--hx-color-primary-ink);
+		font-variant-numeric: var(--hx-style-numeric-tabular);
+	}
+	.meta {
+		color: var(--oh-muted, var(--hx-color-text-muted));
+		font-size: var(--hx-type-size-compact);
+	}
+	.error {
+		color: var(--hx-color-error);
+	}
+	.badge {
+		margin-inline-start: auto;
+		padding: var(--hx-space-2) var(--hx-space-8);
+		border: var(--hx-border-thin) solid var(--hx-color-success-line);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-success-soft);
+		color: var(--hx-color-success);
+		font-size: var(--hx-type-size-xs);
 	}
 	p {
 		white-space: pre-wrap;
-		margin: 6px 0 12px;
+		margin: 0;
+	}
+	.replies {
+		list-style: none;
+		margin: 0;
+		padding-inline-start: var(--hx-space-12);
+		border-inline-start: var(--hx-border-thick) solid var(--oh-line, var(--hx-color-border));
 	}
 	button {
 		font: inherit;
 		color: inherit;
-		background: var(--oh-line);
-		border: 0;
-		border-radius: 20px;
-		padding: 10px 16px;
+		background: var(--oh-line, var(--hx-color-border));
+		border: var(--hx-border-thin) solid transparent;
+		border-radius: var(--hx-radius-pill);
+		padding: var(--hx-space-10) var(--hx-space-16);
 		min-height: 44px;
-	}
-	button {
 		cursor: pointer;
-		justify-self: start;
-		align-self: start;
+	}
+	button[aria-pressed='true'] {
+		background: var(--hx-color-primary-soft);
+		border-color: var(--hx-color-primary-line);
+		color: var(--hx-color-primary-ink);
+	}
+	button.resolve {
+		background: transparent;
+		border-color: var(--oh-line, var(--hx-color-border-strong));
+	}
+	button:focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
 	}
 	button:disabled {
-		opacity: 0.6;
+		opacity: var(--hx-opacity-disabled);
 	}
 </style>

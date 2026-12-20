@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_rwyjhp4g5i -->
 <script lang="ts">
+	import WayfinderMap from './WayfinderMap.svelte';
 	import TimelineCard from './TimelineCard.svelte';
 	import StepList from './StepList.svelte';
 	import ScreenGallery from './ScreenGallery.svelte';
@@ -78,6 +79,11 @@
 				<ScreenGallery pictures={planPictures(plan)} />
 			{/key}
 			<TimelineCard {plan} />
+			{#if !mac && plan.project}
+				{#key JSON.stringify([plan.id, plan.project, plan.updatedAt])}
+					<WayfinderMap plan={{ id: plan.id, project: plan.project }} />
+				{/key}
+			{/if}
 			<TrackerPlanningDetails
 				inlineImages={false}
 				stage={plan.stage}

@@ -257,7 +257,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
   if (!isRecord(input)) {
     fail('INVALID_INPUT', 'input is missing');
   }
-  async function captureHtml(html: string, width: number | undefined, height?: number): Promise<{ png: string; format: string }> {
+  async function captureHtml(html: string, width: number | undefined, height?: number): Promise<{ png: string; format: string; rendered?: unknown[] }> {
     let lastMessage = 'capture failed';
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -280,7 +280,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
           continue;
         }
         const formatValue = typeof reply.format === 'string' && reply.format.length > 0 ? reply.format : 'png';
-        return { png: pngValue, format: formatValue };
+        return { png: pngValue, format: formatValue, rendered: Array.isArray(reply.rendered) ? reply.rendered : undefined };
       } catch (caught) {
         lastMessage = caught instanceof Error ? caught.message : 'capture failed';
       }
@@ -474,6 +474,7 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
       libraryPictures.push({ id: idText || hyphenate(nameText) || ('library-picture-' + String(i + 1)), name: nameText, src: srcText, width: numberField(item, ['width']), height: numberField(item, ['height']), html: htmlText });
     }
   }
+  const scanned: DomEntry[] = [];
   const artboardCaptures: AnyRecord[] = [];
   for (let i = 0; i < artboards.length; i++) {
     const artboard = artboards[i];
@@ -484,6 +485,16 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
     }
     if (typeof artboard.height === 'number') {
       entry.height = artboard.height;
+    }
+    if (shot.rendered) {
+      for (const element of shot.rendered) {
+        if (!isRecord(element)) continue;
+        const { tag, id, className } = element;
+        if (typeof tag !== 'string' || typeof id !== 'string' || typeof className !== 'string') continue;
+        scanned.push({ tag, id, className, selector: buildSelector(tag, id, className) });
+      }
+    } else {
+      scanHtml(artboard.html, scanned);
     }
     artboardCaptures.push(entry);
   }
@@ -537,10 +548,6 @@ export async function executeLoadAndCapture(input: Record<string, unknown>, deps
       const selector = stringField(item, ['selector']) || buildSelector(tag, id, className);
       addDom({ tag, id, className, selector });
     }
-  }
-  const scanned: DomEntry[] = [];
-  for (let i = 0; i < artboards.length; i++) {
-    scanHtml(artboards[i].html, scanned);
   }
   for (let i = 0; i < libraryPictures.length; i++) {
     scanHtml(libraryPictures[i].html, scanned);

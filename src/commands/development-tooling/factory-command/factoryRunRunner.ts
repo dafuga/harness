@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type {
+	FactoryOutsideAdapter,
 	FactoryRunOptions,
 	FactoryRunReceipt,
 	FactoryRunStepReceipt,
@@ -28,29 +29,9 @@ import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
-import { factorySharedInputs } from './factorySharedInputs';
+import { factorySharedInputs, factoryStepInput } from './factorySharedInputs';
 
-/**
- * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
- * plus `step-receipts` (the receipts so far). A declared input `a|b|c` gets the first present one.
- * @pure
- */
-export function factoryStepInput(
-	bag: FactoryJsonRecord,
-	step: FactoryRunStepSpec,
-	receipts: FactoryRunStepReceipt[]
-): FactoryJsonRecord {
-	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
-	const declaredInputs = step.inputs ?? [];
-	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
-	if (!declaresMock) delete input.mock;
-	for (const name of declaredInputs) {
-		if (!name.includes('|') || input[name] !== undefined) continue;
-		const first = name.split('|').find((alt) => input[alt] !== undefined);
-		if (first) input[name] = input[first];
-	}
-	return input;
-}
+export { factoryStepInput };
 
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
 	const root = resolve(options.root ?? process.cwd());
@@ -132,6 +113,20 @@ function checkGateExit(
 	}
 }
 
+// Compare the step's part with the run's original bytes and prepared evidence.
+function moduleHost(host: FactoryOutsideAdapter, bag: FactoryJsonRecord): FactoryOutsideAdapter {
+	return (family, action, request) => {
+		if (family !== 'module-tests' || action !== 'invoke') return host(family, action, request);
+		return host(family, action, {
+			...request,
+			'ui-part-code': bag['ui-part-code'],
+			'prepared-targets': bag['prepared-targets'],
+			'judge-rows': bag['judge-rows'],
+			planSha256: bag.planSha256
+		});
+	};
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
@@ -148,7 +143,14 @@ async function runFlowStep(
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
-	const ui = { cfg, root: options.uiProjectRoot };
+	const adapter = buildStepAdapter(
+		{ cfg, root: options.uiProjectRoot },
+		ctx,
+		step.id,
+		calls.outsideAdapter
+	);
+	const operation = cfg.spec.name + '/' + step.id;
+	const bindModule = !cfg.mock && operation === 'UIBuildFactory/run-module-unit-tests';
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -158,7 +160,7 @@ async function runFlowStep(
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
-			outsideAdapter: buildStepAdapter(ui, ctx, step.id, calls.outsideAdapter),
+			outsideAdapter: bindModule ? moduleHost(adapter, ctx.bag) : adapter,
 			testActions: options.testActions,
 			callFactory: calls.callFactory,
 			paidModel: paidStepModel(ctx.paid, step, first, sample),
@@ -180,7 +182,12 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
-	if (name === 'UIBuildFactory' && !cfg.mock && options.uiProjectRoot)
+	if (
+		!options.deferInitialReceipt &&
+		name === 'UIBuildFactory' &&
+		!cfg.mock &&
+		options.uiProjectRoot
+	)
 		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
 	let stoppedAt: string | undefined;
 	for (const id of flow.steps) {

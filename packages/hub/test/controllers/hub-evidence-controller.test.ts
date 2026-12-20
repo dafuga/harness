@@ -7,12 +7,14 @@ import {
 	asked,
 	bound,
 	evidenceFixture,
+	other,
 	outsider,
 	project,
 	read,
 	type EvidenceFixture
 } from '../support/evidenceFixture';
-import { clock, png, sha256 } from '../support/evidenceRecords';
+import { sealRecord } from '../../../../src/utils/sealRecord';
+import { clock, page, png, sha256, stored, verification } from '../support/evidenceRecords';
 const tipOf = (f: EvidenceFixture) => asked(f.commits.changed, 'verified', 'current');
 
 /** A request as the client sends it: a field that is null is left out of the address. */
@@ -145,3 +147,73 @@ test('neither read is offered to a request that is not a GET', async () => {
 function objectReadsOf(f: EvidenceFixture): number {
 	return f.calls.filter((call) => call.startsWith('blob ')).length;
 }
+
+function measuredProject() {
+	const f = evidenceFixture();
+	const { id: previous, ...draft } = f.records.second.record;
+	const navigation = {
+		unit: page,
+		metric: 'browser-navigation-ms',
+		unitOfMeasure: 'ms',
+		value: 1250,
+		method: 'Whole route Chromium NavigationTiming through loadEventEnd',
+		workload: 'default-1280x800',
+		target: 'http' as const,
+		profile: draft.profile.id,
+		testedRevision: f.commits.changed,
+		samples: 1,
+		artifacts: []
+	};
+	const hash = 'a'.repeat(64),
+		hashes = { manifest: hash, source: hash, contract: hash, runtime: hash };
+	const record = sealRecord({
+		...draft,
+		components: [page, clock].map((unit) => ({
+			unit,
+			change: 'modified' as const,
+			target: 'http' as const,
+			...hashes,
+			files: []
+		})),
+		measurements: [
+			{ ...navigation, value: 9200, testedRevision: f.commits.root },
+			{ ...navigation, value: 8300, unit: clock },
+			{ ...navigation, value: 7100, metric: 'browser-js-heap-bytes', unitOfMeasure: 'bytes' },
+			{ ...navigation, value: 6000, method: 'Whole fixture document NavigationTiming' },
+			navigation,
+			{ ...navigation, value: 800, workload: 'default-390x844' }
+		]
+	});
+	expect(record.id).not.toBe(previous);
+	const attached = stored(record, f.records.second.files);
+	f.store.note(f.commits.changed, [verification(attached, f.store.add(attached))], true);
+	return f;
+}
+
+test('snapshot reads Web navigation only for the authorized project, exact page and tested commit', async () => {
+	const f = measuredProject();
+	const selected = { projectId: project.id, branch: 'verified' };
+	async function pages(fields: object) {
+		const response = await f.controller.handle(get('snapshot', fields));
+		expect(response.status).toBe(200);
+		expect(response.headers.get('Cache-Control')).toBe('no-store');
+		const { entities } = (await response.json()) as {
+			entities: { id: string; pageSpeed?: unknown }[];
+		};
+		return entities.filter((row) => 'pageSpeed' in row).map(({ id, pageSpeed }) => [id, pageSpeed]);
+	}
+	expect(await pages(selected)).toEqual([[page, { loadSeconds: { Web: 1.25 } }]]);
+	expect(await pages({ ...selected, branch: 'main', commit: f.commits.changed })).toEqual([
+		[page, { loadSeconds: { Web: 1.25 } }]
+	]);
+	expect(await pages({ ...selected, branch: 'side', commit: f.commits.changed })).toEqual([
+		[page, null]
+	]);
+	expect(await pages({ ...selected, projectId: other.id })).toEqual([[page, null]]);
+	expect(await pages({ ...selected, commit: f.commits.root })).toEqual([[page, null]]);
+	expect(await pages({ projectId: project.id, branch: 'main' })).toEqual([[page, null]]);
+	for (const who of [null, outsider]) {
+		f.signIn(who);
+		expect((await f.controller.handle(get('snapshot', selected))).status).toBe(who ? 403 : 401);
+	}
+});

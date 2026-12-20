@@ -83,6 +83,29 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'/api/projects/[project]/comments',
 		'/api/projects/[project]/comments/[comment]/reply',
 		'/api/projects/[project]/comments/[comment]/resolve'
+	],
+	ProjectsServerFactory: [
+		'/api/projects',
+		'/api/projects/[projectId]',
+		'/api/projects/[projectId]/members',
+		'/api/projects/[projectId]/invitations'
+	],
+	PlansServerFactory: [
+		'/api/hub-home/doc',
+		'/api/hub-home/design',
+		'/api/maps/[task]',
+		'/api/maps/[task]/approve',
+		'/api/maps/[task]/tickets/[id]/answer'
+	],
+	PartsServerFactory: [
+		'/api/projects/[projectId]/snapshot',
+		'/api/projects/[projectId]/registry',
+		'/api/projects/[projectId]/entity',
+		'/api/projects/[projectId]/history',
+		'/api/projects/[projectId]/source',
+		'/api/projects/[projectId]/messages',
+		'/api/projects/[projectId]/threads',
+		'/api/projects/[projectId]/image'
 	]
 };
 
@@ -109,7 +132,10 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'FeedbackServerFactory',
 	'ExplorerFactory',
 	'AppsServerFactory',
-	'CommentsServerFactory'
+	'CommentsServerFactory',
+	'ProjectsServerFactory',
+	'PlansServerFactory',
+	'PartsServerFactory'
 ]);
 
 const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);

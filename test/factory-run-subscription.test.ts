@@ -1,3 +1,8 @@
+import { decodeMuseReply } from '../src/commands/development-tooling/factory-command/factoryRunMuse';
+import {
+	loadRunStep,
+	readRunSpec
+} from '../src/commands/development-tooling/factory-command/factoryRunLoad';
 import {
 	repos,
 	haiku,
@@ -161,4 +166,47 @@ it('stops on Claude usage limits without retry or private output', async () => {
 		message: expect.not.stringContaining('private')
 	});
 	expect(read('calls').trim().split('\n')).toHaveLength(1);
+});
+
+it('decodes a structured Muse file bundle through the built code-part step', async () => {
+	const spec = readRunSpec(process.cwd(), 'UIBuildFactory');
+	const step = spec.steps.find((s) => s.id === 'code-part')!;
+	const loaded = await loadRunStep('output/built-factories/UIBuildFactory/steps', step);
+	const bundle = {
+		files: [{ path: 'src/ListRow.svelte', content: '<p title="row">Line one\nLine two</p>' }]
+	};
+	const key = 'ui-part-code';
+	const caller = paidStepModel(
+		{
+			spec,
+			ledger: runLedger(spec),
+			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
+			caller: async (request) => {
+				expect(request.prompt).not.toContain('mockBuild');
+				expect(request.prompt).toContain('files');
+				expect(request.prompt).toContain('data-part');
+				expect(request.prompt).toContain('src/ListRow.svelte');
+				const decode = (value: unknown) =>
+					decodeMuseReply(request, JSON.stringify({ [key]: value }));
+				for (const bad of [
+					'<p>bare</p>',
+					{ files: [] },
+					{ files: [{ path: 'missing' }] },
+					{ ...bundle, extra: true }
+				])
+					expect(() => decode(bad)).toThrow();
+				const data = decode(bundle);
+				expect(decode(JSON.stringify(bundle))).toEqual(data);
+				return { model: request.model, costUsd: 0, data };
+			}
+		},
+		step,
+		{ model: 'muse-ember-1.1', effort: 'max' },
+		loaded.model?.reply
+	);
+	const target = { part: 'ListRow', path: bundle.files[0].path };
+	const input = { 'wave-work': {}, 'prepared-targets': [target], 'judge-rows': [target] };
+	await expect(loaded.fn(input, { model: caller })).resolves.toEqual({
+		[key]: JSON.stringify(bundle)
+	});
 });

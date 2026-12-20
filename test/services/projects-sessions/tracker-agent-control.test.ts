@@ -15,6 +15,8 @@ const command = {
 	requestId: 'request',
 	host: fixtureNode,
 	run: '7',
+	itemId: 'item',
+	startedAt: 100,
 	action: 'pause',
 	position: 0
 };
@@ -56,8 +58,13 @@ function fixture(commands: unknown[] = [command]) {
 				expect(request.headers['x-tracker-node']).toBe(fixtureNode);
 				expect(auth.verify(request, request.headers.authorization)).toBe(true);
 				if (request.pathAndQuery === '/sync/agent-controls/poll') {
-					expect(request.body).toBe('{}');
-					return { commands };
+					expect(JSON.parse(request.body!)).toEqual({ nonce: expect.any(String) });
+					const signature = auth.authorizationHeader({
+						method: 'RESPONSE',
+						pathAndQuery: request.pathAndQuery,
+						body: JSON.stringify([fixtureNode, request.body, commands])
+					});
+					return { commands, signature };
 				}
 				expect(request.pathAndQuery).toBe('/sync/agent-controls/result');
 				results.push(JSON.parse(request.body!));
@@ -124,6 +131,8 @@ it.each([
 	{ revision: 1 },
 	{ ended_at: 101 },
 	{ project: 'other' },
+	{ item_id: 'replacement' },
+	{ started_at: 101 },
 	{ item_id: '' },
 	{ started_at: null },
 	{ node: 'remote' },

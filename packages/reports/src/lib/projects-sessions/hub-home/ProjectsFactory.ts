@@ -1,3 +1,4 @@
+import { measurements } from './ProjectsFactory.types';
 import { initialProjectPlans } from './PlansFactory';
 import { mergeProjects } from './prototypeReview';
 import type { PrototypeImportSummary } from './prototypeReview.types';
@@ -36,6 +37,7 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		)
 		.map((row) => ({
 			id: row.id,
+			pageSpeed: measurements(row, partCategory(row.category)),
 			version:
 				!row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
 					? (row.latestVersion ?? undefined)
@@ -83,6 +85,7 @@ export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[]
 			'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
 		return {
 			id: row.name,
+			pageSpeed: measurements(row, partCategory('kind' in row ? row.kind : 'factory')),
 			title: row.name.replace(/([a-z])([A-Z])/g, '$1 $2'),
 			category: partCategory('kind' in row ? row.kind : 'factory'),
 			status: row.status,

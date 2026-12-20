@@ -1,3 +1,4 @@
+import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import type { FactoryJsonRecord as Row } from './factoryBuild.types';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
 import type { FactoryRunContext, FactoryRunConfig } from './factoryRunRunner.types';
@@ -40,6 +41,7 @@ async function commit(root: string, ctx: FactoryRunContext, step: string) {
 	const build = builds.get(ctx);
 	if (step === 'write-initial-receipt') {
 		requireWave(!build);
+		await ensureInitialLiveBuildReceipt(root, String(bag.name), bag);
 		const initial = initialTip(root, bag);
 		builds.set(ctx, { initial, parts: [] });
 		return initial;
