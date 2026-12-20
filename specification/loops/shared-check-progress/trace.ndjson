@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T09:05:23.119Z","name":"shared-check-progress","goal":"Bound the number of distinct candidates awaiting one atomic queue verdict under sustained backlog.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T09:05:38.981Z","loop":"shared-check-progress","step":"spec","evidence":"At 62 waiting, 24 candidates shared one finish transaction. Bound unrelated work before the first durable result."}
+{"event":"step.completed","timestamp":"2026-12-20T09:05:40.591Z","loop":"shared-check-progress","step":"coverage","evidence":"Stall fixture covered one inactive step, not a long series of active failed splits. Exercise a backlog through workCheckQueue."}

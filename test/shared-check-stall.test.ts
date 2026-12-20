@@ -8,6 +8,7 @@ import { withTempDir } from './support/temporary';
 const module = (name: string) => JSON.stringify(resolve(`scripts/shared-checks/${name}.ts`));
 const script = `
 	import { CheckQueue } from ${module('checkQueue')};
+	import { checkGit } from ${module('checkGit')};
 	import { workCheckQueue } from ${module('checkWorker')};
 	import { trackCheckStep } from ${module('checkStall')};
 	const [repo, home, head] = process.argv.slice(1);
@@ -21,8 +22,17 @@ const script = `
 	await workCheckQueue(queue, deps(waitForAbort));
 	queue.add(request('working'));
 	await workCheckQueue(queue, deps(longStep));
+	let tip = head;
+	for (let i = 0; i < 24; i++) {
+		tip = checkGit(repo, ['-c', 'user.name=T', '-c', 'user.email=t@e.invalid', 'commit-tree',
+			head + '^{tree}', '-p', tip, '-m', String(i)]);
+		queue.add({ ...request('backlog-' + i), commit: tip });
+	}
+	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: 1 })));
+	const remaining = queue.pending().length;
+	const first = queue.result('backlog-0')?.status;
 	const relatched = await queue.work(async () => {});
-	console.log(JSON.stringify({ stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
+	console.log(JSON.stringify({ remaining, first, stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
 	queue.close();
 `;
 
@@ -55,6 +65,8 @@ test('a worker with no running step for the stall limit releases the queue with 
 		expect(result.stalled.detail).toContain('made no progress for 30 minutes');
 		expect(result.working).toBe('passed');
 		expect(result.relatched).toBe(true);
+		expect(result.first).toBe('failed');
+		expect(result.remaining, 'bound failed bisection before publishing results').toBe(22);
 	});
 });
 
