@@ -130,6 +130,7 @@ export interface CheckLeaseTarget {
 }
 
 export interface CheckCliDependencies {
+	workerEntry?: string;
 	home: string;
 	note: CheckWorkerDependencies['note'];
 	recordReceipt?: CheckWorkerDependencies['recordReceipt'];
