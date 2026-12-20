@@ -131,6 +131,24 @@ for (const theme of ['dark', 'light'] as const)
 			expect(weak).toEqual({});
 		});
 
+async function appearanceRow(settings: Locator, width: number) {
+	const appearance = settings.getByRole('region', { name: 'Appearance' });
+	const label = appearance.getByText('Colours', { exact: true });
+	const choices = appearance.getByRole('group', { name: 'Theme' });
+	await expect(label).toBeVisible();
+	await expect(appearance.getByText(/Applies to this device only/)).toBeVisible();
+	await expect(choices.getByRole('button')).toHaveText(['Dark', 'Light', 'System']);
+	const text = (await label.boundingBox())!;
+	const control = (await choices.boundingBox())!;
+	if (width === 390) expect(control.y).toBeGreaterThan(text.y + text.height);
+	else {
+		expect(control.x).toBeGreaterThan(text.x + text.width);
+		expect(control.y).toBeLessThan(text.y + text.height);
+		expect(control.y + control.height).toBeGreaterThan(text.y);
+	}
+	return choices.getByRole('button', { name: 'System' });
+}
+
 async function settingsGeometry(settings: Locator, width: number) {
 	const cards = settings.locator(':scope > section, :scope > [aria-label="Notifications"]');
 	const widths = await cards.evaluateAll((nodes) => nodes.map((node) => node.clientWidth));
@@ -186,13 +204,14 @@ for (const width of [390, 768, 1440]) {
 			await Promise.all([...document.images].map((image) => image.decode()));
 		});
 		await shot(page, `workspace-settings-${width}`);
+		const system = await appearanceRow(settings, width);
 		await settingsGeometry(settings, width);
 		await notifications.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 		await shot(page, `workspace-notifications-${width}`);
 		await expect(account).toContainText('Owner');
 		await expect(page.locator('.page-contracts')).toBeVisible();
 		const order =
-			'[aria-label="Account"]:first-child + [aria-label="Tasks"] + .appearance-settings';
+			'[aria-label="Account"]:first-child + [aria-label="Tasks"] + [aria-label="Appearance"]';
 		await expect(settings.locator(order + ' + [aria-label="Notifications"]')).toBeVisible();
 		await changeQuietHours(page, notifications);
 		expect(writes[0]).toMatchObject({ method: 'POST', path: '/api/push/subscription' });
@@ -201,6 +220,7 @@ for (const width of [390, 768, 1440]) {
 		await expect(devicesLink).toHaveAttribute('href', '/devices');
 		await expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
 		const split = settings.getByRole('switch');
+		await system.click();
 		await split.click();
 		const list = settings.getByRole('button', { name: 'List', exact: true });
 		await list.click();
@@ -210,6 +230,7 @@ for (const width of [390, 768, 1440]) {
 		await page.route('**/api/account/devices', (route) => route.fulfill({ json: {} }));
 		await page.route('**/api/push', (route) => route.fulfill({ json: { available: false } }));
 		await Promise.all([page.waitForResponse(/\/api\/push$/), page.reload()]);
+		await expect(system).toHaveAttribute('aria-pressed', 'true');
 		await expect(split).toHaveAttribute('aria-checked', 'false');
 		await expect(list).toHaveAttribute('aria-pressed', 'true');
 		await expect(account).toContainText('ada@example.invalid');

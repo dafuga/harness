@@ -40,6 +40,9 @@ test('Settings renders the selected layout and a labeled split control alongside
 	expect(body).toContain('Split work and personal');
 	expect(body).toContain('aria-checked="false"');
 	expect(body).toMatch(/aria-pressed="true"[^>]*>\s*List/);
-	expect(body).toContain('Appearance');
+	expect(body).toContain('aria-label="Appearance"');
+	expect(body).toContain('Colours');
+	expect(body).toContain('Applies to this device only.');
+	expect(body).not.toContain('Used on every device');
 	expect(body).not.toContain('Daniel');
 });
