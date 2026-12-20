@@ -182,3 +182,25 @@ test('restore rejects a different valid snapshot and a target with only pending 
 		target.close();
 	}
 });
+
+test('rolls back the entire restore if the target loses a machine row', async () => {
+	const source = createDisposableHubStorage({ dbId: 'source' });
+	const target = createDisposableHubStorage({ dbId: 'target' });
+	const mock = createMockBackupBucket({ mock: true });
+	try {
+		seedSyntheticHubState(source, baseMs);
+		const options = { cadence: 'daily' as const, hub: 'fixture', nowMs: baseMs };
+		await writeHubBackup(source.storage, mock.bucket, options);
+		target.storage.sql.exec(
+			'CREATE TRIGGER drop_machine BEFORE INSERT ON machines BEGIN SELECT RAISE(IGNORE); END'
+		);
+		await expect(restoreHubBackup(mock.bucket, target.storage, options)).rejects.toThrow(
+			/restore parity mismatch/
+		);
+		expect(target.store.maxSeq()).toBe(0);
+		expect(target.store.importStatus().db_id).toBe('target');
+	} finally {
+		source.close();
+		target.close();
+	}
+});

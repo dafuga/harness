@@ -179,35 +179,22 @@ test('admin backup HTTP routes report status and verify snapshots', async () => 
 			now: () => baseMs
 		});
 		const deps = { runner, bucket: r2.bucket, prefix: 'routes' };
-		const runRes = await routeAdminBackup(
-			deps,
-			'POST',
-			'/admin/backup/run',
-			JSON.stringify({ cadence: 'daily' })
-		);
-		expect(runRes?.status).toBe(200);
+		const body = JSON.stringify({ cadence: 'daily' });
+		const post = (path: string) => routeAdminBackup(deps, 'POST', path, body);
+		expect((await post('/admin/backup/run'))?.status).toBe(200);
 		const statusRes = await routeAdminBackup(deps, 'GET', '/admin/backup/status', '');
 		expect(statusRes?.status).toBe(200);
-		const verifyRes = await routeAdminBackup(
-			deps,
-			'POST',
-			'/admin/backup/verify',
-			JSON.stringify({ cadence: 'daily' })
-		);
-		expect(verifyRes?.status).toBe(200);
+		expect((await post('/admin/backup/verify'))?.status).toBe(200);
 		const { daily } = await runner.status();
 		const copy = await r2.bucket.get(daily!.key);
 		const snapshot = JSON.parse(await copy!.text());
 		r2.corruptObject(daily!.key, JSON.stringify({ ...snapshot, snapshotId: 'wrong' }));
 		const alert = vi.spyOn(console, 'error').mockImplementation(() => {});
 		try {
-			const response = await routeAdminBackup(
-				deps,
-				'POST',
-				'/admin/backup/verify',
-				JSON.stringify({ cadence: 'daily' })
-			);
-			expect(response?.status).toBe(422);
+			expect((await post('/admin/backup/verify'))?.status).toBe(422);
+			await r2.bucket.delete(daily!.key);
+			expect((await post('/admin/backup/verify'))?.status).toBe(404);
+			expect(alert).toHaveBeenCalledTimes(2);
 			expect(alert).toHaveBeenCalledWith('Tracker backup verification failed', 'daily');
 		} finally {
 			alert.mockRestore();
