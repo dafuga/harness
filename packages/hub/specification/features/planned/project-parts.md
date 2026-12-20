@@ -1,3 +1,8 @@
+---
+status: planned
+shippedIn: null
+---
+
 # Feature: Project parts
 
 ## Overview
