@@ -1,0 +1,620 @@
+{
+	"assemble-platforms-response:call": {
+		"platforms-with-status": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"released": true
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"released": true
+			}
+		],
+		"adapters-per-platform": {
+			"web": [
+				"web-app-factory",
+				"web-server-factory",
+				"web-adapter"
+			],
+			"ios": [],
+			"android": [],
+			"macos": [],
+			"windows": [],
+			"linux": [],
+			"server": [
+				"server-factory",
+				"server-adapter"
+			]
+		},
+		"counts-by-kind": {
+			"pages": 18,
+			"components": 42,
+			"app-factories": 1,
+			"server-factories": 2,
+			"adapters": 5
+		},
+		"version-and-build-per-platform": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"version": "2.4.1",
+				"build": "120",
+				"date": "2026-12-01",
+				"stale": false,
+				"source": "server-factory",
+				"available": true,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			}
+		]
+	},
+	"assemble-platforms-response:failure": {
+		"platforms-with-status": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"released": true
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			}
+		],
+		"adapters-per-platform": {
+			"web": [
+				"web-app-factory",
+				"web-server-factory",
+				"web-adapter"
+			],
+			"ios": []
+		},
+		"counts-by-kind": {
+			"pages": 18,
+			"components": 42,
+			"app-factories": 1,
+			"server-factories": 2,
+			"adapters": 5
+		},
+		"version-and-build-per-platform": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "1111111111111111111111111111111111111111"
+			}
+		]
+	},
+	"assemble-platforms-response:transition": {
+		"platforms-with-status": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"released": true
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"released": true
+			}
+		],
+		"adapters-per-platform": {
+			"web": [
+				"web-app-factory",
+				"web-server-factory",
+				"web-adapter"
+			],
+			"ios": [],
+			"android": [],
+			"macos": [],
+			"windows": [],
+			"linux": [],
+			"server": [
+				"server-factory",
+				"server-adapter"
+			]
+		},
+		"counts-by-kind": {
+			"pages": 18,
+			"components": 42,
+			"app-factories": 1,
+			"server-factories": 2,
+			"adapters": 5
+		},
+		"version-and-build-per-platform": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"version": "2.4.1",
+				"build": "120",
+				"date": "2026-12-01",
+				"stale": false,
+				"source": "server-factory",
+				"available": true,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			}
+		]
+	},
+	"assemble-platforms-response:flow-replay": {
+		"platforms-with-status": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"released": true
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"adapters": [],
+				"released": false
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"released": true
+			}
+		],
+		"adapters-per-platform": {
+			"web": [
+				"web-app-factory",
+				"web-server-factory",
+				"web-adapter"
+			],
+			"ios": [],
+			"android": [],
+			"macos": [],
+			"windows": [],
+			"linux": [],
+			"server": [
+				"server-factory",
+				"server-adapter"
+			]
+		},
+		"counts-by-kind": {
+			"pages": 18,
+			"components": 42,
+			"app-factories": 1,
+			"server-factories": 2,
+			"adapters": 5
+		},
+		"version-and-build-per-platform": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "ios",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "macos",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "windows",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "linux",
+				"status": "not-set-up",
+				"released": false,
+				"adapters": [],
+				"version": null,
+				"build": null,
+				"date": null,
+				"stale": false,
+				"source": null,
+				"available": null,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "server",
+				"status": "only-here",
+				"released": true,
+				"adapters": [
+					"server-factory",
+					"server-adapter"
+				],
+				"version": "2.4.1",
+				"build": "120",
+				"date": "2026-12-01",
+				"stale": false,
+				"source": "server-factory",
+				"available": true,
+				"project": "acme-web-app",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			}
+		]
+	}
+}

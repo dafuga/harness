@@ -1,0 +1,27 @@
+[
+	{
+		"id": "read-version-on-each-platform:call",
+		"lane": "call",
+		"description": "Verify read-version-on-each-platform returns declared outputs [version-and-build-per-platform] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-project-commit",
+			"platforms-with-status"
+		],
+		"expectedOutputFields": [
+			"version-and-build-per-platform"
+		]
+	},
+	{
+		"id": "read-version-on-each-platform:failure",
+		"lane": "failure",
+		"description": "Verify read-version-on-each-platform honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-project-commit",
+			"platforms-with-status"
+		]
+	}
+]

@@ -1,0 +1,13 @@
+{
+	"verify-project-and-commit:call": {
+		"project": "acme-web-app",
+		"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+	},
+	"verify-project-and-commit:failure": {
+		"project": {
+			"id": "acme-web-app",
+			"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+		},
+		"commit": "00112233445566778899aabbccddeeff00112233"
+	}
+}
