@@ -153,6 +153,8 @@ test('Settings renders selected layout and Dark/Light appearance without legacy 
 	const { body } = render(SettingsPage, {
 		props: { preferences: { split: false, layout: 'list' }, change: () => {}, saved: true }
 	});
+	expect(body).toContain('data-harness-component="settings-page"');
+	expect(body).toContain('data-part="SettingsPage"');
 	expect(body).toContain('Split work and personal');
 	expect(body).toContain('aria-checked="false"');
 	expect(body).toMatch(/aria-pressed="true"[^>]*>\s*List/);

@@ -85,7 +85,7 @@
 	);
 </script>
 
-<hx-div class="oh-page settings" data-harness-component="settings-page">
+<hx-div class="oh-page settings" data-harness-component="settings-page" data-part="SettingsPage">
 	{#if subtitle}<hx-p class="settings-sub">{subtitle}</hx-p>{/if}
 	<ListGroup title="Tasks">
 		<SettingRow
