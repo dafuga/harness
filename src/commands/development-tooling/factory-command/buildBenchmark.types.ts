@@ -105,6 +105,52 @@ export interface BuildBenchmarkTargetResult {
 	passed: boolean;
 }
 
+export interface BenchmarkManifestModule {
+	targetId: string;
+	sourcePath?: string;
+}
+
+export interface BenchmarkMeasurementRequestV1 {
+	version: 1;
+	kind: 'page' | 'component' | 'feature';
+	pageId: string;
+	/** Full 40- or 64-character generated build revision SHA (never `planCommit`). */
+	commit: string;
+	device: BuildBenchmarkResultV1['device'];
+	isolated: true;
+	modules: BenchmarkManifestModule[];
+	suite?: string;
+}
+
+export interface BenchmarkTelemetryV1 {
+	version: 1;
+	runId?: string;
+	commit: string;
+	pageId: string;
+	device?: BuildBenchmarkResultV1['device'];
+	recordedAt?: string;
+	isolated: true;
+	pageMetrics?: Partial<BuildTargetMetrics>;
+	modules: BuildBenchmarkModuleInput[];
+	calls?: BuildCallTiming[];
+}
+
+export interface BenchmarkInvocationRecord {
+	runner: 'test-factory' | 'history-v1' | 'direct';
+	isolated: boolean;
+	commit: string | null;
+	pageId: string;
+	command?: string[];
+	suite?: string;
+	moduleIds: string[];
+	historyFiles?: string[];
+	revisionVerified?: boolean;
+	status: 'passed' | 'unmeasured' | 'failed';
+	exitCode?: number | null;
+	durationMs?: number;
+	reason?: string;
+}
+
 export interface BuildBenchmarkResultV1 {
 	version: 1;
 	runId: string;
@@ -119,6 +165,7 @@ export interface BuildBenchmarkResultV1 {
 	budgets: BuildBenchmarkBudgetsV1;
 	violations: BuildBudgetViolation[];
 	passed: boolean;
+	invocation?: BenchmarkInvocationRecord;
 }
 
 export interface BuildBenchmarkModuleInput {
@@ -138,4 +185,5 @@ export interface BuildBenchmarkEvaluationInput {
 	modules: BuildBenchmarkModuleInput[];
 	expectedModules?: string[];
 	budgets?: BuildBenchmarkBudgetsV1;
+	invocation?: BenchmarkInvocationRecord;
 }
