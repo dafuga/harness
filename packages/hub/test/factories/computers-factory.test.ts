@@ -1,13 +1,16 @@
 import { expect, test } from 'vitest';
 import {
 	LOAD_WARNING_THRESHOLD,
+	actionLabel,
 	assembleComputerCards,
 	countByStatus,
 	determineAvailability,
 	fetchComputers,
+	fromHomeComputers,
 	prepareControlIntent,
 	projectWhatRuns,
-	sendComputerModeIntent
+	sendComputerModeIntent,
+	summarizeComputers
 } from '../../src/lib/factories/ComputersFactory';
 import type { ComputerProjectionRow } from '../../src/lib/factories/ComputersFactory.types';
 
@@ -57,7 +60,12 @@ test('threshold is 85% and offline rows never expose stale load readings', () =>
 	expect(cards[0].availableActions).toEqual(['drain', 'pause']);
 	expect(cards[0].takesWork).toBe(true);
 	expect(cards[1].load).toEqual({ cpu: null, memory: null, disk: 40 });
-	expect(cards[1].availableActions).toEqual(['pause', 'resume']);
+	expect(cards[1].statusLabel).toBe('Draining, 4 left');
+	expect(cards[1].availableActions).toEqual(['resume', 'pause']);
+	expect(actionLabel('pause', 'draining')).toBe('Pause now');
+	expect(actionLabel('pause', 'online')).toBe('Pause');
+	expect(actionLabel('resume', 'paused')).toBe('Resume');
+	expect(actionLabel('drain', 'online')).toBe('Drain');
 	expect(cards[2].availableActions).toEqual(['resume']);
 	expect(cards[2].takesWork).toBe(false);
 	expect(cards[3].load).toEqual({ cpu: null, memory: null, disk: null });
@@ -65,9 +73,20 @@ test('threshold is 85% and offline rows never expose stale load readings', () =>
 	expect(cards[3].availableActions).toEqual([]);
 	expect(cards[3].lastSeenAt).toBe(1797750000000);
 	expect(countByStatus(cards)).toEqual({ online: 1, draining: 1, paused: 1, offline: 1 });
+	expect(summarizeComputers(cards)).toBe('3 online · 1 offline · 3 of 6 test slots in use');
 	expect(determineAvailability(offlineRow).status).toBe('offline');
 	expect(projectWhatRuns(onlineRow).testSlotsLabel).toBe('1 / 2');
 	expect(projectWhatRuns(offlineRow).testSlotsLabel).toBe('0');
+	const native = fromHomeComputers(
+		[
+			{ name: 'm1', status: 'busy', testRunnerCount: 1, agentCount: 2, resources: { cores: 8 } },
+			{ name: 'm2', status: 'offline', utilization: { actual: { cpu: 99, ram: 99 } } }
+		],
+		'2026-12-20T14:00:00Z'
+	);
+	expect(native[0].canControl).toBe(false);
+	expect(native[1].load).toEqual({ cpu: null, memory: null, disk: null });
+	expect(summarizeComputers(native)).toBe('1 online · 1 offline · 1 test running');
 });
 
 test('prepareControlIntent validates project scope and state availability', () => {

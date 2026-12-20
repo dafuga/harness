@@ -9,6 +9,7 @@ export interface HubComputersPageProps {
 	pendingAction?: ComputerModeAction | null;
 	summary?: string | null;
 	lastUpdatedLabel?: string | null;
+	readOnly?: boolean;
 	onRefresh?: () => void;
 	onModeIntent?: (computer: ComputerCard, action: ComputerModeAction) => void;
 }

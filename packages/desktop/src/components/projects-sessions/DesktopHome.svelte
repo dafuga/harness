@@ -12,6 +12,9 @@
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HubBuiltReminders from '$hub/components/projects-sessions/HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
+	import HubComputersPage from '$hub/built/pages/HubComputersPage.svelte';
+	import { fromHomeComputers } from '$hub/lib/factories/ComputersFactory';
+	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import {
@@ -114,7 +117,11 @@
 			{vaultPending}
 			vaultError={vaultIssue}
 			pageHeaders={['tasks', 'reminders']}
-			pageOverrides={{ tasks: builtTasks, reminders: builtReminders }}
+			pageOverrides={{
+				tasks: builtTasks,
+				reminders: builtReminders,
+				...({ computers: builtComputers } as Partial<Record<HubPageId, typeof builtReminders>>)
+			}}
 		>
 			{#snippet accountPanel()}{@render accountMenu()}{/snippet}
 		</HubPersonalWorkspace>
@@ -123,6 +130,18 @@
 	<!-- prettier-ignore -->
 	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} send={source.send} receipt={source.receipt} reload={() => { void source.sync(); void workspace.loadProjects(); }} {close} />{/if}
 </hx-div>
+{#snippet builtComputers()}
+	<HubComputersPage
+		computers={fromHomeComputers(
+			source.home?.liveOverview?.machines ?? [],
+			source.home?.liveOverview?.readAt
+		)}
+		loading={!source.settled}
+		readOnly
+		onRefresh={() => void source.sync()}
+	/>
+{/snippet}
+
 {#snippet builtReminders({ scope }: { scope: HubScope })}
 	<HubBuiltReminders
 		runs={source.home ? [...source.home.scheduled,...(source.home.overdue??[]).filter(job=>job.recurring)] : null}

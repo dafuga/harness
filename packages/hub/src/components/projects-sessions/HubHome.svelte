@@ -10,7 +10,7 @@
 	import type { ProjectSummary } from 'collaboration';
 	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
@@ -32,6 +32,9 @@
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
+	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
+	import { fetchComputers, prepareControlIntent, sendComputerModeIntent } from '../../lib/factories/ComputersFactory';
+	import type { ComputerCard, ComputerModeAction, ComputerModeErrorCode } from '../../lib/factories/ComputersFactory.types';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
@@ -50,6 +53,8 @@
 	let projectSnapshots = $state<Record<string, ProjectSnapshot>>({});
 	const projectFlights = new SvelteMap<string, Promise<ProjectSnapshot>>();
 	let projectError = $state(false);
+	let computersState = $state<{ actor?: string; rows: ComputerCard[]; loading: boolean; error: { code: ComputerModeErrorCode; message: string } | null }>({ rows: [], loading: false, error: null });
+	let computerPending = $state<{ id: string; action: ComputerModeAction } | null>(null);
 	let flight = 0;
 	let opener: HTMLElement | null = null;
 	const home = $derived(source.home);
@@ -166,8 +171,28 @@
 		source.setControlled(result.controlled);
 		source.refresh();
 	}
+	const loadComputers = async () => {
+		const actor = session.actor?.id;
+		if (!actor || !home?.granted) return;
+		const keep = computersState.actor === actor ? computersState.rows : [];
+		computersState = { actor, rows: keep, loading: true, error: null };
+		const res = await fetchComputers();
+		if (actor === session.actor?.id) computersState = res.ok ? { actor, rows: res.computers, loading: false, error: null } : { actor, rows: keep, loading: false, error: res.error ?? { code: 'COMPUTER_OFFLINE', message: 'Could not load computers.' } };
+	};
+	const changeComputerMode = async (card: ComputerCard, action: ComputerModeAction) => {
+		const prep = prepareControlIntent(card, action);
+		if (!prep.ok) return void (computersState = { ...computersState, error: { code: prep.code, message: prep.error } });
+		computerPending = { id: card.id, action };
+		const res = await sendComputerModeIntent(prep.intent);
+		computerPending = null;
+		if (!res.ok) computersState = { ...computersState, error: { code: res.code, message: res.error } };
+		else await loadComputers();
+	};
+	$effect(() => { const granted = Boolean(session.actor?.id && home?.granted); untrack(() => (granted ? void loadComputers() : (computersState = { rows: [], loading: false, error: null }))); });
 </script>
 
+<!-- prettier-ignore -->
+{#snippet builtComputers()}<HubComputersPage computers={computersState.actor === session.actor?.id ? computersState.rows : []} loading={computersState.loading} errorCode={computersState.error?.code ?? null} errorMessage={computersState.error?.message ?? null} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
@@ -176,22 +201,7 @@
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->
 		<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
-		<HubPersonalWorkspace
-			accountId={session.actor?.id}
-			accountName={session.actor?.name}
-			bind:this={workspace}
-			{readProject}
-			readExplorer={async () => explorerParts(await api.get('/api/explore'))}
-			{view}
-			personal={personal.snapshot}
-			actions={personal.actions}
-			{open}
-			send={source.send}
-			receipt={source.receipt}
-			{initialPage}
-			pageHeaders={['tasks', 'reminders']}
-			pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
-		>
+		<HubPersonalWorkspace accountId={session.actor?.id} accountName={session.actor?.name} bind:this={workspace} {readProject} readExplorer={async () => explorerParts(await api.get('/api/explore'))} {view} personal={personal.snapshot} actions={personal.actions} {open} send={source.send} receipt={source.receipt} {initialPage} pageHeaders={['tasks', 'reminders']} pageOverrides={{ reminders: builtReminders, tasks: builtTasks, ...({ computers: builtComputers } as Partial<Record<HubPageId, typeof builtReminders>>) }}>
 			{#snippet accountPanel()}<AccountMenu />{/snippet}
 			{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
 		</HubPersonalWorkspace>

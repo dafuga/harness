@@ -22,6 +22,18 @@ export interface ComputerLoadMetrics {
 	disk: number | null;
 }
 
+export interface ComputerLoadDetails {
+	memoryUsedGb?: number | null;
+	memoryTotalGb?: number | null;
+	diskFreeGb?: number | null;
+}
+
+export interface ComputerSessionEntry {
+	key: string;
+	title: string;
+	origin?: string | null;
+}
+
 export interface ComputerWorkloadPart {
 	id: string;
 	role?: string;
@@ -42,6 +54,11 @@ export interface ComputerProjectionRow {
 	online: boolean;
 	lastSeenAt: number | null;
 	load: ComputerLoadMetrics;
+	loadDetails?: ComputerLoadDetails;
+	description?: string | null;
+	system?: string | null;
+	reasons?: readonly string[];
+	sessions?: readonly ComputerSessionEntry[];
 	activeAgents: number;
 	activeTests: number;
 	testSlots: ComputerTestSlots;
@@ -49,13 +66,31 @@ export interface ComputerProjectionRow {
 	timersOwned: readonly string[];
 }
 
+export interface HomeComputerInput {
+	name: string;
+	status: 'ok' | 'busy' | 'overloaded' | 'offline';
+	reasons?: readonly string[];
+	agentCount?: number;
+	testRunnerCount?: number;
+	utilization?: { actual: { cpu: number | null; ram: number } };
+	resources?: {
+		ramAvailableMB?: number;
+		ramTotalMB?: number;
+		cores?: number;
+		diskFreeGB?: number;
+	};
+	sessions?: readonly ComputerSessionEntry[];
+}
+
 export interface ComputerWorkloadSummary {
 	computerId: string;
 	activeAgents: number;
 	activeTests: number;
+	testSlots: ComputerTestSlots;
 	testSlotsLabel: string;
 	testParts: readonly ComputerWorkloadPart[];
 	timersOwned: readonly string[];
+	sessions: readonly ComputerSessionEntry[];
 }
 
 export interface ComputerCard {
@@ -69,6 +104,13 @@ export interface ComputerCard {
 	takesWork: boolean;
 	lastSeenAt: number | null;
 	load: ComputerLoadMetrics;
+	loadDetails?: ComputerLoadDetails;
+	description?: string | null;
+	system?: string | null;
+	reasons?: readonly string[];
+	leftCount: number;
+	slotLine: string;
+	canControl: boolean;
 	workload: ComputerWorkloadSummary;
 	availableActions: readonly ComputerModeAction[];
 	warningMetrics: readonly ('cpu' | 'memory' | 'disk')[];
