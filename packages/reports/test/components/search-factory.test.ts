@@ -157,3 +157,10 @@ test('reports no matches with suggestion and surfaces index-behind notice', asyn
 	expect(missing.notice).toBe(SEARCH_NO_MATCHES_NOTICE);
 	expect(missing.groups).toEqual([]);
 });
+
+test('matches diacritics and boosts tasks ahead of equal-match parts', () => {
+	const taskHit: SearchResultItem = { id: 't-e', kind: 'tasks', title: 'Élan launch' };
+	const partHit: SearchResultItem = { id: 'p-e', kind: 'parts', title: 'Elan launch' };
+	expect(scoreSearchMatch(taskHit, 'elan')).toBeGreaterThan(scoreSearchMatch(partHit, 'elan'));
+	expect(scoreSearchMatch(taskHit, 'ÉLAN')).toBe(scoreSearchMatch(taskHit, 'elan'));
+});

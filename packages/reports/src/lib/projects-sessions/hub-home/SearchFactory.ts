@@ -42,6 +42,9 @@ export const isSearchKind = (v: unknown): v is SearchKind =>
 	typeof v === 'string' && (SEARCH_KINDS as readonly string[]).includes(v);
 const optString = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
 const trimField = (v: Record<string, unknown>, k: string): string => (optString(v[k]) ?? '').trim();
+const SAFE_ACTION_RE = /^(task|proj|app|part|plan|scm|apo|agent|computer|srem|sjob|vreq|go):[^\r\n]+$/;
+export const foldSearchText = (s: string): string =>
+	String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const copyFields = (
 	t: SearchResultItem,
 	s: SearchResultItem,
@@ -51,31 +54,28 @@ const copyFields = (
 };
 /** Vault entries expose name and safe metadata only; never secret values, URLs, or notes. */
 export function sanitizeSearchResultItem(item: SearchResultItem): SearchResultItem {
-	const base: SearchResultItem = {
-		id: String(item.id),
-		kind: item.kind,
-		title: String(item.title ?? '').trim()
-	};
+	const base: SearchResultItem = { id: String(item.id), kind: item.kind, title: String(item.title ?? '').trim() };
 	copyFields(base, item, ['project', 'route', 'updatedAt']);
+	if (item.action && SAFE_ACTION_RE.test(item.action)) base.action = item.action;
 	if (typeof item.score === 'number' && Number.isFinite(item.score)) base.score = item.score;
 	if (item.kind !== 'vault') copyFields(base, item, ['subtitle', 'snippet', 'status']);
 	return base;
 }
 
 export function scoreSearchMatch(item: SearchResultItem, query: string): number {
-	const norm = query.trim().toLowerCase();
+	const norm = foldSearchText(query.trim());
 	if (!norm) return 1;
-	const title = item.title.toLowerCase();
+	const title = foldSearchText(item.title);
 	const tokens = norm.split(/\s+/).filter(Boolean);
-	const hay =
-		item.kind === 'vault'
-			? title
-			: [title, item.subtitle, item.project, item.snippet].filter(Boolean).join(' ').toLowerCase();
+	const hay = item.kind === 'vault'
+		? title
+		: foldSearchText([title, item.subtitle, item.project, item.snippet].filter(Boolean).join(' '));
 	if (!tokens.every((token) => hay.includes(token))) return 0;
-	if (title === norm) return 100;
-	if (title.startsWith(norm)) return 80;
-	if (title.includes(norm)) return 60;
-	return tokens.every((token) => title.includes(token)) ? 40 : 20;
+	const boost = item.kind === 'tasks' ? 20 : 0;
+	if (title === norm) return 100 + boost;
+	if (title.startsWith(norm)) return 80 + boost;
+	if (title.includes(norm)) return 60 + boost;
+	return (tokens.every((token) => title.includes(token)) ? 40 : 20) + boost;
 }
 
 function compareRankedItems(a: SearchResultItem, b: SearchResultItem): number {
@@ -126,17 +126,23 @@ const SAFE_OPENED_ROUTE = /^\/(?![/\\])[^\r\n\\]*$/;
 /** Returns true only for safe relative internal Hub routes (no scheme, protocol-relative, or backslash). */
 export const isSafeSearchRoute = (route?: string): route is string =>
 	Boolean(route && SAFE_OPENED_ROUTE.test(route.trim()) && !route.includes('://'));
+const safeAction = (raw?: string): string | undefined => {
+	const v = raw?.trim();
+	return v && SAFE_ACTION_RE.test(v) ? v : undefined;
+};
+const optMeta = (v: Record<string, unknown>) => {
+	const project = optString(v.project);
+	const route = optString(v.route)?.trim();
+	const action = safeAction(optString(v.action));
+	return { ...(project ? { project } : {}), ...(isSafeSearchRoute(route) ? { route } : {}), ...(action ? { action } : {}) };
+};
 function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	if (!raw || typeof raw !== 'object') return null;
 	const v = raw as Record<string, unknown>;
 	const id = trimField(v, 'id');
 	const title = trimField(v, 'title');
 	if (!isSearchKind(v.kind) || !id || !title) return null;
-	const out: SearchOpenedItem = { id, kind: v.kind, title, openedAt: optString(v.openedAt) ?? '' };
-	if (optString(v.project)) out.project = optString(v.project);
-	const route = optString(v.route)?.trim();
-	if (isSafeSearchRoute(route)) out.route = route;
-	return out;
+	return { id, kind: v.kind, title, openedAt: optString(v.openedAt) ?? '', ...optMeta(v) };
 }
 
 export function loadOpenedLast(
