@@ -148,11 +148,14 @@ async function saveFeedback(
 	{ id, text }: HomeChatInput,
 	fetcher: typeof fetch
 ): Promise<HomeChatReceipt> {
+	// Tracker matches words anywhere in the title. Keep design context in the same journal write.
+	const title = text.replace(/^\[Hub design · \/[a-z-]*\] (?=\S)/, '');
+	const notes = title === text ? undefined : text;
 	try {
 		const response = await fetcher('http://127.0.0.1:7701/items', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ title: text, agent: 'harness', owner: 'Hub feedback' })
+			body: JSON.stringify({ title, notes, agent: 'harness', owner: 'Hub feedback' })
 		});
 		if (response.status === 201) {
 			const result = z
@@ -160,12 +163,14 @@ async function saveFeedback(
 					id: z.string().min(1),
 					agent: z.literal('harness'),
 					title: z.string(),
+					notes: z.string().nullish(),
 					notes_log: z.array(z.object({ text: z.string() })).optional()
 				})
 				.refine(
 					(task) =>
-						task.title === text ||
-						task.notes_log?.some((entry) => entry.text === 'Original title: ' + text)
+						(notes === undefined || task.notes === notes) &&
+						(task.title === title ||
+							task.notes_log?.some((entry) => entry.text === 'Original title: ' + title))
 				)
 				.safeParse(await response.json());
 			if (result.success) return { id, status: 'sent', messageId: result.data.id };
