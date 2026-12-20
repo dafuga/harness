@@ -47,13 +47,12 @@ function addNote(w: ReturnType<typeof detachedWorld>, id: string, text: string) 
 	w.store.appendLocal({ itemId: id, fields: { 'note+': text } });
 }
 
-test('classifier maps each #4983 replay detail to its kind and harbor-mbp-2 route', () => {
+test('classifier maps each #4983 replay detail to its kind and safe default route', () => {
 	for (const [detail, kind] of replayDetails) {
-		expect(classifyCheckExecutionContext(detail)).toMatchObject({
-			kind,
-			routeHost: 'harbor-mbp-2'
-		});
-		expect(classifyCheckExecutionContext(detail)?.route).toContain('harbor-mbp-2');
+		const host = kind === 'lease-rejected' ? 'daniel-primary-mbp' : 'harbor-mbp-2';
+		const context = classifyCheckExecutionContext(detail);
+		expect(context).toMatchObject({ kind, routeHost: host });
+		expect(context?.route).toContain(host);
 	}
 	expect(classifyCheckExecutionContext(blockedNote(replayDetails[1][0], REQUEST))).toMatchObject({
 		kind: 'host-routing'
@@ -161,34 +160,29 @@ test('deadline missed unacknowledged escalates exactly once; ack and resume do n
 		addNote(w, id, blockedNote(replayDetails[3][0], REQUEST, 'lease-rejected'));
 		await w.act(id, 'block', { reason: 'waiting on the shared check' });
 	};
+	const host = (id: string) => getCheckHandoff(w.store.database, id)?.route_host;
+	w.report('harbor-mbp-2');
 	await handOff('esc00001');
-	expect(
-		sweepCheckHandoffs(w.store, w.now()).find(({ itemId }) => itemId === 'esc00001')
-	).toMatchObject({
-		action: 'waiting'
-	});
+	expect(host('esc00001')).toBe('harbor-mbp-2');
+	const sweep = () => sweepCheckHandoffs(w.store, w.now()).find((row) => row.itemId === 'esc00001');
+	expect(sweep()?.action).toBe('waiting');
 	w.advance(overdueRecheckMs + minute);
-	expect(
-		sweepCheckHandoffs(w.store, w.now()).find(({ itemId }) => itemId === 'esc00001')
-	).toMatchObject({ action: 'escalated' });
+	w.report('dcnuc3');
+	expect(sweep()?.action).toBe('escalated');
+	expect(host('esc00001')).toBe('dcnuc3');
 	sweepCheckHandoffs(w.store, w.now());
 	const escalated = w.alertsFor('esc00001', checkHandoffAlertKind);
 	expect(escalated).toHaveLength(2);
 	expect(escalated[1].reason).toContain('deadline missed');
 	expect(escalated[1].reason).toContain('Owner: Chief of Staff.');
-	expect(escalated[1].reason).toContain('harbor-mbp-2');
+	expect(escalated[1].reason).toContain('dcnuc3');
+	w.report('daniel-primary-mbp');
 
 	await handOff('ack00001');
-	const ackAlert = Object.values(readWatchdogAlerts(w.store)).find(
-		(alert) => alert.item_id === 'ack00001' && alert.kind === checkHandoffAlertKind
-	)!;
-	expect(
-		acknowledgeCosReceipt(
-			w.store,
-			cosReceiptReference(ackAlert),
-			Object.values(readWatchdogAlerts(w.store))
-		)
-	).toBe(true);
+	expect(host('ack00001')).toBe('daniel-primary-mbp');
+	const alerts = Object.values(readWatchdogAlerts(w.store));
+	const ackAlert = w.alertsFor('ack00001', checkHandoffAlertKind)[0];
+	expect(acknowledgeCosReceipt(w.store, cosReceiptReference(ackAlert), alerts)).toBe(true);
 	w.advance(overdueRecheckMs + minute);
 	sweepCheckHandoffs(w.store, w.now());
 	expect(w.alertsFor('ack00001', checkHandoffAlertKind)).toHaveLength(1);
