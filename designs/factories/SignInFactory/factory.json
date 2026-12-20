@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "name": "SignInFactory",
+  "summary": "Pure client helper in packages/hub/src/lib/factories/SignInFactory.ts projecting the next sign-in screen from status and email-proof state and normalizing device approval codes for LoginPanel.svelte and NativeApproval.svelte, with no network IO, storage writes, or outside actions.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "status",
+      "request"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "project-sign-in-screen",
+      "summary": "Project the next screen with signInState(status, hasEmailProof): checking when status is null or undefined, signed-in when status.actor exists, unavailable when configured is false or clientId is missing, email-proof when hasEmailProof is true, and google with clientId otherwise.",
+      "kind": "code",
+      "inputs": [
+        "status",
+        "hasEmailProof"
+      ],
+      "outputs": [
+        "screen"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "normalize-device-approval",
+      "summary": "Normalize a device approval code with deviceApproval(request, code, blocked) into XXXX-XXXX for pending requests, returning null when blocked, not pending, or malformed.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "code",
+        "blocked"
+      ],
+      "outputs": [
+        "approvalCode"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "status",
+        "type": "object",
+        "description": "Sign-in status, or null or undefined while checking; may carry actor, configured, and clientId."
+      },
+      {
+        "name": "hasEmailProof",
+        "type": "boolean",
+        "description": "True when email proof is pending; never start another Google challenge while email proof is pending."
+      },
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Device approval request with state reading, pending, approved, expired, or unavailable."
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "description": "Device code matching [A-HJ-NP-Z2-9]{4}[- ]?[A-HJ-NP-Z2-9]{4} before normalization."
+      },
+      {
+        "name": "blocked",
+        "type": "boolean",
+        "description": "True when device approval is blocked."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "screen",
+        "type": "string",
+        "description": "Next screen: checking, signed-in, unavailable, email-proof, or google with clientId."
+      },
+      {
+        "name": "approvalCode",
+        "type": "string|null",
+        "description": "Normalized XXXX-XXXX device approval code, or null when blocked, not pending, or malformed."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAVAILABLE",
+        "when": "Configured is false, clientId is missing, or an error or refusal occurs."
+      },
+      {
+        "code": "NULL_APPROVAL_CODE",
+        "when": "Device approval is blocked, the request is not pending, or the code is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "checking",
+    "terminal": [
+      "signed-in",
+      "unavailable"
+    ],
+    "nodes": [
+      {
+        "id": "checking",
+        "description": "Status is null or undefined; the sign-in screen has not been projected yet."
+      },
+      {
+        "id": "signed-in",
+        "description": "status.actor exists."
+      },
+      {
+        "id": "unavailable",
+        "description": "Configured is false, clientId is missing, email-proof is cancelled, or an error or refusal occurred."
+      },
+      {
+        "id": "email-proof",
+        "description": "hasEmailProof is true; email proof is pending and no new Google challenge is started."
+      },
+      {
+        "id": "google",
+        "description": "Sign-in is available with clientId and no email proof is pending."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "checking",
+        "to": "unavailable",
+        "on": "configured is false or clientId is missing, or an error occurs"
+      },
+      {
+        "from": "checking",
+        "to": "google",
+        "on": "status is present and configured with clientId, actor is absent, and hasEmailProof is false"
+      },
+      {
+        "from": "checking",
+        "to": "email-proof",
+        "on": "hasEmailProof is true"
+      },
+      {
+        "from": "checking",
+        "to": "signed-in",
+        "on": "status.actor exists"
+      },
+      {
+        "from": "google",
+        "to": "email-proof",
+        "on": "hasEmailProof becomes true"
+      },
+      {
+        "from": "google",
+        "to": "signed-in",
+        "on": "status.actor exists"
+      },
+      {
+        "from": "google",
+        "to": "unavailable",
+        "on": "configured becomes false, clientId is missing, or an error occurs"
+      },
+      {
+        "from": "email-proof",
+        "to": "signed-in",
+        "on": "status.actor exists"
+      },
+      {
+        "from": "email-proof",
+        "to": "unavailable",
+        "on": "email-proof is cancelled, or an error or refusal occurs"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sign-in-screen-projection",
+      "steps": [
+        "project-sign-in-screen"
+      ],
+      "description": "Project the LoginPanel sign-in screen from status and hasEmailProof."
+    },
+    {
+      "name": "device-approval-normalization",
+      "steps": [
+        "normalize-device-approval"
+      ],
+      "description": "Normalize the NativeApproval device code for pending requests, or return null."
+    }
+  ],
+  "failures": [
+    {
+      "action": "project-sign-in-screen",
+      "failure": "status is null or undefined",
+      "handling": "Project the checking screen with no fallback to sample data."
+    },
+    {
+      "action": "project-sign-in-screen",
+      "failure": "configured is false or clientId is missing, or an error or refusal occurs",
+      "handling": "Project the unavailable screen with no fallback to sample data."
+    },
+    {
+      "action": "normalize-device-approval",
+      "failure": "blocked is true, the request is not pending, or the code is malformed",
+      "handling": "Return a null approval code with no fallback to sample data."
+    }
+  ],
+  "data": [
+    {
+      "name": "signin-projection",
+      "owner": "SignInFactory",
+      "fields": [
+        "screen",
+        "approvalCode"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
