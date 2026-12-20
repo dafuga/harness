@@ -13,15 +13,15 @@ function escapeLabel(text: string): string {
 	return text.replace(/"/g, "'");
 }
 
+function stepKindLabel(step: FactoryStep): string {
+	if (step.kind === 'ai') return `ai: ${step.ai.model}`;
+	if (step.kind === 'call-factory') return `factory: ${step.callFactory.factory}`;
+	return 'code';
+}
+
 function renderStepNode(step: FactoryStep): string {
 	const nodeId = sanitizeId(step.id);
-	const kindLabel =
-		step.kind === 'ai'
-			? `ai: ${step.ai.model}`
-			: step.kind === 'call-factory'
-				? `factory: ${step.callFactory.factory}`
-				: 'code';
-	const label = escapeLabel(`${step.id} (${kindLabel}) · ${step.placement}`);
+	const label = escapeLabel(`${step.id} (${stepKindLabel(step)}) · ${step.placement}`);
 	if (step.kind === 'ai') return `${nodeId}(["${label}"])`;
 	if (step.kind === 'call-factory') return `${nodeId}[["${label}"]]`;
 	return `${nodeId}["${label}"]`;

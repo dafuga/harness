@@ -34,22 +34,35 @@ function pinnedHubOrigin(value: string | undefined): string | null | { error: st
 	}
 }
 
-export function iosBuildPlan(args: string[]): IosBuildPlan | { error: string } {
+function parseHubOriginOption(
+	args: string[]
+): { error: string } | { hubOrigin: string | undefined; rest: string[] } {
 	const pin = args.indexOf('--hub-origin');
 	const hubOrigin = pin >= 0 ? args[pin + 1] : undefined;
-	const rest = pin >= 0 ? args.filter((_, index) => index !== pin && index !== pin + 1) : [...args];
+	const rest = pin >= 0 ? args.filter((_, i) => i !== pin && i !== pin + 1) : [...args];
 	const unknown = rest.find((item) => !known.includes(item) || item === '--hub-origin');
 	if (unknown) return { error: `Unknown option ${unknown}. Known: ${known.join(', ')}.` };
 	if (pin >= 0 && (!hubOrigin || hubOrigin.startsWith('--')))
 		return { error: '--hub-origin needs a value: the exact isolated Hub HTTPS origin.' };
-	const fixture = rest.includes('--fixture');
-	const release = rest.includes('--release');
+	return { hubOrigin, rest };
+}
+
+export function iosBuildPlan(args: string[]): IosBuildPlan | { error: string } {
+	const parsed = parseHubOriginOption(args);
+	if ('error' in parsed) return parsed;
+	const { hubOrigin, rest } = parsed;
+	const fixture = rest.includes('--fixture'),
+		release = rest.includes('--release');
 	if (fixture && release) return { error: fixtureNeedsDebug };
 	if (hubOrigin && release) return { error: hubOriginNeedsDebug };
 	const pinned = pinnedHubOrigin(hubOrigin);
 	if (pinned && typeof pinned === 'object') return pinned;
-	const configuration = release ? 'Release' : 'Debug';
-	return { configuration, fixture, sync: rest.includes('--sync'), hubOrigin: pinned };
+	return {
+		configuration: release ? 'Release' : 'Debug',
+		fixture,
+		sync: rest.includes('--sync'),
+		hubOrigin: pinned
+	};
 }
 
 /**

@@ -74,10 +74,7 @@ export class CapacitorEnvironmentAdapter {
 	connect(): Environment {
 		const plugin = this.plugin;
 		const computer = new CapacitorBridgeAdapter({ plugin });
-		const note = (status: RemoteNativeStatus) => {
-			computer.allow(status);
-			return status;
-		};
+		const note = (status: RemoteNativeStatus) => (computer.allow(status), status);
 		const phone: RemoteMobileControl = {
 			status: async () => note(await plugin.status()),
 			disconnect: async () => note(await plugin.disconnect()),
@@ -87,7 +84,6 @@ export class CapacitorEnvironmentAdapter {
 		if (this.account) offerAccountComputers(phone, plugin, note);
 		offerVault(phone);
 		const tracker = phoneTrackerTools(plugin);
-
 		const local = {
 			kind: 'capacitor',
 			local: false,
@@ -97,8 +93,7 @@ export class CapacitorEnvironmentAdapter {
 		} as const;
 		if (!this.account) return { ...local, bridge: mac };
 		const account = new CapacitorAccountAdapter({ plugin: this.account });
-		const cloud = account.connect();
-		const bridge = new CapacitorProjectsService({ cloud, mac }).connect();
+		const bridge = new CapacitorProjectsService({ cloud: account.connect(), mac }).connect();
 		return {
 			...local,
 			trackerHome: { ...local.trackerHome, outgoing: account.outgoing },

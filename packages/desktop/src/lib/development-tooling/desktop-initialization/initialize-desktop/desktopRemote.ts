@@ -19,6 +19,27 @@ import { createHomeReads, shareHomeSources } from '../tracker-overview-publisher
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
 
+function phoneWriteConfig() {
+	const device = process.env.HARNESS_TRACKER_PHONE_WRITE_DEVICE?.trim();
+	const token = process.env.HARNESS_TRACKER_PHONE_WRITE_TOKEN;
+	return device && token ? { device, token } : undefined;
+}
+
+function startRemoteLifecycle(
+	remote: RemoteHostService,
+	screen: { locked?: boolean },
+	cancelLocal: DesktopRemoteOptions['cancelLocal']
+) {
+	const lifecycle = new RemoteLifecycleService({
+		power: { on: (event, listener) => powerMonitor.on(event as 'suspend', listener) },
+		host: remote,
+		cancelLocal,
+		screen: (locked) => ((screen.locked = locked), remote.screen(locked))
+	});
+	lifecycle.start();
+	return lifecycle;
+}
+
 /** Owns the Mac's relay connection and power events for the lifetime of the main process. */
 export function desktopRemote(options: DesktopRemoteOptions) {
 	const { directory, origin, sessionFile, stores } = options;
@@ -27,8 +48,6 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		registration = new RemoteRegistrationAdapter({ origin, credentials: () => hosted.read() }),
 		sockets = new RelaySocketAdapter(),
 		screen: { locked?: boolean } = {};
-	const phoneWriteDevice = process.env.HARNESS_TRACKER_PHONE_WRITE_DEVICE?.trim();
-	const phoneWriteToken = process.env.HARNESS_TRACKER_PHONE_WRITE_TOKEN;
 	const home = createHomeSnapshotReader(
 		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
 		liveQuotaSources()
@@ -66,24 +85,12 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),
-			trackerWrite:
-				phoneWriteDevice && phoneWriteToken
-					? { device: phoneWriteDevice, token: phoneWriteToken }
-					: undefined
+			trackerWrite: phoneWriteConfig()
 		},
 		locked: () => screen.locked
 	});
 	remote.onStatus(options.onStatus);
-	const lifecycle = new RemoteLifecycleService({
-		power: { on: (event, listener) => powerMonitor.on(event as 'suspend', listener) },
-		host: remote,
-		cancelLocal: options.cancelLocal,
-		screen: (locked) => {
-			screen.locked = locked;
-			remote.screen(locked);
-		}
-	});
-	lifecycle.start();
+	const lifecycle = startRemoteLifecycle(remote, screen, options.cancelLocal);
 	return { remote, lifecycle, home, homeChat, personalTasks };
 }
 
