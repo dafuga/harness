@@ -36,6 +36,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	GatewayServerFactory: ['/api/[...path]'],
+	ComputersServerFactory: ['/api/computers', '/api/computers/[id]/mode'],
 	TasksServerFactory: [
 		'/api/hub-personal',
 		'/api/tracker-overview',
@@ -57,6 +58,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 
 const WIRED_API_FACTORY_NAMES = new Set([
 	'GatewayServerFactory',
+	'ComputersServerFactory',
 	'TimelinesServerFactory',
 	'PrototypesServerFactory',
 	'SchedulesServerFactory',
