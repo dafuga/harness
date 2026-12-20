@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T19:20:50.954Z","name":"hub-project-aliases","goal":"Collapse duplicate Harness and imported project chips with canonical titles","template":"bug-fix","templateLineage":["bug-fix"]}

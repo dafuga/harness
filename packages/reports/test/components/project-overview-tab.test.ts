@@ -107,6 +107,9 @@ const orionFixture: Partial<typeof view> = {
 test('Projects shows Overview scoped to the selected Tracker project', () => {
 	const html = render(ProjectsPage, { props: { view: { ...view, ...orionFixture } } }).body;
 	expect(html).toMatch(/Orion: Needs you · 2 need you.*Choose a project/s);
+	expect(html).toMatch(
+		/Project sections.*Factories.*Platforms.*aria-pressed="true"[^>]*>Overview/s
+	);
 	for (const label of [
 		'Needs you',
 		'In progress',
@@ -119,7 +122,7 @@ test('Projects shows Overview scoped to the selected Tracker project', () => {
 		'Opus · working'
 	])
 		expect(html).toContain(label);
-	for (const label of ['Finished Orion task', 'Elsewhere plan', '99', 'Find a part', 'Factories'])
+	for (const label of ['Finished Orion task', 'Elsewhere plan', '99', 'Find a part'])
 		expect(html).not.toContain(label);
 });
 
