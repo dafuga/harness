@@ -1,3 +1,11 @@
+import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
+import { createHomeSnapshotReader } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeSnapshotReader';
+import { buildAddTaskMessage } from '../../src/components/projects-sessions/builtTasksDuetActions';
+import { projectTaskBoard } from '../../src/lib/factories/TasksFactory';
+import type { BrowserComputerService } from '../../src/services/networking-security/BrowserComputerService';
+import { LinkedHomeService } from '../../src/services/networking-security/LinkedHomeService';
+import type { BrowserApi } from '../../src/utils/browserApi';
+import { artwork, liveTracker } from '../support/liveTracker';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { recordedTracker, type RecordedTracker } from '../support/recordedTracker';
 import { recordedMacAnswer } from '../support/recordedTrackerMac';
@@ -150,4 +158,45 @@ describe('what the Mac reports about work that is not simply running', () => {
 		expect(JSON.stringify(answer.liveOverview)).not.toContain(secret.item_id);
 		expect(answer.liveOverview?.hiddenRuns).toBe(1);
 	});
+});
+
+test('Work composer writes once and a fresh linked Home read returns the task to TasksFactory', async () => {
+	const isolated = liveTracker();
+	vi.stubGlobal('fetch', isolated.fetcher);
+	const read = createHomeSnapshotReader(undefined, []);
+	const write = createHomeChatWriter(isolated.fetcher);
+	const wire = (value: unknown) => JSON.parse(JSON.stringify(value));
+	const connection = {
+		home: async () => wire(await read()),
+		chat: async (input: unknown) => wire(await write(wire(input), 'web')),
+		close: () => undefined
+	} as unknown as BrowserComputerService;
+	const api = {
+		get: async () => ({ computers: [{ hostId: 'a'.repeat(64), name: 'Mac', online: true }] })
+	} as unknown as BrowserApi;
+	const home = new LinkedHomeService(api, 'actor', () => connection);
+	try {
+		isolated.store.appendLocal({ itemId: 'owned1', fields: artwork });
+		const title = 'Check the release notes';
+		const message = buildAddTaskMessage(title, 'harness', 'work')!;
+		expect(await home.chat(message)).toBeNull();
+		await home.read();
+		const receipt = { id: message.id, status: 'sent' };
+		expect(await home.chat(message)).toEqual(receipt);
+		expect(await home.chat(message)).toEqual(receipt);
+		const { snapshot } = await home.read();
+		const liveOverview = snapshot?.liveOverview;
+		expect(liveOverview?.board).toBeDefined();
+		const tasks = projectTaskBoard(
+			{ scope: 'work', liveOverview, openAsks: [], pastDue: [], schedule: [], now: now() },
+			{ doneIds: [], answeredIds: [], localReplies: {} }
+		);
+		expect(tasks.filter((task) => task.title === title)).toMatchObject([
+			{ project: 'harness', scope: 'work' }
+		]);
+		expect(isolated.asked).not.toContain('/messages');
+	} finally {
+		home.close();
+		isolated.close();
+	}
 });
