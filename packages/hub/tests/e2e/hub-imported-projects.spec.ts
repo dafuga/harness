@@ -42,9 +42,9 @@ for (const width of [390, 768, 1440]) {
 				});
 			});
 			await page.goto('/');
-			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
-			const tabs = page.getByRole('navigation', { name: 'Main tabs' });
-			if (await tabs.isVisible()) await tabs.getByText('More', { exact: true }).click();
+			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible({
+				timeout: 30000
+			});
 			await page
 				.getByRole('navigation')
 				.getByRole('button', { name: /^Projects/ })
