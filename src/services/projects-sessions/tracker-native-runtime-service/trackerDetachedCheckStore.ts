@@ -42,8 +42,23 @@ function validated(input: DetachedCheckInput, now: number) {
 		throw new TypeError('Detached check handoff requires a valid PR number');
 	const head = pinnedHead(input.head);
 	const reason =
-		trimmed(input.reason) ?? detachedCheckBlockReason({ requestId, pr: input.pr, owner });
-	return { owner, requestId, head, reason, recheckAt: input.recheckAt ?? now + 2 * hour };
+		trimmed(input.reason) ??
+		detachedCheckBlockReason({
+			requestId,
+			pr: input.pr,
+			owner,
+			verificationOnly: input.verificationOnly
+		});
+	const verificationOnly =
+		input.verificationOnly ?? parseDetachedCheckHandoff(reason)?.verificationOnly ?? false;
+	return {
+		owner,
+		requestId,
+		head,
+		reason,
+		verificationOnly,
+		recheckAt: input.recheckAt ?? now + 2 * hour
+	};
 }
 
 function prerequisitesText(input: DetachedCheckInput, valid: ReturnType<typeof validated>): string {
@@ -53,7 +68,9 @@ function prerequisitesText(input: DetachedCheckInput, valid: ReturnType<typeof v
 		input.pr ? `PR #${input.pr}` : '',
 		valid.head ? `at ${valid.head}` : '',
 		trimmed(input.githubRun) ? `GitHub ${trimmed(input.githubRun)}` : 'GitHub checks pending',
-		`owner ${valid.owner} owns merge readiness`
+		valid.verificationOnly
+			? `owner ${valid.owner} receives the verification result; no merge authority`
+			: `owner ${valid.owner} owns merge readiness`
 	]
 		.filter(Boolean)
 		.join(' ');
@@ -74,6 +91,7 @@ export function recordDetachedCheckHandoff(
 			repo: trimmed(input.repo)?.toLowerCase() ?? null,
 			pr: input.pr ?? null,
 			head: valid.head,
+			verificationOnly: valid.verificationOnly,
 			requestId: valid.requestId,
 			queueHost: trimmed(input.queueHost) ?? store.node,
 			queueHome: trimmed(input.queueHome) ?? null,
@@ -101,6 +119,7 @@ interface UpsertRow {
 	repo: string | null;
 	pr: number | null;
 	head: string | null;
+	verificationOnly: boolean;
 	requestId: string;
 	queueHost: string | null;
 	queueHome: string | null;
@@ -113,13 +132,14 @@ function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 	store.database
 		.prepare(
 			`INSERT INTO tracker_detached_checks(
-				item_id, owner, repo, pr, head, request_id, queue_host, queue_home, github_run,
+				item_id, owner, repo, pr, head, verification_only, request_id, queue_host, queue_home, github_run,
 				state, recheck_at, last_wakeup_key, last_alert_key, created_at, updated_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, NULL, NULL, ?, ?)
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?, NULL, NULL, ?, ?)
 			ON CONFLICT(item_id) DO UPDATE SET
 				owner = excluded.owner, repo = coalesce(excluded.repo, tracker_detached_checks.repo),
 				pr = coalesce(excluded.pr, tracker_detached_checks.pr),
 				head = coalesce(excluded.head, tracker_detached_checks.head),
+				verification_only = excluded.verification_only,
 				request_id = excluded.request_id, queue_host = excluded.queue_host,
 				queue_home = excluded.queue_home, github_run = excluded.github_run,
 				state = 'waiting', recheck_at = excluded.recheck_at,
@@ -131,6 +151,7 @@ function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 			row.repo,
 			row.pr,
 			row.head,
+			row.verificationOnly ? 1 : 0,
 			row.requestId,
 			row.queueHost,
 			row.queueHome,
@@ -162,7 +183,7 @@ export function backfillDetachedChecks(
 		.prepare(
 			`SELECT id, blocked_reason, blocked_owner, owner, repo FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
-			AND blocked_reason LIKE '%shared check%'`
+			AND blocked_reason LIKE '%shared%check%'`
 		)
 		.all() as BlockedHandoffRow[];
 	return rows.flatMap((row) => {
@@ -186,6 +207,7 @@ function backfillRow(
 		repo: row.repo,
 		pr: parsed.pr ?? null,
 		head: parsed.head ?? null,
+		verificationOnly: parsed.verificationOnly === true,
 		requestId: parsed.requestId,
 		queueHost: store.node,
 		queueHome: null,

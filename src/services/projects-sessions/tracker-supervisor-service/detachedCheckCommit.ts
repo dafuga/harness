@@ -112,7 +112,11 @@ function heldWake(
 		operation: {
 			itemId: record.item_id,
 			fields: {
-				'note+': `Detached verification passed for shared check ${record.request_id}${record.pr ? ` / PR #${record.pr}` : ''}; wakeup held: ${ctx.hold}. Owner ${record.owner} keeps merge ownership.`
+				'note+': `Detached verification passed for shared check ${record.request_id}${record.pr ? ` / PR #${record.pr}` : ''}; wakeup held: ${ctx.hold}. ${
+					record.verification_only === 1
+						? `Owner ${record.owner} receives the verification result only; no merge authority.`
+						: `Owner ${record.owner} keeps merge ownership.`
+				}`
 			}
 		}
 	};
@@ -151,7 +155,11 @@ function resumedWake(
 				launch_source: 'automatic',
 				launch_target: row.launch_target ?? row.computer,
 				launch_pick: null,
-				'note+': `Detached verification passed: shared check ${record.request_id}${record.pr ? ` and GitHub checks for PR #${record.pr}` : ''} passed${record.head ? ` at ${record.head}` : ''}${ctx.githubRun ? ` (${ctx.githubRun})` : ''}; resuming for ${record.owner} merge.`
+				'note+': `Detached verification passed: shared check ${record.request_id}${record.pr ? ` and GitHub checks for PR #${record.pr}` : ''} passed${record.head ? ` at ${record.head}` : ''}${ctx.githubRun ? ` (${ctx.githubRun})` : ''}; ${
+					record.verification_only === 1
+						? `verification-only result for ${record.owner} (no merge authority; PR-only scope unchanged).`
+						: `resuming for ${record.owner} merge.`
+				}`
 			}
 		}
 	};

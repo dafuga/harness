@@ -14,7 +14,11 @@ import {
 	REQUEST
 } from '../../support/trackerDetachedCheckFixture';
 
-function record(w: ReturnType<typeof detachedWorld>, itemId: string) {
+function record(
+	w: ReturnType<typeof detachedWorld>,
+	itemId: string,
+	extra: { verificationOnly?: boolean } = {}
+) {
 	return recordDetachedCheckHandoff(
 		w.store,
 		{
@@ -23,7 +27,8 @@ function record(w: ReturnType<typeof detachedWorld>, itemId: string) {
 			requestId: REQUEST,
 			repo: 'dafuga/harness',
 			pr: 2354,
-			head: HEAD
+			head: HEAD,
+			...extra
 		},
 		w.now()
 	);
@@ -96,6 +101,57 @@ test('a passed head with a live run is held and never relaunched', async () => {
 	expect(outcomes[0]).toMatchObject({ action: 'held' });
 	expect(outcomes[0].reason).toContain('live run #9101');
 	expect(await w.get('livedet1')).toMatchObject({ status: 'blocked' });
+});
+
+test('a verification-only pass persists the result on the owner without merge authority', async () => {
+	const w = detachedWorld();
+	w.seed('veronly1');
+	record(w, 'veronly1', { verificationOnly: true });
+	expect(getDetachedCheck(w.store.database, 'veronly1')).toMatchObject({ verification_only: 1 });
+	expect((await w.get('veronly1')).blocked_reason).toContain('no merge authority');
+	const port = portReturning(async () => ({
+		shared: 'passed',
+		github: { state: 'passed', head: HEAD }
+	}));
+	const outcomes = await sweepDetachedChecks(w.store, port, { now: w.now });
+	expect(outcomes[0]).toMatchObject({ itemId: 'veronly1', action: 'ready' });
+	const item = await w.get('veronly1');
+	expect(item).toMatchObject({ status: 'in_progress' });
+	const note = item.notes_log.at(-1).text;
+	expect(note).toContain('Detached verification passed');
+	expect(note).toContain('verification-only result for Chief of Staff');
+	expect(note).toContain('no merge authority');
+	expect(note).not.toContain('resuming for Chief of Staff merge');
+	const alerts = w.alertsFor('veronly1', detachedCheckAlertKind);
+	expect(alerts).toHaveLength(1);
+	expect(alerts[0].reason).toContain('no merge authority');
+	expect(alerts[0].reason).not.toContain('merge owner');
+	await sweepDetachedChecks(w.store, port, { now: w.now });
+	expect(w.alertsFor('veronly1', detachedCheckAlertKind)).toHaveLength(1);
+});
+
+test('operator launch pause holds a verification-only pass and keeps no-merge scope until it clears', async () => {
+	const w = detachedWorld();
+	w.seed('pausedv1');
+	record(w, 'pausedv1', { verificationOnly: true });
+	let paused = true;
+	const port = portReturning(
+		async () => ({ shared: 'passed', github: { state: 'passed', head: HEAD } }),
+		{ isAutoLaunchPaused: () => paused }
+	);
+	const held = await sweepDetachedChecks(w.store, port, { now: w.now });
+	expect(held[0]).toMatchObject({ action: 'held' });
+	expect(held[0].reason).toContain('operator hold');
+	expect(await w.get('pausedv1')).toMatchObject({ status: 'blocked' });
+	const heldNote = (await w.get('pausedv1')).notes_log.at(-1).text;
+	expect(heldNote).toContain('wakeup held');
+	expect(heldNote).toContain('no merge authority');
+	paused = false;
+	const ready = await sweepDetachedChecks(w.store, port, { now: w.now });
+	expect(ready[0]).toMatchObject({ action: 'ready' });
+	const item = await w.get('pausedv1');
+	expect(item).toMatchObject({ status: 'in_progress' });
+	expect(item.notes_log.at(-1).text).toContain('no merge authority');
 });
 
 test('a superseded head alerts once and never resumes', async () => {

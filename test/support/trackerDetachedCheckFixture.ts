@@ -12,6 +12,10 @@ export const HEAD = '6da33ccb16bcbe70b5b51530fb12eb82b77f4bd5';
 export const HEAD2 = 'b'.repeat(40);
 export const hour = 60 * 60_000;
 export const handoffReason = `waiting on shared check ${REQUEST} and GitHub checks for PR #2354, then Chief of Staff merge`;
+export const CASE1_REQUEST = '7d0a3ec8-27c1-44d1-8b9b-f150c93cfa98';
+export const case1Reason = `Waiting for shared check ${CASE1_REQUEST} on PR #2468`;
+export const CASE2_REQUEST = '8e4d6352-a8db-458f-9d84-507936be3856';
+export const case2Reason = `waiting on shared Harness check ${CASE2_REQUEST} and PR #2474 CI`;
 
 export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 	const database = new DatabaseSync(':memory:');

@@ -69,11 +69,18 @@ function alertReason(record: DetachedCheckRecord, detail: string): string {
 		record.head ? ` at ${record.head}` : '',
 		record.github_run ? ` (${record.github_run})` : ''
 	].join('');
-	const suffix =
-		detail === 'ready'
-			? 'Item resumed to wake the merge owner.'
-			: 'Item stays blocked; check the shared request and PR, then update the blocker or relaunch the owner. Never relaunch or land a failed or superseded head.';
+	const suffix = alertSuffix(record.verification_only === 1, detail);
 	return `Detached verification for item ${record.item_id.slice(0, 6)} is ${detail}: ${checks}. Owner: ${record.owner}. ${suffix}`;
+}
+
+function alertSuffix(verificationOnly: boolean, detail: string): string {
+	if (detail === 'ready')
+		return verificationOnly
+			? 'Item resumed with the verification result for its owner; no merge authority.'
+			: 'Item resumed to wake the merge owner.';
+	const blocked =
+		'Item stays blocked; check the shared request and PR, then update the blocker or relaunch the owner. Never relaunch or land a failed or superseded head.';
+	return verificationOnly ? `Verification-only handoff (no merge authority). ${blocked}` : blocked;
 }
 
 export interface DetachedCheckStatePatch {
