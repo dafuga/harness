@@ -16,6 +16,7 @@ import {
 import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { watchCheckRequest } from './shared-checks/checkProgressAlert';
+import { tolerateReadErrors } from './shared-checks/checkResultWait';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
 import { trackerDefaultDeps } from './shared-checks/checkTrackerCli';
 import { reportCompleted, workCheckQueue } from './shared-checks/checkWorker';
@@ -133,8 +134,10 @@ async function waitForResult(
 	const housekeeping = deps.housekeeping?.(request.item);
 	const { alert } = trackerDefaultDeps(deps.home, checkHousekeeping);
 	const progress = watchCheckRequest(deps.home, request, alert);
+	const readResult = tolerateReadErrors();
+	const startWorker = tolerateReadErrors();
 	while (!signal.aborted) {
-		const result = queue.result(request.id);
+		const result = readResult(() => queue.result(request.id));
 		if (result) return result;
 		await progress().catch(() => {});
 		if ((await housekeeping?.()) === 'orphaned') {
@@ -145,7 +148,7 @@ async function waitForResult(
 		}
 		if (Date.now() - probed >= 5_000) {
 			probed = Date.now();
-			const worker = startCheckDrainer(queue, process.argv[1]!);
+			const worker = startWorker(() => startCheckDrainer(queue, process.argv[1]!));
 			if (worker) console.error(worker);
 		}
 		await Bun.sleep(500);
