@@ -198,12 +198,12 @@ test('TestFactory Hub routes map to catalog pages without mixing apps or losing 
 	expect(result.get('ProjectsPage')?.current?.[0].commit).toBe(SHA_B);
 	writeFileSync(
 		join(historyDir, 'routes.jsonl'),
-		['hub/tasks', 'hub/home', 'hub/reminders', 'hub/sign-in', 'another/tasks']
+		['hub/tasks', 'hub/home', 'hub/reminders', 'hub/platforms', 'hub/sign-in', 'another/tasks']
 			.map((pageId) => historyLine({ pageId }))
 			.join('\n')
 	);
 	const pages = readPageSpeedMeasures({ historyDir });
 	expect(pages.get('TasksPage')?.current?.[0].samples).toBe(1);
-	for (const name of ['HomePage', 'SchedulesPage', 'SignInPage'])
+	for (const name of ['HomePage', 'SchedulesPage', 'PlatformsPage', 'SignInPage'])
 		expect(pages.has(name)).toBe(true);
 });
