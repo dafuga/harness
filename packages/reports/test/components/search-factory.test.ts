@@ -110,14 +110,15 @@ test('filters strictly by kind and persists at most five recently opened items p
 	);
 	expect(loadOpenedLast(storage, 'acct-b')).toEqual([]);
 
-	// Re-opening t4 moves it to the front without duplicating
+	// Re-opening t4 moves it to the front without duplicating, and unsafe routes are dropped
 	const deduped = recordOpenedItem(
-		{ id: 't4', kind: 'tasks', title: 'Task 4', project: 'harness' },
+		{ id: 't4', kind: 'tasks', title: 'Task 4', project: 'harness', route: '/\\evil.example' },
 		openedA,
 		storage,
 		{ nowIso: '2026-12-20T10:15:00Z', accountId: 'acct-a' }
 	);
 	expect(deduped.map((item) => item.id)).toEqual(['t4', 't7', 't6', 't5', 't3']);
+	expect(deduped[0].route).toBeUndefined();
 });
 
 test('falls back to cached on-device entries when server is offline and never invents sample work', async () => {

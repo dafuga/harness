@@ -5,6 +5,7 @@ import {
 	SEARCH_OFFLINE_EMPTY_NOTICE,
 	SEARCH_OFFLINE_NOTICE,
 	SEARCH_OPENED_LAST_LIMIT,
+	isSafeSearchRoute,
 	sanitizeSearchResultItem
 } from '../../../lib/projects-sessions/hub-home/SearchFactory';
 import {
@@ -169,13 +170,15 @@ const KIND_ROUTE_MAP: Readonly<Record<SearchKind, { page?: HubPageId; path: stri
 	settings: { page: 'settings', path: '/settings' }
 };
 
-function safeInternalRoute(
-	item: SearchResultItem | SearchOpenedItem,
-	fallbackPath: string
-): string {
-	const raw = item.route?.trim() ?? '';
-	if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-	return `${fallbackPath}?item=${encodeURIComponent(item.id)}`;
+function safeInternalRoute(item: SearchResultItem | SearchOpenedItem, fallbackPath: string): string {
+	const raw = item.route?.trim();
+	if (!isSafeSearchRoute(raw)) return `${fallbackPath}?item=${encodeURIComponent(item.id)}`;
+	const [pathPart, query = ''] = raw.split('?');
+	const [cleanPath, hash] = pathPart.split('#');
+	const bare = cleanPath.split('/').filter(Boolean).length <= 1 && cleanPath !== '/settings';
+	if (!bare || /(?:^|&)item=/.test(query)) return raw;
+	const nextQuery = query ? `${query}&item=${encodeURIComponent(item.id)}` : `item=${encodeURIComponent(item.id)}`;
+	return `${cleanPath}?${nextQuery}${hash ? `#${hash}` : ''}`;
 }
 
 /** Maps a search hit to its exact AppShell destination and safe internal route, rejecting external URLs. */

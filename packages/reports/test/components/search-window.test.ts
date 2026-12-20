@@ -117,3 +117,19 @@ test('handles keyboard shortcuts, active index wrap-around, and safe row metadat
 		})
 	).toBe('Vault · harness');
 });
+
+test('resolveSearchNavigation rejects backslash/protocol-relative routes and appends item query', async () => {
+	const { resolveSearchNavigation } = await import(
+		'../../src/components/projects-sessions/hub-home/SearchWindow'
+	);
+	expect(
+		resolveSearchNavigation({ id: 't-9', kind: 'tasks', title: 'Fix', route: '/\\evil.example' })
+			.route
+	).toBe('/tasks?item=t-9');
+	expect(
+		resolveSearchNavigation({ id: 't-9', kind: 'tasks', title: 'Fix', route: '/tasks' }).route
+	).toBe('/tasks?item=t-9');
+	expect(
+		resolveSearchNavigation({ id: 'p-4', kind: 'plans', title: 'Plan', route: '/plans/p-4' }).route
+	).toBe('/plans/p-4');
+});

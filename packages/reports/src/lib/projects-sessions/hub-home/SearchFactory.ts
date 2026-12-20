@@ -122,6 +122,10 @@ export const toResultsByKind = (
 ): Partial<Record<SearchKind, SearchResultItem[]>> =>
 	Object.fromEntries(groups.map((group) => [group.kind, group.items]));
 
+const SAFE_OPENED_ROUTE = /^\/(?![/\\])[^\r\n\\]*$/;
+/** Returns true only for safe relative internal Hub routes (no scheme, protocol-relative, or backslash). */
+export const isSafeSearchRoute = (route?: string): route is string =>
+	Boolean(route && SAFE_OPENED_ROUTE.test(route.trim()) && !route.includes('://'));
 function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	if (!raw || typeof raw !== 'object') return null;
 	const v = raw as Record<string, unknown>;
@@ -130,7 +134,8 @@ function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	if (!isSearchKind(v.kind) || !id || !title) return null;
 	const out: SearchOpenedItem = { id, kind: v.kind, title, openedAt: optString(v.openedAt) ?? '' };
 	if (optString(v.project)) out.project = optString(v.project);
-	if (optString(v.route)) out.route = optString(v.route);
+	const route = optString(v.route)?.trim();
+	if (isSafeSearchRoute(route)) out.route = route;
 	return out;
 }
 
