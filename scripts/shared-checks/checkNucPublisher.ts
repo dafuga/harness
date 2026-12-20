@@ -8,6 +8,8 @@ import { trustedCheckRemote } from './checkCache';
 import { randomUUID } from 'node:crypto';
 import { withSharedCheckLease } from './checkLease';
 import { runNuc } from './checkPrimaryDispatch';
+import { codePartAffinityKey } from './checkPrimaryHostCapacity';
+import type { HostDispatchGate } from './checkPrimaryHostCapacity.types';
 import type { CheckObservation, CandidateRun } from './sharedCheck.types';
 import { checkGit, checkMain } from './checkGit';
 import { workerMarker } from './checkNucActivation';
@@ -147,15 +149,18 @@ function offerDetails({ candidate, plan }: Omit<CandidateRun, 'cache'>) {
 }
 
 export async function routeNucCandidate(
-	input: Omit<CandidateRun, 'cache'>,
+	input: Omit<CandidateRun, 'cache'> & { hostGate?: HostDispatchGate },
 	signal: AbortSignal,
 	active = Promise.resolve(),
 	claimed = () => {}
 ) {
-	const { candidate, queue, plan } = input;
+	const { candidate, queue, plan, hostGate } = input;
 	const work = offerDetails(input);
 	if (!work || !trustedCheckRemote(candidate.repo)) return;
 	const { selected, linux, nonce, expected, signature } = work;
+	const gate = hostGate
+		? { ...hostGate, partKey: hostGate.partKey ?? codePartAffinityKey(selected) }
+		: undefined;
 	const proof = await withSharedCheckLease(
 		candidate,
 		'origin',
@@ -163,7 +168,7 @@ export async function routeNucCandidate(
 		async (lease, owner) => {
 			claimed();
 			lease.throwIfAborted();
-			const job = { ...candidate, signature, owner, expected };
+			const job = { ...candidate, signature, owner, expected, ...(gate ? { hostGate: gate } : {}) };
 			const receipt = await runNuc(queue.home, job, nonce, lease);
 			if (receipt !== expected) return undefined;
 			if (selected === plan) return linux;

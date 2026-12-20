@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { setInterval, clearInterval } from 'node:timers';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
+import type { PullNucGuards } from './checkPrimaryHostCapacity.types';
 import { validNucJob } from './checkScheduling';
 
 const prefix = 'refs/harness/nuc/v1/';
@@ -100,16 +101,24 @@ export async function pullNuc(
 	repo: string,
 	stop: AbortSignal,
 	run: (args: string[], signal: AbortSignal) => Promise<string | undefined>,
-	check = () => {}
+	guard: (() => void) | PullNucGuards = () => {}
 ) {
 	if (stop.aborted) return;
+	const guards: PullNucGuards = typeof guard === 'function' ? { check: guard } : guard;
+	const check = guards.check ?? (() => {});
+	let lease: ReturnType<NonNullable<PullNucGuards['leases']>['acquire']>;
 	try {
 		const offer = refs(repo, [offerRef]).get(offerRef);
 		if (!offer) return;
 		const job = assignment(repo, offer);
 		if (!job || !current(job)) return;
+		if (guards.admit && !(await guards.admit()).admitted) return;
 		stop.throwIfAborted();
 		check();
+		if (guards.leases) {
+			lease = guards.leases.acquire(guards.host ?? 'dcnuc3', job.args[2]!, guards.maxLeases ?? 1);
+			if (!lease) return;
+		}
 		const claim = create(repo, job.claimRef, { offer, worker: randomUUID() });
 		if (!current(job, claim)) return;
 		stop.throwIfAborted();
@@ -120,6 +129,8 @@ export async function pullNuc(
 		}
 	} catch {
 		if (!stop.aborted) console.warn('NUC offer unavailable or ownership lost.');
+	} finally {
+		lease?.release();
 	}
 }
 
