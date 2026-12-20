@@ -7,6 +7,7 @@ import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { isBuildStep, pendingShards, planReleaseShards } from './checkReleasePlan';
 import type { ReleaseShard } from './checkReleasePlan';
+import { runClaimedShards, type ReleaseClaims } from './checkReleaseClaims';
 import type { CheckObservation, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 interface Piece {
@@ -26,6 +27,8 @@ export interface ReleaseRun {
 	observed: CheckObservation[];
 	/** Open a prepared, isolated checkout for one shard and close it when the shard ends. */
 	open: (checks: SharedCheck[], run: (snapshot: CheckSnapshot) => Promise<void>) => Promise<void>;
+	/** Set when other computers share this release: start shards as this computer wins them. */
+	claims?: ReleaseClaims;
 	invoke?: (snapshot: CheckSnapshot, check: SharedCheck) => Promise<CheckAttempt>;
 }
 
@@ -35,7 +38,9 @@ export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | 
 	const pieces = new Map<string, Piece[]>();
 	const record = (id: string, piece: Piece) => pieces.set(id, [...(pieces.get(id) ?? []), piece]);
 	// Every shard settles before its checkout is removed, even when a sibling throws.
-	await Promise.all(shards.map((shard) => runShard(run, shard, record)));
+	const start = (shard: ReleaseShard) => runShard(run, shard, record);
+	if (run.claims) await runClaimedShards(shards, run.claims, start, run.signal);
+	else await Promise.all(shards.map(start));
 	run.signal.throwIfAborted();
 	for (const check of run.plan.checks) {
 		const own = pieces.get(check.id);
@@ -133,10 +138,14 @@ function worst(pieces: Piece[]): Piece['status'] {
 
 /** TestFactory's gate step owns the final verdict, so a missing result can never count as a pass. */
 async function releaseVerdict(
-	{ plan, satisfied }: ReleaseRun,
+	{ plan, satisfied, claims }: ReleaseRun,
 	pieces: Map<string, Piece[]>
 ): Promise<CheckFailure | undefined> {
-	const results = plan.checks.map((check) => {
+	// A part that another computer claimed is that computer's to report.
+	const mine = claims
+		? plan.checks.filter(({ id }) => pieces.has(id) || satisfied.has(id))
+		: plan.checks;
+	const results = mine.map((check) => {
 		const own = pieces.get(check.id);
 		const status = own ? worst(own) : satisfied.has(check.id) ? 'passed' : 'blocked';
 		return { id: check.id, status, check, own };

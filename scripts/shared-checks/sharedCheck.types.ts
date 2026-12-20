@@ -16,6 +16,8 @@ export interface CheckRequest {
 	release: boolean;
 	/** Run only these release shards, so two computers can share one release. */
 	parts?: string[];
+	/** One ID per release shared by several computers. Each claims parts as it has room. */
+	share?: string;
 	exact?: boolean;
 	priority: CheckPriority;
 	explicitPriority?: boolean;
@@ -31,6 +33,7 @@ export interface DefaultBranchCheckFailure {
 
 export interface CandidateTree {
 	parts?: string[];
+	share?: string;
 	repo: string;
 	base: string;
 	commit: string;

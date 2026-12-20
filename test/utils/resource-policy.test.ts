@@ -70,6 +70,24 @@ test('agent tests precede coding and environment checks, with FIFO within each p
 		).granted
 	).toEqual([coding.id]);
 });
+test('a busy task is counted once, and reservations never exceed the computer', () => {
+	const now = Date.now();
+	const started = (secondsAgo: number) => ({
+		state: 'running' as const,
+		workerStarted: new Date(now - secondsAgo * 1000).toString()
+	});
+	// Three busy tasks leave four of eight cores free, and one of those is the reserve.
+	const half = snapshot({ usableCores: 8, logicalCores: 8, cpuAvailableCores: 4, sampledAt: now });
+	const waiting = job({ sequence: 9 });
+	const busy = [1, 2, 3].map((sequence) => job({ sequence, ...started(60) }));
+	expect(resourcePolicy([...busy, waiting], half, config, now).granted).toEqual([waiting.id]);
+	const fresh = [1, 2, 3].map((sequence) => job({ sequence, ...started(5) }));
+	expect(resourcePolicy([...fresh, waiting], half, config, now).granted).toEqual([]);
+	// Idle tasks may become busy, so the total stays capped even when the computer looks free.
+	const idle = snapshot({ usableCores: 8, logicalCores: 8, cpuAvailableCores: 8, sampledAt: now });
+	const full = [1, 2, 3, 4, 5, 6, 7].map((sequence) => job({ sequence, ...started(60) }));
+	expect(resourcePolicy([...full, waiting], idle, config, now).granted).toEqual([]);
+});
 test('existing reservations account for work which has not reached its peak yet', () => {
 	const running = job({ state: 'running', cpus: 5 }),
 		waiting = job({ cpus: 5, sequence: 2 });

@@ -9,6 +9,7 @@ import { inCheckWorktree } from './checkGit';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan } from './checkPlanning';
 import { partialRelease } from './checkReleasePlan';
+import { releaseClaims } from './checkReleaseClaims';
 import { runReleaseShards } from './checkReleaseShards';
 import { hasPendingBrowserWork, prepareSnapshot } from './checkSnapshot';
 import type { CheckQueue } from './checkQueue';
@@ -105,7 +106,9 @@ export async function executeCandidate(
 			contextKind: 'host-routing'
 		};
 	}
-	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
+	// Claims already keep two computers from running the same part of a shared release.
+	const leaseRemote = candidate.share ? undefined : cache.remote;
+	return await withSharedCheckLease(candidate, leaseRemote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 		const { failed, observed } = await runCandidateChecks(
@@ -134,7 +137,7 @@ async function loadCandidatePlan(
 		!candidateTestFactoryChecks(candidate).length
 			? saved
 			: undefined;
-	const plan = previous ?? partialRelease(await checkPlan(candidate, release), candidate.parts);
+	const plan = previous ?? partialRelease(await checkPlan(candidate, release), candidate);
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	return plan;
@@ -180,6 +183,9 @@ async function runShardedPlan(
 		signal: base.signal,
 		cache,
 		observed,
+		...(base.candidate.share && {
+			claims: releaseClaims(base.candidate, () => base.resources.snapshot())
+		}),
 		open: (checks, run) =>
 			inCheckWorktree(base.candidate, base.queue.home, async (directory) => {
 				const setup = turn.then(() =>

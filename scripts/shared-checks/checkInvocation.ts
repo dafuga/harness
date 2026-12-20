@@ -116,7 +116,7 @@ export async function invokeCheck(
 	try {
 		const result = await runIsolated({
 			command: '/usr/bin/nice',
-			args: backgroundArguments(commandArgs),
+			args: backgroundArguments(commandArgs, Boolean(snapshot.candidate.share)),
 			cwd,
 			env,
 			signal: snapshot.signal,
