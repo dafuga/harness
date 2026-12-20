@@ -1,5 +1,6 @@
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
+import { view } from './hub-personal-workspace.fixture';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
 import type { HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
@@ -50,7 +51,13 @@ test('plan detail uses shared steps and shows each authorized image once', async
 			{ id: '2', title: 'Verify', done: false }
 		]
 	};
-	const html = render(Detail, { props: { plan: detail, close: vi.fn() } }).body;
+	const assigned = { ...view.agents![0], name: detail.project! };
+	const show = (agents: typeof view.agents) =>
+		render(Detail, { props: { plan: detail, close: vi.fn(), agents, discuss: vi.fn() } }).body;
+	expect(show(null)).not.toContain('Discuss');
+	expect(show([view.agents![0], { ...assigned, itemId: null }])).not.toContain('Discuss');
+	const html = show([view.agents![0], assigned]);
+	expect(html).toContain('Discuss');
 	expect(html).toContain('1 of 2 steps done');
 	expect(html).toContain('Reviewed');
 	expect(html).toContain('Verify');
