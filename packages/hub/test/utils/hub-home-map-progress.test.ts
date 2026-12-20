@@ -100,3 +100,45 @@ test('keeps stale counts, checkedAt, and failure note when the latest map read f
 	expect(card?.map).toBe(mapUrl);
 	expect(card?.mapProgress).toEqual(staleProgress);
 });
+
+test('linked Home counts visible Harness tasks by exact part without publishing claims', async () => {
+	const { projectPartWork } =
+		await import('../../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory');
+	const item = (id: string, changes = {}) =>
+		rawItem({ id, title: 'TasksPage and TasksPage', ...changes });
+	const area_claim =
+		'Area claim on dafuga/harness by active (mac): packages/hub/src/components/shared-primitives/TaskCard.svelte, packages/hub/src/lib/factories/TasksFactory.ts';
+	const { sources } = await projectLinked([
+		item('active', { area_claim }),
+		item('queued', { status: 'open', title: 'TaskCard and OtherTasksPage' }),
+		item('done', { status: 'done' }),
+		item('secret', { sensitive: true }),
+		item('deleted', { deleted: true }),
+		item('ignored', { status: 'ignored' }),
+		item('foreign', { project: 'Other' }),
+		item('substring', { title: 'NotTasksPage and TaskCardExtra' })
+	]);
+	sources.runs = [1, 2].map((id) => ({
+		id,
+		item_id: 'active',
+		node: 'mac',
+		ended_at: null,
+		state: 'running'
+	}));
+	const home = parseLinkedHome(buildHomeSnapshot(sources, noProviders, now));
+	const directory = home.projectDirectory!;
+	const project = directory.find((entry) => entry.name === 'harness')!;
+	expect(project, 'Current part work').toHaveProperty('partWork');
+	expect(JSON.stringify(directory)).not.toContain('packages/');
+	expect(project.partWork).toHaveLength(3);
+	const other = { ...project, name: 'Harness', partWork: [] };
+	const work = projectPartWork([other, ...directory]);
+	expect(work?.size, 'Exact Tracker identity').toBe(3);
+	expect(projectPartWork([project, project])).toBeUndefined();
+	expect(projectPartWork([other])).toBeUndefined();
+	expect(work?.get('TasksPage')).toEqual({ running: 1, queued: 0 });
+	expect(work?.get('TaskCard')).toEqual({ running: 1, queued: 1 });
+	expect(work?.get('TasksFactory')).toEqual({ running: 1, queued: 0 });
+	expect(projectPartWork([{ ...project, partWork: undefined }])).toBeUndefined();
+	expect(projectPartWork(directory.filter((entry) => entry !== project))).toBeUndefined();
+});

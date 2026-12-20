@@ -1,5 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
+import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 import PageHeader from '../../src/components/projects-sessions/hub-home/PageHeader.svelte';
 import { pageParts, recommendations } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 
@@ -43,4 +44,23 @@ test('every named contract resolves once on its page, with no invented Home serv
 	expect(ids.has('TaskCard')).toBe(true);
 	expect(recommendations).toHaveLength(25);
 	expect(pageParts('unknown')).toEqual([]);
+});
+
+test('published page links separate app, server and component groups without guessing projects', () => {
+	const card = (id: string, catalog: boolean) =>
+		render(PartCard, {
+			props: {
+				part: { id, title: id, category: 'Pages', summary: '', status: 'Live' },
+				browse: catalog ? () => {} : undefined
+			}
+		}).body;
+	const html = card('HomePage', true);
+	for (const group of pageParts('home')) {
+		expect(html).toContain(group.title);
+		expect(html).toContain('See all ' + group.count);
+	}
+	expect(card('SchedulesPage', true)).toContain('Components');
+	expect(card('SignInPage', true)).toContain('Components');
+	expect(card('OtherPage', true)).not.toContain('App factories');
+	expect(card('HomePage', false)).not.toContain('App factories');
 });

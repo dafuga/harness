@@ -1,5 +1,6 @@
 // @harness-uid u_3fnmp7mnr4
 import { trackerPersonalAgent } from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
+import design from './hubContracts.json' with { type: 'json' };
 import { listHomeReminders } from './homeReminders';
 import { homeText, openQuestion } from './homeTrackerText';
 import { projectOverviewSnapshot } from '../project-overview/projectOverviewSnapshot';
@@ -97,7 +98,7 @@ export function buildHomeSnapshot(
 		overview,
 		...(sources?.providerPreference && { providerPreference: sources.providerPreference }),
 		...(sources && {
-			projectDirectory: listTrackerProjects(items),
+			projectDirectory: listTrackerProjects(items, sources, now),
 			reminders: listHomeReminders(shown, now)
 		}),
 		agents,
@@ -112,7 +113,11 @@ export function buildHomeSnapshot(
 	};
 }
 
-function listTrackerProjects(items: TrackerItemRecord[]): HomeTrackerProject[] {
+function listTrackerProjects(
+	items: TrackerItemRecord[],
+	sources: TrackerSources,
+	now: number
+): HomeTrackerProject[] {
 	const groups = new Map<string, TrackerItemRecord[]>();
 	for (const item of items) {
 		const name = homeText(item.project || item.agent, 200);
@@ -125,7 +130,9 @@ function listTrackerProjects(items: TrackerItemRecord[]): HomeTrackerProject[] {
 		.map(([name, rows]): HomeTrackerProject => {
 			const needsYou = rows.filter(trackerStructuredAsk).length;
 			const state = needsYou ? 'needs-you' : trackerProjectState(rows);
-			return { name, state, needsYou };
+			const project: HomeTrackerProject = { name, state, needsYou };
+			if (name.toLowerCase() === 'harness') project.partWork = partWork(rows, sources, now);
+			return project;
 		})
 		.sort((left, right) => right.needsYou - left.needsYou || left.name.localeCompare(right.name));
 }
@@ -134,4 +141,54 @@ function trackerProjectState(rows: TrackerItemRecord[]): HomeTrackerProject['sta
 	if (rows.some(({ status }) => status === 'blocked')) return 'blocked';
 	if (rows.some(({ status }) => status === 'in_progress')) return 'active';
 	return rows.every(({ status }) => status === 'done') ? 'done' : 'quiet';
+}
+
+const hubParts = new Set([
+	...Object.keys(design.contracts),
+	...Object.values(design.pages).map(({ name }) => (name === 'Sign-in' ? 'SignIn' : name) + 'Page')
+]);
+
+// Use only an exact contract identifier or a current source file claim. Never send raw paths.
+function itemParts(item: TrackerItemRecord) {
+	const ids = new Set(item.title.match(/[A-Za-z0-9_]+/g) ?? []);
+	const prefix = 'Area claim on dafuga/harness by ' + item.id + ' (';
+	if (item.area_claim?.startsWith(prefix)) {
+		for (const file of item.area_claim.split('): ').slice(1).join('): ').split(', ')) {
+			const match = file.match(
+				/^packages\/(?:hub|reports|desktop)\/src\/(?:[\w.-]+\/)*([A-Za-z]+)\.(?:svelte|ts)$/
+			);
+			if (match) ids.add(match[1]);
+		}
+	}
+	return [...ids].filter((id) => hubParts.has(id));
+}
+
+function partWork(items: TrackerItemRecord[], sources: TrackerSources, now: number) {
+	const offline = new Set(
+		sources.machines.filter((m) => m.status === 'offline').map((m) => m.node)
+	);
+	const running = new Set(
+		sources.runs
+			.filter(
+				(run) => run.state === 'running' && run.ended_at === null && !offline.has(run.node ?? '')
+			)
+			.map((run) => run.item_id)
+	);
+	const totals = new Map<string, { id: string; queued: number; running: number }>();
+	for (const item of items) {
+		if (
+			item.status === 'done' ||
+			item.unknownStatus ||
+			item.scheduleOff ||
+			(item.parkedUntil && Date.parse(item.parkedUntil) > now)
+		)
+			continue;
+		for (const id of itemParts(item)) {
+			const total = totals.get(id) ?? { id, queued: 0, running: 0 };
+			if (running.has(item.id)) total.running++;
+			else total.queued++;
+			totals.set(id, total);
+		}
+	}
+	return [...totals.values()];
 }

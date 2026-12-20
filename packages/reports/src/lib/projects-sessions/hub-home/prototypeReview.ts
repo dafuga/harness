@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { PrototypesFactory } from './PrototypesFactory';
-import type { Selection, Review } from './prototypeReview.types';
+import type {
+	Selection,
+	Review,
+	MergedProject,
+	PrototypeImportSummary
+} from './prototypeReview.types';
 
 const preview = PrototypesFactory.scope.extend({
 	part: PrototypesFactory.part,
@@ -91,4 +96,79 @@ export async function readPrototype(
 					}
 				: undefined
 	};
+}
+
+export function importSelection(projectId: string, target: PrototypeImportSummary) {
+	return {
+		projectId,
+		branch: '',
+		commit: target.revision,
+		version: target.revision.slice(0, 8),
+		part: target.name
+	};
+}
+
+function projectKey(name: string): string {
+	return name
+		.trim()
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLowerCase();
+}
+
+export function mergeProjects(
+	base: ReadonlyArray<{ id: string; name: string }>,
+	imports: ReadonlyArray<PrototypeImportSummary>
+): MergedProject[] {
+	const merged: MergedProject[] = [];
+	const byKey = new Map<string, MergedProject>();
+	for (const row of base) {
+		const key = projectKey(row.name);
+		if (!key || byKey.has(key)) continue;
+		const entry: MergedProject = { id: row.id, name: row.name, isBase: true };
+		byKey.set(key, entry);
+		merged.push(entry);
+	}
+	for (const imp of imports) {
+		const key = projectKey(imp.name) || projectKey(imp.project);
+		if (!key) continue;
+		const existing = byKey.get(key);
+		if (existing) {
+			if (!existing.imported) existing.imported = imp;
+			continue;
+		}
+		const entry: MergedProject = {
+			id: 'import:' + imp.project,
+			name: imp.name,
+			isBase: false,
+			imported: imp
+		};
+		byKey.set(key, entry);
+		merged.push(entry);
+	}
+	return merged;
+}
+
+/** A superseded selection must never publish a late result. */
+export function observeProjectRead<T>(
+	request: Promise<T> | undefined,
+	update: (value: T) => void,
+	fail: () => void
+) {
+	let active = true;
+	request?.then(
+		(value) => {
+			if (active) update(value);
+		},
+		() => {
+			if (active) fail();
+		}
+	);
+	return () => {
+		active = false;
+	};
+}
+
+export function publishedSelection(part: string, review: Review): Selection {
+	return { projectId: 'Harness', branch: '', commit: '', version: review.images[0].state, part };
 }

@@ -85,7 +85,8 @@ export class TrackerNativeRuntimeService {
 		this.hostEffectsHeld = options.hostEffectsHeld === true;
 		const runs = new TrackerRunReadRepository(database, node);
 		this.machines = new TrackerMachineService(store, { now, sampler: options.machineSampler });
-		[this.notifications, this.webPush] = composeOutbound(store, options);
+		this.notifications = composeNotifications(store, options);
+		this.webPush = composeTrackerWebPush(store, options);
 		const recurring = composeTrackerRecurrence(store, options, this.notifications);
 		this.recurring = recurring?.worker;
 		this.ignoreExpiry = composeTrackerIgnoreExpiry(store, options);
@@ -113,6 +114,9 @@ export class TrackerNativeRuntimeService {
 		return trackerAutolaunchAdmin(this.store, this);
 	}
 
+	spokeConnected(): boolean {
+		return this.links.some(({ kind, connected }) => kind === 'hub' && connected);
+	}
 	spokeStatus() {
 		return trackerSpokeStatus(this.links);
 	}
@@ -138,14 +142,12 @@ function composeItemApi(
 	runtime: TrackerNativeRuntimeService,
 	runs: TrackerRunReadRepository,
 	options: TrackerNativeRuntimeOptions,
-	{
-		recurring,
-		dispatch
-	}: {
+	extras: {
 		recurring?: ReturnType<typeof composeTrackerRecurrence>;
 		dispatch?: TrackerNativeRuntimeOptions['dispatch'];
 	}
 ) {
+	const { recurring, dispatch } = extras;
 	const { store, now: runtimeNow } = runtime;
 	const items = new TrackerItemReadRepository(store.database, runtimeNow);
 	startStallWatcher(runtime, options);
@@ -194,10 +196,6 @@ function validateLinks({
 	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
 	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
 }
-function composeOutbound(store: TrackerPersistenceService, options: TrackerNativeRuntimeOptions) {
-	return [composeNotifications(store, options), composeTrackerWebPush(store, options)] as const;
-}
-
 function composeNotifications(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions
