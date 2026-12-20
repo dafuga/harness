@@ -66,12 +66,11 @@ test('dark is the default and Settings keeps the chosen theme on this device', a
 	await recordFirstPaint(page);
 	await page.goto('/');
 	await openTasks(page);
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Pick the seed catalogue layout' })).toBeVisible();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
 
-	await page.getByRole('button', { name: 'Account' }).click();
-	await page.getByRole('link', { name: 'Settings' }).click();
+	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const lightChoice = page.getByRole('button', { name: 'Light', exact: true });
 	const darkChoice = page.getByRole('button', { name: 'Dark', exact: true });
 	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
@@ -161,12 +160,8 @@ async function settingsGeometry(settings: Locator, width: number) {
 		const space = await group.evaluate((element) => {
 			const parent = element.closest('section')!;
 			const style = getComputedStyle(parent);
-			return (
-				parent.clientWidth -
-				parseFloat(style.paddingLeft) -
-				parseFloat(style.paddingRight) -
-				element.clientWidth
-			);
+			const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+			return parent.clientWidth - padding - element.clientWidth;
 		});
 		expect(Math.abs(space), 'phone choices fill the card').toBeLessThanOrEqual(3);
 	}
