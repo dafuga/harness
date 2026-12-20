@@ -120,9 +120,8 @@ test('portable workspace sources must not depend on the Hub app', () => {
 			})
 			.map(([, specifier]) => `${path.slice(dirname(desktop).length + 1)} -> ${specifier}`);
 	});
-	const aliases = [desktop, reports]
-		.map((root) => readFileSync(resolve(root, 'svelte.config.js'), 'utf8'))
-		.join('\n');
+	// Desktop intentionally aliases $hub to host shared Hub UI (#2252); Reports must stay Hub-independent.
+	const aliases = readFileSync(resolve(reports, 'svelte.config.js'), 'utf8');
 	const upwardAliases = [...aliases.matchAll(/['"]([^'"]*\.\.\/hub(?:\/[^'"]*)?)['"]/g)].map(
 		([, target]) => `Svelte alias -> ${target}`
 	);
