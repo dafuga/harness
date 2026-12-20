@@ -1,3 +1,4 @@
+import { servePrototypeImports } from './PrototypesServerFactory.imports';
 import { hostedCapabilities } from '../../../../desktop/src/utils/networking-security/hostedCapabilities';
 import type { Actor } from 'collaboration';
 import type { z } from 'zod';
@@ -139,6 +140,7 @@ function agentBody(
 }
 
 export class PrototypesServerFactory {
+	static readonly imports = servePrototypeImports;
 	constructor(private readonly runtime: HubApiRuntime) {}
 	async serve(request: Request, plan?: string) {
 		try {
