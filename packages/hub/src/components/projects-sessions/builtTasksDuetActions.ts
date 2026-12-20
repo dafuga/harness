@@ -1,3 +1,4 @@
+import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeAgent,
 	HomeChatInput,
@@ -114,15 +115,19 @@ export function buildUndoMessage(
 	};
 }
 
-export function buildAddTaskMessage(text: string): HomeChatInput {
-	return {
+export function buildAddTaskMessage(text: string, project: string, scope: DuetTaskScope) {
+	if (scope !== 'work' || /[\r\n]/.test(text)) return null;
+	const input: HomeChatInput = {
 		id: crypto.randomUUID(),
 		agentId: 'cos',
-		itemId: 'cos',
-		kind: 'message',
+		itemId: 'new:work',
+		kind: 'task-create',
 		question: null,
-		text: `Add task: ${text}`
+		project,
+		text: text.trim()
 	};
+	const parsed = homeChatInput.safeParse(input);
+	return parsed.success && parsed.data.text === input.text ? input : null;
 }
 
 export function buildReplyMessage(
@@ -210,5 +215,5 @@ export function localTaskReply(text: string): DuetTaskMessage {
 export function taskRequestKey(message: HomeChatInput) {
 	return message.kind === 'answer' && message.itemId
 		? message.itemId
-		: JSON.stringify([message.kind, message.itemId, message.text]);
+		: JSON.stringify([message.kind, message.itemId, message.project, message.text]);
 }

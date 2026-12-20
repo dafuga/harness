@@ -25,10 +25,15 @@
 		onDone,
 		onReply,
 		onAddTask,
+		addWork,
 		onScopeChange,
 		onUndoDone,
 		layout = 'board'
-	}: HubTasksDuetPageProps & { layout?: 'board' | 'list'; busy?: ReadonlySet<string> } = $props();
+	}: HubTasksDuetPageProps & {
+		layout?: 'board' | 'list';
+		busy?: ReadonlySet<string>;
+		addWork?: (text: string, project: string) => Promise<boolean>;
+	} = $props();
 	provideTaskDrafts();
 	let query = $state('');
 	let project = $state<string | null>(null);
@@ -39,6 +44,13 @@
 		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
 	);
 	const view = $derived(filterTaskBoard(scoped, project, query));
+	const work = $derived(active === 'work' && addWork && !onAddTask);
+	const canCreate = $derived(Boolean(onAddTask || (work && view.selected)));
+	function submitTask(text: string) {
+		if (onAddTask) return onAddTask(text);
+		if (!work || !view.selected || !addWork) return false;
+		return addWork(text, view.selected);
+	}
 	const detail = $derived(
 		resolveTaskDetail({ tasks: view.rows, scope: 'all', selectedId, desktopSplit: false })
 	);
@@ -85,10 +97,14 @@
 		/>
 		<TaskBottomInput
 			mode="add"
-			disabled={!onAddTask}
-			placeholder={onAddTask ? undefined : 'Add a task… unavailable'}
-			draftKey={active}
-			onSubmit={onAddTask}
+			disabled={!canCreate}
+			placeholder={canCreate
+				? undefined
+				: work
+					? 'Add a task… select a project'
+					: 'Add a task… unavailable'}
+			draftKey={JSON.stringify([active, view.selected])}
+			onSubmit={submitTask}
 		/>
 	</hx-main>
 	{#if detail.selectedTask}

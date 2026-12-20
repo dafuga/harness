@@ -149,15 +149,18 @@
 		doneIds = doneIds.filter((id) => id !== taskId);
 		if (undoBanner === offer) undoBanner = null;
 	}
+	async function addWork(text: string, project: string) {
+		const msg = actions.buildAddTaskMessage(text, project, duetScope);
+		if (msg && sources.liveOverview?.projects.some((p) => p.agent === project))
+			return post(msg, 'Adding task…', 'Task added');
+		statusNotice = 'Choose a work project and enter a single line of up to 300 characters.';
+		return false;
+	}
 	async function handleAddTask(text: string) {
 		const target = duetScope;
 		const ok = await actions.createScopedTask(text, target, createTask);
 		if (target !== duetScope) return ok;
-		statusNotice = ok
-			? 'Task added'
-			: duetScope === 'all'
-				? 'Choose Work or Personal before adding a task.'
-				: 'Task creation is unavailable. Your draft is still here.';
+		statusNotice = ok ? 'Task added' : 'Task creation is unavailable. Your draft is still here.';
 		return ok;
 	}
 	async function handleReply(task: duet.DuetTaskItem, text: string) {
@@ -211,6 +214,6 @@
 	{#if legacy}
 		<HubTasksDuetPage {...pageProps} desktopSplit={desktop.current} />
 	{:else}
-		<TasksPage {...pageProps} busy={inFlight} {layout} />
+		<TasksPage {...pageProps} {addWork} busy={inFlight} {layout} />
 	{/if}
 {/key}
