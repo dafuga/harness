@@ -1,5 +1,9 @@
 // @harness-uid u_4rnjtzp6cn
-import { launchCompletionInstructions, trackerStartError } from './trackerStartError';
+import {
+	launchCompletionInstructions,
+	trackerStartTimeoutError,
+	trackerThrownStartError
+} from './trackerStartError';
 import type {
 	TrackerDispatchRunner,
 	TrackerReservedStart
@@ -16,9 +20,9 @@ export async function startReservedRun(
 	const deadline = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
-		const expired = new Promise<ReturnType<typeof trackerStartError>>((resolve) => {
+		const expired = new Promise<ReturnType<typeof trackerStartTimeoutError>>((resolve) => {
 			timer = setTimeout(() => {
-				resolve(trackerStartError('Tracker host startup timed out'));
+				resolve(trackerStartTimeoutError());
 				deadline.abort();
 			}, hostStartTimeout);
 		});
@@ -33,7 +37,7 @@ export async function startReservedRun(
 		]);
 	} catch (error) {
 		// The host might have started the session before losing its reply.
-		return trackerStartError(error instanceof Error ? error.message : String(error));
+		return trackerThrownStartError(error instanceof Error ? error : String(error));
 	} finally {
 		clearTimeout(timer);
 		signal.throwIfAborted();

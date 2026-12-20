@@ -159,7 +159,8 @@ async function checkoutInstructions(
 			'^remote\\..*\\.(url|pushurl)$',
 			'[:/][Gg][Rr][Ee][Yy][Mm][Aa][Ss][Ss]/'
 		],
-		signal
+		signal,
+		{ phase: 'checkout' }
 	);
 	return remote.code === 0
 		? location + '\nThis repository has a Greymass remote. Open a PR only.'

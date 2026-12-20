@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { awaitStartEvidence, trackerStartError } from './trackerStartError';
 import { startReservedRun } from './trackerDispatchStart';
+import { trackerHostFailureDiagnostic } from '../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostDiagnostic';
 import {
 	automaticQueueHold,
 	transferDeclinedRetry,
@@ -169,7 +170,10 @@ async function startFromRelease({
 		return awaitStartEvidence(
 			{ waits, dispatcher },
 			run,
-			trackerStartError(trackerFailureCause(error))
+			trackerStartError(
+				trackerFailureCause(error),
+				error instanceof Error ? trackerHostFailureDiagnostic(error) : undefined
+			)
 		);
 	}
 	signal.throwIfAborted();

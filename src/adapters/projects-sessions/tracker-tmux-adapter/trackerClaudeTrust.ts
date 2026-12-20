@@ -41,7 +41,8 @@ export async function confirmGeminiWorktreeTrust(
 		const screen = await runTrackerHostCommand(
 			tmux,
 			['-L', socket, 'capture-pane', '-p', '-t', `=${name}:`],
-			signal
+			signal,
+			{ phase: 'trust-confirm' }
 		);
 		if (screen.code !== 0 || /^\? for shortcuts\s+.*· Gemini\b/mu.test(screen.stdout)) return;
 		if (geminiTrust.test(screen.stdout)) {
@@ -61,7 +62,8 @@ async function sendTrustKeys(pane: TrackerClaudeTrustPane, keys: string, signal:
 	const sent = await runTrackerHostCommand(
 		tmux,
 		['-L', socket, 'if-shell', '-F', '-t', `=${name}:`, guard, `send-keys -t =${name}: ${keys}`],
-		signal
+		signal,
+		{ phase: 'trust-confirm' }
 	);
 	return sent.code === 0;
 }
@@ -75,11 +77,14 @@ async function ownedWorktree(
 		const cwd = await runTrackerHostCommand(
 			tmux,
 			['-L', socket, 'display-message', '-p', '-t', `=${name}:`, '#{pane_current_path}'],
-			signal
+			signal,
+			{ phase: 'trust-confirm' }
 		);
 		if (cwd.code !== 0 || realpathSync(cwd.stdout.trimEnd()) !== worktree) return false;
 		const git = (...args: string[]) =>
-			runTrackerHostCommand('/usr/bin/git', ['-C', worktree, ...args], signal);
+			runTrackerHostCommand('/usr/bin/git', ['-C', worktree, ...args], signal, {
+				phase: 'trust-confirm'
+			});
 		const [configured, effective] = await Promise.all([
 			git('config', '--get-all', 'remote.origin.url'),
 			git('remote', 'get-url', '--all', 'origin')

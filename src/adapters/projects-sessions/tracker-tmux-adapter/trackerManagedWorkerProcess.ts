@@ -95,7 +95,8 @@ export async function launchTmux(
 			...(cpuBudget ? ['/usr/bin/nice', '-n', '10'] : []),
 			...command.argv
 		],
-		signal
+		signal,
+		{ phase: 'tmux-launch' }
 	);
 	if (created.code !== 0)
 		return trackerStartupCause(`tmux could not start the session: ${created.stderr}`);
@@ -206,7 +207,8 @@ async function probeManagedPanes(
 	const result = await runTrackerHostCommand(
 		tmux,
 		['-L', socket, 'list-panes', '-s', '-t', `=${name}:`, '-F', '#{pane_dead}'],
-		signal
+		signal,
+		{ phase: 'tmux-probe' }
 	);
 	const statuses = result.stdout.trim().split('\n');
 	if (result.code !== 0 || !statuses.every((status) => status === '0' || status === '1'))

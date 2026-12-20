@@ -1,5 +1,10 @@
 // @harness-uid u_44qijhmp62
 import { redactSecrets } from '../../utils/agents-providers/redactSecrets';
+import type { TrackerHostFailureDiagnostic } from '../../adapters/projects-sessions/TrackerHostProcessAdapter.types';
+import {
+	formatTrackerHostDiagnostic,
+	trackerHostFailureDiagnostic
+} from '../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostDiagnostic';
 import type {
 	TrackerDispatcherService,
 	TrackerDispatchEvent,
@@ -7,9 +12,25 @@ import type {
 } from '../agents-providers/TrackerDispatcherService';
 
 /** A bounded, redacted cause for a start call that threw. */
-export function trackerStartError(message: string) {
-	const reason = redactSecrets(message).slice(0, 500);
+export function trackerStartError(message: string, diagnostic?: TrackerHostFailureDiagnostic) {
+	const tag = formatTrackerHostDiagnostic(diagnostic);
+	const redacted = redactSecrets(message);
+	const reason = tag
+		? `${redacted.slice(0, Math.max(0, 500 - tag.length - 1))} ${tag}`.trim()
+		: redacted.slice(0, 500);
 	return { type: 'startup-failed', pending: true, reason } as const;
+}
+
+export function trackerThrownStartError(error: Error | string) {
+	const message = error instanceof Error ? error.message : error;
+	return trackerStartError(message, trackerHostFailureDiagnostic(error));
+}
+
+export function trackerStartTimeoutError() {
+	return trackerStartError('Tracker host startup timed out', {
+		phase: 'host-start',
+		cause: 'timeout'
+	});
 }
 
 /** The session may still appear, so record why none has yet, or that none has been seen. */
