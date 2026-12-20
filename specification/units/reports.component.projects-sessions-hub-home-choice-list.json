@@ -1,0 +1,180 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-choice-list",
+	"uid": "u_d6hnpyq7mv",
+	"kind": "component",
+	"title": "ChoiceList",
+	"responsibility": "Owns the ChoiceList Svelte component.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte"],
+		"symbols": ["ChoiceList", "ChoiceList.badge", "ChoiceList.choiceButton"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "ChoiceList.choices",
+				"type": "HomeChoice[]",
+				"required": true
+			},
+			{
+				"name": "ChoiceList.busy",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ChoiceList.selected",
+				"type": "number",
+				"required": false,
+				"default": "undefined (omitted)"
+			},
+			{
+				"name": "ChoiceList.compact",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ChoiceList.opensDialog",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			},
+			{
+				"name": "ChoiceList.onpick",
+				"type": "(number: number, trigger: HTMLElement) => void",
+				"required": true
+			},
+			{
+				"name": "ChoiceList.children",
+				"type": "Snippet",
+				"required": false,
+				"default": "undefined (omitted)"
+			}
+		],
+		"outputs": [
+			{
+				"name": "ChoiceList",
+				"type": "markup"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "ChoiceList.badge",
+				"inputs": [
+					{
+						"name": "ChoiceList.badge.recommended",
+						"type": "boolean",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "ChoiceList.badge",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "ChoiceList.choiceButton",
+				"inputs": [
+					{
+						"name": "ChoiceList.choiceButton.number",
+						"type": "number",
+						"required": true
+					},
+					{
+						"name": "ChoiceList.choiceButton.option",
+						"type": "HomeChoice['option']",
+						"required": true
+					},
+					{
+						"name": "ChoiceList.choiceButton.linkedLabel",
+						"type": "boolean",
+						"required": true
+					},
+					{
+						"name": "ChoiceList.choiceButton.linkedEffect",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ChoiceList.choiceButton",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-choices",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
