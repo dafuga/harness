@@ -75,7 +75,10 @@ function runState(sql: SqlStorage, key: string, revision: unknown) {
 		.exec<{
 			position: number;
 			status: string;
-		}>('SELECT position,status FROM agent_controls WHERE run_key=? ORDER BY position DESC LIMIT 1', key)
+		}>(
+			'SELECT position,status FROM agent_controls WHERE run_key=? ORDER BY position DESC LIMIT 1',
+			key
+		)
 		.toArray()[0];
 	const next = latest ? latest.position + Number(latest.status !== 'pending') : 0;
 	const position = revision === undefined ? next : revision;
@@ -84,7 +87,10 @@ function runState(sql: SqlStorage, key: string, revision: unknown) {
 	const applied = sql
 		.exec<{
 			action: string;
-		}>("SELECT action FROM agent_controls WHERE run_key=? AND status='applied' ORDER BY position DESC LIMIT 1", key)
+		}>(
+			"SELECT action FROM agent_controls WHERE run_key=? AND status='applied' ORDER BY position DESC LIMIT 1",
+			key
+		)
 		.toArray()[0];
 	const pending = latest?.status === 'pending' && latest.position === position;
 	return { key, position, paused: applied?.action === 'pause', pending };

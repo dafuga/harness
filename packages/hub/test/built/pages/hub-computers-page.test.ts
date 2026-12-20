@@ -77,7 +77,9 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 		],
 		'2026-12-20T14:00:00Z'
 	);
-	const nativeHtml = render(HubComputersPage, { props: { computers: nativeCards, readOnly: true } }).body;
+	const nativeHtml = render(HubComputersPage, {
+		props: { computers: nativeCards, readOnly: true }
+	}).body;
 	expect(nativeHtml).toContain('mac-studio');
 	expect(nativeHtml).toContain('Review PR');
 	expect(nativeHtml).toContain('41 of 64 GB memory');

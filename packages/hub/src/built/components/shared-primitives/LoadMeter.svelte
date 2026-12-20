@@ -69,7 +69,13 @@
 	const allUnavailable = $derived(rows.every((row) => row.tone === 'unavailable'));
 </script>
 
-<div data-part="LoadMeter" class="load-meter" role="group" aria-label={label} data-offline={offline ? 'true' : 'false'}>
+<div
+	data-part="LoadMeter"
+	class="load-meter"
+	role="group"
+	aria-label={label}
+	data-offline={offline ? 'true' : 'false'}
+>
 	{#if allUnavailable}
 		<p class="load-empty" role="status">
 			{offline ? 'Current load unavailable while offline.' : 'Load metrics not reported.'}

@@ -73,8 +73,14 @@ test('MOCK worker dispatch denies unauthenticated, shared, and non-owner nodes',
 			).status
 		).toBe(401);
 		expect(
-			(await hub.send({ method: 'GET', path: '/api/computers', node: 'other', secret: otherSecret }))
-				.status
+			(
+				await hub.send({
+					method: 'GET',
+					path: '/api/computers',
+					node: 'other',
+					secret: otherSecret
+				})
+			).status
 		).toBe(403);
 		expect(
 			(
@@ -140,7 +146,8 @@ test('MOCK worker dispatch refuses revoked owner node keys and revoked admin tok
 		await seedPrimary(hub);
 		expect((await adminFetch(hub, '/api/computers')).status).toBe(200);
 		expect(
-			(await adminFetch(hub, '/admin/revoke', { method: 'POST', body: '{"node":"primary"}' })).status
+			(await adminFetch(hub, '/admin/revoke', { method: 'POST', body: '{"node":"primary"}' }))
+				.status
 		).toBe(200);
 		expect(
 			(

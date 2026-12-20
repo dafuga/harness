@@ -31,7 +31,9 @@ export class BuildCommand {
 		this.registerTest(build);
 	}
 
-	registerTest(program: Command) { registerOfflineTests(program, (result) => this.print(result)); }
+	registerTest(program: Command) {
+		registerOfflineTests(program, (result) => this.print(result));
+	}
 	private registerActions(build: Command) {
 		registerFactoryRun(build);
 		for (const action of ['status', 'continue', 'cancel']) {
