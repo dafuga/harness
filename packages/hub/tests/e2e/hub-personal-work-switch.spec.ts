@@ -4,22 +4,18 @@ import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
 import { hubHomeFixture } from './hub-home-fixture';
-
 test.setTimeout(90_000);
-
 const SIZES = {
 	tablet: { width: 768, height: 1024 },
 	desktop: { width: 1440, height: 900 },
 	phone: { width: 390, height: 844 }
 } as const;
-
 async function shot(page: Page, name: string, fullPage = true) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;
 	const dir = process.env.SCREENSHOT_DIR ?? 'test-results/personal-pr632';
 	mkdirSync(dir, { recursive: true });
 	await page.screenshot({ path: `${dir}/${name}.png`, animations: 'disabled', fullPage });
 }
-
 function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown>) {
 	switch (body.action) {
 		case 'draft-edit':
@@ -33,7 +29,6 @@ function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown
 			break;
 	}
 }
-
 async function mountPersonalMock(page: Page) {
 	const store = new PersonalMockStore();
 	function snapshot() {
@@ -73,7 +68,6 @@ async function mountPersonalMock(page: Page) {
 	});
 	return store;
 }
-
 async function assertPageTitle(page: Page, name: string, phone: boolean) {
 	const title = page.getByRole('heading', { level: 1, name, exact: true });
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -87,19 +81,25 @@ async function assertPageTitle(page: Page, name: string, phone: boolean) {
 	const header = await toolbar.boundingBox();
 	if (phone) expect(header!.y + header!.height).toBeLessThanOrEqual(details!.y);
 	else expect(details!.y + details!.height).toBeLessThanOrEqual(header!.y);
-	if (hidden) return expect(page.locator('.oh-heading h2')).toBeVisible();
+	if (hidden) {
+		const greeting = page.locator('.oh-heading h2');
+		await expect(greeting).toBeVisible();
+		const bounds = (await greeting.boundingBox())!;
+		const scope = (await toolbar.locator('.hs-scope').boundingBox())!;
+		expect(bounds.x + bounds.width).toBeLessThanOrEqual(scope.x);
+		expect(Math.abs(bounds.y - scope.y)).toBeLessThan(12);
+		return;
+	}
 	await expect(title).toBeInViewport({ ratio: 1 });
 	await expect(page.locator('.hs-main').getByText(name, { exact: true })).toHaveCount(1);
 	if (!phone) expect((await title.boundingBox())!.y).toBeGreaterThan(details!.y);
 }
-
 async function assertNoOverflow(page: Page) {
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 	);
 	expect(overflow).toBeLessThanOrEqual(2);
 }
-
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	for (const [route, title, control] of [
 		['home', 'Home', 'Show work, personal or both'],
