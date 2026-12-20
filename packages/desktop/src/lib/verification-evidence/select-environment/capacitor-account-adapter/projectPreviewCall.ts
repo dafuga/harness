@@ -7,6 +7,7 @@ import type { NativeProjectPreviewRequest } from '../../../../models/development
 import { decoded, failure, replyLimit } from './capacitorAccountCodec';
 import {
 	isPreviewObj,
+	isHarnessCatalogRoute,
 	isSafePreviewSegment,
 	normalizeOptionalPreviewHost,
 	normalizePreviewHost,
@@ -107,11 +108,15 @@ function parseSplitPath(path: unknown): { slug: string; route: string; query: st
 	};
 }
 
+const isSimpleGetRoute = (slug: string, route: string) =>
+	route === 'apps' ||
+	route === 'apps/builds' ||
+	route === 'platforms' ||
+	isHarnessCatalogRoute(slug, route);
+
 function previewGetCall(slug: string, route: string, query: string): AccountNativeCall {
 	const base = `/api/projects/${slug}`;
-	if (route === 'apps' && !query) return { method: 'GET', path: `${base}/apps` };
-	if (route === 'apps/builds' && !query) return { method: 'GET', path: `${base}/apps/builds` };
-	if (route === 'platforms' && !query) return { method: 'GET', path: `${base}/platforms` };
+	if (!query && isSimpleGetRoute(slug, route)) return { method: 'GET', path: `${base}/${route}` };
 	if (route === 'comments') {
 		return query
 			? { method: 'GET', path: `${base}/comments`, query: parseCommentQuery(query) }

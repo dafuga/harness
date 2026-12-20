@@ -39,7 +39,20 @@ private func previewHardeningBlocked() -> [HubAccountCall] {
         HubAccountCall(method: "GET", path: previewBase + "platforms", query: ["x": "1"]),
         HubAccountCall(method: "GET", path: previewBase + "platforms", body: previewOpen),
         HubAccountCall(method: "GET", path: "/api/projects/foo..bar/platforms"),
-        HubAccountCall(method: "POST", path: previewBase + "platforms", body: previewOpen)
+        HubAccountCall(method: "POST", path: previewBase + "platforms", body: previewOpen),
+        HubAccountCall(method: "GET", path: "/api/projects/nudge/catalog"),
+        HubAccountCall(method: "GET", path: "/api/projects/nudge/catalog/home-1.png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog", query: ["x": "1"]),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/a.png", query: ["x": "1"]),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog", body: previewOpen),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/Home.png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/a_1.png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/a..b.png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/\(String(repeating: "a", count: 101)).png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/%61.png"),
+        HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/a.jpg"),
+        HubAccountCall(method: "POST", path: "/api/projects/harness/catalog", body: previewOpen),
+        HubAccountCall(method: "POST", path: "/api/projects/harness/catalog/a.png", body: previewOpen)
     ]
 }
 
@@ -48,10 +61,12 @@ func projectPreviewHardeningChecks() {
         method: "GET", path: previewBase + "comments",
         query: ["version": "staging::1", "host": "preview.example.test", "page": "Home", "part": "Card"])
     let validPlatforms = HubAccountCall(method: "GET", path: previewBase + "platforms")
+    let validCatalog = HubAccountCall(method: "GET", path: "/api/projects/harness/catalog")
+    let validShot = HubAccountCall(method: "GET", path: "/api/projects/harness/catalog/\(String(repeating: "a", count: 100)).png")
     let validPost = HubAccountCall(method: "POST", path: previewBase + "comments", body: previewCreate)
     let validReply = HubAccountCall(method: "POST", path: previewBase + "comments/c-1/reply", body: previewReply)
     let validOpen = HubAccountCall(method: "POST", path: previewBase + "apps/builds/v2/open", body: previewOpen)
-    check([validGet, validPlatforms, validPost, validReply, validOpen].allSatisfy(HubAccountPolicy.allowed),
+    check([validGet, validPlatforms, validCatalog, validShot, validPost, validReply, validOpen].allSatisfy(HubAccountPolicy.allowed),
           "preview: valid preview GET/POST payloads pass strict policy")
     check(previewHardeningBlocked().allSatisfy { !HubAccountPolicy.allowed($0) },
           "preview: traversal, percent escapes, bad query bounds, bad host, and typed/bounded POST violations fail closed")

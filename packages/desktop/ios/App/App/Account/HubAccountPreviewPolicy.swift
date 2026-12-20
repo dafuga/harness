@@ -6,11 +6,12 @@ enum HubAccountPreviewPolicy {
     private static let slug = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\z"#
     private static let version = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}\z"#
     private static let commentId = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,119}\z"#
+    private static let catalogFile = #"\A[a-z0-9-]{1,100}\.png\z"#
     private static let commentQueryKeys: Set<String> = ["version", "host", "part", "page"]
 
     static func allowed(_ call: HubAccountCall) -> Bool {
         guard let parts = projectParts(call.path) else { return false }
-        if call.method == "GET" { return allowedRead(parts.rest, call) }
+        if call.method == "GET" { return allowedRead(parts.slug, parts.rest, call) }
         if call.method == "POST" { return allowedWrite(parts.rest, call) }
         return false
     }
@@ -26,9 +27,10 @@ enum HubAccountPreviewPolicy {
         return (parts[3], Array(parts.dropFirst(4)))
     }
 
-    private static func allowedRead(_ rest: [String], _ call: HubAccountCall) -> Bool {
+    private static func allowedRead(_ slug: String, _ rest: [String], _ call: HubAccountCall) -> Bool {
         guard call.body == nil else { return false }
         if rest == ["apps"] || rest == ["apps", "builds"] || rest == ["platforms"] { return call.query.isEmpty }
+        if isCatalog(slug, rest) { return call.query.isEmpty }
         guard rest == ["comments"] else { return false }
         if call.query.isEmpty || call.query == ["refresh": "1"] { return true }
         guard call.query.keys.allSatisfy({ commentQueryKeys.contains($0) }),
@@ -62,6 +64,11 @@ enum HubAccountPreviewPolicy {
 
     private static func segment(_ value: String, _ pattern: String) -> Bool {
         !value.contains("..") && HubAccountPolicy.matches(value, pattern)
+    }
+
+    private static func isCatalog(_ slug: String, _ rest: [String]) -> Bool {
+        slug == "harness" && (rest == ["catalog"]
+            || (rest.count == 2 && rest[0] == "catalog" && HubAccountPolicy.matches(rest[1], catalogFile)))
     }
 
     static func hasControl(_ text: String) -> Bool {
