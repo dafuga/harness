@@ -70,6 +70,11 @@
 			"src/commands/development-tooling/build-command/duplicatePartPicture.types.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.ts",
 			"src/commands/development-tooling/build-command/generateDesignPlan.types.ts",
+			"src/commands/development-tooling/build-command/layoutCatalog.ts",
+			"src/commands/development-tooling/build-command/layoutCrops.ts",
+			"src/commands/development-tooling/build-command/layoutParts.ts",
+			"src/commands/development-tooling/build-command/layoutParts.types.ts",
+			"src/commands/development-tooling/build-command/layoutPlanFault.ts",
 			"src/commands/development-tooling/build-command/liveBuild.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.ts",
 			"src/commands/development-tooling/build-command/liveReceipt.types.ts",
@@ -78,6 +83,9 @@
 			"src/commands/development-tooling/build-command/mockReceipts.ts",
 			"src/commands/development-tooling/build-command/mockStageAdapter.ts",
 			"src/commands/development-tooling/build-command/mockTaskRunner.ts",
+			"src/commands/development-tooling/build-command/moduleCatalog.ts",
+			"src/commands/development-tooling/build-command/moduleCatalog.types.ts",
+			"src/commands/development-tooling/build-command/modulePlanFault.ts",
 			"src/commands/development-tooling/build-command/paddedCropBoxes.ts",
 			"src/commands/development-tooling/build-command/pageComposition.ts",
 			"src/commands/development-tooling/build-command/pageComposition.types.ts",
@@ -158,6 +166,7 @@
 			"editedContract",
 			"checkChangePlan",
 			"checkDesignPlan",
+			"LayoutCheckRow",
 			"CheckInput",
 			"Visual",
 			"regionsOfCells",
@@ -207,6 +216,8 @@
 			"inspectPlanBoard",
 			"showArtboard",
 			"saveRenderedArtboard",
+			"planWorkflow",
+			"publishRun",
 			"planTarget",
 			"designTarget",
 			"reviewScale",
@@ -301,6 +312,26 @@
 			"generateDesignPlan",
 			"designResult",
 			"Design",
+			"discoverExistingLayouts",
+			"matchLayoutParts",
+			"formatLayouts",
+			"preparePageLayouts",
+			"captureLayoutCrops",
+			"layoutRoleMeta",
+			"detectLayoutLandmarks",
+			"LayoutRole",
+			"LayoutSlotName",
+			"LayoutSlot",
+			"ViewportSize",
+			"DetectedLayout",
+			"ExistingLayout",
+			"PlannedLayout",
+			"CapturedBoard",
+			"LayoutCropContext",
+			"RawLandmark",
+			"layoutRoleFromName",
+			"redrawnLayoutNameFault",
+			"layoutPlanFault",
 			"startLiveBuild",
 			"manageLiveBuild",
 			"buildBranch",
@@ -316,6 +347,15 @@
 			"currentReceipt",
 			"mockStageAdapter",
 			"mockTaskRunner",
+			"discoverRepoModules",
+			"settlePlannedModules",
+			"ModuleStatus",
+			"RepoModule",
+			"RepoModuleCatalog",
+			"PlannedModuleInput",
+			"PlannedModuleRow",
+			"validateStep1Modules",
+			"modulePlanFault",
 			"cropPadding",
 			"sides",
 			"past",
@@ -1068,7 +1108,7 @@
 			},
 			{
 				"name": "formatDesignOnlyPlan.plan",
-				"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
+				"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
 				"required": true,
 				"description": "Plan generated from approved visual artifacts."
 			},
@@ -1120,7 +1160,22 @@
 			},
 			{
 				"name": "saveRenderedArtboard.primary",
-				"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+				"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
+				"required": true
+			},
+			{
+				"name": "publishRun.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishRun.run",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishRun.imageFolder",
+				"type": "string",
 				"required": true
 			},
 			{
@@ -1737,6 +1792,102 @@
 				"required": true
 			},
 			{
+				"name": "discoverExistingLayouts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverExistingLayouts.excludePage",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverExistingLayouts.libraryNames",
+				"type": "string[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "matchLayoutParts.detected",
+				"type": "DetectedLayout[]",
+				"required": true
+			},
+			{
+				"name": "matchLayoutParts.existing",
+				"type": "ExistingLayout[]",
+				"required": true
+			},
+			{
+				"name": "matchLayoutParts.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "formatLayouts.layouts",
+				"type": "PlannedLayout[]",
+				"required": true
+			},
+			{
+				"name": "preparePageLayouts.ctx",
+				"type": "{ page: Page; root: string; name: string; run: string }",
+				"required": true
+			},
+			{
+				"name": "preparePageLayouts.design",
+				"type": "Design",
+				"required": true
+			},
+			{
+				"name": "preparePageLayouts.boards",
+				"type": "(BoardDesign & CapturedBoard)[]",
+				"required": true
+			},
+			{
+				"name": "captureLayoutCrops.ctx",
+				"type": "LayoutCropContext",
+				"required": true
+			},
+			{
+				"name": "captureLayoutCrops.layouts",
+				"type": "PlannedLayout[]",
+				"required": true
+			},
+			{
+				"name": "detectLayoutLandmarks.page",
+				"type": "Page",
+				"required": true
+			},
+			{
+				"name": "detectLayoutLandmarks.board",
+				"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
+				"required": true
+			},
+			{
+				"name": "layoutRoleFromName.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "redrawnLayoutNameFault.partName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "redrawnLayoutNameFault.layouts",
+				"type": "{ id: string; layoutRole: LayoutRole }[]",
+				"required": true
+			},
+			{
+				"name": "layoutPlanFault.plan",
+				"type": "CheckInput",
+				"required": true
+			},
+			{
+				"name": "layoutPlanFault.visual",
+				"type": "Visual[]",
+				"required": true
+			},
+			{
 				"name": "startLiveBuild.kind",
 				"type": "BuildKind",
 				"required": true,
@@ -1893,6 +2044,47 @@
 				"name": "mockTaskRunner.env",
 				"type": "typeof process.env",
 				"required": false
+			},
+			{
+				"name": "discoverRepoModules.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverRepoModules.pageName",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "discoverRepoModules.visibleText",
+				"type": "string",
+				"required": false,
+				"default": ""
+			},
+			{
+				"name": "settlePlannedModules.items",
+				"type": "PlannedModuleInput[]",
+				"required": true
+			},
+			{
+				"name": "settlePlannedModules.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
+			},
+			{
+				"name": "validateStep1Modules.items",
+				"type": "PlannedModuleInput[]",
+				"required": true
+			},
+			{
+				"name": "validateStep1Modules.catalog",
+				"type": "RepoModuleCatalog",
+				"required": true
+			},
+			{
+				"name": "modulePlanFault.plan",
+				"type": "CheckInput",
+				"required": true
 			},
 			{
 				"name": "past.e",
@@ -3834,7 +4026,7 @@
 				"inputs": [
 					{
 						"name": "formatDesignOnlyPlan.plan",
-						"type": "ReturnType<typeof designResult> & { change?: ChangePlan }",
+						"type": "ReturnType<typeof designResult> & { layout?: Pick< PlannedLayout, 'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image' >[]; data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string; }[]; change?: ChangePlan; }",
 						"required": true,
 						"description": "Plan generated from approved visual artifacts."
 					},
@@ -3933,7 +4125,7 @@
 					},
 					{
 						"name": "saveRenderedArtboard.primary",
-						"type": "{ html: string; viewport: { width: number; height: number }; elements: unknown; picture: { file: string }; }",
+						"type": "{ html: string; viewport: { width: number; height: number }; elements: RenderedItem[]; picture: { file: string }; }",
 						"required": true
 					}
 				],
@@ -3944,6 +4136,39 @@
 					}
 				],
 				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publishRun",
+				"inputs": [
+					{
+						"name": "publishRun.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishRun.run",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishRun.imageFolder",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishRun",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
 				"errorStatus": "unknown"
 			},
 			{
@@ -5277,6 +5502,219 @@
 				"errorStatus": "declared"
 			},
 			{
+				"name": "discoverExistingLayouts",
+				"inputs": [
+					{
+						"name": "discoverExistingLayouts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverExistingLayouts.excludePage",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverExistingLayouts.libraryNames",
+						"type": "string[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverExistingLayouts",
+						"type": "Promise<ExistingLayout[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "matchLayoutParts",
+				"inputs": [
+					{
+						"name": "matchLayoutParts.detected",
+						"type": "DetectedLayout[]",
+						"required": true
+					},
+					{
+						"name": "matchLayoutParts.existing",
+						"type": "ExistingLayout[]",
+						"required": true
+					},
+					{
+						"name": "matchLayoutParts.pageName",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "matchLayoutParts",
+						"type": "PlannedLayout[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatLayouts",
+				"inputs": [
+					{
+						"name": "formatLayouts.layouts",
+						"type": "PlannedLayout[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatLayouts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "preparePageLayouts",
+				"inputs": [
+					{
+						"name": "preparePageLayouts.ctx",
+						"type": "{ page: Page; root: string; name: string; run: string }",
+						"required": true
+					},
+					{
+						"name": "preparePageLayouts.design",
+						"type": "Design",
+						"required": true
+					},
+					{
+						"name": "preparePageLayouts.boards",
+						"type": "(BoardDesign & CapturedBoard)[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "preparePageLayouts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "captureLayoutCrops",
+				"inputs": [
+					{
+						"name": "captureLayoutCrops.ctx",
+						"type": "LayoutCropContext",
+						"required": true
+					},
+					{
+						"name": "captureLayoutCrops.layouts",
+						"type": "PlannedLayout[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "captureLayoutCrops",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "detectLayoutLandmarks",
+				"inputs": [
+					{
+						"name": "detectLayoutLandmarks.page",
+						"type": "Page",
+						"required": true
+					},
+					{
+						"name": "detectLayoutLandmarks.board",
+						"type": "{ artboard: string; artboardIndex: number; phoneOnly?: boolean }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "detectLayoutLandmarks",
+						"type": "Promise<DetectedLayout[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutRoleFromName",
+				"inputs": [
+					{
+						"name": "layoutRoleFromName.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutRoleFromName",
+						"type": "LayoutRole | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "redrawnLayoutNameFault",
+				"inputs": [
+					{
+						"name": "redrawnLayoutNameFault.partName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "redrawnLayoutNameFault.layouts",
+						"type": "{ id: string; layoutRole: LayoutRole }[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "redrawnLayoutNameFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutPlanFault",
+				"inputs": [
+					{
+						"name": "layoutPlanFault.plan",
+						"type": "CheckInput",
+						"required": true
+					},
+					{
+						"name": "layoutPlanFault.visual",
+						"type": "Visual[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutPlanFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "startLiveBuild",
 				"inputs": [
 					{
@@ -5686,6 +6124,104 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "discoverRepoModules",
+				"inputs": [
+					{
+						"name": "discoverRepoModules.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverRepoModules.pageName",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "discoverRepoModules.visibleText",
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				],
+				"outputs": [
+					{
+						"name": "discoverRepoModules",
+						"type": "Promise<RepoModuleCatalog>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "settlePlannedModules",
+				"inputs": [
+					{
+						"name": "settlePlannedModules.items",
+						"type": "PlannedModuleInput[]",
+						"required": true
+					},
+					{
+						"name": "settlePlannedModules.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "settlePlannedModules",
+						"type": "PlannedModuleRow[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "validateStep1Modules",
+				"inputs": [
+					{
+						"name": "validateStep1Modules.items",
+						"type": "PlannedModuleInput[]",
+						"required": true
+					},
+					{
+						"name": "validateStep1Modules.catalog",
+						"type": "RepoModuleCatalog",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "validateStep1Modules",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "modulePlanFault",
+				"inputs": [
+					{
+						"name": "modulePlanFault.plan",
+						"type": "CheckInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "modulePlanFault",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{

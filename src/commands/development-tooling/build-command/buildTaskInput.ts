@@ -76,7 +76,7 @@ function composes(build: TaskBuild, part: BuildPart) {
 
 /** Sections and the page match the desktop artboard and, separately, the phone one. */
 function layoutTargets(plan: PublishedPlan, part: BuildPart) {
-	if (part.kind === 'component') return [];
+	if (part.kind === 'component' || part.kind === 'layout') return [];
 	const [desktop, ...rest] = plan.artboards;
 	const phone = rest.at(-1);
 	return [

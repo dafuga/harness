@@ -9,7 +9,7 @@ import type {
 } from './buildTask.types';
 import type { Place } from './buildTaskOrder.types';
 
-const rank: Record<BuildPartKind, number> = { component: 0, section: 1, page: 2 };
+const rank: Record<BuildPartKind, number> = { layout: 0, component: 1, section: 2, page: 3 };
 const words = (name: string) => name.match(/[A-Za-z0-9]+/g) ?? [];
 const pascal = (name: string) =>
 	words(name)
@@ -17,7 +17,7 @@ const pascal = (name: string) =>
 		.join('');
 const kebab = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 
-/** Pure: every planned part, leaves first: shared components, then page sections, then the page. */
+/** Pure: every planned part, leaves first: layout components, shared components, sections, then the page. */
 export function newTaskBuild(
 	item: string,
 	plan: PublishedPlan,
@@ -32,8 +32,10 @@ export function newTaskBuild(
 		usedBy: []
 	};
 	const sections = plan.main.filter((part) => part !== own);
+	const layouts = plan.layout ?? [];
 	const kinds = new Map<PlanPart, BuildPartKind>([
-		...plan.shared.map((part) => [part, 'component'] as const),
+		...layouts.map((part) => [part, 'layout'] as const),
+		...plan.shared.map((part) => [part, part.kind === 'layout' ? 'layout' : 'component'] as const),
 		...sections.map((part) => [part, 'section'] as const),
 		[page, 'page']
 	]);
@@ -57,17 +59,19 @@ export function newTaskBuild(
 
 function componentName(plan: PublishedPlan, part: PlanPart, kind: BuildPartKind) {
 	if (kind === 'page') return plan.name;
+	if (kind === 'layout') return part.id ?? pascal(part.name);
 	if (kind === 'component') return pascal(part.name);
 	return plan.name.replace(/Page$/, '') + pascal(part.name);
 }
 
-/** Shared components go to shared-primitives, sections beside the feature, the page to its route. */
+/** Layout and shared components go to shared-primitives, sections beside the feature, the page to its route. */
 function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: PlanPart[]): BuildPart {
 	const { item, plan, target } = place;
 	const pkg = /^(packages\/[^/]+)\//.exec(target)?.[1];
 	const root = pkg ? pkg + '/' : '';
 	const component = componentName(plan, part, kind);
-	const folder = kind === 'component' ? 'shared-primitives' : 'planning-collaboration';
+	const sharedKind = kind === 'layout' || kind === 'component';
+	const folder = sharedKind ? 'shared-primitives' : 'planning-collaboration';
 	const file =
 		kind === 'page'
 			? { target, test: `${root}test/routes/${kebab(plan.name)}.test.ts` }
@@ -85,7 +89,7 @@ function buildPart(place: Place, part: PlanPart, kind: BuildPartKind, uses: Plan
 		...file,
 		task: `build-${item.toLowerCase()}-${kebab(component)}`,
 		uses: uses.map((child) => child.name),
-		reused: kind === 'component' && place.exists(file.target),
+		reused: sharedKind && place.exists(file.target),
 		stages: []
 	};
 }

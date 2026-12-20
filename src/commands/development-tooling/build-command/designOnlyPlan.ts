@@ -2,6 +2,7 @@
 import type { designResult } from './generateDesignPlan';
 import { table } from './buildOutput';
 import type { ChangePlan } from './planChange.types';
+import type { PlannedLayout } from './layoutParts.types';
 
 const fileName = (path: string) =>
 	path
@@ -38,13 +39,67 @@ function changeTables({ rows }: ChangePlan) {
 		)
 	];
 }
+function layoutTable(
+	layouts: Pick<
+		PlannedLayout,
+		'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+	>[],
+	image: (file: string) => string
+) {
+	if (!layouts.length) return [];
+	return [
+		'Layout components',
+		table(
+			['Part', 'ID', 'What it does', 'Used by', 'Decision', 'Existing match', 'Image'],
+			layouts.map((l) => [
+				l.name,
+				l.id,
+				l.description,
+				l.usedBy.join(', '),
+				l.decision,
+				l.designMatch ?? '—',
+				image(l.image)
+			])
+		),
+		''
+	];
+}
+function modulesTable(
+	data: { name: string; description: string; usedBy: string[]; repoPath?: string; status: string }[]
+) {
+	const hasPath = data.some((d) => Boolean(d.repoPath));
+	if (!hasPath) {
+		return table(
+			['Module', 'What it does', 'Used by', 'Status'],
+			data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
+		);
+	}
+	return table(
+		['Module', 'What it does', 'Used by', 'Repo path', 'Status'],
+		data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.repoPath ?? 'NEW', d.status])
+	);
+}
 export function formatDesignOnlyPlan(
-	plan: ReturnType<typeof designResult> & { change?: ChangePlan },
+	plan: ReturnType<typeof designResult> & {
+		layout?: Pick<
+			PlannedLayout,
+			'name' | 'id' | 'description' | 'usedBy' | 'decision' | 'designMatch' | 'image'
+		>[];
+		data: {
+			name: string;
+			description: string;
+			usedBy: string[];
+			repoPath?: string;
+			status: string;
+		}[];
+		change?: ChangePlan;
+	},
 	localLinks = false
 ) {
 	const image = (file: string) =>
 		'[View](' + (localLinks ? './' : plan.imageFolder + '/') + file + ')';
 	return [
+		...layoutTable(plan.layout ?? [], image),
 		'Main page components',
 		table(
 			['Part', 'What it does', 'Used by', 'Image'],
@@ -70,10 +125,7 @@ export function formatDesignOnlyPlan(
 		),
 		'',
 		'Non-visual modules',
-		table(
-			['Module', 'What it does', 'Used by', 'Status'],
-			plan.data.map((d) => [d.name, d.description, d.usedBy.join(', '), d.status])
-		),
+		modulesTable(plan.data),
 		...(plan.change ? changeTables(plan.change) : [])
 	].join('\n');
 }

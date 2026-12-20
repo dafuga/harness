@@ -1,16 +1,21 @@
 // @harness-uid u_kw7hf3onif
 import type { Design } from './generateDesignPlan.types';
-import { mkdir, mkdtemp, rm, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { EvidenceTreeAdapter } from '../../../adapters/verification-evidence/EvidenceTreeAdapter';
-import { ExpectedCliError } from '../../../core/errors';
 import { tmpdir } from 'node:os';
 import type { Page } from '@playwright/test';
-import { inspectPlanBoard, saveRenderedArtboard, showArtboard } from './designPlanArtboard';
-import { savePicture } from './designPlanPictures';
+import {
+	inspectPlanBoard,
+	planWorkflow,
+	publishRun,
+	saveRenderedArtboard,
+	showArtboard
+} from './designPlanArtboard';
+import { savePicture, type DesignPicture } from './designPlanPictures';
 import { runDesignStages } from './designPlanStages';
 import type { BuildKind } from './buildStages.types';
 import { checkDesignPlan } from './checkDesignPlan';
+import type { Visual } from './checkDesignPlan.types';
 import { formatDesignOnlyPlan } from './designOnlyPlan';
 import { reviewDesignCrops } from './reviewDesignCrops';
 import { renderedCropBoxes } from './designCropCandidates';
@@ -18,6 +23,12 @@ import { readPageDesign } from './pageDesignManifest';
 import { planChange } from './planChange';
 import { checkChangePlan } from './checkChangePlan';
 import type { ChangePlan } from './planChange.types';
+import { detectLayoutLandmarks } from './layoutParts';
+import { preparePageLayouts } from './layoutCrops';
+import { formatLayouts } from './layoutCatalog';
+import { settlePlannedModules } from './moduleCatalog';
+import type { ExistingLayout, PlannedLayout } from './layoutParts.types';
+import type { RepoModuleCatalog } from './moduleCatalog.types';
 
 async function capture(page: Page, design: Design, kind: 'artboards' | 'library', run: string) {
 	const pictures = [];
@@ -25,9 +36,13 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 		const html = await design.tree.read(item.path);
 		const viewport = await showArtboard(page, html);
 		const image = await page.screenshot({ animations: 'disabled' });
+		const opts = { artboard: item.path, artboardIndex: i, phoneOnly: i > 0 };
+		const detectedLayouts = kind === 'artboards' ? await detectLayoutLandmarks(page, opts) : [];
 		pictures.push({
 			html,
 			viewport,
+			detectedLayouts,
+			layouts: [] as PlannedLayout[],
 			elements: await renderedCropBoxes(page),
 			picture: await savePicture(
 				run,
@@ -38,6 +53,59 @@ async function capture(page: Page, design: Design, kind: 'artboards' | 'library'
 		});
 	}
 	return pictures;
+}
+async function planOnPage(
+	page: Page,
+	design: Design,
+	ctx: {
+		name: string;
+		root: string;
+		run: string;
+		cwd: string;
+		budget: number;
+		kind: BuildKind;
+		verbose: boolean;
+	}
+) {
+	const { name, root, run, cwd, budget, kind, verbose } = ctx;
+	const boards = await capture(page, design, 'artboards', run);
+	const library = await capture(page, design, 'library', run);
+	const primary = boards[0];
+	const { existingLayouts, layoutCrops, repoModules } = await preparePageLayouts(
+		{ page, root, name, run },
+		design,
+		boards
+	);
+	const input = { name, cwd, budget, verbose };
+	const stages = await runDesignStages(input, run, boards, library);
+	await saveRenderedArtboard(run, design.artboards[0], primary);
+	const session = { input, run, attempts: stages.steps };
+	const labels = [
+		{ name, description: 'The entire primary page', file: primary.picture.file },
+		...stages.main.sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
+		...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
+	];
+	const review = await reviewDesignCrops(
+		{ page, session, board: primary.picture, elements: primary.elements },
+		labels
+	);
+	const drawn = {
+		board: primary.picture.bytes,
+		pictures: review.pictures,
+		listed: [stages.main.sections, stages.shared.components] as const
+	};
+	const change = await planChange({ root, name, kind, design, page, session, ...drawn });
+	const merged = {
+		pictures: [review.pictures[0], ...layoutCrops.pictures, ...review.pictures.slice(1)],
+		visual: [review.visual[0], ...layoutCrops.visual, ...review.visual.slice(1)]
+	};
+	await writeFile(join(run, 'visual-review.json'), JSON.stringify(merged.visual, null, 2) + '\n');
+	return savePlan(
+		{ name, root, run, change, layouts: primary.layouts, existingLayouts, repoModules },
+		design,
+		stages,
+		merged
+	);
 }
 export async function generateDesignPlan(
 	name: string,
@@ -54,89 +122,58 @@ export async function generateDesignPlan(
 	const run = await mkdtemp(join(folder, 'run-'));
 	const cwd = await mkdtemp(join(tmpdir(), 'harness-plan-model-'));
 	try {
-		return await inspectPlanBoard(root, '<html></html>', async (page) => {
-			const boards = await capture(page, design, 'artboards', run);
-			const library = await capture(page, design, 'library', run);
-			const input = { name, cwd, budget, verbose };
-			const stages = await runDesignStages(input, run, boards, library);
-			const primary = boards[0];
-			await saveRenderedArtboard(run, design.artboards[0], primary);
-			const review = await reviewDesignCrops(
-				{
-					page,
-					session: { input, run, attempts: stages.steps },
-					board: primary.picture,
-					elements: primary.elements
-				},
-				[
-					{ name, description: 'The entire primary page', file: primary.picture.file },
-					...stages.main.sections.map((x, i) => ({ ...x, file: 'main-' + i + '.png' })),
-					...stages.shared.components.map((x, i) => ({ ...x, file: 'shared-' + i + '.png' }))
-				]
-			);
-			const session = { input, run, attempts: stages.steps };
-			const listed = [stages.main.sections, stages.shared.components] as const;
-			const drawn = { board: primary.picture.bytes, pictures: review.pictures, listed };
-			const change = await planChange({ root, name, kind, design, page, session, ...drawn });
-			return savePlan({ name, root, run, change }, design, stages, review);
-		});
+		return await inspectPlanBoard(root, '<html></html>', (page) =>
+			planOnPage(page, design, { name, root, run, cwd, budget, kind, verbose })
+		);
 	} finally {
 		await rm(cwd, { recursive: true, force: true });
 	}
 }
 async function savePlan(
-	{ name, root, run, change }: { name: string; root: string; run: string; change?: ChangePlan },
+	ctx: {
+		name: string;
+		root: string;
+		run: string;
+		change?: ChangePlan;
+		layouts: PlannedLayout[];
+		existingLayouts: ExistingLayout[];
+		repoModules: RepoModuleCatalog;
+	},
 	design: Design,
 	stages: Awaited<ReturnType<typeof runDesignStages>>,
-	review: Awaited<ReturnType<typeof reviewDesignCrops>>
+	review: { pictures: DesignPicture[]; visual: Visual[] }
 ) {
+	const { name, root, run, change, layouts, existingLayouts, repoModules } = ctx;
 	stages.crops = review.pictures;
-	const result = { ...designResult(name, design, stages, relative(root, run)), change };
+	const base = designResult(name, design, stages, relative(root, run));
+	const data = settlePlannedModules(stages.data.data, repoModules);
+	const result = { ...base, layout: formatLayouts(layouts), data, change };
 	const tableText = formatDesignOnlyPlan(result);
 	await writeFile(join(run, 'plan.txt'), tableText + '\n');
 	await writeFile(join(run, 'plan.md'), formatDesignOnlyPlan(result, true) + '\n');
-	const checked = await checkDesignPlan(run, result, tableText, review.visual);
+	const hasRepoModules = repoModules.allPaths.size > 0;
+	const checked = await checkDesignPlan(
+		run,
+		{ ...result, existingLayouts, hasRepoModules },
+		tableText,
+		review.visual
+	);
 	const check = change ? { ...checked, change: checkChangePlan(change) } : checked;
 	await writeFile(join(run, 'check.json'), JSON.stringify(check, null, 2) + '\n');
 	const inputs = {
 		manifest: design.manifest,
 		artboards: design.artboards,
-		library: design.library
+		library: design.library,
+		existingLayouts
 	};
+	const proposal = { data: stages.data, main: stages.main, shared: stages.shared };
 	await writeFile(
 		join(run, 'run.json'),
-		JSON.stringify(
-			{
-				result,
-				check,
-				inputs,
-				proposal: { data: stages.data, main: stages.main, shared: stages.shared },
-				crops: result.pictures
-			},
-			null,
-			2
-		) + '\n'
+		JSON.stringify({ result, check, inputs, proposal, crops: result.pictures }, null, 2) + '\n'
 	);
 	await publishRun(root, run, result.imageFolder);
 	return result;
 }
-const workflow = [
-	{ step: 0, operation: 'Load approved design', executor: 'code' },
-	{ step: 1, operation: 'Infer non-visual needs', executor: 'model' },
-	{ step: 2, operation: 'Identify page sections', executor: 'model' },
-	{ step: 3, operation: 'Compare shared designs', executor: 'model' },
-	{
-		step: 4,
-		operation: 'Select design elements and crop their exact union',
-		executor: 'text model and code'
-	},
-	{ step: 5, operation: 'Render tables', executor: 'code' },
-	{
-		step: 6,
-		operation: 'Check picture content and final tables',
-		executor: 'code and vision model'
-	}
-];
 export function designResult(
 	name: string,
 	design: Design,
@@ -155,7 +192,7 @@ export function designResult(
 	};
 	return {
 		mode: 'plan',
-		workflow,
+		workflow: planWorkflow,
 		basis: 'approved design',
 		name,
 		designRevision: design.revision,
@@ -182,26 +219,4 @@ export function designResult(
 		})),
 		data: data.data.map((d) => ({ ...d, status: 'Implied by design' }))
 	};
-}
-
-async function publishRun(root: string, run: string, imageFolder: string) {
-	const store = new EvidenceTreeAdapter(root);
-	const source = await store.git.run(['rev-parse', 'HEAD']);
-	const names = await readdir(run);
-	const files = names.map((name) => ({
-		path: imageFolder + '/' + name,
-		content: { file: join(run, name) }
-	}));
-	const commit = await store.commit({
-		parents: [source],
-		files,
-		message: 'chore: publish command-generated design plan'
-	});
-	const ref = 'refs/harness/build-plans/' + commit;
-	if (!(await store.advance(ref, commit, undefined)))
-		throw new ExpectedCliError('Could not publish the generated plan evidence.');
-	await writeFile(
-		join(run, 'publication.json'),
-		JSON.stringify({ source, commit, ref, imageFolder }, null, 2) + '\n'
-	);
 }
