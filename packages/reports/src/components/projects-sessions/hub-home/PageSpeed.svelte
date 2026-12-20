@@ -3,7 +3,7 @@
 <script lang="ts">
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
-	import type { PageMeasurements } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import type { PageMeasurements } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.types';
 
 	let { measurements }: { measurements?: PageMeasurements } = $props();
 	const devices = ['Mac', 'Web', 'iPhone'] as const;
