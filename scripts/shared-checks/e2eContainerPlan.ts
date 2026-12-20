@@ -1,3 +1,7 @@
+import {
+	focusedPlaywright,
+	validFocus
+} from '../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
 import { join } from 'node:path';
 import {
 	loadE2eConfigFile,
@@ -24,14 +28,20 @@ function containerCheck(
 	suiteName: string,
 	kind: string,
 	profileOverride?: E2eProfileName,
-	seedOverride?: number
+	seedOverride?: number,
+	focus?: string
 ): SharedCheck | null {
 	const suite = config.suites[suiteName];
 	if (!suite || suite.runtime !== 'container') return null;
+	if (
+		focus !== undefined &&
+		(!focusedPlaywright(suite.command, focus) || (suite.target ?? 'local') !== 'local')
+	)
+		throw new Error('Invalid focus');
 	const profile = profileOverride ?? suite.profile ?? config.gate.defaultProfile;
 	const seed = seedOverride ?? config.gate.defaultSeed;
 	return {
-		id: `e2e:container:${suiteName}`,
+		id: containerId(suiteName, focus),
 		cwd: '.',
 		timeoutMs: suite.timeoutMs ?? config.resources.timeoutMs,
 		browser: true,
@@ -46,9 +56,11 @@ function containerCheck(
 			'--profile',
 			profile,
 			'--seed',
-			String(seed)
+			String(seed),
+			...(focus ? ['--focus', focus] : [])
 		],
 		e2eContainer: {
+			...(focus ? { focus } : {}),
 			image: config.image,
 			cpus: config.resources.cpus,
 			memoryMiB: config.resources.memoryMiB,
@@ -59,13 +71,22 @@ function containerCheck(
 	};
 }
 
+function containerId(suite: string, focus?: string) {
+	return 'e2e:container:' + suite + (focus ? ':' + focus : '');
+}
 const kinds = new Set(['module', 'page', 'component', 'factory']);
 const profiles = new Set(['good-lte', 'bad-lte', '3g', 'flaky', 'offline', 'dead-zone']);
 
 /** Only admit the exact container command shape for the signed plan. */
 export function isContainerizedLinuxCheck(check: SharedCheck): boolean {
 	const info = check.e2eContainer;
-	if (!info || !check.browser || check.cwd !== '.' || check.id !== 'e2e:container:' + info.suite)
+	if (
+		!info ||
+		!check.browser ||
+		check.cwd !== '.' ||
+		check.id !== containerId(info.suite, info.focus) ||
+		(info.focus !== undefined && !validFocus(info.focus))
+	)
 		return false;
 	const kind = check.command[4];
 	if (
@@ -95,20 +116,28 @@ export function isContainerizedLinuxCheck(check: SharedCheck): boolean {
 			'--profile',
 			info.profile,
 			'--seed',
-			String(info.seed)
+			String(info.seed),
+			...(info.focus ? ['--focus', info.focus] : [])
 		])
 	);
 }
 
 export async function runTestFactoryE2e(
 	kind: string,
-	options: { suite?: string; cases?: string; profile?: string; seed?: string; dryRun?: boolean }
+	options: {
+		focus?: string;
+		suite?: string;
+		cases?: string;
+		profile?: string;
+		seed?: string;
+		dryRun?: boolean;
+	}
 ): Promise<number> {
 	if (!kinds.has(kind)) throw new Error('Expected module, page, factory or component.');
 	if (Boolean(options.suite) === Boolean(options.cases))
 		throw new Error('Specify exactly one of --suite or --cases.');
 	if (options.cases) {
-		if (options.profile || options.seed || options.dryRun)
+		if (options.focus !== undefined || options.profile || options.seed || options.dryRun)
 			throw new Error('Network and dry-run flags require a configured suite.');
 		const { runContractTester } = await import('../contract-tester');
 		return runContractTester(['--experimental', options.cases, '--workers', '1']);
@@ -122,7 +151,8 @@ export async function runTestFactoryE2e(
 		suite,
 		kind,
 		options.profile as E2eProfileName,
-		options.seed === undefined ? undefined : Number(options.seed)
+		options.seed === undefined ? undefined : Number(options.seed),
+		options.focus
 	);
 	if (check && !isContainerizedLinuxCheck(check))
 		throw new Error('Invalid suite, profile or seed.');
@@ -146,17 +176,20 @@ export async function runTestFactoryE2e(
 	const result = await runE2eContainerSuite({
 		suite,
 		profile: check.e2eContainer!.profile as E2eProfileName,
+		focus: options.focus,
 		seed: check.e2eContainer!.seed
 	});
 	return result.exitCode;
 }
 
-// Only replace a whole configured command. A filtered run must keep its original coverage.
+// Preserve workspace and selectors. Refuse ambiguous matches and unsupported shell syntax.
 export function configuredSuiteCheck(
 	config: E2eConfig,
 	cwd: string,
 	command: string
 ): SharedCheck | null {
+	const prefix = 'bun x playwright test ';
+	const focus = command.startsWith(prefix) ? command.slice(prefix.length) : undefined;
 	const matches = Object.entries(config.suites).filter(([, suite]) => {
 		if (
 			suite.runtime !== 'container' ||
@@ -165,6 +198,7 @@ export function configuredSuiteCheck(
 		)
 			return false;
 		const args = suite.command;
+		if (focus !== undefined) return cwd === args[3] && Boolean(focusedPlaywright(args, focus));
 		if (!args.every((arg) => /^[a-zA-Z0-9._:@/-]+$/.test(arg))) return false;
 		if (cwd === '.') return args.join(' ') === command;
 		return (
@@ -173,5 +207,5 @@ export function configuredSuiteCheck(
 		);
 	});
 	if (matches.length !== 1) return null;
-	return containerCheck(config, matches[0][0], 'module');
+	return containerCheck(config, matches[0][0], 'module', undefined, undefined, focus);
 }

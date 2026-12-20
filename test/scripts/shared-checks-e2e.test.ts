@@ -130,3 +130,63 @@ test('direct container runs require a trusted web worker even on dedicated Linux
 		vi.restoreAllMocks();
 	}
 });
+
+test('focused Playwright plans keep the exact spec, configuration and cache identity', async () => {
+	const { configuredSuiteCheck } = await import('../../scripts/shared-checks/e2eContainerPlan');
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const plan = (suffix: string) =>
+		configuredSuiteCheck(config, 'packages/reports', 'bun x playwright test ' + suffix);
+	const prefix = '--config src/configs/development-tooling/shellPlaywrightConfig.ts ';
+	const first = plan(prefix + 'explorer-shell.spec.ts');
+	expect(first).not.toBeNull();
+	expect(isContainerizedLinuxCheck(first!)).toBe(true);
+	expect(first!.command.slice(-2)).toEqual(['--focus', prefix + 'explorer-shell.spec.ts']);
+	const other = plan('tests/e2e/other.spec.ts')!;
+	expect(other.id).not.toBe(first!.id);
+	expect(checkKey(other)).not.toBe(checkKey(first!));
+	expect(isContainerizedLinuxCheck({ ...first!, command: other.command })).toBe(false);
+	for (const bad of [
+		'../escape.spec.ts',
+		'--config /tmp/a.ts x.spec.ts',
+		'a.spec.ts && false',
+		'-x.spec.ts',
+		'--config custom.ts a.spec.ts'
+	])
+		expect(plan(bad)).toBeNull();
+	config.suites.copy = config.suites['reports-web'];
+	expect(plan('tests/a.spec.ts')).toBeNull();
+});
+
+test('the guest reads an isolated focused config and the original suite remains unchanged', async () => {
+	const { runE2eContainerSuite } =
+		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
+	const { withTempDir } = await import('../support/temporary');
+	await withTempDir('focus-', async (artifactsDir) => {
+		const focus = 'tests/e2e/example.spec.ts';
+		const result = await runE2eContainerSuite(
+			{ suite: 'hub-web', focus, dryRun: true, artifactsDir },
+			{
+				listOwnedContainers: vi.fn(),
+				inspectImage: vi.fn(),
+				pullImage: vi.fn(),
+				runContainer: vi.fn(),
+				removeContainer: vi.fn()
+			}
+		);
+		const entry = result.dockerArgs.find((arg) => arg.startsWith('HARNESS_E2E_CONFIG=/artifacts/'));
+		expect(entry).toBeDefined();
+		const file = resolve(artifactsDir, entry!.split('/').at(-1)!);
+		const guest = await loadE2eConfigFile(file);
+		expect(guest.suites['hub-web'].command.slice(-5)).toEqual([
+			'bun',
+			'x',
+			'playwright',
+			'test',
+			focus
+		]);
+		expect(guest.suites['hub-web'].command).toContain('packages/hub');
+		const original = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+		expect(original.suites['hub-web'].command).not.toContain(focus);
+		expect(guest.suites['reports-web']).toEqual(original.suites['reports-web']);
+	});
+});

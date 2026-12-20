@@ -35,6 +35,7 @@ export interface CandidateTree {
 }
 
 export interface SharedCheckE2eContainer {
+	focus?: string;
 	cpus: number;
 	memoryMiB: number;
 	image: string;

@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { loadE2eConfigFile, type E2eConfig } from '../../../../packages/e2e-gate/src';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { findAndValidateVideos } from './e2eArtifactCheck';
-import { buildContainerRunArgs } from './e2eContainerArgs';
+import { buildContainerRunArgs, writeFocusedConfig } from './e2eContainerArgs';
 import { ensureIsolatedDockerConfig, resolveE2eDockerEndpoint } from './e2eDockerEndpoint';
 import type {
 	E2eDockerEndpoint,
@@ -160,6 +160,7 @@ async function prepareContainerLaunch(options: E2eRunOptions) {
 		options.artifactsDir ?? join(cwd, '.harness', 'e2e-artifacts', containerName)
 	);
 	await mkdir(artifactsDir, { recursive: true });
+	const focusedFile = await writeFocusedConfig(config, options, artifactsDir, containerName);
 	const secretEnvFile = await writeSecretEnvFile(config, artifactsDir);
 	const overrides = resolveSuiteOverrides(config, options);
 	const ownerLabel = options.taskId ?? process.env.HARNESS_TRACKER_ITEM ?? 'local';
@@ -170,6 +171,7 @@ async function prepareContainerLaunch(options: E2eRunOptions) {
 		workspaceDir: cwd,
 		artifactsDir,
 		suiteName: options.suite,
+		focusedFile,
 		secretEnvFile,
 		...overrides
 	});

@@ -12,6 +12,7 @@ export interface E2eDockerEndpoint {
 }
 
 export interface E2eRunOptions {
+	focus?: string;
 	suite: string;
 	configPath?: string;
 	profile?: E2eProfileName;
@@ -25,6 +26,7 @@ export interface E2eRunOptions {
 }
 
 export interface E2eContainerArgInput {
+	focusedFile?: string;
 	config: E2eConfig;
 	containerName: string;
 	ownerLabel: string;

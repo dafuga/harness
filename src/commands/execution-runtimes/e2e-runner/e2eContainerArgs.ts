@@ -1,3 +1,7 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { E2eConfig } from '../../../../packages/e2e-gate/src';
+import type { E2eRunOptions } from './e2eRunner.types';
 import type { E2eContainerArgInput } from './e2eRunner.types';
 
 const BUN_CACHE_VOLUME = 'harness-e2e-bun-cache';
@@ -47,9 +51,68 @@ export function buildContainerRunArgs(input: E2eContainerArgInput): string[] {
 		'-e',
 		'HEADLESS_RUN_ARTIFACTS=/artifacts'
 	);
+	if (input.focusedFile) args.push('-e', 'HARNESS_E2E_CONFIG=/artifacts/' + input.focusedFile);
 	if (input.secretEnvFile) {
 		args.push('-v', `${input.secretEnvFile}:/run/secrets/e2e.env:ro`);
 	}
 	args.push(input.config.image);
 	return args;
+}
+
+// These are the two reviewed workspace test:e2e commands and their standard
+// Playwright selectors. Never evaluate a candidate shell string.
+export function focusedPlaywright(command: readonly string[], focus: string) {
+	const cwd = command[3];
+	if (
+		!['packages/reports', 'packages/hub'].includes(cwd) ||
+		JSON.stringify(command) !== JSON.stringify(['bun', 'run', '--cwd', cwd, 'test:e2e'])
+	)
+		return undefined;
+	if (!validFocus(focus) || (cwd !== 'packages/reports' && focus.startsWith('--config')))
+		return undefined;
+	return [
+		'/bin/sh',
+		'-c',
+		'cd "$1" && shift && exec "$@"',
+		'playwright',
+		cwd,
+		'bun',
+		'x',
+		'playwright',
+		'test',
+		...focus.split(' ')
+	];
+}
+
+export function validFocus(focus: string) {
+	if (typeof focus !== 'string' || !focus || focus.length > 512) return false;
+	const spec = /^(?:[A-Za-z0-9_][\w.-]*\/)*[A-Za-z0-9_][\w.-]*\.spec\.[jt]s$/;
+	if (spec.test(focus)) return true;
+	const args = focus.split(' ');
+	return (
+		args[0] === '--config' &&
+		/^src\/configs\/development-tooling\/(?:shell|picker)PlaywrightConfig\.ts$/.test(args[1]) &&
+		(args.length === 2 || (args.length === 3 && spec.test(args[2])))
+	);
+}
+
+// Expose only a fresh, credential-free suite config through the existing guest artifacts mount.
+export async function writeFocusedConfig(
+	config: E2eConfig,
+	options: E2eRunOptions,
+	dir: string,
+	name: string
+) {
+	if (options.focus === undefined) return undefined;
+	const suite = config.suites[options.suite];
+	const command = focusedPlaywright(suite.command, options.focus);
+	if (!command || (suite.target ?? 'local') !== 'local' || config.credentials?.envFromVault.length)
+		throw new Error('Invalid focused suite');
+	const file = name + '.json';
+	const suites = { ...config.suites, [options.suite]: { ...suite, command } };
+	await writeFile(join(dir, file), JSON.stringify({ ...config, suites }), {
+		flag: 'wx',
+		mode: 0o644
+	});
+	return file;
 }
