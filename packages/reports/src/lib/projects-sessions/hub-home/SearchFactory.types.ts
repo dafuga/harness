@@ -78,6 +78,8 @@ export interface SearchFactoryDeps {
 	searchRemote?: (input: SearchQueryInput) => Promise<SearchRemoteResponse>;
 	cachedEntries?: () => readonly SearchResultItem[];
 	storage?: SearchStorage | null;
+	/** Account scope for device-local opened-last history; missing disables cross-session persistence. */
+	accountId?: string | null;
 	now?: () => number;
 	limitPerKind?: number;
 }

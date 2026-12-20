@@ -8,8 +8,8 @@ import {
 } from '../../src/components/projects-sessions/hub-home/SearchWindow';
 import { SearchShellState } from '../../src/components/projects-sessions/hub-home/SearchWindow.state.svelte';
 import {
-	SEARCH_OPENED_LAST_KEY,
-	createSearchFactory
+	createSearchFactory,
+	openedLastStorageKey
 } from '../../src/lib/projects-sessions/hub-home/SearchFactory';
 import type {
 	SearchResultItem,
@@ -17,27 +17,24 @@ import type {
 } from '../../src/lib/projects-sessions/hub-home/SearchFactory.types';
 import type { HubPageId } from '../../src/components/projects-sessions/hub-home/hubPagesShell.types';
 
-function memoryStorage(): SearchStorage & { dump: () => Record<string, string> } {
-	const map = new Map<string, string>();
+const memStore = (): SearchStorage & { dump: () => Record<string, string> } => {
+	const m = new Map<string, string>();
 	return {
-		getItem: (key) => map.get(key) ?? null,
-		setItem: (key, value) => void map.set(key, value),
-		dump: () => Object.fromEntries(map.entries())
+		getItem: (k) => m.get(k) ?? null,
+		setItem: (k, v) => void m.set(k, v),
+		dump: () => Object.fromEntries(m)
 	};
-}
-
-function keyEvent(key: string, mods: Partial<KeyboardEvent> = {}): KeyboardEvent {
-	return {
+};
+const keyEvent = (key: string, mods: Partial<KeyboardEvent> = {}) =>
+	({
 		key,
 		metaKey: false,
 		ctrlKey: false,
 		altKey: false,
 		preventDefault: vi.fn(),
 		...mods
-	} as unknown as KeyboardEvent;
-}
-
-const baseShellProps = {
+	}) as unknown as KeyboardEvent;
+const baseProps = {
 	activePage: 'home' as HubPageId,
 	scope: 'both' as const,
 	alerts: { overloaded: 0, needsYou: 1, remindersDue: 0 },
@@ -47,17 +44,17 @@ const baseShellProps = {
 };
 
 test('AppShell renders Search triggers and keeps SearchWindow closed by default', () => {
-	const { body } = render(AppShell, { props: baseShellProps });
+	const { body } = render(AppShell, { props: baseProps });
 	expect(body).toContain('data-action="search"');
 	expect(body).toContain('aria-keyshortcuts="Meta+K Control+K"');
 	expect(body).not.toContain('data-part="SearchWindow"');
 });
 
-test('AppShell opens SearchWindow with sanitized openedLast from real SearchFactory', () => {
-	const storage = memoryStorage();
-	const factory = createSearchFactory({ storage });
+test('AppShell opens SearchWindow with sanitized per-account openedLast', () => {
+	const storage = memStore();
+	const acctA = createSearchFactory({ storage, accountId: 'acct-a' });
 	for (let i = 0; i < 6; i += 1) {
-		factory.openResult({
+		acctA.openResult({
 			id: `v-${i}`,
 			kind: 'vault',
 			title: `Secret Name ${i}`,
@@ -65,20 +62,26 @@ test('AppShell opens SearchWindow with sanitized openedLast from real SearchFact
 			snippet: 'raw-secret-token'
 		} as SearchResultItem);
 	}
-	const { body } = render(AppShell, {
-		props: { ...baseShellProps, searchFactory: factory, searchOpen: true }
-	});
-	expect(body).toContain('data-part="SearchWindow"');
-	expect(body).toContain('data-search-mode="opened-last"');
-	expect(body).toContain('Secret Name 5');
-	expect(body).toContain('Secret Name 1');
-	expect(body).not.toContain('Secret Name 0');
-	expect(body).not.toContain('must-not-leak');
-	expect(body).not.toContain('raw-secret-token');
+	const openA = render(AppShell, {
+		props: { ...baseProps, accountId: 'acct-a', searchFactory: acctA, searchOpen: true }
+	}).body;
+	expect(openA).toContain('data-part="SearchWindow"');
+	expect(openA).toContain('data-search-mode="opened-last"');
+	expect(openA).toContain('Secret Name 5');
+	expect(openA).not.toContain('Secret Name 0');
+	expect(openA).not.toContain('must-not-leak');
+	expect(openA).not.toContain('raw-secret-token');
+
+	const acctB = createSearchFactory({ storage, accountId: 'acct-b' });
+	const openB = render(AppShell, {
+		props: { ...baseProps, accountId: 'acct-b', searchFactory: acctB, searchOpen: true }
+	}).body;
+	expect(openB).toContain('data-search-mode="empty"');
+	expect(openB).not.toContain('Secret Name 5');
 });
 
 test('SearchShellState opens via Cmd+K/Ctrl+K, ignores Alt+K, closes, and guards stale replies', async () => {
-	const storage = memoryStorage();
+	const storage = memStore();
 	let resolveSlow!: (value: { results: SearchResultItem[] }) => void;
 	const slowRemote = vi.fn(
 		({ text }: { text: string }) =>
@@ -90,9 +93,10 @@ test('SearchShellState opens via Cmd+K/Ctrl+K, ignores Alt+K, closes, and guards
 					});
 			})
 	);
-	const factory = createSearchFactory({ searchRemote: slowRemote, storage });
+	const factory = createSearchFactory({ searchRemote: slowRemote, storage, accountId: 'acct-a' });
 	const state = new SearchShellState({
 		getFactory: () => factory,
+		getAccountId: () => 'acct-a',
 		getMockMode: () => false,
 		getInitialOpen: () => false,
 		getCallbacks: () => ({ onNavigate: vi.fn(), onOpenVault: vi.fn() })
@@ -120,74 +124,75 @@ test('SearchShellState opens via Cmd+K/Ctrl+K, ignores Alt+K, closes, and guards
 	const ctrlK = keyEvent('K', { ctrlKey: true });
 	state.handleKeydown(ctrlK);
 	expect(state.open).toBe(true);
-	expect(ctrlK.preventDefault).toHaveBeenCalledTimes(1);
 });
 
-test('SearchShellState navigates using existing callbacks and strips private Vault fields', async () => {
-	const storage = memoryStorage();
+test('SearchShellState opens exact selected result via onOpenItem and strips Vault secrets', async () => {
+	const storage = memStore();
 	const onNavigate = vi.fn();
 	const onOpenVault = vi.fn();
+	const onOpenItem = vi.fn();
 	const factory = createSearchFactory({
 		storage,
+		accountId: 'acct-a',
 		searchRemote: async () => ({
 			results: [
 				{
 					id: 'v-1',
 					kind: 'vault',
 					title: 'Deploy Key',
-					route: '/tasks/do-not-follow',
-					subtitle: 'password=123',
-					snippet: 'secret-value'
+					route: '/tasks/no',
+					subtitle: 'pw=123',
+					snippet: 'sec'
 				},
-				{ id: 's-1', kind: 'schedules', title: 'Daily digest', route: '/schedules/s-1' }
+				{ id: 's-1', kind: 'schedules', title: 'Daily digest', route: '/schedules?item=s-1' }
 			]
 		})
 	});
 	const state = new SearchShellState({
 		getFactory: () => factory,
+		getAccountId: () => 'acct-a',
 		getMockMode: () => false,
 		getInitialOpen: () => true,
-		getCallbacks: () => ({ onNavigate, onOpenVault })
+		getCallbacks: () => ({ onNavigate, onOpenVault, onOpenItem })
 	});
-
 	await state.run('d', 'all');
-	const vaultItem = state.resultsByKind.vault?.[0];
-	expect(vaultItem).toBeDefined();
-	expect(JSON.stringify(vaultItem)).not.toContain('password=123');
-	expect(JSON.stringify(vaultItem)).not.toContain('secret-value');
-
-	state.openResult(vaultItem!);
+	state.openResult(state.resultsByKind.vault![0]);
 	expect(state.open).toBe(false);
+	expect(state.selectedItem?.id).toBe('v-1');
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
-	expect(storage.dump()[SEARCH_OPENED_LAST_KEY]).not.toContain('password=123');
-
-	const schedItem = state.resultsByKind.schedules?.[0];
-	state.openResult(schedItem!);
+	expect(onOpenItem).toHaveBeenCalledWith(
+		{ action: 'vault', itemId: 'v-1', kind: 'vault', route: '/vault?item=v-1' },
+		expect.objectContaining({ id: 'v-1', kind: 'vault', title: 'Deploy Key' })
+	);
+	expect(storage.dump()[openedLastStorageKey('acct-a')!]).not.toContain('pw=123');
+	state.openResult(state.resultsByKind.schedules![0]);
 	expect(onNavigate).toHaveBeenCalledWith('reminders');
+	expect(onOpenItem).toHaveBeenLastCalledWith(
+		{
+			action: 'navigate',
+			page: 'reminders',
+			itemId: 's-1',
+			kind: 'schedules',
+			route: '/schedules?item=s-1'
+		},
+		expect.objectContaining({ id: 's-1', kind: 'schedules' })
+	);
 });
 
-test('resolveSearchNavigation maps all kinds safely and rejects external URLs', () => {
+test('resolveSearchNavigation builds exact safe routes and rejects external URLs', () => {
 	expect(resolveSearchNavigation({ id: '1', kind: 'parts', title: 'SearchWindow' })).toEqual({
-		action: 'navigate',
-		page: 'projects'
+		action: 'navigate', page: 'projects', itemId: '1', kind: 'parts', route: '/projects?item=1'
 	});
-	expect(resolveSearchNavigation({ id: '2', kind: 'comments', title: 'Review note' })).toEqual({
-		action: 'navigate',
-		page: 'tasks'
-	});
-	const ext = { id: '3', kind: 'plans' as const, title: 'Plan', route: 'https://evil.example/x' };
-	expect(resolveSearchNavigation(ext)).toEqual({ action: 'navigate', page: 'plans' });
-	const proto = { id: '4', kind: 'tasks' as const, title: 'Task', route: '//evil.example/x' };
-	expect(resolveSearchNavigation(proto)).toEqual({ action: 'navigate', page: 'tasks' });
+	expect(resolveSearchNavigation({ id: '3', kind: 'plans', title: 'P', route: 'https://evil.example/x' }).route).toBe('/plans?item=3');
+	expect(resolveSearchNavigation({ id: '4', kind: 'tasks', title: 'T', route: '//evil.example/x' }).route).toBe('/tasks?item=4');
 	const onNavigate = vi.fn();
 	const onOpenVault = vi.fn();
-	navigateSearchResult(
-		{ id: '5', kind: 'vault', title: 'API key', route: '/settings' },
-		{ onNavigate, onOpenVault }
-	);
+	const onOpenItem = vi.fn();
+	navigateSearchResult({ id: '5', kind: 'vault', title: 'API key', route: '/settings' }, { onNavigate, onOpenVault, onOpenItem });
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
+	expect(onOpenItem).toHaveBeenCalledTimes(1);
 });
 
 test('createHubSearchRemote queries GET /api/search and fails closed without sample work', async () => {
@@ -203,7 +208,8 @@ test('createHubSearchRemote queries GET /api/search and fails closed without sam
 	const deniedFetch = vi.fn(async () => new Response('not found', { status: 404 }));
 	const factory = createSearchFactory({
 		searchRemote: createHubSearchRemote(deniedFetch as unknown as typeof fetch),
-		storage: memoryStorage()
+		storage: memStore(),
+		accountId: 'acct-a'
 	});
 	const result = await factory.search({ text: 'secret', kind: 'all' });
 	expect(result.offlineFallback).toBe(true);

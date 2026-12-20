@@ -8,15 +8,25 @@ import type {
 } from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
 import type { HubPageId } from './hubPagesShell.types';
 
-export type SearchNavigationTarget = { action: 'navigate'; page: HubPageId } | { action: 'vault' };
+export type SearchNavigationTarget =
+	| { action: 'navigate'; page: HubPageId; itemId: string; kind: SearchKind; route: string }
+	| { action: 'vault'; itemId: string; kind: 'vault'; route: string };
 
 export type SearchClient = ReturnType<typeof createSearchFactory>;
 
 export interface SearchShellOptions {
 	getFactory: () => SearchClient | undefined;
+	getAccountId: () => string | undefined;
 	getMockMode: () => boolean;
 	getInitialOpen: () => boolean;
-	getCallbacks: () => { onNavigate: (page: HubPageId) => void; onOpenVault?: () => void };
+	getCallbacks: () => {
+		onNavigate: (page: HubPageId) => void;
+		onOpenVault?: () => void;
+		onOpenItem?: (
+			target: SearchNavigationTarget,
+			item: SearchResultItem | SearchOpenedItem
+		) => void;
+	};
 }
 
 export interface SearchWindowProps {

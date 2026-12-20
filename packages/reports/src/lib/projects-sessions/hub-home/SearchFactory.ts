@@ -13,6 +13,7 @@ import {
 } from './SearchFactory.types';
 
 export const SEARCH_OPENED_LAST_KEY = 'harness-hub-search-opened-last';
+export const SEARCH_OPENED_LAST_KEY_PREFIX = 'harness.hub.searchOpenedLast.';
 export const SEARCH_OPENED_LAST_LIMIT = 5;
 export const SEARCH_OFFLINE_NOTICE = 'Server is offline — showing saved results from this device.';
 export const SEARCH_OFFLINE_EMPTY_NOTICE =
@@ -21,6 +22,11 @@ export const SEARCH_NO_MATCHES_SUGGESTION = 'Try fewer words.';
 export const SEARCH_NO_MATCHES_NOTICE = 'Nothing matches. Try fewer words.';
 export const SEARCH_INDEX_BEHIND_NOTICE =
 	'Search index is catching up — results may be briefly behind.';
+/** Account-scoped storage key for opened-last history; null disables shared persistence. */
+export const openedLastStorageKey = (accountId?: string | null): string | null =>
+	typeof accountId === 'string' && accountId.trim()
+		? `${SEARCH_OPENED_LAST_KEY_PREFIX}${encodeURIComponent(accountId.trim())}`
+		: null;
 
 export const SEARCH_KIND_LABELS: Record<SearchKind, string> = {
 	tasks: 'Tasks',
@@ -32,24 +38,17 @@ export const SEARCH_KIND_LABELS: Record<SearchKind, string> = {
 	vault: 'Vault',
 	settings: 'Settings'
 };
-
-export const isSearchKind = (value: unknown): value is SearchKind =>
-	typeof value === 'string' && (SEARCH_KINDS as readonly string[]).includes(value);
+export const isSearchKind = (v: unknown): v is SearchKind =>
+	typeof v === 'string' && (SEARCH_KINDS as readonly string[]).includes(v);
 const optString = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
-const trimField = (v: Record<string, unknown>, key: string): string =>
-	(optString(v[key]) ?? '').trim();
-
-function copyFields(
-	target: SearchResultItem,
-	source: SearchResultItem,
+const trimField = (v: Record<string, unknown>, k: string): string => (optString(v[k]) ?? '').trim();
+const copyFields = (
+	t: SearchResultItem,
+	s: SearchResultItem,
 	keys: readonly ('project' | 'route' | 'updatedAt' | 'subtitle' | 'snippet' | 'status')[]
-): void {
-	for (const key of keys) {
-		const val = optString(source[key]);
-		if (val) target[key] = val;
-	}
-}
-
+) => {
+	for (const k of keys) if (optString(s[k])) t[k] = optString(s[k]);
+};
 /** Vault entries expose name and safe metadata only; never secret values, URLs, or notes. */
 export function sanitizeSearchResultItem(item: SearchResultItem): SearchResultItem {
 	const base: SearchResultItem = {
@@ -64,18 +63,18 @@ export function sanitizeSearchResultItem(item: SearchResultItem): SearchResultIt
 }
 
 export function scoreSearchMatch(item: SearchResultItem, query: string): number {
-	const normalized = query.trim().toLowerCase();
-	if (!normalized) return 1;
+	const norm = query.trim().toLowerCase();
+	if (!norm) return 1;
 	const title = item.title.toLowerCase();
-	const tokens = normalized.split(/\s+/).filter(Boolean);
-	const haystack =
+	const tokens = norm.split(/\s+/).filter(Boolean);
+	const hay =
 		item.kind === 'vault'
 			? title
 			: [title, item.subtitle, item.project, item.snippet].filter(Boolean).join(' ').toLowerCase();
-	if (!tokens.every((token) => haystack.includes(token))) return 0;
-	if (title === normalized) return 100;
-	if (title.startsWith(normalized)) return 80;
-	if (title.includes(normalized)) return 60;
+	if (!tokens.every((token) => hay.includes(token))) return 0;
+	if (title === norm) return 100;
+	if (title.startsWith(norm)) return 80;
+	if (title.includes(norm)) return 60;
 	return tokens.every((token) => title.includes(token)) ? 40 : 20;
 }
 
@@ -135,41 +134,40 @@ function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	return out;
 }
 
-export function loadOpenedLast(storage?: SearchStorage | null): SearchOpenedItem[] {
+export function loadOpenedLast(
+	storage?: SearchStorage | null,
+	accountId?: string | null
+): SearchOpenedItem[] {
+	const key = openedLastStorageKey(accountId);
+	if (!key) return [];
 	try {
-		const parsed = JSON.parse(storage?.getItem(SEARCH_OPENED_LAST_KEY) ?? 'null');
-		if (!Array.isArray(parsed)) return [];
-		return parsed
+		const raw = JSON.parse(storage?.getItem(key) ?? 'null');
+		if (!Array.isArray(raw)) return [];
+		return raw
 			.map(normalizeOpenedItem)
 			.filter((e): e is SearchOpenedItem => e !== null)
-			.slice(0, SEARCH_OPENED_LAST_LIMIT);
+			.slice(0, 5);
 	} catch {
 		return [];
 	}
 }
-
 export function recordOpenedItem(
 	item: SearchResultItem | SearchOpenedItem,
 	current: readonly SearchOpenedItem[],
 	storage?: SearchStorage | null,
-	nowIso = new Date().toISOString()
+	opts: { nowIso?: string; accountId?: string | null } = {}
 ): SearchOpenedItem[] {
-	const safe = normalizeOpenedItem({ ...item, openedAt: nowIso });
+	const safe = normalizeOpenedItem({ ...item, openedAt: opts.nowIso ?? new Date().toISOString() });
 	if (!safe) return [...current];
-	const key = `${safe.kind}:${safe.id}`;
-	const next = [safe, ...current.filter((e) => `${e.kind}:${e.id}` !== key)].slice(0, 5);
-	try {
-		storage?.setItem(SEARCH_OPENED_LAST_KEY, JSON.stringify(next));
-	} catch {
-		/* Ignore restricted storage errors without dropping in-memory state. */
-	}
+	const next = [safe, ...current.filter((e) => `${e.kind}:${e.id}` !== `${safe.kind}:${safe.id}`)].slice(0, 5);
+	const key = openedLastStorageKey(opts.accountId);
+	try { if (key) storage?.setItem(key, JSON.stringify(next)); } catch { /* ignore */ }
 	return next;
 }
 
-const flattenRemote = (res: SearchRemoteResponse): SearchResultItem[] =>
-	res.results ?? res.groups?.flatMap((group) => group.items) ?? [];
 const OFFLINE_FLAGS = { offlineFallback: true, indexBehind: false, catchUpScheduled: false };
-
+const flattenRemote = (r: SearchRemoteResponse): SearchResultItem[] =>
+	r.results ?? r.groups?.flatMap((g) => g.items) ?? [];
 function buildState(
 	input: Required<Pick<SearchQueryInput, 'text' | 'kind'>>,
 	groups: SearchResultGroup[],
@@ -178,28 +176,19 @@ function buildState(
 ): SearchState {
 	const noMatches = input.text.trim().length > 0 && groups.length === 0;
 	let notice: string | null = flags.indexBehind ? SEARCH_INDEX_BEHIND_NOTICE : null;
-	if (flags.offlineFallback)
-		notice = groups.length ? SEARCH_OFFLINE_NOTICE : SEARCH_OFFLINE_EMPTY_NOTICE;
+	if (flags.offlineFallback) notice = groups.length ? SEARCH_OFFLINE_NOTICE : SEARCH_OFFLINE_EMPTY_NOTICE;
 	else if (noMatches) notice = SEARCH_NO_MATCHES_NOTICE;
 	let error: SearchState['error'] = null;
 	if (flags.offlineFallback) error = 'SERVER_OFFLINE';
 	else if (noMatches) error = 'NO_MATCHES';
-	return {
-		...input,
-		groups,
-		resultsByKind: toResultsByKind(groups),
-		openedLast,
-		...flags,
-		suggestion: noMatches && !flags.offlineFallback ? SEARCH_NO_MATCHES_SUGGESTION : null,
-		notice,
-		error
-	};
+	return { ...input, groups, resultsByKind: toResultsByKind(groups), openedLast, ...flags, suggestion: noMatches && !flags.offlineFallback ? SEARCH_NO_MATCHES_SUGGESTION : null, notice, error };
 }
 
 /** Creates the SearchFactory client controller backed by injected remote, cache, and storage. */
 export function createSearchFactory(deps: SearchFactoryDeps = {}) {
 	const now = deps.now ?? (() => Date.now());
-	let openedLast = loadOpenedLast(deps.storage);
+	const accountId = deps.accountId ?? null;
+	let openedLast = loadOpenedLast(deps.storage, accountId);
 	const offline = (text: string, kind: SearchKindFilter, limit: number) =>
 		buildState(
 			{ text, kind },
@@ -225,7 +214,10 @@ export function createSearchFactory(deps: SearchFactoryDeps = {}) {
 		}
 	}
 	function openResult(item: SearchResultItem | SearchOpenedItem): SearchOpenedItem[] {
-		openedLast = recordOpenedItem(item, openedLast, deps.storage, new Date(now()).toISOString());
+		openedLast = recordOpenedItem(item, openedLast, deps.storage, {
+			nowIso: new Date(now()).toISOString(),
+			accountId
+		});
 		return openedLast;
 	}
 	return { search, openResult, getOpenedLast: () => openedLast };

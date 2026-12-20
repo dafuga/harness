@@ -6,57 +6,32 @@
 	import '$reports/lib/styles/hub-home/personal-shell.css';
 	import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
+	import '$reports/lib/styles/hub-home/opus-shell.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
+	import type { SearchOpenedItem, SearchResultItem } from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
+	import DetailPanel from './DetailPanel.svelte';
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
-	import PageHeader from './PageHeader.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
+	import PageHeader from './PageHeader.svelte';
+	import { formatSearchRowMeta } from './SearchWindow';
 	import SearchWindow from './SearchWindow.svelte';
 	import { SearchShellState } from './SearchWindow.state.svelte';
-	import type { SearchClient } from './SearchWindow.types';
-	import '$reports/lib/styles/hub-home/opus-shell.css';
-	import type {
-		HubDashboardTile,
-		HubGlobalAlerts,
-		HubPageId,
-		HubPageLink
-	} from './hubPagesShell.types';
+	import type { SearchClient, SearchNavigationTarget } from './SearchWindow.types';
+	import type { HubDashboardTile, HubGlobalAlerts, HubPageId, HubPageLink } from './hubPagesShell.types';
 
 	let {
-		activePage,
-		scope,
-		alerts,
-		pageScope = false,
-		mockMode = false,
-		tiles = [],
-		onNavigate,
-		onScopeChange,
-		onOpenVault,
-		vaultError = '',
-		searchFactory,
-		searchOpen = false,
-		children,
-		home,
-		computers,
-		meter,
-		quota
+		activePage, scope, alerts, pageScope = false, mockMode = false, tiles = [],
+		onNavigate, onScopeChange, onOpenVault, vaultError = '',
+		accountId, searchFactory, searchOpen = false, onOpenSearchItem,
+		children, home, computers, meter, quota
 	}: {
-		activePage: HubPageId;
-		scope: HubScope;
-		alerts: HubGlobalAlerts;
-		pageScope?: boolean;
-		mockMode?: boolean;
-		tiles?: HubDashboardTile[];
-		onNavigate: (page: HubPageId) => void;
-		onScopeChange: (next: HubScope) => void;
-		onOpenVault?: () => void;
-		vaultError?: string;
-		searchFactory?: SearchClient;
-		searchOpen?: boolean;
-		children?: Snippet;
-		home?: Snippet;
-		computers?: Snippet;
-		meter?: Snippet;
-		quota?: Snippet;
+		activePage: HubPageId; scope: HubScope; alerts: HubGlobalAlerts;
+		pageScope?: boolean; mockMode?: boolean; tiles?: HubDashboardTile[];
+		onNavigate: (page: HubPageId) => void; onScopeChange: (next: HubScope) => void;
+		onOpenVault?: () => void; vaultError?: string; accountId?: string;
+		searchFactory?: SearchClient; searchOpen?: boolean;
+		onOpenSearchItem?: (target: SearchNavigationTarget, item: SearchResultItem | SearchOpenedItem) => void;
+		children?: Snippet; home?: Snippet; computers?: Snippet; meter?: Snippet; quota?: Snippet;
 	} = $props();
 
 	const icons = {
@@ -89,9 +64,16 @@
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
 	const search = new SearchShellState({
 		getFactory: () => searchFactory,
+		getAccountId: () => accountId,
 		getMockMode: () => mockMode,
 		getInitialOpen: () => searchOpen,
-		getCallbacks: () => ({ onNavigate, onOpenVault })
+		getCallbacks: () => ({ onNavigate, onOpenVault, onOpenItem: onOpenSearchItem })
+	});
+	let prevAccountKey = $state<string | null>(null);
+	$effect(() => {
+		const nextKey = `${mockMode ? 'mock' : 'live'}:${accountId?.trim() ?? ''}`;
+		if (prevAccountKey !== null && prevAccountKey !== nextKey) search.resetForAccount();
+		prevAccountKey = nextKey;
 	});
 	const badgeFor = (id: HubPageId) =>
 		id === 'tasks' ? alerts.needsYou : id === 'reminders' ? alerts.remindersDue : 0;
@@ -151,6 +133,8 @@
 	data-harness-component="app-shell"
 	data-page={activePage}
 	data-scope={scope}
+	data-selected-item={search.selectedItem?.id}
+	data-selected-kind={search.selectedItem?.kind}
 >
 	<hx-nav class="hs-sidebar" aria-label="Pages">
 		<hx-div class="hs-brand"><BrandMark size={22} /> Harness Hub</hx-div>
@@ -214,4 +198,17 @@
 		onClose={() => search.close()}
 		onRetry={() => void search.run(search.text, search.kind)}
 	/>
+	{#if !onOpenSearchItem && search.selectedItem}
+		<DetailPanel
+			title={search.selectedItem.title}
+			subtitle={formatSearchRowMeta(search.selectedItem)}
+			kind={search.selectedItem.kind === 'parts' ? 'part' : search.selectedItem.kind === 'plans' ? 'plan' : search.selectedItem.kind === 'agents' ? 'agent' : search.selectedItem.kind === 'schedules' ? 'reminder' : search.selectedItem.kind === 'tasks' ? 'task' : undefined}
+			returnFocusTo={search.returnFocusTo}
+			onClose={() => (search.selectedItem = null)}
+		>
+			{#if search.selectedItem.kind !== 'vault' && search.selectedItem.snippet}
+				<hx-p>{search.selectedItem.snippet}</hx-p>
+			{/if}
+		</DetailPanel>
+	{/if}
 </hx-div>
