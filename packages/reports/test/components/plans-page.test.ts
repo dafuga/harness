@@ -76,6 +76,9 @@ test('review count, progress and unique screenshots come from published plans', 
 });
 test('zero-step plans omit the meter and empty data differs from unavailable', () => {
 	expect(page([{ ...plan, total: 0, done: 0, state: 'done' }])).not.toContain('0 of 0');
+	const next = page([{ ...plan, steps: [{ id: 's1', title: 'Update components', done: false }] }]);
+	expect(next).not.toContain('Update components');
+	expect(next).toContain('1 screenshot');
 	expect(page([])).toContain('No plans yet');
 	expect(page(null)).toContain('Plans unavailable');
 });

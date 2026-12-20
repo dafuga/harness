@@ -7,12 +7,10 @@
 	const plan = $derived(card.plan);
 	const project = $derived(plan.project?.trim());
 	const label = $derived([card.model?.trim(), card.status].filter(Boolean).join(' · '));
-	const next = $derived(plan.steps.find((step) => !step.done));
 	const progress = $derived(card.progress);
 	const secondary = $derived(
 		[
 			card.map ? 'Wayfinder map' : null,
-			next?.title,
 			card.images ? `${card.images} ${card.images === 1 ? 'screenshot' : 'screenshots'}` : null
 		]
 			.filter(Boolean)
