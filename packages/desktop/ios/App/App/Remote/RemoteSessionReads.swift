@@ -24,8 +24,21 @@ extension RemoteSession {
         guard state == "online", let link = link else { return done(kept(method, input)) }
         let asked = scope
         var sent = input
+        if method == PersonalTasks.method {
+            guard matchesAccount(record?.accountSubject) else { return done(.failure(.denied)) }
+            guard let epoch = record?.epoch, !epoch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                let command = PersonalTasks.command(input) else { return done(.failure(.invalid)) }
+            sent = command
+        }
         if RemoteMethods.changes.contains(method) { sent["epoch"] = record?.epoch }
         let answered: RemoteRequests.Done = { [weak self] result in
+            if method == PersonalTasks.method {
+                return done(result.flatMap { value in
+                    guard let session = self, session.scope == asked,
+                        session.matchesAccount(session.record?.accountSubject) else { return .failure(.superseded) }
+                    return PersonalTasks.reply(value)
+                })
+            }
             if method != "homeSnapshot", case .success(let value) = result {
                 self?.store(asked, method, input, value)
             }
@@ -98,5 +111,60 @@ private final class HomeOwnerDecision {
     func take() -> Bool {
         defer { pending = false }
         return pending
+    }
+}
+
+/// The personal board travels only over the current attachment. No routing fields
+/// or host metadata are part of the page contract in either direction.
+private enum PersonalTasks {
+    static let method = "personalTasks"
+
+    private static func versionOne(_ value: Any?) -> Bool {
+        guard let number = value as? NSNumber else { return false }
+        return CFGetTypeID(number) != CFBooleanGetTypeID() && number == 1
+    }
+
+    private static func uuid(_ value: Any?) -> Bool {
+        guard let text = value as? String, text.utf8.count == 36 else { return false }
+        return UUID(uuidString: text) != nil
+    }
+
+    private static func title(_ value: Any?) -> String? {
+        guard let text = value as? String, text.rangeOfCharacter(from: .newlines) == nil else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{feff}")))
+        return (1...300).contains(trimmed.utf16.count) ? trimmed : nil
+    }
+
+    static func command(_ input: [String: Any]) -> [String: Any]? {
+        guard versionOne(input["version"]), let action = input["action"] as? String else { return nil }
+        if action == "list" { return input.count == 2 ? input : nil }
+        guard uuid(input["id"]) else { return nil }
+        if action == "complete" || action == "reopen" { return input.count == 3 ? input : nil }
+        guard action == "create", input.count == 4, let text = title(input["title"]) else { return nil }
+        var result = input
+        result["title"] = text
+        return result
+    }
+
+    static func reply(_ value: Any) -> Result<RemoteAnswer, RemoteFailure> {
+        guard let object = value as? [String: Any], versionOne(object["version"]),
+            let status = object["status"] as? String else { return .failure(.invalid) }
+        if status == "ready" {
+            guard object.count == 3, let rows = object["tasks"] as? [[String: Any]],
+                rows.allSatisfy(validTask) else { return .failure(.invalid) }
+        } else if object.count != 2 || !["refused", "unavailable"].contains(status) {
+            return .failure(.invalid)
+        }
+        return .success(RemoteAnswer(value: value, cachedAt: nil))
+    }
+
+    private static func validTask(_ row: [String: Any]) -> Bool {
+        guard row.count == 4, uuid(row["id"]), let text = row["title"] as? String, title(text) == text,
+            let done = row["done"] as? NSNumber, CFGetTypeID(done) == CFBooleanGetTypeID(),
+            let time = row["createdAt"] as? String else { return false }
+        let formatter = ISO8601DateFormatter()
+        if time.contains(".") { formatter.formatOptions.insert(.withFractionalSeconds) }
+        guard let date = formatter.date(from: time) else { return false }
+        return formatter.string(from: date) == time
     }
 }
