@@ -75,20 +75,20 @@
 	.heading {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: var(--hx-space-12);
 		justify-content: space-between;
 		flex-wrap: wrap;
 	}
 	.heading button {
-		background: var(--oh-warn);
-		color: #221809;
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
 		font: inherit;
-		font-size: 14px;
-		font-weight: 600;
-		padding: 0 18px;
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		padding: 0 var(--hx-space-18);
 		border: 0;
-		border-radius: 24px;
-		min-height: 44px;
+		border-radius: var(--hx-radius-pill);
+		min-height: var(--hx-space-44);
 		cursor: pointer;
 	}
 	.cards {

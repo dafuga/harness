@@ -55,23 +55,25 @@
 			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
 		>
 	</hx-div>
-	{#if agent.activity}
-		<hx-div>
-			<hx-p id={activityId}>{expanded ? agent.activity : preview}</hx-p>
-			{#if preview !== agent.activity}
-				<hx-button
-					class="toggle"
-					type="button"
-					aria-expanded={expanded}
-					aria-controls={activityId}
-					aria-label={(expanded ? 'Show less' : 'Show more') + ' activity for ' + agent.name}
-					onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</hx-button
-				>
+	{#if agent.activity || source?.machine || agent.followsLabel}
+		<hx-div class="body">
+			{#if agent.activity}
+				<hx-p class="activity" id={activityId}>{expanded ? agent.activity : preview}</hx-p>
+				{#if preview !== agent.activity}
+					<hx-button
+						class="toggle"
+						type="button"
+						aria-expanded={expanded}
+						aria-controls={activityId}
+						aria-label={(expanded ? 'Show less' : 'Show more') + ' activity for ' + agent.name}
+						onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</hx-button
+					>
+				{/if}
+			{/if}
+			{#if source?.machine || agent.followsLabel}
+				<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
 			{/if}
 		</hx-div>
-	{/if}
-	{#if source?.machine || agent.followsLabel}
-		<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
 	{/if}
 	{#if map}<WayfinderMap {map} />{/if}
 	{#if chat}
@@ -79,7 +81,18 @@
 			type="button"
 			class="chat"
 			aria-label={'Open chat with ' + agent.name}
-			onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
+			onclick={(event) => chat?.(event.currentTarget)}
+			><hx-svg
+				viewBox="0 0 24 24"
+				width="15"
+				height="15"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linejoin="round"
+				stroke-linecap="round"
+				aria-hidden="true"><hx-svg-path d="M4 4h16v13h-9l-5 4v-4H4z" /></hx-svg
+			>Open chat</hx-button
 		>
 	{/if}
 </hx-article>
@@ -92,10 +105,20 @@
 		overflow-wrap: anywhere;
 	}
 	.top {
-		min-height: var(--hx-space-44);
+		min-height: var(--hx-space-24);
+		min-width: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--hx-space-8);
+	}
+	.body {
+		display: grid;
+		gap: var(--hx-space-4);
+		min-width: 0;
+	}
+	.activity {
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-snug);
 	}
 	.meta {
 		color: var(--oh-muted);
@@ -111,10 +134,14 @@
 		padding: 0;
 	}
 	.name {
+		min-width: 0;
 		margin-inline-end: auto;
 		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-semibold);
 		text-align: left;
+	}
+	button.name {
+		margin-block: calc(var(--hx-space-10) * -1);
 	}
 	.state-dot {
 		background: var(--oh-ok);
@@ -123,28 +150,41 @@
 		border-radius: var(--hx-radius-round);
 	}
 	.chat {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-6);
 		justify-self: start;
-		padding-inline: var(--hx-space-16);
+		padding-inline: var(--hx-space-14);
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line);
 	}
+	.chat:hover {
+		background: color-mix(in srgb, var(--oh-muted) 22%, var(--oh-line));
+	}
 	.toggle {
+		justify-self: start;
 		font-size: var(--hx-type-size-compact);
+		color: var(--oh-muted);
 		text-decoration: underline;
 	}
 	.badge {
+		flex: none;
 		max-inline-size: 60%;
 		text-align: center;
-		font-size: var(--hx-type-size-compact);
+		font-size: var(--hx-type-size-xs);
+		line-height: var(--hx-style-leading-normal);
+		color: var(--oh-muted);
 		background: var(--oh-line);
 		border-radius: var(--hx-radius-pill);
-		padding: var(--hx-space-6) var(--hx-space-12);
+		padding: var(--hx-space-2) var(--hx-space-10);
 		font-weight: var(--hx-style-weight-semibold);
+		overflow-wrap: anywhere;
 	}
 	.badge[data-status='Needs you'] {
 		color: var(--oh-warn);
+		background: color-mix(in srgb, var(--oh-warn) 14%, transparent);
 	}
 	article.oh-group p {
 		color: inherit;
