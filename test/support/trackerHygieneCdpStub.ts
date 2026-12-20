@@ -2,26 +2,13 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
-
-interface StubTarget {
-	targetId: string;
-	url: string;
-	hidden: boolean;
-	owner?: WebSocket;
-}
-
-export interface StubCdpOptions {
-	failCreate?: boolean;
-	failNavigate?: boolean;
-}
-
-export interface StubCdpServer {
-	origin: string;
-	browserId: string;
-	targets: () => { targetId: string; url: string }[];
-	createCalls: Record<string, unknown>[];
-	close: () => Promise<void>;
-}
+import type {
+	CdpRequest,
+	StubCdpOptions,
+	StubCdpServer,
+	StubState,
+	StubTarget
+} from './trackerHygieneCdpStub.types';
 
 export async function startStubCdpServer(options: StubCdpOptions = {}): Promise<StubCdpServer> {
 	const browserId = randomUUID();
@@ -54,15 +41,7 @@ export async function startStubCdpServer(options: StubCdpOptions = {}): Promise<
 	};
 }
 
-function attachCdpHandlers(
-	wss: WebSocketServer,
-	state: {
-		browserId: string;
-		targets: Map<string, StubTarget>;
-		createCalls: Record<string, unknown>[];
-		options: StubCdpOptions;
-	}
-) {
+function attachCdpHandlers(wss: WebSocketServer, state: StubState) {
 	wss.on('connection', (socket, req) => {
 		const path = req.url ?? '';
 		if (path === `/devtools/browser/${state.browserId}`) {
@@ -78,14 +57,7 @@ function attachCdpHandlers(
 	});
 }
 
-function handleBrowserSocket(
-	socket: WebSocket,
-	state: {
-		targets: Map<string, StubTarget>;
-		createCalls: Record<string, unknown>[];
-		options: StubCdpOptions;
-	}
-) {
+function handleBrowserSocket(socket: WebSocket, state: StubState) {
 	const sessions = new Map<string, string>();
 	socket.on('close', () => {
 		for (const [id, item] of state.targets) {
@@ -93,86 +65,107 @@ function handleBrowserSocket(
 		}
 	});
 	socket.on('message', (raw) => {
-		const msg = JSON.parse(String(raw)) as {
-			id: number;
-			method: string;
-			params?: Record<string, unknown>;
-			sessionId?: string;
-		};
+		const msg = JSON.parse(String(raw)) as CdpRequest;
 		replyBrowserMessage(socket, msg, state, sessions);
 	});
 }
 
 function replyBrowserMessage(
 	socket: WebSocket,
-	msg: { id: number; method: string; params?: Record<string, unknown>; sessionId?: string },
-	state: {
-		targets: Map<string, StubTarget>;
-		createCalls: Record<string, unknown>[];
-		options: StubCdpOptions;
-	},
+	msg: CdpRequest,
+	state: StubState,
+	sessions: Map<string, string>
+) {
+	if (msg.method === 'Target.createTarget') {
+		handleCreateTarget(socket, msg, state);
+	} else if (msg.method === 'Target.getTargets') {
+		const targetInfos = [...state.targets.values()].map(({ targetId, url }) => ({ targetId, url }));
+		sendResult(socket, msg.id, { targetInfos });
+	} else if (msg.method === 'Target.closeTarget') {
+		const existed = state.targets.delete(String(msg.params?.targetId ?? ''));
+		sendResult(socket, msg.id, { success: existed });
+	} else {
+		handleSessionMethod(socket, msg, state, sessions);
+	}
+}
+
+function handleCreateTarget(socket: WebSocket, msg: CdpRequest, state: StubState) {
+	const params = msg.params ?? {};
+	state.createCalls.push(params);
+	if (state.options.failCreate) {
+		sendError(socket, msg.id, -32000, 'Target creation rejected');
+		return;
+	}
+	if (params.hidden === true && 'newWindow' in params) {
+		sendError(socket, msg.id, -32602, 'Hidden target cannot be created in a new window');
+		return;
+	}
+	const targetId = randomBytes(16).toString('hex');
+	state.targets.set(targetId, {
+		targetId,
+		url: String(params.url ?? 'about:blank'),
+		hidden: params.hidden === true,
+		owner: socket
+	});
+	sendResult(socket, msg.id, { targetId });
+}
+
+function handleSessionMethod(
+	socket: WebSocket,
+	msg: CdpRequest,
+	state: StubState,
 	sessions: Map<string, string>
 ) {
 	const params = msg.params ?? {};
-	if (msg.method === 'Target.createTarget') {
-		state.createCalls.push(params);
-		if (state.options.failCreate) {
-			return sendError(socket, msg.id, -32000, 'Target creation rejected');
-		}
-		if (params.hidden === true && 'newWindow' in params) {
-			return sendError(socket, msg.id, -32602, 'Hidden target cannot be created in a new window');
-		}
-		const targetId = randomBytes(16).toString('hex');
-		state.targets.set(targetId, {
-			targetId,
-			url: String(params.url ?? 'about:blank'),
-			hidden: params.hidden === true,
-			owner: socket
-		});
-		return sendResult(socket, msg.id, { targetId });
-	}
-	if (msg.method === 'Target.getTargets') {
-		const targetInfos = [...state.targets.values()].map(({ targetId, url }) => ({ targetId, url }));
-		return sendResult(socket, msg.id, { targetInfos });
-	}
-	if (msg.method === 'Target.closeTarget') {
-		const id = String(params.targetId ?? '');
-		const existed = state.targets.delete(id);
-		return sendResult(socket, msg.id, { success: existed });
-	}
 	if (msg.method === 'Target.attachToTarget') {
 		const id = String(params.targetId ?? '');
-		if (!state.targets.has(id)) return sendError(socket, msg.id, -32000, 'No such target');
+		if (!state.targets.has(id)) {
+			sendError(socket, msg.id, -32000, 'No such target');
+			return;
+		}
 		const sessionId = randomUUID();
 		sessions.set(sessionId, id);
-		return sendResult(socket, msg.id, { sessionId });
+		sendResult(socket, msg.id, { sessionId });
+		return;
 	}
 	if (msg.method === 'Target.detachFromTarget') {
 		sessions.delete(String(params.sessionId ?? ''));
-		return sendResult(socket, msg.id, {});
+		sendResult(socket, msg.id, {});
+		return;
 	}
 	if (msg.method === 'Page.navigate' && msg.sessionId) {
-		const target = state.targets.get(sessions.get(msg.sessionId) ?? '');
-		if (!target || state.options.failNavigate) {
-			return sendError(socket, msg.id, -32000, 'Navigation failed');
-		}
-		target.url = String(params.url ?? target.url);
-		return sendResult(socket, msg.id, { frameId: 'frame-1' });
+		handleSessionNavigate(socket, msg, state, sessions);
+		return;
 	}
 	sendError(socket, msg.id, -32601, 'Unknown method');
 }
 
+function handleSessionNavigate(
+	socket: WebSocket,
+	msg: CdpRequest,
+	state: StubState,
+	sessions: Map<string, string>
+) {
+	const target = state.targets.get(sessions.get(msg.sessionId ?? '') ?? '');
+	if (!target || state.options.failNavigate) {
+		sendError(socket, msg.id, -32000, 'Navigation failed');
+		return;
+	}
+	target.url = String(msg.params?.url ?? target.url);
+	sendResult(socket, msg.id, { frameId: 'frame-1' });
+}
+
 function handlePageSocket(socket: WebSocket, target: StubTarget, options: StubCdpOptions) {
 	socket.on('message', (raw) => {
-		const msg = JSON.parse(String(raw)) as {
-			id: number;
-			method: string;
-			params?: Record<string, unknown>;
-		};
+		const msg = JSON.parse(String(raw)) as CdpRequest;
 		if (msg.method === 'Page.navigate') {
-			if (options.failNavigate) return sendError(socket, msg.id, -32000, 'Navigation failed');
+			if (options.failNavigate) {
+				sendError(socket, msg.id, -32000, 'Navigation failed');
+				return;
+			}
 			target.url = String(msg.params?.url ?? target.url);
-			return sendResult(socket, msg.id, { frameId: 'frame-1' });
+			sendResult(socket, msg.id, { frameId: 'frame-1' });
+			return;
 		}
 		sendResult(socket, msg.id, {});
 	});

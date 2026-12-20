@@ -1,62 +1,112 @@
 // @harness-uid u_hak2dumjlg
-import { HygieneError } from './HygieneError';
-import { basename } from 'node:path';
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { z } from 'zod';
-import { beginResource, markResource, saveResource } from './hygieneLedger';
-import { waitForHygiene } from './hygieneChild';
+import { ProcessIdentityAdapter } from '../../../services/agents-providers/agent-activity-service/ProcessIdentityAdapter';
+import { HygieneError } from './HygieneError';
+import {
+	browserIdentity,
+	browserMessage,
+	hygieneTargetId,
+	parseBrowserAddress
+} from './hygieneBrowserSession';
+import { startHygieneChild, waitForHygiene } from './hygieneChild';
+import { beginResource, markResource, readResource, saveResource } from './hygieneLedger';
 
 const automationOrigin = 'http://127.0.0.1:9333';
-const browserPath = /^\/devtools\/browser\/([a-f0-9-]{36})$/i;
-const targetId = z.string().regex(/^[a-f0-9]{32}$/i);
-
-async function browserIdentity(origin: string) {
-	if (!/^http:\/\/127\.0\.0\.1:[0-9]+$/.test(origin))
-		throw new HygieneError('Chrome debugging requires a loopback endpoint.');
-	const response = await fetch(origin + '/json/version', {
-		redirect: 'error',
-		signal: AbortSignal.timeout(2500)
-	});
-	if (!response.ok) throw new HygieneError('Automation Chrome is unavailable.');
-	const version = z.object({ webSocketDebuggerUrl: z.string() }).parse(await response.json());
-	const url = new URL(version.webSocketDebuggerUrl);
-	const id = browserPath.exec(url.pathname)?.[1];
-	if (!id || url.origin !== origin.replace('http:', 'ws:'))
-		throw new HygieneError('Unexpected automation Chrome identity.');
-	return z.string().uuid().parse(id);
-}
 
 export async function openHygieneBrowser(
 	kind: 'tab' | 'window',
 	address = 'about:blank',
-	origin: string = automationOrigin
+	origin: string = automationOrigin,
+	options: {
+		persistent?: boolean;
+		startHolder?: (args: string[], input?: string) => Promise<number>;
+	} = {}
 ) {
-	const url = new URL(address);
-	if (
-		(!['http:', 'https:'].includes(url.protocol) && url.href !== 'about:blank') ||
-		url.username ||
-		url.password
-	)
-		throw new HygieneError('Use an HTTP(S) URL or about:blank in automation Chrome.');
+	const url = parseBrowserAddress(address);
 	const browser = await browserIdentity(origin);
 	const entry = beginResource({ kind, browser });
-	const blank = 'about:blank#harness-' + basename(entry);
-	const response = await browserMessage({ browser, origin }, 'Target.createTarget', {
-		url: blank,
-		hidden: true,
-		newWindow: kind === 'window'
-	});
-	const target = targetId.parse(response.targetId);
-	saveResource(entry, { kind, browser, target });
-	try {
-		if (url.href !== 'about:blank') {
-			if (browser !== (await browserIdentity(origin)))
-				throw new HygieneError('Automation Chrome identity changed.');
-			await browserMessage({ browser, origin }, 'Page.navigate', { url: url.href }, target);
-		}
-		return { resource: basename(entry), target };
-	} finally {
-		markResource(entry, 'ready');
+	if (options.persistent) {
+		return openPersistentBrowser(
+			entry,
+			{ kind, address: url.href, origin, browser },
+			options.startHolder ?? startHygieneChild
+		);
 	}
+	return openEphemeralBrowser(entry, { kind, url, origin, browser });
+}
+
+async function openEphemeralBrowser(
+	entry: string,
+	config: { kind: 'tab' | 'window'; url: URL; origin: string; browser: string }
+) {
+	const blank = 'about:blank#harness-' + basename(entry);
+	let target: string | undefined;
+	try {
+		const response = await browserMessage(
+			{ browser: config.browser, origin: config.origin },
+			'Target.createTarget',
+			{ url: blank, hidden: true }
+		);
+		target = hygieneTargetId.parse(response.targetId);
+		saveResource(entry, { kind: config.kind, browser: config.browser, target });
+		if (config.url.href !== 'about:blank') {
+			if (config.browser !== (await browserIdentity(config.origin)))
+				throw new HygieneError('Automation Chrome identity changed.');
+			await browserMessage(
+				{ browser: config.browser, origin: config.origin },
+				'Page.navigate',
+				{ url: config.url.href },
+				target
+			);
+		}
+		markResource(entry, 'ready');
+		return { resource: basename(entry), target };
+	} catch (error) {
+		if (target) {
+			await browserMessage(
+				{ browser: config.browser, origin: config.origin },
+				'Target.closeTarget',
+				{ targetId: target }
+			).catch(() => undefined);
+		}
+		markResource(entry, 'closed');
+		throw error;
+	}
+}
+
+async function openPersistentBrowser(
+	entry: string,
+	payload: { kind: 'tab' | 'window'; address: string; origin: string; browser: string },
+	startHolder: (args: string[], input?: string) => Promise<number>
+) {
+	try {
+		await startHolder(['_browser', entry], JSON.stringify(payload));
+		const settled = await waitForHygiene(
+			() => existsSync(join(entry, 'ready')) || existsSync(join(entry, 'closed')),
+			6000
+		);
+		if (!settled || !existsSync(join(entry, 'ready'))) {
+			throw new HygieneError('Automation Chrome did not open the managed target.');
+		}
+		const receipt = readBrowserReceipt(entry);
+		if (!receipt?.target) {
+			throw new HygieneError('Automation Chrome did not record a managed target.');
+		}
+		return { resource: basename(entry), target: receipt.target };
+	} catch (error) {
+		await cleanupFailedPersistent(entry, payload.browser, payload.origin);
+		throw error;
+	}
+}
+
+async function cleanupFailedPersistent(entry: string, browser: string, origin: string) {
+	if (!existsSync(entry)) return;
+	markResource(entry, 'closing');
+	const receipt = readBrowserReceipt(entry);
+	await closeHygieneBrowser(browser, entry, receipt?.target, origin).catch(() => undefined);
+	markResource(entry, 'closed');
 }
 
 export async function closeHygieneBrowser(
@@ -65,12 +115,29 @@ export async function closeHygieneBrowser(
 	target?: string,
 	origin: string = automationOrigin
 ) {
+	if (existsSync(entry)) markResource(entry, 'closing');
+	const receipt = readBrowserReceipt(entry);
 	if (browser !== (await browserIdentity(origin)))
 		throw new HygieneError('Automation Chrome identity changed.');
 	const targets = await browserTargets(browser, origin);
-	const identity =
-		target ?? targets.find(({ url }) => url === 'about:blank#harness-' + basename(entry))?.targetId;
-	if (!identity || !targets.some(({ targetId }) => targetId === identity)) return;
+	const identity = resolveTargetId(entry, targets, target ?? receipt?.target);
+	if (identity) await closeTargetAndConfirm(browser, origin, identity);
+	if (receipt?.pid && receipt.start) await stopBrowserHolder(receipt.pid, receipt.start);
+}
+
+function resolveTargetId(
+	entry: string,
+	targets: { targetId: string; url: string }[],
+	known?: string
+) {
+	const candidate =
+		known ?? targets.find(({ url }) => url === 'about:blank#harness-' + basename(entry))?.targetId;
+	return candidate && targets.some(({ targetId }) => targetId === candidate)
+		? candidate
+		: undefined;
+}
+
+async function closeTargetAndConfirm(browser: string, origin: string, identity: string) {
 	await browserMessage({ browser, origin }, 'Target.closeTarget', { targetId: identity }).catch(
 		() => undefined
 	);
@@ -82,46 +149,34 @@ export async function closeHygieneBrowser(
 	if (!gone) throw new HygieneError('Automation Chrome still reports this target.');
 }
 
-async function browserTargets(browser: string, origin: string) {
-	const response = await browserMessage({ browser, origin }, 'Target.getTargets');
-	return z.array(z.object({ targetId, url: z.string() })).parse(response.targetInfos);
+function readBrowserReceipt(entry: string) {
+	try {
+		const receipt = readResource(entry);
+		return receipt.kind === 'tab' || receipt.kind === 'window' ? receipt : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
-async function browserMessage(
-	{ browser, origin }: { browser: string; origin: string },
-	method: string,
-	params = {},
-	target?: string
-) {
-	const socket = new WebSocket(
-		origin.replace('http:', 'ws:') +
-			'/devtools/' +
-			(target ? 'page/' + target : 'browser/' + browser)
-	);
-	try {
-		return await new Promise<Record<string, unknown>>((resolve, reject) => {
-			const refuse = () =>
-				reject(new HygieneError('Automation Chrome did not complete ' + method + '.'));
-			const timeout = setTimeout(refuse, 4000);
-			const finish = () => clearTimeout(timeout);
-			socket.addEventListener('open', () => socket.send(JSON.stringify({ id: 1, method, params })));
-			socket.addEventListener('error', () => {
-				finish();
-				refuse();
-			});
-			socket.addEventListener('close', () => {
-				finish();
-				refuse();
-			});
-			socket.addEventListener('message', (event) => {
-				const data = JSON.parse(String(event.data));
-				if (data.id !== 1) return;
-				finish();
-				if (data.error) refuse();
-				else resolve(data.result);
-			});
-		});
-	} finally {
-		socket.close();
+async function stopBrowserHolder(pid: number, start: string) {
+	const gone = () => {
+		const info = new ProcessIdentityAdapter().find(pid);
+		return info.exists === false || (info.exists === true && info.startedAt !== start);
+	};
+	if (await waitForHygiene(gone, 1500)) return;
+	if (!gone()) {
+		try {
+			process.kill(pid, 'SIGTERM');
+		} catch {
+			return;
+		}
 	}
+	await waitForHygiene(gone, 1500);
+}
+
+async function browserTargets(browser: string, origin: string) {
+	const response = await browserMessage({ browser, origin }, 'Target.getTargets');
+	return z
+		.array(z.object({ targetId: hygieneTargetId, url: z.string() }))
+		.parse(response.targetInfos);
 }

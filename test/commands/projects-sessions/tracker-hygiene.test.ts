@@ -89,17 +89,7 @@ test.each(['tab', 'window'] as const)(
 			vi.stubEnv('HARNESS_TRACKER_HYGIENE', ledger);
 			const cdp = await startStubCdpServer();
 			try {
-				const opened = await (
-					openHygieneBrowser as (
-						k: 'tab' | 'window',
-						a?: string,
-						o?: string,
-						opts?: {
-							persistent?: boolean;
-							startHolder?: (args: string[], input?: string) => Promise<number>;
-						}
-					) => Promise<{ resource: string; target: string }>
-				)(kind, 'about:blank', cdp.origin, {
+				const opened = await openHygieneBrowser(kind, 'about:blank', cdp.origin, {
 					persistent: true,
 					startHolder: startCliHolder(ledger)
 				});
@@ -130,17 +120,7 @@ test('hygiene browser cleans up ledger and target when creation or navigation fa
 				openHygieneBrowser('tab', 'about:blank', failCreateCdp.origin)
 			).rejects.toThrow();
 			await expect(
-				(
-					openHygieneBrowser as (
-						k: 'tab' | 'window',
-						a?: string,
-						o?: string,
-						opts?: {
-							persistent?: boolean;
-							startHolder?: (args: string[], input?: string) => Promise<number>;
-						}
-					) => Promise<{ resource: string; target: string }>
-				)('tab', 'https://example.test/', failNavCdp.origin, {
+				openHygieneBrowser('tab', 'https://example.test/', failNavCdp.origin, {
 					persistent: true,
 					startHolder: startCliHolder(ledger)
 				})

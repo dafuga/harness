@@ -4,6 +4,10 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { openHygieneBrowser } from './tracker-hygiene-command/hygieneBrowser';
+import {
+	browserHolderPayload,
+	holdHygieneBrowser
+} from './tracker-hygiene-command/hygieneBrowserSession';
 import { openHygieneContainer } from './tracker-hygiene-command/hygieneContainer';
 import { openHygieneProcess, holdHygieneProcess } from './tracker-hygiene-command/hygieneProcess';
 import { openHygieneSimulator } from './tracker-hygiene-command/hygieneSimulator';
@@ -14,8 +18,8 @@ import { sweepResource } from './tracker-hygiene-command/hygieneCleanup';
 import { waitForHygiene } from './tracker-hygiene-command/hygieneChild';
 
 const usage = `Usage: harness hygiene <skills [computer-hygiene|design-patterns] | install-skills |
-  tab [URL] | window [URL] | simulator SOURCE-UDID | container IMAGE-ID [COMMAND...] |
-  process -- EXECUTABLE [ARGS...] | close RESOURCE-ID>`;
+  tab [--persistent] [URL] | window [--persistent] [URL] | simulator SOURCE-UDID |
+  container IMAGE-ID [COMMAND...] | process -- EXECUTABLE [ARGS...] | close RESOURCE-ID>`;
 
 export class TrackerHygieneCommand {
 	async run(args: string[]): Promise<number> {
@@ -53,8 +57,10 @@ async function manageResource(action: string, args: string[]) {
 	const values = args[0] === '--' ? args.slice(1) : args;
 	switch (action) {
 		case 'tab':
-		case 'window':
-			return openHygieneBrowser(action, values[0]);
+		case 'window': {
+			const { address, persistent } = parseBrowserArgs(values);
+			return openHygieneBrowser(action, address, undefined, { persistent });
+		}
 		case 'simulator':
 			return openHygieneSimulator(values[0]);
 		case 'container':
@@ -81,6 +87,10 @@ async function supervise(action: string, [id, start, limit]: string[]) {
 			return startHygieneWatch(directory, Number(id), Number(start));
 		case '_watch':
 			return watchHygiene(directory, Number(id), start, Number(limit));
+		case '_browser':
+			if (join(directory, z.string().uuid().parse(id.split('/').pop())) !== id)
+				throw new HygieneError('Invalid run resource.');
+			return holdHygieneBrowser(id, browserHolderPayload.parse(JSON.parse(await Bun.stdin.text())));
 		case '_process':
 			if (join(directory, z.string().uuid().parse(id.split('/').pop())) !== id)
 				throw new HygieneError('Invalid run resource.');
@@ -101,4 +111,20 @@ async function supervise(action: string, [id, start, limit]: string[]) {
 async function finishHygiene(directory: string) {
 	markResource(directory, 'closing');
 	await waitForHygiene(() => existsSync(join(directory, 'cleanup.json')), 3000);
+}
+
+function parseBrowserArgs(values: string[]) {
+	let persistent = false;
+	let address: string | undefined;
+	for (const value of values) {
+		if (value === '--persistent') {
+			if (persistent) throw new HygieneError(usage);
+			persistent = true;
+		} else if (value.startsWith('-') || address !== undefined) {
+			throw new HygieneError(usage);
+		} else {
+			address = value;
+		}
+	}
+	return { address, persistent };
 }
