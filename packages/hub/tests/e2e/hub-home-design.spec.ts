@@ -113,10 +113,43 @@ test('the phone chat step names the agent in the dialog header', async ({ page }
 	await expect(page.getByRole('dialog', { name: 'Agents', exact: true })).toBeVisible();
 });
 
+async function checkTaskActions(page: Page, width: number, height: number) {
+	await page.setViewportSize({ width, height });
+	const composer = page.locator('.opus-tasks .duet-composer:not(.reply)');
+	await expect(composer).toHaveCount(0);
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(Array.from(document.images, (image) => image.decode()));
+	});
+	const actions = page.locator(
+		'.oh-actions button:visible, .hd-launch:visible, .hx-feedback-trigger:visible'
+	);
+	await expect(actions).toHaveCount(2);
+	const tabs = page.locator('.hs-tabbar');
+	const bottom = (await tabs.boundingBox())?.y ?? height;
+	for (const button of await actions.all()) {
+		const bounds = (await button.boundingBox())!;
+		expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottom);
+		await expect(button).toBeInViewport({ ratio: 1 });
+		await button.click({ trial: true });
+	}
+	await expect(page.locator('.hd-bar')).toBeHidden();
+	await expect(page.locator('.hx-feedback-trigger')).toBeHidden();
+	if (process.env.TASKS_DONE_SHOT_DIR)
+		await page.screenshot({ path: `${process.env.TASKS_DONE_SHOT_DIR}/tasks-shell-${width}.png` });
+}
+
 test('the main page buttons fit the phone tab bar', async ({ page }) => {
-	await home(page, 'default', 390);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'default');
+	await page.goto('/tasks');
+	await expect(page.locator('.oh-actions')).toBeVisible({ timeout: 45000 });
+	await checkTaskActions(page, 390, 844);
+	await checkTaskActions(page, 768, 1024);
+	await checkTaskActions(page, 1440, 900);
+	await page.setViewportSize({ width: 390, height: 844 });
 	const nav = page.getByRole('navigation', { name: 'Main tabs' });
-	for (const name of [/^Home$/, /^Tasks/, /^Reminders/, /^Agents$/])
+	for (const name of [/^Home$/, /^Tasks/, /^Schedules/, /^Agents$/])
 		await expect(nav.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
 	await expect(nav.getByText('More', { exact: true })).toBeInViewport({ ratio: 1 });
 	expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);

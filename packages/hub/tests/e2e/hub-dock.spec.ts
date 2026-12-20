@@ -98,13 +98,18 @@ async function shot(page: Page, name: string) {
 
 /** How light the closed dock is painted, from 0 (black) to 1 (white). */
 async function lightness(page: Page) {
-	return page.locator('.hd-launch').evaluate((element) => {
-		const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-		canvas.fillStyle = getComputedStyle(element).backgroundColor;
-		canvas.fillRect(0, 0, 1, 1);
-		const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
-		return (r + g + b) / 3 / 255;
-	});
+	return page
+		.locator('.oh-actions button')
+		.first()
+		.evaluate((element) => {
+			const canvas = document
+				.createElement('canvas')
+				.getContext('2d', { willReadFrequently: true })!;
+			canvas.fillStyle = getComputedStyle(element).backgroundColor;
+			canvas.fillRect(0, 0, 1, 1);
+			const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+			return (r + g + b) / 3 / 255;
+		});
 }
 
 async function fits(page: Page) {
@@ -118,7 +123,8 @@ for (const size of ['desktop', 'phone'] as const)
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`agents dock lists, chats and answers (${size}, ${scheme})`, async ({ page }) => {
 			const fixture = await dockHome(page, size, scheme);
-			await expect(launcher(page)).toBeVisible();
+			await expect(page.locator('.oh-actions')).toBeVisible();
+			await expect(launcher(page)).toBeHidden();
 			// Home follows the visitor's scheme, so the dock on it does too.
 			expect(await lightness(page)).toBeGreaterThan(scheme === 'light' ? 0.8 : 0);
 			if (scheme === 'dark') expect(await lightness(page)).toBeLessThan(0.3);
@@ -128,7 +134,8 @@ for (const size of ['desktop', 'phone'] as const)
 				);
 			expect(await band()).not.toBe('');
 			await shot(page, `dock-closed-${size}-${scheme}`);
-			await launcher(page).click();
+			await page.locator('[data-page="agents"]:visible').click();
+			await page.getByRole('button', { name: 'Agent conversations' }).click();
 			const dock = panel(page);
 			await expect(dock.getByRole('heading', { name: 'Agents' })).toBeVisible();
 			await shot(page, `dock-open-${size}-${scheme}`);
@@ -189,12 +196,13 @@ for (const size of ['desktop', 'phone'] as const)
 			await expect(dock.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
 			await page.keyboard.press('Escape');
 			await expect(dock).toHaveCount(0);
-			await expect(launcher(page)).toBeFocused();
+			await expect(page.getByRole('button', { name: 'Agent conversations' })).toBeFocused();
 		});
 
 		test(`agents dock follows to another page (${size}, ${scheme})`, async ({ page }) => {
 			await dockHome(page, size, scheme);
-			await expect(launcher(page)).toBeVisible();
+			await expect(page.locator('.oh-actions')).toBeVisible();
+			await expect(launcher(page)).toBeHidden();
 			await page.goto('/projects');
 			await expect(launcher(page)).toBeVisible();
 			await fits(page);

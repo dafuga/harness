@@ -38,7 +38,7 @@
 	display: flex;
 	position: fixed;
 	right: 22px;
-	bottom: calc(20px + var(--hh-dock-band, 0px));
+	bottom: calc(20px + var(--hs-tabbar-height, 0px));
 	gap: 12px;
 	z-index: var(--hx-layer-tabbar);
 }
@@ -46,18 +46,18 @@
 	position: relative;
 	display: grid;
 	place-items: center;
-	width: 50px;
-	height: 50px;
+	width: 52px;
+	height: 52px;
 	border-radius: 50%;
 	cursor: pointer;
 	color: var(--hx-color-text);
 	background: var(--hx-color-surface-raised);
 	border: 1px solid var(--hx-color-border);
-	box-shadow: 0 3px 12px #0003;
+	box-shadow: 0 8px 28px #0004;
 }
 .oh-actions button.chat,
 .oh-actions button span {
-	background: #f7c435;
+	background: #f3c33b;
 	color: #221908;
 }
 .oh-actions button span {
@@ -94,7 +94,7 @@
 		position: sticky;
 		top: 0;
 		box-sizing: border-box;
-		max-height: 100dvh;
+		max-height: calc(100dvh - var(--hs-freshness-height, 0px));
 		overflow: auto;
 	}
 }
@@ -111,13 +111,34 @@
 }
 @media (max-width: 640px) {
 	.oh-actions {
-		right: 14px;
-		bottom: calc(var(--hs-tabbar-height) + var(--hh-dock-band, 0px) + 12px);
+		right: 16px;
+		bottom: calc(var(--hs-tabbar-height) + 24px);
 	}
 	.hs-page-title {
 		font-size: 19px;
 	}
-	.hs-tabbar .hs-nav-item[aria-current='page'] {
+	.hs-shell .hs-tabbar {
+		inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
+		border-radius: 99px;
+		padding: 5px;
+		height: 60px;
+		border: 1px solid var(--hx-color-border);
+		gap: 0;
+		background: var(--hx-color-surface-raised);
+		box-shadow: 0 8px 28px #0004;
+	}
+	.hs-shell .hs-tabbar > .hs-nav-item,
+	.hs-shell .hs-tabbar .hs-more > summary {
+		padding: 0;
+		gap: 2px;
+		border-radius: 99px;
+		height: 48px;
+		font-size: 12px;
+		font-weight: 550;
+		color: var(--hx-color-text-muted);
+	}
+	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'] {
+		background: var(--hx-color-selected);
 		color: var(--hx-color-primary);
 	}
 }
@@ -129,4 +150,65 @@
 	height: 1px;
 	overflow: hidden;
 	white-space: nowrap;
+}
+
+/* In the workspace, Agents opens conversations and Settings owns feedback.
+   Standalone routes still use their dock and feedback launcher. */
+body:has(.hs-shell) {
+	--hh-dock-band: 0px;
+	.hd-band,
+	.hf-band,
+	.hf-dock,
+	.hh-home .hd-bar {
+		display: none;
+	}
+	&:has(.hs-more[open]) .oh-actions {
+		visibility: hidden;
+	}
+}
+
+/* Signed Tasks scrolls inside the space above one row of launchers and the phone tabs. */
+body:has(.hs-shell .opus-tasks) {
+	--hs-actions-bottom: calc(var(--hs-tabbar-height, 0px) + var(--hx-space-16));
+
+	.hs-shell {
+		box-sizing: border-box;
+		height: calc(100dvh - var(--hs-freshness-height, 0px));
+		min-height: 0;
+		padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
+	}
+	.hs-main,
+	.hs-content,
+	.opus-tasks {
+		min-height: 0;
+	}
+	.hs-content {
+		flex: 1;
+		padding-bottom: 0;
+	}
+	.opus-tasks {
+		flex: 1;
+	}
+	.oh-actions {
+		bottom: var(--hs-actions-bottom);
+		right: var(--hx-space-12);
+	}
+}
+
+@media (max-width: 640px) {
+	body:has(.hs-shell .opus-tasks) {
+		--hs-actions-bottom: calc(var(--hs-tabbar-height) + 24px);
+		.oh-actions {
+			right: 16px;
+		}
+	}
+}
+
+/* Every signed web page shares its viewport with the freshness line above the sidebar. */
+[data-harness-component='hub-home']:has(> .hs-alerts[role='status'] + .hs-shell[data-page]) {
+	--hs-freshness-height: calc(var(--hx-type-size-sm) * var(--hx-style-leading-tight));
+
+	> .hs-alerts {
+		line-height: var(--hs-freshness-height);
+	}
 }
