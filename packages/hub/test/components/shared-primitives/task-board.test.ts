@@ -24,7 +24,6 @@ test('TaskBoard renders its supplied data and controls', () => {
 	])
 		expect(html).toContain(expected);
 });
-
 test('The shared feed excludes signed-in tasks even when Personal rows survive a scope change', async () => {
 	const row = {
 		id: '60750c76-9cd7-40db-bb94-752ebbe9c588',
@@ -56,7 +55,6 @@ test('The shared feed excludes signed-in tasks even when Personal rows survive a
 		expect(snapshots.get(scope)).not.toContain(row.id);
 	}
 });
-
 test('TaskBoard column chips show matching status dots, tabular counts and fall back to the first column', () => {
 	const custom = [
 		{ id: 'todo' as const, label: 'To do' as const, tone: '' as const, tasks: [] },
@@ -70,7 +68,6 @@ test('TaskBoard column chips show matching status dots, tabular counts and fall 
 	expect(html).toMatch(/class="dot ok[^"]*"[^>]*aria-hidden="true"/);
 	expect(html).toContain('class="col-count');
 });
-
 test('TaskBoard renders Resume only on paused tasks when onResume is supplied', () => {
 	const paused = {
 		id: 'paused-task',
@@ -94,7 +91,6 @@ test('TaskBoard renders Resume only on paused tasks when onResume is supplied', 
 		render(TaskBoard, { props: { columns, onOpen: () => {}, onResume: () => {} } }).body
 	).toContain('>Resume<');
 });
-
 function makeTodoTasks(count: number) {
 	return Array.from({ length: count }, (_, index) => ({
 		id: `todo-${index}`,
@@ -110,11 +106,9 @@ function makeTodoTasks(count: number) {
 		section: 'important' as const
 	}));
 }
-
 function countRenderedCards(html: string) {
 	return (html.match(/data-part="TaskCard"/g) ?? []).length;
 }
-
 test('TaskBoard bounds a 1,202-card column while preserving its full count and list layout', () => {
 	const columns = filterTaskBoard(makeTodoTasks(1202), null, '').columns;
 	for (const layout of ['board', 'list'] as const) {
@@ -128,7 +122,6 @@ test('TaskBoard bounds a 1,202-card column while preserving its full count and l
 		expect(html).toContain('Check sample bed 0');
 	}
 });
-
 test('TaskBoard renders every card directly when a column has 18 tasks', () => {
 	const columns = filterTaskBoard(makeTodoTasks(18), null, '').columns;
 	const html = render(TaskBoard, { props: { columns, layout: 'board', onOpen: () => {} } }).body;
