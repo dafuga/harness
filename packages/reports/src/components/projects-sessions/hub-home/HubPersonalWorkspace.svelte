@@ -18,8 +18,6 @@
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import QuotaMeter from './QuotaMeter.svelte';
-	import HubHomeQuota from './HubHomeQuota.svelte';
-	import HubHomeUsage from './HubHomeUsage.svelte';
 	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
@@ -201,15 +199,7 @@
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
-		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
-			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
-			{#if view.quota?.length}<HubHomeQuota
-					quota={view.quota}
-					now={view.now}
-					connected={view.quotaConnected}
-					reload={() => {}}
-				/>{/if}
-		</SettingsPage>
+		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel} />
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}
