@@ -1,3 +1,5 @@
+import { SvelteMap } from 'svelte/reactivity';
+import type { homeCosChat } from '../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
 import type {
 	PersonalWorkspaceActions,
@@ -133,3 +135,46 @@ const actions: PersonalWorkspaceActions = {
 
 const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
 export const sharedProps = { view, personal, actions, open: () => {}, send: receipt, receipt };
+
+export const native: HomeView['native'] = {
+	projects: null,
+	openProject: () => {},
+	projectBusy: false,
+	notices: []
+};
+
+export function openOwnerChat(): NonNullable<ReturnType<typeof homeCosChat>> {
+	const rejectWrite = () => {
+		throw new Error('Unexpected draft action');
+	};
+	return {
+		target: { trigger: {} as HTMLElement },
+		answers: new SvelteMap(),
+		open() {},
+		openAsk() {},
+		close() {},
+		outgoing: {
+			unavailable: false,
+			actions: {
+				drafts: [
+					{
+						id: 'owner-draft',
+						revision: 3,
+						status: 'draft',
+						delivery: 'idle',
+						message: {
+							channel: 'gmail',
+							account: 'owner@example.test',
+							to: ['review@example.test'],
+							cc: [],
+							body: 'Review the revised agenda'
+						}
+					}
+				],
+				send: rejectWrite,
+				discard: rejectWrite,
+				edit: rejectWrite
+			}
+		}
+	};
+}

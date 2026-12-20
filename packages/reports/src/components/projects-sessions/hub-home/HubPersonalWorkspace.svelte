@@ -88,6 +88,13 @@
 	);
 	const activePage = $derived(navigation.chosenPage ?? initialPage);
 	const scope = $derived(navigation.scope);
+	// The original work board mounts its own Chief of Staff dialog.
+	const boardHostsChat = $derived(
+		activePage === 'tasks' &&
+			!pageOverrides?.tasks &&
+			scope !== 'personal' &&
+			(view.owner || view.linkedComputers > 0)
+	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
 	const agents = $derived(mergedAgentSummaries(view, personal));
@@ -216,7 +223,7 @@
 	{/if}
 </AppShell>
 
-{#if !view.native && view.agents && (activePage !== 'tasks' || scope === 'personal')}
+{#if view.agents && !boardHostsChat}
 	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />
 {/if}
 
