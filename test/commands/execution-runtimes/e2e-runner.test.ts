@@ -144,11 +144,17 @@ test('runE2eContainerSuite pulls missing image, runs container, validates webm, 
 });
 
 test('dcnuc3 selects local rootless Podman even with a Docker socket override', async () => {
-	const { containerInvocation } =
+	const { containerInvocation, localRootlessPodman } =
 		await import('../../../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint');
 	const env = { HARNESS_E2E_DOCKER_SOCKET: '/other.sock' };
 	const endpoint = resolveE2eDockerEndpoint('linux', '/home/harness', env, 'dcnuc3.local');
 	expect(endpoint.engine).toBe('podman');
+	const probe = () => ({ status: 0, stdout: 'true\n' });
+	expect(localRootlessPodman(endpoint, probe, 1001)).toBe(true);
+	expect(localRootlessPodman(endpoint, probe, 0)).toBe(false);
+	expect(localRootlessPodman(endpoint, () => ({ status: null, stdout: null }), 1001)).toBe(false);
+	expect(localRootlessPodman(endpoint, () => ({ status: 0, stdout: 'false' }), 1001)).toBe(false);
+	expect(localRootlessPodman(endpoint, () => ({ status: 1, stdout: 'true' }), 1001)).toBe(false);
 	const args = ['run', '--rm', '--network=none', '--cap-drop=ALL', SAMPLE_IMAGE];
 	expect(containerInvocation(endpoint, args, 1001)).toEqual([
 		'podman',

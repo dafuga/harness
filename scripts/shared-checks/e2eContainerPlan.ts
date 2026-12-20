@@ -169,17 +169,8 @@ export async function runTestFactoryE2e(
 		);
 	if (config.credentials?.envFromVault.length)
 		throw new Error('Credentialed suites require a reviewed Vault adapter.');
-	const { isUiPartTesterHost } =
-		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
-	if (!isUiPartTesterHost()) {
-		const { primaryWebFallback } = await import('./checkPrimaryDispatch');
-		if (
-			!isUiPartTesterHost(() =>
-				primaryWebFallback(suite, 'container', kind, check.e2eContainer!.memoryMiB)
-			)
-		)
-			throw new Error('Submit browser suites through the shared queue on an eligible host.');
-	}
+	const { admitWebSuite } = await import('./checkWebPlacement');
+	await admitWebSuite(suite, kind, check.e2eContainer!.memoryMiB);
 	const { runE2eContainerSuite } =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
 	const result = await runE2eContainerSuite({

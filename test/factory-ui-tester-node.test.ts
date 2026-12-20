@@ -106,6 +106,9 @@ test('admits a primary Mac web fallback only with the matching account and live 
 		writeFileSync(path, primary);
 		expect(isUiPartTesterHost()).toBe(false);
 		expect(isUiPartTesterHost(() => false)).toBe(false);
+		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', undefined);
+		expect(isUiPartTesterHost(() => true)).toBe(false);
+		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '1');
 		expect(isUiPartTesterHost(() => true)).toBe(true);
 		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '0');
 		expect(isUiPartTesterHost(() => true)).toBe(false);
@@ -116,7 +119,7 @@ test('admits a primary Mac web fallback only with the matching account and live 
 });
 
 test('web placement uses the primary only when the NUC is full and MB2 unavailable', async () => {
-	const { selectWebHost } = await import('../scripts/shared-checks/checkPrimaryHostLeases');
+	const { selectWebHost } = await import('../scripts/shared-checks/checkWebPlacement');
 	const row = (node: string, fits = true, status: 'ok' | 'offline' | 'busy' = 'ok') => ({
 		node,
 		role: 'other' as const,
@@ -133,7 +136,8 @@ test('web placement uses the primary only when the NUC is full and MB2 unavailab
 			'packages/hub',
 			{ kind: 'build', needs_ram_gb: 2, needs_cores: 2, recommended: null, ranked },
 			'container',
-			'page'
+			'page',
+			{ rootless: true, primaryApproved: true }
 		);
 	expect(pick(primary, mac, nuc)).toBe(nuc.node);
 	expect(pick({ ...nuc, fits: false }, primary, mac)).toBe(mac.node);
@@ -145,4 +149,36 @@ test('web placement uses the primary only when the NUC is full and MB2 unavailab
 	).toBeUndefined();
 	expect(pick(primary)).toBeUndefined();
 	expect(pick(primary, nuc, nuc, mac)).toBeUndefined();
+});
+
+test('generated TestFactory checks the admission rows and preserves contract affinity', async () => {
+	const { executeSelectTestHost } =
+		await import('../output/built-factories/TestFactory/steps/select-test-host/select-test-host');
+	const { default: samples } =
+		await import('../output/built-factories/TestFactory/steps/select-test-host/samples.json');
+	const choose = (placementRequest: unknown) =>
+		executeSelectTestHost({ placementRequest }).placementDecision;
+	const sample = samples['select-test-host:call'].placementRequest;
+	const [nuc, mb2, mac] = sample.candidates;
+	expect(choose(samples['select-test-host:primary-permission'].placementRequest).host).toBeNull();
+	expect(choose(samples['select-test-host:rootless'].placementRequest).host).toBe('harbor-mbp-2');
+	for (const kind of ['module', 'page', 'factory', 'component']) {
+		const request = { ...sample, kind, candidates: [mac, mb2, nuc] };
+		expect(choose(request).host).toBe(nuc.node);
+		expect(choose({ ...request, runtime: 'contract' }).host).toBe(mac.node);
+		expect(choose({ ...request, runtime: 'macos-vm' }).host).toBe(mb2.node);
+		expect(
+			choose({
+				...request,
+				runtime: 'web-review',
+				candidates: [
+					{ ...mac, primaryApproved: true },
+					{ ...nuc, freeSlots: 0 },
+					{ ...mb2, status: 'offline' }
+				]
+			})
+		).toMatchObject({ host: mac.node, usedFallback: true });
+	}
+	expect(() => choose({ ...sample, candidates: [nuc, nuc] })).toThrow();
+	expect(() => choose({ ...sample, candidates: [{ ...nuc, freeSlots: -1 }] })).toThrow();
 });

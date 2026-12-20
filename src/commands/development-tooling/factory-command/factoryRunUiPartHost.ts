@@ -35,7 +35,7 @@ export async function canRunWebReview(partKey: string) {
 	if (isUiPartTesterHost()) return true;
 	if (!isUiPartTesterHost(() => true)) return false;
 	const { primaryWebFallback } =
-		await import('../../../../scripts/shared-checks/checkPrimaryDispatch');
+		await import('../../../../scripts/shared-checks/checkWebPlacement');
 	return primaryWebFallback(partKey, 'web-review', 'component', 2048);
 }
 
@@ -44,7 +44,7 @@ function admittedPrimary(primarySelected?: () => boolean) {
 		!primarySelected ||
 		platform() !== 'darwin' ||
 		process.env.GITHUB_ACTIONS === 'true' ||
-		process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E === '0' ||
+		process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E !== '1' ||
 		/^harbor-mbp-2(?:\.|$)/i.test(hostname())
 	)
 		return false;

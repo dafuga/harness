@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
@@ -64,4 +65,30 @@ export function containerEnv(endpoint: E2eDockerEndpoint): Record<string, string
 		env.DOCKER_CONFIG = endpoint.configDir;
 	}
 	return env;
+}
+
+export function localRootlessPodman(
+	endpoint: E2eDockerEndpoint,
+	probe: (endpoint: E2eDockerEndpoint) => {
+		status: number | null;
+		stdout: string | null;
+	} = podmanInfo,
+	uid = process.getuid?.()
+): boolean {
+	if (endpoint.engine !== 'podman' || !uid) return false;
+	const result = probe(endpoint);
+	return result.status === 0 && result.stdout?.trim() === 'true';
+}
+function podmanInfo(endpoint: E2eDockerEndpoint) {
+	return spawnSync(
+		'podman',
+		['--remote=false', 'info', '--format', '{{.Host.Security.Rootless}}'],
+		{
+			env: containerEnv(endpoint),
+			encoding: 'utf8',
+			timeout: 5000,
+			maxBuffer: 4096,
+			stdio: ['ignore', 'pipe', 'ignore']
+		}
+	);
 }

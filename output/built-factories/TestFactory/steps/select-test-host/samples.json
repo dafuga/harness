@@ -1,0 +1,183 @@
+{
+	"select-test-host:call": {
+		"placementRequest": {
+			"kind": "component",
+			"partKey": "packages/hub",
+			"runtime": "container",
+			"candidates": [
+				{
+					"node": "dcnuc3",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "harbor-mbp-2",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "daniel-primary-mbp",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				}
+			]
+		}
+	},
+	"select-test-host:failure": {},
+	"select-test-host:transition": {
+		"placementRequest": {
+			"kind": "component",
+			"partKey": "packages/hub",
+			"runtime": "container",
+			"candidates": [
+				{
+					"node": "dcnuc3",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "harbor-mbp-2",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "daniel-primary-mbp",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				}
+			]
+		}
+	},
+	"select-test-host:flow-replay": {
+		"placementRequest": {
+			"kind": "component",
+			"partKey": "packages/hub",
+			"runtime": "container",
+			"candidates": [
+				{
+					"node": "dcnuc3",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "harbor-mbp-2",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "daniel-primary-mbp",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				}
+			]
+		}
+	},
+	"select-test-host:primary-permission": {
+		"placementRequest": {
+			"kind": "component",
+			"partKey": "packages/hub",
+			"runtime": "container",
+			"candidates": [
+				{
+					"node": "dcnuc3",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": false,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "harbor-mbp-2",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": false,
+					"rootless": true,
+					"primaryApproved": false
+				},
+				{
+					"node": "daniel-primary-mbp",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": true,
+					"primaryApproved": false
+				}
+			]
+		}
+	},
+	"select-test-host:rootless": {
+		"placementRequest": {
+			"kind": "component",
+			"partKey": "packages/hub",
+			"runtime": "container",
+			"candidates": [
+				{
+					"node": "dcnuc3",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": false,
+					"primaryApproved": false
+				},
+				{
+					"node": "harbor-mbp-2",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": false,
+					"primaryApproved": false
+				},
+				{
+					"node": "daniel-primary-mbp",
+					"status": "ok",
+					"allowed": true,
+					"freeSlots": 1,
+					"fits": true,
+					"rootless": false,
+					"primaryApproved": false
+				}
+			]
+		}
+	}
+}

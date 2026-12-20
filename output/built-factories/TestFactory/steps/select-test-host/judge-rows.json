@@ -1,0 +1,65 @@
+[
+	{
+		"id": "select-test-host:call",
+		"lane": "call",
+		"description": "Verify select-test-host returns declared outputs [placementDecision] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"placementRequest"
+		],
+		"expectedOutputFields": [
+			"placementDecision"
+		]
+	},
+	{
+		"id": "select-test-host:failure",
+		"lane": "failure",
+		"description": "Verify select-test-host honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "select-test-host:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [passed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "select-test-host:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against TestFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "select-test-host:primary-permission",
+		"lane": "call",
+		"description": "Defer browser work when only the primary fits without per-run permission.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"placementRequest"
+		],
+		"expectedOutputFields": [
+			"placementDecision"
+		]
+	},
+	{
+		"id": "select-test-host:rootless",
+		"lane": "call",
+		"description": "Skip dcnuc3 for containers without verified rootless Podman and select available MB2.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"placementRequest"
+		],
+		"expectedOutputFields": [
+			"placementDecision"
+		]
+	}
+]
