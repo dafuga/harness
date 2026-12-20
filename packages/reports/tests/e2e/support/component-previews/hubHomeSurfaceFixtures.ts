@@ -9,6 +9,7 @@ import type {
 } from '../../../../src/components/projects-sessions/hub-home/hubHomeView.types';
 import type { HubReplyTask } from '../../../../src/components/projects-sessions/hub-home/hubReplyTasks.types';
 import { catalogHomeView, catalogWorkProject } from './hubHomeCatalogData';
+import { chessPositionSvgDataUrl } from '../../../../src/components/projects-sessions/hub-home/hubChessImage';
 import { done, noop } from './shared';
 import type { PreviewCases } from './shared';
 
@@ -31,7 +32,11 @@ const actions = {
 	discardDraft: done
 };
 const card = { column: 'progress', project: 'Atlas', row: catalogWorkProject.rows[0] };
-const chess = { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' };
+const chess = {
+	agentId: dad.id,
+	fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+};
+const chessImage = chessPositionSvgDataUrl(chess.fen) ?? '';
 
 const staticSurfaces: PreviewCases = {
 	'add-channel-dialog': {
@@ -76,7 +81,12 @@ const staticSurfaces: PreviewCases = {
 		onNewReminder: noop,
 		onComplete: done
 	},
-	'chess-board': { ...chess, caption: 'Start of the family chess game' },
+	'image-card': {
+		src: chessImage,
+		alt: 'Start of the family chess game',
+		title: 'Current position',
+		caption: 'Start of the family chess game'
+	},
 	'personal-agents-view': {
 		agents: [dad],
 		scope,
@@ -166,7 +176,8 @@ function replySurfaces(
 			onClose: noop
 		},
 		'reply-list-card': { task, draft, scope, open: noop, send: done },
-		'send-card': { draft, send: done, discard: done, edit: done }
+		'send-card': { draft, send: done, discard: done, edit: done },
+		'draft-card': { draft, send: done, discard: done, edit: done }
 	};
 }
 
