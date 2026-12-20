@@ -24,8 +24,8 @@
 	font-weight: 600;
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] .hs-badge {
-	background: #f3c33b;
-	color: #191919;
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
 }
 .hs-page-title {
 	font-size: 24px;
@@ -104,9 +104,6 @@
 	}
 	.hs-sidebar .hs-nav-item {
 		justify-content: center;
-	}
-	.hs-sidebar .hs-badge {
-		margin-left: 24px;
 	}
 }
 @media (max-width: 640px) {
