@@ -75,7 +75,7 @@ function completedDependency(store: TrackerPersistenceService, item: TrackerDepe
 	// A structured blocked_on releases on its resolved upstream alone; a legacy free-text wait
 	// releases only for the standalone `waiting on <item-id>` reason, as before.
 	const structured = item.blocked_on?.trim().toLowerCase();
-	const legacy = dependencyReason.exec(item.blocked_reason.trim())?.[1].toLowerCase();
+	const legacy = dependencyReason.exec(item.blocked_reason?.trim() ?? '')?.[1].toLowerCase();
 	const ref = [structured, legacy].find(Boolean);
 	if (!ref) return undefined;
 	const id = resolveUpstreamId(store.database, ref);

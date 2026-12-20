@@ -1,6 +1,12 @@
 export type ChiefJobOwner = 'off' | 'mac' | 'worker';
 
-export type ChiefAlertKind = 'needs_daniel' | 'blocked' | 'done' | 'hub_message' | 'digest';
+export type ChiefAlertKind =
+	| 'needs_daniel'
+	| 'blocked'
+	| 'done'
+	| 'hub_message'
+	| 'digest'
+	| 'approval_released';
 
 export interface ChiefWebhookConfig {
 	rehearsalFetch?: ChiefFetch;

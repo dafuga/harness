@@ -92,7 +92,7 @@ export class TrackerSupervisorService {
 		const { scheduler, notifications, recurring, telemetry, watchdog, backups } = this.runtime;
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
-			...dependencyReleaseWorker(this.runtime),
+			...dependencyReleaseWorker(this.runtime, this.options),
 			...checkHandoffWorker(this.runtime),
 			...sharedCheckRecheckWorker(this.runtime, this.options),
 			...detachedCheckWorker(this.runtime, this.options),
@@ -118,13 +118,16 @@ export class TrackerSupervisorService {
 	}
 }
 
-function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
+function dependencyReleaseWorker(
+	{ role, store }: TrackerNativeRuntimeService,
+	{ ownsJob }: TrackerSupervisorOptions
+) {
 	return (
 		role === 'hub' && {
 			'dependency-release': async () => {
 				releaseTrackerDependencies(store);
 				sweepDependencyWaits(store);
-				sweepApprovalWaits(store);
+				if (ownsJob?.('chief') !== false) sweepApprovalWaits(store);
 				backfillDetachedChecks(store);
 			}
 		}
