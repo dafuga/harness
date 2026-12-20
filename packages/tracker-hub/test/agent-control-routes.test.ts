@@ -86,55 +86,60 @@ test('a separately authenticated host cannot act as owner or read another queue'
 	}
 });
 
+function signedHost(mf: Awaited<ReturnType<typeof fixture>>['mf']) {
+	const local = {
+		...run,
+		node: target.host,
+		state: 'running' as const,
+		queued_at: 1,
+		cli: 'fixture',
+		model: '',
+		rung: ''
+	};
+	const transition = vi.fn(async () => 'paused' as const);
+	const delivery = { mode: 'tamper' };
+	let prior: unknown;
+	const tick = trackerAgentControl({
+		store: createSpokeJournal('primary'),
+		runs: { activeLocal: () => [local] },
+		transition,
+		link: {
+			nodeScoped: true,
+			link: 'hub',
+			secret: 'mock-scoped-primary',
+			now: () => noon,
+			async transport({ pathAndQuery, method, body, headers }) {
+				const response = await mf.dispatchFetch('http://localhost' + pathAndQuery, {
+					method,
+					body,
+					headers
+				});
+				expect(response.status).toBe(200);
+				const data = (await response.json()) as { commands: (typeof identity)[] };
+				if (pathAndQuery !== root + 'poll') return data;
+				if (delivery.mode === 'replay') return prior;
+				prior = structuredClone(data);
+				if (delivery.mode === 'tamper') data.commands[0].startedAt++;
+				if (delivery.mode === 'replace') local.started_at++;
+				return data;
+			}
+		}
+	});
+	return { tick, transition, local, delivery };
+}
+
 test('the signed Worker poll binds the host to the reserved incarnation across delivery', async () => {
 	const { mf, call, enable } = await fixture();
 	try {
 		await enable('starts');
 		await call('/sync/machine', { runs: [run] });
 		expect((await call(root + 'reserve', command)).status).toBe(202);
-		const local = {
-			...run,
-			node: target.host,
-			state: 'running' as const,
-			queued_at: 1,
-			cli: 'fixture',
-			model: '',
-			rung: ''
-		};
-		const transition = vi.fn(async () => 'paused' as const);
-		let mode = 'tamper';
-		let prior: unknown;
-		const tick = trackerAgentControl({
-			store: createSpokeJournal('primary'),
-			runs: { activeLocal: () => [local] },
-			transition,
-			link: {
-				nodeScoped: true,
-				link: 'hub',
-				secret: 'mock-scoped-primary',
-				now: () => noon,
-				async transport({ pathAndQuery, method, body, headers }) {
-					const response = await mf.dispatchFetch('http://localhost' + pathAndQuery, {
-						method,
-						body,
-						headers
-					});
-					expect(response.status).toBe(200);
-					const data = (await response.json()) as { commands: (typeof identity)[] };
-					if (pathAndQuery !== root + 'poll') return data;
-					if (mode === 'replay') return prior;
-					prior = structuredClone(data);
-					if (mode === 'tamper') data.commands[0].startedAt++;
-					if (mode === 'replace') local.started_at++;
-					return data;
-				}
-			}
-		});
+		const { tick, transition, local, delivery } = signedHost(mf);
 		const signal = new AbortController().signal;
 		await expect(tick(signal)).rejects.toThrow('signature');
-		mode = 'replay';
+		delivery.mode = 'replay';
 		await expect(tick(signal)).rejects.toThrow('signature');
-		mode = 'replace';
+		delivery.mode = 'replace';
 		expect(await tick(signal)).toBe(1);
 		expect(transition).not.toHaveBeenCalled();
 		expect(await (await call(root + 'reserve', command)).json()).toEqual({
@@ -142,7 +147,7 @@ test('the signed Worker poll binds the host to the reserved incarnation across d
 			actor: 'owner',
 			status: 'failed'
 		});
-		mode = 'normal';
+		delivery.mode = 'normal';
 		local.started_at = run.started_at;
 		expect(
 			(await call(root + 'reserve', { ...command, requestId: 'again', position: 1 })).status
