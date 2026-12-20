@@ -9,6 +9,7 @@ import { memoryReserve } from '../../src/services/execution-runtimes/resource-qu
 import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfig';
 import type { SharedCheck } from './sharedCheck.types';
 
+export const maxUnitWorkers = 8;
 export const unsafeShardCleanup = 76;
 export { unitTestCommand } from '../run-checks';
 
@@ -38,9 +39,9 @@ export function unitShard(check: SharedCheck, index: 1 | 2): SharedCheck {
 export async function preferredUnitWorkers(
 	resources: Pick<ResourceQueueService, 'home' | 'snapshot'>,
 	env: Record<string, string | undefined>,
-	cap = 4
+	cap = maxUnitWorkers
 ): Promise<number> {
-	const inherited = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : 4;
+	const inherited = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : cap;
 	const configured = Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS);
 	const ceiling =
 		Number.isInteger(configured) && configured > 0
@@ -58,6 +59,6 @@ export function unitWorkerBudget(
 	const availableCpu =
 		sample.cpuAvailableCores - (sample.usableCores * config.cpuReservePercent) / 100;
 	const availableMemory = sample.memoryAvailableBytes - memoryReserve(sample, config);
-	const limit = Math.min(4, ceiling, availableCpu, availableMemory / (2048 * mib));
+	const limit = Math.min(ceiling, availableCpu, availableMemory / (2048 * mib));
 	return Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : 1;
 }
