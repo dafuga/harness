@@ -4,12 +4,7 @@ import { hubHomeFixture } from './hub-home-fixture';
 import { snoozeChoices } from '../../../reports/src/lib/projects-sessions/hub-home/reminderTimes';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
-/**
- * The harness-built Reminders page at /?page=reminders, inside the Hub shell, with Tracker
- * reminders from the Home fixture. Done and Snooze send the Home reminder messages, a title opens
- * the detail dialog and New reminder opens the Chief of Staff chat (the web client has no save).
- * TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
- */
+/** Schedules uses the Home fixture for Tracker reminders at /?page=reminders. */
 test.setTimeout(90000);
 
 const sizes = {
@@ -46,7 +41,31 @@ async function shot(page: Page, name: string) {
 }
 
 const saved = (page: Page) => page.locator('.hbr-status[role="status"]');
-const row = (page: Page, title: string) => page.locator('.reminder-row').filter({ hasText: title });
+const rows = (page: Page) =>
+	page.locator('[data-harness-component="schedules-page"] [data-harness-component="list-row"]');
+const row = (page: Page, title: string) => rows(page).filter({ hasText: title });
+
+async function checkPhoneDone(page: Page) {
+	const done = row(page, 'Water the sample plant').getByRole('button', { name: 'Done' });
+	// A fixed dock can cover a fully visible button without triggering automatic scrolling.
+	await done.scrollIntoViewIfNeeded();
+	await shot(page, 'phone-done');
+	const reachable = await done.evaluate((button) => {
+		const { x, y, width, height } = button.getBoundingClientRect();
+		return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+	});
+	expect(reachable, 'The personal reminder Done button must receive taps above the dock').toBe(
+		true
+	);
+}
+
+async function checkNewReminder(page: Page, size: string) {
+	await page.getByRole('button', { name: 'New reminder' }).click();
+	const dialog = page.getByRole('dialog', { name: 'New reminder' });
+	await expect(dialog.getByLabel('Reminder', { exact: true })).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Add reminder' })).toBeDisabled();
+	await shot(page, `${size}-new-reminder`);
+}
 
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	test(`built Reminders page lists live reminders and its buttons act (${size})`, async ({
@@ -59,16 +78,17 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		fixture.snapshot.reminders = reminders;
 		await page.goto('/?page=reminders');
 		// The first visit compiles the page on a cold development server.
-		await expect(page.getByText('6 in the next 14 days · 2 due now')).toBeVisible({
+		await expect(page.getByText('2 due now · 4 coming up')).toBeVisible({
 			timeout: 30000
 		});
 		await expect(page.locator('[data-harness-component="calendar-page"]')).toHaveCount(0);
-		await expect(page.locator('.reminder-row')).toHaveCount(6);
+		await expect(rows(page)).toHaveCount(6);
 		await expect(row(page, 'Renew the sample sign-in')).toContainText('Due now');
 		await expect(row(page, 'Water the sample plant')).toContainText('Weekly');
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
 		expect(width).toBeLessThanOrEqual(sizes[size].width);
 		await shot(page, `${size}-list`);
+		if (size === 'phone') await checkPhoneDone(page);
 
 		await row(page, 'Charge the sample camera')
 			.getByRole('button', { name: 'Charge the sample camera' })
@@ -100,10 +120,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		]);
 		await shot(page, `${size}-saved`);
 
-		await page.getByRole('button', { name: 'New reminder' }).click();
-		const chat = page.getByRole('dialog', { name: 'Chief of Staff' });
-		await expect(chat.getByLabel('Attached item')).toContainText('New reminder');
-		await shot(page, `${size}-new-reminder`);
+		await checkNewReminder(page, size);
 	});
 }
 
@@ -113,12 +130,16 @@ test('the shell still moves from the built Reminders page to Tasks', async ({ pa
 	const fixture = await hubHomeFixture(page, 'default');
 	fixture.snapshot.reminders = reminders;
 	await page.goto('/?page=reminders');
-	await expect(page.locator('.reminder-row')).toHaveCount(6);
+	await expect(rows(page)).toHaveCount(6);
 	await page
 		.getByRole('navigation', { name: 'Pages' })
 		.getByRole('button', { name: /^Tasks/ })
 		.click();
-	await expect(page.locator('.reminder-row')).toHaveCount(0);
-	await expect(page.getByRole('region', { name: 'Upcoming reminders', exact: true })).toBeVisible();
+	await expect(rows(page)).toHaveCount(0);
+	await expect(
+		page
+			.locator('[data-harness-component="tasks-page"] [data-harness-component="task-card"]:visible')
+			.first()
+	).toBeVisible();
 	await shot(page, 'desktop-nav-tasks');
 });
