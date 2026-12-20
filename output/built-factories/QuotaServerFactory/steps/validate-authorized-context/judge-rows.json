@@ -1,0 +1,27 @@
+[
+	{
+		"id": "validate-authorized-context:call",
+		"lane": "call",
+		"description": "Verify validate-authorized-context returns declared outputs [validated-context] for valid inputs, separating host and subscription identity.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-context",
+			"prior-revision-or-acknowledgement"
+		],
+		"expectedOutputFields": [
+			"validated-context"
+		]
+	},
+	{
+		"id": "validate-authorized-context:failure",
+		"lane": "failure",
+		"description": "Verify validate-authorized-context honors failurePolicy (stop) on error and rejects wrong owner, invalid host, or prior revision mismatch.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-context",
+			"prior-revision-or-acknowledgement"
+		]
+	}
+]

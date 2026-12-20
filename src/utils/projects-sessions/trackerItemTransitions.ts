@@ -17,6 +17,11 @@ import { trackerReminderLaunchFields } from './trackerItemLaunchFields';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
 import { trackerAskTransitions } from './trackerAskTransitions';
+import {
+	clearedTrackerWait,
+	trackerBlockedWaitFields,
+	trackerBlockedWaitReason
+} from './trackerBlockedWait';
 import { trackerOpenDecision } from './trackerOpenDecision';
 import {
 	duplicateOverride,
@@ -62,55 +67,20 @@ export const trackerItemTransitions: Record<
 	unignore: unignoreItem
 };
 /** A block records a dependency. Only `flag` asks Daniel, so blocking never does. */
-function blockItem(_: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
-	const wait = blockedWaitFields(body);
+function blockItem(
+	_: TrackerItemSnapshot,
+	body: TrackerItemInput,
+	context: TrackerItemMutationContext
+): TrackerItemChange {
+	const wait = trackerBlockedWaitFields(body, context.now);
 	const reason =
-		String(trackerItemValueOr(body.reason, '')).trim() ||
-		(wait.blocked_on ? `waiting on ${wait.blocked_on}` : '');
+		String(trackerItemValueOr(body.reason, '')).trim() || trackerBlockedWaitReason(wait);
 	if (!reason) throw trackerItemError('block reason required');
 	return {
 		fields: { status: 'blocked', blocked_reason: reason, ...wait },
 		appendNote: `blocked: ${reason}`
 	};
 }
-
-/**
- * Structured dependency wait from a block body: `--on`/`blocked_on` upstream item, `--owner`/
- * `blocked_owner` designated owner, `--recheck`/`blocked_recheck_at` checkpoint. A plain
- * re-block clears any earlier wait, so a superseded upstream can no longer release the item.
- */
-function blockedWaitFields(body: TrackerItemInput): {
-	blocked_on: string | null;
-	blocked_owner: string | null;
-	blocked_recheck_at: string | null;
-} {
-	const on = blockedOnFrom(body);
-	const owner = String(trackerItemValueOr(body.blocked_owner ?? body.owner, '')).trim();
-	const recheck = blockedRecheckFrom(body);
-	return {
-		blocked_on: on,
-		blocked_owner: on && owner ? owner.slice(0, 200) : null,
-		blocked_recheck_at: on && recheck ? recheck : null
-	};
-}
-
-function blockedOnFrom(body: TrackerItemInput): string | null {
-	const on = String(trackerItemValueOr(body.blocked_on ?? body.on, ''))
-		.trim()
-		.toLowerCase();
-	if (on && !/^[a-z0-9]{6,10}$/.test(on))
-		throw trackerItemError('--on must be an item id or prefix: 6 to 10 letters or digits');
-	return on || null;
-}
-
-function blockedRecheckFrom(body: TrackerItemInput): string {
-	const recheck = String(trackerItemValueOr(body.blocked_recheck_at ?? body.recheck, '')).trim();
-	if (recheck && Number.isNaN(Date.parse(recheck)))
-		throw trackerItemError('--recheck must be a date and time, like 2026-12-19T15:00:00Z');
-	return recheck;
-}
-
-const clearedWait = { blocked_on: null, blocked_owner: null, blocked_recheck_at: null };
 
 function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): TrackerItemChange {
 	if (item.status !== 'blocked') {
@@ -120,7 +90,7 @@ function unblockItem(item: TrackerItemSnapshot, body: TrackerItemInput): Tracker
 		);
 	}
 	return {
-		fields: { ...start, ...clearedWait },
+		fields: { ...start, ...clearedTrackerWait },
 		appendNote: body.note ? `unblocked: ${body.note}` : 'unblocked'
 	};
 }
@@ -172,7 +142,7 @@ function finishItem(
 	if (body.failed) throw trackerItemError('--failed is only for recurring items');
 	guardOpenDecision(item, body);
 	const decision = body.next_step === undefined ? {} : trackerNextStepFields(body.next_step);
-	return { fields: { status: 'done', ...clearedWait, ...decision }, appendNote: body.note };
+	return { fields: { status: 'done', ...clearedTrackerWait, ...decision }, appendNote: body.note };
 }
 
 /** A finished item must not bury a question Daniel has not answered; pings and an explicit next step for Daniel do not count. */

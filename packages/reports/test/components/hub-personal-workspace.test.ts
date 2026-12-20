@@ -10,6 +10,7 @@ import {
 	mergedAgentSummaries,
 	mergedCalendarEntries
 } from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace';
+import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
 import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 import {
 	personal,
@@ -51,7 +52,34 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 		const detail = buildAgentDetail('dad', view, personal);
 		expect(detail?.tools.length).toBe(3);
 		expect(detail?.channels[0]?.title).toBe('Family chess');
-		expect(mergedCalendarEntries(view, personal)).toHaveLength(2);
+		const at = new Date(view.now).toISOString();
+		const row = { title: 'Review', at, updatedAt: at, repeats: null };
+		const live = {
+			...view,
+			reminders: [
+				{ ...row, itemId: 'legacy' },
+				{ ...row, itemId: 'private', group: 'personal' as const },
+				{ ...row, itemId: 'team', group: 'work' as const, project: 'Atlas' }
+			]
+		};
+		const stored = {
+			...personal,
+			reminders: [
+				...personal.reminders,
+				{ id: 'next', title: 'Review', scope: 'work' as const, dueAt: '2026-12-02T09:00:00Z' }
+			]
+		};
+		const work = homePageData(live, stored, 'work');
+		expect(work.entries.map((entry) => entry.id)).toEqual(['live-team', 'next']);
+		expect(work).toMatchObject({ reminderCount: 2, due: 1 });
+		const privateHome = homePageData(live, stored, 'personal');
+		expect(privateHome).toMatchObject({ reminderCount: 3, due: 3 });
+		expect(privateHome.entries).toContainEqual(
+			expect.objectContaining({ id: 'live-legacy', area: 'personal', context: 'Personal' })
+		);
+		expect(homePageData(live, stored, 'both')).toMatchObject({ reminderCount: 5, due: 4 });
+		expect(buildGlobalAlerts(live, stored).remindersDue).toBe(4);
+		expect(mergedCalendarEntries(live, stored)).toHaveLength(6);
 		expect(buildReplyPairs(personal)).toHaveLength(1);
 	});
 
@@ -105,6 +133,41 @@ test('Home shows four destination tiles and live scoped sections without sample 
 	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
 	expect(body).toContain('Unavailable');
 });
+
+test.each([
+	[true, undefined, '—'],
+	[true, 0, '0'],
+	[true, 3, '3'],
+	[false, 3, '—'],
+	[false, 0, '—'],
+	[true, -1, '—'],
+	[true, 1.5, '—'],
+	[true, Number.MAX_SAFE_INTEGER + 1, '—']
+] as const)(
+	'Home Vault count for owner=%s and provider=%s is %s',
+	(owner, vaultPending, expected) => {
+		const { body } = render(HubPersonalWorkspace, {
+			props: {
+				...sharedProps,
+				view: { ...view, owner },
+				accountId: 'fixture',
+				onOpenVault: () => {},
+				vaultPending
+			}
+		});
+		const html = body.replace(/<!--.*?-->/g, '');
+		const tile = html.match(/data-home-tile="vault"[^>]*>(.*?)<\/button>/s)?.[1];
+		expect(
+			tile
+				?.replace(/<[^>]+>/g, '')
+				.replace(/\s+/g, ' ')
+				.trim()
+		).toBe('Vault ' + expected + (expected === '—' ? ' Unavailable' : ' waiting for approval'));
+		const navigation = html.match(/data-action="vault"[^>]*>(.*?)<\/button>/s)?.[1];
+		expect(navigation).toContain('Vault');
+		expect(navigation?.includes('hs-badge')).toBe(expected === '3');
+	}
+);
 
 test('Home greets the active account and exposes its profile without assuming an owner', () => {
 	const named = renderHome('Jo Rivera').body.replace(/<!--.*?-->/g, '');

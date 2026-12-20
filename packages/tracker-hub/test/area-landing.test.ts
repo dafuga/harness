@@ -34,7 +34,10 @@ test('MOCK signed claims bind peer and attempt, normalize paths and release only
 			f.send(peer, '/sync/area-claim', { id: peer, repo, token: 'manual:fixture', areas, ...extra })
 		);
 	try {
-		expect(await claim('alpha', ['Src/Café'])).toMatchObject({ allowed: true, recorded: true });
+		const first = await claim('alpha', ['Src/Café']);
+		expect(first).toMatchObject({ allowed: true, recorded: true });
+		expect(first).not.toHaveProperty('fields');
+		expect(await claim('alpha', ['Src/Café'])).toEqual(first);
 		await f.restart();
 		expect(await claim('beta', ['src/cafe\u0301/lib'])).toMatchObject({
 			allowed: false,
@@ -153,6 +156,8 @@ test('MOCK shared callers and revoked peers cannot coordinate', async () => {
 	try {
 		const data = { repo, id: 'alpha', token: 'manual:fixture', areas: ['test'] };
 		const path = '/sync/area-claim';
+		const spoof = { ...data, accountId: 'another-account' };
+		expect((await f.send('alpha', path, spoof)).status).toBe(400);
 		const shared = await f
 			.worker()
 			.send({ method: 'POST', node: 'shared', path, text: JSON.stringify(data) });

@@ -85,7 +85,7 @@ export async function exportHubSnapshot(
 	};
 }
 
-function readConsistentHubData(sql: SqlStorage): {
+export function readConsistentHubData(sql: SqlStorage): {
 	dbId: string;
 	maxSeq: number;
 	counts: TrackerBackupCounts;

@@ -6,7 +6,12 @@
 	let { pending, open }: { pending?: number; open?: () => void } = $props();
 </script>
 
-<hx-section class="oh-page" data-harness-component="vault-page" aria-label="Vault requests">
+<hx-section
+	class="oh-page"
+	data-part="VaultPage"
+	data-harness-component="vault-page"
+	aria-label="Vault requests"
+>
 	<PageHeader title="Vault" composition="vault" />
 	<hx-p>Passwords, cards and keys stay on your paired iPhone.</hx-p>
 	<hx-div class="oh-group">

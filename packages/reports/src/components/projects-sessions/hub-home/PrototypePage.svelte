@@ -14,6 +14,7 @@
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
+	let chosen = $state.raw<Review['images'][number]>();
 	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
@@ -69,14 +70,14 @@
 				onclick={() => (comments = !comments)}>Comments ({review.messages.length})</hx-button
 			>
 		{/if}{/snippet}
-	<hx-section class="oh-page" data-harness-component="prototype-page">
+	<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
 		{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
 		{#if error}
 			<hx-p role="alert">Reload this design to check its current version.</hx-p>
 			<hx-button type="button" onclick={refresh}>Reload</hx-button>
 		{:else if review}
 			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} title={selection.part} />
+				<PrototypeCanvas {review} bind:chosen title={selection.part} />
 				{#if comments}
 					<hx-section class="oh-group" aria-label="Comments">
 						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}

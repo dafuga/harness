@@ -1,4 +1,5 @@
 // @harness-uid u_mxkjzo6o2w
+import { bindPartTester } from './factoryRunUiPartTester';
 import { appendChildUsage } from './factoryRunUsage';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -182,9 +183,10 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		}
 		return result;
 	};
+	const host = ui && !cfg.mock ? bindPartTester(ctx) : ctx.outsideAdapter;
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
 		if (!ui || family + ':' + action !== 'test-factory:invoke')
-			return ctx.outsideAdapter(family, action, request);
+			return host(family, action, request);
 		if (cfg.mock && !called) {
 			const declared = cfg.spec.steps.find((step) => step.id === 'run-test-factory')?.callFactory;
 			if (declared?.factory === 'TestFactory') await callFactory({ ...declared, inputs: ctx.bag });

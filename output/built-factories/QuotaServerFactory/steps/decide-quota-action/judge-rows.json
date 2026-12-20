@@ -1,0 +1,59 @@
+[
+	{
+		"id": "decide-quota-action:call",
+		"lane": "call",
+		"description": "Verify decide-quota-action returns declared outputs [quota-decision] for a read action, yielding the authorized projection of the last valid snapshot from validated-context and validated-observations for action.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-context",
+			"validated-observations",
+			"action"
+		],
+		"expectedOutputFields": [
+			"quota-decision"
+		]
+	},
+	{
+		"id": "decide-quota-action:call-sync",
+		"lane": "call",
+		"description": "Verify decide-quota-action returns declared outputs [quota-decision] for a proposed sync action when trusted-receipt matches the scoped idempotent storage intent derived from validated-context, validated-observations, and action.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-context",
+			"validated-observations",
+			"action",
+			"trusted-receipt"
+		],
+		"expectedOutputFields": [
+			"quota-decision"
+		]
+	},
+	{
+		"id": "decide-quota-action:failure-unmatched-receipt",
+		"lane": "failure",
+		"description": "Verify decide-quota-action honors failurePolicy (stop) and refuses to claim success with UNMATCHED_TRUSTED_RECEIPT when a proposed sync from action has no matching trusted-receipt for the scoped idempotent storage intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-context",
+			"validated-observations",
+			"action",
+			"trusted-receipt"
+		]
+	},
+	{
+		"id": "decide-quota-action:failure",
+		"lane": "failure",
+		"description": "Verify decide-quota-action honors failurePolicy (stop) on error and yields no quota-decision when validated-context or validated-observations violate WRONG_OWNER, INVALID_HOST, PRIOR_REVISION_MISMATCH, MALFORMED_DATA, OUT_OF_RANGE_READING, STALE_TIMESTAMP, or CHANGED_FORMAT.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-context",
+			"validated-observations",
+			"action",
+			"trusted-receipt"
+		]
+	}
+]

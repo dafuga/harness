@@ -47,7 +47,12 @@
 	});
 </script>
 
-<hx-div bind:this={root} class="timeline" data-harness-component="timeline-player"></hx-div>
+<hx-div
+	bind:this={root}
+	class="timeline"
+	data-part="TimelinePlayer"
+	data-harness-component="timeline-player"
+></hx-div>
 
 <style>
 	.timeline {

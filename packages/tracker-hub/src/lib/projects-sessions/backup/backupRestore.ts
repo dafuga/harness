@@ -1,6 +1,7 @@
+import { BackupServerFactory } from './backupVerify';
 import { importJournalOps, importMetaRows } from '../store/trackerHubImport';
 import { initializeTrackerHub } from '../store/trackerHubSchema';
-import { ensurePendingStateTable, exportHubSnapshot, verifyBackupSnapshot } from './backupFormat';
+import { ensurePendingStateTable, exportHubSnapshot, readConsistentHubData } from './backupFormat';
 import type { RestoreHubBackupOptions } from './backupInternal.types';
 import type {
 	TrackerBackupBucket,
@@ -22,32 +23,28 @@ export async function restoreHubBackup(
 	targetStorage: DurableObjectStorage,
 	options: RestoreHubBackupOptions
 ): Promise<TrackerBackupRestoreReport> {
-	const key = await resolveRestoreKey(bucket, options);
+	const pointer = options.key
+		? undefined
+		: await readLatestBackupPointer(bucket, options.cadence, options.prefix);
+	const key = options.key || pointer?.key;
+	if (!key) throw new Error(`no verified ${options.cadence} backup pointer found`);
 	const object = await bucket.get(key);
 	if (!object) throw new Error(`backup object not found: ${key}`);
-	const snapshot = await verifyBackupSnapshot(await object.text());
+	const snapshot = await BackupServerFactory.open(await object.text(), pointer ?? undefined);
 	if (snapshot.cadence !== options.cadence) {
 		throw new Error(
 			`backup cadence mismatch: expected ${options.cadence}, got ${snapshot.cadence}`
 		);
 	}
-	assertTargetIsEmpty(targetStorage);
-	applySnapshotToStore(targetStorage, snapshot, options.nowMs ?? Date.now());
-	const restored = await exportHubSnapshot(targetStorage, {
-		cadence: snapshot.cadence,
-		hub: snapshot.hub,
-		nowMs: options.nowMs ?? Date.now(),
-		snapshotId: snapshot.snapshotId
-	});
-	const parity = computeSnapshotParity(snapshot, restored);
+	const parity = applySnapshotToStore(targetStorage, snapshot, options.nowMs ?? Date.now());
 	return {
 		ok: true,
 		cadence: snapshot.cadence,
 		snapshotId: snapshot.snapshotId,
 		key,
-		db_id: restored.db_id,
-		cursor: restored.cursor,
-		counts: restored.counts,
+		db_id: snapshot.db_id,
+		cursor: snapshot.cursor,
+		counts: snapshot.counts,
 		parity
 	};
 }
@@ -98,36 +95,17 @@ export async function compareHubStates(
 	};
 }
 
-async function resolveRestoreKey(
-	bucket: TrackerBackupBucket,
-	options: RestoreHubBackupOptions
-): Promise<string> {
-	if (options.key) return options.key;
-	const pointer = await readLatestBackupPointer(bucket, options.cadence, options.prefix ?? '');
-	if (!pointer) throw new Error(`no verified ${options.cadence} backup pointer found`);
-	return pointer.key;
-}
-
-function assertTargetIsEmpty(storage: DurableObjectStorage): void {
-	const ops = storage.transactionSync(() => {
-		initializeTrackerHub(storage, undefined, Date.now());
-		ensurePendingStateTable(storage.sql);
-		return Number(storage.sql.exec<{ n: number }>('SELECT count(*) AS n FROM ops').one().n);
-	});
-	if (ops > 0) {
-		throw new Error(`refused restore into non-empty store (${ops} existing ops)`);
-	}
-}
-
 function applySnapshotToStore(
 	storage: DurableObjectStorage,
 	snapshot: TrackerBackupSnapshot,
 	nowMs: number
-): void {
-	storage.transactionSync(() => {
+) {
+	return storage.transactionSync(() => {
 		const { sql } = storage;
 		initializeTrackerHub(storage, snapshot.db_id, nowMs);
 		ensurePendingStateTable(sql);
+		if (!BackupServerFactory.emptyTarget(sql))
+			throw new Error('refused restore into non-empty store');
 		sql.exec('DELETE FROM meta');
 		importMetaRows(storage, sql, snapshot.payload.meta);
 		importJournalOps(storage, sql, snapshot.payload.ops, nowMs);
@@ -157,18 +135,26 @@ function applySnapshotToStore(
 				entry.updated_at
 			);
 		}
+		const actual = readConsistentHubData(sql);
+		const parity = computeSnapshotParity(snapshot, actual);
+		if (
+			Object.values(parity).includes(false) ||
+			JSON.stringify(snapshot.payload) !== JSON.stringify(actual.payload)
+		)
+			throw new Error('restore parity mismatch');
+		return parity;
 	});
 }
 
 function computeSnapshotParity(
 	expected: TrackerBackupSnapshot,
-	actual: TrackerBackupSnapshot
+	actual: ReturnType<typeof readConsistentHubData>
 ): TrackerBackupRestoreReport['parity'] {
 	const countDiffs: string[] = [];
-	collectCountDiffs(expected.counts, actual.counts, countDiffs);
+	collectCountDiffs(actual.counts, expected.counts, countDiffs);
 	return {
-		dbIdMatch: expected.db_id === actual.db_id,
-		cursorMatch: expected.cursor.maxSeq === actual.cursor.maxSeq,
+		dbIdMatch: expected.db_id === actual.dbId,
+		cursorMatch: expected.cursor.maxSeq === actual.maxSeq,
 		countsMatch: countDiffs.length === 0,
 		journalMatch: JSON.stringify(expected.payload.ops) === JSON.stringify(actual.payload.ops),
 		pendingMatch:

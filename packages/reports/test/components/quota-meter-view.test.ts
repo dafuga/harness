@@ -38,6 +38,10 @@ test('a low weekly allowance is shown separately from a session reset', () => {
 	});
 	expect(body).toContain('Quota, 12% left, low');
 	expect(body).toContain('79%');
+	expect(body).toContain('aria-label="This week left"');
+	expect(body).toContain('aria-label="5 hours left"');
+	expect(body).toContain('aria-valuenow="12"');
+	expect(body).toContain('>Low<');
 	expect(body).toContain('Claude');
 	expect(body).toContain('Codex · Not measured');
 	expect(body).toContain('Gemini · Not measured');

@@ -1,0 +1,38 @@
+[
+	{
+		"id": "validate-authorization:call",
+		"lane": "call",
+		"description": "Verify validate-authorization returns declared outputs [validatedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-authorization:refused-action",
+		"lane": "failure",
+		"description": "Verify validate-authorization rejects an unauthorized project or version selection for the owner-scoped request without exposing private content.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version"
+		]
+	},
+	{
+		"id": "validate-authorization:failure",
+		"lane": "failure",
+		"description": "Verify validate-authorization honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version"
+		]
+	}
+]

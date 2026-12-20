@@ -1,0 +1,1584 @@
+{
+	"resolve-player-and-compute-projection:call": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome to the temporal design."
+				},
+				{
+					"id": "conversation-2",
+					"from": "details",
+					"to": "playing",
+					"state": "details",
+					"text": "Details before playing."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:call-older-design-compatible-player": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-older",
+			"name": "Older Temporal Design",
+			"kind": "temporal-design",
+			"version": "0.9.0",
+			"designVersion": "0.9.0",
+			"approvedPlayerVersions": [
+				"1.5.0",
+				"1.4.0"
+			],
+			"previousApprovedPlayer": {
+				"version": "1.5.0"
+			},
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-older"
+			],
+			"authorizedVersions": [
+				"0.9.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-old-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Earlier welcome."
+				},
+				{
+					"id": "conversation-old-2",
+					"from": "start",
+					"to": "details",
+					"state": "start",
+					"text": "Earlier details."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-old-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Earlier overlay"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 10,
+			"duration": 60,
+			"selectedConversationId": "conversation-old-2",
+			"receipt": "receipt-old-1",
+			"expectedReceipt": "receipt-old-1"
+		},
+		"supportedPlayerVersions": [
+			"1.5.0",
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "intro"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "intro"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "intro"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-unauthorized-project-or-version": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": false,
+			"authorizedProjects": [
+				"other-project"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-path-loop": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "start"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "start"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "start"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-missing-path-target": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-absent-drawing": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [],
+			"drawing": null,
+			"absentDrawing": true,
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-missing-compatible-player": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "1.0.0",
+			"approvedPlayerVersions": [
+				"1.0.0"
+			],
+			"previousApprovedPlayer": "1.0.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-temporal-1",
+			"expectedReceipt": "receipt-temporal-1"
+		},
+		"supportedPlayerVersions": [
+			"9.9.9",
+			"8.0.0"
+		]
+	},
+	"resolve-player-and-compute-projection:failure-receipt-mismatch": {
+		"validatedPaths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		],
+		"priorApprovedManifest": {
+			"projectId": "project-temporal-1",
+			"name": "Temporal Design Demo",
+			"kind": "temporal-design",
+			"version": "1.2.0",
+			"designVersion": "1.2.0",
+			"playerVersion": "2.1.0",
+			"approvedPlayerVersions": [
+				"2.1.0",
+				"2.0.0"
+			],
+			"previousApprovedPlayer": "2.1.0",
+			"authorized": true,
+			"authorizedProjects": [
+				"project-temporal-1"
+			],
+			"authorizedVersions": [
+				"1.2.0"
+			],
+			"conversations": [
+				{
+					"id": "conversation-1",
+					"from": "intro",
+					"to": "start",
+					"state": "intro",
+					"text": "Welcome."
+				}
+			],
+			"states": [
+				{
+					"id": "intro",
+					"drawingId": "drawing-intro"
+				},
+				{
+					"id": "start",
+					"drawingId": "drawing-start"
+				},
+				{
+					"id": "details",
+					"drawingId": "drawing-details"
+				},
+				{
+					"id": "playing",
+					"drawingId": "drawing-playing"
+				},
+				{
+					"id": "outro",
+					"drawingId": "drawing-outro"
+				},
+				{
+					"id": "ended",
+					"drawingId": "drawing-ended"
+				}
+			],
+			"drawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"requiredDrawings": [
+				"drawing-intro",
+				"drawing-start",
+				"drawing-details",
+				"drawing-playing",
+				"drawing-outro",
+				"drawing-ended"
+			],
+			"overlays": [
+				{
+					"id": "overlay-1",
+					"state": "playing",
+					"type": "hud",
+					"label": "Playing"
+				}
+			],
+			"paths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				},
+				{
+					"id": "path-5",
+					"from": "outro",
+					"to": "ended"
+				}
+			],
+			"validatedPaths": [
+				{
+					"id": "path-1",
+					"from": "intro",
+					"to": "start"
+				},
+				{
+					"id": "path-2",
+					"from": "start",
+					"to": "details"
+				},
+				{
+					"id": "path-3",
+					"from": "details",
+					"to": "playing"
+				},
+				{
+					"id": "path-4",
+					"from": "playing",
+					"to": "outro"
+				}
+			],
+			"options": {
+				"autoplay": false,
+				"segmentDuration": 10,
+				"playbackRate": 1
+			},
+			"time": 0,
+			"duration": 60,
+			"selectedConversationId": "conversation-1",
+			"receipt": "receipt-bad-999",
+			"expectedReceipt": "receipt-good-111",
+			"receiptMismatch": true
+		},
+		"supportedPlayerVersions": [
+			"2.0.0",
+			"2.1.0"
+		]
+	}
+}

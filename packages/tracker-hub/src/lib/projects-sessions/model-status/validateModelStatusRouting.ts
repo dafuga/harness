@@ -8,6 +8,7 @@ import type {
 } from './modelStatus.types';
 
 const allowedRoutingKeys = new Set([
+	'exhaustedModels',
 	'ladder',
 	'learning',
 	'claudeOnlyUntil',
@@ -20,6 +21,17 @@ const allowedTaskTypes = new Set<string>(modelStatusTaskTypes);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateExhaustedModels(raw: unknown): string[] | undefined {
+	if (raw === undefined) return undefined;
+	if (!Array.isArray(raw) || raw.length > 64)
+		throw new TrackerHubInputError(400, 'invalid exhaustedModels');
+	return raw.map((model) => {
+		if (typeof model !== 'string' || !model.trim() || model.length > 160)
+			throw new TrackerHubInputError(400, 'invalid exhausted model ID');
+		return model.trim();
+	});
 }
 
 function validateLadder(raw: unknown): readonly ModelStatusLadderEntry[] | undefined {
@@ -84,14 +96,19 @@ function validateOptionalObject<T>(raw: unknown, field: string): T | undefined {
 	return raw as T;
 }
 
-export function validateRoutingConfig(raw: unknown): ModelStatusRoutingConfig | undefined {
-	if (raw === undefined) return undefined;
-	if (!isRecord(raw)) throw new TrackerHubInputError(400, 'routing must be an object');
+function validateKeys(raw: Record<string, unknown>) {
 	for (const key of Object.keys(raw)) {
 		if (!allowedRoutingKeys.has(key)) {
 			throw new TrackerHubInputError(400, `unknown routing key: ${key}`);
 		}
 	}
+}
+
+export function validateRoutingConfig(raw: unknown): ModelStatusRoutingConfig | undefined {
+	if (raw === undefined) return undefined;
+	if (!isRecord(raw)) throw new TrackerHubInputError(400, 'routing must be an object');
+	validateKeys(raw);
+	const exhaustedModels = validateExhaustedModels(raw.exhaustedModels);
 	const ladder = validateLadder(raw.ladder);
 	const taskRoutes = validateTaskRoutes(raw.taskRoutes);
 	const claudeOnlyUntil = validateIsoTimestamp(raw.claudeOnlyUntil);
@@ -104,6 +121,7 @@ export function validateRoutingConfig(raw: unknown): ModelStatusRoutingConfig | 
 		'learning'
 	);
 	return {
+		...(exhaustedModels ? { exhaustedModels } : {}),
 		...(ladder ? { ladder } : {}),
 		...(taskRoutes ? { taskRoutes } : {}),
 		...(claudeOnlyUntil ? { claudeOnlyUntil } : {}),

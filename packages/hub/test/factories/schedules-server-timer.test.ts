@@ -113,3 +113,26 @@ test('collapses missed Lisbon runs across DST, separates sends and starts, and f
 	]);
 	expect(binding.store.applyOps).toHaveBeenCalledTimes(1);
 });
+
+test('rejects invalid clocks and runs only the job whose worker fence is held', async () => {
+	const { tick, binding, db, enqueueRunIntent, deliver } = fixture([
+		{ id: 'job', clocks: {}, state: { every: '0 9 * * *', every_tz: 'Europe/Lisbon', due } },
+		{ id: 'late', clocks: {}, state: { remind_at: due } }
+	]);
+	await expect(tick('owner', Number.NaN, 0)).rejects.toThrow('clock');
+	await expect(tick('owner', now, -1)).rejects.toThrow('clock');
+	await expect(tick('owner', now + 0.5, 0)).rejects.toThrow('clock');
+	expect(binding.store.listItems).not.toHaveBeenCalled();
+
+	db.exec(
+		"INSERT INTO job_fences(job,owner_role,generation) VALUES ('reminders','worker',1); INSERT INTO job_fences VALUES ('recurring','worker',1,'mac'," +
+			(now + 60000) +
+			')'
+	);
+	expect(await tick('owner', now, 0)).toMatchObject({
+		recurring: { ran: false },
+		reminders: { ran: true, effects: 1 }
+	});
+	expect(enqueueRunIntent).not.toHaveBeenCalled();
+	expect(deliver).toHaveBeenCalledTimes(1);
+});

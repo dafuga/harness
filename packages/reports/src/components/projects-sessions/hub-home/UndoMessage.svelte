@@ -4,7 +4,7 @@
 	let { message, undo }: { message: string; undo?: () => void } = $props();
 </script>
 
-<hx-div role="status" data-harness-component="undo-message">
+<hx-div role="status" data-part="UndoMessage" data-harness-component="undo-message">
 	{message}
 	{#if undo}<hx-button type="button" onclick={undo}>Undo</hx-button>{/if}
 </hx-div>

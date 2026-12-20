@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T03:33:05.521Z","name":"vault-home-8a27qs","goal":"Only owner counts confirmed by the Vault provider reach Home, Vault and alerts","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T03:34:05.927Z","loop":"vault-home-8a27qs","step":"spec","evidence":"Home accepts unverified provider counts for non-owners. Show unavailable until a valid owner count exists."}
+{"event":"step.completed","timestamp":"2026-12-20T03:34:13.699Z","loop":"vault-home-8a27qs","step":"coverage","evidence":"Existing tile test checks generic unavailable text only. Assert Vault-specific values and badges for each owner and provider state."}
+{"event":"step.completed","timestamp":"2026-12-20T03:35:50.774Z","loop":"vault-home-8a27qs","step":"red","evidence":"Five invalid or non-owner rows showed a number instead of Vault — Unavailable."}
+{"event":"step.completed","timestamp":"2026-12-20T03:35:58.771Z","loop":"vault-home-8a27qs","step":"implement","evidence":"e06332a0e6 checks owner and a nonnegative safe integer before rendering"}
+{"event":"step.completed","timestamp":"2026-12-20T03:38:22.068Z","loop":"vault-home-8a27qs","step":"green","evidence":"e06332a0e6 passed 20 unchanged workspace tests. Both Reports configs have zero type errors."}

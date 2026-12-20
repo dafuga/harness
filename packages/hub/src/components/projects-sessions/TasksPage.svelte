@@ -15,7 +15,10 @@
 	import UndoMessage from '$reports/components/projects-sessions/hub-home/UndoMessage.svelte';
 	import { filterTaskBoard, resolveTaskDetail } from '../../lib/factories/TasksFactory';
 	import type { HubTasksDuetPageProps } from '../../built/pages/HubTasksDuetPage.types';
-	import type { DuetTaskScope } from '../../built/components/tasks-duet/duetTasks.types';
+	import type {
+		DuetTaskItem,
+		DuetTaskScope
+	} from '../../built/components/tasks-duet/duetTasks.types';
 	import '../shared-primitives/tasks.css';
 	let {
 		tasks,
@@ -25,6 +28,7 @@
 		undoBanner,
 		onChooseOption,
 		onDone,
+		onResume,
 		onReply,
 		onAddTask,
 		addWork,
@@ -35,6 +39,7 @@
 		layout?: 'board' | 'list';
 		busy?: ReadonlySet<string>;
 		addWork?: (text: string, project: string) => Promise<boolean>;
+		onResume?: (task: DuetTaskItem) => void;
 	} = $props();
 	provideTaskDrafts();
 	const source = hubHomeSource();
@@ -71,7 +76,7 @@
 	}
 </script>
 
-<hx-div class="opus-tasks" data-harness-component="tasks-page">
+<hx-div class="opus-tasks" data-part="TasksPage" data-harness-component="tasks-page">
 	<hx-main class="page fit">
 		<PageHeader title="Tasks" summary={view.summary} bind:search={query} placeholder="Find a task">
 			{#if splitWorkPersonal}<ScopeSwitch
@@ -85,32 +90,39 @@
 					}}
 				/>{/if}
 		</PageHeader>
-		<hx-div class="chips" role="group" aria-label="Projects">
-			{#each [null, ...view.projects] as name (name)}
-				<hx-button
-					type="button"
-					class="project-filter"
-					aria-pressed={view.selected === name}
-					onclick={() => {
-						project = name;
-						selectedId = null;
-					}}
-					><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
-					></hx-button
-				>
-			{/each}
-			{#if canCreate}
-				<hx-button
-					type="button"
-					class="btn sm pri"
-					aria-expanded={composing}
-					onclick={() => (composing = !composing)}>{composing ? 'Cancel' : 'New task'}</hx-button
-				>
-			{/if}
-			{#if offerConnection}
-				<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
-					>Connect a computer</hx-a
-				>
+		<hx-div class="tasks-toolbar">
+			<hx-div class="chips" role="group" aria-label="Projects">
+				{#each [null, ...view.projects] as name (name)}
+					<hx-button
+						type="button"
+						class="project-filter"
+						aria-pressed={view.selected === name}
+						onclick={() => {
+							project = name;
+							selectedId = null;
+						}}
+						><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
+						></hx-button
+					>
+				{/each}
+			</hx-div>
+			{#if canCreate || offerConnection}
+				<hx-div class="tasks-actions">
+					{#if canCreate}
+						<hx-button
+							type="button"
+							class="btn sm pri"
+							aria-expanded={composing}
+							onclick={() => (composing = !composing)}
+							>{composing ? 'Cancel' : 'New task'}</hx-button
+						>
+					{/if}
+					{#if offerConnection}
+						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+							>Connect a computer</hx-a
+						>
+					{/if}
+				</hx-div>
 			{/if}
 		</hx-div>
 		{#if canCreate && composing}
@@ -127,6 +139,11 @@
 			{selectedId}
 			onOpen={(task) => (selectedId = task.id)}
 			{onDone}
+			onResume={onResume
+				? (task) => {
+						if (!busy?.has(task.id)) onResume(task);
+					}
+				: undefined}
 		/>
 	</hx-main>
 	{#if detail.selectedTask}
@@ -149,3 +166,27 @@
 		<UndoMessage message="Task completed" undo={onUndoDone ? () => onUndoDone?.(id) : undefined} />
 	{/if}
 </hx-div>
+
+<style>
+	.tasks-toolbar {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		flex-wrap: wrap;
+	}
+	.tasks-toolbar > .chips {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.tasks-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-8);
+		flex: none;
+	}
+	@container app (max-width: 640px) {
+		.tasks-actions .btn {
+			min-height: var(--hx-space-44);
+		}
+	}
+</style>

@@ -1,6 +1,6 @@
 // @harness-uid u_trackerparitywait
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
+import { createTempDirectory } from '../../support/temporary';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { parityGateWait } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerLaunchWait';
@@ -15,7 +15,7 @@ afterEach(async () => {
 });
 
 async function verdictFile(body: unknown): Promise<string> {
-	dir = await mkdtemp(join(tmpdir(), 'parity-verdict-'));
+	dir = await createTempDirectory('parity-verdict-');
 	const file = join(dir, 'verdict.json');
 	await writeFile(file, JSON.stringify(body));
 	vi.stubEnv('HUB_PARITY_VERDICT_FILE', file);

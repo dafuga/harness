@@ -18,8 +18,6 @@
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
 	import QuotaMeter from './QuotaMeter.svelte';
-	import HubHomeQuota from './HubHomeQuota.svelte';
-	import HubHomeUsage from './HubHomeUsage.svelte';
 	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
@@ -51,7 +49,7 @@
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
-		vaultPending,
+		vaultPending: providerCount,
 		vaultError = '',
 		pageHeaders = [],
 		pageOverrides
@@ -94,6 +92,15 @@
 			!pageOverrides?.tasks &&
 			scope !== 'personal' &&
 			(view.owner || view.linkedComputers > 0)
+	);
+	// Only the Vault provider can confirm an empty queue.
+	const vaultPending = $derived(
+		view.owner === true &&
+			providerCount !== undefined &&
+			Number.isSafeInteger(providerCount) &&
+			providerCount >= 0
+			? providerCount
+			: undefined
 	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
@@ -201,15 +208,7 @@
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
-		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel}>
-			{#if view.quotaUsage}<HubHomeUsage {view} />{/if}
-			{#if view.quota?.length}<HubHomeQuota
-					quota={view.quota}
-					now={view.now}
-					connected={view.quotaConnected}
-					reload={() => {}}
-				/>{/if}
-		</SettingsPage>
+		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel} />
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}

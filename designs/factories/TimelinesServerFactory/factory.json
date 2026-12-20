@@ -1,379 +1,304 @@
 {
   "schemaVersion": 1,
   "name": "TimelinesServerFactory",
-  "summary": "Reads the conversations a prototype declares without running the page, checks every path, and records check results with one picture per state.",
+  "summary": "Deterministic, side-effect-free validation and projection module inside the Harness Hub timeline gateway that computes a temporal-design projection and returns picture and test-case descriptors for caller execution without writing, rendering, or running tests itself.",
   "context": {
-    "app": "harness-hub",
+    "app": "harness-hub-timeline-gateway",
     "environment": "live",
     "actsFor": "owner",
     "readableData": [
-      "prototype files in git",
-      "declared conversations"
+      "project",
+      "version",
+      "conversations",
+      "states",
+      "overlayDrawingReferences",
+      "paths",
+      "priorApprovedManifest",
+      "supportedPlayerVersions",
+      "receipt"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [
-    {
-      "action": "git:read",
-      "scope": "prototype-files",
-      "limits": {
-        "maxPerRun": 100,
-        "readOnly": true
-      }
-    },
-    {
-      "action": "check:write",
-      "scope": "check-results",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "picture:write",
-      "scope": "state-pictures",
-      "limits": {
-        "maxPerRun": 100
-      }
-    },
-    {
-      "action": "test:write",
-      "scope": "path-tests",
-      "limits": {
-        "maxPerRun": 100
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
-      "id": "read-prototype-files",
-      "summary": "Read prototype files in git and the declared conversations (data-temporal-design) for the prototype version, without running the page.",
+      "id": "validate-authorization",
+      "summary": "Reject unauthorized project or version selection for the owner-scoped request without exposing private content.",
       "kind": "code",
       "inputs": [
-        "prototype-version",
-        "declared-conversations"
+        "project",
+        "version"
       ],
       "outputs": [
-        "temporal-design"
+        "validatedRequest"
       ],
       "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "noop"
       },
-      "outsideActions": [
-        "git:read"
-      ]
+      "outsideActions": []
     },
     {
-      "id": "check-conversations",
-      "summary": "Check every conversation, state, overlay and path in the temporal-design and write check results.",
+      "id": "validate-paths",
+      "summary": "Validate every conversation, state, overlay and path reference without running page scripts, rejecting loops, missing targets and absent drawings with precise paths.",
       "kind": "code",
       "inputs": [
-        "temporal-design"
+        "validatedRequest",
+        "conversations",
+        "states",
+        "overlayDrawingReferences",
+        "paths"
       ],
       "outputs": [
-        "check-results"
+        "validatedPaths"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       },
       "after": [
-        "read-prototype-files"
+        "validate-authorization"
       ],
-      "outsideActions": [
-        "check:write"
-      ]
+      "outsideActions": []
     },
     {
-      "id": "render-state-pictures",
-      "summary": "Produce one picture per state and write the state pictures.",
+      "id": "resolve-player-and-compute-projection",
+      "summary": "Compute kind temporal-design, name and player version using a compatible previously approved player for older designs without guessing a missing one, plus conversations, every state, overlay and path, playback selection from conversation, options and time, and differences versus the prior version.",
       "kind": "code",
       "inputs": [
-        "temporal-design"
+        "validatedPaths",
+        "priorApprovedManifest",
+        "supportedPlayerVersions"
       ],
       "outputs": [
-        "state-pictures"
+        "projection"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       },
       "after": [
-        "check-conversations"
+        "validate-paths"
       ],
-      "outsideActions": [
-        "picture:write"
-      ]
+      "outsideActions": []
     },
     {
-      "id": "turn-paths-into-tests",
-      "summary": "Turn each path in every conversation into a test.",
+      "id": "build-execution-descriptors",
+      "summary": "For each valid state and path return deterministic data describing the desired picture and test case for caller execution, never writing data or claiming a picture was rendered or a test run, and require a scoped matching receipt for any completed status.",
       "kind": "code",
       "inputs": [
-        "temporal-design"
+        "projection",
+        "receipt"
       ],
       "outputs": [
-        "path-tests"
+        "pictureDescriptors",
+        "testCaseDescriptors",
+        "result"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       },
       "after": [
-        "render-state-pictures"
+        "resolve-player-and-compute-projection"
       ],
-      "outsideActions": [
-        "test:write"
-      ]
-    },
-    {
-      "id": "compare-with-last-version",
-      "summary": "Report what changed since the last version of the design.",
-      "kind": "code",
-      "inputs": [
-        "temporal-design",
-        "check-results"
-      ],
-      "outputs": [
-        "changes-since-last-version"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "fixture"
-      },
-      "after": [
-        "check-conversations"
-      ]
+      "outsideActions": []
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "prototype-version",
+        "name": "project",
         "type": "string",
-        "description": "Prototype version to check."
+        "description": "Owner-scoped project supplied by the existing authenticated caller."
       },
       {
-        "name": "declared-conversations",
-        "type": "array",
-        "description": "Conversations declared by the prototype (data-temporal-design)."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "temporal-design",
-        "type": "object",
-        "description": "kind: temporal-design, with name and player version."
+        "name": "version",
+        "type": "string",
+        "description": "Version selected for the project by the authenticated caller."
       },
       {
         "name": "conversations",
         "type": "array",
-        "description": "Every conversation declared by the prototype."
+        "description": "Declared conversations (data-temporal-design) supplied by the caller."
       },
       {
-        "name": "states-overlays-paths",
+        "name": "states",
         "type": "array",
-        "description": "Every state, overlay and path in every conversation."
+        "description": "Declared states supplied by the caller."
       },
       {
-        "name": "check-results",
+        "name": "overlayDrawingReferences",
+        "type": "array",
+        "description": "Overlay drawing references supplied by the caller."
+      },
+      {
+        "name": "paths",
+        "type": "array",
+        "description": "Declared paths supplied by the caller, validated without running page scripts."
+      },
+      {
+        "name": "priorApprovedManifest",
         "type": "object",
-        "description": "Check results for this version, including any named path failures and listed missing drawings."
+        "description": "Prior approved manifest used for player compatibility and differences versus the prior version."
       },
       {
-        "name": "state-pictures",
+        "name": "supportedPlayerVersions",
         "type": "array",
-        "description": "One picture per state."
+        "description": "Supported player versions supplied by the caller."
       },
       {
-        "name": "path-tests",
-        "type": "array",
-        "description": "One test for each path."
-      },
-      {
-        "name": "changes-since-last-version",
+        "name": "receipt",
         "type": "object",
-        "description": "What changed since the last version."
+        "description": "Scoped receipt that must match before any completed status is returned."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "projection",
+        "type": "object",
+        "description": "Deterministic projection with kind temporal-design, name, player version, conversations, every state, overlay and path, playback selection, and differences versus the prior version."
+      },
+      {
+        "name": "pictureDescriptors",
+        "type": "array",
+        "description": "For each valid state and path, deterministic data describing the desired picture for caller execution; no picture is rendered by this factory."
+      },
+      {
+        "name": "testCaseDescriptors",
+        "type": "array",
+        "description": "For each valid state and path, deterministic data describing the test case for caller execution; no test is run by this factory."
+      },
+      {
+        "name": "result",
+        "type": "object",
+        "description": "Validation and projection result with completed status only when a scoped matching receipt is present, otherwise rejected without exposing private content."
       }
     ],
     "errors": [
       {
+        "code": "UNAUTHORIZED_PROJECT_OR_VERSION",
+        "when": "The project or version selection is not authorized for the caller scope."
+      },
+      {
         "code": "PATH_LOOP",
-        "when": "A path loops."
+        "when": "A path contains a loop; the precise path is reported."
       },
       {
         "code": "MISSING_PATH_TARGET",
-        "when": "A path points to something missing."
+        "when": "A path target is missing; the precise path is reported."
       },
       {
-        "code": "MISSING_DRAWING",
-        "when": "A state or overlay has no drawing."
+        "code": "ABSENT_DRAWING",
+        "when": "An overlay drawing reference is absent; the precise path is reported."
       },
       {
-        "code": "UNSUPPORTED_FORMAT_VERSION",
-        "when": "The format is newer than the player."
+        "code": "MISSING_COMPATIBLE_PLAYER",
+        "when": "No compatible previously approved player exists for the design and the missing player must not be guessed."
       },
       {
-        "code": "SCOPE_DENIED",
-        "when": "The account or scope check fails before a read or write."
+        "code": "RECEIPT_MISMATCH",
+        "when": "No scoped matching receipt is present, so completed status must not be returned."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "passed",
-      "failed"
+      "completed",
+      "rejected"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a new prototype version."
+        "description": "Waiting for a request supplied by the existing authenticated caller."
       },
       {
-        "id": "reading",
-        "description": "Reading prototype files in git and the declared conversations, without running the page."
+        "id": "validating",
+        "description": "Validating authorization and all paths without running page scripts."
       },
       {
-        "id": "checking",
-        "description": "Checking every state, overlay and path in every conversation."
+        "id": "projecting",
+        "description": "Computing the deterministic temporal-design projection and execution descriptors."
       },
       {
-        "id": "rendering-pictures",
-        "description": "Producing one picture per state."
+        "id": "completed",
+        "description": "Projection returned with a scoped matching receipt; no picture was rendered and no test was run by this factory."
       },
       {
-        "id": "turning-paths-into-tests",
-        "description": "Turning each path into a test."
-      },
-      {
-        "id": "passed",
-        "description": "Check passed for this version; results are accepted for delivery with stable message ids."
-      },
-      {
-        "id": "failed",
-        "description": "Check failed; the failure names the place or lists the missing drawing."
+        "id": "rejected",
+        "description": "Request rejected with a precise error path and without exposing private content."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "reading",
-        "on": "new-version"
+        "to": "validating",
+        "on": "request-received"
       },
       {
-        "from": "reading",
-        "to": "checking",
-        "on": "prototype-loaded"
+        "from": "validating",
+        "to": "projecting",
+        "on": "validation-passed"
       },
       {
-        "from": "checking",
-        "to": "rendering-pictures",
-        "on": "paths-valid"
+        "from": "validating",
+        "to": "rejected",
+        "on": "validation-failed"
       },
       {
-        "from": "rendering-pictures",
-        "to": "turning-paths-into-tests",
-        "on": "pictures-created"
+        "from": "projecting",
+        "to": "completed",
+        "on": "scoped-receipt-matched"
       },
       {
-        "from": "turning-paths-into-tests",
-        "to": "passed",
-        "on": "tests-created"
-      },
-      {
-        "from": "checking",
-        "to": "failed",
-        "on": "path-loop-or-missing-target"
-      },
-      {
-        "from": "checking",
-        "to": "failed",
-        "on": "missing-drawing"
-      },
-      {
-        "from": "reading",
-        "to": "failed",
-        "on": "scope-check-failed"
+        "from": "projecting",
+        "to": "rejected",
+        "on": "projection-or-receipt-failed"
       }
     ]
   },
   "flows": [
     {
-      "name": "check-new-version",
+      "name": "validate-and-project",
       "steps": [
-        "read-prototype-files",
-        "check-conversations",
-        "render-state-pictures",
-        "turn-paths-into-tests",
-        "compare-with-last-version"
+        "validate-authorization",
+        "validate-paths",
+        "resolve-player-and-compute-projection",
+        "build-execution-descriptors"
       ],
-      "description": "Check each new version: reads the declared conversations without running the page, checks every path, writes check results and one picture per state, turns each path into a test, and reports what changed since the last version."
-    },
-    {
-      "name": "compare-versions",
-      "steps": [
-        "read-prototype-files",
-        "check-conversations",
-        "compare-with-last-version"
-      ],
-      "description": "Compare this version with the last version using GET /api/timelines/[design]/compare."
+      "description": "Validate the owner-scoped request and all paths, resolve a compatible previously approved player, compute the temporal-design projection, and return picture and test-case descriptors for caller execution."
     }
   ],
   "failures": [
     {
-      "action": "check-conversations",
-      "failure": "A path loops.",
-      "handling": "Fails the check and names the place."
+      "action": "validate-authorization",
+      "failure": "Unauthorized project or version selection",
+      "handling": "Reject the request without exposing private content and stop."
     },
     {
-      "action": "check-conversations",
-      "failure": "A path points to something missing.",
-      "handling": "Fails the check and names the place."
+      "action": "validate-paths",
+      "failure": "Loop, missing target, or absent drawing in a declared path",
+      "handling": "Reject with the precise path without running page scripts."
     },
     {
-      "action": "check-conversations",
-      "failure": "A state or overlay has no drawing.",
-      "handling": "Fails the check and lists it."
+      "action": "resolve-player-and-compute-projection",
+      "failure": "No compatible previously approved player for an older design",
+      "handling": "Reject the request and never guess a missing player."
     },
     {
-      "action": "check-conversations",
-      "failure": "The format is newer than the player.",
-      "handling": "Keeps the older player for designs already approved."
-    },
-    {
-      "action": "read-prototype-files",
-      "failure": "The account or scope check fails before a read or write.",
-      "handling": "Check account and scope before every read and write; no fallback to sample data."
-    },
-    {
-      "action": "check:write",
-      "failure": "A result would relay to a different account, agent, item or instance.",
-      "handling": "Never relay to a different account, agent, item or instance; keep stable message ids for idempotency, preserve unsent text and distinguish accepted for delivery from sent."
-    },
-    {
-      "action": "git:read",
-      "failure": "The account or scope check fails before a read or the prototype files cannot be read.",
-      "handling": "Check account and scope before every read; fail the check and name the place, with no fallback to sample data."
-    },
-    {
-      "action": "picture:write",
-      "failure": "A state picture cannot be written or a state has no picture.",
-      "handling": "Fail the run and list the state whose picture is missing; do not mark the version passed."
-    },
-    {
-      "action": "test:write",
-      "failure": "A path test cannot be written.",
-      "handling": "Fail the run and name the path whose test was not written; do not mark the version passed."
+      "action": "build-execution-descriptors",
+      "failure": "Missing or mismatched scoped receipt, or any attempt to write, render, or run a test",
+      "handling": "Withhold completed status, return only caller-execution descriptors, and take no disk, network, git, rendering, or testing action."
     }
   ],
   "data": [
     {
-      "name": "temporal-design",
-      "owner": "TimelinesServerFactory",
+      "name": "temporalDesignProjection",
+      "owner": "owner",
       "fields": [
         "kind",
         "name",
@@ -381,41 +306,41 @@
         "conversations",
         "states",
         "overlays",
-        "paths"
+        "paths",
+        "playbackSelection",
+        "differences"
       ],
-      "persistence": "git"
+      "persistence": "memory"
     },
     {
-      "name": "check-results",
-      "owner": "TimelinesServerFactory",
+      "name": "pictureDescriptor",
+      "owner": "owner",
       "fields": [
-        "prototypeVersion",
-        "passed",
-        "pathIssues",
-        "missingDrawings",
-        "changesSinceLastVersion"
-      ],
-      "persistence": "database"
-    },
-    {
-      "name": "state-pictures",
-      "owner": "TimelinesServerFactory",
-      "fields": [
-        "prototypeVersion",
         "state",
-        "picture"
+        "path",
+        "desiredPicture"
       ],
-      "persistence": "git"
+      "persistence": "memory"
     },
     {
-      "name": "path-tests",
-      "owner": "TimelinesServerFactory",
+      "name": "testCaseDescriptor",
+      "owner": "owner",
       "fields": [
-        "prototypeVersion",
+        "state",
         "path",
-        "test"
+        "testCase"
       ],
-      "persistence": "git"
+      "persistence": "memory"
+    },
+    {
+      "name": "validationResult",
+      "owner": "owner",
+      "fields": [
+        "status",
+        "errors",
+        "receipt"
+      ],
+      "persistence": "memory"
     }
   ]
 }

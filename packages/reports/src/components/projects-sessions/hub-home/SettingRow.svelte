@@ -16,7 +16,7 @@
 	} = $props();
 </script>
 
-<hx-div class="setting">
+<hx-div data-part="SettingRow" class="setting">
 	<hx-div><hx-strong>{name}</hx-strong><hx-p>{help}</hx-p></hx-div>
 	{#if value === null}<hx-span>Unavailable</hx-span>
 	{:else if typeof value === 'boolean'}

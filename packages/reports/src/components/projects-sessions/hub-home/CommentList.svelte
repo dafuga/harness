@@ -18,7 +18,7 @@
 	} = $props();
 </script>
 
-<hx-div data-harness-component="comment-list">
+<hx-div data-part="CommentList" data-harness-component="comment-list">
 	{#each review.messages as message, index (message.id)}
 		<hx-span class="number">{index + 1}</hx-span>
 		<hx-strong>{message.authorName || 'Contributor'}</hx-strong><hx-p>{message.text}</hx-p>

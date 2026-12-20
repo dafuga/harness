@@ -6,7 +6,7 @@ import {
 	openDialog,
 	openChiefDetails,
 	home,
-	quotaDetails,
+	settingsDetails,
 	checkTaskActions,
 	captureDecision,
 	checkAnswerClearance,
@@ -72,7 +72,7 @@ for (const width of [390, 1440]) {
 		await home(page, 'default');
 		const feedback = page.getByRole('button', { name: /feedback/i, includeHidden: true });
 		await expect(feedback).toHaveCount(0);
-		await expect(await quotaDetails(page)).toBeVisible();
+		await expect(await settingsDetails(page)).toBeVisible();
 		await expect(feedback).toHaveCount(0);
 	});
 }
@@ -83,24 +83,23 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 		page.getByRole('button', { name: 'Quota, 30% left, low', exact: true })
 	).toBeVisible();
 	const summary = await openDialog(page, 'Quota');
-	await expect(summary.locator('.oq-reading')).toHaveCount(2);
+	await expect(summary.locator('.oq-reading')).toHaveCount(4);
+	await expect(summary.locator('.oq-reading[data-status="available"]')).toHaveCount(2);
+	const missing = summary.locator('.oq-reading[data-status="not-measured"]');
+	await expect(missing).toHaveCount(2);
+	for (const provider of ['Gemini', 'Meta']) {
+		await expect(missing.getByText(provider + ' · Not measured', { exact: true })).toBeVisible();
+	}
 	await expect(summary.locator('[data-low="true"]')).toHaveCount(1);
 	await expect(summary.locator('.oq-reading').filter({ hasText: 'Codex' })).toContainText('18%');
+	await expect(summary.getByText('Low', { exact: true })).toBeVisible();
+	await expect(summary.getByText('OK', { exact: true })).toBeVisible();
+	await expect(summary.getByRole('meter', { name: 'This week left' })).toHaveCount(2);
+	await expect(summary.getByRole('meter', { name: '5 hours left' })).toHaveCount(2);
 	await closeDialog(page);
-	const quota = await quotaDetails(page);
-	const claude = quota.getByRole('region', { name: 'Claude Code' });
-	await expect(claude.getByText('OK', { exact: true })).toBeVisible();
-	const [pill, head] = await Promise.all([
-		claude.getByText('OK', { exact: true }).boundingBox(),
-		claude.locator('.hh-q-sub-head').boundingBox()
-	]);
-	expect(head!.x + head!.width - (pill!.x + pill!.width)).toBeLessThan(24);
-	await expect(
-		quota.getByRole('region', { name: 'Codex' }).getByText('Low', { exact: true }).first()
-	).toBeVisible();
-	await expect(quota.getByText('Add a subscription', { exact: true })).toBeVisible();
-	await expect(quota.getByText(/^Resets \w{3} \d\d:\d\d · in \d+d \d+h$/).first()).toBeVisible();
-	await expect(quota.getByText(/^5-hour: \d+% left, resets \d\d:\d\d$/).first()).toBeVisible();
+	const settings = await settingsDetails(page);
+	await expect(settings.getByText('Add a subscription', { exact: true })).toHaveCount(0);
+	await expect(settings.locator('.hh-q-plan,.hh-usage')).toHaveCount(0);
 	await workspacePage(page, 'Plans');
 	const plans = page.getByRole('region', { name: 'Plans' });
 	await expect(plans.getByRole('status')).toHaveText('5 plans · 1 waiting for you');
@@ -123,16 +122,16 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 	).toBeVisible();
 });
 
-test('an almost-out limit gets one callout with what, how much and the reset', async ({ page }) => {
+test('the Quota dialog identifies a low allowance and its reset', async ({ page }) => {
 	await home(page, 'busy');
-	const details = await quotaDetails(page);
-	const callout = details.locator('.hh-q-callout').filter({ hasText: '3% left' });
-	await expect(callout).toHaveCount(1);
-	await expect(callout).toContainText('Almost out');
-	await expect(callout).toContainText(/Resets/);
-	// A subscription with several low limits still raises only its worst one.
-	for (const plan of await details.locator('.hh-q-plan').all())
-		expect(await plan.locator('.hh-q-callout').count()).toBeLessThanOrEqual(1);
+	const quota = await openDialog(page, 'Quota');
+	const low = quota
+		.locator('.oq-reading')
+		.filter({ has: page.locator('[role=meter][aria-valuenow="3"]') });
+	await expect(low).toHaveCount(1);
+	await expect(low).toContainText('3% left');
+	await expect(low).toContainText('Resets');
+	await closeDialog(page);
 });
 
 for (const width of [390, 1440]) {

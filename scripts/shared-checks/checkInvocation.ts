@@ -58,8 +58,7 @@ export async function runCheckAttempt(
 			isVitestBatchCheck(check) ||
 			isPlaywrightBatchCheck(check) ||
 			check.id === 'test:e2e');
-	const cap = check.browser ? 2 : 4;
-	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(

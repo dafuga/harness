@@ -1,3 +1,6 @@
+import { render } from 'svelte/server';
+import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
+
 import { test, expect, vi } from 'vitest';
 import { readPrototype } from '../../src/lib/projects-sessions/hub-home/prototypeReview';
 import { nativePrototypeReview } from '../../src/lib/projects-sessions/hub-home/nativePrototypeReview';
@@ -79,4 +82,53 @@ test('native pending comments remain pending and changing workspace stops writes
 	current = false;
 	await expect(view.comment?.('Edit', crypto.randomUUID())).rejects.toThrow('Project changed');
 	expect(addComment).toHaveBeenCalledTimes(1);
+});
+
+const screen = vi.hoisted(() => ({ phone: false }));
+vi.mock('svelte/reactivity', async (original) => ({
+	...(await original<Record<string, unknown>>()),
+	MediaQuery: class {
+		current = screen.phone;
+	}
+}));
+
+function canvas(phone: boolean, ...viewports: string[]) {
+	screen.phone = phone;
+	const images = viewports.map((viewport) => ({
+		state: '2026-12-18-built',
+		viewport,
+		sha256: 'b'.repeat(64),
+		bytes: 100
+	}));
+	const review = { images, messages: [], consumers: [], image: vi.fn() };
+	return render(PrototypeCanvas, { props: { review, title: selection.part } }).body;
+}
+
+test('phone prefers its published image while desktop keeps the first image', () => {
+	for (const phone of [true, false]) {
+		const html = canvas(phone, 'desktop', 'phone');
+		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
+		expect(pressed).toBe('2026-12-18-built · ' + (phone ? 'phone' : 'desktop'));
+	}
+});
+
+test('missing phone keeps the published selection and empty stays empty', () => {
+	expect(canvas(true, 'desktop', 'tablet')).toMatch(
+		/aria-pressed="true"[^>]*>2026-12-18-built · desktop/
+	);
+	expect(canvas(true, 'desktop')).toContain('Loading image');
+	expect(canvas(true)).toContain('No design images published.');
+});
+
+test('a refreshed review honors the chosen image only while it is still published', () => {
+	screen.phone = true;
+	const chosen = { state: 'Home', viewport: 'desktop', sha256: 'c'.repeat(64), bytes: 100 };
+	const phone = { ...chosen, viewport: 'phone' };
+	for (const available of [true, false]) {
+		const images = [phone, { ...chosen, sha256: available ? chosen.sha256 : 'd'.repeat(64) }];
+		const review = { images, messages: [], consumers: [], image: vi.fn() };
+		const html = render(PrototypeCanvas, { props: { review, chosen, title: 'Home' } }).body;
+		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
+		expect(pressed).toBe(available ? 'Home · desktop' : 'Home · phone');
+	}
 });

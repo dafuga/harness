@@ -1,0 +1,38 @@
+{
+	"validate-authorization:call": {
+		"project": "project-alpha",
+		"version": "v1",
+		"owner": "owner-alpha",
+		"authorizedProjects": [
+			"project-alpha",
+			"project-beta"
+		],
+		"authorizedVersions": [
+			"v1",
+			"v2"
+		]
+	},
+	"validate-authorization:refused-action": {
+		"project": "project-private",
+		"version": "v1",
+		"owner": "owner-alpha",
+		"authorizedProjects": [
+			"project-alpha"
+		],
+		"authorizedVersions": [
+			"v1",
+			"v2"
+		]
+	},
+	"validate-authorization:failure": {
+		"project": "project-alpha",
+		"owner": "owner-alpha",
+		"authorizedProjects": [
+			"project-alpha"
+		],
+		"authorizedVersions": [
+			"v1",
+			"v2"
+		]
+	}
+}

@@ -40,7 +40,7 @@
 	);
 </script>
 
-<hx-article class="oh-group" data-harness-component="agent-card">
+<hx-article class="oh-group" data-part="AgentCard" data-harness-component="agent-card">
 	<hx-div class="top">
 		<hx-span class="state-dot" data-tone={status === 'offline' ? 'offline' : agent.status.tone}
 		></hx-span>

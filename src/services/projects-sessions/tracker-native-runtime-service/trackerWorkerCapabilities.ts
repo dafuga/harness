@@ -9,6 +9,7 @@ import type {
 	TrackerWorkerCapabilityProfile,
 	TrackerWorkerCapabilityRequirement
 } from './trackerWorkerCapabilities.types';
+import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe';
 
 export type {
 	TrackerWorkerCapabilityProfile,
@@ -17,6 +18,16 @@ export type {
 
 export const qaRoundsReadonlyExportCapability = 'qa-rounds-readonly-export';
 export const danielPrimarySnapshotWriterCapability = 'daniel-primary-mbp-snapshot-writer';
+export const dockerDaemonCapability = 'docker-daemon';
+export const dockerDaemonCapabilityLabel = 'Docker daemon access for the worker account';
+
+/** Item fields read for capability detection; every field is optional. */
+export interface TrackerCapabilityTaskLike {
+	readonly title?: string | null;
+	readonly submittedTitle?: string | null;
+	readonly brief?: string | null;
+	readonly notes?: string | null;
+}
 const snapshotWriterHost = 'daniel-primary-mbp';
 
 const qaSnapshotDirectPattern =
@@ -27,10 +38,14 @@ const snapshotOrExportPattern = /\b(?:snapshot|export)\b/i;
 const requiredCapabilitiesLine =
 	/^\s*(?:[-*]\s+)?(?:\*\*)?(?:Required-capabilities|Requires-capability)(?:\*\*)?:\s*(.+)$/gim;
 const requiredHostLine = /^\s*(?:[-*]\s+)?(?:\*\*)?Requires-host(?:\*\*)?:\s*([a-z0-9._-]+)\s*$/gim;
+const dockerDirectPattern =
+	/\b(?:container\s+proof|docker\s+proof|docker[-\s]daemon|docker\s+group\s+access)\b/i;
+const dockerNearProofPattern = /\bdocker\b[^.\n]{0,80}\bproof\b/i;
+const proofNearContainerPattern = /\bproof\b[^.\n]{0,80}\b(?:docker|container)\b/i;
 
 /** Identify worker capabilities a Tracker item requires before any dispatch or fallback. */
 export function requiredWorkerCapabilities(
-	item: Pick<TrackerDispatchItem, 'title' | 'submittedTitle' | 'brief' | 'notes'>
+	item: TrackerCapabilityTaskLike
 ): TrackerWorkerCapabilityRequirement[] {
 	const requirements: TrackerWorkerCapabilityRequirement[] = [];
 	const seen = new Set<string>();
@@ -52,8 +67,22 @@ export function requiredWorkerCapabilities(
 			requiredHost: snapshotWriterHost
 		});
 	}
+	if (isDockerProofTask(item)) {
+		add({
+			id: dockerDaemonCapability,
+			label: dockerDaemonCapabilityLabel,
+			kind: 'host'
+		});
+	}
 	for (const declared of declaredCapabilities(item)) add(declared);
 	return requirements;
+}
+
+/** True when an item's proof needs Docker daemon access for the worker account. */
+export function trackerTaskNeedsDockerDaemon(item: TrackerCapabilityTaskLike): boolean {
+	return requiredWorkerCapabilities(item).some(
+		(requirement) => requirement.id === dockerDaemonCapability
+	);
 }
 
 /**
@@ -78,10 +107,14 @@ export function preflightTrackerCapabilities(
 	const missingLabels = missing.map(({ label }) => label);
 	const missingIds = missing.map(({ id }) => id);
 	const reason = `preflight missing capability on ${node} (${profileLabel}): ${missingLabels.join('; ')}`;
-	const alertReason =
-		`Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
-		`${missingLabels.join('; ')}. Handing off to ${owner} once to verify the required read-only ` +
-		`input and host capability without publishing an artifact or broadening account access.`;
+	const dockerProbe = missing.some(({ id }) => id === dockerDaemonCapability)
+		? profile.dockerDaemonProbe
+		: undefined;
+	const alertReason = dockerProbe
+		? dockerAlertReason(owner, node, profileLabel, dockerProbe)
+		: `Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
+			`${missingLabels.join('; ')}. Handing off to ${owner} once to verify the required read-only ` +
+			`input and host capability without publishing an artifact or broadening account access.`;
 	return {
 		missing: missingIds,
 		reason,
@@ -90,9 +123,42 @@ export function preflightTrackerCapabilities(
 	};
 }
 
-function isQaSnapshotTask(
-	item: Pick<TrackerDispatchItem, 'title' | 'submittedTitle' | 'brief' | 'notes'>
-): boolean {
+const dockerProbeStateText: Record<DockerDaemonProbeResult['state'], string> = {
+	ok: 'probe did not verify daemon access',
+	denied: 'client installed but the daemon denied access',
+	unreachable: 'daemon endpoint unreachable',
+	'client-missing': 'docker client not installed for the worker account'
+};
+
+function dockerAlertReason(
+	owner: string,
+	node: string,
+	profileLabel: string,
+	probe: DockerDaemonProbeResult
+): string {
+	return (
+		`Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
+		`${dockerDaemonCapabilityLabel} (${probe.state}: ${dockerProbeStateText[probe.state]}). ` +
+		`Read-only probe as user ${probe.user} with Docker context ${probe.context} on ${node}. ` +
+		`Proof is held before launch; code-only work on this host is unaffected. ` +
+		`Next: route the proof to the next authorized host advertising verified ${dockerDaemonCapability} access ` +
+		`or obtain the required approval. Do not grant Docker access or switch hosts implicitly. ` +
+		`Handing off to ${owner} once.`
+	);
+}
+
+function isDockerProofTask(item: TrackerCapabilityTaskLike): boolean {
+	const primary = [item.title, item.submittedTitle, item.brief].filter(Boolean).join('\n');
+	if (
+		dockerDirectPattern.test(primary) ||
+		dockerNearProofPattern.test(primary) ||
+		proofNearContainerPattern.test(primary)
+	)
+		return true;
+	return Boolean(item.notes && dockerDirectPattern.test(item.notes));
+}
+
+function isQaSnapshotTask(item: TrackerCapabilityTaskLike): boolean {
 	const primary = [item.title, item.submittedTitle, item.brief].filter(Boolean).join('\n');
 	if (qaSnapshotDirectPattern.test(primary)) return true;
 	if (
@@ -113,7 +179,12 @@ function declaredCapabilities(
 	for (const match of text.matchAll(requiredCapabilitiesLine)) {
 		for (const raw of match[1].split(',')) {
 			const id = raw.trim().toLowerCase();
-			if (id) items.push({ id, label: id, kind: 'readonly-input' });
+			if (!id) continue;
+			items.push(
+				id === dockerDaemonCapability
+					? { id, label: dockerDaemonCapabilityLabel, kind: 'host' }
+					: { id, label: id, kind: 'readonly-input' }
+			);
 		}
 	}
 	for (const match of text.matchAll(requiredHostLine)) {

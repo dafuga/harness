@@ -45,7 +45,12 @@
 	});
 </script>
 
-<hx-section class="oh-page" data-harness-component="agents-page" aria-label="Agents">
+<hx-section
+	class="oh-page"
+	data-part="AgentsPage"
+	data-harness-component="agents-page"
+	aria-label="Agents"
+>
 	<hx-div class="heading"
 		><hx-p role="status">{summary}</hx-p>
 		{#if add}<hx-button type="button" class="hp-primary-btn" aria-haspopup="dialog" onclick={add}

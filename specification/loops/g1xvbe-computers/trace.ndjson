@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-19T23:44:15.874Z","name":"g1xvbe-computers","goal":"Verify signed identity, revoked access and durable job handoff through ComputersServerFactory"}
+{"event":"step.added","timestamp":"2026-12-19T23:44:44.555Z","loop":"g1xvbe-computers","step":"verify","title":"Exercise signed reports, revocation and durable fence handoff"}
+{"event":"step.completed","timestamp":"2026-12-19T23:50:57.469Z","loop":"g1xvbe-computers","step":"verify","evidence":"Local Worker exposed forged nested node before normalization. Job fence (4), protocol conformance (8) and timer handoff (3) passed after correction. Tracker Hub typecheck passed."}

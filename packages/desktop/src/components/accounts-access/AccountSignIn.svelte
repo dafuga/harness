@@ -23,7 +23,7 @@
 		retry: () => void;
 	} = $props();
 	const waiting = $derived(status?.state === 'pending');
-	const code = $derived(waiting ? status?.handoff?.userCode : undefined);
+	const code = $derived(waiting ? status?.handoff?.userCode?.trim() || undefined : undefined);
 	const address = $derived(hostedAddress(code ? status?.handoff?.verificationUrl : undefined));
 </script>
 
@@ -47,7 +47,9 @@
 					<hx-p class="waiting" role="status">Waiting for Google…</hx-p>
 					<hx-p class="note">Finish signing in in your browser.</hx-p>
 				{/if}
-				<hx-button type="button" disabled={busy} onclick={cancel}>Cancel</hx-button>
+				<hx-button type="button" class="action-button" disabled={busy} onclick={cancel}>
+					Cancel
+				</hx-button>
 			{:else if status?.configured}
 				<hx-button
 					type="button"
@@ -64,7 +66,9 @@
 				</hx-button>
 			{:else if error || status}
 				{#if !error}<hx-p role="alert">Sign-in is unavailable for this build.</hx-p>{/if}
-				<hx-button type="button" disabled={busy} onclick={retry}>Try again</hx-button>
+				<hx-button type="button" class="action-button" disabled={busy} onclick={retry}>
+					Try again
+				</hx-button>
 			{/if}
 			{#if error}<hx-p class="error" role="alert">{error}</hx-p>{/if}
 		</hx-div>
@@ -83,16 +87,30 @@
 		overflow-wrap: anywhere;
 	}
 	.sign-in-button {
+		color-scheme: normal;
 		min-height: 44px;
-		border: 0;
-		background: #f2bf3f;
-		color: #15130d;
-		border-radius: 24px;
-		font-weight: 600;
-		padding: 0 16px;
+		border: 1px solid #747775;
+		background: #202124;
+		color: #ffffff;
+		border-radius: 9999px;
+		font-weight: 500;
+		padding: 0 20px;
 		cursor: pointer;
 	}
 	.sign-in-button:disabled {
+		opacity: 0.6;
+	}
+	.action-button {
+		min-height: 44px;
+		border: 1px solid #5c5b55;
+		background: #242424;
+		color: #f5f4f1;
+		border-radius: var(--hx-radius-control);
+		font-weight: 500;
+		padding: 0 18px;
+		cursor: pointer;
+	}
+	.action-button:disabled {
 		opacity: 0.6;
 	}
 	.note,
@@ -113,10 +131,14 @@
 		border-radius: var(--hx-radius-control);
 	}
 	.waiting {
-		background: var(--hx-color-surface-raised);
+		background: #242424;
+		color: #f5f4f1;
+		border: 1px solid #5c5b55;
 	}
 	.error {
-		background: var(--hx-color-error-soft);
+		background: #421f22;
+		color: #ffd7d9;
+		border: 1px solid #8f3d43;
 	}
 	.code {
 		font: var(--hx-type-size-heading) var(--hx-font-family-code);
