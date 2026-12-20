@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test, type Page, type Locator } from '../../../../test/support/browserTest';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
 import {
 	buildHomeSnapshot,
@@ -129,3 +129,79 @@ for (const theme of ['dark', 'light'] as const)
 			}
 			expect(weak).toEqual({});
 		});
+
+async function settingsGeometry(settings: Locator, width: number) {
+	const cards = settings.locator(':scope > section, :scope > [aria-label="Notifications"]');
+	const widths = await cards.evaluateAll((nodes) => nodes.map((node) => node.clientWidth));
+	expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(2);
+	if (width === 1440)
+		expect(widths[0], 'desktop cards use the available width').toBeGreaterThan(760);
+	if (width !== 390) return;
+	for (const name of ['Layout', 'Theme']) {
+		const group = settings.getByRole('group', { name });
+		const space = await group.evaluate((element) => {
+			const parent = element.closest('section')!;
+			const style = getComputedStyle(parent);
+			return (
+				parent.clientWidth -
+				parseFloat(style.paddingLeft) -
+				parseFloat(style.paddingRight) -
+				element.clientWidth
+			);
+		});
+		expect(Math.abs(space), 'phone choices fill the card').toBeLessThanOrEqual(3);
+	}
+}
+
+for (const width of [390, 768, 1440]) {
+	test(`workspace Settings choices and account at ${width}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await hubHomeFixture(page, 'empty');
+		const devices = ['Phone', 'Laptop'].map((name) => ({
+			id: name,
+			name,
+			lastSeenAt: new Date(boardClock).toISOString()
+		}));
+		await page.route('**/api/account/devices', (route) =>
+			route.fulfill({ json: { devices, currentDeviceId: 'Phone' } })
+		);
+		await page.route('**/api/push', (route) => route.fulfill({ json: { available: true } }));
+		await page.goto('/?page=settings');
+		const settings = page.locator('[data-harness-component="settings-page"]');
+		const account = settings.getByRole('region', { name: 'Account' });
+		await expect(account).toContainText('ada@example.invalid');
+		await expect(settings.getByRole('group', { name: 'Notifications' })).toBeVisible();
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			await Promise.all([...document.images].map((image) => image.decode()));
+		});
+		await shot(page, `workspace-settings-${width}`);
+		await settingsGeometry(settings, width);
+		await account.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+		await shot(page, `workspace-account-${width}`);
+		await expect(account).toContainText('Owner');
+		await expect(account).toContainText('2 signed-in devices');
+		await expect(account.getByRole('link', { name: 'Devices' })).toHaveAttribute(
+			'href',
+			'/devices'
+		);
+		await expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
+		const split = settings.getByRole('switch');
+		await split.click();
+		await settings.getByRole('button', { name: 'List', exact: true }).click();
+		await page.route('**/api/hub-home', (route) =>
+			route.fulfill({ json: { granted: false, snapshot: null } })
+		);
+		await page.route('**/api/account/devices', (route) => route.fulfill({ json: {} }));
+		await page.route('**/api/push', (route) => route.fulfill({ json: { available: false } }));
+		await page.reload();
+		await expect(split).toHaveAttribute('aria-checked', 'false');
+		await expect(settings.getByRole('button', { name: 'List', exact: true })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await expect(account).toContainText('ada@example.invalid');
+		await expect(account).not.toContainText(/Owner|\d+ signed-in device/);
+		await expect(settings.getByRole('group', { name: 'Notifications' })).toHaveCount(0);
+	});
+}
