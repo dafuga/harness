@@ -6,10 +6,7 @@ import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import ExplorePartDetail from '../../src/built/components/explorer/ExplorePartDetail.svelte';
 import HubExplorePartsPage from '../../src/built/pages/HubExplorePartsPage.svelte';
-import {
-	readLiveProjectParts,
-	readWorkspaceCatalog
-} from '../../src/lib/explorer/readLiveProjectParts';
+import { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
 import { parsePartContract } from '../../src/lib/explorer/readPartContractAndMedia';
 import { GET } from '../../src/routes/api/explore/screenshot/[file]/+server';
 
