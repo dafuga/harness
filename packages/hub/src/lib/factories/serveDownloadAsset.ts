@@ -1,10 +1,11 @@
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
-
-/** The one public Mac archive. Its name is fixed here; the request URL never builds a storage key. */
-const ARCHIVE = 'Harness-mac-arm64.zip';
-const PATH = `/downloads/${ARCHIVE}`;
-/** Only the provisioner's immutable key shape reaches storage; anything else is refused first. */
-const KEY_SHAPE = /^releases\/mac-arm64\/[0-9a-f]{40}\/Harness\.zip$/;
+import type { DownloadIntent } from './DownloadsServerFactory.types';
+import {
+	DOWNLOAD_ARCHIVE,
+	PUBLIC_DOWNLOAD_SCOPE,
+	resolveDownload,
+	verifyDownloadReceipt
+} from './DownloadsServerFactory';
 
 /** One opaque body for every refusal: it names no key, prefix, binding or archive. */
 function notFound(): Response {
@@ -22,32 +23,39 @@ function notFound(): Response {
 function archiveHeaders(size: number): Headers {
 	return new Headers({
 		'content-type': 'application/zip',
-		'content-disposition': `attachment; filename="${ARCHIVE}"`,
+		'content-disposition': `attachment; filename="${DOWNLOAD_ARCHIVE}"`,
 		'content-length': String(size),
 		'x-content-type-options': 'nosniff',
 		'cache-control': 'no-store'
 	});
 }
 
-function vettedKey(platform: App.Platform | undefined): string | undefined {
-	const key = platform?.env?.HARNESS_MAC_DOWNLOAD_KEY;
-	return key !== undefined && KEY_SHAPE.test(key) ? key : undefined;
+function confirmObjectReceipt(intent: DownloadIntent, size: number | undefined): number | null {
+	const verified = verifyDownloadReceipt(intent, {
+		trusted: true,
+		correlationId: intent.correlationId,
+		asset: intent.asset,
+		method: intent.method,
+		key: intent.key,
+		found: size !== undefined,
+		size
+	});
+	return verified.ok ? verified.value.size : null;
 }
 
-function isVettedRequest(url: URL, asset: string | undefined): boolean {
-	return asset === ARCHIVE && url.pathname === PATH && url.search === '';
-}
-
-function resolveDownloadTarget(event: HubApiFactoryEvent): {
-	bucket: NonNullable<App.Platform['env']['DOWNLOADS']>;
-	key: string;
-} | null {
-	const bucket = event.platform?.env?.DOWNLOADS;
-	const key = vettedKey(event.platform);
-	const url = event.url ?? new URL(event.request.url);
-	const asset = event.params?.asset;
-	if (!bucket || !key || !isVettedRequest(url, asset)) return null;
-	return { bucket, key };
+async function fetchDownload(
+	bucket: NonNullable<App.Platform['env']['DOWNLOADS']>,
+	intent: DownloadIntent
+): Promise<Response> {
+	if (intent.method === 'HEAD') {
+		const object = await bucket.head(intent.key);
+		const size = confirmObjectReceipt(intent, object?.size);
+		return size === null ? notFound() : new Response(null, { headers: archiveHeaders(size) });
+	}
+	const object = await bucket.get(intent.key);
+	const size = confirmObjectReceipt(intent, object?.size);
+	if (size === null || !object) return notFound();
+	return new Response(object.body as unknown as BodyInit, { headers: archiveHeaders(size) });
 }
 
 /** DownloadsServerFactory handler: streams ZIP archive bytes on GET or metadata headers only on HEAD. */
@@ -55,17 +63,18 @@ export async function serveDownloadAsset(
 	event: HubApiFactoryEvent,
 	expectedMethod?: 'GET' | 'HEAD'
 ): Promise<Response> {
-	const mode = event.request.method;
-	if (mode !== 'GET' && mode !== 'HEAD') return notFound();
-	if (expectedMethod && mode !== expectedMethod) return notFound();
-	const target = resolveDownloadTarget(event);
-	if (!target) return notFound();
-	if (mode === 'HEAD') {
-		const object = await target.bucket.head(target.key);
-		return object ? new Response(null, { headers: archiveHeaders(object.size) }) : notFound();
-	}
-	const object = await target.bucket.get(target.key);
-	if (!object) return notFound();
-	const body = object.body as unknown as BodyInit;
-	return new Response(body, { headers: archiveHeaders(object.size) });
+	const url = event.url ?? new URL(event.request.url);
+	const resolved = resolveDownload({
+		actor: 'public',
+		authorizedScope: PUBLIC_DOWNLOAD_SCOPE,
+		fileName: event.params?.asset,
+		pathname: url.pathname,
+		search: url.search,
+		method: event.request.method,
+		expectedMethod,
+		correlationId: crypto.randomUUID(),
+		releaseKey: event.platform?.env?.HARNESS_MAC_DOWNLOAD_KEY
+	});
+	const bucket = event.platform?.env?.DOWNLOADS;
+	return !resolved.ok || !bucket ? notFound() : fetchDownload(bucket, resolved.value);
 }

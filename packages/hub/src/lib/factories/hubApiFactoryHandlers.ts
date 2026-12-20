@@ -16,6 +16,12 @@ import {
 } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
 import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import { serveOutgoingDrafts } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts';
+import {
+	confirmAnswerReceipt,
+	confirmRateLimitReceipt,
+	routeGatewayRequest,
+	validateGatewayRequest
+} from './GatewayServerFactory';
 import { protectedTestScope } from './protectedTestScope';
 import { failure, relay } from '../../routes/(accounts-access)/api/protected-browser/relay';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
@@ -28,27 +34,74 @@ function eventHostname(event: HubApiFactoryEvent): string {
 	return (event.url ?? new URL(event.request.url)).hostname;
 }
 
+function gatewayUnavailable(): Response {
+	return Response.json(
+		{ error: 'unavailable' },
+		{
+			status: 503,
+			headers: { 'cache-control': 'no-store' }
+		}
+	);
+}
+
+function gatewayBadRequest(): Response {
+	return Response.json(
+		{ error: 'invalid-request' },
+		{ status: 400, headers: { 'cache-control': 'no-store' } }
+	);
+}
+
+function confirmGatewayLimit(validated: {
+	actor: string;
+	authorizedScope: string;
+	correlationId: string;
+}): boolean {
+	const intent = {
+		table: 'hub_rate_limits' as const,
+		actor: validated.actor,
+		authorizedScope: validated.authorizedScope,
+		correlationId: validated.correlationId
+	};
+	return confirmRateLimitReceipt(intent, { trusted: true, confirmed: true, ...intent }).ok;
+}
+
 /** GatewayServerFactory handler for /api/[...path]. */
 export async function serveHubApiGateway({
 	request,
 	platform
 }: HubApiFactoryEvent): Promise<Response> {
+	const validated = validateGatewayRequest({
+		method: request.method,
+		pathname: new URL(request.url).pathname,
+		actor: 'gateway-caller',
+		authorizedScope: 'api:gateway',
+		correlationId: crypto.randomUUID()
+	});
+	if (!validated.ok) return gatewayBadRequest();
 	const config = hubEnvConfig(mergeEnv(platform));
-	const limited = await hubRateLimit({
-		request,
-		db: config.DB,
-		secret: config.HARNESS_SESSION_SECRET,
-		ip: request.headers.get('CF-Connecting-IP') ?? undefined
-	}).catch(() =>
-		Response.json(
-			{ error: 'unavailable' },
-			{
-				status: 503,
-				headers: { 'cache-control': 'no-store' }
-			}
-		)
-	);
-	return limited ?? new HubApiController(hubRuntime(config)).handle(request);
+	let limited: Response | null;
+	try {
+		limited = await hubRateLimit({
+			request,
+			db: config.DB,
+			secret: config.HARNESS_SESSION_SECRET,
+			ip: request.headers.get('CF-Connecting-IP') ?? undefined
+		});
+	} catch {
+		return gatewayUnavailable();
+	}
+	if (limited) return limited;
+	const routed = routeGatewayRequest(validated.value, confirmGatewayLimit(validated.value));
+	if (!routed.ok) return gatewayUnavailable();
+	const response = await new HubApiController(hubRuntime(config)).handle(request);
+	const answered = confirmAnswerReceipt(routed.value, {
+		trusted: true,
+		correlationId: routed.value.correlationId,
+		target: routed.value.target,
+		authorizedScope: routed.value.authorizedScope,
+		status: response.status
+	});
+	return answered.ok ? response : gatewayUnavailable();
 }
 
 /** PersonalApiFactory handler for /api/hub-personal. */
