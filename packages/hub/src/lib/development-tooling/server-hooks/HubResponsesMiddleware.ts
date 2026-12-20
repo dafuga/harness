@@ -6,7 +6,12 @@ export class HubResponsesMiddleware {
 		if (response.status === 101) return response;
 		response.headers.set('X-Frame-Options', 'DENY');
 		response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
-		response.headers.set('Referrer-Policy', 'no-referrer');
+		// Google Identity checks the embedding origin. Never forward the path or query.
+		const html = /^text\/html(?:;|$)/i.test(response.headers.get('Content-Type') ?? '');
+		response.headers.set(
+			'Referrer-Policy',
+			html && !response.headers.has('Location') ? 'strict-origin' : 'no-referrer'
+		);
 		response.headers.set('X-Content-Type-Options', 'nosniff');
 		response.headers.set('Cache-Control', 'private, no-store');
 		return response;
