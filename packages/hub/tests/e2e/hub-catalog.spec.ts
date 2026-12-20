@@ -52,6 +52,16 @@ async function fixture(page: Page, baseURL: string) {
 	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
 	state.actor = ada;
 	snapshot.reminders = [reminder];
+	// Work badges decorate cards. The decorated card must still open its original review.
+	Object.assign(snapshot, {
+		projectDirectory: [
+			{
+				name: 'harness',
+				counts: { open: 1, in_progress: 0, blocked: 0, done: 0 },
+				partWork: [{ id: 'HomePage', queued: 1, running: 0 }]
+			}
+		]
+	});
 	return { state, snapshot };
 }
 
