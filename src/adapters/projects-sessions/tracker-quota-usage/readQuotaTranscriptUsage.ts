@@ -28,17 +28,20 @@ const day = 86_400_000;
 export async function readQuotaTranscriptUsage(
 	roots: QuotaTranscriptRoots,
 	owners: ReadonlyMap<string, QuotaAttemptOwner>,
-	at: number
+	at: number,
+	signal?: AbortSignal
 ): Promise<QuotaUsageReading> {
 	const events: QuotaUsageEvent[] = [];
 	const sources: Provider[] = [];
 	for (const provider of providers) {
 		const read = await scanProvider(provider, roots[provider], owners, {
 			cutoff: at - day,
+			signal,
 			events
 		});
 		if (read) sources.push(provider);
 	}
+	signal?.throwIfAborted();
 	return { at, sources, ...trackerQuotaUsage(events, at) };
 }
 
@@ -46,12 +49,13 @@ async function scanProvider(
 	provider: Provider,
 	roots: readonly string[],
 	owners: ReadonlyMap<string, QuotaAttemptOwner>,
-	scan: { cutoff: number; events: QuotaUsageEvent[] }
+	scan: { cutoff: number; events: QuotaUsageEvent[]; signal?: AbortSignal }
 ) {
 	let read = false;
 	let failed = false;
 	for (const root of new Set(roots)) {
-		const paths = await quotaTranscriptFiles(root).catch((error) => {
+		const paths = await quotaTranscriptFiles(root, 0, scan.signal).catch((error) => {
+			scan.signal?.throwIfAborted();
 			if (!missingQuotaPath(error)) failed = true;
 			return undefined;
 		});
@@ -61,8 +65,10 @@ async function scanProvider(
 			await readQuotaTranscript(
 				path,
 				scan.cutoff,
-				transcriptReader({ provider, path }, owners, scan)
+				transcriptReader({ provider, path }, owners, scan),
+				scan.signal
 			).catch((error) => {
+				scan.signal?.throwIfAborted();
 				if (!missingQuotaPath(error)) failed = true;
 			});
 		}
