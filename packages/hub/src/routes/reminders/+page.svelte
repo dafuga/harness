@@ -3,8 +3,8 @@
 <!-- @harness-view overview -->
 <!-- @harness-uid u_hmnqqnhbsd -->
 <script lang="ts">
-	import HubRemindersRouteView from '../../components/projects-sessions/HubRemindersRouteView.svelte';
+	import HubRootPage from '../../components/projects-sessions/HubRootPage.svelte';
 </script>
 
-<svelte:head><title>Harness · Reminders</title></svelte:head>
-<HubRemindersRouteView />
+<svelte:head><title>Schedules</title></svelte:head>
+<HubRootPage defaultPage="reminders" />

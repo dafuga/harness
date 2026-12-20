@@ -1,7 +1,8 @@
 <!-- @harness-tier page -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
-	import HubTasksRouteView from '../../components/projects-sessions/HubTasksRouteView.svelte';
+	import HubRootPage from '../../components/projects-sessions/HubRootPage.svelte';
 </script>
 
-<HubTasksRouteView />
+<svelte:head><title>Tasks</title></svelte:head>
+<HubRootPage defaultPage="tasks" />

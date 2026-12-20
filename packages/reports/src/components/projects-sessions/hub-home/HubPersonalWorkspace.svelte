@@ -195,7 +195,6 @@
 				{view}
 				{readProject}
 				{readExplorer}
-				overview={() => open('projects')}
 			/>{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
