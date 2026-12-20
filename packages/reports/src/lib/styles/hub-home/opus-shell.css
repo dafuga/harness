@@ -116,3 +116,63 @@
 	overflow: hidden;
 	white-space: nowrap;
 }
+
+/* Signed Tasks scrolls inside the space above one row of launchers and the phone tabs. */
+body:has(.hs-shell .opus-tasks) {
+	--hs-actions-bottom: calc(var(--hs-tabbar-height, 0px) + var(--hx-space-16));
+
+	.hs-shell {
+		box-sizing: border-box;
+		height: 100dvh;
+		min-height: 0;
+		padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
+	}
+	.hs-main,
+	.hs-content,
+	.opus-tasks {
+		min-height: 0;
+	}
+	.hs-content {
+		flex: 1;
+		padding-bottom: 0;
+	}
+	.opus-tasks {
+		flex: 1;
+	}
+	.hd-band,
+	.hf-band {
+		display: none;
+	}
+	.oh-actions,
+	.hf-dock[data-docked],
+	.hh-home .hd-bar {
+		bottom: var(--hs-actions-bottom);
+	}
+	.oh-actions {
+		right: var(--hx-space-12);
+	}
+	.hf-dock[data-docked] {
+		left: var(--hx-space-12);
+	}
+	.hh-home .hd-bar {
+		left: 50%;
+		right: auto;
+		transform: translateX(-50%);
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+	&:has(.hs-more[open]) :is(.oh-actions, .hf-dock) {
+		visibility: hidden;
+	}
+
+	@media (max-width: 560px) {
+		.hd-launch {
+			width: auto;
+			padding-inline: var(--hx-space-12);
+		}
+		.hd-launch :is(.hd-stack, .po-state, .hd-launch-go) {
+			display: none;
+		}
+	}
+}
