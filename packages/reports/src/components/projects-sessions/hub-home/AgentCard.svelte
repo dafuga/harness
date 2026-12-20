@@ -40,25 +40,22 @@
 		{:else}
 			<hx-strong class="name">{agent.name}</hx-strong>
 		{/if}
-		{#if chat}
-			<hx-button
-				type="button"
-				class="chat"
-				aria-label={'Open chat with ' + agent.name}
-				onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
-			>
-		{/if}
-	</hx-div>
-	<hx-div class="meta">
-		<hx-span class="badge" data-status={status}
-			>{[source?.model, status].filter(Boolean).join(' · ')}</hx-span
-		>
-		{#if source?.machine || agent.followsLabel}<hx-span
-				>{source?.machine || agent.followsLabel}</hx-span
-			>{/if}
+		{#if source?.model}<hx-span class="model">{source.model}</hx-span>{/if}
+		<hx-span class="badge" data-status={status}>{status}</hx-span>
 	</hx-div>
 	{#if agent.activity}<hx-p>{agent.activity}</hx-p>{/if}
+	{#if source?.machine || agent.followsLabel}
+		<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
+	{/if}
 	{#if map}<WayfinderMap {map} />{/if}
+	{#if chat}
+		<hx-button
+			type="button"
+			class="chat"
+			aria-label={'Open chat with ' + agent.name}
+			onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
+		>
+	{/if}
 </hx-article>
 
 <style>
@@ -70,15 +67,12 @@
 	}
 	.top {
 		min-height: var(--hx-space-44);
-	}
-	.top,
-	.meta {
 		display: flex;
 		align-items: center;
 		gap: var(--hx-space-8);
 	}
+	.model,
 	.meta {
-		flex-wrap: wrap;
 		color: var(--oh-muted);
 		font-size: var(--hx-type-size-compact);
 	}
@@ -92,6 +86,7 @@
 		padding: 0;
 	}
 	.name {
+		margin-inline-end: auto;
 		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-semibold);
 		text-align: left;
@@ -103,15 +98,19 @@
 		border-radius: var(--hx-radius-round);
 	}
 	.chat {
-		margin-inline-start: auto;
-		flex: none;
+		justify-self: start;
 		padding-inline: var(--hx-space-16);
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line);
 	}
+	.model {
+		text-align: right;
+	}
 	.badge {
+		flex: none;
+		font-size: var(--hx-type-size-compact);
 		background: var(--oh-line);
 		border-radius: var(--hx-radius-pill);
 		padding: var(--hx-space-6) var(--hx-space-12);
