@@ -87,7 +87,7 @@ async function assertPageTitle(page: Page, name: string, phone: boolean) {
 	const header = await toolbar.boundingBox();
 	if (phone) expect(header!.y + header!.height).toBeLessThanOrEqual(details!.y);
 	else expect(details!.y + details!.height).toBeLessThanOrEqual(header!.y);
-	if (hidden) return;
+	if (hidden) return expect(page.locator('.oh-heading h2')).toBeVisible();
 	await expect(title).toBeInViewport({ ratio: 1 });
 	await expect(page.locator('.hs-main').getByText(name, { exact: true })).toHaveCount(1);
 	if (!phone) expect((await title.boundingBox())!.y).toBeGreaterThan(details!.y);
@@ -122,9 +122,10 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await shot(page, `${route}-header-${size}`, false);
 			await assertPageTitle(page, title, size === 'phone');
 			if (size === 'phone') {
-				for (const width of [641, 640]) {
+				const limit = route === 'home' ? 719 : 640;
+				for (const width of [limit + 1, limit]) {
 					await page.setViewportSize({ width, height: SIZES.phone.height });
-					await assertPageTitle(page, title, width === 640);
+					await assertPageTitle(page, title, width === limit);
 				}
 			}
 			await assertNoOverflow(page);
