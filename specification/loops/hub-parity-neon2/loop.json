@@ -1,0 +1,67 @@
+{
+	"name": "hub-parity-neon2",
+	"goal": "Format lowercase project and agent slugs in HomePage, PlanCard, and AgentCard to match Opus prototype",
+	"createdAt": "2026-12-20T20:16:37.559Z",
+	"updatedAt": "2026-12-20T20:20:46.467Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:16:40.023Z",
+			"evidence": "Live signed preview 8b2c226f screenshots showed lowercase project/agent slugs on HomePage rows (buildflexity, harness), PlanCard project pills (buildflexity, harness, backlog, greymass), and AgentCard headings (buildflexity, harness, elan, fluora, nudge)."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:16:40.850Z",
+			"evidence": "Existing tests in home-counts.test.ts, plans-page.test.ts, and agents-page.test.ts used already-capitalized fixture names and did not test lowercase Tracker slug formatting."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:18:08.881Z",
+			"evidence": "Red checkpoint recorded at 2b2bff93e2d946bfd247deabafe1d1f721e7c8c0."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:18:35.456Z",
+			"evidence": "Committed 496d696c3c8fc11387a94cb552ee59fda4adedc8 using formatProjectName on HomePage, PlanCard, and AgentCard."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:20:46.467Z",
+			"evidence": "Green checkpoint passed at eb4f7d07e370f887796a12a860277af30e5277db against unchanged red test 19e8608c5c639b4622467d52190a71025cc023da (3 test files, 24/24 passed in isolated snapshot)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
