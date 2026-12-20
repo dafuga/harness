@@ -14,6 +14,7 @@ export function duplicateIntakeMatches(
 	source: TrackerAdapterSource,
 	record: TrackerAdapterIntakeRecord
 ): string[] {
+	if (record.externalId.startsWith('comment:')) return [];
 	const { store, dependencies, policy } = context;
 	const now = (dependencies.now ?? store.now)();
 	const sourcePrefix = (policy?.titlePrefix ?? source.target) + ' #';
