@@ -1,6 +1,7 @@
 import { expect, test } from '../../../../test/support/browserTest';
 import { GoogleBrowserCallbackService } from '../../../desktop/src/services/accounts-access/GoogleBrowserCallbackService';
 import { hostedFixture } from './hosted-fixture';
+import { hubHomeFixture } from './hub-home-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { macRelease } from './hosted-home';
 import { liveWorkspaceFixture } from './hub-workspace-fixture';
@@ -164,5 +165,56 @@ test('Google sign-in returns to the desktop loopback without typing a code', asy
 		expect(page.url()).not.toContain(callbackCode);
 	} finally {
 		callback.close();
+	}
+});
+
+test('phone Home keeps numbers close and Settings shows whole linked computer names and status', async ({
+	page
+}, testInfo) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await hubHomeFixture(page, 'default');
+	const computers = ['daniel-primary-mbp', 'harbor-mbp-2', 'grok-box'].map((name, index) => ({
+		hostId: name,
+		name,
+		online: index !== 1
+	}));
+	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
+		route.fulfill({ json: { computers } })
+	);
+	await page.route('**/api/account/devices', (route) => route.fulfill({ json: { devices: [] } }));
+	await page.route('**/api/push', (route) => route.fulfill({ json: { available: false } }));
+	await page.goto('/?page=home');
+	const tile = page.locator('[data-home-tile="tasks"]');
+	await expect(tile).toBeVisible({ timeout: 45000 });
+	const ready = () =>
+		page.evaluate(async () => {
+			await document.fonts.ready;
+			await Promise.all([...document.images].map((image) => image.decode()));
+		});
+	await ready();
+	const heading = await page.locator('.oh-heading').boundingBox();
+	const numbers = await tile.boundingBox();
+	const gap = numbers!.y - heading!.y - heading!.height;
+	expect(gap).toBeGreaterThanOrEqual(0);
+	expect(gap).toBeLessThanOrEqual(32);
+	if (process.env.TAKE_SCREENSHOT)
+		await page.screenshot({ path: testInfo.outputPath('home-summary.png') });
+	await page.goto('/?page=settings');
+	const settings = page.locator('[data-harness-component="settings-page"]');
+	const linked = settings.getByRole('list', { name: 'Linked computers' });
+	await expect(linked.getByRole('listitem')).toHaveCount(computers.length);
+	await ready();
+	await linked.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	if (process.env.TAKE_SCREENSHOT)
+		await page.screenshot({ path: testInfo.outputPath('linked-computers.png') });
+	for (const { name, online } of computers) {
+		const row = linked.getByRole('listitem').filter({ hasText: name });
+		const label = row.getByText(name, { exact: true });
+		await expect(label).toBeInViewport({ ratio: 1 });
+		expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+		await expect(row.getByText(online ? 'Online' : 'Offline', { exact: true })).toBeVisible();
+		const action = (online ? 'Connect to ' : 'Manage ') + name;
+		await expect(row.getByRole('button', { name: action, exact: true })).toBeVisible();
 	}
 });
