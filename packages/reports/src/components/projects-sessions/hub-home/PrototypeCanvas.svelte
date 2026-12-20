@@ -1,8 +1,31 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<script lang="ts">
+<script module lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	export function createImageSelector() {
+		const phone = new MediaQuery('(max-width: 719px)');
+		const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
+		return (images: Review['images'], manual?: Review['images'][number]) => {
+			if (images.length < 2) return images[0];
+			const match =
+				manual &&
+				images.find(
+					(image) =>
+						image.viewport === manual.viewport &&
+						image.state === manual.state &&
+						image.option === manual.option &&
+						image.sha256 === manual.sha256
+				);
+			if (match) return match;
+			if (phone.current) return images.find((image) => image.viewport === 'phone') ?? images[0];
+			if (tablet.current) return images.find((image) => image.viewport === 'tablet') ?? images[0];
+			return images[0];
+		};
+	}
+</script>
+
+<script lang="ts">
 	let {
 		review,
 		title,
@@ -17,26 +40,8 @@
 	const sharedVersion = $derived(
 		!!version && review.images.every((image) => image.state === version)
 	);
-	const phone = new MediaQuery('(max-width: 719px)');
-	const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
-	let selected = $derived.by(() => {
-		const manual = chosen;
-		const match =
-			manual &&
-			review.images.find(
-				(image) =>
-					image.viewport === manual.viewport &&
-					image.state === manual.state &&
-					image.option === manual.option &&
-					image.sha256 === manual.sha256
-			);
-		if (match) return match;
-		if (phone.current)
-			return review.images.find((image) => image.viewport === 'phone') ?? review.images[0];
-		if (tablet.current)
-			return review.images.find((image) => image.viewport === 'tablet') ?? review.images[0];
-		return review.images[0];
-	});
+	const selectImage = createImageSelector();
+	const selected = $derived(selectImage(review.images, chosen));
 	let src = $state('');
 	let failed = $state(false);
 	function release(url: string) {

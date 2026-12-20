@@ -2,7 +2,6 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import CommentList from './CommentList.svelte';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { onMount } from 'svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
@@ -11,24 +10,16 @@
 		ReviewReader,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import PrototypeCanvas from './PrototypeCanvas.svelte';
+	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
-	let chosen = $state<string>();
-	function imageKey({ viewport, state, option, sha256 }: Review['images'][number]) {
-		return JSON.stringify([viewport, state, option, sha256]);
-	}
-	const phone = new MediaQuery('(max-width: 719px)');
-	const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
+	let chosen = $state.raw<Review['images'][number]>();
+	const selectImage = createImageSelector();
 	const images = $derived(review?.images ?? []);
 	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
-	const selected = $derived.by(() => {
-		const match = images.find((image) => imageKey(image) === chosen);
-		const viewport = phone.current ? 'phone' : tablet.current ? 'tablet' : undefined;
-		return match ?? images.find((image) => image.viewport === viewport) ?? images[0];
-	});
+	const selected = $derived(selectImage(images, chosen));
 	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
@@ -85,11 +76,11 @@
 					<hx-select
 						aria-label="Screen size"
 						title="Screen size"
-						value={imageKey(selected)}
-						onchange={(event) => (chosen = event.currentTarget.value)}
+						value={images.indexOf(selected)}
+						onchange={(event) => (chosen = images[event.currentTarget.selectedIndex])}
 					>
-						{#each images as image}
-							<hx-option value={imageKey(image)}
+						{#each images as image, index}
+							<hx-option value={index}
 								>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option
 							>
 						{/each}
