@@ -19,6 +19,9 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
     ]
 
     static let sharedSession: HubAccountSession = {
+        #if DEBUG && targetEnvironment(simulator)
+        if previewLaunch { return HubAccountSession(origin: hubOrigin, vault: PreviewVault()) }
+        #endif
         let session = HubAccountSession(origin: hubOrigin)
         session.accountEnded = { TrackerRefresh.session.endAccount() }
         return session
@@ -29,6 +32,9 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
     }
 
     static func storedSubject() -> String? {
+        #if DEBUG && targetEnvironment(simulator)
+        if previewLaunch { return nil }
+        #endif
         guard let kept = HubAccountKeychain().load(), kept.origin == hubOrigin?.absoluteString,
             kept.expiresAt > Date() else { return nil }
         return kept.subject
@@ -40,6 +46,9 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
 
     /// Google sign-in uses the Hub in the system authentication session.
     override public func load() {
+        #if DEBUG && targetEnvironment(simulator)
+        if Self.previewLaunch { startPreviewApproval(); return }
+        #endif
         session.open = { page in DispatchQueue.main.async { UIApplication.shared.open(page) } }
         session.deviceName = "Harness " + UIDevice.current.model
         session.authenticate = { [weak self] page, state in
@@ -72,16 +81,24 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
         flow.presentationContextProvider = self
         if !flow.start() { callback(nil, nil) }
     }
+}
 
+extension HarnessAccountPlugin {
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         bridge?.viewController?.view.window ?? ASPresentationAnchor()
     }
 
     @objc func status(_ call: CAPPluginCall) {
+        #if DEBUG && targetEnvironment(simulator)
+        if Self.previewLaunch { previewStatus(call); return }
+        #endif
         session.status { HarnessAccountPlugin.settle(call, $0) }
     }
 
     @objc func connect(_ call: CAPPluginCall) {
+        #if DEBUG && targetEnvironment(simulator)
+        if Self.previewLaunch { call.reject("Preview sign-in already requested."); return }
+        #endif
         let settle: HubAccountSession.Status = { HarnessAccountPlugin.settle(call, $0) }
         if call.getBool("google") == true { session.connectGoogle(settle) }
         else { session.connect(settle) }
@@ -112,3 +129,70 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
         }
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+/// A fresh, managed simulator launch only. A one-use FIFO carries the normal recovery
+/// request in memory. No session, verifier or nonce crosses the native boundary.
+private extension HarnessAccountPlugin {
+    static var previewLaunch: Bool {
+        hubOrigin?.absoluteString == "https://proof-0zrebk.dafuga-harness.pages.dev" &&
+            ProcessInfo.processInfo.arguments.contains("-HarnessPreviewOwner")
+    }
+
+    // Only the native session holds the credential. A relaunch ends the test session.
+    struct PreviewVault: HubAccountVault {
+        func load() -> HubAccountCredential? { nil }
+        func save(_ credential: HubAccountCredential) throws {}
+        func wipe() {}
+    }
+
+    func previewStatus(_ call: CAPPluginCall) {
+        let preview = session
+        preview.queue.async {
+            guard preview.credential != nil else {
+                return call.resolve(["configured": true, "state": "signed-out"])
+            }
+            preview.status { HarnessAccountPlugin.settle(call, $0) }
+        }
+    }
+
+    func startPreviewApproval() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "-HarnessPreviewOwner"),
+            index + 1 < args.count, let id = UUID(uuidString: args[index + 1]) else { return }
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(id.uuidString.lowercased()).path
+        let fd = Darwin.open(path, O_WRONLY | O_NONBLOCK | O_NOFOLLOW)
+        guard fd >= 0 else { return }
+        let pipe = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        var info = stat()
+        guard fstat(fd, &info) == 0, (info.st_mode & S_IFMT) == S_IFIFO,
+            info.st_uid == getuid(), info.st_mode & 0o077 == 0, info.st_nlink == 1,
+            unlink(path) == 0 else { return }
+        // Use a dedicated session, so a renderer request cannot be selected for approval.
+        let preview = session
+        preview.connect { result in
+            guard case .success = result, let pending = preview.handoff, !pending.usesBrowserReturn else { return }
+            let request: [String: Any] = ["pid": getpid(), "handoffId": pending.handoffId,
+                "userCode": pending.userCode, "expiresAt": pending.expiry]
+            do { try pipe.write(contentsOf: JSONSerialization.data(withJSONObject: request)) }
+            catch { return }
+            self.waitForPreview(preview, pipe, 12)
+        }
+    }
+
+    func waitForPreview(_ preview: HubAccountSession, _ pipe: FileHandle, _ remaining: Int) {
+        guard remaining > 0 else { return }
+        preview.queue.asyncAfter(deadline: .now() + 2) {
+            preview.status { result in
+                guard case .success(let status) = result else { return }
+                if status["state"] as? String == "signed-in" {
+                    DispatchQueue.main.async { self.webView?.reload() }
+                    try? pipe.write(contentsOf: Data("{\"signedIn\":true}".utf8))
+                } else if preview.handoff != nil {
+                    self.waitForPreview(preview, pipe, remaining - 1)
+                }
+            }
+        }
+    }
+}
+#endif

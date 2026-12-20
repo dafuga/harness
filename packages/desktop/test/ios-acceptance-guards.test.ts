@@ -1,5 +1,24 @@
-import { expect, test } from 'vitest';
-import { localOrigin, redacted } from '../scripts/ios-acceptance-guards';
+import {
+	closeSync,
+	constants,
+	mkdtempSync,
+	openSync,
+	rmSync,
+	unlinkSync,
+	writeSync
+} from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test, vi, afterEach } from 'vitest';
+import {
+	localOrigin,
+	redacted,
+	previewApproval,
+	managedPreview,
+	approveInPreview,
+	packet
+} from '../scripts/ios-acceptance-guards';
 import { AcceptanceRecord } from '../scripts/ios-acceptance-record';
 
 test('the run talks only to plain http on this machine, by number and with a port', () => {
@@ -40,58 +59,136 @@ test('the record counts every assertion and never prints or keeps a code it was 
 	expect(printed).toContain('FAIL nothing reached the relay');
 });
 
-import {vi, afterEach} from 'vitest';
-import { previewApproval, managedPreview } from '../scripts/ios-acceptance-guards';
-
 const origin = 'https://proof-0zrebk.dafuga-harness.pages.dev';
 const run = '71c71c76-4129-4d02-bf15-b7a6499a2d84';
-const request = {handoffId:'a'.repeat(43), userCode:'QRST-2345', expiresAt:new Date(Date.now()+120000).toISOString()};
-afterEach(()=>vi.unstubAllGlobals());
+const request = {
+	handoffId: 'a'.repeat(43),
+	userCode: 'QRST-2345',
+	expiresAt: new Date(Date.now() + 120000).toISOString()
+};
+afterEach(() => vi.unstubAllGlobals());
 
-test('only the exact managed booted simulator on the primary is eligible',()=>{
- const device={name:'Harness run '+run, state:'Booted',udid:run};
- const allowed=(node:string, id:string, candidate= device)=>managedPreview(node,id,run,[candidate]);
- expect(allowed('daniel-primary-mbp',run)).toBe(true);
- expect(allowed('harbor-mbp-2',run)).toBe(false);
- expect(allowed('daniel-primary-mbp','../'+run)).toBe(false);
- for(const change of [{state:'Shutdown'},{name:'personal'},{udid:'other'}])
- expect(allowed('daniel-primary-mbp',run,{...device,...change})).toBe(false);
+test('only the exact managed booted simulator on the primary is eligible', () => {
+	const device = { name: 'Harness run ' + run, state: 'Booted', udid: run };
+	const allowed = (node: string, id: string, candidate = device) =>
+		managedPreview(node, id, run, [candidate]);
+	expect(allowed('daniel-primary-mbp', run)).toBe(true);
+	expect(allowed('harbor-mbp-2', run)).toBe(false);
+	expect(allowed('daniel-primary-mbp', '../' + run)).toBe(false);
+	for (const change of [{ state: 'Shutdown' }, { name: 'personal' }, { udid: 'other' }])
+		expect(allowed('daniel-primary-mbp', run, { ...device, ...change })).toBe(false);
 });
 
-function browser(status=200,resource='projects',state='pending'){
- vi.stubGlobal('location',{origin});
- const send=vi.fn(async (url:string,options:RequestInit)=>{
- expect(options.redirect).toBe('error');
- expect(options.credentials).toBe('same-origin');
- if(url===origin+'/api/quota')return Response.json({}, {status});
- if(url===origin+'/api/auth/native/poll')return Response.json({resource,status:state});
- if(url===origin+'/api/auth/native/approve')return Response.json({resource,approved:true});
- throw new Error('unexpected request');
- });
- vi.stubGlobal('fetch',send);
- return send;
+function browser(status = 200, resource = 'projects', state = 'pending') {
+	vi.stubGlobal('location', { origin });
+	const send = vi.fn(async (url: string, options: RequestInit) => {
+		expect(options.redirect).toBe('error');
+		expect(options.credentials).toBe('same-origin');
+		if (url === origin + '/api/quota') return Response.json({}, { status });
+		if (url === origin + '/api/auth/native/poll') return Response.json({ resource, status: state });
+		if (url === origin + '/api/auth/native/approve')
+			return Response.json({ resource, approved: true });
+		throw new Error('unexpected request');
+	});
+	vi.stubGlobal('fetch', send);
+	return send;
 }
 
-test('the browser approves only the supplied fresh projects request once',async()=>{
- const send=browser();
- expect(await previewApproval(request)).toBe(true);
- expect(send).toHaveBeenCalledTimes(3);
- expect(JSON.parse(String(send.mock.calls[2][1].body))).toEqual({handoffId:request.handoffId,userCode:request.userCode});
+test('the browser approves only the supplied fresh projects request once', async () => {
+	const send = browser();
+	expect(await previewApproval(request)).toBe(true);
+	expect(send).toHaveBeenCalledTimes(3);
+	expect(JSON.parse(String(send.mock.calls[2][1].body))).toEqual({
+		handoffId: request.handoffId,
+		userCode: request.userCode
+	});
 });
 
-test('wrong origin, malformed or expired input cannot even probe',async()=>{
- const send=browser();
- for(const change of [{userCode:'bad'},{handoffId:'../'},{expiresAt:'bad'},{expiresAt:new Date(0).toISOString()}])
- expect(await previewApproval({...request,...change})).toBe(false);
- vi.stubGlobal('location',{origin:origin+'.example.org'});
- expect(await previewApproval(request)).toBe(false);
- expect(send).not.toHaveBeenCalled();
+test('wrong origin, malformed or expired input cannot even probe', async () => {
+	const send = browser();
+	for (const change of [
+		{ userCode: 'bad' },
+		{ handoffId: '../' },
+		{ expiresAt: 'bad' },
+		{ expiresAt: new Date(0).toISOString() }
+	])
+		expect(await previewApproval({ ...request, ...change })).toBe(false);
+	vi.stubGlobal('location', { origin: origin + '.example.org' });
+	expect(await previewApproval(request)).toBe(false);
+	expect(send).not.toHaveBeenCalled();
 });
 
-test('no approval on missing owner, other scope, replay or redirect',async()=>{
- for(const send of [()=>browser(404),()=>browser(200,'other'),()=>browser(200,'projects','approved'),()=>browser(302)]){
- const mock=send();
- expect(await previewApproval(request)).toBe(false);
- expect(mock.mock.calls.some(([url])=>url.endsWith('/approve'))).toBe(false);
- }
+test('no approval on missing owner, other scope, replay or redirect', async () => {
+	for (const send of [
+		() => browser(404),
+		() => browser(200, 'other'),
+		() => browser(200, 'projects', 'approved'),
+		() => browser(302)
+	]) {
+		const mock = send();
+		expect(await previewApproval(request)).toBe(false);
+		expect(mock.mock.calls.some(([url]) => url.endsWith('/approve'))).toBe(false);
+	}
+});
+
+test.skipIf(process.platform !== 'darwin')(
+	'the unlinked FIFO carries only the synthetic request and completion',
+	async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'preview-fifo-'));
+		const path = join(dir, 'request');
+		const fds: number[] = [];
+		try {
+			execFileSync('/usr/bin/mkfifo', ['-m', '600', path]);
+			fds.push(openSync(path, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW));
+			fds.push(openSync(path, constants.O_WRONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW));
+			unlinkSync(path);
+			for (const message of [{ ...request, pid: 42 }, { signedIn: true }]) {
+				writeSync(fds[1], JSON.stringify(message));
+				expect(await packet(fds[0])).toEqual(message);
+			}
+		} finally {
+			for (const fd of fds) closeSync(fd);
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+);
+
+test('the managed tab receives no request on a foreign origin and closes its socket', async () => {
+	const target = 'B'.repeat(32);
+	const close = vi.fn();
+	const messages: string[] = [];
+	let url = 'https://example.org/';
+	class FakeSocket {
+		static OPEN = 1;
+		readyState = 1;
+		close = close;
+		onmessage?: (event: { data: string }) => void;
+		constructor(endpoint: string) {
+			expect(endpoint).toBe('ws://127.0.0.1:9333/devtools/page/' + target);
+		}
+		send(raw: string) {
+			const { id, method, params } = JSON.parse(raw);
+			messages.push(method);
+			let result: object = { frameTree: { frame: { id: 'frame', url } } };
+			if (method === 'Page.createIsolatedWorld') result = { executionContextId: 5 };
+			if (method === 'Runtime.callFunctionOn') {
+				expect(params.executionContextId).toBe(5);
+				expect(params.arguments).toEqual([{ value: request }]);
+				result = { result: { value: true } };
+			}
+			this.onmessage?.({ data: JSON.stringify({ id, result }) });
+		}
+	}
+	vi.stubGlobal('WebSocket', FakeSocket);
+	expect(await approveInPreview('../', request)).toBe(false);
+	expect(await approveInPreview(target, request)).toBe(false);
+	expect(messages).toEqual(['Page.getFrameTree']);
+	url = origin + '/';
+	expect(await approveInPreview(target, request)).toBe(true);
+	expect(messages.slice(1)).toEqual([
+		'Page.getFrameTree',
+		'Page.createIsolatedWorld',
+		'Runtime.callFunctionOn'
+	]);
+	expect(close).toHaveBeenCalledTimes(2);
 });
