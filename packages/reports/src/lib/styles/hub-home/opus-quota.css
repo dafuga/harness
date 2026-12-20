@@ -8,6 +8,7 @@
 	border-radius: 10px;
 }
 .oq-button {
+	color: var(--hx-color-text-muted);
 	display: flex;
 	align-items: center;
 	gap: 9px;
@@ -15,11 +16,15 @@
 	min-height: 36px;
 	font-size: 13.5px;
 }
-.oq-button:hover,
 .oq-head button:hover {
 	background: #333;
 }
-.oq-button strong,
+.oq-button:hover {
+	background: var(--hx-color-selected);
+}
+.oq-button strong {
+	color: var(--hx-color-text);
+}
 .oq-dialog strong {
 	color: #f5f4f1;
 }
