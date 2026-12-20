@@ -17,6 +17,23 @@ export const productionHubOrigin = 'https://dafuga-harness.pages.dev';
  * `--hub-origin <url>` pins an approved isolated origin into a Debug parity build; the
  * production origin, a non-canonical origin and a Release combination are all refused here.
  */
+function pinnedHubOrigin(value: string | undefined): string | null | { error: string } {
+	if (!value) return null;
+	if (value === productionHubOrigin)
+		return {
+			error:
+				'--hub-origin must be an isolated nonproduction origin, not the production Hub. Production parity pins are refused.'
+		};
+	try {
+		return canonicalHubOrigin(value);
+	} catch {
+		return {
+			error:
+				'--hub-origin must be the exact https origin of an isolated Hub: no path, userinfo, query, fragment, default port or uppercase host, and no loopback, private or single-label host.'
+		};
+	}
+}
+
 export function iosBuildPlan(args: string[]): IosBuildPlan | { error: string } {
 	const pin = args.indexOf('--hub-origin');
 	const hubOrigin = pin >= 0 ? args[pin + 1] : undefined;
@@ -29,22 +46,8 @@ export function iosBuildPlan(args: string[]): IosBuildPlan | { error: string } {
 	const release = rest.includes('--release');
 	if (fixture && release) return { error: fixtureNeedsDebug };
 	if (hubOrigin && release) return { error: hubOriginNeedsDebug };
-	let pinned: string | null = null;
-	if (hubOrigin) {
-		if (hubOrigin === productionHubOrigin)
-			return {
-				error:
-					'--hub-origin must be an isolated nonproduction origin, not the production Hub. Production parity pins are refused.'
-			};
-		try {
-			pinned = canonicalHubOrigin(hubOrigin);
-		} catch {
-			return {
-				error:
-					'--hub-origin must be the exact https origin of an isolated Hub: no path, userinfo, query, fragment, default port or uppercase host, and no loopback, private or single-label host.'
-			};
-		}
-	}
+	const pinned = pinnedHubOrigin(hubOrigin);
+	if (pinned && typeof pinned === 'object') return pinned;
 	const configuration = release ? 'Release' : 'Debug';
 	return { configuration, fixture, sync: rest.includes('--sync'), hubOrigin: pinned };
 }

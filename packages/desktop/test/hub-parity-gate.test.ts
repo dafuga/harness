@@ -140,7 +140,7 @@ async function runCli(evidence: unknown, mode: string) {
 	await writeFile(file, JSON.stringify(evidence));
 	const result = spawnSync(
 		'bun',
-		['scripts/hub-parity-gate.ts', '--evidence', file, '--mode', mode, '--now', fresh],
+		['scripts/hub-parity-gate-cli.ts', '--evidence', file, '--mode', mode, '--now', fresh],
 		{ cwd: desktopRoot, encoding: 'utf8' }
 	);
 	await rm(dir, { recursive: true, force: true });

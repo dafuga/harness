@@ -32,9 +32,9 @@ route for the platform, and an authorized populated `/api/tracker-overview`)
 and run the gate from this package:
 
 ```sh
-bun scripts/hub-parity-gate.ts --evidence <evidence.json> --mode signed-in-ios
-bun scripts/hub-parity-gate.ts --evidence <evidence.json> --mode signed-in-mac
-bun scripts/hub-parity-gate.ts --evidence <evidence.json> --mode signed-out
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-in-ios
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-in-mac
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-out
 ```
 
 Exit 0 means ready, 2 means blocked (each missing prerequisite is printed with

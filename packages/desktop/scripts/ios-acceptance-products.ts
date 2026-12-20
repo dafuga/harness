@@ -118,10 +118,8 @@ export async function normalProduct(run: Acceptance): Promise<void> {
 	await shot(run, 'normal-start');
 }
 
-/** The real native renderer, with synthetic signed-in Hub replies only. TEST ONLY: never parity proof. */
-export async function signedInHome(run: Acceptance): Promise<void> {
-	const { page, record } = run;
-	record.begin('Signed-in iOS home without hosted collaboration');
+/** Fixture replies hard-block the parity gate; this acceptance phase proves layout only. */
+function fixtureNeverParity(record: AcceptanceRecord): void {
 	const gate = evaluateHubParityGate(
 		{
 			observedAt: new Date().toISOString(),
@@ -140,6 +138,13 @@ export async function signedInHome(run: Acceptance): Promise<void> {
 		!gate.ready && gate.blockers.some((item) => item.prerequisite === 'forbidden-substitute'),
 		'fixture replies never satisfy the signed-in parity gate; this phase proves layout only, not parity'
 	);
+}
+
+/** The real native renderer, with synthetic signed-in Hub replies only. TEST ONLY: never parity proof. */
+export async function signedInHome(run: Acceptance): Promise<void> {
+	const { page, record } = run;
+	record.begin('Signed-in iOS home without hosted collaboration');
+	fixtureNeverParity(record);
 	await page.until(
 		"return String(Boolean(window.Capacitor?.isPluginAvailable('HarnessAccount')));",
 		'true'
