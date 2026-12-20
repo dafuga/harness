@@ -11,7 +11,11 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
-import { checkTypeConfig } from '../scripts/shared-checks/checkScheduling';
+import {
+	checkTypeConfig,
+	ensureSvelteKitSync,
+	needsSvelteKitSync
+} from '../scripts/shared-checks/checkScheduling';
 
 function withTempWorkspace(run: (root: string) => void): void {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-type-config-'));
@@ -143,4 +147,64 @@ test('checkTypeConfig type-checks Hub hubApiFactoryDispatch.ts with ambient .d.t
 	} finally {
 		unlinkSync(configPath);
 	}
+}, 30_000);
+
+test('needsSvelteKitSync detects missing generated SvelteKit configs and ambient types', () => {
+	withTempWorkspace((root) => {
+		const pkg = join(root, 'packages', 'app');
+		mkdirSync(pkg, { recursive: true });
+		writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'app' }));
+		writeFileSync(
+			join(pkg, 'tsconfig.json'),
+			JSON.stringify({ extends: './.svelte-kit/tsconfig.json' })
+		);
+		expect(needsSvelteKitSync(pkg)).toBe(true);
+
+		mkdirSync(join(pkg, '.svelte-kit'), { recursive: true });
+		writeFileSync(join(pkg, '.svelte-kit', 'tsconfig.json'), '{}');
+		expect(needsSvelteKitSync(pkg)).toBe(true);
+
+		writeFileSync(join(pkg, '.svelte-kit', 'ambient.d.ts'), '');
+		expect(needsSvelteKitSync(pkg)).toBe(false);
+
+		rmSync(join(pkg, '.svelte-kit', 'tsconfig.json'));
+		expect(needsSvelteKitSync(pkg)).toBe(true);
+
+		writeFileSync(join(pkg, 'tsconfig.json'), JSON.stringify({ compilerOptions: {} }));
+		expect(needsSvelteKitSync(pkg)).toBe(false);
+	});
+});
+
+test('ensureSvelteKitSync runs only when needed and throws on sync failure', () => {
+	withTempWorkspace((root) => {
+		const pkg = join(root, 'packages', 'app');
+		mkdirSync(pkg, { recursive: true });
+		writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'app' }));
+		writeFileSync(
+			join(pkg, 'tsconfig.json'),
+			JSON.stringify({ extends: './.svelte-kit/tsconfig.json' })
+		);
+
+		let calls = 0;
+		ensureSvelteKitSync(pkg, (dir) => {
+			calls += 1;
+			expect(dir).toBe(pkg);
+			mkdirSync(join(dir, '.svelte-kit'), { recursive: true });
+			writeFileSync(join(dir, '.svelte-kit', 'tsconfig.json'), '{}');
+			writeFileSync(join(dir, '.svelte-kit', 'ambient.d.ts'), '');
+			return { status: 0 };
+		});
+		expect(calls).toBe(1);
+
+		ensureSvelteKitSync(pkg, () => {
+			calls += 1;
+			return { status: 0 };
+		});
+		expect(calls).toBe(1);
+
+		rmSync(join(pkg, '.svelte-kit', 'ambient.d.ts'));
+		expect(() => ensureSvelteKitSync(pkg, () => ({ status: 1, stderr: 'sync exploded' }))).toThrow(
+			'svelte-kit sync failed in'
+		);
+	});
 });
