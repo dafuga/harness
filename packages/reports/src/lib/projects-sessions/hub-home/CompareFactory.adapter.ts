@@ -1,19 +1,17 @@
 import {
 	APPS_BUILDS_SCHEMA,
 	APPS_LIST_SCHEMA,
-	BUILD_OPEN_INTENT_SCHEMA,
 	compareHttpFailure,
-	mapCompareComments,
+	extractCompareComments,
 	mapPrototypeHistory
 } from './CompareFactory.adapter.schemas';
 import type {
-	CompareBuildOpenOptions,
-	CompareBuildOpenResult,
+	CompareJsonFetchResult,
 	CompareSourcesLoadOptions,
 	CompareSourcesLoadResult
 } from './CompareFactory.adapter.types';
-import type { CompareFactoryErrorCode } from './CompareFactory.types';
 
+export { openCompareBuild } from './CompareFactory.adapter.open';
 export {
 	APPS_BUILDS_SCHEMA,
 	APPS_LIST_SCHEMA,
@@ -22,24 +20,30 @@ export {
 	PROTOTYPE_HISTORY_SCHEMA
 } from './CompareFactory.adapter.schemas';
 
-type JsonFetchResult = { ok: true; data: unknown } | { ok: false; status: number };
+const isAbortError = (err: unknown): boolean => err instanceof Error && err.name === 'AbortError';
+const cancelledResult = (): CompareSourcesLoadResult => ({
+	ok: false,
+	reason: 'UNAVAILABLE',
+	aborted: true,
+	message: 'Compare refresh cancelled.'
+});
+const failHttp = (status: number, message: string): CompareSourcesLoadResult => ({
+	ok: false,
+	status,
+	...compareHttpFailure(status, message)
+});
 
 async function fetchJson(
 	url: string,
 	fetcher: NonNullable<CompareSourcesLoadOptions['fetcher']>,
-	init?: RequestInit
-): Promise<JsonFetchResult> {
-	const response = await fetcher(url, {
-		cache: 'no-store',
-		credentials: 'same-origin',
-		redirect: 'error',
-		...init
-	});
-	if (!response.ok) return { ok: false, status: response.status };
-	return { ok: true, data: await response.json() };
+	signal?: AbortSignal
+): Promise<CompareJsonFetchResult> {
+	const init: RequestInit = { cache: 'no-store', credentials: 'same-origin', redirect: 'error' };
+	const res = await fetcher(url, signal ? { ...init, signal } : init);
+	return res.ok ? { ok: true, data: await res.json() } : { ok: false, status: res.status };
 }
 
-function extractBuilds(projectId: string, res: JsonFetchResult) {
+function extractBuilds(projectId: string, res: CompareJsonFetchResult) {
 	if (!res.ok) return { revision: null, builds: [] };
 	const parsed = APPS_BUILDS_SCHEMA.safeParse(res.data);
 	if (!parsed.success || parsed.data.projectId !== projectId) return { revision: null, builds: [] };
@@ -53,28 +57,23 @@ function extractBuilds(projectId: string, res: JsonFetchResult) {
 	};
 }
 
+function extractCommentsPayload(projectId: string, res: CompareJsonFetchResult) {
+	if (!res.ok) return { comments: [] };
+	const { comments, commentReceipts } = extractCompareComments(res.data, projectId);
+	return Object.keys(commentReceipts).length ? { comments, commentReceipts } : { comments };
+}
+
 function protoOnlyPayload(
 	projectId: string,
-	appsRes: JsonFetchResult,
+	appsRes: CompareJsonFetchResult,
 	proto: ReturnType<typeof mapPrototypeHistory>,
-	commentsRes: JsonFetchResult
+	commentsRes: CompareJsonFetchResult
 ): CompareSourcesLoadResult {
-	if (!appsRes.ok && appsRes.status !== 404) {
-		return {
-			ok: false,
-			status: appsRes.status,
-			...compareHttpFailure(appsRes.status, 'Apps unavailable.')
-		};
-	}
+	if (!appsRes.ok && appsRes.status !== 404) return failHttp(appsRes.status, 'Apps unavailable.');
 	if (!proto) {
-		if (!appsRes.ok) {
-			return {
-				ok: false,
-				status: appsRes.status,
-				...compareHttpFailure(appsRes.status, 'Apps unavailable.')
-			};
-		}
-		return { ok: false, reason: 'INVALID_RESPONSE', message: 'Apps response was invalid.' };
+		return appsRes.ok
+			? { ok: false, reason: 'INVALID_RESPONSE', message: 'Apps response was invalid.' }
+			: failHttp(appsRes.status, 'Apps unavailable.');
 	}
 	return {
 		ok: true,
@@ -84,16 +83,18 @@ function protoOnlyPayload(
 		environments: [],
 		builds: [],
 		prototypeVersions: proto.versions,
-		comments: commentsRes.ok ? mapCompareComments(commentsRes.data) : []
+		...extractCommentsPayload(projectId, commentsRes)
 	};
 }
 
 function buildSourcesPayload(
 	projectId: string,
-	appsRes: JsonFetchResult,
-	extras: readonly [JsonFetchResult, JsonFetchResult, JsonFetchResult | null]
+	appsRes: CompareJsonFetchResult,
+	extras: readonly [CompareJsonFetchResult, CompareJsonFetchResult, CompareJsonFetchResult | null],
+	refresh: boolean
 ): CompareSourcesLoadResult {
 	const [buildsRes, commentsRes, protoRes] = extras;
+	if (refresh && !commentsRes.ok) return failHttp(commentsRes.status, 'Comment refresh failed.');
 	const proto = protoRes?.ok ? mapPrototypeHistory(protoRes.data) : null;
 	if (!appsRes.ok) return protoOnlyPayload(projectId, appsRes, proto, commentsRes);
 	const apps = APPS_LIST_SCHEMA.safeParse(appsRes.data);
@@ -115,11 +116,37 @@ function buildSourcesPayload(
 		})),
 		builds,
 		prototypeVersions: proto?.versions ?? [],
-		comments: commentsRes.ok ? mapCompareComments(commentsRes.data) : []
+		...extractCommentsPayload(projectId, commentsRes)
 	};
 }
 
-/** Read and validate real Hub Apps, Builds, Comments and Prototype revision history endpoints. */
+async function fetchSources(
+	pid: string,
+	opts: CompareSourcesLoadOptions
+): Promise<CompareSourcesLoadResult> {
+	const fetcher = opts.fetcher ?? fetch;
+	const base = `/api/projects/${encodeURIComponent(pid)}`;
+	const commentsUrl = opts.refresh ? `${base}/comments?refresh=1` : `${base}/comments`;
+	const slug = opts.prototypeProjectSlug;
+	const protoUrl = slug
+		? `/api/prototypes/imports?project=${encodeURIComponent(slug)}&history=1`
+		: null;
+	const [appsRes, buildsRes, commentsRes, protoRes] = await Promise.all([
+		fetchJson(`${base}/apps`, fetcher, opts.signal),
+		fetchJson(`${base}/apps/builds`, fetcher, opts.signal),
+		fetchJson(commentsUrl, fetcher, opts.signal),
+		protoUrl ? fetchJson(protoUrl, fetcher, opts.signal) : Promise.resolve(null)
+	]);
+	if (opts.signal?.aborted) return cancelledResult();
+	return buildSourcesPayload(
+		pid,
+		appsRes,
+		[buildsRes, commentsRes, protoRes],
+		Boolean(opts.refresh)
+	);
+}
+
+/** Read and validate Hub Apps, Builds, Comments (optionally refresh=1) and Prototype history. */
 export async function readCompareSources(
 	options: CompareSourcesLoadOptions
 ): Promise<CompareSourcesLoadResult> {
@@ -127,81 +154,12 @@ export async function readCompareSources(
 	if (!projectId) {
 		return { ok: false, reason: 'UNAUTHORIZED_ACCESS', message: 'No project selected.' };
 	}
-	const fetcher = options.fetcher ?? fetch;
-	const base = `/api/projects/${encodeURIComponent(projectId)}`;
-	const protoUrl = options.prototypeProjectSlug
-		? `/api/prototypes/imports?project=${encodeURIComponent(options.prototypeProjectSlug)}&history=1`
-		: null;
+	if (options.signal?.aborted) return cancelledResult();
 	try {
-		const [appsRes, buildsRes, commentsRes, protoRes] = await Promise.all([
-			fetchJson(`${base}/apps`, fetcher),
-			fetchJson(`${base}/apps/builds`, fetcher),
-			fetchJson(`${base}/comments`, fetcher),
-			protoUrl ? fetchJson(protoUrl, fetcher) : Promise.resolve(null)
-		]);
-		return buildSourcesPayload(projectId, appsRes, [buildsRes, commentsRes, protoRes]);
-	} catch {
-		return {
-			ok: false,
-			reason: 'UNAVAILABLE',
-			message: 'Compare sources are currently unavailable.'
-		};
-	}
-}
-
-async function parseOpenError(response: Response): Promise<CompareBuildOpenResult> {
-	const payload = (await response.json().catch(() => null)) as {
-		nearestOpenableVersion?: string;
-		message?: string;
-	} | null;
-	const base = compareHttpFailure(
-		response.status,
-		payload?.message ?? 'Build could not be opened.'
-	);
-	const nearest = payload?.nearestOpenableVersion;
-	const reason: CompareFactoryErrorCode = nearest ? 'OLD_BUILD_UNAVAILABLE' : base.reason;
-	return {
-		ok: false,
-		reason,
-		status: response.status,
-		message: base.message,
-		...(nearest ? { nearestOpenableVersion: nearest } : {})
-	};
-}
-
-/** POST /api/projects/[project]/apps/builds/[version]/open and validate the returned typed intent. */
-export async function openCompareBuild(
-	options: CompareBuildOpenOptions
-): Promise<CompareBuildOpenResult> {
-	const projectId = options.projectId.trim();
-	const version = options.version.trim();
-	if (!projectId || !version) {
-		return {
-			ok: false,
-			reason: 'INVALID_RESPONSE',
-			message: 'Project and build version are required.'
-		};
-	}
-	const fetcher = options.fetcher ?? fetch;
-	const url = `/api/projects/${encodeURIComponent(projectId)}/apps/builds/${encodeURIComponent(version)}/open`;
-	try {
-		const response = await fetcher(url, {
-			method: 'POST',
-			headers: { 'content-type': 'application/json' },
-			credentials: 'same-origin',
-			redirect: 'error',
-			body: JSON.stringify({
-				expectedRevision: options.expectedRevision,
-				...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {})
-			})
-		});
-		if (!response.ok) return await parseOpenError(response);
-		const parsed = BUILD_OPEN_INTENT_SCHEMA.safeParse(await response.json());
-		if (!parsed.success || parsed.data.intent.projectId !== projectId) {
-			return { ok: false, reason: 'INVALID_RESPONSE', message: 'Build open response was invalid.' };
-		}
-		return { ok: true, intent: parsed.data.intent };
-	} catch {
-		return { ok: false, reason: 'UNAVAILABLE', message: 'Build open request failed.' };
+		return await fetchSources(projectId, options);
+	} catch (error) {
+		return options.signal?.aborted || isAbortError(error)
+			? cancelledResult()
+			: { ok: false, reason: 'UNAVAILABLE', message: 'Compare sources are currently unavailable.' };
 	}
 }
