@@ -2,7 +2,7 @@
 	"name": "preview-subject-1enbcy",
 	"goal": "Pair with only the live managed simulator preview actor",
 	"createdAt": "2026-12-20T09:32:11.002Z",
-	"updatedAt": "2026-12-20T09:33:16.192Z",
+	"updatedAt": "2026-12-20T09:36:39.578Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T09:36:25.408Z",
+			"evidence": "7ac93343adc failed the Swift precondition missing preview pairing actor."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T09:36:33.230Z",
+			"evidence": "df90f362a3a reads the live preview session on its own queue and restores the account-ended callback."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T09:36:39.578Z",
+			"evidence": "The unchanged Swift account examples passed at df90f362a3a."
 		},
 		{
 			"id": "siblings",
