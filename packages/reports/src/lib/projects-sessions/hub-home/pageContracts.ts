@@ -1,4 +1,4 @@
-import design from './hubContracts.json';
+import design from './hubContracts.json' with { type: 'json' };
 
 // The Opus page contract is a design declaration. Runtime availability belongs
 // to Explore and must never be inferred from the presence of a name here.
