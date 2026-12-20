@@ -185,6 +185,9 @@
 					{#each view.groups as group (group.kind)}
 						<hx-div class="hx-search-group" data-search-group={group.kind}>
 							<hx-h3 class="hx-search-group-title">{group.label}</hx-h3>
+							{#if (group.totalCount ?? 0) > group.items.length}
+								<hx-button type="button" class="hx-search-show-all" onclick={() => props.onKindPick?.(group.kind)}>Show all {group.totalCount}</hx-button>
+							{/if}
 							{#each group.items as item (`${item.kind}:${item.id}`)}
 								<hx-div
 									class="hx-search-row"
@@ -202,9 +205,7 @@
 				{/if}
 			</hx-div>
 
-			{#if view.quietNotice}
-				<hx-p class="hx-search-notice" role="status">{view.quietNotice}</hx-p>
-			{/if}
+			<hx-p class="hx-search-notice" role="status">{view.quietNotice ?? '↑ ↓ to choose · Enter to open · Esc to close'}</hx-p>
 		</hx-div>
 	</hx-div>
 {/if}

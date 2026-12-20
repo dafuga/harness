@@ -128,7 +128,8 @@ test('projects approved Hub snapshot kinds with exact routes and skips private c
 	expect(entries.find((e) => e.id === 't-101')?.route).toBe('/tasks?item=t-101');
 	expect(entries.find((e) => e.id === 'p-1')?.route).toBe('/plans?item=p-1');
 	expect(entries.find((e) => e.id === 'ag-1')?.route).toBe('/agents?item=ag-1');
-	expect(entries.find((e) => e.id === 'r-1')?.route).toBe('/reminders?item=r-1');
+	expect(entries.find((e) => e.id === 'r-1')?.route).toBe('/reminders?view=list&item=r-1');
+	expect(entries.find((e) => e.id === 's-1')?.route).toBe('/reminders?view=jobs&item=s-1');
 	expect(JSON.stringify(entries)).not.toContain('private-chat-secret-do-not-index');
 });
 

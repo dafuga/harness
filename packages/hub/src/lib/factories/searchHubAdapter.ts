@@ -8,7 +8,8 @@ import type {
 	HubSearchVaultName
 } from './searchHubAdapter.types';
 
-const itemRoute = (path: string, id: string) => `${path}?item=${encodeURIComponent(id)}`;
+const itemRoute = (path: string, id: string) =>
+	path.endsWith('&') ? `${path}item=${encodeURIComponent(id)}` : `${path}?item=${encodeURIComponent(id)}`;
 const toEntry = (
 	kind: SearchIndexEntry['kind'],
 	id: string,
@@ -88,10 +89,10 @@ function collectEntries(s: OwnerHomeSnapshot, ownerId: string, nowIso: string): 
 			projectItem('agents', a.id, '/agents', { title: a.name, project: a.name, subtitle: a.task || undefined, status: a.state, updatedAt: a.since, ownerId })
 		),
 		...(s.reminders ?? []).map((r) =>
-			projectItem('schedules', r.itemId, '/reminders', { title: r.title, project: r.project ?? undefined, subtitle: r.repeats ?? undefined, updatedAt: r.updatedAt, ownerId })
+			projectItem('schedules', r.itemId, '/reminders?view=list&', { title: r.title, project: r.project ?? undefined, subtitle: r.repeats ?? undefined, updatedAt: r.updatedAt, ownerId })
 		),
 		...[...s.scheduled, ...(s.overdue ?? [])].map((r) =>
-			projectItem('schedules', r.id, '/reminders', { title: r.title, project: r.agent ?? undefined, subtitle: r.scheduleText ?? undefined, updatedAt: r.at, ownerId })
+			projectItem('schedules', r.id, '/reminders?view=jobs&', { title: r.title, project: r.agent ?? undefined, subtitle: r.scheduleText ?? undefined, updatedAt: r.at, ownerId })
 		),
 		{ kind: 'settings' as const, id: 'settings-preferences', entry: { title: 'Settings', subtitle: 'Task layout and preferences', route: '/settings', ownerId, updatedAt: nowIso } }
 	];

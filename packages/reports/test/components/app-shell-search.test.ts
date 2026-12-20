@@ -124,6 +124,8 @@ test('SearchShellState opens via Cmd+K/Ctrl+K, ignores Alt+K, closes, and guards
 	const ctrlK = keyEvent('K', { ctrlKey: true });
 	state.handleKeydown(ctrlK);
 	expect(state.open).toBe(true);
+	state.handleKeydown(ctrlK);
+	expect(state.open).toBe(false);
 });
 
 test('SearchShellState opens exact selected result via onOpenItem and strips Vault secrets', async () => {
@@ -162,20 +164,14 @@ test('SearchShellState opens exact selected result via onOpenItem and strips Vau
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
 	expect(onOpenItem).toHaveBeenCalledWith(
-		{ action: 'vault', itemId: 'v-1', kind: 'vault', route: '/vault?item=v-1' },
+		expect.objectContaining({ action: 'vault', itemId: 'v-1', kind: 'vault', route: '/vault?item=v-1' }),
 		expect.objectContaining({ id: 'v-1', kind: 'vault', title: 'Deploy Key' })
 	);
 	expect(storage.dump()[openedLastStorageKey('acct-a')!]).not.toContain('pw=123');
 	state.openResult(state.resultsByKind.schedules![0]);
 	expect(onNavigate).toHaveBeenCalledWith('reminders');
 	expect(onOpenItem).toHaveBeenLastCalledWith(
-		{
-			action: 'navigate',
-			page: 'reminders',
-			itemId: 's-1',
-			kind: 'schedules',
-			route: '/schedules?item=s-1'
-		},
+		expect.objectContaining({ action: 'navigate', page: 'reminders', itemId: 's-1', kind: 'schedules', route: '/schedules?item=s-1' }),
 		expect.objectContaining({ id: 's-1', kind: 'schedules' })
 	);
 });

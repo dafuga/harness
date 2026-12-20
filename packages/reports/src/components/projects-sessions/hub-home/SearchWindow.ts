@@ -22,7 +22,9 @@ import type { HubPageId } from './hubPagesShell.types';
 import type {
 	SearchFilterOption,
 	SearchNavigationTarget,
-	SearchWindowDisplayState
+	SearchOpenHandlers,
+	SearchWindowDisplayState,
+	SearchWindowGroup
 } from './SearchWindow.types';
 
 export const DEFAULT_SEARCH_UNAVAILABLE_MESSAGE = 'Search is unavailable right now.';
@@ -121,13 +123,8 @@ export function resolveSearchWindowState(input: {
 		return emptyState('unavailable', unavailableText(input.unavailable), quietNotice);
 	if (input.loading) return emptyState('loading', DEFAULT_SEARCH_LOADING_MESSAGE, quietNotice);
 	if (text && groups.length > 0) {
-		return {
-			mode: 'results',
-			groups,
-			flatItems: groups.flatMap((g) => g.items),
-			emptyText: '',
-			quietNotice
-		};
+		const capped = capGroups(groups, kind);
+		return { mode: 'results', groups: capped, flatItems: capped.flatMap((g) => g.items), emptyText: '', quietNotice };
 	}
 	if (text) {
 		const msg = input.offlineFallback ? SEARCH_OFFLINE_EMPTY_NOTICE : SEARCH_NO_MATCHES_NOTICE;
@@ -140,6 +137,19 @@ export function resolveSearchWindowState(input: {
 	return emptyState('empty', DEFAULT_SEARCH_EMPTY_MESSAGE, quietNotice);
 }
 
+/** Returns true for `/` shortcut outside inputs, textareas, selects, or contenteditable. */
+export function isSearchSlashShortcut(event: {
+	key: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean;
+	target?: EventTarget | null;
+}): boolean {
+	if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return false;
+	const el = event.target as { closest?: (sel: string) => unknown } | null | undefined;
+	return !el?.closest?.('input,textarea,select,[contenteditable]');
+}
+function capGroups(groups: SearchResultGroup[], kind: SearchKindFilter): SearchWindowGroup[] {
+	if (kind !== 'all' || groups.length <= 1) return groups.map((g) => ({ ...g, totalCount: g.items.length }));
+	return groups.map((g) => ({ ...g, totalCount: g.items.length, items: g.items.slice(0, 4) }));
+}
 /** Moves the highlighted keyboard row index within [0, count - 1]. */
 export function moveActiveResultIndex(current: number, delta: number, count: number): number {
 	if (count <= 0) return -1;
@@ -187,12 +197,7 @@ export function resolveSearchNavigation(
 ): SearchNavigationTarget {
 	const itemId = String(item.id);
 	if (item.kind === 'vault') {
-		return {
-			action: 'vault',
-			itemId,
-			kind: 'vault',
-			route: `/vault?item=${encodeURIComponent(itemId)}`
-		};
+		return { action: 'vault', itemId, kind: 'vault', route: `/vault?item=${encodeURIComponent(itemId)}` };
 	}
 	const fallback = KIND_ROUTE_MAP[item.kind];
 	const route = safeInternalRoute(item, fallback.path);
@@ -201,18 +206,10 @@ export function resolveSearchNavigation(
 	const page = ROUTE_PAGE_MAP[segment] ?? fallback.page ?? 'home';
 	return { action: 'navigate', page, itemId, kind: item.kind, route };
 }
-
-/** Dispatches the exact selected search hit via host callbacks, falling back to page/vault navigation. */
+/** Dispatches the selected hit using host callbacks, falling back to page/vault navigation. */
 export function navigateSearchResult(
 	item: SearchResultItem | SearchOpenedItem,
-	callbacks: {
-		onNavigate: (page: HubPageId) => void;
-		onOpenVault?: () => void;
-		onOpenItem?: (
-			target: SearchNavigationTarget,
-			item: SearchResultItem | SearchOpenedItem
-		) => void;
-	}
+	callbacks: SearchOpenHandlers
 ): SearchNavigationTarget {
 	const target = resolveSearchNavigation(item);
 	callbacks.onOpenItem?.(target, item);
