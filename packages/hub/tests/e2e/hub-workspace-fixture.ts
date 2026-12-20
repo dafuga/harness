@@ -42,18 +42,48 @@ export async function discussPlan(page: Page, fixture: HomeFixture) {
 }
 
 export async function openTasks(page: Page) {
-	await page.getByRole('button', { name: /^Tasks(?: \d+)?$/ }).click();
+	await page
+		.getByRole('navigation')
+		.getByRole('button', { name: /^Tasks(?: \d+)?$/ })
+		.click();
+	// The phone puts the page heading in the banner, desktop in main.
+	await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
 }
 
 export async function workspacePage(
 	page: Page,
-	name: 'Plans' | 'Projects' | 'Schedules' | 'Settings'
+	name: 'Agents' | 'Plans' | 'Projects' | 'Schedules' | 'Settings'
 ) {
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
-	if (name !== 'Schedules' && (await tabs.isVisible()))
+	await expect(page.getByRole('navigation', { name: /^(Pages|Main tabs)$/ })).toBeVisible();
+	if (name !== 'Agents' && name !== 'Schedules' && (await tabs.isVisible()))
 		await tabs.getByText('More', { exact: true }).click();
 	await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
 	await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+}
+
+export async function openDialog(page: Page, title: 'Quota' | 'Projects') {
+	if (title === 'Quota') {
+		await page.getByRole('button', { name: /^Quota,/ }).click();
+	} else {
+		await workspacePage(page, 'Projects');
+		await page.getByRole('button', { name: 'Overview', exact: true }).click();
+	}
+	const dialog = page.getByRole('dialog', { name: title, exact: true });
+	await expect(dialog).toBeVisible();
+	return dialog;
+}
+
+export async function closeDialog(page: Page) {
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+export async function openChiefDetails(page: Page) {
+	await workspacePage(page, 'Agents');
+	const opener = page.getByRole('button', { name: 'Details for Chief of Staff', exact: true });
+	await opener.click();
+	return opener;
 }
 
 export async function discussPlanCard(page: Page, fixture: HomeFixture) {

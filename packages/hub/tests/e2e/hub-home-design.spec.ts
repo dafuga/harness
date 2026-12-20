@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { column } from './hub-home-click-through';
-import { discussPlanCard, openTasks, workspacePage } from './hub-workspace-fixture';
+import {
+	closeDialog,
+	discussPlanCard,
+	openDialog,
+	openChiefDetails,
+	openTasks,
+	workspacePage
+} from './hub-workspace-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 
 /** Design details of the header dialogs that the screenshot matrix does not assert. */
@@ -18,32 +25,12 @@ async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440
 	}
 	await page.goto('/');
 	await openTasks(page);
-	await expect(
-		page.getByRole('main').getByRole('heading', { name: 'Tasks', exact: true })
-	).toBeVisible();
 	return fixture;
 }
 
 async function quotaDetails(page: Page) {
 	await workspacePage(page, 'Settings');
 	return page.locator('[data-harness-component="settings-page"]');
-}
-
-async function openDialog(page: Page, title: 'Quota' | 'Projects') {
-	if (title === 'Quota') {
-		await page.getByRole('button', { name: /^Quota,/ }).click();
-	} else {
-		await workspacePage(page, 'Projects');
-		await page.getByRole('button', { name: 'Overview', exact: true }).click();
-	}
-	const dialog = page.getByRole('dialog', { name: title, exact: true });
-	await expect(dialog).toBeVisible();
-	return dialog;
-}
-
-async function closeDialog(page: Page) {
-	await page.keyboard.press('Escape');
-	await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
 test('an empty Home explains itself and offers one next step', async ({ page }) => {
@@ -92,7 +79,10 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 	await expect(quota.getByText(/^5-hour: \d+% left, resets \d\d:\d\d$/).first()).toBeVisible();
 	await workspacePage(page, 'Plans');
 	const plans = page.getByRole('region', { name: 'Plans' });
-	await expect.soft(plans.getByRole('status')).toContainText('4 open · 1 done');
+	await expect(plans.getByRole('status')).toHaveText('5 plans · 1 waiting for you');
+	const cards = plans.locator('[data-harness-component="plan-card"]');
+	await expect(cards.locator('[data-field="status"][data-status="done"]')).toHaveCount(1);
+	await expect(cards.locator('[data-field="status"]:not([data-status="done"])')).toHaveCount(4);
 	const projects = await openDialog(page, 'Projects');
 	await expect.soft(projects.locator('.po-totals')).toHaveText(/^6 projects( · \d+ apps)?$/);
 	await closeDialog(page);
@@ -119,9 +109,19 @@ test('an almost-out limit gets one callout with what, how much and the reset', a
 		expect(await plan.locator('.hh-q-callout').count()).toBeLessThanOrEqual(1);
 });
 
+for (const width of [390, 1440]) {
+	test(`Discuss opens the assigned agent from a plan at ${width}px`, async ({ page }) => {
+		const fixture = await home(page, 'default', width);
+		const opener = await discussPlanCard(page, fixture);
+		await expect(page.getByRole('region', { name: 'Chat with Chief of Staff' })).toBeVisible();
+		await closeDialog(page);
+		await expect(opener).toBeFocused();
+	});
+}
+
 test('the phone chat step names the agent in the dialog header', async ({ page }) => {
-	const fixture = await home(page, 'default', 390);
-	await discussPlanCard(page, fixture);
+	await home(page, 'default', 390);
+	await openChiefDetails(page);
 	const chat = page.getByRole('dialog').filter({
 		has: page.getByRole('heading', { name: 'Chief of Staff', exact: true })
 	});
@@ -187,17 +187,17 @@ test('an iPhone shows each computer name whole, with no hole above the numbers',
 	overview.machines = nodes.map((name) => ({ ...machine, name }));
 	await page.reload();
 	await openTasks(page);
-	const names = page.getByRole('list', { name: 'Computers' }).locator('.hb-meter-head strong');
+	const computers = page.getByRole('list', { name: 'Computers' });
+	await expect(computers).toBeVisible();
+	const names = computers.locator('[data-field="title"]');
 	await expect(names).toHaveCount(3);
 	const cut = (all: Element[]) =>
 		all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent);
 	expect(await names.evaluateAll(cut)).toEqual([]);
-	const hole = await page.evaluate(() => {
-		const heading = document.querySelector('.hs-page-head')!.getBoundingClientRect();
-		const numbers = document.querySelector('.hb-stat')!.getBoundingClientRect();
-		return numbers.top - heading.bottom;
-	});
-	expect(hole).toBeLessThanOrEqual(32);
+	const heading = await page.getByRole('banner').boundingBox();
+	const strip = page.getByRole('region', { name: 'Overall numbers' });
+	const numbers = await strip.getByRole('button', { name: /Sessions/ }).boundingBox();
+	expect(numbers!.y - heading!.y - heading!.height).toBeLessThanOrEqual(32);
 });
 
 test('Daniel can add a session he created so it is listed under Agents', async ({ page }) => {
@@ -205,7 +205,7 @@ test('Daniel can add a session he created so it is listed under Agents', async (
 	const [chief] = fixture.snapshot.agents;
 	fixture.snapshot.agents.push({ ...chief, id: 'mine', name: 'mine', question: null });
 	await page.reload();
-	const opener = await discussPlanCard(page, fixture);
+	const opener = await openChiefDetails(page);
 	const dialog = page.getByRole('dialog', { name: 'Agents', exact: true });
 	await expect(dialog.getByRole('button', { name: /Chief of Staff/ }).first()).toBeVisible();
 	await expect(dialog.getByRole('button', { name: /^mine/ })).toHaveCount(0);
