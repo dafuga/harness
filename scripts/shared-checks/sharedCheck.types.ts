@@ -72,7 +72,11 @@ export interface CheckPlan {
 export interface CheckObservation {
 	id: string;
 	key?: string;
-	source: 'executed' | 'local-cache' | 'shared-cache' | 'github-ci';
+	source: 'executed' | 'local-cache' | 'shared-cache' | 'github-ci' | 'not-run';
+	/** Set only when the check did not pass. */
+	verdict?: 'failed' | 'blocked';
+	shard?: string;
+	startedAt?: number;
 	ms?: number;
 	log?: string;
 	shardLogs?: string[];

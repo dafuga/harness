@@ -1,16 +1,15 @@
 // @harness-uid u_sbz3zzk4fx
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { checkKey, SharedCheckCache } from './checkCache';
-import { formatCheckFailure, runBatchedChecks } from './checkBatching';
+import { runBatchedChecks } from './checkBatching';
 import { finalizeCandidateOutcome } from './checkDefaultBranchFailure';
 import { routeNucCandidate } from './checkNucPublisher';
 import { currentCheckPlacement, nucEnabled } from './checkPrimaryDispatch';
-import { checkGit, inCheckWorktree } from './checkGit';
-import { runCheck } from './checkInvocation';
+import { inCheckWorktree } from './checkGit';
 import { withSharedCheckLease } from './checkLease';
-import { checkPlan, installCheckChromium, installCheckDependencies } from './checkPlanning';
+import { checkPlan } from './checkPlanning';
+import { runReleaseShards } from './checkReleaseShards';
+import { hasPendingBrowserWork, prepareSnapshot } from './checkSnapshot';
 import type { CheckQueue } from './checkQueue';
 import type { CheckFailure, CheckOutcome, CheckSnapshot } from './checkExecution.types';
 import { existingProof, refreshSharedProof } from './checkProof';
@@ -138,15 +137,6 @@ async function loadCandidatePlan(
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	return plan;
 }
-function hasPendingBrowserWork(
-	plan: CheckPlan,
-	satisfied: ReadonlyMap<string, CheckObservation>
-): boolean {
-	return (
-		plan.checks.some((check) => check.browser && !satisfied.has(check.id)) ||
-		Boolean(plan.setup?.some((check) => check.browser))
-	);
-}
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,
@@ -159,13 +149,11 @@ async function runCandidateChecks(
 			{ enabled: checkNeedsHeavyLane(plan), signal, loadWaitCapMs: workerLoadWaitCapMs },
 			async (env, beforeStart) => {
 				await beforeStart();
+				const base = { candidate, queue, signal, env, resources, beforeStart };
+				if (plan.mode === 'release')
+					return await runShardedPlan({ plan, satisfied }, base, cache, observed);
 				return await inCheckWorktree(candidate, queue.home, (directory) =>
-					runPlan(
-						{ plan, satisfied },
-						{ candidate, directory, queue, signal, env, resources, beforeStart },
-						cache,
-						observed
-					)
+					runPlan({ plan, satisfied }, { ...base, directory }, cache, observed)
 				);
 			}
 		);
@@ -175,44 +163,52 @@ async function runCandidateChecks(
 	}
 }
 
+// Shards share one machine, so each takes at most two workers and setup runs one shard at a time.
+async function runShardedPlan(
+	{ plan, satisfied }: { plan: CheckPlan; satisfied: ReadonlyMap<string, CheckObservation> },
+	base: Omit<CheckSnapshot, 'directory'>,
+	cache: SharedCheckCache,
+	observed: CheckObservation[]
+) {
+	const env = { HARNESS_SHARED_CHECK_MAX_WORKERS: '2', ...base.env };
+	let turn = Promise.resolve();
+	const failed = await runReleaseShards({
+		plan,
+		satisfied,
+		signal: base.signal,
+		cache,
+		observed,
+		open: (checks, run) =>
+			inCheckWorktree(base.candidate, base.queue.home, async (directory) => {
+				const setup = turn.then(() =>
+					prepareSnapshot({ ...plan, checks }, satisfied, { ...base, env, directory })
+				);
+				turn = setup.then(
+					() => undefined,
+					() => undefined
+				);
+				const prepared = await setup;
+				if (prepared.failed) throw new Error(prepared.failed.detail);
+				await run(prepared.snapshot);
+			})
+	});
+	publishChecks(cache, plan, observed, failed);
+	return failed;
+}
+
 async function runPlan(
 	{ plan, satisfied }: { plan: CheckPlan; satisfied: ReadonlyMap<string, CheckObservation> },
 	snapshot: CheckSnapshot,
 	cache: SharedCheckCache,
 	observed: CheckObservation[]
 ): Promise<CheckFailure | undefined> {
-	// GitHub Actions provisions the locked browser on its isolated runner before starting checks.
-	const provisionChromium =
-		snapshot.env.GITHUB_ACTIONS !== 'true' &&
-		hasPendingBrowserWork(
-			{ ...plan, checks: plan.checks.filter((check) => !check.e2eContainer) },
-			satisfied
-		);
-	const checkSnapshot = provisionChromium
-		? {
-				...snapshot,
-				env: {
-					...snapshot.env,
-					PLAYWRIGHT_BROWSERS_PATH: join(snapshot.queue.home, 'playwright-browsers')
-				}
-			}
-		: snapshot;
-	const setup = [
-		...(existsSync(join(snapshot.directory, 'bun.lock')) ? [installCheckDependencies] : []),
-		...(provisionChromium ? [installCheckChromium] : []),
-		...(plan.setup ?? [])
-	];
-	for (const check of setup) {
-		const result = await runCheck(checkSnapshot, check);
-		snapshot.signal.throwIfAborted();
-		if (result.status !== 'passed') return formatCheckFailure(check, result);
-		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
-	}
+	const prepared = await prepareSnapshot(plan, satisfied, snapshot);
+	if (prepared.failed) return prepared.failed;
 	let failed: CheckFailure | undefined;
 	try {
 		failed = await runBatchedChecks(
 			{ checks: plan.checks, satisfied },
-			checkSnapshot,
+			prepared.snapshot,
 			cache,
 			observed
 		);

@@ -37,7 +37,7 @@ function knownVitestArgs(args: string[]): boolean {
 	return (
 		prefix === 'bun x --no-install vitest run' ||
 		prefix.startsWith('bun x vitest run ') ||
-		args.join(' ') === 'bun run test:e2e'
+		/^bun run test:e2e(?: --shard=\d+\/\d+)?$/.test(args.join(' '))
 	);
 }
 
