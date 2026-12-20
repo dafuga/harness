@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
 	resolveFactoryConsumers,
-	isWiredApiFactory
+	isWiredApiFactory,
+	isWiredFactory
 } from '../../src/lib/explorer/readFactoryMetadata';
 
 for (const [name, route, source] of [
@@ -20,5 +21,29 @@ for (const [name, route, source] of [
 		expect(code).toMatch(new RegExp(name + '(?:\\.|\\()'));
 		expect(isWiredApiFactory(name)).toBe(true);
 		expect(resolveFactoryConsumers(name, 'hub-operations')).toContain(route);
+	});
+}
+
+const ui = 'reports/src/components/projects-sessions/hub-home/';
+const hub = 'hub/src/components/accounts-access/login-panel/';
+const job = 'tracker-hub/src/lib/projects-sessions/reviews-drafts/';
+for (const [name, consumer, file, call] of [
+	['SignInFactory', 'LoginPanel', hub + 'LoginPanel.svelte', 'signInState'],
+	['VaultFactory', 'VaultPage', ui + 'VaultPage.svelte', 'projectRequests'],
+	['VaultFactory', 'VaultRequest', ui + 'VaultRequest.svelte', 'VaultFactory'],
+	[
+		'NotificationsFactory',
+		'NotificationList',
+		ui + 'NotificationList.svelte',
+		'summarizeNotifications'
+	],
+	['DecisionsServerFactory', 'reviewedAsksJob', job + 'reviewedAsksJob.ts', 'planReviewedAsk']
+]) {
+	test(name + ' is invoked by ' + consumer, () => {
+		const code = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8');
+		expect(code).toContain('/' + name + (name === 'DecisionsServerFactory' ? '.review' : '') + "'");
+		expect(code).toContain(call + '(');
+		expect(isWiredFactory(name)).toBe(true);
+		expect(resolveFactoryConsumers(name, 'hub-operations')).toContain(consumer);
 	});
 }
