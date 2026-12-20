@@ -1,3 +1,6 @@
+import type { TestSpecification, Vitest } from 'vitest/node';
+import { scripts } from '../package.json';
+import { ReleaseSequencer } from '../vitest.config';
 import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test } from 'vitest';
@@ -169,4 +172,29 @@ test('stop and reject when the request is cancelled', async () => {
 		onRun: ({ id }) => id === 'build:kernel' && stop.abort(new Error('cancelled'))
 	});
 	await expect(run).rejects.toThrow('cancelled');
+});
+
+test('release E2E slices separate costly files and cover the same paths on every host', async () => {
+	const files = [
+		...(scripts['test:e2e'].match(/test\/[\w./-]+\.e2e\.test\.ts/g) ?? []),
+		'test/new.e2e.test.ts'
+	];
+	const slices: string[][] = [];
+	for (let index = 1; index <= 8; index++) {
+		const root = index % 2 ? '/mac' : '/nuc';
+		const sequencer = new ReleaseSequencer({
+			config: { root, shard: { index, count: 8 } }
+		} as Vitest);
+		const specs = files
+			.reverse()
+			.map((path) => ({ moduleId: root + '/' + path }) as TestSpecification);
+		const selected = await sequencer.shard(specs);
+		slices.push(selected.map((file) => file.moduleId.slice(root.length + 1)));
+	}
+	expect(slices.flat().sort()).toEqual(files.sort());
+	expect(slices.every((slice) => slice.length > 0)).toBe(true);
+	const heaviest = ['cli', 'game-cli', 'budget-performance', 'loop'].map((name) =>
+		slices.findIndex((slice) => slice.includes('test/' + name + '.e2e.test.ts'))
+	);
+	expect(new Set(heaviest).size).toBe(4);
 });
