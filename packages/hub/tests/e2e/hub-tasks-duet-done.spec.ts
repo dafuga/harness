@@ -57,6 +57,8 @@ async function checkBoardSizing(page: Page, phone: boolean) {
 		await expect(header).toBeHidden();
 		await expect(board.getByPlaceholder('Find a task')).toHaveCSS('font-size', '16px');
 		await expect(board.locator('.find')).toHaveCSS('height', '44px');
+		await expect(board.locator('[data-scope="work"]')).toHaveCSS('min-width', '44px');
+		expect(await board.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
 	} else {
 		await expect(header).toBeVisible();
 		await expect(header).toHaveCSS('font-size', '14px');
@@ -90,6 +92,7 @@ async function checkScopedBoard(page: Page, viewport: string) {
 		await page.setViewportSize({ width: 320, height: 700 });
 		await checkBoardSizing(page, true);
 		await captureScope(page, 'work-narrow');
+		await page.setViewportSize({ width: 390, height: 844 });
 	}
 	await board.locator('[data-scope="personal"]').click();
 	await expect(board.getByText(work)).toHaveCount(0);
