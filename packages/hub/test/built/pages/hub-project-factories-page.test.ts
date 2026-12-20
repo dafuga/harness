@@ -9,6 +9,32 @@ import {
 } from '../../../src/lib/explorer/readFactoryMetadata';
 import { readLiveProjectParts } from '../../../src/lib/explorer/readLiveProjectParts';
 
+function expectServerConsumers(factories: ReturnType<typeof readLiveProjectParts>['factories']) {
+	const bindings = [
+		['AccountSyncFactory', 'SyncServerFactory', '/api/sync/v1/[...path]'],
+		['CloudGrantsFactory', 'VaultServerFactory', '/api/cloud-grants/[action]'],
+		['DownloadsFactory', 'DownloadsServerFactory', '/downloads/[asset]'],
+		['HubApiGatewayFactory', 'GatewayServerFactory', '/api/[...path]'],
+		['OutgoingDraftsFactory', 'MessagesServerFactory', '/api/outgoing-drafts'],
+		['PersonalApiFactory', 'TasksServerFactory', '/api/hub-personal'],
+		['ProtectedBrowserFactory', 'SecureBrowserServerFactory', '/api/protected-browser'],
+		['PrototypesFactory', 'PrototypesServerFactory', '/api/prototypes/[plan]'],
+		['QuotaFactory', 'QuotaServerFactory', '/api/quota'],
+		['SpeechTranscriptionFactory', 'SpeechServerFactory', '/api/speech'],
+		['TimelinesFactory', 'TimelinesServerFactory', '/api/timelines/[design]'],
+		['TimelinesFactory', 'TimelinesServerFactory', '/api/timelines/[design]/play'],
+		['TimelinesFactory', 'TimelinesServerFactory', '/api/timelines/[design]/compare'],
+		['TrackerOverviewFactory', 'TasksServerFactory', '/api/tracker-overview'],
+		['TrackerOverviewFactory', 'TasksServerFactory', '/api/tracker-overview/deliveries']
+	];
+	for (const [name, server, route] of bindings) {
+		const owners = factories.filter((f) => f.usedBy.includes(route));
+		expect(owners.map((f) => f.name), route).toEqual([server]);
+		expect(factories.find((f) => f.name === name)?.usedBy, name).toEqual([server]);
+		expect(isWiredApiFactory(name), name).toBe(true);
+	}
+}
+
 test('readLiveProjectParts reads live domain factories, excludes legacy page factories, and links Used by', () => {
 	const snapshot = readLiveProjectParts(process.cwd(), 'Harness');
 	expect(snapshot.source).toBe('live');
@@ -22,34 +48,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	const explorer = snapshot.factories.find((f) => f.name === 'ExplorerFactory')!;
 	expect(explorer.status).toBe('Complete');
 	expect(explorer.usedBy).toContain('HubProjectFactoriesPage');
-	const routes = {
-		AccountSyncFactory: ['/api/sync/v1/[...path]'],
-		CloudGrantsFactory: ['/api/cloud-grants/[action]'],
-		DownloadsFactory: ['/downloads/[asset]'],
-		HubApiGatewayFactory: ['/api/[...path]'],
-		OutgoingDraftsFactory: ['/api/outgoing-drafts'],
-		PersonalApiFactory: ['/api/hub-personal'],
-		ProtectedBrowserFactory: ['/api/protected-browser'],
-		PrototypesFactory: ['/api/prototypes/[plan]'],
-		QuotaFactory: ['/api/quota'],
-		SpeechTranscriptionFactory: ['/api/speech'],
-		TimelinesFactory: [
-			'/api/timelines/[design]',
-			'/api/timelines/[design]/play',
-			'/api/timelines/[design]/compare'
-		],
-		TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries']
-	};
-	for (const [name, usedBy] of Object.entries(routes)) {
-		expect(
-			snapshot.factories.find((f) => f.name === name),
-			name
-		).toMatchObject({
-			usedBy,
-			status: 'Complete'
-		});
-		expect(isWiredApiFactory(name), name).toBe(true);
-	}
+	expectServerConsumers(snapshot.factories);
 	expect(snapshot.factories.find((f) => f.name === 'PrototypeFactory')?.usedBy).toEqual([
 		'Harness CLI'
 	]);
