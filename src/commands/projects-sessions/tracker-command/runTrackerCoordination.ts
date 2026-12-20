@@ -1,15 +1,18 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { createHash, randomUUID } from 'node:crypto';
-import { landingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
+import {
+	landingDecision,
+	replayRequest
+} from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { fetchNativeTracker } from './fetchNativeTracker';
-import { trackerLandingGit } from './trackerLandingGit';
+import { trackerLandingGit, trackerLandingRepository } from './trackerLandingGit';
 import { trackerLandPull, reconcileLanding } from './trackerLandPull';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 
 export function isTrackerCoordinationCommand(verb: string) {
-	return verb === 'land' || verb === 'claim';
+	return verb === 'land' || verb === 'claim' || verb === 'replay';
 }
 
 export async function runTrackerCoordination(args: string[], config: TrackerNodeConfig) {
@@ -19,6 +22,7 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 			await recordReceipt(config, words);
 			return 0;
 		}
+		if (action === 'replay') return await replay(config, id, words);
 		if (!id || !words.length)
 			throw new ExpectedCliError(
 				'Usage: tracker claim ITEM [--release | --replace] PATH... or tracker land ITEM PR'
@@ -95,6 +99,25 @@ async function claim(config: TrackerNodeConfig, id: string, words: string[]) {
 		...(run && { run: Number(run) })
 	});
 }
+
+async function replay(config: TrackerNodeConfig, action: string, words: string[]) {
+	const [id, base, ticket] = words;
+	if (words.length !== (action === 'freeze' ? 2 : 3)) throw new ExpectedCliError(replayUsage);
+	const req = replayRequest.safeParse({
+		action,
+		id,
+		base,
+		ticket: ticket ?? randomUUID(),
+		repo: await trackerLandingRepository(process.cwd(), new AbortController().signal)
+	});
+	if (!req.success) throw new ExpectedCliError(replayUsage);
+	const reply = await send(config, 'landing', req.data);
+	console.log(reply.reason);
+	if (reply.freezeTicket) console.log(`Replay ticket: ${reply.freezeTicket}`);
+	return reply.allowed ? 0 : 1;
+}
+
+const replayUsage = 'Usage: tracker replay freeze ITEM SHA | tracker replay thaw ITEM SHA TICKET';
 
 async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	const reconcile = words.length === 2 && words[1] === '--reconcile';

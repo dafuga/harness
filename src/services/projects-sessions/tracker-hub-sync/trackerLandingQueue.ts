@@ -1,5 +1,10 @@
 // @harness-uid u_jkomno4o5u
-import type { LandingDecision, LandingRequest, Entry } from './trackerLandingQueue.types';
+import type {
+	LandingDecision,
+	LandingRequest,
+	ReplayRequest,
+	Entry
+} from './trackerLandingQueue.types';
 import { observeTrackerWait } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
@@ -10,6 +15,12 @@ import {
 	receiptSchema,
 	recordLandingReceipt
 } from './trackerLandingReceipts';
+import { changeFreeze, readFreeze, replayRequest, replaySchema } from './trackerReplayFreeze';
+export {
+	replayRequest,
+	trackerReplayFreezeAlerts,
+	trackerReplayFreezeAlertKind
+} from './trackerReplayFreeze';
 
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 export const checkReceipt = z.object({
@@ -22,7 +33,7 @@ export const checkReceipt = z.object({
 	requestId: z.string().max(120).optional(),
 	recordedAt: z.int().nonnegative()
 });
-export const landingRequest = z.strictObject({
+export const mergeRequest = z.strictObject({
 	action: z.enum([
 		'wait',
 		'renew',
@@ -49,10 +60,12 @@ export const landingRequest = z.strictObject({
 	checkCount: z.int().positive().optional(),
 	requestId: z.string().max(120).optional()
 });
+export const landingRequest = z.union([mergeRequest, replayRequest]);
 export const landingDecision = z.object({
 	allowed: z.boolean(),
 	holders: z.array(z.string()).optional(),
 	reason: z.string(),
+	freezeTicket: z.uuid().optional(),
 	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish(),
 	receipt: checkReceipt.nullish()
 });
@@ -68,8 +81,7 @@ export function trackerLandingAuthority(
 	store: TrackerPersistenceService,
 	now: () => number = Date.now
 ) {
-	store.database.exec(schema);
-	store.database.exec(receiptSchema);
+	store.database.exec(schema + replaySchema + receiptSchema);
 	return (input: unknown, node: string): LandingDecision => {
 		const parsed = landingRequest.safeParse(input);
 		if (!parsed.success || !/^[\w.-]{1,80}$/.test(node) || !validActionFields(parsed.data))
@@ -77,7 +89,9 @@ export function trackerLandingAuthority(
 		const req = { ...parsed.data, repo: parsed.data.repo.toLowerCase() };
 		const time = now();
 		const decision = store.commitLocal<LandingDecision>(() =>
-			advance(store.database, req, node, time)
+			isReplayRequest(req)
+				? changeFreeze(store.database, req, time)
+				: advance(store.database, req, node, time)
 		);
 		if (req.action === 'wait')
 			observeTrackerWait(
@@ -95,7 +109,11 @@ export function trackerLandingAuthority(
 	};
 }
 
-function validActionFields(req: LandingRequest): boolean {
+const isReplayRequest = (req: LandingRequest | ReplayRequest): req is ReplayRequest =>
+	req.action === 'freeze' || req.action === 'thaw';
+
+function validActionFields(req: LandingRequest | ReplayRequest): boolean {
+	if (isReplayRequest(req)) return Boolean(req.id);
 	if (req.action === 'lookup-receipt' || req.action === 'record-receipt') return true;
 	return Boolean(req.id && req.pr);
 }
@@ -121,6 +139,8 @@ function advance(
 		db.prepare('DELETE FROM tracker_landing_queue WHERE ticket = ?').run(req.ticket);
 		return verdict(true, 'landing slot released');
 	}
+	const freeze = readFreeze(db, req.repo);
+	if (freeze) return verdict(false, `Landing frozen by ${freeze.id} at ${freeze.base}`);
 	return takePosition(db, req, { node, time }, entry);
 }
 

@@ -1,10 +1,16 @@
-import { contestedLanding } from '../../support/trackerLandingAuthority';
+import {
+	contestedLanding,
+	landingGitFixture,
+	landingQueueFixture
+} from '../../support/trackerLandingAuthority';
+import { measureWorkload } from '../../support/measureWorkload';
 import type { LandingRequest } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { randomUUID } from 'node:crypto';
-import { DatabaseSync } from 'node:sqlite';
-import { expect, test, vi, onTestFinished } from 'vitest';
-import { TrackerPersistenceService } from '../../../src/services/projects-sessions/TrackerPersistenceService';
-import { trackerLandingAuthority } from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
+import { expect, test } from 'vitest';
+import {
+	trackerLandingAuthority,
+	trackerReplayFreezeAlerts
+} from '../../../src/services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
 import {
 	reconcileLanding,
 	trackerLandPull
@@ -18,57 +24,9 @@ const base = '1'.repeat(40),
 const target = { repo: 'fixture/project', id: 'fixture123', pr: 123 };
 const { repo, id, pr } = target;
 const signal = new AbortController().signal;
-
-function queueFixture(node = 'hub') {
-	const db = new DatabaseSync(':memory:');
-	onTestFinished(() => db.close());
-	const store = new TrackerPersistenceService(db, node);
-	for (const itemId of [id, 'fixture456'])
-		store.appendLocal({ itemId, fields: { title: itemId, status: 'open' } });
-	let now = 1000;
-	return {
-		store,
-		port: trackerLandingAuthority(store, () => now),
-		advance: () => {
-			now += 130000;
-		}
-	};
-}
-function gitFixture(options: { headSha?: string; treeSha?: string; remote?: string } = {}) {
-	const commitSha = options.headSha ?? head;
-	const treeSha = options.treeSha ?? tree;
-	const original = { repo: options.remote ?? repo, branch: 'feature', sha: commitSha };
-	const open = {
-		headRefName: 'feature',
-		headRefOid: commitSha,
-		baseRefName: 'main' as const,
-		state: 'OPEN' as 'OPEN' | 'MERGED' | 'CLOSED',
-		isCrossRepository: false as const,
-		isDraft: false,
-		closingIssuesReferences: [],
-		mergeCommit: null as null | { oid: string }
-	};
-	let merged = false;
-	return {
-		checkout: vi.fn(async () => original),
-		defaultBranch: vi.fn(async () => 'main'),
-		base: vi.fn(async () => base),
-		tree: vi.fn(async () => treeSha),
-		rebase: vi.fn(async () => commitSha),
-		publish: vi.fn(async () => {}),
-		check: vi.fn(async () => ({ mode: 'focused' as const, checkCount: 1, tree: treeSha })),
-		factoryChanges: vi.fn(async () => false),
-		checkFactories: vi.fn(async () => {}),
-		pull: vi.fn(async () =>
-			merged ? { ...open, state: 'MERGED' as const, mergeCommit: { oid: squash } } : open
-		),
-		merge: vi.fn(async () => {
-			merged = true;
-			return '';
-		}),
-		verifyMerged: vi.fn(async () => {})
-	};
-}
+const queueFixture = (node = 'hub') => landingQueueFixture(id, node);
+const gitFixture = (options?: { headSha?: string; treeSha?: string; remote?: string }) =>
+	landingGitFixture({ repo, base, head, squash, tree }, options);
 test('the first ticket owns the repo across hosts and an uncertain merge never times out', () => {
 	const { port, advance } = queueFixture();
 	const a = { ...target, ticket: randomUUID() },
@@ -82,6 +40,51 @@ test('the first ticket owns the repo across hosts and an uncertain merge never t
 	expect(port({ ...a, action: 'inspect' }, 'first').pinned).toMatchObject({ base, head });
 	expect(port({ ...a, action: 'release' }, 'first').allowed).toBe(true);
 	expect(port({ ...b, action: 'wait' }, 'second').allowed).toBe(true);
+});
+test('a pinned replay excludes other landings across hosts until its owner thaws it', () =>
+	measureWorkload('service.projects-sessions-tracker-hub-sync', 'release-replay-freeze', () => {
+		const { port, advance } = queueFixture();
+		const landing = { id, pr, repo, ticket: randomUUID() };
+		const replay = { id, repo, ticket: randomUUID(), base };
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+		expect(port({ ...replay, action: 'freeze' }, 'second')).toMatchObject({
+			allowed: true,
+			freezeTicket: replay.ticket
+		});
+		expect(port({ ...replay, action: 'freeze', ticket: randomUUID() }, 'third')).toMatchObject({
+			allowed: true,
+			freezeTicket: replay.ticket
+		});
+		expect(
+			port({ ...landing, repo: 'other/project', ticket: randomUUID(), action: 'wait' }, 'first')
+				.allowed
+		).toBe(true);
+		expect(port({ ...replay, action: 'thaw', ticket: randomUUID() }, 'second').allowed).toBe(false);
+		expect(port({ ...landing, action: 'renew' }, 'first').reason).toContain('frozen');
+		expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(false);
+		expect(port({ ...replay, action: 'freeze', base: head }, 'third').allowed).toBe(false);
+		advance();
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(false);
+		expect(port({ ...replay, id: 'another123', action: 'thaw' }, 'third').allowed).toBe(false);
+		expect(port({ ...replay, action: 'thaw' }, 'third').allowed).toBe(true);
+		expect(port({ ...landing, action: 'wait' }, 'first').allowed).toBe(true);
+		expect(port({ ...landing, action: 'authorize', base, head }, 'first').allowed).toBe(true);
+		expect(port({ ...replay, action: 'freeze' }, 'second').reason).toContain('in flight');
+	}));
+test('a replay freeze raises one stable alert at 75 minutes until thaw', () => {
+	const { port, advance, clock, store } = queueFixture();
+	const request = { id, repo, ticket: randomUUID(), base };
+	port({ ...request, action: 'freeze' }, 'first');
+	const alerts = trackerReplayFreezeAlerts(store, clock);
+	advance(75 * 60_000 - 1);
+	expect(alerts()).toEqual([]);
+	advance(1);
+	const first = alerts();
+	expect(first).toMatchObject([{ item_id: id, kind: 'replay-freeze', at: clock() }]);
+	advance();
+	expect(trackerReplayFreezeAlerts(store, clock)()).toEqual(first);
+	port({ ...request, action: 'thaw' }, 'second');
+	expect(alerts()).toEqual([]);
 });
 test.each([2, 3])(
 	'main moving at read %i refuses the merge and frees the slot',

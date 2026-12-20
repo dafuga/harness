@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { trackerReplayFreezeAlertKind } from '../tracker-hub-sync/trackerLandingQueue';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
 import { slotAlertKinds } from './trackerSlotInvariants';
 import { launchWithoutRunKind } from './trackerWatchLaunchRequests';
@@ -12,7 +13,11 @@ import { stallAlertKind } from './trackerStallEvents';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
 const batchSize = 8;
-const immediateAlertKinds = new Set([urgentQueueAlertKind, stallAlertKind]);
+const immediateAlertKinds = new Set([
+	urgentQueueAlertKind,
+	stallAlertKind,
+	trackerReplayFreezeAlertKind
+]);
 /** Inbox alerts live for a week, so forgetting a receipt sooner would send its alert again. */
 const rememberedReceipts = 5000;
 
