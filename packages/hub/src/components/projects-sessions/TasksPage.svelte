@@ -25,6 +25,7 @@
 		onDone,
 		onReply,
 		onAddTask,
+		onScopeChange,
 		onUndoDone,
 		layout = 'board'
 	}: HubTasksDuetPageProps & { layout?: 'board' | 'list'; busy?: ReadonlySet<string> } = $props();
@@ -53,6 +54,7 @@
 					scope={active}
 					onChange={(s) => {
 						chosen = s;
+						onScopeChange?.(s);
 						project = null;
 						selectedId = null;
 					}}
@@ -81,7 +83,13 @@
 			onOpen={(task) => (selectedId = task.id)}
 			{onDone}
 		/>
-		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
+		<TaskBottomInput
+			mode="add"
+			disabled={!onAddTask}
+			placeholder={onAddTask ? undefined : 'Add a task… unavailable'}
+			draftKey={active}
+			onSubmit={onAddTask}
+		/>
 	</hx-main>
 	{#if detail.selectedTask}
 		<TaskDetailPane

@@ -16,7 +16,9 @@
 		type DuetTaskSectionId
 	} from '../components/tasks-duet/duetTasks.types';
 	import { resolveTaskDetail } from '../../lib/factories/TasksFactory';
-	import TaskBottomInput from '../components/tasks-duet/TaskBottomInput.svelte';
+	import TaskBottomInput, {
+		provideTaskDrafts
+	} from '../components/tasks-duet/TaskBottomInput.svelte';
 	import TaskDetailPane from '../components/tasks-duet/TaskDetailPane.svelte';
 	import TaskListSection from '../components/tasks-duet/TaskListSection.svelte';
 	import TaskRow from '../components/tasks-duet/TaskRow.svelte';
@@ -40,6 +42,7 @@
 		onReply
 	}: HubTasksDuetPageProps = $props();
 
+	provideTaskDrafts();
 	let scopeOverride = $state<DuetTaskScope | null>(null);
 	let idOverride = $state<string | null | undefined>(undefined);
 	let expanded = $state<Record<DuetTaskSectionId, boolean>>({
@@ -116,7 +119,13 @@
 				{#if undoBanner}
 					<TaskUndoToast taskId={undoBanner.taskId} title={undoBanner.title} onUndo={onUndoDone} />
 				{/if}
-				<TaskBottomInput mode="add" onSubmit={onAddTask} />
+				<TaskBottomInput
+					mode="add"
+					disabled={!onAddTask}
+					placeholder={onAddTask ? undefined : 'Add a task… unavailable'}
+					draftKey={activeScope}
+					onSubmit={onAddTask}
+				/>
 			</footer>
 		</section>
 	{/if}

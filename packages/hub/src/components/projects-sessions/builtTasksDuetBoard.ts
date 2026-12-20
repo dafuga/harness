@@ -171,7 +171,7 @@ export function boardCardToDuetTask(
 		project,
 		title: row.title,
 		summary: row.now ?? (project ? `Project: ${project}` : 'Tracked task.'),
-		scope: project.trim().toLowerCase() === 'personal' ? 'personal' : 'work',
+		scope: 'work',
 		section: mapped.section,
 		state: mapped.state,
 		stateLabel: mapped.label,
