@@ -136,7 +136,7 @@ export async function runTestFactoryE2e(
 	},
 	overrides: Pick<
 		E2eRunOptions,
-		'configPath' | 'budgetMode' | 'target' | 'artifactsDir' | 'taskId'
+		'configPath' | 'budgetMode' | 'target' | 'artifactsDir' | 'taskId' | 'workspace'
 	> = {}
 ): Promise<number> {
 	if (!kinds.has(kind)) throw new Error('Expected module, page, factory or component.');
@@ -168,12 +168,22 @@ export async function runTestFactoryE2e(
 		console.log(JSON.stringify({ kind, suite, runtime, hosts, check, executed: false }));
 		return 0;
 	}
+	if (config.credentials?.envFromVault.length)
+		throw new Error('Credentialed suites require a reviewed Vault adapter.');
+	if (
+		!check &&
+		overrides.workspace &&
+		suite === 'desktop-electron' &&
+		runtime === 'macos-vm' &&
+		config.suites[suite].fallbackRuntime === 'macos-host'
+	) {
+		const { runDesktopFallback } = await import('./checkWebPlacement');
+		return runDesktopFallback(overrides.workspace.args);
+	}
 	if (!check)
 		throw new Error(
 			'The ' + runtime + ' executor is unavailable. No container substitution was made.'
 		);
-	if (config.credentials?.envFromVault.length)
-		throw new Error('Credentialed suites require a reviewed Vault adapter.');
 	const { admitWebSuite } = await import('./checkWebPlacement');
 	if (!options.dryRun) await admitWebSuite(suite, kind, check.e2eContainer!.memoryMiB);
 	const { runE2eContainerSuite } =

@@ -13,6 +13,7 @@ export interface E2eDockerEndpoint {
 
 export interface E2eRunOptions {
 	focus?: string;
+	workspace?: { name: string; args: string[] };
 	suite: string;
 	configPath?: string;
 	profile?: E2eProfileName;

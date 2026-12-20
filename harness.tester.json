@@ -36,7 +36,14 @@
 		"desktop-electron": {
 			"runtime": "macos-vm",
 			"fallbackRuntime": "macos-host",
+			"command": ["bun", "run", "--cwd", "packages/desktop", "test:native"],
+			"target": "local"
+		},
+		"desktop-web": {
+			"runtime": "container",
 			"command": ["bun", "run", "--cwd", "packages/desktop", "test:e2e"],
+			"profile": "good-lte",
+			"browsers": ["chromium"],
 			"target": "local"
 		}
 	}
