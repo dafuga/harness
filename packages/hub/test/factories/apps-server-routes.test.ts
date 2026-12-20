@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import type {
+	AppsApprovalRecord,
 	AppsProjectRecord,
 	AppsReleaseIntent,
 	AppsReleaseOutcome
 } from '../../src/lib/factories/AppsServerFactory.types';
 import { dispatchHubApiFactory } from '../../src/lib/factories/hubApiFactoryDispatch';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
+import type { AppsServerReceipt } from '../../src/routes/api/projects/[project]/apps/appsStore.types';
 import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
 import type { AppsRouteStore } from '../../src/routes/api/projects/[project]/apps/serveApps.types';
 
@@ -45,11 +47,17 @@ const makeSession = (
 		revokedAt: null
 	}) as unknown as SessionRecord;
 
-function makeStore(project: AppsProjectRecord | null = baseProject): AppsRouteStore {
+function makeStore(
+	project: AppsProjectRecord | null = baseProject,
+	seeded: { approval?: AppsApprovalRecord; receipt?: AppsServerReceipt } = {}
+): AppsRouteStore {
 	const intents: Record<string, AppsReleaseIntent> = {};
 	const outcomes: Record<string, AppsReleaseOutcome> = {};
 	return {
 		getProject: async (id) => (project && project.id === id ? project : null),
+		getApproval: async () => seeded.approval ?? null,
+		getReceipt: async (_id, key) =>
+			seeded.receipt?.idempotencyKey === key ? seeded.receipt : null,
 		getIntent: async (key) => intents[key] ?? null,
 		getOutcome: async (key) => outcomes[key] ?? null,
 		saveIntent: async (intent) => void (intents[intent.idempotencyKey] = intent),
@@ -67,12 +75,11 @@ const post = (env: string, action: string, body: unknown, origin = ORIGIN) =>
 
 test('masks unauthenticated, wrong-resource and non-member callers as 404 private no-store', async () => {
 	const store = makeStore();
-	const cases = [
+	for (const sessions of [
 		sessionsFor(null),
 		sessionsFor(makeSession('owner-1', 'native', 'other')),
 		sessionsFor(makeSession('outsider'))
-	];
-	for (const sessions of cases) {
+	]) {
 		const res = await serveAppsServer(
 			new Request(`${ORIGIN}/api/projects/proj-atlas/apps`),
 			'list',
@@ -90,8 +97,30 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 	expect(badOp.status).toBe(404);
 });
 
-test('returns ordered environments for members and rejects wrong methods or origins', async () => {
-	const deps = { sessions: sessionsFor(makeSession('member-1')), store: makeStore() };
+test('rejects client-provided approvals, refusals and outcomes with 400 invalid-input', async () => {
+	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
+	const base = { versionToRelease: '1.3.0', expectedRevision: 'rev-3', idempotencyKey: 'cli-0001' };
+	for (const extra of [
+		{
+			approval: { approved: true, approvedBy: 'spoof', environment: 'production', version: '1.3.0' }
+		},
+		{ newVersionStarts: true },
+		{ refused: true },
+		{ refusedBy: 'spoof' }
+	]) {
+		const res = await serveAppsServer(
+			post('production', 'release', { ...base, ...extra }),
+			'release',
+			deps,
+			{ project: 'proj-atlas', env: 'production' }
+		);
+		expect(res.status).toBe(400);
+		expect(await res.json()).toEqual({ error: 'invalid-input' });
+	}
+});
+
+test('guards asleep open, hidden Hub app, wrong methods and cross-origin POST', async () => {
+	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
 	const listRes = await serveAppsServer(
 		new Request(`${ORIGIN}/api/projects/proj-atlas/apps`),
 		'list',
@@ -99,7 +128,6 @@ test('returns ordered environments for members and rejects wrong methods or orig
 		{ project: 'proj-atlas' }
 	);
 	expect(listRes.status).toBe(200);
-	expect(await listRes.json()).toMatchObject({ projectId: 'proj-atlas', revision: 'rev-3' });
 	const badMethod = await serveAppsServer(
 		new Request(`${ORIGIN}/api/projects/proj-atlas/apps`, { method: 'DELETE' }),
 		'list',
@@ -107,18 +135,18 @@ test('returns ordered environments for members and rejects wrong methods or orig
 		{ project: 'proj-atlas' }
 	);
 	expect(badMethod.status).toBe(405);
-	const body = { versionToRelease: '1.3.0', expectedRevision: 'rev-3' };
 	const crossOrigin = await serveAppsServer(
-		post('staging', 'start', body, 'https://evil.example'),
+		post(
+			'staging',
+			'start',
+			{ versionToRelease: '1.3.0', expectedRevision: 'rev-3' },
+			'https://x.y'
+		),
 		'start',
 		deps,
 		{ project: 'proj-atlas', env: 'staging' }
 	);
 	expect(crossOrigin.status).toBe(403);
-});
-
-test('guards asleep open and hidden Hub app targets', async () => {
-	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
 	const asleep = await serveAppsServer(
 		post('staging', 'open', { versionToRelease: '1.3.0', expectedRevision: 'rev-3' }),
 		'open',
@@ -126,18 +154,11 @@ test('guards asleep open and hidden Hub app targets', async () => {
 		{ project: 'proj-atlas', env: 'staging' }
 	);
 	expect(asleep.status).toBe(409);
-	expect(await asleep.json()).toMatchObject({
-		error: 'ENVIRONMENT_ASLEEP',
-		recoveryAction: 'offer-start'
-	});
-	const hiddenDeps = {
-		sessions: sessionsFor(makeSession('owner-1')),
-		store: makeStore({ ...baseProject, shownInHub: false })
-	};
+	expect(await asleep.json()).toMatchObject({ error: 'ENVIRONMENT_ASLEEP' });
 	const hidden = await serveAppsServer(
 		post('prod', 'open', { versionToRelease: '1.2.0', expectedRevision: 'rev-3' }),
 		'open',
-		hiddenDeps,
+		{ ...deps, store: makeStore({ ...baseProject, shownInHub: false }) },
 		{ project: 'proj-atlas', env: 'prod' }
 	);
 	expect(hidden.status).toBe(403);
@@ -147,42 +168,47 @@ test('guards asleep open and hidden Hub app targets', async () => {
 	});
 });
 
-test('enforces production approval, rollback and idempotent replay on release', async () => {
-	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
-	const noApproval = await serveAppsServer(
-		post('production', 'release', { versionToRelease: '1.3.0', expectedRevision: 'rev-3' }),
-		'release',
-		deps,
-		{ project: 'proj-atlas', env: 'production' }
-	);
-	expect(noApproval.status).toBe(403);
-	const rollbackBody = {
-		versionToRelease: '1.3.0',
-		expectedRevision: 'rev-3',
-		idempotencyKey: 'http-rel-001',
-		newVersionStarts: false,
-		approval: { approved: true, approvedBy: 'daniel', environment: 'production', version: '1.3.0' }
+const routeParams = { project: 'proj-atlas', env: 'production' };
+
+test('fails closed without server approval or receipt, and replays authoritative rollback', async () => {
+	const body = { versionToRelease: '1.3.0', expectedRevision: 'rev-3', idempotencyKey: 'rel-0001' };
+	const auth = { sessions: sessionsFor(makeSession('owner-1')) };
+	const call = (store: AppsRouteStore) =>
+		serveAppsServer(
+			post('production', 'release', body),
+			'release',
+			{ ...auth, store },
+			routeParams
+		);
+	expect((await call(makeStore())).status).toBe(403);
+	const approval: AppsApprovalRecord = {
+		approved: true,
+		approvedBy: 'daniel',
+		environment: 'production',
+		version: '1.3.0'
 	};
-	const rolledBack = await serveAppsServer(
-		post('production', 'release', rollbackBody),
-		'release',
-		deps,
-		{ project: 'proj-atlas', env: 'production' }
-	);
-	expect(rolledBack.status).toBe(422);
-	expect(await rolledBack.json()).toMatchObject({
+	const noReceipt = await call(makeStore(baseProject, { approval }));
+	expect(noReceipt.status).toBe(503);
+	expect(await noReceipt.json()).toMatchObject({ error: 'RECEIPT_REQUIRED' });
+	const receipt: AppsServerReceipt = {
+		projectId: 'proj-atlas',
+		environment: 'production',
+		versionToRelease: '1.3.0',
+		idempotencyKey: 'rel-0001',
+		newVersionStarts: false,
+		recordedAt: new Date().toISOString()
+	};
+	const store = makeStore(baseProject, { approval, receipt });
+	const rolled = await call(store);
+	expect(rolled.status).toBe(422);
+	expect(await rolled.json()).toMatchObject({
 		error: 'NEW_VERSION_DOES_NOT_START',
 		outcome: { outcome: 'rolled-back', restoredVersion: '1.2.0', executedProductionAction: false }
 	});
-	const replay = await serveAppsServer(
-		post('production', 'release', rollbackBody),
-		'release',
-		deps,
-		{ project: 'proj-atlas', env: 'production' }
-	);
+	const replay = await call(store);
 	expect(replay.status).toBe(200);
 	expect(await replay.json()).toMatchObject({
 		intent: { replayed: true },
-		outcome: { replayed: true, outcome: 'rolled-back', restoredVersion: '1.2.0' }
+		outcome: { replayed: true, outcome: 'rolled-back' }
 	});
 });

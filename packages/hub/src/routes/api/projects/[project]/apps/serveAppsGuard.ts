@@ -23,22 +23,10 @@ export const APPS_STATUS_BY_CODE: Record<AppsServerErrorCode, number> = {
 	NOT_LIVE: 409
 };
 
-const approvalSchema = z.strictObject({
-	approved: z.boolean(),
-	approvedBy: z.string().trim().min(1).max(120),
-	environment: z.string().trim().min(1).max(64),
-	version: z.string().trim().min(1).max(64),
-	approvedAt: z.string().trim().max(64).optional()
-});
-
 const actionBodySchema = z.strictObject({
 	versionToRelease: z.string().trim().min(1).max(64),
 	expectedRevision: z.string().trim().min(1).max(64),
-	approval: approvalSchema.optional(),
-	idempotencyKey: z.string().trim().min(8).max(128).optional(),
-	newVersionStarts: z.boolean().optional(),
-	refused: z.boolean().optional(),
-	refusedBy: z.string().trim().min(1).max(120).optional()
+	idempotencyKey: z.string().trim().min(8).max(128).optional()
 });
 
 export type { AppsActionBody };

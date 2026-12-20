@@ -1,17 +1,6 @@
-export interface AppsApprovalBody {
-	readonly approved: boolean;
-	readonly approvedBy: string;
-	readonly environment: string;
-	readonly version: string;
-	readonly approvedAt?: string;
-}
-
+/** Strict client request body: approvals, refusals and outcomes are server-authoritative only. */
 export interface AppsActionBody {
 	readonly versionToRelease: string;
 	readonly expectedRevision: string;
-	readonly approval?: AppsApprovalBody;
 	readonly idempotencyKey?: string;
-	readonly newVersionStarts?: boolean;
-	readonly refused?: boolean;
-	readonly refusedBy?: string;
 }
