@@ -146,22 +146,16 @@ export function workspaceCaptures(input: WorkspaceGallery) {
 	const images: Record<string, string> = {};
 	const state = 'Build ' + bundle.revision.slice(0, 12);
 	const sets = pages.map((page) => {
+		const screenshots: ExplorerPartScreenshots = {};
 		const captures = viewports.map((viewport) => {
 			const row = bundle.images.find((img) => img.page === page && img.viewport === viewport);
 			if (!row) throw new Error('Missing Hub capture for ' + page + ' ' + viewport);
 			images[row.file] = verifiedImage(input.directory, row);
-			return {
-				viewport,
-				path: '/api/explore/screenshot/' + row.file,
-				state,
-				bytes: row.bytes,
-				sha256: row.sha256
-			};
+			const path = '/api/explore/screenshot/' + row.file;
+			screenshots[viewport] = path;
+			return { viewport, path, state, bytes: row.bytes, sha256: row.sha256 };
 		});
-		return {
-			captures,
-			screenshots: { desktop: captures[0].path, phone: captures[1].path, tablet: captures[2].path }
-		};
+		return { captures, screenshots };
 	});
 	Object.assign(input.images, images);
 	return sets;
