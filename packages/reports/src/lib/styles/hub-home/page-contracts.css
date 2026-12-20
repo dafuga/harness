@@ -66,6 +66,7 @@
 	}
 	.page-contracts summary {
 		min-height: 36px;
+		padding-block: var(--hx-space-2);
 	}
 }
 .contract-sheet {
@@ -93,7 +94,7 @@
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: var(--hx-space-10) var(--hx-space-14);
+		gap: var(--hx-space-12);
 	}
 	.proj-head [data-action='open-app'] {
 		display: inline-flex;
@@ -142,6 +143,14 @@
 		outline-offset: var(--hx-space-1);
 	}
 	@media (max-width: 719px) {
+		.proj-summary {
+			flex: 1 1 120px;
+			min-width: 0;
+		}
+		.proj-head [data-action='open-app'] {
+			min-height: 42px;
+			flex: none;
+		}
 		.proj-find {
 			order: -1;
 			flex: 1 1 100%;
