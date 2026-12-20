@@ -14,27 +14,11 @@ import {
 	stalledRunWait,
 	stallProgressNotes
 } from './trackerRunStallProgress';
+import type { Progress, Running, StallTarget } from './trackerRunStalls.types';
 
 const minute = 60_000;
 const stalledKind = 'run-stall';
 const metaKey = 'tracker_run_stalls';
-type Running = {
-	id: number;
-	itemId: string;
-	cli: string;
-	tmux: string;
-	startedAt: number;
-	paneKey: string | null;
-};
-type Progress = {
-	at: number;
-	commit?: string;
-	pushed?: string;
-	pull?: string;
-	pullPolledAt?: number;
-	nudged?: boolean;
-};
-type StallTarget = { run: Running; item: TrackerItem; pane: WatchdogPane };
 
 export async function watchTrackerRunStalls(
 	{ store, driver }: { store: TrackerPersistenceService; driver: TrackerWatchdogPort },

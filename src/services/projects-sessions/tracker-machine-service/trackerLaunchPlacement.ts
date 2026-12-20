@@ -1,4 +1,5 @@
 import type {
+	PlacementCapacity,
 	TrackerPlacedLaunch,
 	TrackerFleetView,
 	TrackerPlacementReservation
@@ -116,8 +117,6 @@ function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | und
 		}
 	}
 }
-
-type PlacementCapacity = Parameters<typeof runnerAcceptsPlacement>[0]['capacity'];
 
 function museCapabilityReady(capacity: PlacementCapacity): boolean {
 	if (capacity?.museReady === false || capacity?.capabilities?.museKey === false) return false;

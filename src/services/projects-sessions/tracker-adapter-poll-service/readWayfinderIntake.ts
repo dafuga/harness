@@ -8,7 +8,11 @@ import type {
 import { applyTrackerIntakeEvent } from './applyTrackerIntakeEvents';
 import { planTrackerIntake } from './commitTrackerIntake';
 import { isWayfinderFrontier, planWayfinderTicket } from './planWayfinderTicket';
-import type { TrackerWayfinderMap, TrackerWayfinderTicket } from './readWayfinderIntake.types';
+import type {
+	LinkRow,
+	TrackerWayfinderMap,
+	TrackerWayfinderTicket
+} from './readWayfinderIntake.types';
 import { readTrackerIssues } from './readTrackerIntake';
 import { recordDuplicateIntake } from './trackerAdapterDuplicateIntake';
 import { assertTrackerPollActive } from './trackerAdapterPollError';
@@ -23,8 +27,6 @@ import {
 	holdAction,
 	routedAction
 } from './wayfinderState';
-
-type LinkRow = NonNullable<ReturnType<TrackerAdapterIntakeContext['repository']['link']>>;
 
 export function trackerIssueReader(source: TrackerAdapterSource) {
 	return source.type === 'wayfinder' ? readWayfinderIntake : readTrackerIssues;

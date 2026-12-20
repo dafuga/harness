@@ -1,19 +1,12 @@
 // @harness-uid u_xvkvfukw3p
 // @harness-uid u_relayhealth1
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
-import type { TrackerRelayConfig, TrackerRelayPort } from './trackerRelayHealth.types';
+import type { RelayState, TrackerRelayConfig, TrackerRelayPort } from './trackerRelayHealth.types';
 
 export const relayDownAlertKind = 'relay-down';
 const probeInterval = 60_000;
 const failuresBeforeRestart = 2;
 const downGrace = 3 * 60_000;
-
-interface RelayState {
-	failures: number;
-	downSince: number | null;
-	lastRestartAt: number | null;
-	restarts: number;
-}
 
 /**
  * End-to-end relay check. A live ssh process is not proof the forward carries traffic,
