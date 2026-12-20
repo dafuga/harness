@@ -77,22 +77,20 @@ async function mountPersonalMock(page: Page) {
 async function assertPageTitle(page: Page, name: string, phone: boolean) {
 	const title = page.getByRole('heading', { level: 1, name, exact: true });
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-	await expect(title).toBeVisible();
-	await expect(
-		page.locator('.hs-main').getByText(name, { exact: true }).filter({ visible: true })
-	).toHaveCount(1);
+	const panel = page.locator('.page-contracts');
 	const toolbar = page.locator('.hs-page-head');
-	await expect(toolbar.getByRole('heading', { level: 1 })).toHaveCount(phone ? 1 : 0);
-	if (phone) {
-		const disclosure = page.getByText('How this page is made');
-		await expect(disclosure).toBeVisible();
-		const bottom = await title.evaluate((node) => node.getBoundingClientRect().bottom);
-		expect(bottom).toBeLessThanOrEqual(
-			await disclosure.evaluate((node) => node.getBoundingClientRect().top)
-		);
-	}
+	const hidden = name === 'Home' && !phone;
+	await expect(panel.getByText('How this page is made')).toBeVisible();
+	await expect(toolbar.locator('h1')).toHaveCount(phone || hidden ? 1 : 0);
+	await expect(title).toHaveCSS('clip-path', hidden ? 'inset(50%)' : 'none');
+	const details = await panel.boundingBox();
+	const header = await toolbar.boundingBox();
+	if (phone) expect(header!.y + header!.height).toBeLessThanOrEqual(details!.y);
+	else expect(details!.y + details!.height).toBeLessThanOrEqual(header!.y);
+	if (hidden) return;
 	await expect(title).toBeInViewport({ ratio: 1 });
-	await expect(title).toHaveCSS('clip-path', 'none');
+	await expect(page.locator('.hs-main').getByText(name, { exact: true })).toHaveCount(1);
+	if (!phone) expect((await title.boundingBox())!.y).toBeGreaterThan(details!.y);
 }
 
 async function assertNoOverflow(page: Page) {
@@ -104,6 +102,7 @@ async function assertNoOverflow(page: Page) {
 
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	for (const [route, title, control] of [
+		['home', 'Home', 'Show work, personal or both'],
 		['tasks', 'Tasks', 'Find a task'],
 		['reminders', 'Schedules', 'Schedule view']
 	] as const) {
@@ -115,6 +114,10 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await page.goto(`/?page=${route}`);
 			await expect(page.getByLabel(control, { exact: true })).toBeVisible({ timeout: 45000 });
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+			await expect(page.getByRole('button', { name: /^Quota,/ })).toBeVisible();
+			await expect(page.getByRole('group', { name: 'Show work, personal or both' })).toBeVisible();
+			await expect(page.locator(route === 'home' ? '.oh-heading p' : '.head .sub')).toBeVisible();
+			if (route === 'home') await expect(page.locator('.oh-heading h2')).toHaveText(/^Good /);
 			await page.evaluate(() => document.fonts.ready);
 			await shot(page, `${route}-header-${size}`, false);
 			await assertPageTitle(page, title, size === 'phone');
@@ -174,7 +177,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 				.first()
 				.click();
 
-			// Navigate to Reminders calendar.
 			await nav.getByRole('button', { name: /Schedules/ }).click();
 			await page.getByRole('button', { name: 'Calendar', exact: true }).click();
 			await expect(
@@ -183,14 +185,12 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await assertNoOverflow(page);
 			await shot(page, `calendar-both-${size}-${scheme}`);
 
-			// Navigate to Agents page.
 			await nav.getByRole('button', { name: /^Agents/ }).click();
 			const dadCard = page.getByRole('button', { name: 'Open chat with Dad' });
 			await expect(dadCard).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `agents-both-${size}-${scheme}`);
 
-			// Open Dad chat overlay -> chess board visible -> send move Nf3 -> Draft Send card appears.
 			await dadCard.click();
 			const overlay = page.locator('[data-harness-component="personal-chat-overlay"]');
 			await expect(overlay).toBeVisible();
