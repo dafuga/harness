@@ -206,6 +206,8 @@ for (const width of [390, 768, 1440]) {
 		expect(action.x + action.width).toBeLessThanOrEqual(width);
 		expect(Math.abs(action.y + action.height / 2 - caption.y - caption.height / 2)).toBeLessThan(2);
 		await open.press('Enter');
-		await expect(page.getByText(question, { exact: true }).first()).toBeVisible();
+		const detail = page.getByRole('region', { name: agent.name + ' needs you' });
+		await expect(detail).toBeVisible();
+		await expect(detail).toContainText(question);
 	});
 }
