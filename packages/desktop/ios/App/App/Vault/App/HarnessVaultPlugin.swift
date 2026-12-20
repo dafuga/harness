@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-/// Opens the native Vault or reports a pending request count. No request details or entries leave native views.
+/// Opens the native Vault and exposes only confirmed counts. No request details or entries leave native views.
 @objc(HarnessVaultPlugin)
 class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "HarnessVaultPlugin"
@@ -16,15 +16,9 @@ class HarnessVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     static let screenIdentifier = "harness-vault"
 
     @objc func pendingCount(_ call: CAPPluginCall) {
-        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
-            let alerts = delivered.filter {
-                $0.request.identifier == "pending-review" || BrokerPushTarget(userInfo: $0.request.content.userInfo) != nil
-            }.count
-            Task { @MainActor in
-                let tracked = if #available(iOS 17.0, *) { VaultNotifications.shared.pendingCount } else { 0 }
-                call.resolve(["count": max(tracked, alerts)])
-            }
-        }
+        // Delivered alerts outlive decisions. View-scoped polls cannot confirm
+        // all queues here, so omit the optional count instead of guessing zero.
+        call.resolve([:])
     }
 
     @objc func open(_ call: CAPPluginCall) {
