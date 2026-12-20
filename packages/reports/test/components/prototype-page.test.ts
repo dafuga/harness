@@ -132,3 +132,22 @@ test('a refreshed review honors the chosen image only while it is still publishe
 		expect(pressed).toBe(available ? 'Home · desktop' : 'Home · phone');
 	}
 });
+
+test('the header identifies a shared build once and distinct states stay visible', () => {
+	const version = 'Build 18ea41941408';
+	const images = ['desktop', 'phone', 'tablet'].map((viewport) => ({
+		state: version,
+		viewport,
+		sha256: 'c'.repeat(64),
+		bytes: 100
+	}));
+	const review = { images, messages: [], consumers: [], image: vi.fn() };
+	const labels = () => {
+		const props = { review, title: 'Home', version };
+		const html = render(PrototypeCanvas, { props }).body;
+		return Array.from(html.matchAll(/<button[^>]*aria-pressed[^>]*>([^<]+)/g), (m) => m[1]);
+	};
+	expect(labels()).toEqual(['desktop', 'phone', 'tablet']);
+	images[2].state = 'After';
+	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
+});
