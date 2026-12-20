@@ -8,10 +8,12 @@ import {
 	runIsolated,
 	type IsolatedResult
 } from '../../src/utils/reports-media/run-isolated/runIsolated';
-import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
 import { publishNucOffer } from './checkLease';
 import { trustedCheckRemote } from './checkCache';
 import type { CheckSnapshot } from './checkExecution.types';
+import { parseTrackerPlacement } from './checkPrimaryHostCapacity';
+import { acquireHostGateLease, selectPrimaryDispatchHost } from './checkPrimaryHostLeases';
+import type { HostDispatchGate } from './checkPrimaryHostCapacity.types';
 import { backgroundArguments, isDedicatedRunner, validNucJob } from './checkScheduling';
 import { hasUnsafeCheckCleanup } from './checkTimeouts';
 import { isRootUnitCheck, unitShard, unsafeShardCleanup } from './checkUnitWorkers';
@@ -94,21 +96,18 @@ function canDispatch(candidate: CandidateTree, check: SharedCheck): boolean {
 	);
 }
 
-function primaryFits(): boolean {
+function primaryFits(partKey = 'test:unit', gate?: HostDispatchGate): boolean {
+	if (gate?.placement)
+		return selectPrimaryDispatchHost(partKey, gate.placement, gate).host === primary;
 	const placement = spawnSync(tracker, ['place', '--kind', 'build', '--json'], {
 		encoding: 'utf8',
 		timeout: 2_500,
 		maxBuffer: 64 * 1024,
 		stdio: ['ignore', 'pipe', 'ignore']
 	});
-	try {
-		const result = JSON.parse(placement.stdout) as TrackerPlacement;
-		return (
-			placement.status === 0 && result.ranked.some(({ node, fits }) => node === primary && fits)
-		);
-	} catch {
-		return false;
-	}
+	if (placement.status !== 0) return false;
+	const parsed = parseTrackerPlacement(placement.stdout);
+	return Boolean(parsed && selectPrimaryDispatchHost(partKey, parsed, gate).host === primary);
 }
 
 function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {
@@ -185,17 +184,28 @@ export function nucEnabled(home: string): boolean {
 
 export async function runNuc(
 	home: string,
-	job: CandidateTree & { signature: string; owner?: string; expected: string },
+	job: CandidateTree & {
+		signature: string;
+		owner?: string;
+		expected: string;
+		hostGate?: HostDispatchGate;
+	},
 	nonce: string,
 	signal: AbortSignal
 ) {
 	signal.throwIfAborted();
-	const { repo, base, commit, tree, signature, owner, expected } = job;
+	const { repo, base, commit, tree, signature, owner, expected, hostGate } = job;
 	if (!owner || !validNucJob([base, commit, tree, nonce, signature])) return undefined;
 	const expires = Date.now() + 900_000;
 	const enabled = () =>
 		!signal.aborted && Date.now() < expires && nucEnabled(home) && trustedCheckRemote(repo);
 	if (!enabled()) return undefined;
-	const offer = { base, commit, tree, nonce, signature, owner, expires };
-	return (await publishNucOffer(repo, offer, expected, enabled)) ? expected : undefined;
+	const gate = await acquireHostGateLease('dcnuc3', hostGate);
+	if (!gate.ok) return undefined;
+	try {
+		const offer = { base, commit, tree, nonce, signature, owner, expires };
+		return (await publishNucOffer(repo, offer, expected, enabled)) ? expected : undefined;
+	} finally {
+		gate.release();
+	}
 }

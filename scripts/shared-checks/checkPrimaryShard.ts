@@ -15,6 +15,7 @@ import { unitShard, unitTestCommand, unsafeShardCleanup } from './checkUnitWorke
 import { hasUnsafeCheckCleanup, rootUnitTimeoutMs } from './checkTimeouts';
 import type { CandidateTree, CheckPlan } from './sharedCheck.types';
 import type { CheckSnapshot } from './checkExecution.types';
+import type { CapacityDecision } from './checkPrimaryHostCapacity.types';
 
 async function primaryShard(signal: AbortSignal): Promise<number> {
 	const [commit, tree] = process.argv.slice(2);
@@ -102,9 +103,11 @@ function acceptsNucWork() {
 
 export async function nucWorker(
 	signal: AbortSignal,
-	args = process.argv.slice(3)
+	args = process.argv.slice(3),
+	admit?: () => CapacityDecision | Promise<CapacityDecision>
 ): Promise<number> {
 	if (!acceptsNucWork() || !validNucJob(args)) return 75;
+	if (admit && !(await admit()).admitted) return 75;
 	const [base, commit, tree, nonce, signature] = args;
 	const repo = checkRepository(process.cwd());
 	if (!trustedCheckRemote(repo)) return 75;
