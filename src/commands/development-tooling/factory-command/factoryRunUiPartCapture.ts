@@ -94,7 +94,11 @@ async function observe(
 	page: Page,
 	part: string,
 	[width, height]: number[],
-	{ fixture, mount }: { fixture: boolean; mount?: Parameters<typeof verifyPageContent>[3] }
+	{
+		fixture,
+		mount,
+		pageSlot
+	}: { fixture: boolean; pageSlot: boolean; mount?: Parameters<typeof verifyPageContent>[3] }
 ) {
 	await uiStage('viewport-' + width, () => page.setViewportSize({ width, height }));
 	await uiStage('navigate-' + width, () =>
@@ -108,32 +112,40 @@ async function observe(
 	}
 	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
 	if (mount) await verifyPageContent(page, part, width, mount);
+	const bounds = pageSlot
+		? await uiStage('slot-' + width, () => page.locator('[data-page-slot]').boundingBox())
+		: undefined;
+	requireProof(!pageSlot || bounds, 'Missing page slot');
 	const bytes = await uiStage('screenshot-' + width, () =>
 		page.screenshot({ type: 'png', timeout: 10000 })
 	);
 	const facts = mediaFacts(bytes, 'image/png');
 	requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
-	return { width, height, bytes, sha256: hash(bytes) };
+	return { width, height, bytes, sha256: hash(bytes), ...(bounds ? { bounds } : {}) };
 }
 
 export async function captureUiPart(
 	page: Page,
 	part: string,
-	fixture: boolean,
+	options: boolean | { fixture: boolean; pageSlot?: boolean },
 	mount?: Parameters<typeof verifyPageContent>[3]
 ) {
-	const sizes = fixture
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+	const { fixture, pageSlot = false } =
+		typeof options === 'boolean' ? { fixture: options } : options;
+	const sizes =
+		fixture || pageSlot
+			? [
+					[1440, 900],
+					[768, 1024],
+					[390, 844]
+				]
+			: [
+					[1440, 844],
+					[390, 844]
+				];
 	const shots = [];
-	for (const size of sizes) shots.push(await observe(page, part, size, { fixture, mount }));
+	for (const size of sizes)
+		shots.push(await observe(page, part, size, { fixture, mount, pageSlot }));
 	return shots;
 }
 
