@@ -2,7 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { getContext,type Snippet } from 'svelte';
-	import DetailPanel from './DetailPanel.svelte';
+	import SpotPicker from './SpotPicker.svelte';
+ import DetailPanel from './DetailPanel.svelte';
 	import PartContract from './PartContract.svelte';
 	import {
 		projectComposition,type ProjectComposition,pageParts,
@@ -38,7 +39,8 @@
 	let selected = $state<PagePart>();
 	let ideas = $state(false);
 	let origin = $state<HTMLElement>();
-	let dialog = $state<HTMLDialogElement>();
+	let contractBody=$state<HTMLElement>();
+ let dialog = $state<HTMLDialogElement>();
 	$effect(() => {
 		if (dialog && !dialog.open) dialog.showModal();
 	});
@@ -112,12 +114,13 @@
 					returnFocusTo={origin}
 					onClose={close}
 				>
-					<hx-p>{selected.description}</hx-p>
+					<hx-div bind:this={contractBody}><hx-p>{selected.description}</hx-p>
 					<PartContract
 						contract={selected.contract}
 						factory={selected.id.endsWith('Factory')}
 						usedBy={consumersOf(selected.id)}
-					/>
+     /></hx-div>
+     {#snippet footer()}{#if selected}{#key selected.id}<SpotPicker projectId="harness" partId={selected.id} body={contractBody}/>{/key}{/if}{/snippet}
 				</DetailPanel>
 			{:else if ideas}
 				<DetailPanel

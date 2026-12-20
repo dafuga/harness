@@ -16,9 +16,10 @@
 		send,
 		resolve,
 		resolvedThreadIds = [],
-		canResolve
+		canResolve,onThread
 	}: {
-		review: Review;
+		review: Review | Pick<Review,'messages'|'comment'>;
+ onThread?: (thread:string)=>void;
 		replying?: string;
 		target?: ReviewTarget;
 		pick?: (next?: ReviewTarget, threadId?: string) => void;
@@ -99,7 +100,9 @@
 			{#if root.target && !review.comment}
 				<hx-button type="button" onclick={() => pick?.(root.target ?? undefined,thread.id)}>Show {root.target.state} · {root.target.viewport}</hx-button>
 			{/if}
-			{#if review.comment && !isResolved}
+			{#if onThread && !isResolved}
+ <hx-button type="button" disabled={sending||Boolean(draft.trim())} onclick={()=>onThread?.(thread.id)}>Reply</hx-button>
+ {:else if review.comment && !isResolved}
 				<hx-div class="row">
 					<hx-button
 						type="button"
@@ -141,7 +144,7 @@
 			action={replying ? 'Send reply' : sendToSession ? 'Send to session' : 'Send comment'}
 			maxlength={12000}
 		/>
-	{:else}<hx-p class="meta">This design is read-only.</hx-p>{/if}
+	{:else if !onThread}<hx-p class="meta">This design is read-only.</hx-p>{/if}
 </hx-div>
 
 <style>

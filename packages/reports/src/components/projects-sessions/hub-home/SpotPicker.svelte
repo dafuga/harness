@@ -9,6 +9,7 @@
 	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import type { AppCommentsLoadOptions } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 	import type { AppEnvironmentComments } from './AppPage.types';
+	import CommentList from './CommentList.svelte';
 	import MessageBox from './MessageBox.svelte';
 	import CommentBadge from './CommentBadge.svelte';
 	import { untrack } from 'svelte';
@@ -29,6 +30,15 @@
 	let picking = $state(untrack(() => initial));
 	let target = $state('');
 	let draft = $state('');
+	let thread = $state<string>();
+	function reply(id: string) {
+		if (sending || draft.trim()) return;
+		thread = id;
+		target = 'Reply';
+		picking = true;
+		status = '';
+		error = '';
+	}
 	let sending = $state(false);
 	let error = $state('');
 	let status = $state('');
@@ -99,13 +109,14 @@
 	async function send() {
 		if (!scope || sending || !target || !draft.trim()) return;
 		const { environment } = scope;
-		const text = target + ' — ' + draft.trim();
+		const text = thread ? draft.trim() : target + ' — ' + draft.trim();
 		const signature = JSON.stringify([
 			projectId,
 			partId,
 			scope.revision,
 			environment.id,
 			environment.version,
+			thread,
 			text
 		]);
 		if (previous !== signature) {
@@ -125,14 +136,16 @@
 					text,
 					environmentId: environment.id,
 					version: environment.version,
-					sendToSession: true
+					threadId: thread,
+					sendToSession: !thread
 				}
 			});
 			previous = '';
 			picking = false;
 			draft = '';
 			target = '';
-			status = 'Sent to session';
+			status = thread ? 'Reply sent' : 'Sent to session';
+			thread = undefined;
 			refresh++;
 		} catch {
 			error = 'Delivery unconfirmed. Try again.';
@@ -144,7 +157,13 @@
 
 <hx-div data-part="SpotPicker">
 	{#if show}
-		{#each comments?.messages ?? [] as m (m.id)}<hx-p>{m.text}</hx-p>{/each}
+		<CommentList
+			review={{ messages: [...(comments?.messages ?? [])] }}
+			{draft}
+			{sending}
+			{send}
+			onThread={reply}
+		/>
 	{/if}
 	<hx-div class="pf-row">
 		<CommentBadge count={comments?.openCount ?? 0} open={() => (show = !show)} />
@@ -163,13 +182,17 @@
 				<hx-button type="button" onclick={() => (target = 'Whole item')}>Whole item</hx-button>
 			{:else}
 				<hx-strong>{target}</hx-strong>
-				<hx-button type="button" disabled={sending} onclick={() => (target = '')}>Pick again</hx-button>
+				{#if !thread}<hx-button type="button" disabled={sending} onclick={() => (target = '')}
+						>Pick again</hx-button
+					>{/if}
 			{/if}
 			<hx-button
 				type="button"
 				disabled={sending}
 				onclick={() => {
 					picking = false;
+					thread = undefined;
+					draft = '';
 					target = '';
 					error = '';
 				}}>Cancel</hx-button
@@ -181,7 +204,7 @@
 			bind:value={draft}
 			label="What should change?"
 			placeholder="What should change?"
-			action="Send to session"
+			action={thread ? 'Send reply' : 'Send to session'}
 			{send}
 			{sending}
 			maxlength={3800}
