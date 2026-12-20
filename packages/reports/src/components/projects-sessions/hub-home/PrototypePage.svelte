@@ -7,6 +7,7 @@
 	import type {
 		Review,
 		ReviewReader,
+		ReviewTarget,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypeCanvas from './PrototypeCanvas.svelte';
@@ -15,6 +16,31 @@
 		$props();
 	let review = $state.raw<Review>();
 	let replying = $state<string>();
+	let target = $state<ReviewTarget>();
+	let index = $state(0);
+	function change(next: number) {
+		if (next === index) return;
+		index = next;
+		target = undefined;
+		replying = undefined;
+	}
+	function pick(next?: ReviewTarget, threadId?: string) {
+		if (sending) return;
+		if (next && review) {
+			const found = review.images.findIndex(
+				(image) =>
+					image.sha256 === next.imageSha256 &&
+					image.state === next.state &&
+					image.viewport === next.viewport
+			);
+			if (found < 0) return;
+			index = found;
+		}
+		replying = threadId;
+		target = next;
+		comments = true;
+		notice = '';
+	}
 	let draft = $state('');
 	let sending = $state(false);
 	let notice = $state('');
@@ -25,6 +51,7 @@
 		review = undefined;
 		try {
 			review = await read(selection);
+			if (!review.images[index]) index = 0;
 		} catch {
 			error = true;
 		}
@@ -38,7 +65,8 @@
 		if (!post || !text || sending) return;
 		sending = true;
 		try {
-			const state = await post(text, crypto.randomUUID(), replying);
+			const state = await post(text, crypto.randomUUID(), replying, replying ? undefined : target);
+			target = undefined;
 			draft = '';
 			replying = undefined;
 			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
@@ -76,11 +104,19 @@
 			<hx-button type="button" onclick={refresh}>Reload</hx-button>
 		{:else if review}
 			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} title={selection.part} />
+				<PrototypeCanvas
+					{review}
+					{index}
+					{target}
+					{pick}
+					{change}
+					{sending}
+					title={selection.part}
+				/>
 				{#if comments}
 					<hx-section class="oh-group" aria-label="Comments">
 						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-						<CommentList {review} bind:replying bind:draft {sending} {send} />
+						<CommentList {review} {replying} {target} {pick} bind:draft {sending} {send} />
 					</hx-section>
 				{/if}
 			</hx-div>
