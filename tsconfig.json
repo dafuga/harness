@@ -1,6 +1,15 @@
 {
 	"compilerOptions": {
 		"target": "ES2022",
+		"lib": [
+			"ES2022",
+			"ES2024.Collection",
+			"DOM",
+			"WebWorker.ImportScripts",
+			"ScriptHost",
+			"DOM.Iterable",
+			"DOM.AsyncIterable"
+		],
 		"module": "ESNext",
 		"moduleResolution": "Bundler",
 		"strict": true,
@@ -15,5 +24,10 @@
 			"$shared/*": ["./packages/reports/src/components/*"]
 		}
 	},
-	"include": ["src/**/*.ts", "test/**/*.ts", "deploy/vault/setup/sh.d.ts"]
+	"include": [
+		"src/**/*.ts",
+		"test/**/*.ts",
+		"deploy/vault/setup/sh.d.ts",
+		"packages/hub/src/app.d.ts"
+	]
 }
