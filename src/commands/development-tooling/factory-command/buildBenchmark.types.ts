@@ -143,6 +143,8 @@ export interface BenchmarkInvocationRecord {
 	command?: string[];
 	suite?: string;
 	moduleIds: string[];
+	historyFiles?: string[];
+	revisionVerified?: boolean;
 	status: 'passed' | 'unmeasured' | 'failed';
 	exitCode?: number | null;
 	durationMs?: number;

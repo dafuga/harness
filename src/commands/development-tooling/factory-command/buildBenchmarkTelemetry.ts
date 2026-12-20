@@ -9,6 +9,7 @@ import {
 	buildTargetMetricsSchema,
 	COMMIT_SHA_RE,
 	safeIdSchema,
+	safePageIdSchema,
 	safeRelativePathSchema
 } from './buildBenchmarkSchema';
 import type { BenchmarkManifestModule } from './buildBenchmark.types';
@@ -21,7 +22,7 @@ export const benchmarkManifestModuleSchema = z.strictObject({
 export const benchmarkMeasurementRequestV1Schema = z.strictObject({
 	version: z.literal(1),
 	kind: z.enum(['page', 'component', 'feature']),
-	pageId: safeIdSchema,
+	pageId: safePageIdSchema,
 	commit: z.string().regex(COMMIT_SHA_RE),
 	device: z.enum(['desktop', 'tablet', 'mobile', 'build']),
 	isolated: z.literal(true),
@@ -33,7 +34,7 @@ export const benchmarkTelemetryV1Schema = z.strictObject({
 	version: z.literal(1),
 	runId: safeIdSchema.optional(),
 	commit: z.string().regex(COMMIT_SHA_RE),
-	pageId: safeIdSchema,
+	pageId: safePageIdSchema,
 	device: z.enum(['desktop', 'tablet', 'mobile', 'build']).optional(),
 	recordedAt: z.string().datetime({ offset: true }).optional(),
 	isolated: z.literal(true),

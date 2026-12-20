@@ -8,6 +8,7 @@ import {
 	mergeBuildBudgets,
 	normalizeTargetMetrics,
 	safeIdSchema,
+	safePageIdSchema,
 	safeRelativePathSchema
 } from './buildBenchmarkSchema';
 import {
@@ -141,8 +142,9 @@ export function evaluateBuildBenchmark(
 		moduleResults.map((m) => m.metrics),
 		input.pageMetrics
 	);
+	const pageId = safePageIdSchema.parse(input.pageId);
 	const pageResult = evaluateTargetBudget(
-		{ scope: 'page', targetId: safeIdSchema.parse(input.pageId) },
+		{ scope: 'page', targetId: pageId },
 		pageMetrics,
 		budgets.page ?? {}
 	);
@@ -151,7 +153,7 @@ export function evaluateBuildBenchmark(
 		version: 1,
 		runId: safeIdSchema.parse(input.runId),
 		commit,
-		pageId: safeIdSchema.parse(input.pageId),
+		pageId,
 		recordedAt: input.recordedAt ?? new Date().toISOString(),
 		device: input.device ?? 'build',
 		source: input.source ?? 'unmeasured',

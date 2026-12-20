@@ -1,32 +1,37 @@
 // @harness-uid u_kw7hf3onif
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import {
-	aggregateHistoryRows,
 	assertBuildBenchmarkPassed,
 	buildBenchmarkModuleInputSchema,
 	buildCallTimingSchema,
 	buildTargetMetricsSchema,
 	dedupeCalls,
-	e2eHistoryRowV1Schema,
 	evaluateBuildBenchmark,
 	loadBuildBudgetsFile,
 	mergeBuildBudgets
 } from './buildBenchmark';
 import { writeBenchmarkJson } from './buildBenchmarkExec';
 import {
+	mergeBenchmarkModules,
+	readHistoryJsonlRows,
+	selectHistoryBundle,
+	type HistoryBundleMatch
+} from './buildBenchmarkHistory';
+import {
 	buildMeasurementRequest,
 	discoverManifestModules,
 	resolveGeneratedBuildCommit,
+	resolveIsolatedContainerSuite,
 	runIsolatedTestFactoryMeasurement,
 	type BenchmarkRunnerDeps
 } from './buildBenchmarkRunner';
-import { COMMIT_SHA_RE } from './buildBenchmarkSchema';
 import type {
 	BenchmarkInvocationRecord,
+	BenchmarkManifestModule,
 	BuildBenchmarkBudgetsV1,
 	BuildBenchmarkModuleInput,
 	BuildBenchmarkResultV1,
@@ -37,9 +42,7 @@ import type {
 } from './buildBenchmark.types';
 
 export { bindBenchmarkStep, recordFactoryStepTiming } from './factoryRunUiBenchmarkBind';
-
 const DEFAULT_BUDGETS_FILE = 'harness.build.budgets.json';
-
 function badRequest(message: string): never {
 	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });
 }
@@ -51,28 +54,18 @@ function resolveBudgets(root: string, request: FactoryJsonRecord): BuildBenchmar
 	return existsSync(file) ? mergeBuildBudgets(loadBuildBudgetsFile(file)) : mergeBuildBudgets();
 }
 
-/** Read and strictly validate 70v4h3 E2E history v1 JSONL rows matching `commit` and `pageId`. */
+/** Read and strictly validate PR #2696 / 70v4h3 E2E history v1 JSONL rows matching `commit` and `pageId`. */
 export function readMatchingHistoryMetrics(
 	historyPath: string,
-	match: { commit: string | null; pageId: string; device?: E2eHistoryRowV1['device'] }
+	match: Omit<HistoryBundleMatch, 'modules'>
 ): { metrics: BuildTargetMetrics; matchedRows: number } | null {
-	if (!match.commit || !COMMIT_SHA_RE.test(match.commit)) return null;
-	if (!existsSync(historyPath)) badRequest('Benchmark history file not found');
-	if (lstatSync(historyPath).isSymbolicLink()) {
-		badRequest('Refusing symlinked benchmark history file');
-	}
-	const rows = readFileSync(historyPath, 'utf8')
-		.split(/\r?\n/)
-		.filter((line) => line.trim().length > 0)
-		.map((line) => e2eHistoryRowV1Schema.parse(JSON.parse(line)))
-		.filter(
-			(row) =>
-				row.commit === match.commit &&
-				row.pageId === match.pageId &&
-				(match.device === undefined || row.device === match.device)
-		);
-	if (rows.length === 0) return null;
-	return { metrics: aggregateHistoryRows(rows), matchedRows: rows.length };
+	const { pageMetrics, matchedPageRows } = selectHistoryBundle(
+		readHistoryJsonlRows(historyPath),
+		match
+	);
+	return pageMetrics && matchedPageRows > 0
+		? { metrics: pageMetrics, matchedRows: matchedPageRows }
+		: null;
 }
 
 const parseExtraCalls = (request: FactoryJsonRecord): BuildCallTiming[] =>
@@ -101,38 +94,39 @@ interface VerifiedEvidence {
 function readHistoryEvidence(
 	historyPath: string,
 	request: FactoryJsonRecord,
-	commit: string | null,
-	pageId: string
+	ctx: {
+		commit: string | null;
+		pageId: string;
+		suite?: string;
+		manifestModules: BenchmarkManifestModule[];
+	}
 ): VerifiedEvidence {
 	const extraCalls = parseExtraCalls(request);
 	const device = request.device as E2eHistoryRowV1['device'] | undefined;
-	const matched = readMatchingHistoryMetrics(historyPath, { commit, pageId, device });
-	const modules = parseInputModules(request);
-	const base = { modules, device: device ?? ('build' as const) };
+	const bundle = selectHistoryBundle(readHistoryJsonlRows(historyPath), {
+		commit: ctx.commit,
+		pageId: ctx.pageId,
+		suite: ctx.suite,
+		device,
+		modules: ctx.manifestModules
+	});
+	const modules = mergeBenchmarkModules(bundle.modules, parseInputModules(request));
+	const hasAny = bundle.matchedPageRows > 0 || modules.length > 0;
 	const invocation: BenchmarkInvocationRecord = {
 		runner: 'history-v1',
 		isolated: true,
-		commit,
-		pageId,
-		moduleIds: modules.map((m) => m.targetId),
-		status: matched ? 'passed' : 'unmeasured',
-		...(matched ? {} : { reason: 'NO_MATCHING_HISTORY_ROWS' })
+		commit: ctx.commit,
+		pageId: ctx.pageId,
+		moduleIds: ctx.manifestModules.map((m) => m.targetId),
+		status: hasAny ? 'passed' : 'unmeasured',
+		...(hasAny ? {} : { reason: 'NO_MATCHING_HISTORY_ROWS' })
 	};
-	if (!matched) {
-		return {
-			...base,
-			source: 'unmeasured',
-			pageMetrics: { calls: dedupeCalls(extraCalls) },
-			invocation
-		};
-	}
+	const calls = dedupeCalls([...(bundle.pageMetrics?.calls ?? []), ...extraCalls]);
 	return {
-		...base,
-		source: 'history-v1',
-		pageMetrics: {
-			...matched.metrics,
-			calls: dedupeCalls([...matched.metrics.calls, ...extraCalls])
-		},
+		source: hasAny ? 'history-v1' : 'unmeasured',
+		pageMetrics: bundle.pageMetrics ? { ...bundle.pageMetrics, calls } : { calls },
+		modules,
+		device: device ?? 'build',
 		invocation
 	};
 }
@@ -185,17 +179,19 @@ async function resolveEvidence(
 	const expectedModules = manifestModules.map((m) => m.targetId);
 	const historyPath = request['benchmark-history'] ?? request.historyPath;
 	if (typeof historyPath === 'string' && historyPath.trim()) {
-		const evidence = readHistoryEvidence(historyPath, request, commit, pageId);
+		const suite = resolveIsolatedContainerSuite(root, request);
+		const evidence = readHistoryEvidence(historyPath, request, {
+			commit,
+			pageId,
+			suite,
+			manifestModules
+		});
 		return { commit, pageId, expectedModules, evidence };
 	}
 	const direct = readDirectEvidence(request, { commit, pageId, expectedModules });
 	if (direct) return { commit, pageId, expectedModules, evidence: direct };
 	const req = buildMeasurementRequest(root, request, commit, manifestModules);
-	const history = deps?.readHistory ?? readMatchingHistoryMetrics;
-	const measured = await runIsolatedTestFactoryMeasurement(root, req, outDir, {
-		...deps,
-		readHistory: history
-	});
+	const measured = await runIsolatedTestFactoryMeasurement(root, req, outDir, deps);
 	const calls = dedupeCalls([...measured.calls, ...parseExtraCalls(request)]);
 	return {
 		commit,
@@ -205,7 +201,7 @@ async function resolveEvidence(
 	};
 }
 
-/** Enforce v1 budgets via isolated TestFactory auto-measurement or matching 70v4h3 history. */
+/** Enforce v1 budgets via isolated TestFactory PR #2696 page-speed output or explicit history. */
 export async function runUiBenchmark(
 	root: string,
 	request: FactoryJsonRecord,

@@ -1,24 +1,31 @@
 // @harness-uid u_kw7hf3onif
-import { execFile } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFile, execFileSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import type {
 	BenchmarkInvocationRecord,
 	BenchmarkMeasurementRequestV1,
 	BuildBenchmarkModuleInput,
-	BuildBenchmarkResultV1,
-	BuildTargetMetrics,
-	E2eHistoryRowV1
+	BuildBenchmarkResultV1
 } from './buildBenchmark.types';
-import { benchmarkTelemetryV1Schema, readJsonNoSymlink } from './buildBenchmarkTelemetry';
+import {
+	pageHistoryDirectory,
+	readNewHistoryBundle,
+	snapshotHistoryFiles,
+	type HistoryBundleResult
+} from './buildBenchmarkHistory';
+import { benchmarkTelemetryV1Schema } from './buildBenchmarkTelemetry';
 
 const execFileAsync = promisify(execFile);
 
-export type BenchmarkHistoryReader = (
-	historyPath: string,
-	match: { commit: string | null; pageId: string; device?: E2eHistoryRowV1['device'] }
-) => { metrics: BuildTargetMetrics; matchedRows: number } | null;
+export type IsolatedCliExecutor = (opts: {
+	cwd: string;
+	cliEntry: string;
+	args: string[];
+	env: Record<string, string | undefined>;
+}) => Promise<void>;
 
 function badRequest(message: string): never {
 	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });
@@ -50,62 +57,114 @@ export function writeBenchmarkJson(outDir: string | undefined, file: string, dat
 	writeFileSync(join(outDir, file), JSON.stringify(data, null, 2) + '\n');
 }
 
-export function readBenchmarkOutEvidence(
-	outDir: string | undefined,
-	req: BenchmarkMeasurementRequestV1,
-	readHistory?: BenchmarkHistoryReader
-) {
-	if (!outDir || !isAbsolute(outDir)) return null;
-	const telemetryFile = join(outDir, 'benchmark-telemetry.json');
-	if (existsSync(telemetryFile)) {
-		return validateTelemetryForRequest(readJsonNoSymlink(telemetryFile, 'telemetry file'), req);
+function gitRun(cwd: string, args: string[]): { status: number; stdout: string } {
+	try {
+		const stdout = execFileSync('git', ['--no-replace-objects', ...args], {
+			cwd,
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'pipe'],
+			timeout: 15_000,
+			env: { PATH: process.env.PATH, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1' }
+		});
+		return { status: 0, stdout: stdout.trim() };
+	} catch (err) {
+		const status = (err as { status?: unknown } | null)?.status;
+		return { status: typeof status === 'number' ? status : 1, stdout: '' };
 	}
-	const historyFile = join(outDir, 'e2e-history.jsonl');
-	if (!existsSync(historyFile) || !readHistory) return null;
-	const device = req.device === 'build' ? undefined : req.device;
-	const matched = readHistory(historyFile, { commit: req.commit, pageId: req.pageId, device });
-	if (!matched) return null;
+}
+
+/**
+ * PR #2696 only measures `HEAD` of a clean checkout. Ensure `harness test e2e` executes in a
+ * clean checkout pinned strictly to the generated build revision `commit` (never `planCommit`).
+ */
+export function prepareCleanRevisionCheckout(
+	root: string,
+	commit: string
+): { cwd: string; cleanup: () => void } {
+	const verified = gitRun(root, ['rev-parse', '--verify', `${commit}^{commit}`]);
+	if (verified.status !== 0 || verified.stdout !== commit) {
+		badRequest('Generated build revision is not present locally');
+	}
+	const head = gitRun(root, ['rev-parse', '--verify', 'HEAD']);
+	const clean = gitRun(root, ['diff', '--quiet', 'HEAD', '--']).status === 0;
+	if (head.status === 0 && head.stdout === commit && clean) {
+		return { cwd: root, cleanup: () => {} };
+	}
+	const dir = mkdtempSync(join(tmpdir(), 'harness-bench-rev-'));
+	const added = gitRun(root, ['worktree', 'add', '--detach', dir, commit]);
+	if (added.status !== 0) {
+		rmSync(dir, { recursive: true, force: true });
+		badRequest('Could not check out generated build revision in detached worktree');
+	}
+	const checkHead = gitRun(dir, ['rev-parse', '--verify', 'HEAD']);
+	const checkClean = gitRun(dir, ['diff', '--quiet', 'HEAD', '--']).status === 0;
+	if (checkHead.status !== 0 || checkHead.stdout !== commit || !checkClean) {
+		gitRun(root, ['worktree', 'remove', '--force', dir]);
+		rmSync(dir, { recursive: true, force: true });
+		badRequest('Detached benchmark checkout did not match generated build revision');
+	}
 	return {
-		source: 'history-v1' as const,
-		pageMetrics: matched.metrics,
-		modules: [] as BuildBenchmarkModuleInput[],
-		calls: matched.metrics.calls,
-		device: req.device
+		cwd: dir,
+		cleanup: () => {
+			gitRun(root, ['worktree', 'remove', '--force', dir]);
+			rmSync(dir, { recursive: true, force: true });
+		}
 	};
 }
 
-export async function execIsolatedHarnessTest(
+export async function runPageSpeedSuite(
 	root: string,
 	req: BenchmarkMeasurementRequestV1,
 	command: string[],
-	outDir?: string
-) {
+	opts?: { historyDir?: string; execCli?: IsolatedCliExecutor }
+): Promise<{
+	exitCode: number;
+	durationMs: number;
+	reason?: string;
+	bundle: HistoryBundleResult;
+	historyFiles: string[];
+	revisionVerified: boolean;
+}> {
+	const historyDir = opts?.historyDir ?? pageHistoryDirectory();
+	const before = snapshotHistoryFiles(historyDir);
+	const checkout = prepareCleanRevisionCheckout(root, req.commit);
 	const startedAt = performance.now();
-	const env = {
-		PATH: process.env.PATH,
-		HOME: process.env.HOME,
-		HARNESS_TEST_COMMIT: req.commit,
-		HARNESS_TEST_PAGE_ID: req.pageId,
-		HARNESS_TEST_MODULES: JSON.stringify(req.modules.map((m) => m.targetId)),
-		...(outDir && isAbsolute(outDir) ? { HARNESS_TEST_OUTPUT: outDir } : {})
-	};
+	let exitCode = 0;
+	let reason: string | undefined;
 	try {
-		await execFileAsync(process.execPath, [resolve(root, 'src/index.ts'), ...command.slice(1)], {
-			cwd: root,
-			timeout: 900_000,
-			env
-		});
-		const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
-		return { exitCode: 0, durationMs, reason: undefined };
+		const candidate = resolve(checkout.cwd, 'src/index.ts');
+		const cliEntry = existsSync(candidate) ? candidate : resolve(root, 'src/index.ts');
+		const env: Record<string, string | undefined> = {
+			PATH: process.env.PATH,
+			HOME: process.env.HOME
+		};
+		const args = command.slice(1);
+		if (opts?.execCli) {
+			await opts.execCli({ cwd: checkout.cwd, cliEntry, args, env });
+		} else {
+			await execFileAsync(process.execPath, [cliEntry, ...args], {
+				cwd: checkout.cwd,
+				timeout: 900_000,
+				env
+			});
+		}
 	} catch (err) {
 		const code = (err as { code?: unknown } | null)?.code;
-		const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
-		return {
-			exitCode: typeof code === 'number' ? code : 1,
-			durationMs,
-			reason: 'ISOLATED_TEST_FACTORY_FAILED'
-		};
+		exitCode = typeof code === 'number' ? code : 1;
+		reason = 'ISOLATED_TEST_FACTORY_FAILED';
+	} finally {
+		checkout.cleanup();
 	}
+	const durationMs = Math.max(0, Math.round(performance.now() - startedAt));
+	const device = req.device === 'build' ? undefined : req.device;
+	const { bundle, historyFiles } = readNewHistoryBundle(historyDir, before, {
+		commit: req.commit,
+		pageId: req.pageId,
+		suite: req.suite,
+		device,
+		modules: req.modules
+	});
+	return { exitCode, durationMs, reason, bundle, historyFiles, revisionVerified: true };
 }
 
 export function unmeasuredOutcome(

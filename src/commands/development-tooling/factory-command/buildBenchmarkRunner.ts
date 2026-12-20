@@ -3,14 +3,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import {
-	execIsolatedHarnessTest,
-	readBenchmarkOutEvidence,
+	runPageSpeedSuite,
 	unmeasuredOutcome,
 	validateTelemetryForRequest,
 	writeBenchmarkJson,
-	type BenchmarkHistoryReader
+	type IsolatedCliExecutor
 } from './buildBenchmarkExec';
-import { COMMIT_SHA_RE, safeIdSchema } from './buildBenchmarkSchema';
+import { COMMIT_SHA_RE, safeIdSchema, safePageIdSchema } from './buildBenchmarkSchema';
 import { discoverManifestModules, readJsonNoSymlink } from './buildBenchmarkTelemetry';
 import type {
 	BenchmarkInvocationRecord,
@@ -28,7 +27,8 @@ export type BenchmarkMeasureFn = (
 
 export interface BenchmarkRunnerDeps {
 	measure?: BenchmarkMeasureFn;
-	readHistory?: BenchmarkHistoryReader;
+	historyDir?: string;
+	execCli?: IsolatedCliExecutor;
 }
 
 const optText = (v: unknown): string | undefined =>
@@ -105,7 +105,7 @@ export function buildMeasurementRequest(
 	if (!commit || !COMMIT_SHA_RE.test(commit)) {
 		badRequest('Cannot measure without a generated build revision SHA');
 	}
-	const pageId = safeIdSchema.parse(optText(request.pageId) ?? optText(request.name) ?? 'page');
+	const pageId = safePageIdSchema.parse(optText(request.pageId) ?? optText(request.name) ?? 'page');
 	const suite = resolveIsolatedContainerSuite(root, request);
 	return {
 		version: 1,
@@ -135,6 +135,18 @@ function suiteCommand(req: BenchmarkMeasurementRequestV1): string[] | undefined 
 	];
 }
 
+function invocationMeta(req: BenchmarkMeasurementRequestV1, command?: string[]) {
+	return {
+		runner: 'test-factory' as const,
+		isolated: true,
+		commit: req.commit,
+		pageId: req.pageId,
+		moduleIds: req.modules.map((m) => m.targetId),
+		...(req.suite ? { suite: req.suite } : {}),
+		...(command ? { command } : {})
+	};
+}
+
 async function runWithDepsMeasure(
 	measure: BenchmarkMeasureFn,
 	req: BenchmarkMeasurementRequestV1,
@@ -149,19 +161,34 @@ async function runWithDepsMeasure(
 	};
 }
 
-function invocationMeta(req: BenchmarkMeasurementRequestV1, command?: string[]) {
+function buildSuiteOutcome(
+	meta: Omit<BenchmarkInvocationRecord, 'status' | 'exitCode' | 'durationMs' | 'reason'>,
+	req: BenchmarkMeasurementRequestV1,
+	run: Awaited<ReturnType<typeof runPageSpeedSuite>>
+) {
+	const hasAny = run.bundle.matchedPageRows > 0 || run.bundle.modules.length > 0;
+	const missingStatus = run.exitCode === 0 ? 'unmeasured' : 'failed';
+	const inv: BenchmarkInvocationRecord = {
+		...meta,
+		historyFiles: run.historyFiles,
+		revisionVerified: run.revisionVerified,
+		status: hasAny ? 'passed' : missingStatus,
+		exitCode: run.exitCode,
+		durationMs: run.durationMs,
+		...(hasAny ? {} : { reason: run.reason ?? 'NO_MATCHING_PAGE_SPEED_ROWS' })
+	};
+	if (!hasAny) return unmeasuredOutcome(req.device, inv);
 	return {
-		runner: 'test-factory' as const,
-		isolated: true,
-		commit: req.commit,
-		pageId: req.pageId,
-		moduleIds: req.modules.map((m) => m.targetId),
-		...(req.suite ? { suite: req.suite } : {}),
-		...(command ? { command } : {})
+		source: 'history-v1' as const,
+		pageMetrics: run.bundle.pageMetrics ?? {},
+		modules: run.bundle.modules,
+		calls: run.bundle.pageMetrics?.calls ?? [],
+		device: req.device,
+		invocation: inv
 	};
 }
 
-/** Auto-invoke isolated `harness test e2e` / TestFactory measurement; never fabricate numbers. */
+/** Auto-invoke isolated `harness test e2e` and consume real PR #2696 page-speed JSONL output. */
 export async function runIsolatedTestFactoryMeasurement(
 	root: string,
 	req: BenchmarkMeasurementRequestV1,
@@ -187,17 +214,11 @@ export async function runIsolatedTestFactoryMeasurement(
 		save(inv);
 		return unmeasuredOutcome(req.device, inv);
 	}
-	const run = await execIsolatedHarnessTest(root, req, command, outDir);
-	const evidence = readBenchmarkOutEvidence(outDir, req, deps?.readHistory);
-	const missingStatus = run.exitCode === 0 ? 'unmeasured' : 'failed';
-	const status = evidence ? 'passed' : missingStatus;
-	const inv: BenchmarkInvocationRecord = {
-		...meta,
-		status,
-		exitCode: run.exitCode,
-		durationMs: run.durationMs,
-		...(evidence ? {} : { reason: run.reason ?? 'NO_TELEMETRY_EMITTED' })
-	};
-	save(inv);
-	return evidence ? { ...evidence, invocation: inv } : unmeasuredOutcome(req.device, inv);
+	const run = await runPageSpeedSuite(root, req, command, {
+		historyDir: deps?.historyDir,
+		execCli: deps?.execCli
+	});
+	const outcome = buildSuiteOutcome(meta, req, run);
+	save(outcome.invocation);
+	return outcome;
 }

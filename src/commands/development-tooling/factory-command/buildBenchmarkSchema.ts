@@ -8,7 +8,8 @@ import type {
 } from './buildBenchmark.types';
 
 const SAFE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
-const SAFE_CALL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/;
+const SAFE_PAGE_ID_RE = /^[A-Za-z0-9:][A-Za-z0-9._:/-]{0,119}$/;
+const SAFE_CALL_RE = /^[A-Za-z0-9:][A-Za-z0-9._:/-]{0,119}$/;
 export const COMMIT_SHA_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const SENSITIVE_RE =
 	/(?:[a-z][a-z0-9+.-]*:\/\/|\/(?:Users|home)\/|-----BEGIN [^\n]*PRIVATE KEY|\b(?:github_pat_|gh[pousr]_|sk-|xox[baprs]-)[\w-]{6,}|\bbearer\s+\S+|\b(?:password|secret|token|api[_-]?key|cookie|auth(?:orization)?)\s*[:=])/i;
@@ -46,6 +47,19 @@ export const safeIdSchema = z
 	.refine((v) => SAFE_ID_RE.test(v) && !v.includes('..') && !SENSITIVE_RE.test(v), {
 		message: 'must be a safe identifier without URLs, paths, or credentials'
 	});
+
+/** Allows PR #2696 sanitized route IDs like `hub/home` and `hub/projects/:id`. */
+export const safePageIdSchema = z
+	.string()
+	.refine(
+		(v) =>
+			SAFE_PAGE_ID_RE.test(v) &&
+			!v.includes('..') &&
+			!v.includes('//') &&
+			!/[?#@]/.test(v) &&
+			!SENSITIVE_RE.test(v),
+		{ message: 'must be a safe page identifier without URLs, queries, or credentials' }
+	);
 
 export const safeCallNameSchema = z
 	.string()
@@ -126,7 +140,7 @@ export const e2eHistoryRowV1Schema = z.strictObject({
 	version: z.literal(1),
 	runId: safeIdSchema,
 	commit: z.string().regex(COMMIT_SHA_RE),
-	pageId: safeIdSchema,
+	pageId: safePageIdSchema,
 	device: z.enum(['desktop', 'tablet', 'mobile']),
 	width: z.number().int().positive(),
 	height: z.number().int().positive(),
