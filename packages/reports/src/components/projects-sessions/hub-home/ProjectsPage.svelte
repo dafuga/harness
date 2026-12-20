@@ -1,9 +1,12 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { stateLabel } from '../project-overview/projectOverviewPresentation';
 	import { untrack } from 'svelte';
 	import {
 		catalogParts,
+		partCounts,
+		projectChoices,
 		categories,
 		filterParts,
 		type ProjectPart
@@ -29,23 +32,27 @@
 	let selection = $state<Selection>();
 	const reader = $derived(view.native ? view.native.review : readPrototype);
 	let chosen = $state<string>();
+
 	let category = $state<ProjectPart['category']>('Pages');
 	let query = $state('');
 	let explorer = $state<ProjectPart[] | null>(null);
 	let failed = $state(false);
 	let retry = $state(0);
-	const projects = $derived((view.native ? view.native.projects : view.projects) ?? []);
-	const selected = $derived(
-		projects.find((row) => row.id === chosen) ?? (readExplorer ? undefined : projects[0])
-	);
+	const choices = $derived(projectChoices(view, !!readExplorer));
+	const current = $derived(choices.find((row) => row.key === chosen) ?? choices[0]);
+	const selected = $derived(current?.project);
+	const tracker = $derived(current?.tracker);
 	const snapshot = $derived(selected ? view.projectSnapshots[selected.id] : undefined);
-	const parts = $derived(selected ? (snapshot ? catalogParts(snapshot) : null) : explorer);
+	const parts = $derived(
+		selected ? (snapshot ? catalogParts(snapshot) : null) : tracker ? null : explorer
+	);
 	const visible = $derived(filterParts(parts ?? [], category, query));
 	$effect(() => {
 		const id = selected?.id;
 		const attempt = retry;
 		let active = true;
 		failed = false;
+		if (tracker) return;
 		const request = untrack(() => (id ? readProject?.(id) : readExplorer?.()));
 		request?.then(
 			(result) => {
@@ -66,7 +73,7 @@
 		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
 		return () => (selection = target);
 	}
-	function select(id?: string) {
+	function select(id: string) {
 		capture = undefined;
 		selection = undefined;
 		chosen = id;
@@ -76,61 +83,68 @@
 </script>
 
 <hx-section class="oh-page" aria-label="Projects" data-harness-component="projects-page">
-	{#if parts}<hx-p
-			>{selected?.name ?? 'Harness'} · {categories
-				.map((c) => parts.filter((row) => row.category === c).length + ' ' + c.toLowerCase())
-				.join(', ')}</hx-p
-		>{/if}
-	<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
-	<hx-div class="strip">
-		{#if readExplorer}<hx-button type="button" aria-pressed={!selected} onclick={() => select()}
-				>Harness catalog</hx-button
-			>{/if}
-		{#each projects as project (project.id)}
+	<hx-div class="strip" role="group" aria-label="Choose a project">
+		{#each choices as row (row.key)}
+			<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}
+				>{row.label}</hx-button
+			>
+		{/each}
+	</hx-div>
+	{#if tracker}
+		<hx-div class="oh-group project-overview" aria-live="polite">
+			<hx-h2>{tracker.name} · Overview</hx-h2>
+			<hx-p
+				>{stateLabel(tracker.state)}{#if tracker.needsYou !== undefined}
+					{' · '}{tracker.needsYou} {tracker.needsYou === 1 ? 'needs' : 'need'} you{/if}</hx-p
+			>
+			{#if tracker.counts}
+				{@const work = tracker.counts}
+				<hx-p
+					>{work.open} open · {work.in_progress} in progress · {work.blocked} blocked · {work.done} done</hx-p
+				>
+			{/if}
+		</hx-div>
+	{:else}
+		{#if parts}<hx-p>{selected?.name ?? 'Harness'} · {partCounts(parts)}</hx-p>{/if}
+		<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
+		<hx-div class="strip tabs">
+			{#each categories as tab}
+				<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
+					>{tab}</hx-button
+				>
+			{/each}
+			<hx-button type="button" onclick={overview}>Overview</hx-button>
+		</hx-div>
+		{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
+		{#if failed}<hx-p role="status"
+				>{parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'}</hx-p
+			><hx-button type="button" onclick={() => retry++}>Retry</hx-button>{/if}
+		{#if selected && view.native}
 			<hx-button
 				type="button"
-				aria-pressed={selected?.id === project.id}
-				onclick={() => select(project.id)}>{project.name}</hx-button
+				disabled={view.native.projectBusy}
+				onclick={() => selected && view.native?.openProject(selected.id)}
+				>Open {selected.name}</hx-button
 			>
-		{/each}
-	</hx-div>
-	<hx-div class="strip tabs">
-		{#each categories as tab}
-			<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
-				>{tab}</hx-button
-			>
-		{/each}
-		<hx-button type="button" onclick={overview}>Overview</hx-button>
-	</hx-div>
-	{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
-	{#if failed}<hx-p role="status"
-			>{parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'}</hx-p
-		><hx-button type="button" onclick={() => retry++}>Retry</hx-button>{/if}
-	{#if selected && view.native}
-		<hx-button
-			type="button"
-			disabled={view.native.projectBusy}
-			onclick={() => selected && view.native?.openProject(selected.id)}
-			>Open {selected.name}</hx-button
-		>
-	{/if}
-	{#if parts}
-		<hx-div class="cards">
-			{#each visible as part (part.id)}<PartCard {part} review={reviewPart(part)} />{:else}<hx-p
-					>{query.trim()
-						? 'No matching parts.'
-						: 'No ' + category.toLowerCase() + ' published.'}</hx-p
-				>{/each}
-		</hx-div>
-	{:else if !failed}
-		{#if view.native && selected}<hx-p>Open the project to load its parts.</hx-p>
-		{:else if !selected && !readExplorer && (view.native ? view.native.projects : view.projects) !== null}<hx-p
-				>No projects available.</hx-p
-			>
-		{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
+		{/if}
+		{#if parts}
+			<hx-div class="cards">
+				{#each visible as part (part.id)}<PartCard {part} review={reviewPart(part)} />{:else}<hx-p
+						>{query.trim()
+							? 'No matching parts.'
+							: 'No ' + category.toLowerCase() + ' published.'}</hx-p
+					>{/each}
+			</hx-div>
+		{:else if !failed}
+			{#if view.native && selected}<hx-p>Open the project to load its parts.</hx-p>
+			{:else if !selected && !readExplorer && (view.native ? view.native.projects : view.projects) !== null}<hx-p
+					>No projects available.</hx-p
+				>
+			{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
+		{/if}
 	{/if}
 </hx-section>
-{#if !selected && capture?.published && explorer?.includes(capture)}
+{#if !tracker && !selected && capture?.published && explorer?.includes(capture)}
 	{@const review = capture.published}
 	<PrototypePage
 		selection={{
@@ -148,11 +162,15 @@
 {/if}
 
 <style>
+	.project-overview {
+		overflow-wrap: anywhere;
+	}
 	.strip {
+		min-width: 0;
 		display: flex;
 		gap: 8px;
 		overflow-x: auto;
-		padding: 3px;
+		padding: 4px;
 	}
 	input,
 	button {
@@ -190,7 +208,7 @@
 	}
 	.tabs button {
 		font-size: 12.5px;
-		padding: 0 8px;
+		padding: 0 6px;
 		border: none;
 		flex-grow: 1;
 	}
