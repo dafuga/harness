@@ -1,17 +1,6 @@
 // @harness-uid u_kw7hf3onif
-export const PERFORMANCE_BUDGET_METRICS = [
-	'loadMs',
-	'renderMs',
-	'bundleBytes',
-	'transferBytes',
-	'decodedBytes',
-	'requestCount',
-	'ttfbMs',
-	'fcpMs',
-	'lcpMs',
-	'interactionMs',
-	'callMs'
-] as const;
+import type { PERFORMANCE_BUDGET_METRICS } from './buildBenchmarkMetrics';
+export { PERFORMANCE_BUDGET_METRICS } from './buildBenchmarkMetrics';
 
 export type PerformanceBudgetMetric = (typeof PERFORMANCE_BUDGET_METRICS)[number];
 export type BuildBenchmarkSource = 'history-v1' | 'test-factory' | 'unmeasured';

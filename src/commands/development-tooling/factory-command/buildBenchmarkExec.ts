@@ -17,15 +17,11 @@ import {
 	type HistoryBundleResult
 } from './buildBenchmarkHistory';
 import { benchmarkTelemetryV1Schema } from './buildBenchmarkTelemetry';
+import type { IsolatedCliExecutor } from './buildBenchmarkExec.types';
+
+export type { IsolatedCliExecutor };
 
 const execFileAsync = promisify(execFile);
-
-export type IsolatedCliExecutor = (opts: {
-	cwd: string;
-	cliEntry: string;
-	args: string[];
-	env: Record<string, string | undefined>;
-}) => Promise<void>;
 
 function badRequest(message: string): never {
 	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });

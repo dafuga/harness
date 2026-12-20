@@ -1,13 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { toKebabCase, toPascalCase } from '../../../core/case';
 import type { DiscoveredEndpoint, DiscoveredFactory, DiscoveryCatalog } from './uiWiringDiscovery';
+import type { RouteDestination } from './uiWiringApi.types';
 
-export interface RouteDestination {
-	factory: string;
-	step: string;
-	port: string;
-	apiRequest: string;
-}
+export type { RouteDestination };
 
 const ROUTE_HINTS: Record<string, { factory: string; step: string; apiPath: string }> = {
 	'/home': { factory: 'HomeFactory', step: 'load-overview', apiPath: '/api/hub-home' },

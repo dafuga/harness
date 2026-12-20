@@ -1,5 +1,5 @@
 {
-	"seal": "180c793888ccd6c75c4bf4d98c7666250bd6d382bb69c4670edeffe9dbf5e338",
+	"seal": "b74503dd5d7c2ea432058918330315d49915224f75689ddf617e629f9c0250e6",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4467,61 +4467,10 @@
 			"value": 58
 		},
 		{
-			"path": "src/commands/development-tooling/build-command/designHubSnapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Snapshot to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/build-command/designReference.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Device to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/build-command/designReference.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Input to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/buildBenchmark.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 232
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmark.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkExec.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move IsolatedCliExecutor to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkHistory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HistoryBundleMatch to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkHistory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HistoryBundleResult to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BenchmarkMeasureFn to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BenchmarkRunnerDeps to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 225
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/buildBenchmarkSchema.ts",
@@ -4543,14 +4492,9 @@
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ReplayRun to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 232
+			"value": 226
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryBuildRunner.ts",
@@ -4602,14 +4546,9 @@
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiBenchmark.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move VerifiedEvidence to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiBenchmark.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 234
+			"value": 225
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts",
@@ -4637,36 +4576,6 @@
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Declaration to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Link to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PropFields to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Resolved to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scope to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move UiTypeResolver to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 221
@@ -4676,11 +4585,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 222
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringApi.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RouteDestination to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",

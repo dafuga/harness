@@ -3,9 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser } from '@playwright/test';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
-
-type Input = Record<string, unknown>;
-type Device = readonly [string, number, number];
+import type { Device, Input } from './designReference.types';
 
 function reject(message: string): never {
 	throw Object.assign(new Error(message), { code: 'SELF_CHECK_NOT_CLEAN' });
