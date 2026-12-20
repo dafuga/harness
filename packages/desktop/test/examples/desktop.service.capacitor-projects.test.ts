@@ -174,3 +174,16 @@ test('exposes prototypeRequest from the Hub account bridge only', () => {
 		service({}, { prototypeRequest: macRequest } as unknown as Methods).prototypeRequest
 	).toBeUndefined();
 });
+
+test('exposes projectPreviewRequest from the Hub account bridge only', () => {
+	const cloudRequest = async () => ({ status: 200, data: {} });
+	const macRequest = async () => ({ status: 200, data: { mac: true } });
+	const bridge = service(
+		{ projectPreviewRequest: cloudRequest } as unknown as Methods,
+		{ projectPreviewRequest: macRequest } as unknown as Methods
+	);
+	expect(bridge.projectPreviewRequest).toBe(cloudRequest);
+	expect(
+		service({}, { projectPreviewRequest: macRequest } as unknown as Methods).projectPreviewRequest
+	).toBeUndefined();
+});

@@ -64,25 +64,41 @@ export class HostedHttpAdapter {
 	async json(path: string): Promise<unknown> {
 		return (await this.request(path, await this.authorize())).json();
 	}
+	async requestRaw(
+		path: string,
+		credential: NativeHostedCredential,
+		init: RequestInit = {},
+		sameOrigin = false
+	): Promise<Response> {
+		if (!path.startsWith('/api/') || new URL(path, this.origin).origin !== this.origin)
+			throw new UntrustedHostedRequestPathError('Untrusted hosted request path.');
+		if (credential.origin !== this.origin) throw new HostedFailureValidator('denied', 401);
+		try {
+			return await (this.options.fetch ?? fetch)(this.origin + path, {
+				...init,
+				redirect: 'error',
+				signal: AbortSignal.timeout(30000),
+				headers: {
+					...(credential.token ? { authorization: `Bearer ${credential.token}` } : {}),
+					...(sameOrigin ? { origin: this.origin } : {}),
+					'content-type': 'application/json'
+				}
+			});
+		} catch (error) {
+			throw HostedFailureValidator.classify(error);
+		}
+	}
+	async denySession(principalId: string): Promise<void> {
+		await this.options.onDenied?.(principalId);
+	}
 	async request(
 		path: string,
 		credential: NativeHostedCredential,
 		init: RequestInit = {},
 		publicFailure = false
 	): Promise<Response> {
-		if (!path.startsWith('/api/') || new URL(path, this.origin).origin !== this.origin)
-			throw new UntrustedHostedRequestPathError('Untrusted hosted request path.');
-		if (credential.origin !== this.origin) throw new HostedFailureValidator('denied', 401);
 		try {
-			const response = await (this.options.fetch ?? fetch)(this.origin + path, {
-				...init,
-				redirect: 'error',
-				signal: AbortSignal.timeout(30000),
-				headers: {
-					...(credential.token ? { authorization: `Bearer ${credential.token}` } : {}),
-					'content-type': 'application/json'
-				}
-			});
+			const response = await this.requestRaw(path, credential, init);
 			await this.checkResponse(response, credential, path, publicFailure);
 			return response;
 		} catch (error) {

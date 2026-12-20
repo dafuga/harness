@@ -29,14 +29,13 @@ import {
 	refused,
 	replyLimit
 } from './capacitorAccountCodec';
+import { sendCapacitorProjectPreview } from './capacitorProjectPreview';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 const changed = 'The account on this phone changed. Reload and try again.';
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
-/** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
-/** Only a complete overview is shown; any other answer reads as unavailable, with no rows. */
 function readableOverview(value: unknown): OverviewSnapshot {
 	const snapshot = value as { status?: unknown; projects?: unknown; machines?: unknown } | null;
 	if (snapshot?.status !== 'ready' || !Array.isArray(snapshot.projects)) return unavailableOverview;
@@ -72,13 +71,19 @@ function browserApiOf(send: (call: AccountNativeCall) => Promise<AccountNativeRe
 	};
 }
 function accountBrowserBridge(
-	send: (call: AccountNativeCall) => Promise<AccountNativeReply>
+	send: (call: AccountNativeCall) => Promise<AccountNativeReply>,
+	previewPort: {
+		generation: () => number;
+		request: (call: AccountNativeCall) => Promise<AccountNativeReply>;
+		end: () => void;
+	}
 ): DesktopBridge {
 	return {
 		...browserBridge(browserApiOf(send)),
 		homeAskDesign: async ({ id }) =>
 			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } })),
-		prototypeRequest: async (input) => json(await send(prototypeImportCall(input)))
+		prototypeRequest: async (input) => json(await send(prototypeImportCall(input))),
+		projectPreviewRequest: (input) => sendCapacitorProjectPreview(previewPort, input)
 	};
 }
 async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProject[]> {
@@ -90,19 +95,11 @@ async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProjec
 		throw cause;
 	}
 }
-/**
- * This phone's own Hub account as a product interface. Google sign-in, the session and every
- * credential stay in the native plugin; here each read is one call of the Hub's project API
- * through it. Shared reads, comments, evidence and agent polling are the hosted page's own
- * `browserBridge`. Nothing is kept for offline use: this lane needs a reachable Hub, and a change
- * without one is refused, never saved for later.
- */
+/** This phone's own Hub account bridge. */
 export class CapacitorAccountAdapter {
-	/** Counts every change of account; an answer asked for before one is not used. */
 	private generation = 0;
 	private known: NativeHostedStatus | null = null;
 	private listeners = new Set<(event: CacheStatus) => void>();
-	/** The generation in which the Hub denied the overview; the offer stays withdrawn until the account changes. */
 	private refusedAt: number | null = null;
 	constructor(private readonly config: CapacitorAccountAdapterConfig) {}
 	/** Owner review uses the phone’s Hub account, independently of its paired computer. */
@@ -111,7 +108,11 @@ export class CapacitorAccountAdapter {
 		write: async (body) => json(await this.send({ method: 'POST', path: homeOutgoingPath, body }))
 	};
 	connect(): DesktopBridge {
-		const shared = accountBrowserBridge((call) => this.send(call));
+		const shared = accountBrowserBridge((call) => this.send(call), {
+			generation: () => this.generation,
+			request: (call) => this.config.plugin.request(call),
+			end: () => this.ended()
+		});
 		const bridge: DesktopBridge = {
 			...shared,
 			onCacheStatus: (listener) => {
@@ -132,11 +133,6 @@ export class CapacitorAccountAdapter {
 		});
 	}
 
-	/**
-	 * The owner's overview: one fixed GET with no query, body or credential of its own. A refusal,
-	 * an expired or switched account, or an answer this app cannot read is unavailable, with no rows.
-	 * A denial of this account withdraws the offer; an answer for an earlier account is discarded.
-	 */
 	private async overview(): Promise<OverviewSnapshot> {
 		const asked = this.generation;
 		try {
@@ -196,7 +192,6 @@ export class CapacitorAccountAdapter {
 		this.listeners.forEach((listener) => listener({ projectId, status: 'denied' }));
 	}
 
-	/** One call through the plugin. A refusal of the Hub is an error with its status, as in a browser. */
 	private async send(call: AccountNativeCall): Promise<AccountNativeReply> {
 		const asked = this.generation;
 		let reply: AccountNativeReply;

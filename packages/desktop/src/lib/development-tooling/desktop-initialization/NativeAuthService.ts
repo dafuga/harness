@@ -10,7 +10,11 @@ import {
 	prototypeImportCall,
 	replyLimit
 } from '../../verification-evidence/select-environment/capacitor-account-adapter/capacitorAccountCodec';
-import type { NativePrototypeRequest } from '../../../models/development-tooling/DesktopBridge.types';
+import { readProjectPreview } from './nativeProjectPreview';
+import type {
+	NativeProjectPreviewRequest,
+	NativePrototypeRequest
+} from '../../../models/development-tooling/DesktopBridge.types';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 
@@ -77,6 +81,16 @@ async function readPrototype(
 		call.method === 'POST' ? { method: 'POST', body: JSON.stringify(call.body) } : undefined;
 	return accountJson(options, `${call.path}${query}`, request, isCurrent);
 }
+function readOutgoing(
+	options: AuthOptions,
+	input: Record<string, unknown>,
+	isCurrent: () => boolean
+): Promise<unknown> {
+	const request = Object.keys(input).length
+		? { method: 'POST', body: JSON.stringify(input) }
+		: undefined;
+	return accountJson(options, homeOutgoingPath, request, isCurrent);
+}
 
 async function logoutSession(options: AuthOptions): Promise<NativeHostedStatus> {
 	const credential = await options.store.read();
@@ -102,7 +116,6 @@ export class NativeAuthService {
 	get admitted(): boolean {
 		return this.signedIn;
 	}
-
 	connect(google = false): Promise<NativeHostedStatus> {
 		return this.serial(() => this.begin(google));
 	}
@@ -133,19 +146,15 @@ export class NativeAuthService {
 	}
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		const request = Object.keys(input).length
-			? { method: 'POST', body: JSON.stringify(input) }
-			: undefined;
-		return accountJson(
-			this.options,
-			homeOutgoingPath,
-			request,
-			() => this.generation === generation
-		);
+		return readOutgoing(this.options, input, () => this.generation === generation);
 	}
 	prototypeRequest(input: Parameters<NativePrototypeRequest>[0]): Promise<unknown> {
 		const generation = this.generation;
 		return readPrototype(this.options, input, () => this.generation === generation);
+	}
+	projectPreviewRequest(input: Parameters<NativeProjectPreviewRequest>[0]) {
+		const generation = this.generation;
+		return readProjectPreview(this.options, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

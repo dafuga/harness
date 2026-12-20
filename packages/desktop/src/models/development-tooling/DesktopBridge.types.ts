@@ -147,7 +147,7 @@ export interface ProjectRunRequest extends ProjectContext {
 	designOptions?: number;
 }
 
-/** Structural match for `PrototypeRevisionRequest` in hub-home `prototypeReview.types.ts`. */
+/** Structural match for `PrototypeRevisionRequest` in hub-home. */
 export type NativePrototypeRequest = (input: {
 	method: 'GET' | 'POST';
 	project?: string;
@@ -155,10 +155,15 @@ export type NativePrototypeRequest = (input: {
 	history?: boolean;
 	body?: string;
 }) => Promise<unknown>;
+/** Structural match for `ProjectPreviewRequest` in hub-home. */
+export type NativeProjectPreviewRequest = (input: {
+	method: 'GET' | 'POST';
+	path: string;
+	body?: string;
+}) => Promise<{ status: number; data: unknown }>;
 
-/** What the preload script exposes as `window.harness`. Without it a page is a preview. */
+/** Preload bridge exposed as `window.harness`; absent in previews. */
 export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
-	/** Live registrations of the selected repository; absent on unsupported hosts. */
 	agentActivity?(input: ProjectContext): Promise<Pick<LiveActivity, 'sampledAt' | 'agents'>>;
 	onCacheStatus?(listener: (event: CacheStatus) => void): () => void;
 	history?(
@@ -167,14 +172,12 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	hostedStatus?(): Promise<NativeHostedStatus>;
 	connectHosted?(input?: { google?: boolean }): Promise<NativeHostedStatus>;
 	disconnectHosted?(): Promise<NativeHostedStatus>;
-	/** The design canvases of this computer's checkout; absent for hosted and paired projects. */
 	designCanvases?(input: DesignCanvasRequest): Promise<DesignCanvasPage>;
-	/** The local tracker's read-only overview; takes no input. Absent on hosts without a local tracker. */
 	projectOverview?(): Promise<OverviewSnapshot>;
 	homeSnapshot?(): Promise<OwnerHomeSnapshot>;
-	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
 	prototypeRequest?: NativePrototypeRequest;
+	projectPreviewRequest?: NativeProjectPreviewRequest;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;

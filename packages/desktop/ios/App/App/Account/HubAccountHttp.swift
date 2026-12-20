@@ -5,15 +5,12 @@ import Foundation
 /// names another, and a build without one has no account at all.
 enum HubAccountPolicy {
     static let infoKey = "HarnessHubOrigin"
-    /// What a project is read for, and the two things written to it: comments and agent calls.
-    private static let reads: Set<String> = [
-        "snapshot", "entity", "history", "source", "threads", "image", "evidence", "artifact"
-    ]
+    /// What a project is read for, and the two things written to it.
+    private static let reads: Set<String> = ["snapshot", "entity", "history", "source", "threads", "image", "evidence", "artifact"]
     private static let writes: Set<String> = ["comments", "agent"]
     private static let project = "\\A[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\\z"
     private static let field = "\\A[A-Za-z]{1,40}\\z"
-    private static let plain = CharacterSet(
-        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    private static let plain = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
     /// An exact https origin of another machine, written in its canonical form: no path, no user
     /// information, no query, no capital letters, and never this device.
@@ -47,10 +44,14 @@ enum HubAccountPolicy {
         if call.path == prototypeImports { return allowedPrototypeImports(call) }
         if call.path == outgoing || call.path == personal {
             guard call.query.isEmpty else { return false }
-            if call.method == "GET" { return call.body == nil }
-            return call.method == "POST" && (1...96 * 1024).contains(call.body?.count ?? 0)
+            return call.method == "GET" ? call.body == nil : call.method == "POST" && (1...96 * 1024).contains(call.body?.count ?? 0)
         }
         let parts = call.path.components(separatedBy: "/")
+        if parts.count == 5, parts[0].isEmpty, parts[1] == "api", parts[2] == "projects",
+            parts[4] == "comments", call.method == "POST", matches(parts[3], project) {
+            return call.query.isEmpty && (call.body?.count ?? 0) <= HubAccountLimits.bodyBytes
+        }
+        if HubAccountPreviewPolicy.isPreviewPath(call.path) { return HubAccountPreviewPolicy.allowed(call) }
         guard parts.count == 3 || parts.count == 5, parts[0].isEmpty, parts[1] == "api", parts[2] == "projects",
             fields(call.query), (call.body?.count ?? 0) <= HubAccountLimits.bodyBytes
         else { return false }
@@ -81,6 +82,10 @@ enum HubAccountPolicy {
         if let body = call.body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if call.method == "POST", HubAccountPreviewPolicy.isPreviewPath(call.path), let host = origin.host {
+            let port = origin.port.map { ":\($0)" } ?? ""
+            request.setValue("https://\(host)\(port)", forHTTPHeaderField: "Origin")
         }
         if let token = token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         return request
