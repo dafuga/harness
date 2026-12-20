@@ -26,7 +26,9 @@
 	const reader = nativeHomeReader(runtime);
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
 	const accountId = runtime.kind === 'web' ? undefined : () => account?.accountId;
-	const source = provideNativeHome(createNativeHomeStore(() => reader, accountId));
+	const source = createNativeHomeStore(() => reader, accountId);
+	// Browser previews have no native reader and never start the store.
+	if (runtime.kind !== 'web') provideNativeHome(source);
 	// An answer given on Home and in the dock is the same answer.
 	provideHomeCosChat(
 		() => void source.sync(),
