@@ -2,7 +2,7 @@
 	"name": "haxscn-feedback-title",
 	"goal": "Keep distinct design reports despite ignored Hub design reviews, preserve journal and duplicate refusal",
 	"createdAt": "2026-12-20T02:34:22.420Z",
-	"updatedAt": "2026-12-20T02:36:14.958Z",
+	"updatedAt": "2026-12-20T02:56:40.303Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,27 +27,37 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:43:58.781Z",
+			"evidence": "fac2bd82a9 refused short and long design reports against an unrelated ignored review."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:45:45.200Z",
+			"evidence": "Use report text for design matching and require exact original context in the same operation."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:45:51.455Z",
+			"evidence": "2903412326 passed the unchanged Desktop suite including genuine duplicate refusal and partial receipts."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:56:16.069Z",
+			"evidence": "siblings-f709b4f6-e87b-44dc-9004-82dffdb30cb5.json"
 		},
 		{
 			"id": "verify",
 			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:56:40.303Z",
+			"evidence": "Desktop local Tracker 6/6, Hub feedback 6/6, Desktop typecheck zero errors, changed files lint and format passed. In-memory API only. No UI change or live writes."
 		}
 	],
 	"evaluators": [

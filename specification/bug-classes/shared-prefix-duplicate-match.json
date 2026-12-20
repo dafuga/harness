@@ -1,0 +1,140 @@
+{
+	"schemaVersion": 1,
+	"revision": "2903412326d02d42798c74410069e6c40c234eb2",
+	"bugClass": {
+		"id": "shared-prefix-duplicate-match",
+		"title": "Decorated feedback titles cause false lexical duplicate matches",
+		"cause": "A shared category prefix is added to feedback titles before they are sent to the tracker, and duplicate matching treats that shared prefix as sufficient lexical overlap. Distinct reports can therefore match an ignored review when their category text is the same.",
+		"criteria": "Another site exhibits this cause if it decorates submitted feedback or issue titles with a shared category/tag prefix and its duplicate matcher can declare distinct reports duplicates based solely on that prefix, including matching against ignored or dismissed items. The cause also applies when the prefix is added at submission or normalization time rather than in the original report.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "title:",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "category:",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "prefix",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "ignored",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "duplicate",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "startsWith",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "includes",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "toLowerCase",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "startsWith",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "createIssue",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "submitFeedback",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "findDuplicate",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "matchTitle",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "normalizeTitle",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "map",
+				"weight": 2
+			}
+		],
+		"contextTerms": ["feedback", "title", "category", "duplicate", "ignored", "tracker", "prefix"],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 3
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/tracker-hub/",
+				"weight": 3
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -1
+			}
+		]
+	}
+}
