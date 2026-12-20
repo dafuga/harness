@@ -51,7 +51,9 @@ for (const scheme of ['light', 'dark'] as const) {
 			await page.screenshot({ path: `${dir}/phone-home-${scheme}.png` });
 		}
 		await page.locator('[data-page="agents"]:visible').click();
-		await page.getByRole('button', { name: 'Agent conversations' }).click();
+		await expect(page.getByRole('button', { name: 'Agent conversations' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Open chat with Grok Bot' }).click();
 		await expect(page.locator('dialog.hd-panel')).toBeVisible();
 	});
 }

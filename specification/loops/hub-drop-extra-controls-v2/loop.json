@@ -1,0 +1,67 @@
+{
+	"name": "hub-drop-extra-controls-v2",
+	"goal": "Remove extra Agent conversations bar, Add agent button, and New task buttons absent from Opus prototype 1797787060-1198",
+	"createdAt": "2026-12-20T21:11:39.321Z",
+	"updatedAt": "2026-12-20T21:13:34.097Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T21:11:43.079Z",
+			"evidence": "Real Hub shows controls absent from Opus prototype 1797787060-1198: Agent conversations bar on HubPersonalAgentsView.svelte, Add agent button + add/canAdd/HubNewAgentDialog wiring in AgentsPage.svelte and HubPersonalAgentsView.svelte (and HubPersonalWorkspace.svelte), New task hb-new button in HubHomeBoard.svelte, and New task/Cancel toggle + TaskBottomInput add composer in TasksPage.svelte."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T21:11:45.808Z",
+			"evidence": "Existing tests agents-page.test.ts, tasks-page.test.ts, and built-tasks-duet-actions.test.ts asserted Add agent (when add prop passed) and >New task< (when onAddTask passed) instead of asserting their absence; no test checked HubPersonalAgentsView omits Agent conversations or HubHomeBoard omits New task."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T21:12:29.379Z",
+			"evidence": "Red checkpoint recorded at d68f140920d39d9fabe83827f62ea0b6b181387e."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T21:12:35.457Z",
+			"evidence": "Committed 3a91fb4d51 removing Agent conversations, Add agent/HubNewAgentDialog wiring, HubHomeBoard hb-new, and TasksPage New task/Cancel/add composer."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T21:13:34.097Z",
+			"evidence": "Green checkpoint passed at 3a91fb4d51 against unchanged red tests d68f140920."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -135,8 +135,12 @@ for (const size of ['desktop', 'phone'] as const)
 			expect(await band()).not.toBe('');
 			await shot(page, `dock-closed-${size}-${scheme}`);
 			await page.locator('[data-page="agents"]:visible').click();
-			await page.getByRole('button', { name: 'Agent conversations' }).click();
+			await expect(page.getByRole('button', { name: 'Agent conversations' })).toHaveCount(0);
+			await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+			const opener = page.getByRole('button', { name: 'Open chat with Harness Coder' });
+			await opener.click();
 			const dock = panel(page);
+			await dock.getByRole('button', { name: 'Back to agents' }).click();
 			await expect(dock.getByRole('heading', { name: 'Agents' })).toBeVisible();
 			await shot(page, `dock-open-${size}-${scheme}`);
 			await expect(dock.getByText('4 questions · 1 working')).toBeVisible();
@@ -196,7 +200,7 @@ for (const size of ['desktop', 'phone'] as const)
 			await expect(dock.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();
 			await page.keyboard.press('Escape');
 			await expect(dock).toHaveCount(0);
-			await expect(page.getByRole('button', { name: 'Agent conversations' })).toBeFocused();
+			await expect(opener).toBeFocused();
 		});
 
 		test(`agents dock follows to another page (${size}, ${scheme})`, async ({ page }) => {

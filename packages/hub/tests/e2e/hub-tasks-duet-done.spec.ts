@@ -133,9 +133,7 @@ for (const vp of VIEWPORTS) {
 }
 
 for (const { width, height } of VIEWPORTS) {
-	test(`Work composer isolates project drafts and sends one linked task at ${width}`, async ({
-		page
-	}) => {
+	test(`Work tasks omit New task and the add composer at ${width}`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		const fixture = await hubHomeFixture(page, 'default');
 		const workspace = new PersonalMockStore().snapshot();
@@ -158,25 +156,16 @@ for (const { width, height } of VIEWPORTS) {
 		const garden = projects.getByRole('button', { name: 'garden-app', exact: true });
 		await expect(garden).toBeVisible({ timeout: 30000 });
 		const compose = board.getByPlaceholder(/Add a task/);
+		const newTask = board.getByRole('button', { name: 'New task', exact: true });
 		await expect(compose).toHaveCount(0);
+		await expect(newTask).toHaveCount(0);
 		await garden.click();
 		await expect(compose).toHaveCount(0);
-		await board.getByRole('button', { name: 'New task', exact: true }).click();
-		await compose.fill('Review the watering calendar');
+		await expect(newTask).toHaveCount(0);
 		await projects.getByRole('button', { name: 'recipe-site', exact: true }).click();
-		await expect(compose).toHaveValue('');
-		await garden.click();
-		await expect(compose).toHaveValue('Review the watering calendar');
-		await compose.press('Enter');
-		await expect(compose).toHaveValue('');
-		expect(writes).toEqual([
-			expect.objectContaining({
-				kind: 'task-create',
-				project: 'garden-app',
-				text: 'Review the watering calendar',
-				itemId: 'new:work'
-			})
-		]);
+		await expect(compose).toHaveCount(0);
+		await expect(newTask).toHaveCount(0);
+		expect(writes).toEqual([]);
 		expect(fixture.sent).toEqual([]);
 	});
 }
