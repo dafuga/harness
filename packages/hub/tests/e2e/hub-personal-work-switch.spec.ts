@@ -87,7 +87,8 @@ for (const size of ['desktop', 'phone'] as const) {
 			await page.setViewportSize(SIZES[size]);
 			await chooseTheme(page, scheme);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
-			await hubHomeFixture(page, 'default');
+			const fixture = await hubHomeFixture(page, 'default');
+			fixture.snapshot.reminders = [];
 			await mountPersonalMock(page);
 
 			await page.goto('/');
