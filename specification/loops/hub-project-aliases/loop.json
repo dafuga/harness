@@ -2,7 +2,7 @@
 	"name": "hub-project-aliases",
 	"goal": "Collapse duplicate Harness and imported project chips with canonical titles",
 	"createdAt": "2026-12-20T19:20:50.954Z",
-	"updatedAt": "2026-12-20T19:20:50.954Z",
+	"updatedAt": "2026-12-20T19:22:24.032Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:21:57.451Z",
+			"evidence": "Run 5192 showed two tracker aliases for Harness alongside the catalog and unbranded names for imported projects."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:21:58.268Z",
+			"evidence": "Previous single-alias checks retained raw tracker casing and missed the combination of imported names and multiple case variants."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:22:13.796Z",
+			"evidence": "At 09152f4e143 the signed-in fixture returned two Harness tracker aliases and raw elan instead of a single imported Élan."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:22:19.281Z",
+			"evidence": "Keep exact tracker identifiers for lookups, deduplicate displayed aliases via mergeProjects, use imported titles and prefer Harness catalog when present."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:22:24.032Z",
+			"evidence": "Unchanged red test passed at b5ac6fa8f02. Three focused suites passed 19/19. Reports Svelte check found zero errors."
 		},
 		{
 			"id": "siblings",
