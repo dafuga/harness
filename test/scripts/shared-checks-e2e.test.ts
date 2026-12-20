@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { loadE2eConfigFile } from '../../packages/e2e-gate/src';
 import { checkKey } from '../../scripts/shared-checks/checkCache';
 import {
@@ -105,4 +105,28 @@ test('containerized browser checks can use the NUC when MB2 is unavailable', asy
 	expect(place()?.partKey).toBe('e2e:container:hub-web');
 	placement.ranked[0].fits = false;
 	expect(place()).toBeUndefined();
+});
+
+test('direct container runs require a trusted web worker even on dedicated Linux runners', async () => {
+	const { runTestFactoryE2e } = await import('../../scripts/shared-checks/e2eContainerPlan');
+	const host =
+		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
+	const runner =
+		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
+	const scheduling = await import('../../scripts/shared-checks/checkScheduling');
+	vi.spyOn(scheduling, 'isDedicatedRunner').mockReturnValue(true);
+	const trusted = vi.spyOn(host, 'isUiPartTesterHost').mockReturnValue(false);
+	const launch = vi
+		.spyOn(runner, 'runE2eContainerSuite')
+		.mockRejectedValue(new Error('mock launch'));
+	try {
+		const run = () => runTestFactoryE2e('component', { suite: 'hub-web' });
+		await expect(run()).rejects.toThrow('eligible host');
+		expect(launch).not.toHaveBeenCalled();
+		trusted.mockReturnValue(true);
+		await expect(run()).rejects.toThrow('mock launch');
+		expect(launch).toHaveBeenCalledTimes(1);
+	} finally {
+		vi.restoreAllMocks();
+	}
 });

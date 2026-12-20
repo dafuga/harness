@@ -137,8 +137,9 @@ export async function runTestFactoryE2e(
 		);
 	if (config.credentials?.envFromVault.length)
 		throw new Error('Credentialed suites require a reviewed Vault adapter.');
-	const { isDedicatedRunner } = await import('./checkScheduling');
-	if (!isDedicatedRunner())
+	const { isUiPartTesterHost } =
+		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
+	if (!isUiPartTesterHost())
 		throw new Error('Submit browser suites through the shared queue on an eligible host.');
 	const { runE2eContainerSuite } =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
