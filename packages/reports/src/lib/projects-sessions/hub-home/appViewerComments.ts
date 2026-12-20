@@ -153,6 +153,9 @@ function assertValidSubmission(options: AppCommentWriteOptions) {
 
 function verifyTarget(options: AppCommentWriteOptions): VerifiedCommentTarget {
 	const { submission, environment: env } = options;
+	const version = submission.compareVersion;
+	if (version !== undefined && (submission.threadId || !/^[ebp]:.{1,78}$/.test(version)))
+		throw new Error('Invalid comparison target.');
 	const { text, key, pageId } = assertValidSubmission(options);
 	const scope = resolveScope({
 		projectId: submission.projectId,
@@ -187,10 +190,12 @@ export async function submitProjectAppComment(
 	const base = `/api/projects/${encodeURIComponent(scope.projectId)}/comments`;
 	const url = threadId ? `${base}/${encodeURIComponent(threadId)}/reply` : base;
 	const hostPart = scope.host ? { host: scope.host } : {};
+	const { compareVersion } = options.submission;
 	const body = threadId
 		? { body: text, expectedRevision: scope.revision, ...hostPart, idempotencyKey: key }
 		: {
 				commentId: key,
+				...(compareVersion ? { sendToSession: true, compareVersion } : {}),
 				partId,
 				pageId,
 				versionId: scope.versionId,
@@ -209,5 +214,5 @@ export async function submitProjectAppComment(
 	const json = await response.json();
 	return threadId
 		? verifyReplyCommentReceipt(json, target)
-		: verifyCreateCommentReceipt(json, target);
+		: verifyCreateCommentReceipt(json, target, compareVersion);
 }

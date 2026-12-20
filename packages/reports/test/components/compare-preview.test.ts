@@ -1,3 +1,5 @@
+import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerComments';
+import { makeCommentSender } from '../../src/components/projects-sessions/hub-home/AppPage';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
 	openReference,
@@ -117,4 +119,102 @@ test('native prototype comparison uses only the project bridge, including histor
 		[{ method: 'GET', project, revision }]
 	]);
 	expect(network).not.toHaveBeenCalled();
+});
+
+const environment = {
+	id: 'dev',
+	version: 'v2',
+	revision: 'current',
+	name: 'Dev',
+	health: 'healthy',
+	address: 'https://dev.example.test',
+	state: 'ready',
+	canBeOpened: 'yes'
+} as const;
+const requestId = 'req-comment-1';
+const scope = {
+	projectId: 'nudge',
+	revision: 'current',
+	versionId: 'dev::v2',
+	pageId: 'home',
+	partId: 'home'
+};
+const intent = { ...scope, commentId: requestId, id: 'intent-123' };
+const submission = {
+	projectId: scope.projectId,
+	requestId,
+	environmentId: 'dev',
+	version: 'v2',
+	page: 'home',
+	text: 'Adjust spacing',
+	compareVersion: 'b:123'
+};
+
+function created(compareVersion?: string) {
+	const identity = {
+		projectId: scope.projectId,
+		revision: scope.revision,
+		idempotencyKey: requestId
+	};
+	return Response.json({
+		comment: {
+			...scope,
+			id: requestId,
+			body: submission.text,
+			authorId: 'owner',
+			status: 'waiting',
+			visible: true,
+			createdAt: 'now'
+		},
+		bundle: {
+			...identity,
+			commentIds: [requestId],
+			replayed: false,
+			typedIntentOnly: true,
+			liveCall: false,
+			taskIntents: [intent]
+		},
+		receipt: compareVersion && {
+			...identity,
+			taskId: 'task-123',
+			receiptId: 'receipt',
+			state: 'queued',
+			commentId: requestId,
+			compareVersion
+		}
+	});
+}
+
+test('only comparison creates request a session, never replies', async () => {
+	const submit = vi.fn(async (_value: unknown) => 'shared' as const);
+	const post = makeCommentSender(submit, () => ({
+		projectId: scope.projectId,
+		env: environment,
+		selectedPart: null,
+		currentPage: 'other',
+		comparison: { version: submission.compareVersion, page: 'home' }
+	}));
+	await post!(submission.text, requestId);
+	expect(submit).toHaveBeenCalledWith(expect.objectContaining(submission));
+	await post!(submission.text, requestId, 'reply');
+	expect(submit.mock.calls.at(-1)?.[0]).not.toHaveProperty('compareVersion');
+});
+
+test('comparison dispatch needs a matching Tracker receipt even with a valid comment bundle', async () => {
+	const send = (version?: string) =>
+		submitProjectAppComment({
+			submission,
+			environment,
+			allowedHosts: ['dev.example.test'],
+			fetcher: async (_input, init) => {
+				expect(JSON.parse(String(init?.body))).toMatchObject({
+					sendToSession: true,
+					compareVersion: 'b:123'
+				});
+				return created(version);
+			}
+		});
+	await expect(send()).rejects.toThrow('Tracker receipt');
+	await expect(send('b:456')).rejects.toThrow('Tracker receipt');
+	await expect(send('b:123')).resolves.toMatchObject({ state: 'shared' });
 });

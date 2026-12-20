@@ -51,11 +51,12 @@ export function makeCommentSender(
 		env: AppEnvironmentItem | null;
 		selectedPart: AppPartSelection | null;
 		currentPage: string;
+		comparison?: { version: string; page: string };
 	}
 ): Review['comment'] {
 	if (!submit) return undefined;
 	return async (text, requestId, threadId) => {
-		const { projectId, env, selectedPart, currentPage } = getTarget();
+		const { projectId, env, selectedPart, currentPage, comparison } = getTarget();
 		if (!env) return 'pending';
 		const part = selectedPart?.environmentId === env.id ? selectedPart.part : undefined;
 		return submit({
@@ -65,8 +66,9 @@ export function makeCommentSender(
 			text,
 			requestId,
 			threadId,
-			part,
-			page: currentPage || undefined
+			...(comparison && !threadId
+				? { compareVersion: comparison.version, page: comparison.page }
+				: { part, page: currentPage || undefined })
 		});
 	};
 }

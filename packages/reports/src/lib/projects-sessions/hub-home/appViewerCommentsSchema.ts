@@ -40,6 +40,7 @@ export const LIST_COMMENTS_SCHEMA = z.object({
 });
 
 const CREATE_RECEIPT_SCHEMA = z.object({
+	receipt: z.unknown().optional(),
 	comment: COMMENT_SCHEMA,
 	bundle: z.object({
 		idempotencyKey: str,
@@ -125,9 +126,10 @@ function matchesScope(
 /** Verifies the create-comment response and its typed-only task intent receipt. */
 export function verifyCreateCommentReceipt(
 	json: unknown,
-	target: VerifiedCommentTarget
+	target: VerifiedCommentTarget,
+	compareVersion?: string
 ): AppCommentWriteReceipt {
-	const { comment, bundle } = CREATE_RECEIPT_SCHEMA.parse(json);
+	const { comment, bundle, receipt } = CREATE_RECEIPT_SCHEMA.parse(json);
 	const intent = bundle.taskIntents.find(
 		(i) => i.commentId === target.key && matchesScope(i, target)
 	);
@@ -140,6 +142,7 @@ export function verifyCreateCommentReceipt(
 		bundle.projectId === target.scope.projectId &&
 		bundle.revision === target.scope.revision &&
 		bundle.commentIds.includes(target.key);
+	verifyTrackerReceipt(receipt, target, compareVersion);
 	if (!commentOk || !bundleOk || !intent) throw new Error('Comment receipt verification failed.');
 	return {
 		state: 'shared',
@@ -187,4 +190,26 @@ export function verifyReplyCommentReceipt(
 		idempotencyKey: target.key,
 		replayed
 	};
+}
+
+function verifyTrackerReceipt(
+	receipt: unknown,
+	target: VerifiedCommentTarget,
+	compareVersion?: string
+) {
+	if (compareVersion) {
+		const accepted = z
+			.object({
+				receiptId: str,
+				taskId: str,
+				state: z.enum(['queued', 'working', 'updated', 'answered']),
+				commentId: z.literal(target.key),
+				idempotencyKey: z.literal(target.key),
+				revision: z.literal(target.scope.revision),
+				projectId: z.literal(target.scope.projectId),
+				compareVersion: z.literal(compareVersion)
+			})
+			.safeParse(receipt);
+		if (!accepted.success) throw new Error('Tracker receipt verification failed.');
+	}
 }
