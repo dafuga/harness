@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import SpeechMicButton from '../../../src/components/shared-primitives/SpeechMicButton.svelte';
+import SpeakButton from '../../../src/components/shared-primitives/SpeakButton.svelte';
 import { speechDictationHostKey } from '../../../src/components/shared-primitives/speechMicController';
 import {
 	appendDictationText,
@@ -159,26 +159,27 @@ test('startSpeechDictation releases browser microphone tracks when MediaRecorder
 	}
 });
 
-test('SpeechMicButton renders an accessible non-submitting mic button', () => {
-	const { body } = render(SpeechMicButton, {
+test('SpeakButton renders an accessible non-submitting mic button', () => {
+	const { body } = render(SpeakButton, {
 		props: { label: 'Dictate to Chief of Staff', onTranscript: () => {} }
 	});
 	expect(body).toContain('type="button"');
 	expect(body).toContain('aria-label="Dictate to Chief of Staff"');
 	expect(body).toContain('title="Dictate to Chief of Staff"');
 	expect(body).toContain('aria-pressed="false"');
+	expect(body).toContain('data-part="SpeakButton"');
 	expect(body).toContain('data-speech-state="idle"');
 });
 
-test('SpeechMicButton forwards disabled state to the button', () => {
-	const { body } = render(SpeechMicButton, {
+test('SpeakButton forwards disabled state to the button', () => {
+	const { body } = render(SpeakButton, {
 		props: { label: 'Dictate', disabled: true, onTranscript: () => {} }
 	});
 	expect(body).toContain('disabled=""');
 });
 
-test('SpeechMicButton renders nothing where the host has no dictation route', () => {
-	const { body } = render(SpeechMicButton, {
+test('SpeakButton renders nothing where the host has no dictation route', () => {
+	const { body } = render(SpeakButton, {
 		props: { label: 'Dictate answer', onTranscript: () => {} },
 		context: new Map([[speechDictationHostKey, false]])
 	});

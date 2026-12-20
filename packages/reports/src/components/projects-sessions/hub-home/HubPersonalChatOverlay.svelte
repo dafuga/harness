@@ -11,7 +11,7 @@
 	import MessageBubble from './MessageBubble.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import MessageBox from './MessageBox.svelte';
-	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 	import DraftCard from './DraftCard.svelte';
@@ -201,7 +201,7 @@
 					action="Send"
 					chat
 				>
-					<SpeechMicButton
+					<SpeakButton
 						disabled={local.sending}
 						label={`Dictate to ${agent.name}`}
 						onTranscript={(spoken) => (local.input = appendDictationText(local.input, spoken))}
