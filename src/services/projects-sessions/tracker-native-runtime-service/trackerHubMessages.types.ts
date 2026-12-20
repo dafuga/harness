@@ -22,3 +22,5 @@ export type LocalRun = {
 	cli: string;
 	tmux: string | null;
 };
+
+export type EndedRun = { runId: number; node: string; tmux?: string | null };

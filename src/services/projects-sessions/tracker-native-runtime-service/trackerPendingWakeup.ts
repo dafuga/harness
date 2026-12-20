@@ -1,11 +1,11 @@
 // @harness-uid u_bl6xl2h4a3
-import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { sampleTrackerContexts } from './trackerWatchdogContext';
+import type { TrackerWakeupCheck } from './trackerPendingWakeup.types';
+
+export type { TrackerWakeupCheck };
 
 /** How long a due wakeup may take to start its turn before the session counts as idle. */
 const wakeupGrace = 5 * 60_000;
-
-export type TrackerWakeupCheck = (pane: WatchdogPane) => Promise<boolean>;
 
 /**
  * A session waiting on its own ScheduleWakeup is not idle. The transcript is read when the

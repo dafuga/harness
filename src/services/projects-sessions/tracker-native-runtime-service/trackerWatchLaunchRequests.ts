@@ -5,7 +5,6 @@ import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-d
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
-import type { TrackerItemRow } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import {
@@ -15,6 +14,7 @@ import {
 } from './trackerHostWatchdogAlerts';
 import { requestGrace } from './trackerQueueIdleWork';
 import { abandonedRunAlertKind, overdueAbandonedRuns } from './trackerWatchAbandonedRuns';
+import type { LaunchRequest, LaunchRequestRow } from './trackerWatchLaunchRequests.types';
 
 export const launchWithoutRunKind = 'launch-without-run';
 const overdueQueueGrace = 30 * requestGrace;
@@ -64,8 +64,6 @@ export function watchLaunchRequests(
 	return added;
 }
 
-type LaunchRequest = ReturnType<typeof unclaimedRequests>[number];
-
 function launchWaitReason(
 	request: LaunchRequest,
 	kind: string,
@@ -106,14 +104,6 @@ function classifyLaunchWait(
 		reason: launchWaitReason(request, launchWithoutRunKind, 1)
 	};
 }
-
-type LaunchRequestRow = TrackerItemRow & {
-	auto: string | null;
-	clock: string | null;
-	target: string;
-	source: string;
-	priority: string | null;
-};
 
 function unclaimedRequests(store: TrackerPersistenceService, now: number) {
 	const rows = store.database
