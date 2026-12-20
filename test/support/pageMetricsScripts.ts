@@ -9,8 +9,7 @@ export function samplePage() {
 	const { location, performance } = page;
 	if (page !== page.top || !location.protocol.startsWith('http')) return;
 	performance.setResourceTimingBufferSize(10_000);
-	const since = (end: number | null | undefined, start: number) =>
-		end && end >= start ? end - start : null;
+	const since = (e: number | null | undefined, s: number) => (e && e >= s ? e - s : null);
 	const loadReadings = (load: PerformanceNavigationTiming, files: PerformanceResourceTiming[]) => {
 		const total = (list: PerformanceResourceTiming[], key: 'transferSize' | 'decodedBodySize') =>
 			list.reduce((sum, file) => sum + file[key], 0);
@@ -36,8 +35,10 @@ export function samplePage() {
 		);
 		const first = view.index === 0;
 		const fcp = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null;
-		const none = { loadMs: null, ttfbMs: null, bundleBytes: null };
+		const none = { loadMs: null, ttfbMs: null, bundleBytes: null, fcpMs: null };
 		const unsized = { transferBytes: null, decodedBytes: null, requestCount: null };
+		const base = first ? { ...loadReadings(load, files), fcpMs: fcp } : { ...none, ...unsized };
+		const renderStart = first ? load.responseEnd : view.start;
 		const sample = {
 			load: performance.timeOrigin,
 			view: view.index,
@@ -46,9 +47,8 @@ export function samplePage() {
 			unit: view.unit,
 			width: page.innerWidth,
 			height: page.innerHeight,
-			...(first ? loadReadings(load, files) : { ...none, ...unsized }),
-			renderMs: since(view.shownAt ?? (first ? fcp : null), first ? load.responseEnd : view.start),
-			fcpMs: first ? fcp : null,
+			...base,
+			renderMs: since(view.shownAt ?? base.fcpMs, renderStart),
 			lcpMs: view.lcpMs,
 			interactionMs: view.interactionMs,
 			calls: files
