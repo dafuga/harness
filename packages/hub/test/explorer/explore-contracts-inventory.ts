@@ -1,0 +1,36 @@
+import { expect } from 'vitest';
+import type { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
+
+export function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
+	expect(snapshot.counts.components, 'Current Hub component count').toBe(44);
+	expect(snapshot.components.some((part) => part.name === 'FeedbackButton')).toBe(false);
+	expect(snapshot.counts.factories).toBe(52);
+	expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
+	expect(
+		snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length
+	).toBeGreaterThan(0);
+	expect(
+		snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
+	).toContain('session');
+	expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
+	expect(snapshot.counts.pages, 'Current Hub page count').toBe(12);
+	const pages =
+		'Agents App Computers Home Plans Projects Prototype Schedules Settings SignIn Tasks Vault';
+	expect(snapshot.pages.map((p) => p.name).sort()).toEqual(pages.split(' ').map((p) => p + 'Page'));
+	expect(snapshot.components.filter((p) => p.status !== 'Source').map((p) => p.name)).toEqual([]);
+	expect(snapshot.components.find((p) => p.name === 'SpeakButton')?.usedBy).toContain(
+		'HubHomeComposer'
+	);
+	expect(snapshot.components.find((p) => p.name === 'LoadMeter')?.usedBy).toContain(
+		'HubComputersPage'
+	);
+	expect(
+		snapshot.pages.every(
+			(p) =>
+				p.captures?.length === 3 &&
+				(p.name === 'ComputersPage'
+					? p.path.endsWith('/HubComputersPage.svelte')
+					: !p.path.includes('/built/'))
+		)
+	).toBe(true);
+}
