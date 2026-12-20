@@ -3,13 +3,7 @@ import type { TrackerItemInput } from './normalizeTrackerItemFields.types';
 import { trackerIsoTime } from './normalizeTrackerDue';
 import { trackerItemError } from './trackerItemError';
 import { trackerItemValueOr } from './trackerItemValueOr';
-
-interface TrackerBlockedWait {
-	blocked_on: string | null;
-	blocked_owner: string | null;
-	blocked_recheck_at: string | null;
-	blocked_approval: string | null;
-}
+import type { TrackerBlockedWait } from './trackerBlockedWait.types';
 
 export const clearedTrackerWait = {
 	blocked_on: null,

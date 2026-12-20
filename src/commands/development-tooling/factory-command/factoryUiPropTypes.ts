@@ -1,13 +1,14 @@
 import ts from 'typescript';
-export type UiTypeResolver = (specifier: string, fromPath: string) => ts.SourceFile | undefined;
-export type Scope = {
-	file: ts.SourceFile;
-	path: string;
-	resolve?: UiTypeResolver;
-	expanding: Set<string>;
-};
-type Declaration = ts.InterfaceDeclaration | ts.TypeAliasDeclaration;
-export type PropFields = { name: string; type: string; optional: boolean }[];
+import type {
+	Declaration,
+	Link,
+	PropFields,
+	Resolved,
+	Scope,
+	UiTypeResolver
+} from './factoryUiPropTypes.types';
+
+export type { PropFields, Scope, UiTypeResolver };
 export function unsupported(): never {
 	throw new Error('Unsupported or ambiguous Svelte prop contract');
 }
@@ -100,7 +101,6 @@ function declarations(file: ts.SourceFile, key: string) {
 			(ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s)) && s.name.text === key
 	);
 }
-type Link = { exported?: string; from: string };
 function namedLinks(
 	elements: readonly ts.ExportSpecifier[] | readonly ts.ImportSpecifier[],
 	key: string,
@@ -139,7 +139,6 @@ function link(file: ts.SourceFile, key: string) {
 	if (found.length > 1) unsupported();
 	return found[0];
 }
-type Resolved = { file: ts.SourceFile; path: string; decl: Declaration };
 function resolveNamed(
 	from: { file: ts.SourceFile; path: string; resolve?: UiTypeResolver },
 	key: string,

@@ -6,6 +6,9 @@ import { scenariosDirectory, unitsDirectory } from '../../src/core/development-t
 import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
 import { needsVisualScope, scopeVisualChecks } from './checkVisualSelection';
+import type { OwnedPrSelection } from './checkOwnershipSelection.types';
+
+export type { OwnedPrSelection };
 
 const SEAM_VIAS = new Set(['process', 'http', 'wasm', 'contract']);
 const SHARED_INFRA_PREFIXES = ['scripts/shared-checks/', '.github/workflows/'] as const;
@@ -13,14 +16,6 @@ const SHARED_INFRA_FILES = new Set(['scripts/run-checks.ts']);
 const ROUTE_LOCAL_RE = /(?:^|\/)src\/routes\//;
 const SEAM_FILE_RE = /(?:Factory(?:\.types)?|ServerFactory|contract)\.[cm]?[jt]s$/i;
 const CONTRACT_TEST_RE = /(?:contract|seam|roundtrip|dispatch|factory)\.test\.[cm]?[jt]s$/i;
-
-export interface OwnedPrSelection {
-	scenarios: ScenarioManifest[];
-	selectedTests: Set<string>;
-	owners: string[];
-	directCallers: string[];
-	seamTests: string[];
-}
 
 /** First changed path affecting shared build, package, lockfile, or check-runner infra. */
 export function sharedInfraChange(impact: Pick<ImpactReport, 'changed'>): string | undefined {

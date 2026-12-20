@@ -1,14 +1,11 @@
 // @harness-uid u_sbz3zzk4fx
 import type { Database } from 'bun:sqlite';
 import { hostname } from 'node:os';
+import type { DemotedRequest } from './checkHeadGuard.types';
+
+export type { DemotedRequest };
 
 export const maxHeadFailures = 2;
-
-export interface DemotedRequest {
-	id: string;
-	item?: string;
-	failures: number;
-}
 
 export const pendingRequestsSql = `SELECT r.request FROM requests r
 LEFT JOIN request_attempts a ON a.id = r.id

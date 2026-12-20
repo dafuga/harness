@@ -34,12 +34,11 @@ import type {
 	BenchmarkManifestModule,
 	BuildBenchmarkBudgetsV1,
 	BuildBenchmarkModuleInput,
-	BuildBenchmarkResultV1,
-	BuildBenchmarkSource,
 	BuildCallTiming,
 	BuildTargetMetrics,
 	E2eHistoryRowV1
 } from './buildBenchmark.types';
+import type { VerifiedEvidence } from './factoryRunUiBenchmark.types';
 
 export { bindBenchmarkStep, recordFactoryStepTiming } from './factoryRunUiBenchmarkBind';
 const DEFAULT_BUDGETS_FILE = 'harness.build.budgets.json';
@@ -81,14 +80,6 @@ function hasMeasuredValue(metrics: Partial<BuildTargetMetrics> | undefined): boo
 	return Object.entries(metrics).some(([k, v]) =>
 		k === 'calls' ? Array.isArray(v) && v.length > 0 : typeof v === 'number' && Number.isFinite(v)
 	);
-}
-
-interface VerifiedEvidence {
-	source: BuildBenchmarkSource;
-	pageMetrics: Partial<BuildTargetMetrics>;
-	modules: BuildBenchmarkModuleInput[];
-	device: BuildBenchmarkResultV1['device'];
-	invocation?: BenchmarkInvocationRecord;
 }
 
 function readHistoryEvidence(

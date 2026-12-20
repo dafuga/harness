@@ -1,14 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { SqliteDatabase, SqliteValue } from '../../src/core/development-tooling/sqliteTypes';
+import type { SqliteDatabase } from '../../src/core/development-tooling/sqliteTypes';
 import { runTransaction, splitNdjsonLines, writeNdjsonChunk } from './bundleHelpers';
 import type { TrackerHubBundleChunk, TrackerHubBundleManifest } from './exportBundle.types';
-
-interface Column {
-	name: string;
-	type: string;
-}
-type Row = Record<string, SqliteValue>;
+import type { Column, Row } from './snapshot.types';
 
 function identifier(name: string): string {
 	if (!/^[a-zA-Z_][a-zA-Z_0-9]*$/.test(name) || /^sqlite_/i.test(name)) {

@@ -8,21 +8,10 @@ import type {
 	UploadTrackerHubResult
 } from './exportBundle.types';
 import { verifyTrackerHubBundle } from './importBundle';
+import type { RemoteStatusPayload } from './uploadBundle.types';
 
 const DEFAULT_MAX_BATCH_OPS = 500;
 const DEFAULT_MAX_BATCH_BYTES = 1_500_000;
-
-interface RemoteStatusPayload {
-	ok: true;
-	db_id: string;
-	max: number;
-	counts: {
-		ops: number;
-		items: number;
-		item_notes: number;
-		meta: number;
-	};
-}
 
 /** Upload a verified Tracker hub bundle into a running Worker's admin import endpoints. */
 export async function uploadTrackerHubBundle(

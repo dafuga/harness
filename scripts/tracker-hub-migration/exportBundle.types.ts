@@ -94,3 +94,14 @@ export interface UploadTrackerHubResult {
 	durationMs: number;
 	verification: ImportTrackerHubVerification;
 }
+
+export interface RawOpRow {
+	seq: number;
+	op_id: string;
+	item_id: string;
+	fields: string;
+	hlc: string;
+	node: string;
+	received_at: number | null;
+	actor?: string | null;
+}

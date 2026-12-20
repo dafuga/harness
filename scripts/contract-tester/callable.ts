@@ -2,7 +2,11 @@
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import type { BoundCall, NodeCase } from './caseSchema.types';
-import { resolveBuiltInError, type BuiltInErrorConstructor } from './fakeProvider';
+import type { PreparedTarget } from './callable.types';
+import { resolveBuiltInError } from './fakeProvider';
+import type { BuiltInErrorConstructor } from './fakeProvider.types';
+
+export type { PreparedTarget };
 
 export function builtInError(name: string): BuiltInErrorConstructor {
 	return resolveBuiltInError(name);
@@ -12,11 +16,6 @@ export async function exportValue(source: string, name: string): Promise<unknown
 	const exports: Record<string, unknown> = await import(pathToFileURL(source).href);
 	if (!Object.hasOwn(exports, name)) throw new Error(`${name} is missing from owned source.`);
 	return exports[name];
-}
-
-export interface PreparedTarget {
-	invoke: (...args: unknown[]) => unknown;
-	receiver?: unknown;
 }
 
 export async function prepareTarget(

@@ -1,18 +1,10 @@
 // @harness-uid u_r8k2m5x9qa
-/** Deterministic shared-check failures that retrying in the same execution context cannot fix. */
-export type CheckExecutionContextKind =
-	| 'readonly-queue'
-	| 'host-routing'
-	| 'stale-candidate'
-	| 'lease-rejected'
-	| 'process-owner'
-	| 'sandbox-submission';
+import type {
+	CheckExecutionContext,
+	CheckExecutionContextKind
+} from './checkExecutionContext.types';
 
-export interface CheckExecutionContext {
-	kind: CheckExecutionContextKind;
-	routeHost: string;
-	route: string;
-}
+export type { CheckExecutionContext, CheckExecutionContextKind };
 
 export const checkExecutionRouteHost = 'harbor-mbp-2';
 

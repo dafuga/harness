@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { PrototypeDesign, PrototypePage } from './prototypeSchema';
+import type { Scenario } from './prototypeTemporal.types';
 
 const label = z
 	.string()
@@ -72,7 +73,6 @@ export function reviewInput(design: PrototypeDesign) {
 	};
 }
 
-type Scenario = z.infer<typeof scenario>;
 function lines(steps: Scenario['steps']) {
 	return steps.map(({ who, overlay, ...rest }) => ({
 		...rest,

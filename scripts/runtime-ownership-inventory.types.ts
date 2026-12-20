@@ -49,3 +49,14 @@ export interface RuntimeOwnershipRatchetResult {
 	beforeCount: number;
 	afterCount: number;
 }
+
+export interface ScanTarget {
+	dir: string;
+	category: RuntimeCategory;
+	extensions: readonly string[];
+}
+
+export interface UnitRecord {
+	id: string;
+	kind: string;
+}

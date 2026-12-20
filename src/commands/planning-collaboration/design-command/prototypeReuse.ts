@@ -1,8 +1,6 @@
 import { z } from 'zod';
-import { planSchema, type PrototypeBundle } from './prototypeSchema';
-
-type Plans = PrototypeBundle['plans'];
-type Component = Plans[string]['components'][number];
+import { planSchema } from './prototypeSchema';
+import type { Component, Plans } from './prototypeReuse.types';
 
 const draftPlanSchema = planSchema.extend({
 	components: z.array(planSchema.shape.components.element).max(40),

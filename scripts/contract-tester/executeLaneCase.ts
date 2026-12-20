@@ -1,14 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
 import { assertCall, bindMember, callable, type PreparedTarget } from './callable';
 import type { BoundFailure, FlowReplayCase, TransitionCase } from './caseSchema.types';
-import type { FakeClock } from './fakeClock';
-import type { fakeDependencies } from './fakeDependencies';
+import type { LaneContext } from './executeLaneCase.types';
 
-export interface LaneContext {
-	fakes: ReturnType<typeof fakeDependencies>;
-	clock: FakeClock;
-	workspace?: string;
-}
+export type { LaneContext };
 
 export async function executeTransitionCase(
 	prepared: PreparedTarget,

@@ -2,6 +2,9 @@ import { timelineSchema } from './prototypeTemporal';
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
+import type { PrototypeBundle, PrototypeDesign, PrototypePage } from './prototypeSchema.types';
+
+export type { PrototypeBundle, PrototypeDesign, PrototypePage };
 
 const text = z
 	.string()
@@ -47,8 +50,6 @@ export const designSchema = z.strictObject({
 	title: text,
 	pages: z.array(pageSchema).min(1).max(20)
 });
-export type PrototypePage = z.infer<typeof pageSchema>;
-export type PrototypeDesign = z.infer<typeof designSchema>;
 
 const contract = z.strictObject({
 	name: id,
@@ -82,7 +83,6 @@ export const bundleSchema = z.strictObject({
 	planner: text,
 	changedPageIds: z.array(id)
 });
-export type PrototypeBundle = z.infer<typeof bundleSchema>;
 
 export function revision(value: unknown) {
 	return createHash('sha256').update(JSON.stringify(value)).digest('hex');

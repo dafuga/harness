@@ -6,8 +6,7 @@ import {
 	runPageSpeedSuite,
 	unmeasuredOutcome,
 	validateTelemetryForRequest,
-	writeBenchmarkJson,
-	type IsolatedCliExecutor
+	writeBenchmarkJson
 } from './buildBenchmarkExec';
 import { COMMIT_SHA_RE, safeIdSchema, safePageIdSchema } from './buildBenchmarkSchema';
 import { discoverManifestModules, readJsonNoSymlink } from './buildBenchmarkTelemetry';
@@ -15,21 +14,12 @@ import type {
 	BenchmarkInvocationRecord,
 	BenchmarkManifestModule,
 	BenchmarkMeasurementRequestV1,
-	BenchmarkTelemetryV1,
 	BuildBenchmarkResultV1
 } from './buildBenchmark.types';
+import type { BenchmarkMeasureFn, BenchmarkRunnerDeps } from './buildBenchmarkRunner.types';
 
 export { discoverManifestModules, validateTelemetryForRequest };
-
-export type BenchmarkMeasureFn = (
-	req: BenchmarkMeasurementRequestV1
-) => Promise<BenchmarkTelemetryV1 | unknown>;
-
-export interface BenchmarkRunnerDeps {
-	measure?: BenchmarkMeasureFn;
-	historyDir?: string;
-	execCli?: IsolatedCliExecutor;
-}
+export type { BenchmarkMeasureFn, BenchmarkRunnerDeps };
 
 const optText = (v: unknown): string | undefined =>
 	typeof v === 'string' && v.trim() ? v.trim() : undefined;
