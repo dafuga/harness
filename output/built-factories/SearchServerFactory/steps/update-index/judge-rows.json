@@ -1,0 +1,48 @@
+[
+	{
+		"id": "update-index:call",
+		"lane": "call",
+		"description": "Verify update-index returns declared outputs [search-index] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"changes"
+		],
+		"expectedOutputFields": [
+			"search-index"
+		]
+	},
+	{
+		"id": "update-index:failure",
+		"lane": "failure",
+		"description": "Verify update-index honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"changes"
+		]
+	},
+	{
+		"id": "update-index:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [answered, denied].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"changes"
+		]
+	},
+	{
+		"id": "update-index:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SearchServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"changes"
+		],
+		"expectedOutputFields": [
+			"search-index"
+		]
+	}
+]

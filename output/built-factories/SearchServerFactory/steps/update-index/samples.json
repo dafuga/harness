@@ -1,0 +1,53 @@
+{
+	"update-index:call": {
+		"changes": [
+			{
+				"action": "upsert",
+				"name": "prod-database"
+			},
+			{
+				"action": "upsert",
+				"entry": {
+					"name": "staging-api-key",
+					"password": "fake-password-not-indexed",
+					"token": "fake-token-not-indexed",
+					"notes": "fake note not indexed",
+					"url": "https://example.invalid/login?token=fake-secret"
+				}
+			},
+			{
+				"action": "delete",
+				"name": "old-test-entry"
+			}
+		]
+	},
+	"update-index:failure": {},
+	"update-index:transition": {
+		"changes": [
+			{
+				"action": "upsert",
+				"name": "release-signing-key"
+			},
+			{
+				"action": "upsert",
+				"name": "ci-runner-config"
+			}
+		]
+	},
+	"update-index:flow-replay": {
+		"changes": [
+			{
+				"action": "upsert",
+				"entry": {
+					"name": "billing-portal",
+					"username": "fake-user-not-indexed",
+					"password": "fake-password-not-indexed"
+				}
+			},
+			{
+				"action": "upsert",
+				"name": "support-inbox"
+			}
+		]
+	}
+}

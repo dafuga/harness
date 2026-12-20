@@ -1,0 +1,59 @@
+[
+	{
+		"id": "search-index:call",
+		"lane": "call",
+		"description": "Verify search-index returns grouped/ranked results filtered strictly by caller access, with inaccessible results left out silently, for valid text, kind, and caller inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind",
+			"caller"
+		],
+		"expectedOutputFields": [
+			"results"
+		]
+	},
+	{
+		"id": "search-index:call-kind-filter",
+		"lane": "call",
+		"description": "Verify search-index filters results by the optional kind while returning only caller-accessible grouped/ranked results.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind",
+			"caller"
+		],
+		"expectedOutputFields": [
+			"results"
+		]
+	},
+	{
+		"id": "search-index:failure-unauthorized",
+		"lane": "failure",
+		"description": "Verify search-index refuses an unauthorized caller with UNAUTHORIZED_CALLER and returns no results.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind",
+			"caller"
+		]
+	},
+	{
+		"id": "search-index:transition-index-behind",
+		"lane": "transition",
+		"description": "Verify search-index answers from the available index when behind, marks the index behind/stale with INDEX_BEHIND, and schedules catch-up.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind",
+			"caller"
+		],
+		"expectedOutputFields": [
+			"results"
+		]
+	}
+]
