@@ -52,6 +52,8 @@ export const taskColumns = [
 export function taskColumn(task: DuetTaskItem) {
 	if (task.state === 'done') return 'done';
 	if (task.paused) return 'paused';
+	if (task.scope === 'personal' && task.state === 'ready' && task.stateLabel === 'To do')
+		return 'todo';
 	if (task.state === 'ready' || task.state === 'needs-input') return 'needs';
 	if (task.state === 'working') return 'doing';
 	return task.state === 'scheduled' || task.stateLabel === 'To do' ? 'todo' : 'wait';

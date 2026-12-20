@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
-import { personalTaskSession } from '../../../src/lib/factories/TasksFactory';
+import { personalTaskSession, taskColumn } from '../../../src/lib/factories/TasksFactory';
 import TasksPage from '../../../src/components/projects-sessions/TasksPage.svelte';
 const taskData = {
 	id: 'real-id',
@@ -128,12 +128,16 @@ test('Only current private rows can complete and reopen, and rejected reads clea
 	const session = personalTaskSession('personal', call, publish)!;
 	await session.load();
 	const task = publish.mock.calls[0][0][0];
+	expect(taskColumn(task)).toBe('todo');
+	expect(taskColumn(taskData)).toBe('needs');
 	expect(await session.change({ ...task }, 'complete')).toBe(false);
 	expect(await session.change(task, 'complete')).toBe(true);
 	const done = publish.mock.calls[1][0][0];
+	expect(taskColumn(done)).toBe('done');
 	expect(done).toMatchObject({ state: 'done', options: [{ id: 'reopen' }] });
 	expect(await session.change(task, 'complete')).toBe(false);
 	expect(await session.change(done, 'reopen')).toBe(true);
+	expect(taskColumn(publish.mock.calls[2][0][0])).toBe('todo');
 	expect(call.mock.calls.slice(1)).toEqual(
 		['complete', 'reopen'].map((action) => [{ version: 1, action, id: row.id }])
 	);
