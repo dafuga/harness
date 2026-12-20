@@ -132,7 +132,7 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 	}
 }
 
-function insertJournalOperation(
+export function insertJournalOperation(
 	sql: SqlStorage,
 	operation: TrackerHubOperation,
 	now: number

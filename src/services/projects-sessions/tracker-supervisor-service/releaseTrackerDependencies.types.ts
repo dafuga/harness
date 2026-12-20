@@ -3,7 +3,7 @@ import type { TrackerScheduleFields } from '../../../utils/projects-sessions/tra
 
 export interface TrackerDependencyBlock extends TrackerScheduleFields {
 	id: string;
-	blocked_reason: string;
+	blocked_reason: string | null;
 	blocked_on: string | null;
 	kind: string | null;
 	every: string | null;

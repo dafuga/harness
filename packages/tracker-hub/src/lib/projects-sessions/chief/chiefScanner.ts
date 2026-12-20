@@ -1,3 +1,4 @@
+import { scanApprovalWaits } from './approvalWaits';
 import type { ChiefAlertKind, EnqueueEntry, ScanContext, StoredOpRow } from './chiefAlerts.types';
 import { readChiefMeta, writeChiefMeta } from './chiefAlertsSchema';
 import { nextScheduledDigest } from './chiefDigest';
@@ -9,6 +10,9 @@ const cosNotePattern = /^\[hub-message:cos:([^\]]+)\]\s*(.+)$/s;
 /** Scan new journal ops and scheduled digest slots, enqueueing deduplicated CoS alerts/digests. */
 export function scanChiefWork(ctx: ScanContext): number {
 	let enqueued = scanOpsForAlerts(ctx);
+	for (const entry of scanApprovalWaits(ctx)) {
+		if (persistChiefEntry(ctx, entry)) enqueued++;
+	}
 	const digest = nextScheduledDigest(ctx);
 	if (digest && persistChiefEntry(ctx, digest)) enqueued++;
 	return enqueued;
