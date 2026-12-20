@@ -1,0 +1,86 @@
+.aw-shell,
+.aw-state,
+.aw-viewport {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.aw-shell {
+	min-height: 360px;
+	background: var(--oh-card, #212121);
+	border: 1px solid var(--oh-line, #31312e);
+	border-radius: 16px;
+	overflow: hidden;
+}
+.aw-shell > [data-harness-component='empty-message'] {
+	margin: auto;
+}
+.aw-state {
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 32px 16px;
+	text-align: center;
+	min-height: 320px;
+}
+.aw-state p {
+	margin: 0;
+	max-width: 46ch;
+	color: var(--oh-muted, #a3a19a);
+	overflow-wrap: anywhere;
+}
+.aw-btn {
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 99px;
+	border: 1px solid var(--oh-line, #31312e);
+	background: var(--oh-line, #31312e);
+	color: inherit;
+	font: inherit;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.aw-primary {
+	background: var(--oh-warn, #f3ad41);
+	border-color: var(--oh-warn, #f3ad41);
+	color: #191919;
+}
+.aw-viewport {
+	width: 100%;
+	max-width: 100%;
+	margin-inline: auto;
+	flex: 1;
+}
+.aw-tablet {
+	width: min(100%, 820px);
+	border-inline: 1px solid var(--oh-line, #31312e);
+}
+.aw-phone {
+	width: min(100%, 390px);
+	border-inline: 1px solid var(--oh-line, #31312e);
+}
+.aw-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--oh-line, #31312e);
+	font-size: 13px;
+	color: var(--oh-warn, #f3ad41);
+}
+.aw-parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.aw-frame {
+	display: block;
+	width: 100%;
+	min-height: 520px;
+	border: 0;
+	background: #191919;
+	flex: 1;
+}
