@@ -103,7 +103,8 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SecureBrowserServerFactory: ['/api/protected-browser'],
 	PlatformsServerFactory: [
 		'/api/projects/[project]/platforms',
-		'/api/projects/[project]/platforms/[platform]'
+		'/api/projects/[project]/platforms/[platform]',
+		'/api/projects/[project]/platforms/[platform]/release'
 	],
 	PlatformsFactory: ['PlatformsPage', 'ProjectsPage'],
 	AppsServerFactory: [
@@ -145,35 +146,11 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 };
 const WIRED_API_FACTORY_NAMES = new Set([
 	...Object.keys(trackerFactoryConsumers),
-	'AgentsServerFactory',
-	'GatewayServerFactory',
-	'ComputersServerFactory',
-	'TimelinesServerFactory',
-	'PrototypesServerFactory',
-	'SchedulesServerFactory',
-	'QuotaServerFactory',
-	'SearchServerFactory',
+	...Object.keys(FACTORY_CONSUMERS).filter((key) => key.endsWith('ServerFactory')),
 	'HomeFactory',
-	'ChatServerFactory',
 	'AgentsFactory',
-	'TasksServerFactory',
 	'PushNotificationsFactory',
-	'NotificationsServerFactory',
-	'SpeechServerFactory',
-	'MessagesServerFactory',
-	'VaultServerFactory',
-	'SignInServerFactory',
-	'DownloadsServerFactory',
-	'SyncServerFactory',
-	'SecureBrowserServerFactory',
-	'FeedbackServerFactory',
-	'ExplorerFactory',
-	'AppsServerFactory',
-	'CommentsServerFactory',
-	'ProjectsServerFactory',
-	'PlatformsServerFactory',
-	'PlansServerFactory',
-	'PartsServerFactory'
+	'ExplorerFactory'
 ]);
 /** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {

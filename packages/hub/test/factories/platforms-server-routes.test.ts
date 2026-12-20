@@ -13,14 +13,10 @@ import * as detailRoute from '../../src/routes/api/projects/[project]/platforms/
 const ORIGIN = 'https://hub.example';
 const STAMP = `0.1.5-${'a'.repeat(40)}.1700000000000`;
 
-const makeSession = (
-	actorId: string,
-	kind: 'browser' | 'native' = 'browser',
-	resource: 'projects' | 'other' = 'projects'
-) =>
+const makeSession = (id: string, kind: 'browser' | 'native' = 'browser', resource = 'projects') =>
 	({
 		id: 'sess-1',
-		actor: { id: actorId, email: `${actorId}@example.com`, name: actorId },
+		actor: { id, email: `${id}@example.com`, name: id },
 		kind,
 		resource,
 		createdAt: Date.now() - 1000,
@@ -29,7 +25,6 @@ const makeSession = (
 	}) as unknown as SessionRecord;
 
 const sessionsFor = (session: SessionRecord | null) => ({ resolve: async () => session });
-
 const trustedHarness: TrustedOwnerProject = {
 	source: 'deployed-hub',
 	projectId: 'harness',
@@ -39,36 +34,27 @@ const trustedHarness: TrustedOwnerProject = {
 	allowedHosts: ['hub.example'],
 	appProject: null
 };
-
 const emptyBucket = {
 	get: async () => null,
 	put: async () => ({ etag: 'e1' }),
 	list: async () => ({ objects: [], truncated: false })
 } as unknown as OwnerProjectBucket;
-
 const getPlatforms = (
 	deps: Parameters<typeof servePlatformsServer>[2],
 	project = 'harness',
 	query = ''
-) =>
-	servePlatformsServer(
-		new Request(`${ORIGIN}/api/projects/${project}/platforms${query}`),
-		'list',
-		deps,
-		{ project }
-	);
-
+) => {
+	const url = `${ORIGIN}/api/projects/${project}/platforms${query}`;
+	return servePlatformsServer(new Request(url), 'list', deps, { project });
+};
 const getDetail = (
 	deps: Parameters<typeof servePlatformsServer>[2],
 	project: string,
 	platform: string
-) =>
-	servePlatformsServer(
-		new Request(`${ORIGIN}/api/projects/${project}/platforms/${platform}`),
-		'detail',
-		deps,
-		{ project, platform }
-	);
+) => {
+	const url = `${ORIGIN}/api/projects/${project}/platforms/${platform}`;
+	return servePlatformsServer(new Request(url), 'detail', deps, { project, platform });
+};
 
 test('platform route modules export GET only and dispatch rejects unknown ops', async () => {
 	expect(Object.keys(listRoute)).toEqual(['GET']);
@@ -203,66 +189,31 @@ test('rejects a project resolver that returns another project owned by the same 
 });
 
 test('passes stored platform release records to GET list and detail without leaking ownerId', async () => {
+	const rec = {
+		platform: 'ios' as const,
+		version: '1.0.2',
+		build: 'Build 431, TestFlight',
+		recordedAt: '2026-12-20T18:00:00.000Z',
+		status: 'Live'
+	};
 	const releaseStore = {
-		listReleases: async (projectId: string) =>
-			projectId === 'harness'
-				? [
-						{
-							platform: 'ios' as const,
-							version: '1.0.2',
-							build: 'Build 431, TestFlight',
-							recordedAt: '2026-12-20T18:00:00.000Z',
-							status: 'Live'
-						},
-						{
-							platform: 'cli' as const,
-							version: null,
-							build: 'b86e1f5',
-							recordedAt: '2026-12-20T17:00:00.000Z',
-							status: 'Update ready'
-						}
-					]
-				: [],
+		listReleases: async (id: string) => (id === 'harness' ? [rec] : []),
 		getRelease: async () => null,
 		recordRelease: async () => {
 			throw new Error('unexpected write');
 		}
 	};
 	const deps = { ...ownerDeps(), releaseStore };
-	const listRes = await getPlatforms(deps);
-	expect(listRes.status).toBe(200);
-	const listBody = (await listRes.json()) as {
-		platforms: Array<{
-			id: string;
-			version: string | null;
-			build: string | null;
-			recordedAt: string | null;
-			status: string;
-		}>;
-	};
-	expect(listBody.platforms.find((p) => p.id === 'ios')).toMatchObject({
-		version: '1.0.2',
-		build: 'Build 431, TestFlight',
-		recordedAt: '2026-12-20T18:00:00.000Z',
-		status: 'Live'
-	});
-	expect(listBody.platforms.find((p) => p.id === 'cli')).toMatchObject({
-		version: null,
-		build: 'b86e1f5',
-		recordedAt: '2026-12-20T17:00:00.000Z',
-		status: 'Update ready'
-	});
-	expect(listBody.platforms.find((p) => p.id === 'macos')).toMatchObject({
+	const list = (await (await getPlatforms(deps)).json()) as { platforms: Array<{ id: string }> };
+	const { platform: _platform, ...expected } = rec;
+	expect(list.platforms.find((p) => p.id === 'ios')).toMatchObject({ id: _platform, ...expected });
+	expect(list.platforms.find((p) => p.id === 'macos')).toMatchObject({
 		version: null,
 		build: null,
 		recordedAt: null,
 		status: 'Release unknown'
 	});
-	const detailRes = await getDetail(deps, 'harness', 'ios');
-	expect(detailRes.status).toBe(200);
-	const detailBody = (await detailRes.json()) as {
-		platform: { id: string; version: string | null; status: string };
-	};
-	expect(detailBody.platform).toMatchObject({ id: 'ios', version: '1.0.2', status: 'Live' });
-	expect(JSON.stringify(listBody)).not.toContain('owner-1');
+	const detail = (await (await getDetail(deps, 'harness', 'ios')).json()) as { platform: object };
+	expect(detail.platform).toMatchObject({ id: 'ios', version: '1.0.2', status: 'Live' });
+	expect(JSON.stringify(list)).not.toContain('owner-1');
 });

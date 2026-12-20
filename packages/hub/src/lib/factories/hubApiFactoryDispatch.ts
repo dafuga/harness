@@ -109,7 +109,8 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		'PlatformsServerFactory',
 		['/api/projects/[project]/platforms', '/api/projects/[project]/platforms/[platform]'],
 		['GET']
-	)
+	),
+	bind('PlatformsServerFactory', ['/api/projects/[project]/platforms/[platform]/release'], ['POST'])
 ];
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	ComputersServerFactory: handleComputers,
@@ -194,17 +195,11 @@ export async function dispatchHubApiFactory(
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
-	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
+	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries')
 		return serveTrackerDeliveriesRoute(event);
-	}
 	const name = currentName(factory);
 	const direct = (
-		OP_HANDLERS as Partial<
-			Record<
-				HubWorkerApiFactoryName,
-				(e: HubApiFactoryEvent, op: HubApiFactoryOperation) => Promise<Response>
-			>
-		>
+		OP_HANDLERS as Partial<Record<HubWorkerApiFactoryName, typeof handleAppsOperation>>
 	)[name];
 	if (direct) return direct(event, operation);
 	const isDirectOnly = name === 'GatewayServerFactory' || name === 'SyncServerFactory';

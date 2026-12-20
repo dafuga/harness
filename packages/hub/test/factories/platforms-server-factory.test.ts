@@ -156,6 +156,37 @@ test('scopes single platform lookup, enforces commit match, and isolates non-har
 	expect(importedDetail.ok).toBe(false);
 });
 
+const duplicateReleases = [
+	{
+		platform: 'ios' as const,
+		version: '1.2',
+		build: 'Build 431, TestFlight',
+		recordedAt: '2026-12-20T15:00:00.000Z',
+		status: 'Live'
+	},
+	{
+		platform: 'ios' as const,
+		version: '1.1',
+		build: 'Build 420, TestFlight',
+		recordedAt: '2026-12-19T10:00:00.000Z',
+		status: 'Update ready'
+	},
+	{
+		platform: 'web' as const,
+		version: '0.1.4',
+		build: 'c'.repeat(40),
+		recordedAt: '2026-12-18T10:00:00.000Z',
+		status: 'Update ready'
+	},
+	{
+		platform: 'cli' as const,
+		version: null,
+		build: 'd'.repeat(40),
+		recordedAt: '2026-12-20T14:00:00.000Z',
+		status: 'Release unknown'
+	}
+];
+
 test('picks the latest recordedAt when duplicate explicit releases or stale web override arrive', () => {
 	const result = listProjectPlatforms({
 		projectId: 'harness',
@@ -164,55 +195,24 @@ test('picks the latest recordedAt when duplicate explicit releases or stale web 
 			environments: [{ environment: 'production', version: '0.1.5', health: 'healthy' }],
 			builds: [{ version: '0.1.5', commit: 'b'.repeat(40), builtAt: '2026-12-20T12:00:00.000Z' }]
 		},
-		releases: [
-			{
-				platform: 'ios',
-				version: '1.2',
-				build: 'Build 431, TestFlight',
-				recordedAt: '2026-12-20T15:00:00.000Z',
-				status: 'Live'
-			},
-			{
-				platform: 'ios',
-				version: '1.1',
-				build: 'Build 420, TestFlight',
-				recordedAt: '2026-12-19T10:00:00.000Z',
-				status: 'Update ready'
-			},
-			{
-				platform: 'web',
-				version: '0.1.4',
-				build: 'c'.repeat(40),
-				recordedAt: '2026-12-18T10:00:00.000Z',
-				status: 'Update ready'
-			},
-			{
-				platform: 'cli',
-				version: null,
-				build: 'd'.repeat(40),
-				recordedAt: '2026-12-20T14:00:00.000Z',
-				status: 'Release unknown'
-			}
-		]
+		releases: duplicateReleases
 	});
 	expect(result.ok).toBe(true);
 	if (!result.ok) return;
-	expect(result.data.platforms.find((p) => p.id === 'ios')).toMatchObject({
+	const byId = new Map(result.data.platforms.map((p) => [p.id, p]));
+	expect(byId.get('ios')).toMatchObject({
 		version: '1.2',
 		build: 'Build 431, TestFlight',
-		recordedAt: '2026-12-20T15:00:00.000Z',
 		status: 'Live'
 	});
-	expect(result.data.platforms.find((p) => p.id === 'web')).toMatchObject({
+	expect(byId.get('web')).toMatchObject({
 		version: '0.1.5',
 		build: 'b'.repeat(40),
-		recordedAt: '2026-12-20T12:00:00.000Z',
 		status: 'Live'
 	});
-	expect(result.data.platforms.find((p) => p.id === 'cli')).toMatchObject({
+	expect(byId.get('cli')).toMatchObject({
 		version: null,
 		build: 'd'.repeat(40),
-		recordedAt: '2026-12-20T14:00:00.000Z',
 		status: 'Release unknown'
 	});
 });

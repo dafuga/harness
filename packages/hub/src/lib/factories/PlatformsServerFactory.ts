@@ -81,6 +81,19 @@ function webReleaseFromSource(source?: PlatformReleaseSource | null): PlatformRe
 	};
 }
 
+function shouldReplaceRelease(
+	current: PlatformReleaseRecord | undefined,
+	candidate: PlatformReleaseRecord
+): boolean {
+	if (!current) return true;
+	const candidateMs = candidate.recordedAt ? Date.parse(candidate.recordedAt) : Number.NaN;
+	const currentMs = current.recordedAt ? Date.parse(current.recordedAt) : Number.NaN;
+	if (Number.isFinite(currentMs) && Number.isFinite(candidateMs)) return candidateMs >= currentMs;
+	if (Number.isFinite(candidateMs) && !Number.isFinite(currentMs)) return true;
+	if (!Number.isFinite(candidateMs) && Number.isFinite(currentMs)) return false;
+	return true;
+}
+
 function resolveReleaseMap(
 	source?: PlatformReleaseSource | null,
 	explicit?: readonly PlatformReleaseRecord[]
@@ -89,7 +102,9 @@ function resolveReleaseMap(
 	const webRelease = webReleaseFromSource(source);
 	if (webRelease) map.set('web', webRelease);
 	for (const entry of explicit ?? []) {
-		map.set(entry.platform, entry);
+		if (shouldReplaceRelease(map.get(entry.platform), entry)) {
+			map.set(entry.platform, entry);
+		}
 	}
 	return map;
 }

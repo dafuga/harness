@@ -177,6 +177,14 @@ soak_release() {
 			failed=1
 		fi
 	done
+	if ((failed == 0)) && [[ -n "${HARNESS_HUB_ORIGIN:-}" && -n "${HARNESS_HUB_TOKEN:-}" ]]; then
+		local recorder
+		recorder="$(dirname "${BASH_SOURCE[0]}")/record-platform-release.ts"
+		if [[ -f "$recorder" ]] && command -v bun >/dev/null 2>&1; then
+			bun "$recorder" --platform cli --build "$id" --status Live ||
+				echo "WARNING: could not record CLI release $id to Hub" >&2
+		fi
+	fi
 	return "$failed"
 }
 
