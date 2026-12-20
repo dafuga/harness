@@ -83,10 +83,10 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 		expect(buildReplyPairs(personal)).toHaveLength(1);
 	});
 
-	test('renders HubPersonalWorkspace with MOCK badge, scope switch, no Personal nav, and reply card', () => {
+	test('renders HubPersonalWorkspace with MOCK badge, no Home scope switch or Personal nav, and reply card', () => {
 		const { body } = renderHome();
 		expect(body).toContain('MOCK');
-		expect(body).toContain('Show work, personal or both');
+		expect(body).not.toContain('Show work, personal or both');
 		expect(body).toContain('Reply to Camille about the January visit');
 		expect(body).not.toMatch(/data-page="personal"/);
 	});
