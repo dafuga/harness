@@ -1,0 +1,110 @@
+<!-- @harness-tier molecule -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import DetailList from '../../shared-primitives/DetailList.svelte';
+	import {
+		counts,
+		iconFor,
+		type Platform,
+		type Placement
+	} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	let {
+		p,
+		rows,
+		choose,
+		children
+	}: { p: Platform; rows: Placement[]; choose?: () => void; children?: import('svelte').Snippet } =
+		$props();
+</script>
+
+<hx-article class="pf-box" data-part="PlatformCard">
+	<hx-div class="pf-head">
+		<hx-span class="pf-icon"
+			><hx-svg
+				width="22"
+				height="22"
+				viewBox="0 0 24 24"
+				stroke="currentColor"
+				fill="none"
+				stroke-width="1.7"
+				stroke-linejoin="round"
+				stroke-linecap="round"
+				aria-hidden="true"><hx-svg-path d={iconFor(p.id)} /></hx-svg
+			></hx-span
+		>
+		{#if choose}
+			<hx-button class="pf-link" type="button" onclick={choose}
+				><hx-strong>{p.name}</hx-strong><hx-span>{p.technology}</hx-span></hx-button
+			>
+		{:else}<hx-h2>{p.name}</hx-h2>{/if}
+		<hx-span class="pd-pill">{p.status}</hx-span>
+	</hx-div>
+	{#snippet version()}
+		{#if p.version}<hx-strong>{p.version}</hx-strong
+			>{#each [p.build, p.recordedAt].filter(Boolean) as value}
+				· {value}{/each}{:else}No version yet{/if}
+	{/snippet}
+	{#if choose}
+		<hx-p>{@render version()}</hx-p>
+		<hx-div class="pf-row">
+			{#each counts(rows, p.id) as c}
+				<hx-span
+					><hx-strong>{c.n}</hx-strong>
+					{(c.n === 1 ? c.kind.replace(/ies$/, 'y').replace(/s$/, '') : c.kind).toLowerCase()}</hx-span
+				>
+			{:else}Nothing runs here yet{/each}
+		</hx-div>
+	{:else}
+		<hx-p>{p.description}</hx-p>
+		<DetailList rows={['Version', 'Built with', 'Code']} rowKey={(row) => row} grouped={false}>
+			{#snippet label(row)}{row}{/snippet}
+			{#snippet children(row)}{#if row === 'Version'}{@render version()}{:else}{row === 'Code'
+						? p.path
+						: p.technology}{/if}{/snippet}
+		</DetailList>
+	{/if}
+	{@render children?.()}
+</hx-article>
+
+<style>
+	.pf-head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.pf-icon {
+		display: grid;
+		place-items: center;
+		background: var(--hx-color-surface-raised);
+		width: 38px;
+		height: 38px;
+		border-radius: 12px;
+	}
+	.pf-head :is(h2, button) {
+		flex: 1;
+		text-align: left;
+	}
+	.pf-link strong {
+		display: block;
+		font-size: 16px;
+	}
+	.pf-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.pf-link span {
+		color: var(--hx-color-text-muted);
+		font-size: 13px;
+	}
+	.pf-box :global(dl) {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 8px 20px;
+		font-size: 14px;
+	}
+	.pf-box :global(dd) {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+</style>

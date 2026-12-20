@@ -1,0 +1,77 @@
+<!-- @harness-tier molecule -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import DataTable from '../../shared-primitives/DataTable.svelte';
+	import {
+		kinds,
+		enabled,
+		type Platform,
+		type Placement,
+		type Kind
+	} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	let {
+		platforms,
+		rows,
+		choose
+	}: { platforms: Platform[]; rows: Placement[]; choose: (id: string, kind: Kind) => void } = $props();
+	const active = $derived(platforms.filter(enabled));
+</script>
+
+<hx-section class="pf-box" data-part="PlatformMatrix">
+	<hx-h2>What runs where</hx-h2>
+	<hx-p
+		>Platforms with a screen share the same pages and components.{#if rows.some((r) => r.kind === 'Adapters')}
+			Adapters are written for one platform.{/if}</hx-p
+	>
+	<DataTable label="What runs where" className="pf-matrix">
+		{#snippet header()}<hx-tr
+				><hx-th scope="col">Kind</hx-th>{#each active as p}<hx-th scope="col">{p.name}</hx-th>{/each}</hx-tr
+			>{/snippet}
+
+		{#each kinds as kind}
+			{@const group = rows.filter((r) => r.kind === kind)}
+			{#if group.length}
+				<hx-tr
+					><hx-th scope="row">{kind}</hx-th>
+					{#each active as p}
+						{@const n = group.filter((r) => r.on.includes(p.id)).length}
+						<hx-td
+							>{#if n}<hx-button
+									type="button"
+									aria-label={n + ' ' + kind.toLowerCase() + ' on ' + p.name}
+									onclick={() => choose(p.id, kind)}>{n}</hx-button
+								>{:else}–{/if}</hx-td
+						>
+					{/each}</hx-tr
+				>
+			{/if}
+		{/each}
+	</DataTable>
+</hx-section>
+
+<style>
+	.pf-box :global(.pf-matrix table) {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.pf-box :is(th, td) {
+		padding: 7px;
+		text-align: center;
+		border-top: 1px solid var(--hx-color-border);
+	}
+	.pf-box th:first-child {
+		text-align: left;
+		position: sticky;
+		left: 0;
+		background: var(--hx-color-surface);
+	}
+	.pf-box button {
+		font-weight: 650;
+		min-width: 38px;
+		min-height: 34px;
+		background: var(--hx-color-surface-raised);
+		border-radius: 9px;
+	}
+</style>

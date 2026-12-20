@@ -31,13 +31,12 @@ import { serveDownloadAsset } from './serveDownloadAsset';
 import { serveFeedback } from './serveFeedback';
 import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
 import { handleCommentsOperation } from '../../routes/api/projects/[project]/comments/serveComments';
-
+import { handlePlatformsOperation } from '../../routes/api/projects/[project]/platforms/servePlatforms';
 const bind = (
 	factory: HubApiFactoryRouteBinding['factory'],
 	routes: readonly string[],
 	methods: readonly string[]
 ): HubApiFactoryRouteBinding => ({ factory, routes, methods });
-
 /** Authoritative route-to-factory manifest used by Explore and route-thinness checks. */
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	bind('ComputersServerFactory', ['/api/computers'], ['GET']),
@@ -104,9 +103,13 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 			'/api/projects/[project]/comments/[comment]/resolve'
 		],
 		['POST']
+	),
+	bind(
+		'PlatformsServerFactory',
+		['/api/projects/[project]/platforms', '/api/projects/[project]/platforms/[platform]'],
+		['GET']
 	)
 ];
-
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	ComputersServerFactory: handleComputers,
 	GatewayServerFactory: serveHubApiGateway,
@@ -133,9 +136,9 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	SecureBrowserServerFactory: serveProtectedBrowserRoute,
 	FeedbackServerFactory: serveFeedback,
 	AppsServerFactory: handleAppsOperation,
-	CommentsServerFactory: handleCommentsOperation
+	CommentsServerFactory: handleCommentsOperation,
+	PlatformsServerFactory: handlePlatformsOperation
 };
-
 const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
 	HubApiGatewayFactory: 'GatewayServerFactory',
 	AccountSyncFactory: 'SyncServerFactory',
@@ -149,7 +152,6 @@ const currentName = (name: HubWorkerApiFactoryName | LegacyServerFactoryName) =>
 	Object.hasOwn(priorNames, name)
 		? priorNames[name as LegacyServerFactoryName]
 		: (name as HubWorkerApiFactoryName);
-
 const TASK_OPS: Partial<Record<HubApiFactoryOperation, HubApiFactoryHandler>> = {
 	personal: serveHubPersonal,
 	deliveries: serveTrackerDeliveriesRoute,
@@ -182,9 +184,9 @@ const OP_HANDLERS = {
 	DownloadsServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) =>
 		runOp(DL_OPS, e, op),
 	AppsServerFactory: handleAppsOperation,
-	CommentsServerFactory: handleCommentsOperation
+	CommentsServerFactory: handleCommentsOperation,
+	PlatformsServerFactory: handlePlatformsOperation
 } as const;
-
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
 	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
@@ -208,7 +210,6 @@ export async function dispatchHubApiFactory(
 	if (isDirectOnly && operation !== 'default') return new Response(null, { status: 404 });
 	return WORKER_HANDLERS[name](event);
 }
-
 /** Creates a thin bare-bones SvelteKit RequestHandler bound to a registered Harness factory. */
 export function createFactoryRouteHandler(
 	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,

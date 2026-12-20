@@ -23,7 +23,8 @@ export function usePreview() {
 }
 
 function allowedRead(route: string) {
-	if (['apps', 'apps/builds', 'comments', 'comments?refresh=1'].includes(route)) return true;
+	if (['platforms', 'apps', 'apps/builds', 'comments', 'comments?refresh=1'].includes(route))
+		return true;
 	if (!route.startsWith('comments?') || route.includes('#')) return false;
 	const params = new URLSearchParams(route.slice(9));
 	return (

@@ -54,6 +54,7 @@ export interface HomeView {
 	native?: {
 		review?: ReviewReader;
 		prototypeRequest?: PrototypeRequest;
+		projectPreviewHost?: string;
 		projectPreviewRequest?: ProjectPreviewRequest;
 		projects: DesktopProject[] | null;
 		openProject: (id: string) => void;

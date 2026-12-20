@@ -62,7 +62,6 @@ function resolveHost(
 	const check = sanitizeAppUrl(address, hosts);
 	return check.ok ? { ok: true, host: check.host } : { ok: false };
 }
-
 function resolveScope(options: {
 	projectId: string;
 	environment: AppEnvironmentItem;
@@ -79,7 +78,6 @@ function resolveScope(options: {
 		? { ok: true, projectId, revision, versionId, host: checked.host, hosts }
 		: { ok: false, reason: 'host-blocked' };
 }
-
 function mapStatusFailure(env: AppEnvironmentItem, status: number): AppCommentsLoadResult {
 	const map: Record<number, [AppCommentsFailureReason, string]> = {
 		404: ['not-found', 'Comments are unavailable for this account.'],
@@ -90,7 +88,6 @@ function mapStatusFailure(env: AppEnvironmentItem, status: number): AppCommentsL
 	const [reason, msg] = map[status] ?? ['unavailable', 'Comments are currently unavailable.'];
 	return failComments(env, reason, msg, status);
 }
-
 function buildListQuery(
 	scope: ResolvedCommentScope,
 	options: AppCommentsLoadOptions
@@ -196,7 +193,9 @@ export async function submitProjectAppComment(
 		? { body: text, expectedRevision: scope.revision, ...hostPart, idempotencyKey: key }
 		: {
 				commentId: key,
-				...(compareVersion ? { sendToSession: true, compareVersion } : {}),
+				...(compareVersion || options.submission.sendToSession
+					? { sendToSession: true, compareVersion }
+					: {}),
 				partId,
 				pageId,
 				versionId: scope.versionId,
@@ -215,5 +214,5 @@ export async function submitProjectAppComment(
 	const json = await response.json();
 	return threadId
 		? verifyReplyCommentReceipt(json, target)
-		: verifyCreateCommentReceipt(json, target, compareVersion);
+		: verifyCreateCommentReceipt(json, target, compareVersion, options.submission.sendToSession);
 }

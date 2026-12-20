@@ -35,7 +35,7 @@
 			>
 		{/each}
 	</hx-div>
-	{#if activeTab !== 'Overview'}
+	{#if activeTab !== 'Overview' && activeTab !== 'Platforms'}
 		{#if filter && activeTab !== 'Pages'}
 			<hx-button
 				type="button"
