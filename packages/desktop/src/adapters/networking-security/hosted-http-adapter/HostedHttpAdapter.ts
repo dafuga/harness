@@ -70,11 +70,33 @@ export class HostedHttpAdapter {
 		init: RequestInit = {},
 		publicFailure = false
 	): Promise<Response> {
+		const response = await this.sendRaw(path, credential, init);
+		await this.checkResponse(response, credential, path, publicFailure);
+		return response;
+	}
+	async requestStatus(
+		path: string,
+		credential: NativeHostedCredential,
+		init: RequestInit = {}
+	): Promise<Response> {
+		const response = await this.sendRaw(path, credential, init);
+		if ([401, 403].includes(response.status))
+			await this.options.onDenied?.(
+				credential.principalId,
+				response.status === 401 ? undefined : /^\/api\/projects\/([^/?]+)/.exec(path)?.[1]
+			);
+		return response;
+	}
+	private async sendRaw(
+		path: string,
+		credential: NativeHostedCredential,
+		init: RequestInit = {}
+	): Promise<Response> {
 		if (!path.startsWith('/api/') || new URL(path, this.origin).origin !== this.origin)
 			throw new UntrustedHostedRequestPathError('Untrusted hosted request path.');
 		if (credential.origin !== this.origin) throw new HostedFailureValidator('denied', 401);
 		try {
-			const response = await (this.options.fetch ?? fetch)(this.origin + path, {
+			return await (this.options.fetch ?? fetch)(this.origin + path, {
 				...init,
 				redirect: 'error',
 				signal: AbortSignal.timeout(30000),
@@ -83,8 +105,6 @@ export class HostedHttpAdapter {
 					'content-type': 'application/json'
 				}
 			});
-			await this.checkResponse(response, credential, path, publicFailure);
-			return response;
 		} catch (error) {
 			throw HostedFailureValidator.classify(error);
 		}

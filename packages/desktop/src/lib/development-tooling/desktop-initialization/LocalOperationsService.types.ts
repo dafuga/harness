@@ -14,6 +14,7 @@ export interface LocalOperationsOptions {
 	hubOverview?: () => Promise<OverviewSnapshot>;
 	outgoingDrafts?: (input: Fields) => Promise<unknown>;
 	prototypeRequest?: DesktopBridge['prototypeRequest'];
+	projectPreviewRequest?: DesktopBridge['projectPreviewRequest'];
 	home?: DesktopBridge['homeSnapshot'];
 	homeAskDesign?: DesktopBridge['homeAskDesign'];
 	homeChat?: (input: unknown) => ReturnType<NonNullable<DesktopBridge['homeChat']>>;

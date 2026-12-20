@@ -61,6 +61,7 @@ export class LocalOperationsService {
 		if (method === 'outgoingDrafts' || method === 'homeAskDesign')
 			return this.accountRead(method, input);
 		if (method === 'prototypeRequest') return this.prototype(input);
+		if (method === 'projectPreviewRequest') return this.projectPreview(input);
 		if (homeMethods.some((name) => name === method)) return this.home(method, input);
 		if (method === 'trackerInboxRead') return this.tracker.read(input);
 		if (method === 'trackerInboxWrite') return this.tracker.write(input);
@@ -81,6 +82,13 @@ export class LocalOperationsService {
 			throw new DesktopOperationUnavailableError('Prototype imports are unavailable.');
 		return this.options.prototypeRequest(
 			input as Parameters<NonNullable<LocalOperationsOptions['prototypeRequest']>>[0]
+		);
+	}
+	private projectPreview(input: Fields) {
+		if (!this.options.projectPreviewRequest)
+			throw new DesktopOperationUnavailableError('Project previews are unavailable.');
+		return this.options.projectPreviewRequest(
+			input as Parameters<NonNullable<LocalOperationsOptions['projectPreviewRequest']>>[0]
 		);
 	}
 	private async bridge(method: RemoteMethod, input: Fields) {

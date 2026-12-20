@@ -138,8 +138,44 @@ private func prototypeImportChecks(_ attachmentId: String) {
         "account: prototype history and revision queries serialize cleanly")
 }
 
+private func projectPreviewChecks() {
+    let base = "/api/projects/nudge"
+    let openBody = Data(#"{"expectedRevision":"rev-1","idempotencyKey":"open-key-1"}"#.utf8)
+    let createBody = Data(#"{"commentId":"c1","partId":"Card","pageId":"Home","versionId":"prod::v1","body":"Hi","expectedRevision":"rev-1"}"#.utf8)
+    let replyBody = Data(#"{"body":"Reply","expectedRevision":"rev-1"}"#.utf8)
+    let allowed = [
+        HubAccountCall(method: "GET", path: "\(base)/apps"),
+        HubAccountCall(method: "GET", path: "\(base)/apps/builds"),
+        HubAccountCall(method: "GET", path: "\(base)/comments"),
+        HubAccountCall(method: "GET", path: "\(base)/comments", query: ["refresh": "1"]),
+        HubAccountCall(method: "GET", path: "\(base)/comments", query: ["version": "prod::v1", "host": "app.example.test", "part": "Card", "page": "Home"]),
+        HubAccountCall(method: "POST", path: "\(base)/apps/builds/v1.0/open", body: openBody),
+        HubAccountCall(method: "POST", path: "\(base)/comments", body: createBody),
+        HubAccountCall(method: "POST", path: "\(base)/comments/c1/reply", body: replyBody)
+    ]
+    let blocked = [
+        HubAccountCall(method: "GET", path: "/api/projects/../nudge/apps"),
+        HubAccountCall(method: "GET", path: "\(base)/apps", query: ["x": "1"]),
+        HubAccountCall(method: "GET", path: "\(base)/apps/builds", query: ["refresh": "1"]),
+        HubAccountCall(method: "GET", path: "\(base)/comments", query: ["host": "app.example.test"]),
+        HubAccountCall(method: "GET", path: "\(base)/comments", query: ["refresh": "1", "version": "v1"]),
+        HubAccountCall(method: "GET", path: "\(base)/comments", query: ["version": "v1", "token": "x"]),
+        HubAccountCall(method: "GET", path: "\(base)/apps", body: openBody),
+        HubAccountCall(method: "POST", path: "\(base)/apps/builds/v1.0/open", query: ["x": "1"], body: openBody),
+        HubAccountCall(method: "POST", path: "\(base)/apps/builds/v1.0/open", body: Data(#"{"expectedRevision":"rev-1","extra":1}"#.utf8)),
+        HubAccountCall(method: "POST", path: "\(base)/apps/builds/../open", body: openBody),
+        HubAccountCall(method: "POST", path: "\(base)/comments", body: Data(#"{"body":"Hi"}"#.utf8)),
+        HubAccountCall(method: "POST", path: "\(base)/comments/c1/reply", body: Data(#"{"body":"Hi"}"#.utf8)),
+        HubAccountCall(method: "POST", path: "\(base)/comments/c1/resolve", body: replyBody),
+        HubAccountCall(method: "POST", path: "\(base)/apps/prod/release", body: openBody)
+    ]
+    check(allowed.allSatisfy(HubAccountPolicy.allowed) && blocked.allSatisfy { !HubAccountPolicy.allowed($0) },
+          "account: only exact scoped project preview apps, builds and comments requests reach the Hub")
+}
+
 func accountPolicyChecks() {
     protectedSessionChecks()
+    projectPreviewChecks()
     let refused: [Any?] = [nil, "", "$(HARNESS_HUB_ORIGIN)", "http://hub.example.invalid", "https://hub.example.invalid/", "https://Hub.example.invalid",
         "https://hub.example.invalid/api", "https://ada@hub.example.invalid", "https://hub.example.invalid?x=1", "https://127.0.0.1:8787"]
     check(HubAccountPolicy.origin(hubOrigin.absoluteString) != nil && refused.allSatisfy { HubAccountPolicy.origin($0) == nil }, "account: only the exact https origin of another machine is the Hub")

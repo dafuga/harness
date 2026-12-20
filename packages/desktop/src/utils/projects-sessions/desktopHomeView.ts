@@ -42,8 +42,11 @@ function reviewReader(workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>>
 	);
 }
 function prototypeTransport(workspace: Partial<Pick<Workspace, 'bridge'>>) {
-	const prototypeRequest = workspace.bridge?.prototypeRequest;
-	return prototypeRequest ? { prototypeRequest } : {};
+	const { prototypeRequest, projectPreviewRequest } = workspace.bridge ?? {};
+	return {
+		...(prototypeRequest ? { prototypeRequest } : {}),
+		...(projectPreviewRequest ? { projectPreviewRequest } : {})
+	};
 }
 function activeSnapshot(snapshot?: Workspace['snapshot']) {
 	return snapshot?.project.id ? { [snapshot.project.id]: snapshot } : {};

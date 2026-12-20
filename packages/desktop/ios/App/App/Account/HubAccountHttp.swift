@@ -51,13 +51,15 @@ enum HubAccountPolicy {
             return call.method == "POST" && (1...96 * 1024).contains(call.body?.count ?? 0)
         }
         let parts = call.path.components(separatedBy: "/")
-        guard parts.count == 3 || parts.count == 5, parts[0].isEmpty, parts[1] == "api", parts[2] == "projects",
-            fields(call.query), (call.body?.count ?? 0) <= HubAccountLimits.bodyBytes
+        guard parts.count >= 3, parts[0].isEmpty, parts[1] == "api", parts[2] == "projects",
+            (call.body?.count ?? 0) <= HubAccountLimits.bodyBytes
         else { return false }
-        if parts.count == 3 { return call.method == "GET" && call.body == nil }
-        guard matches(parts[3], project) else { return false }
-        if call.method == "GET" { return call.body == nil && reads.contains(parts[4]) }
-        return call.method == "POST" && call.query.isEmpty && writes.contains(parts[4])
+        if parts.count == 3 { return call.method == "GET" && call.body == nil && fields(call.query) }
+        if parts.count == 5, matches(parts[3], project), fields(call.query) {
+            if call.method == "GET", reads.contains(parts[4]) { return call.body == nil }
+            if call.method == "POST", writes.contains(parts[4]) { return call.query.isEmpty }
+        }
+        return allowedProjectPreview(parts, call)
     }
 
     /// A request to the Hub: JSON, no cookie and no cache. A session travels in its header only,
@@ -102,6 +104,50 @@ enum HubAccountPolicy {
             let object = RemoteCoding.object(body), object["action"] as? String == "comment"
         else { return false }
         return true
+    }
+
+    private static let previewSlug = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}\z"#
+    private static let previewVersion = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}\z"#
+    private static let previewCommentId = #"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,119}\z"#
+    private static let previewCommentKeys: Set<String> = ["version", "host", "part", "page"]
+
+    private static func allowedProjectPreview(_ parts: [String], _ call: HubAccountCall) -> Bool {
+        guard parts.count >= 5, matches(parts[3], previewSlug) else { return false }
+        if parts.count == 5 && parts[4] == "apps" { return call.method == "GET" && call.query.isEmpty && call.body == nil }
+        if parts.count == 6 && parts[4] == "apps" && parts[5] == "builds" { return call.method == "GET" && call.query.isEmpty && call.body == nil }
+        if parts.count == 8 && parts[4] == "apps" && parts[5] == "builds" && parts[7] == "open" {
+            return call.method == "POST" && matches(parts[6], previewVersion) && call.query.isEmpty
+                && previewBody(call.body, required: ["expectedRevision"], allowed: ["expectedRevision", "idempotencyKey"])
+        }
+        if parts.count == 5 && parts[4] == "comments" {
+            if call.method == "GET" { return call.body == nil && previewQuery(call.query) }
+            return call.method == "POST" && call.query.isEmpty && previewBody(call.body,
+                required: ["commentId", "partId", "pageId", "versionId", "body", "expectedRevision"],
+                allowed: ["commentId", "partId", "pageId", "versionId", "title", "body", "expectedRevision", "host", "idempotencyKey", "sendToSession", "compareVersion"])
+        }
+        if parts.count == 7 && parts[4] == "comments" && parts[6] == "reply" {
+            return call.method == "POST" && matches(parts[5], previewCommentId) && call.query.isEmpty
+                && previewBody(call.body, required: ["body", "expectedRevision"], allowed: ["body", "expectedRevision", "host", "idempotencyKey"])
+        }
+        return false
+    }
+
+    private static func previewQuery(_ query: [String: String]) -> Bool {
+        if query.isEmpty || query == ["refresh": "1"] { return true }
+        guard let version = query["version"], !version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return query.allSatisfy {
+            previewCommentKeys.contains($0.key) && !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && $0.value.count <= HubAccountLimits.queryValue
+        }
+    }
+
+    private static func previewBody(_ body: Data?, required: [String], allowed: Set<String>) -> Bool {
+        guard let body = body, (1...HubAccountLimits.bodyBytes).contains(body.count),
+            let obj = RemoteCoding.object(body), obj.keys.allSatisfy({ allowed.contains($0) }) else { return false }
+        return required.allSatisfy {
+            guard let text = obj[$0] as? String else { return false }
+            return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
     }
 
     static func matches(_ text: String, _ pattern: String) -> Bool {
