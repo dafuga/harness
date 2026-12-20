@@ -107,27 +107,37 @@ test(
 	'build judge replays saved code without starting a build',
 	() =>
 		withTempDir('replay-cli-', async (root) => {
-			const plan = {
-				name: 'Example',
-				parts: [
-					{
-						name: 'Check',
-						stepId: 'check',
-						unitId: 'check',
-						unitKind: 'function',
-						designRowsCovered: [],
-						contract: { inputs: [], outputs: ['ready'], errors: [] },
-						judgeRows: [{ id: 'ready', lane: 'unit', scenario: 'success', checkMode: 'contract' }]
-					}
-				]
+			const outputs = ['ready', 'expired'];
+			const judgeRows = outputs.map((field) => ({
+				id: 'check:call-' + field,
+				lane: 'call',
+				scenario: field === 'expired' ? 'failure' : 'success',
+				checkMode: 'contract',
+				expectedOutputFields: [field]
+			}));
+			const contract = { inputs: ['late'], outputs, errors: [] };
+			const step = {
+				name: 'Check',
+				stepId: 'check',
+				unitId: 'check',
+				unitKind: 'function',
+				designRowsCovered: [],
+				contract,
+				judgeRows
 			};
+			const plan = { name: 'Example', parts: [step] };
 			await writeFile(join(root, 'plan.json'), JSON.stringify(plan));
 			const dir = join(root, 'built', 'steps', 'check');
 			await mkdir(dir, { recursive: true });
 			const file = join(dir, 'check.ts');
 			const args = ['build', 'judge', 'Example', '--out', 'built', '--plan', 'plan.json', '--json'];
 			const env = { HARNESS_LEGACY_COMMANDS: '1' };
-			await writeFile(file, 'export async function executeCheck(){return {ready:true}}');
+			const samples = { 'check:call-ready': { late: false }, 'check:call-expired': { late: true } };
+			await writeFile(join(dir, 'samples.json'), JSON.stringify(samples));
+			await writeFile(
+				file,
+				'export async function executeCheck({late}){return {ready:!late,expired:late}}'
+			);
 			const result = await runHarness(args, root, false, env);
 			expect(result.exitCode).toBe(0);
 			expect(JSON.parse(result.stdout)).toMatchObject({
@@ -166,20 +176,9 @@ async function checkBuildPin(root: string, env: Record<string, string>) {
 			frame: 'account-btn sidebar tabbar chief-btn fb-trigger <!-- COMPONENT -->'
 		})
 	);
+	const pin = ['design', 'component', 'HubQuotaRing', '--hub-build', 'b'.repeat(40)];
 	const stale = await runHarness(
-		[
-			'design',
-			'component',
-			'HubQuotaRing',
-			'--hub-build',
-			'b'.repeat(40),
-			'--item',
-			'testitem',
-			'--mock',
-			'--no-publish',
-			'--out',
-			'stale'
-		],
+		[...pin, '--item', 'testitem', '--mock', '--no-publish', '--out', 'stale'],
 		root,
 		false,
 		env
