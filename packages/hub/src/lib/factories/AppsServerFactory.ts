@@ -164,6 +164,21 @@ function validHubOrigin(origin: string | undefined, environment: string | undefi
 	return safeAppsAddress(trimmed) ? new URL(trimmed) : null;
 }
 
+function deployedBuild(revision: string) {
+	const stamp = /^\d+\.\d+\.\d+-([0-9a-f]{40})\.(\d{13})$/.exec(revision);
+	if (!stamp || revision.length > 64) return {};
+	return {
+		builds: [
+			{
+				version: revision,
+				commit: stamp[1]!,
+				builtAt: new Date(Number(stamp[2])).toISOString(),
+				note: ''
+			}
+		]
+	};
+}
+
 /** The host app is available at its configured origin even without a separate project publication. */
 export function deployedHubProject(
 	id: string,
@@ -181,6 +196,7 @@ export function deployedHubProject(
 		memberIds: [],
 		revision,
 		allowedHosts: [url.hostname],
+		...deployedBuild(revision),
 		environments: [
 			{
 				environment: config.HARNESS_ENVIRONMENT!,

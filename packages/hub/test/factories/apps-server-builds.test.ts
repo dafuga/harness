@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+	deployedHubProject,
 	listProjectBuilds,
 	prepareBuildOpenIntent
 } from '../../src/lib/factories/AppsServerFactory';
@@ -149,4 +150,40 @@ test('prepareBuildOpenIntent returns typed intent and replays matching idempoten
 		existingIntents: { 'open-2151': fresh.data }
 	});
 	expect(replay).toMatchObject({ ok: true, data: { replayed: true, idempotencyKey: 'open-2151' } });
+});
+
+test('a stamped Harness deployment lists its actual commit and reopens only the matching revision', () => {
+	const config = {
+		HARNESS_ENVIRONMENT: 'staging',
+		HARNESS_PUBLIC_ORIGIN: 'https://preview.example.test'
+	};
+	const commit = 'a'.repeat(40);
+	const builtAt = '2026-12-20T18:30:00.000Z';
+	const version = '0.1.0-' + commit + '.' + Date.parse(builtAt);
+	const project = deployedHubProject('harness', OWNER.id, config, version)!;
+	expect(listProjectBuilds(project, OWNER.id)).toMatchObject({
+		ok: true,
+		data: { builds: [{ version, commit, builtAt, openable: true }] }
+	});
+	const cmd = {
+		project,
+		actorId: OWNER.id,
+		version,
+		expectedRevision: version,
+		idempotencyKey: 'open-current'
+	};
+	expect(prepareBuildOpenIntent(cmd)).toMatchObject({
+		ok: true,
+		data: {
+			version,
+			commit,
+			address: config.HARNESS_PUBLIC_ORIGIN,
+			executedProductionAction: false
+		}
+	});
+	expect(prepareBuildOpenIntent({ ...cmd, expectedRevision: 'old' })).toMatchObject({
+		ok: false,
+		code: 'REVISION_CONFLICT'
+	});
+	expect(deployedHubProject('harness', OWNER.id, config, 'local')?.builds).toBeUndefined();
 });
