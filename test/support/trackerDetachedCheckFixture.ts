@@ -1,3 +1,5 @@
+import { TrackerMachineRepository } from '../../src/repositories/projects-sessions/TrackerMachineRepository';
+import { resourceSample } from './trackerMachineFixture';
 import { DatabaseSync } from 'node:sqlite';
 import { onTestFinished, vi } from 'vitest';
 import { expect } from '../verificationExpect';
@@ -13,6 +15,19 @@ export const HEAD2 = 'b'.repeat(40);
 export const hour = 60 * 60_000;
 export const handoffReason = `waiting on shared check ${REQUEST} and GitHub checks for PR #2354, then Chief of Staff merge`;
 
+function seedItem(store: ReturnType<typeof stallRetroRuntime>['store'], id: string) {
+	return store.appendLocal({
+		itemId: id,
+		fields: {
+			title: `Item ${id}`,
+			notes: 'Launch brief',
+			kind: 'task',
+			project: 'harness',
+			computer: 'daniel-primary-mbp'
+		}
+	});
+}
+
 export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
@@ -20,17 +35,6 @@ export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 	let now = start;
 	const runtime = stallRetroRuntime(database, () => now);
 	const { store, items } = runtime;
-	const seed = (id: string) =>
-		store.appendLocal({
-			itemId: id,
-			fields: {
-				title: `Item ${id}`,
-				notes: 'Launch brief',
-				kind: 'task',
-				project: 'harness',
-				computer: 'daniel-primary-mbp'
-			}
-		});
 	const act = async (id: string, verb: string, body?: object) => {
 		const response = await items.handle(
 			new Request(`http://tracker.fixture/items/${id}/${verb}`, {
@@ -56,7 +60,10 @@ export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 		store.appendLocal({ itemId: id, fields: trackerStallFields('blocked', reason, identity) });
 	return {
 		store,
-		seed,
+		report(node: string) {
+			new TrackerMachineRepository(database).record(node, resourceSample(now), now);
+		},
+		seed: (id: string) => seedItem(store, id),
 		act,
 		get,
 		childrenOf,
