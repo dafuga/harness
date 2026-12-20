@@ -17,6 +17,7 @@ import {
 import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer';
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { watchCheckRequest } from './shared-checks/checkProgressAlert';
+import { releasePartNames } from './shared-checks/checkReleasePlan';
 import { tolerateReadErrors } from './shared-checks/checkResultWait';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
 import { trackerDefaultDeps } from './shared-checks/checkTrackerCli';
@@ -168,6 +169,7 @@ function checkArguments(args: string[]) {
 			commit: { type: 'string' },
 			item: { type: 'string' },
 			release: { type: 'boolean' },
+			parts: { type: 'string' },
 			exact: { type: 'boolean' },
 			priority: { type: 'string' },
 			json: { type: 'boolean' },
@@ -232,6 +234,9 @@ function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequ
 		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
 		...requestPriority(values),
 		release: values.release ?? false,
+		...(values.parts !== undefined && {
+			parts: releasePartNames(values.parts, values.release)
+		}),
 		exact: values.exact
 	};
 }
