@@ -7,14 +7,11 @@ import {
 	type MediaReadProvider,
 	type MediaReadResult,
 	type MediaReadScope,
-	type MediaReadSuccess,
 	type ProviderReadLimits,
-	type XFeedReadAdapter,
 	type XFeedReadData,
 	type XFeedReadRequest,
 	type YouTubeCaptionsData,
 	type YouTubeCaptionsRequest,
-	type YouTubeReadAdapter,
 	type YouTubeRecommendationsData,
 	type YouTubeRecommendationsRequest
 } from '../../core/agents-providers/mediaReadContracts.types';
@@ -27,19 +24,7 @@ import {
 
 export { scopeKey } from './media-read-broker-service/authorizeScope';
 
-export interface MediaReadBrokerOptions {
-	mode: 'mock' | 'live';
-	now?: () => number;
-	isAccountOwnedByUser: (userId: string, accountId: string, provider: MediaReadProvider) => boolean;
-	xAdapter?: XFeedReadAdapter;
-	youtubeAdapter?: YouTubeReadAdapter;
-	limits?: Partial<Record<MediaReadProvider, ProviderReadLimits>>;
-}
-
-interface CacheEntry<T> {
-	expiresAt: number;
-	result: MediaReadSuccess<T>;
-}
+import type { CacheEntry, MediaReadBrokerOptions } from './MediaReadBrokerService.types';
 
 /** Product-neutral scoped broker for X and YouTube read operations. */
 export class MediaReadBrokerService {

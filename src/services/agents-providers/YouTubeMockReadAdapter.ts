@@ -19,14 +19,7 @@ import {
 	selectMockCaptionTrack,
 	type YouTubeMockCase
 } from './youtube-read-adapter/mockYouTubeFixtures';
-
-export interface YouTubeMockAdapterOptions {
-	development: boolean;
-	mock: boolean;
-	env?: Readonly<Record<string, string | undefined>>;
-	mockCase?: YouTubeMockCase;
-	now?: () => number;
-}
+import type { YouTubeMockAdapterOptions } from './YouTubeMockReadAdapter.types';
 
 const FAILURE_SPEC: Record<
 	Exclude<YouTubeMockCase, 'ok' | 'empty'>,

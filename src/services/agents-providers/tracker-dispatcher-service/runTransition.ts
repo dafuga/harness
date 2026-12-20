@@ -15,13 +15,7 @@ import { recordVerification, rejectRun } from './runReview';
 import { matchesSession, recordFinalReport, reopenAnswered, resumeRun } from './runResume';
 import { etaFor, failRun, recordRun, reviseRun } from './runReceipt';
 
-type RunClock = { policy: TrackerDispatchPolicy; now: number };
-type RunHandler = (
-	snapshot: TrackerDispatchSnapshot,
-	run: TrackerRunReceipt,
-	event: TrackerDispatchEvent,
-	clock: RunClock
-) => TrackerDispatchDecision;
+import type { RunClock, RunHandler } from './runTransition.types';
 
 const runHandlers = {
 	session: (

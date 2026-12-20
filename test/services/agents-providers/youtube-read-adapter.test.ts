@@ -4,7 +4,7 @@ import {
 	type MediaReadScope
 } from '../../../src/core/agents-providers/mediaReadContracts.types';
 import { MediaReadBrokerService } from '../../../src/services/agents-providers/MediaReadBrokerService';
-import { YouTubeMockReadAdapter } from '../../../src/services/agents-providers/YouTubeReadAdapterService';
+import { YouTubeMockReadAdapter } from '../../../src/services/agents-providers/YouTubeMockReadAdapter';
 import type { YouTubeMockCase } from '../../../src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures';
 
 afterEach(() => vi.unstubAllGlobals());
