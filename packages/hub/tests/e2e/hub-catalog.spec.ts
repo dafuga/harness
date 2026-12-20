@@ -1,0 +1,139 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect, type Page } from '../../../../test/support/browserTest';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { hubHomeFixture } from './hub-home-fixture';
+import { homeClock } from './hub-home-fixture-data';
+import { ada } from './hosted-fixture';
+import { catalogCapture } from './hub-home-capture';
+
+const directory = process.env.HUB_CATALOG_CAPTURE_DIR;
+const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+const pages = [
+	'home',
+	'tasks',
+	'reminders',
+	'agents',
+	'projects',
+	'plans',
+	'prototype',
+	'vault',
+	'settings',
+	'signin'
+];
+const reminder = {
+	itemId: 'demo',
+	title: 'Review the sample release',
+	project: 'Atlas',
+	group: 'work' as const,
+	at: new Date(homeClock + 3600000).toISOString(),
+	updatedAt: new Date(homeClock).toISOString(),
+	repeats: null
+};
+
+async function fixture(page: Page, baseURL: string) {
+	await page.route('**/*', (route) =>
+		new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()
+	);
+	await page.routeWebSocket(/.*/, (socket) => {
+		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();
+		else socket.close();
+	});
+	await chooseTheme(page, 'dark');
+	const { state, snapshot } = await hubHomeFixture(page, 'default');
+	state.actor = ada;
+	snapshot.reminders = [reminder];
+	return { state, snapshot };
+}
+
+async function publishHome(
+	page: Page,
+	home: Awaited<ReturnType<ReturnType<typeof catalogCapture>['save']>>
+) {
+	const path = '/api/explore/screenshot/' + home.file;
+	const body = readFileSync(join(directory!, home.file));
+	await page.route('**' + path, (route) => route.fulfill({ contentType: 'image/png', body }));
+	const row = {
+		name: 'HomePage',
+		kind: 'page',
+		status: 'verified',
+		usedBy: [],
+		summary: 'Home dashboard',
+		screenshots: { [home.viewport]: path },
+		captures: [{ ...home, state: 'Default', path }]
+	};
+	await page.route('**/api/explore', (route) =>
+		route.fulfill({ json: { pages: [row], components: [], factories: [] } })
+	);
+}
+
+async function enter(page: Page, slug: string) {
+	if (slug === 'prototype') {
+		await page.getByText('Home Page', { exact: true }).click();
+		await page.getByRole('button', { name: 'Open prototype' }).click();
+		return page.locator('[data-harness-component="prototype-canvas"] img');
+	}
+	if (slug === 'signin') {
+		await page.goto('/');
+		return page
+			.getByRole('main', { name: 'Sign in to Harness' })
+			.getByRole('button', { name: 'Sign in with Google' });
+	}
+	await page.goto('/?page=' + slug);
+	const shell = page.locator('.hs-shell[data-page="' + slug + '"]');
+	await expect(shell).toBeVisible({ timeout: 30000 });
+	const content = shell.locator('.hs-content');
+	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
+	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
+	if (slug === 'home') return content.getByRole('heading', { name: 'Home', exact: true });
+	if (slug === 'tasks') return content.locator('.hb-column:visible').first();
+	return content.locator('[data-harness-component="' + slug + '-page"]');
+}
+
+test.use({
+	timezoneId: 'UTC',
+	locale: 'en-US',
+	deviceScaleFactor: 1,
+	reducedMotion: 'reduce',
+	serviceWorkers: 'block'
+});
+test.skip(!directory, 'Set HUB_CATALOG_CAPTURE_DIR to an empty output directory');
+test('exports the dark Hub catalog with verified Home in Open prototype', async ({
+	page,
+	baseURL
+}) => {
+	test.setTimeout(180000);
+	const { state, snapshot } = await fixture(page, baseURL!);
+	const catalog = catalogCapture(directory!, {
+		homeClock,
+		snapshot,
+		actor: ada,
+		projects: state.data.projects
+	});
+	for (const [viewport, size] of Object.entries(sizes)) {
+		await page.setViewportSize(size);
+		for (const slug of [
+			'home',
+			'tasks',
+			'reminders',
+			'agents',
+			'projects',
+			'prototype',
+			'plans',
+			'vault',
+			'settings',
+			'signin'
+		]) {
+			state.signedIn = slug !== 'signin';
+			const marker = await enter(page, slug);
+			await expect(marker, slug).toBeVisible({ timeout: 15000 });
+			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+			const image = await catalog.save(page, slug, viewport, size);
+			if (slug === 'home') await publishHome(page, image);
+		}
+	}
+	const images = catalog.finish();
+	expect(images.map((i) => i.file).sort()).toEqual(
+		pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
+	);
+});
