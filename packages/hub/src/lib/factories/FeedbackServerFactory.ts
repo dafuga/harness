@@ -16,10 +16,19 @@ const feedback = z
 			),
 		note: z
 			.string()
-			.trim()
-			.min(1)
-			.max(1500)
-			.refine((value) => sanitizeText(value) === value)
+			.transform((value) =>
+				value
+					.replace(/\r\n?/g, '\n')
+					.replace(/\n{2,}/g, '\n')
+					.trim()
+			)
+			.pipe(
+				z
+					.string()
+					.min(1)
+					.max(1500)
+					.refine((value) => sanitizeText(value) === value)
+			)
 	})
 	.strict();
 
@@ -28,11 +37,12 @@ export async function prepareFeedback(
 	input: unknown,
 	actor: string
 ): Promise<HomeChatInput | null> {
+	const trimmedActor = actor?.trim();
 	const parsed = feedback.safeParse(input);
-	if (!actor || !parsed.success) return null;
+	if (!trimmedActor || !parsed.success) return null;
 	const { id, category, route, note } = parsed.data;
 	const text = '[Hub ' + category + ' · ' + route + '] ' + note;
-	const bytes = new TextEncoder().encode(JSON.stringify([actor, id, text]));
+	const bytes = new TextEncoder().encode(JSON.stringify([trimmedActor, id.toLowerCase(), text]));
 	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
 	const hex = Array.from(digest.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
 	const key = [
@@ -47,6 +57,10 @@ export async function prepareFeedback(
 
 export function feedbackResult(intent: HomeChatInput, receipt: HomeChatReceipt | null) {
 	if (!receipt || receipt.id !== intent.id) return { status: 503, received: false };
-	if (receipt.status === 'sent') return { status: 201, received: true };
+	if (receipt.status === 'sent') {
+		if (receipt.messageId !== undefined && !receipt.messageId.trim())
+			return { status: 503, received: false };
+		return { status: 201, received: true };
+	}
 	return { status: receipt.status === 'queued' ? 202 : 409, received: false };
 }
