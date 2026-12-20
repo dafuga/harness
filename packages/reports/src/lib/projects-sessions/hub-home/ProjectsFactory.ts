@@ -5,7 +5,16 @@ import type {
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
 
 export const categories = ['Pages', 'Components', 'Factories'] as const;
+export type PageMeasurements = {
+	sizeKB?: number;
+	budgetKB?: number;
+	loadSeconds?: Partial<Record<'Mac' | 'Web' | 'iPhone', number>>;
+	/** Current opening time minus the previous release, in seconds. */
+	changeSeconds?: number;
+};
+
 export type ProjectPart = {
+	pageSpeed?: PageMeasurements;
 	id: string;
 	version?: string;
 	title: string;
@@ -22,6 +31,12 @@ function partCategory(value: string) {
 	return value === 'page' || value === 'pages' ? 'Pages' : 'Components';
 }
 
+function measurements(row: object, category: ProjectPart['category']): PageMeasurements | undefined {
+	if (category !== 'Pages') return;
+	if (!('pageSpeed' in row) || !row.pageSpeed || typeof row.pageSpeed !== 'object') return;
+	return row.pageSpeed as PageMeasurements;
+}
+
 export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 	return snapshot.entities
 		.filter(
@@ -33,6 +48,7 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		)
 		.map((row) => ({
 			id: row.id,
+			pageSpeed: measurements(row, partCategory(row.category)),
 			version:
 				!row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
 					? (row.latestVersion ?? undefined)
@@ -46,12 +62,14 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 
 export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[] {
 	return [...snapshot.pages, ...snapshot.components, ...snapshot.factories].map((row) => {
+		const category = partCategory('kind' in row ? row.kind : 'factory');
 		const image =
 			'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
 		return {
 			id: row.name,
+			pageSpeed: measurements(row, category),
 			title: row.name.replace(/([a-z])([A-Z])/g, '$1 $2'),
-			category: partCategory('kind' in row ? row.kind : 'factory'),
+			category,
 			status: row.status,
 			summary: 'summary' in row ? row.summary : '',
 			usedBy: row.usedBy,
