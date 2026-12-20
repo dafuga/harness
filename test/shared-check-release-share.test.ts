@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { planCheck } from '../scripts/run-checks';
 import {
+	claimOrder,
 	clearReleaseClaims,
 	releaseClaims,
 	runClaimedShards
@@ -102,4 +103,31 @@ test('parts lost with a computer are reported as not run, never as passed', () =
 	expect(lost.checks.filter(({ verdict }) => verdict === 'blocked').map(({ id }) => id)).toEqual(
 		plan.checks.map(({ id }) => id).filter((id) => ['test:unit', 'check:hub'].includes(id))
 	);
+});
+
+test('a computer that may run browser tests takes those parts first, longest first', () => {
+	const order = claimOrder(planReleaseShards(plan.checks)).map(({ name }) => name);
+	expect(order.slice(0, 4)).toEqual(['e2e-1', 'e2e-2', 'e2e-3', 'e2e-4']);
+	expect(order.slice(-6)).toEqual(['static', 'unit-1', 'unit-2', 'unit-3', 'unit-4', 'apps']);
+	expect([...order].sort()).toEqual(names().sort());
+});
+
+test('a lost answer while looking for free parts does not end the run', async () => {
+	let asked = 0;
+	const ran: string[] = [];
+	await runClaimedShards(
+		planReleaseShards(plan.checks),
+		{
+			taken: () => {
+				if (++asked % 2) throw new Error('git ls-remote exited SIGTERM');
+				return new Set(ran);
+			},
+			claim: () => true,
+			room: () => Promise.resolve(true),
+			pollMs: 1
+		},
+		({ name }) => Promise.resolve(void ran.push(name)),
+		signal
+	);
+	expect(ran.sort()).toEqual(names().sort());
 });
