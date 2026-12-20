@@ -16,6 +16,7 @@ const gis = `window.google = { accounts: { id: {
 		if (options?.theme === 'filled_black') {
 			button.style.cssText = 'background:#202124;color:#fff;border:1px solid #747775;border-radius:4px;min-height:40px;padding:0 16px';
 		}
+		if (options?.shape === 'pill') button.style.borderRadius = '99px';
 		button.textContent = 'Sign in with Google';
 		button.onclick = () => window.__gis.callback({ credential: window.__credential });
 		element.replaceChildren(button);
