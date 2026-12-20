@@ -135,6 +135,7 @@ test('Popup button renders and forwards the credential', async () => {
 	expect(seen.rendered?.element).toBe(SLOT);
 	expect(seen.rendered?.options).toEqual({
 		theme: 'filled_black',
+		shape: 'pill',
 		size: 'large',
 		text: 'signin_with'
 	});

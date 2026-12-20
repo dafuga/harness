@@ -130,6 +130,13 @@ for (const size of sizes) {
 			await page.goto('/');
 			const gate = page.getByRole('main', { name: 'Sign in to Harness' });
 			await expect(gate.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+			await page.evaluate(() => document.fonts.ready);
+			const box = await gate.locator('.card').boundingBox();
+			const phone = size.width === 390;
+			const top = phone ? 137 : size.width === 768 ? 183 : 152;
+			expect(box?.width).toBe(phone ? 358 : 500);
+			expect(Math.abs(box!.height - (phone ? 330 : 324))).toBeLessThan(4);
+			expect(Math.abs(box!.y - top)).toBeLessThan(3);
 			await capture(page, 'Sign-in');
 			await checkContrast(gate.getByRole('button', { name: 'Sign in with Google' }));
 		});
