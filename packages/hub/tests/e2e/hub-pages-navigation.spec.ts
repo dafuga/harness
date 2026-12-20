@@ -155,3 +155,23 @@ for (const size of sizes) {
 		});
 	});
 }
+
+for (const width of [641, 768, 960, 961, 1440]) {
+	test(`Opus sidebar keeps profile and quota reachable at ${width}`, async ({ page }) => {
+		test.setTimeout(60000);
+		await page.setViewportSize({ width, height: 900 });
+		await chooseTheme(page, 'dark');
+		await hubHomeFixture(page, 'default');
+		await page.goto('/');
+		const sidebar = page.getByRole('navigation', { name: 'Pages', exact: true });
+		const profile = sidebar.locator('.oq-profile');
+		await expect(profile).toBeInViewport({ ratio: 1, timeout: 15000 });
+		await expect(sidebar).toHaveCSS('width', width <= 960 ? '66px' : '216px');
+		await expect(sidebar.locator('.oq-button')).toBeInViewport({ ratio: 1 });
+		await profile.click({ trial: true, timeout: 3000 });
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await expect(profile).toBeInViewport({ ratio: 1 });
+		await profile.click({ trial: true, timeout: 3000 });
+		await capture(page, 'Sidebar-' + width);
+	});
+}
