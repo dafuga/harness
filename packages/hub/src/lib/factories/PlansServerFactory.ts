@@ -1,4 +1,3 @@
-import { uploadHomeDocument } from '../../routes/api/hub-home/homeDocumentPolicy';
 import { z } from 'zod';
 import type { Actor } from 'collaboration';
 import { pinnedDesignSource } from '../../../../../src/utils/projects-sessions/trackerDeliveryReview';
@@ -90,6 +89,7 @@ export async function uploadPlanDocument(
 ) {
 	if (request.method !== 'PUT') return { status: 405, body: { error: 'method-denied' } };
 	if (url.search) return { status: 400, body: { error: 'invalid-input' } };
+	const { uploadHomeDocument } = await import('../../routes/api/hub-home/homeDocumentPolicy');
 	return uploadHomeDocument(request, deps, actor);
 }
 

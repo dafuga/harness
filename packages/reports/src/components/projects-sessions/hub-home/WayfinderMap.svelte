@@ -7,7 +7,6 @@
 		isValidMapProgress,
 		type MapSummary
 	} from '$reports/lib/projects-sessions/hub-home/PlansFactory';
-	let { map }: { map: MapSummary } = $props();
 	import { onMount } from 'svelte';
 	import {
 		readMap,
@@ -58,6 +57,7 @@
 	}
 	const editable = $derived(detail && !error && !loading && !sending && !detail.stale && detail.canWrite);
 
+const progress = $derived(map?.progress);
 	const valid = $derived(isValidMapProgress(progress));
 	const segments = $derived(
 		isValidMapProgress(progress)
