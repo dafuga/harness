@@ -15,6 +15,7 @@ import {
 	treeDigest
 } from './ios-acceptance-source';
 import type { SourceReading } from './ios-acceptance-source';
+import { evaluateHubParityGate } from './hub-parity-gate';
 import { fixtureNeedsDebug } from './ios-build-options';
 import {
 	builtProduct,
@@ -117,10 +118,28 @@ export async function normalProduct(run: Acceptance): Promise<void> {
 	await shot(run, 'normal-start');
 }
 
-/** The real native renderer, with synthetic signed-in Hub replies only. */
+/** The real native renderer, with synthetic signed-in Hub replies only. TEST ONLY: never parity proof. */
 export async function signedInHome(run: Acceptance): Promise<void> {
 	const { page, record } = run;
 	record.begin('Signed-in iOS home without hosted collaboration');
+	const gate = evaluateHubParityGate(
+		{
+			observedAt: new Date().toISOString(),
+			environmentOwner: '',
+			origin: '',
+			buildRevision: '',
+			database: { isolated: false, migrated: false },
+			ownerSignIn: { configured: false, verified: false },
+			handoff: { macBrowserReturn: false, iosSimulatorAdapter: false },
+			overview: { authorized: false, populated: false },
+			fixtureReplies: true
+		},
+		'signed-in-ios'
+	);
+	record.check(
+		!gate.ready && gate.blockers.some((item) => item.prerequisite === 'forbidden-substitute'),
+		'fixture replies never satisfy the signed-in parity gate; this phase proves layout only, not parity'
+	);
 	await page.until(
 		"return String(Boolean(window.Capacitor?.isPluginAvailable('HarnessAccount')));",
 		'true'
