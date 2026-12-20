@@ -70,7 +70,8 @@ function consumerLabel(root: string, file: string): string {
 
 function collectUsedBy(root: string, files: string[]): Map<string, string[]> {
 	const usedBy = new Map<string, Set<string>>();
-	const importRe = /import\s+\w+\s+from\s+['"][^'"]*\/([A-Za-z]\w*)\.svelte['"]/g;
+	const importRe =
+		/import\s+\w+(?:\s*,\s*\{[^}]*\})?\s+from\s+['"][^'"]*\/([A-Za-z]\w*)\.svelte['"]/g;
 	for (const file of files) {
 		const owner = consumerLabel(root, file);
 		const text = readFileSync(file, 'utf8');

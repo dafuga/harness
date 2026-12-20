@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T14:58:34.254Z","name":"hub-catalog-callers","goal":"Catalog identifies mixed default imports and real notification factory consumers while leaving unused contracts unconnected","template":"bug-fix","templateLineage":["bug-fix"]}

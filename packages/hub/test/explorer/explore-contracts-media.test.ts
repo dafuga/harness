@@ -169,6 +169,15 @@ test('workspace catalog requires three verified images of the current twelve Hub
 		};
 		const { snapshot, images } = publish(manifest);
 		checkInventory(snapshot);
+		expect
+			.soft(snapshot.components.find((c) => c.name === 'PrototypeCanvas')?.usedBy)
+			.toContain('PrototypePage');
+		expect
+			.soft(snapshot.factories.find((c) => c.name === 'NotificationsFactory')?.usedBy)
+			.toContain('NotificationList');
+		expect
+			.soft(snapshot.factories.find((c) => c.name === 'NotificationsServerFactory')?.usedBy)
+			.toContain('/api/push');
 		expect(Object.keys(images)).toHaveLength(36);
 		expect(snapshot.pages.every((page) => page.screenshots?.tablet?.endsWith('-tablet.png'))).toBe(
 			true
