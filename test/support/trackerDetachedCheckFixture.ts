@@ -25,6 +25,7 @@ export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 			itemId: id,
 			fields: {
 				title: `Item ${id}`,
+				notes: 'Launch brief',
 				kind: 'task',
 				project: 'harness',
 				computer: 'daniel-primary-mbp'
