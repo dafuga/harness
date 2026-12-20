@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T19:38:07.047Z","name":"retire-hub-page-switch","goal":"Tasks and Schedules must always render approved pages, with no query string switch to obsolete builds","template":"bug-fix","templateLineage":["bug-fix"]}
