@@ -125,7 +125,7 @@
 	});
 </script>
 
-<hx-div data-harness-component="prototype-canvas">
+<hx-div data-part="PrototypeCanvas" data-harness-component="prototype-canvas">
 	{#if review.images.length > 1}
 		<hx-div class="screens">
 			{#each review.images as image}

@@ -30,8 +30,15 @@
 	} = $props();
 </script>
 
-{#if layout === 'home'}
-	<hx-article data-part="TaskCard" data-harness-component="task-card" data-task-id={id}>
+<hx-article
+	class={layout === 'home'
+		? undefined
+		: 'tc' + (layout === 'row' ? ' compact' : '') + (selected ? ' sel' : '')}
+	data-part="TaskCard"
+	data-harness-component="task-card"
+	data-task-id={id}
+>
+	{#if layout === 'home'}
 		<ListRow
 			{title}
 			quietLine={[project, status].filter(Boolean).join(' · ')}
@@ -40,14 +47,7 @@
 			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
 			buttonTapped={(_, event) => action?.run(event)}
 		/>
-	</hx-article>
-{:else}
-	<hx-article
-		class={'tc' + (layout === 'row' ? ' compact' : '') + (selected ? ' sel' : '')}
-		data-part="TaskCard"
-		data-harness-component="task-card"
-		data-task-id={id}
-	>
+	{:else}
 		<hx-div class="top"
 			><Pill variant="compact">{project}</Pill><hx-span class="sp"></hx-span>{time}</hx-div
 		>
@@ -59,5 +59,5 @@
 				class={'btn sm' + (action.tone ? ' ' + action.tone : '')}
 				onclick={action.run}>{action.label}</hx-button
 			>{/if}
-	</hx-article>
-{/if}
+	{/if}
+</hx-article>
