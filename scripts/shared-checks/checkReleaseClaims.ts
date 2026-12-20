@@ -1,83 +1,100 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ResourceSnapshot } from '../../src/core/execution-runtimes/resourceTypes';
-import { checkGit, emptyCheckCommit } from './checkGit';
-import type { ReleaseClaims, ReleaseShard } from './checkRelease.types';
+import {
+	activeClaimMessage,
+	claimRefPrefix,
+	clearReleaseClaims,
+	makeClaimLease,
+	patiently,
+	pushClaim,
+	readClaimEntries
+} from './checkClaimRefs';
+import type {
+	ClaimLease,
+	ClaimOptions,
+	ClaimStatus,
+	ReleaseClaims,
+	ReleaseShard
+} from './checkRelease.types';
 import { localCheckNode } from './checkScheduling';
 import type { CandidateTree } from './sharedCheck.types';
 
-const prefix = 'refs/harness/release-part/v1/';
+export { clearReleaseClaims };
+
 const pollMs = 3_000;
 /** A new part needs this long before its work shows in the measured load. */
 const settleMs = 15_000;
+/** Unrenewed part claims expire after this window so a surviving computer can take them over. */
+const defaultLeaseMs = 90_000;
+const defaultRenewMs = 30_000;
 /** One part reserves 2 GiB, and 8 GiB stay free for whoever uses this computer. */
 const roomBytes = 10 * 2 ** 30;
-/** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
-const maxTries = 100;
+
+async function hasHostRoom(
+	snapshot: () => Promise<ResourceSnapshot>,
+	running: number,
+	settled: boolean
+): Promise<boolean> {
+	if (!settled) return false;
+	const sample = await snapshot();
+	if (sample.status !== 'available' || sample.memoryPressure === 'critical') return false;
+	// Always keep one part going, so a busy computer is slow rather than stuck.
+	if (running === 0) return true;
+	const spare = sample.cpuAvailableCores - sample.usableCores * 0.1;
+	const fits = spare >= 1.5 && sample.memoryAvailableBytes >= roomBytes;
+	return fits && running < sample.usableCores * 0.75;
+}
 
 export function releaseClaims(
 	{ repo, share }: CandidateTree,
-	snapshot: () => Promise<ResourceSnapshot>
+	snapshot: () => Promise<ResourceSnapshot>,
+	options: ClaimOptions = {}
 ): ReleaseClaims {
 	if (!share || !/^[0-9a-f-]{36}$/.test(share)) throw new Error('Invalid shared release ID.');
-	const refs = prefix + share + '/';
+	const refs = claimRefPrefix + share + '/';
+	const leaseMs = options.leaseMs ?? defaultLeaseMs;
+	const renewMs = options.renewMs ?? defaultRenewMs;
+	const now = options.now ?? Date.now;
+	const parsed = new Map<string, { done: boolean; expires: number }>();
+	const expired = new Map<string, string>();
 	let startedAt = 0;
-	return {
-		taken: () => {
-			const listed = checkGit(repo, ['ls-remote', '--refs', 'origin', refs + '*']);
-			const names = listed.split('\n').map((line) => line.split('\t')[1]);
-			return new Set(names.flatMap((ref) => (ref ? [ref.slice(refs.length)] : [])));
-		},
-		claim: async (part) => {
-			const message = `Harness release part\n${localCheckNode()} ${randomUUID()}\n`;
-			const oid = emptyCheckCommit(repo, message, true);
-			const ref = refs + part;
-			try {
-				const create = [`--force-with-lease=${ref}:`, 'origin', `${oid}:${ref}`];
-				checkGit(repo, ['push', '--quiet', '--no-verify', ...create]);
-			} catch {
-				// Another computer won it, or the push reached origin and only its answer was lost.
-				const held = await patiently(() => checkGit(repo, ['ls-remote', '--refs', 'origin', ref]));
-				if (held.split('\t')[0] !== oid) return false;
-			}
-			startedAt = Date.now();
-			return true;
-		},
-		room: async (running) => {
-			if (Date.now() - startedAt < settleMs) return false;
-			const sample = await snapshot();
-			if (sample.status !== 'available' || sample.memoryPressure === 'critical') return false;
-			// Always keep one part going, so a busy computer is slow rather than stuck.
-			if (running === 0) return true;
-			const spare = sample.cpuAvailableCores - sample.usableCores * 0.1;
-			const fits = spare >= 1.5 && sample.memoryAvailableBytes >= roomBytes;
-			return fits && running < sample.usableCores * 0.75;
+
+	const status = (): ClaimStatus => {
+		const taken = new Set<string>();
+		const done = new Set<string>();
+		expired.clear();
+		const current = now();
+		for (const [oid, ref] of readClaimEntries(repo, refs, parsed)) {
+			const part = ref.slice(refs.length);
+			const info = parsed.get(oid);
+			if (!info || info.done || info.expires > current) {
+				taken.add(part);
+				if (info?.done) done.add(part);
+			} else expired.set(part, oid);
 		}
+		return { taken, done };
 	};
-}
 
-/** Remove the claims once every computer has reported. */
-export function clearReleaseClaims(repo: string, share: string): void {
-	const listed = checkGit(repo, ['ls-remote', '--refs', 'origin', `${prefix}${share}/*`]);
-	const refs = listed.split('\n').flatMap((line) => line.split('\t')[1] ?? []);
-	if (refs.length)
-		checkGit(repo, ['push', '--quiet', '--no-verify', 'origin', ...refs.map((ref) => ':' + ref)]);
-}
-
-/** One lost answer from GitHub must not end a long run, so ask again. */
-async function patiently<T>(
-	read: () => T | Promise<T>,
-	waitMs = pollMs,
-	signal?: AbortSignal
-): Promise<T> {
-	for (let tries = 1; ; tries++) {
-		try {
-			return await read();
-		} catch (error) {
-			if (tries >= maxTries || signal?.aborted) throw error;
-			await delay(waitMs);
-		}
-	}
+	return {
+		pollMs: options.pollMs,
+		taken: () => status().taken,
+		status,
+		claim: async (part): Promise<boolean | ClaimLease> => {
+			const node = localCheckNode();
+			const owner = randomUUID();
+			const ref = refs + part;
+			const expires = now() + leaseMs;
+			const msg = activeClaimMessage(node, owner, expires);
+			const oid = await pushClaim(repo, ref, expired.get(part) ?? '', msg);
+			if (!oid) return false;
+			parsed.set(oid, { done: false, expires });
+			expired.delete(part);
+			startedAt = now();
+			return makeClaimLease(repo, ref, oid, { node, owner, leaseMs, renewMs, now, parsed });
+		},
+		room: (running) => hasHostRoom(snapshot, running, now() - startedAt >= settleMs)
+	};
 }
 
 /**
@@ -94,27 +111,77 @@ export function claimOrder(shards: readonly ReleaseShard[]): ReleaseShard[] {
 	return [...shards].sort((a, b) => rank(a) - rank(b));
 }
 
-/** Start parts one by one as this computer has room, until every part has been claimed. */
+async function runWithLease(
+	lease: boolean | ClaimLease,
+	start: () => Promise<void>,
+	signal: AbortSignal
+): Promise<void> {
+	const timer =
+		typeof lease === 'object'
+			? setInterval(
+					() => void lease.renew().catch(() => undefined),
+					lease.renewMs ?? defaultRenewMs
+				)
+			: undefined;
+	try {
+		await start();
+		if (typeof lease === 'object' && !signal.aborted) await lease.finish().catch(() => undefined);
+	} finally {
+		if (timer) clearInterval(timer);
+	}
+}
+
+function nextOpenShard(
+	ordered: readonly ReleaseShard[],
+	taken: ReadonlySet<string>,
+	finished: ReadonlySet<string>,
+	running: ReadonlyMap<string, Promise<void>>
+): ReleaseShard | undefined {
+	return ordered.find(({ name }) => !taken.has(name) && !finished.has(name) && !running.has(name));
+}
+
+async function tryStartNext(
+	ordered: readonly ReleaseShard[],
+	state: ClaimStatus,
+	ctx: {
+		claims: ReleaseClaims;
+		finished: Set<string>;
+		running: Map<string, Promise<void>>;
+		start: (shard: ReleaseShard) => Promise<void>;
+		signal: AbortSignal;
+	}
+): Promise<void> {
+	const next = nextOpenShard(ordered, state.taken, ctx.finished, ctx.running);
+	const lease = next ? await ctx.claims.claim(next.name) : false;
+	if (!next || !lease) return;
+	const work = runWithLease(lease, () => ctx.start(next), ctx.signal)
+		.then(() => void ctx.finished.add(next.name))
+		.finally(() => ctx.running.delete(next.name));
+	ctx.running.set(next.name, work);
+}
+
+/** Start parts one by one as this computer has room, until every part has finished or been claimed. */
 export async function runClaimedShards(
 	shards: readonly ReleaseShard[],
 	claims: ReleaseClaims,
 	start: (shard: ReleaseShard) => Promise<void>,
 	signal: AbortSignal
 ): Promise<void> {
-	const running = new Set<Promise<void>>();
+	const running = new Map<string, Promise<void>>();
+	const finished = new Set<string>();
 	const waitMs = claims.pollMs ?? pollMs;
-	let open = claimOrder(shards);
-	while (open.length && !signal.aborted) {
-		if (await claims.room(running.size)) {
-			const taken = await patiently(claims.taken, waitMs, signal);
-			open = open.filter(({ name }) => !taken.has(name));
-			const next = open.shift();
-			if (next && (await claims.claim(next.name))) {
-				const work: Promise<void> = start(next).finally(() => running.delete(work));
-				running.add(work);
-			}
+	const ordered = claimOrder(shards);
+	const readState = () =>
+		claims.status ? claims.status() : { taken: claims.taken(), done: new Set<string>() };
+	while (!signal.aborted) {
+		const canAdd = await claims.room(running.size);
+		if (canAdd || running.size === 0) {
+			const state = await patiently(readState, waitMs, signal);
+			const settled = claims.status ? state.done : state.taken;
+			if (ordered.every(({ name }) => settled.has(name) || finished.has(name))) break;
+			if (canAdd) await tryStartNext(ordered, state, { claims, finished, running, start, signal });
 		}
-		if (open.length) await delay(waitMs, undefined, { signal }).catch(() => undefined);
+		await delay(waitMs, undefined, { signal }).catch(() => undefined);
 	}
-	await Promise.all(running);
+	await Promise.all(running.values());
 }

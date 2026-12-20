@@ -1,0 +1,126 @@
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import {
+	clearReleaseClaims,
+	releaseClaims,
+	runClaimedShards
+} from '../scripts/shared-checks/checkReleaseClaims';
+import {
+	gateCheckVerdict,
+	joinReleaseHosts,
+	missingSharedParts
+} from '../scripts/shared-checks/checkReleaseJoin';
+import type { HostResult } from '../scripts/shared-checks/checkRelease.types';
+import type { SharedCheck } from '../scripts/shared-checks/sharedCheck.types';
+import { withTempDir } from './support/temporary';
+
+const share = '22222222-3333-4444-8555-666666666666';
+const signal = new AbortController().signal;
+const noSnap = () => Promise.reject(new Error('not used'));
+
+function initPair(root: string) {
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+	git('init', '-q', '--bare', 'origin.git');
+	git('clone', '-q', 'origin.git', 'mac');
+	git('clone', '-q', 'origin.git', 'nuc');
+	return { mac: join(root, 'mac'), nuc: join(root, 'nuc') };
+}
+
+function makeClaims(repo: string, now: () => number) {
+	return releaseClaims({ repo, base: 'b', commit: 'c', tree: 't', share }, noSnap, {
+		leaseMs: 500,
+		renewMs: 200,
+		pollMs: 5,
+		now
+	});
+}
+
+test('a surviving computer reclaims and finishes a lost part after lease expiry', async () => {
+	await withTempDir('claim-expiry-', async (root) => {
+		const { mac, nuc } = initPair(root);
+		let clock = 1_000_000;
+		const macClaims = makeClaims(mac, () => clock);
+		const nucClaims = makeClaims(nuc, () => clock);
+		expect(await nucClaims.claim('hub')).toBeTruthy();
+		expect(macClaims.status!().taken.has('hub')).toBe(true);
+		expect(macClaims.status!().done.has('hub')).toBe(false);
+		clock += 600;
+		expect(macClaims.status!().taken.has('hub')).toBe(false);
+		const ran: string[] = [];
+		const shard = {
+			name: 'hub',
+			steps: [{ check: { id: 'check:hub', command: ['bun', 'hub'] }, reported: true }]
+		};
+		await runClaimedShards(
+			[shard],
+			{ ...macClaims, room: () => Promise.resolve(true) },
+			async ({ name }) => void ran.push(name),
+			signal
+		);
+		expect(ran).toEqual(['hub']);
+		clock += 100_000;
+		expect(nucClaims.status!().done.has('hub')).toBe(true);
+		expect(nucClaims.status!().taken.has('hub')).toBe(true);
+		clearReleaseClaims(mac, share);
+	});
+}, 30_000);
+
+test('a live heartbeat renewal prevents takeover while the owning host is alive', async () => {
+	await withTempDir('claim-renew-', async (root) => {
+		const { mac, nuc } = initPair(root);
+		let clock = 2_000_000;
+		const macClaims = makeClaims(mac, () => clock);
+		const nucClaims = makeClaims(nuc, () => clock);
+		const lease = await nucClaims.claim('static');
+		expect(typeof lease).toBe('object');
+		clock += 300;
+		expect(typeof lease === 'object' && (await lease.renew())).toBe(true);
+		clock += 300;
+		expect(macClaims.status!().taken.has('static')).toBe(true);
+		expect(await macClaims.claim('static')).toBe(false);
+		clearReleaseClaims(mac, share);
+	});
+}, 30_000);
+
+test('superseded not-run placeholders from a crashed host do not fail a recovered part', async () => {
+	const checks: SharedCheck[] = [
+		{ id: 'lint', command: ['bun', 'lint'] },
+		{ id: 'check:hub', command: ['bun', 'hub'], browser: true }
+	];
+	const shards = [
+		{ name: 'static', steps: [{ check: checks[0], reported: true }] },
+		{ name: 'e2e-1', steps: [{ check: checks[1], reported: true }] }
+	];
+	const crashed: HostResult = {
+		host: 'dcnuc3',
+		result: {
+			status: 'blocked',
+			batch: [],
+			elapsedMs: 1,
+			checks: [{ id: 'check:hub', source: 'not-run', shard: 'e2e-1', verdict: 'blocked' }]
+		}
+	};
+	const macInitial: HostResult = {
+		host: 'mac',
+		result: {
+			status: 'passed',
+			batch: [],
+			elapsedMs: 1,
+			checks: [{ id: 'lint', source: 'executed', shard: 'static' }]
+		}
+	};
+	expect(missingSharedParts(shards, [macInitial, crashed])).toEqual(['e2e-1']);
+	const macRecovery: HostResult = {
+		host: 'mac',
+		result: {
+			status: 'passed',
+			batch: [],
+			elapsedMs: 1,
+			checks: [{ id: 'check:hub', source: 'executed', shard: 'e2e-1' }]
+		}
+	};
+	const joined = joinReleaseHosts(checks, [macInitial, crashed, macRecovery], shards);
+	expect(joined.status).toBe('passed');
+	expect(await gateCheckVerdict(joined.checks)).toBe('passed');
+});

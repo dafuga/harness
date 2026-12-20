@@ -4,20 +4,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../src/core/errors';
-import { checkGit } from './checkGit';
+import { checkBase, checkGit } from './checkGit';
 import { checkPlan } from './checkPlanning';
 import { clearReleaseClaims } from './checkReleaseClaims';
-import { planReleaseShards } from './checkReleasePlan';
-import type { HostResult, ReleasePeer, ShareInput } from './checkRelease.types';
-import { localCheckNode } from './checkScheduling';
-import type { CheckObservation, CheckRequest, CheckResult, SharedCheck } from './sharedCheck.types';
+import { gateCheckVerdict, joinReleaseHosts, missingSharedParts } from './checkReleaseJoin';
+import { planSharedShards } from './checkSharedPlan';
+import type { HostResult, ReleasePeer, ReleaseShard, ShareInput } from './checkRelease.types';
+import { allowsE2e, localCheckNode } from './checkScheduling';
+import type { CheckResult } from './sharedCheck.types';
+
+export { gateCheckVerdict, joinReleaseHosts, missingSharedParts };
 
 const peerSchema = z.strictObject({
 	node: z.string().regex(/^[a-z0-9-]+$/),
 	/** Runs the shared-check client of the other computer with the arguments added to it. */
 	command: z.array(z.string().min(1)).min(1)
 });
-/** The other computer that shares this one's releases. The file is local, never in the project. */
+/** The other computer that shares this one's checks. The file is local, never in the project. */
 export function releasePeer(home: string): ReleasePeer {
 	try {
 		return peerSchema.parse(JSON.parse(readFileSync(join(home, 'release-peer.json'), 'utf8')));
@@ -26,48 +29,8 @@ export function releasePeer(home: string): ReleasePeer {
 	}
 }
 
-function partNames({ shard }: CheckObservation): string[] {
-	return shard?.split(' ').filter(Boolean) ?? [];
-}
-
-function worst(seen: CheckObservation[]): CheckObservation['verdict'] {
-	return (['failed', 'blocked'] as const).find((verdict) =>
-		seen.some((check) => check.verdict === verdict)
-	);
-}
-
-/** Join what every computer ran. A part that no computer reported counts as not run. */
-export function joinReleaseHosts(checks: readonly SharedCheck[], hosts: readonly HostResult[]) {
-	const seen = hosts.flatMap(({ result }) => result.checks);
-	const joined = checks.map((check): CheckObservation => {
-		const own = seen.filter(({ id }) => id === check.id);
-		const ran = new Set(own.flatMap(partNames));
-		const expected = planReleaseShards(checks).filter(({ steps }) =>
-			steps.some((step) => step.reported && step.check.id === check.id)
-		);
-		const reused = own.some(({ source }) => source.endsWith('cache'));
-		const missing = reused ? [] : expected.filter(({ name }) => !ran.has(name));
-		const verdict = worst(own) ?? (missing.length ? 'blocked' : undefined);
-		const times = own.flatMap(({ startedAt }) => startedAt ?? []);
-		return {
-			...(own[0] ?? { id: check.id, source: 'not-run' }),
-			shard: [...ran].join(' '),
-			...(times.length && { startedAt: Math.min(...times) }),
-			...(own.length && { ms: Math.max(...own.map(({ ms }) => ms ?? 0)) }),
-			...(verdict && { verdict })
-		};
-	});
-	const open = joined.filter(({ verdict }) => verdict);
-	const parts = hosts.map(({ host, result }) => ({
-		host,
-		parts: [...new Set(result.checks.flatMap(partNames))],
-		...(result.detail && { detail: result.detail })
-	}));
-	return { status: open.length ? ('failed' as const) : ('passed' as const), checks: joined, parts };
-}
-
-/** Run the same shared release on the other computer. It claims its own parts. */
-function runPeer(peer: ReleasePeer, args: string[], signal: AbortSignal): Promise<HostResult> {
+/** Run the same shared check on the other computer. It claims its own parts. */
+function spawnPeer(peer: ReleasePeer, args: string[], signal: AbortSignal): Promise<HostResult> {
 	const [bin, ...fixed] = peer.command;
 	return new Promise((done) => {
 		const child = spawn(bin!, [...fixed, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -99,26 +62,90 @@ function runPeer(peer: ReleasePeer, args: string[], signal: AbortSignal): Promis
 	});
 }
 
-/** Give one release to both computers at once and report a single result. */
-export async function shareRelease({ peer, request, signal, local }: ShareInput) {
-	const { repo, commit, item } = request;
+function wrapLocalResult(result: CheckResult | number): HostResult {
+	const detail = `The shared check stopped (exit ${String(result)}).`;
+	const stopped = { status: 'blocked' as const, batch: [], checks: [], elapsedMs: 0, detail };
+	return { host: localCheckNode(), result: typeof result === 'number' ? stopped : result };
+}
+
+function shareArgs(
+	request: ShareInput['request'],
+	base: string,
+	mode: { share?: string; parts?: string[] }
+): string[] {
+	const args = ['--exact', '--json', '--commit', request.commit];
+	if (request.release) args.unshift('--release');
+	else args.push('--share-base', base);
+	if (mode.share) args.push('--share', mode.share);
+	if (mode.parts) args.push('--parts', mode.parts.join(','));
+	if (request.item) args.push('--item', request.item);
+	return args;
+}
+
+async function recoverLostParts(
+	input: ShareInput,
+	base: string,
+	shards: readonly ReleaseShard[],
+	hosts: HostResult[]
+): Promise<void> {
+	const missing = missingSharedParts(shards, hosts);
+	if (!missing.length || input.signal.aborted) return;
+	const [localHost, peerHost] = hosts;
+	const canBrowser = input.localAllowsBrowser ?? allowsE2e();
+	const localAllowed = missing.filter((name) => {
+		const shard = shards.find((s) => s.name === name);
+		return canBrowser || !shard?.steps.some(({ check }) => check.browser);
+	});
+	if (localHost && localHost.result.status !== 'blocked' && localAllowed.length && input.recover) {
+		hosts.push(wrapLocalResult(await input.recover(localAllowed)));
+		return;
+	}
+	if (peerHost && peerHost.result.status !== 'blocked') {
+		const run = input.runPeer ?? spawnPeer;
+		hosts.push(
+			await run(input.peer, shareArgs(input.request, base, { parts: missing }), input.signal)
+		);
+	}
+}
+
+/** Give one release or focused PR check to both computers at once and report a single result. */
+export async function shareRelease(input: ShareInput) {
+	const { peer, request, signal, local } = input;
+	const { repo, commit } = request;
+	const base = checkBase(request);
 	const tree = checkGit(repo, ['rev-parse', `${commit}^{tree}`]);
-	const { checks } = await checkPlan({ repo, commit, base: commit, tree }, true);
-	const share = randomUUID();
+	const plan = await checkPlan({ repo, commit, base, tree }, Boolean(request.release));
 	const started = Date.now();
-	const args = ['--release', '--exact', '--json', '--commit', commit, '--share', share];
-	if (item) args.push('--item', item);
-	const own = async (): Promise<HostResult> => {
-		const result = await local(share);
-		const detail = `The shared release stopped (exit ${String(result)}).`;
-		const stopped = { status: 'blocked' as const, batch: [], checks: [], elapsedMs: 0, detail };
-		return { host: localCheckNode(), result: typeof result === 'number' ? stopped : result };
-	};
-	const hosts = await Promise.all([own(), runPeer(peer, args, signal)]);
+	const meta = { schemaVersion: 1, mode: plan.mode, base, tree, commit, testedCommit: commit };
+	if (plan.mode === 'invalid' || plan.mode === 'unknown')
+		return {
+			...meta,
+			status: 'failed' as const,
+			checks: [],
+			parts: [],
+			detail: plan.reason,
+			elapsedMs: Date.now() - started
+		};
+	const shards = planSharedShards(plan);
+	const share = randomUUID();
+	const canBrowser = input.localAllowsBrowser ?? allowsE2e();
+	const singleLocal =
+		shards.length <= 1 &&
+		(canBrowser || !shards.some((s) => s.steps.some(({ check }) => check.browser)));
+	const run = input.runPeer ?? spawnPeer;
+	const hosts = singleLocal
+		? [await local(share).then(wrapLocalResult)]
+		: await Promise.all([
+				local(share).then(wrapLocalResult),
+				run(peer, shareArgs(request, base, { share }), signal)
+			]);
+	if (!singleLocal) await recoverLostParts(input, base, shards, hosts);
 	try {
 		clearReleaseClaims(repo, share);
 	} catch {
 		// Leftover claims belong to this finished share ID only, so they cannot affect another run.
 	}
-	return { ...joinReleaseHosts(checks, hosts), commit, elapsedMs: Date.now() - started };
+	const joined = joinReleaseHosts(plan.checks, hosts, shards);
+	const status = await gateCheckVerdict(joined.checks);
+	return { ...meta, ...joined, status, elapsedMs: Date.now() - started };
 }

@@ -66,10 +66,10 @@ function discoverAllFactories(root: string): string[] {
 }
 
 function parseModes(value: string | undefined, liveConfigured: boolean): GateMode[] {
-	if (!value) return liveConfigured ? ['mock', 'live'] : ['mock'];
+	if (!value || value === 'auto') return liveConfigured ? ['mock', 'live'] : ['mock'];
 	if (value === 'both') return ['mock', 'live'];
 	if (value === 'mock' || value === 'live') return [value];
-	throw new ExpectedCliError(`Expected --mode mock, live, or both; got "${value}".`);
+	throw new ExpectedCliError(`Expected --mode mock, live, both, or auto; got "${value}".`);
 }
 
 function parseBudget(value: string | undefined): number {
