@@ -5,6 +5,7 @@
 	import type { planCard } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	let { card, open }: { card: ReturnType<typeof planCard>; open: (id: string) => void } = $props();
 	const plan = $derived(card.plan);
+	const metadata = $derived([plan.project?.trim(), card.model?.trim()].filter(Boolean).join(' · '));
 	// Group long plans so segments still fit on a phone. Keep exact counts alongside.
 	const segments = $derived(Math.min(plan.total, 32));
 	const next = $derived(plan.steps.find((step) => !step.done));
@@ -17,16 +18,13 @@
 	onclick={() => open(plan.id)}
 >
 	<hx-span class="heading">
-		<hx-strong>{plan.title}</hx-strong>
-		<StatusLabel
-			state={card.status}
-			label={[card.model, card.status].filter(Boolean).join(' · ')}
-		/>
+		{#if metadata}<hx-span class="metadata">{metadata}</hx-span>{/if}
+		<StatusLabel state={card.status} />
 	</hx-span>
-	{#if plan.project || next || card.images}
+	<hx-strong>{plan.title}</hx-strong>
+	{#if next || card.images}
 		<hx-span class="secondary">
 			{[
-				plan.project,
 				next?.title,
 				card.images ? `${card.images} ${card.images === 1 ? 'screenshot' : 'screenshots'}` : null
 			]
@@ -70,9 +68,13 @@
 		align-items: center;
 	}
 	.heading {
-		justify-content: space-between;
-		flex-wrap: wrap;
+		justify-content: flex-end;
 	}
+	.metadata {
+		flex: 1;
+		min-width: 0;
+	}
+	.metadata,
 	.secondary,
 	.meter {
 		font-size: var(--hx-type-size-sm);
