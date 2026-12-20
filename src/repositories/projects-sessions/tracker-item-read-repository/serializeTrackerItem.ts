@@ -1,18 +1,16 @@
 // @harness-uid u_xba7ieg4je
 import { readTrackerCheckout } from '../../../utils/projects-sessions/trackerCheckout';
-import { isPrivateTrackerReviewNote } from '../../../utils/projects-sessions/isTrackerBlockedOnDaniel';
 import { readTrackerWorkstream } from '../../../utils/projects-sessions/trackerWorkstream';
 import { trackerAnswerFields } from './trackerAnswerFields';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { trackerAttachments } from '../../../utils/projects-sessions/trackerAttachments';
 import { trackerItemPriority } from '../../../utils/projects-sessions/trackerItemPriority';
-import type { SqliteStatement } from '../../../core/development-tooling/sqliteTypes';
+import type { TrackerNoteReader } from './trackerNoteCache.types';
 import type {
 	TrackerDigestItem,
 	TrackerItem,
 	TrackerItemRow
 } from '../TrackerItemReadRepository.types';
-import type { StoredTrackerNote } from './serializeTrackerItem.types';
 import { publicTrackerCallback } from './publicTrackerCallback';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import {
@@ -26,10 +24,10 @@ import { trackerMapFields } from './trackerMapFields';
 /** Shape an item for public reads. SQLite-only fields and callback targets stay private. */
 export function serializeTrackerItem(
 	row: TrackerItemRow,
-	notes: SqliteStatement | undefined,
+	notes: TrackerNoteReader | undefined,
 	now: number
 ): TrackerItem {
-	const log = notes ? notesLog(row, notes) : [];
+	const log = notes ? notes.read(row.id) : [];
 	const workstream = readTrackerWorkstream(row.workstream);
 	return {
 		id: row.id,
@@ -122,16 +120,6 @@ export function trackerAskAge(row: TrackerItemRow, now: number) {
 		asked_at: new Date(at).toISOString(),
 		waiting_minutes: Math.max(0, Math.floor((now - at) / 60_000))
 	};
-}
-
-function notesLog(row: TrackerItemRow, notes: SqliteStatement) {
-	return (notes.all(row.id) as StoredTrackerNote[])
-		.filter(({ text }) => !isPrivateTrackerReviewNote(text))
-		.map(({ hlc, node, text }) => ({
-			at: new Date(hlcMilliseconds(hlc)).toISOString(),
-			node,
-			text
-		}));
 }
 
 /** What the digest shows of an open ask: how long it has waited, its choices and confirm kind. */

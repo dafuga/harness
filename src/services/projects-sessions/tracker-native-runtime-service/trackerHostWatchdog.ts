@@ -1,8 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
-import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import { ensureTrackerRunSchema } from '../../../repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
 import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import { createTrackerNoteCache } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerNoteCache';
 import { WatchdogIdleService } from '../WatchdogIdleService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { WatchdogStartupService } from '../WatchdogStartupService';
@@ -29,7 +29,11 @@ import { trackerWatchdogPort, trackerWatchdogWindows } from './trackerWatchdogPo
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { trackerReplayFreezeAlerts } from '../tracker-hub-sync/trackerLandingQueue';
-import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import type {
+	InspectWatchdogContext,
+	InspectWatchdogOptions,
+	TrackerWatchdogAlert
+} from './trackerHostWatchdog.types';
 import { watchHostSessions } from './trackerWatchHostSessions';
 import { watchdogItemStates } from './trackerWatchdogItemStates';
 import type { WatchdogItemState } from './trackerWatchdogItemStates.types';
@@ -51,7 +55,11 @@ export function trackerHostWatchdog(
 	const driver = trackerWatchdogPort(config, store.node, options.chiefChannel);
 	ensureTrackerRunSchema(store.database);
 	const scanTranscripts = trackerTranscriptScan(store, config.transcriptRoots ?? [], now);
-	const items = new TrackerItemReadRepository(store.database, now);
+	const items = new TrackerItemReadRepository(
+		store.database,
+		now,
+		createTrackerNoteCache(store.database)
+	);
 	const chiefOfStaff = config.chiefOfStaff === true && store.node === 'daniel-primary-mbp';
 	const readItems = () => items.list({ status: 'all', limit: -1 }, now(), needsNoteHistory);
 	let liveSessions = new Map<string, WatchdogPane>();
@@ -170,28 +178,8 @@ function exposureRotationId(kind: string, identity: string) {
 }
 
 function inspectHostWatchdog(
-	{
-		store,
-		items,
-		driver
-	}: {
-		store: TrackerPersistenceService;
-		items: TrackerItemReadRepository;
-		driver: TrackerWatchdogPort;
-	},
-	{
-		readItems,
-		now,
-		automaticEnabled,
-		autolaunchPaused,
-		slotCap = null
-	}: {
-		readItems: () => readonly TrackerItem[];
-		now: () => number;
-		automaticEnabled?(): boolean;
-		autolaunchPaused?(): boolean;
-		slotCap?: number | null;
-	}
+	{ store, items, driver }: InspectWatchdogContext,
+	{ readItems, now, automaticEnabled, autolaunchPaused, slotCap = null }: InspectWatchdogOptions
 ) {
 	return async (id: string | null, signal: AbortSignal) => {
 		const panes = await driver.scan(signal);

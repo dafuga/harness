@@ -44,7 +44,11 @@ function hasEmberWork(db: SqliteDatabase, runs: TrackerRunReadRepository, pull: 
 	// A separate landing item can refer to an Ember-authored PR through its source item's note.
 	const registration = `Ember pull request: https://github.com/${repo}/pull/${pr}`;
 	const authors = db
-		.prepare('SELECT DISTINCT item_id FROM item_notes WHERE text = ? COLLATE NOCASE')
+		.prepare(
+			`SELECT DISTINCT item_id FROM item_notes
+			 WHERE instr(lower(text), 'ember pull request: https://github.com/') = 1
+			   AND text = ? COLLATE NOCASE`
+		)
 		.all(registration) as { item_id: string }[];
 	if (authors.some(({ item_id }) => ranEmber(runs, item_id))) return true;
 	const item = db
