@@ -8,20 +8,9 @@ import {
 	type GeminiDecisionsRequest,
 	type GeminiDecisionsTransport
 } from './geminiDecisions.types';
+import type { LiveDecisionsOptions, RawDecisionsPayload } from './liveGeminiDecisions.types';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
-
-interface LiveDecisionsOptions {
-	apiKey: string;
-	timeoutMs?: number;
-	fetchFn?: typeof fetch;
-}
-
-interface RawDecisionsPayload {
-	answers?: Record<string, DecisionAnswer>;
-	usage?: { total_input_tokens?: number; total_tokens?: number };
-	usageMetadata?: { promptTokenCount?: number };
-}
 
 function normalizeInputPart(part: DecisionInputPart): unknown {
 	if (typeof part === 'string') return { type: 'text', text: part };

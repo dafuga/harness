@@ -1,5 +1,5 @@
 {
-	"seal": "673fe30a64c7c217f9da830f15750af6f3c23e6bccd52b3d25c16a71467cb893",
+	"seal": "24b9803708168abc6eaca9205103e0e16a7f0cdf923e71abfcbcf141108dc63b",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4443,26 +4443,6 @@
 			"value": 222
 		},
 		{
-			"path": "src/adapters/agents-providers/TrackerNoteAdapter.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CommentTarget to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerFinishedRunProcesses.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CommandProcessRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerFinishedRunProcesses.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ManagedRunReceiptHint to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move GeminiProbeOutcome to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4487,61 +4467,10 @@
 			"value": 58
 		},
 		{
-			"path": "src/commands/development-tooling/build-command/designHubSnapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Snapshot to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/build-command/designReference.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Device to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/build-command/designReference.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Input to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/buildBenchmark.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 232
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmark.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkExec.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move IsolatedCliExecutor to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkHistory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HistoryBundleMatch to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkHistory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HistoryBundleResult to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BenchmarkMeasureFn to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BenchmarkRunnerDeps to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/buildBenchmarkRunner.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 225
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/buildBenchmarkSchema.ts",
@@ -4563,14 +4492,9 @@
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ReplayRun to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 232
+			"value": 226
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryBuildRunner.ts",
@@ -4622,14 +4546,9 @@
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiBenchmark.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move VerifiedEvidence to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiBenchmark.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 234
+			"value": 225
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts",
@@ -4656,88 +4575,16 @@
 			"value": 222
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Declaration to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Link to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PropFields to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Resolved to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scope to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move UiTypeResolver to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryUiPropTypes.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiCommandFactory.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 222
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringApi.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RouteDestination to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
 			"rule": "max-complexity",
 			"subject": "extractGridFields",
 			"value": 13
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ExtractedDataField to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 226
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DiscoveredFactory to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DiscoveredStep to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DiscoveryCatalog to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringEndpoints.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DiscoveredEndpoint to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringGuard.ts",
@@ -4758,45 +4605,10 @@
 			"value": 222
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringPropose.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Binding to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringSheet.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 231
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeReuse.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Component to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeReuse.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Plans to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypeBundle to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypeDesign to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypePage to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeTemporal.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scenario to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
@@ -4806,19 +4618,9 @@
 		},
 		{
 			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HostWorkTiming to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 224
-		},
-		{
-			"path": "src/core/agents-providers/mediaReadContracts.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
+			"value": 223
 		},
 		{
 			"path": "src/index.ts",
@@ -4851,35 +4653,10 @@
 			"value": 228
 		},
 		{
-			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CallContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ResolvedConfig to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 245
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LiveDecisionsOptions to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RawDecisionsPayload to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
@@ -4892,21 +4669,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 228
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move MockCaptionTrack to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move MockYouTubeRawItem to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move YouTubeMockCase to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/projects-sessions/TrackerLocalApiService.ts",
@@ -5275,16 +5037,6 @@
 			"subject": "Utility files should export \"checkExecutionContext\"."
 		},
 		{
-			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CheckExecutionContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CheckExecutionContextKind to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/utils/projects-sessions/normalizeTrackerItemFields.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5296,24 +5048,9 @@
 			"subject": "Utility files should export \"trackerBlockedWait\"."
 		},
 		{
-			"path": "src/utils/projects-sessions/trackerBlockedWait.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerBlockedWait to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
 			"rule": "function-name-pattern",
 			"subject": "Utility files should export \"trackerMuseKey\"."
-		},
-		{
-			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerMuseTaskLike to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/validators/accounts-access/VaultManagementValidator.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move VaultManagementResponse to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/adapters/execution-runtimes/container-browser.test.ts",

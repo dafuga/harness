@@ -1,15 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { resolveDesignArtboards } from './uiWiringArtboards';
+import type { ExtractedDataField } from './uiWiringDataFields.types';
 
-export interface ExtractedDataField {
-	tag: string;
-	selector: string;
-	field: string;
-	component?: string;
-	list?: { itemFields: string[] };
-	operations?: { label: string; selectors: string[] }[];
-	label: string;
-}
+export type { ExtractedDataField };
 
 function stripTags(html: string): string {
 	return html

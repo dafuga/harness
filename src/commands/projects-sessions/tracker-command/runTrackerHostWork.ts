@@ -11,8 +11,7 @@ import type { TrackerHostWorkClaim } from '../../../repositories/projects-sessio
 import type { TrackerPlacement } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerMacRole } from '../../../utils/projects-sessions/trackerMachineStatus';
 import { fetchNativeTracker } from './fetchNativeTracker';
-
-type HostWorkTiming = { renewMs?: number; leaseMs?: number; initialRetryDelayMs?: number };
+import type { HostWorkTiming } from './runTrackerHostWork.types';
 
 export async function runTrackerHostWork(
 	args: string[],

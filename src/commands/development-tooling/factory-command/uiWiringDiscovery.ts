@@ -12,30 +12,18 @@ import {
 	type DiscoveredEndpoint
 } from './uiWiringEndpoints';
 import { catalog } from './uiWiringRegistry';
+import type {
+	DiscoveredFactory,
+	DiscoveredStep,
+	DiscoveryCatalog
+} from './uiWiringDiscovery.types';
 
 export { endpointToFactoryStep, type DiscoveredEndpoint };
+export type { DiscoveredFactory, DiscoveredStep, DiscoveryCatalog };
 
 const segment = z.string().regex(/^[A-Za-z][\w-]{0,95}$/);
 const port = z.string().trim().min(1).max(200);
 const record = z.record(z.string(), z.unknown());
-
-export type DiscoveredStep = {
-	id: string;
-	inputs: string[];
-	outputs: string[];
-	built?: boolean;
-};
-
-export type DiscoveredFactory = {
-	name: string;
-	source: 'design' | 'built' | 'registry';
-	steps: DiscoveredStep[];
-};
-
-export type DiscoveryCatalog = {
-	factories: DiscoveredFactory[];
-	endpoints: DiscoveredEndpoint[];
-};
 
 const registryStep = z.object({
 	id: segment,

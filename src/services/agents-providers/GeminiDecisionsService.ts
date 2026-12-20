@@ -20,28 +20,10 @@ import {
 } from './gemini-decisions-service/geminiDecisions.types';
 import { createLiveGeminiDecisionsTransport } from './gemini-decisions-service/liveGeminiDecisions';
 import { createMockGeminiDecisionsTransport } from './gemini-decisions-service/mockGeminiDecisions';
+import type { CallContext, ResolvedConfig } from './GeminiDecisionsService.types';
 
 const MAX_QUESTIONS_PER_REQUEST = 1000;
 const DEFAULT_QUOTA_LOG_PATH = join('state', 'quota-log', 'gemini-decisions.jsonl');
-
-interface ResolvedConfig {
-	mock: boolean;
-	monthlyBudgetUsd: number;
-	maxRunUsd?: number;
-	alertRatio: number;
-	quotaLogPath: string;
-	now: () => Date;
-	transport: GeminiDecisionsTransport;
-	onBudgetAlert?: GeminiDecisionsOptions['onBudgetAlert'];
-}
-
-interface CallContext {
-	request: GeminiDecisionsRequest;
-	model: string;
-	priorSpend: number;
-	startMs: number;
-	timestamp: Date;
-}
 
 function isProductionEnvironment(environment?: string): boolean {
 	const env = (environment ?? process.env.HARNESS_ENV ?? process.env.NODE_ENV ?? '').toLowerCase();

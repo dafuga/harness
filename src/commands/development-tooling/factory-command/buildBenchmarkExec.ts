@@ -10,6 +10,7 @@ import type {
 	BuildBenchmarkModuleInput,
 	BuildBenchmarkResultV1
 } from './buildBenchmark.types';
+import type { IsolatedCliExecutor } from './buildBenchmarkExec.types';
 import {
 	pageHistoryDirectory,
 	readNewHistoryBundle,
@@ -18,14 +19,9 @@ import {
 } from './buildBenchmarkHistory';
 import { benchmarkTelemetryV1Schema } from './buildBenchmarkTelemetry';
 
-const execFileAsync = promisify(execFile);
+export type { IsolatedCliExecutor };
 
-export type IsolatedCliExecutor = (opts: {
-	cwd: string;
-	cliEntry: string;
-	args: string[];
-	env: Record<string, string | undefined>;
-}) => Promise<void>;
+const execFileAsync = promisify(execFile);
 
 function badRequest(message: string): never {
 	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });

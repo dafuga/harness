@@ -4,11 +4,12 @@ import { join, relative } from 'node:path';
 import ts from 'typescript';
 import { z } from 'zod';
 import { toKebabCase } from '../../../core/case';
+import type { DiscoveredEndpoint } from './uiWiringEndpoints.types';
 
 const record = z.record(z.string(), z.unknown());
 const httpMethods = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
 
-export type DiscoveredEndpoint = { path: string; methods: string[] };
+export type { DiscoveredEndpoint };
 
 export function safeRead(file: string): string | undefined {
 	try {

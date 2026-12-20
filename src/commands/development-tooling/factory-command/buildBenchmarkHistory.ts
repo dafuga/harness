@@ -6,9 +6,11 @@ import { aggregateHistoryRows, COMMIT_SHA_RE, e2eHistoryRowV1Schema } from './bu
 import type {
 	BenchmarkManifestModule,
 	BuildBenchmarkModuleInput,
-	BuildTargetMetrics,
 	E2eHistoryRowV1
 } from './buildBenchmark.types';
+import type { HistoryBundleMatch, HistoryBundleResult } from './buildBenchmarkHistory.types';
+
+export type { HistoryBundleMatch, HistoryBundleResult };
 
 function badRequest(message: string): never {
 	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });
@@ -78,20 +80,6 @@ export function readHistoryJsonlRows(historyPath: string): E2eHistoryRowV1[] {
 		.split(/\r?\n/)
 		.filter((line) => line.trim().length > 0)
 		.map((line) => e2eHistoryRowV1Schema.parse(JSON.parse(line)));
-}
-
-export interface HistoryBundleMatch {
-	commit: string | null;
-	pageId: string;
-	suite?: string;
-	device?: E2eHistoryRowV1['device'];
-	modules?: BenchmarkManifestModule[];
-}
-
-export interface HistoryBundleResult {
-	matchedPageRows: number;
-	pageMetrics: BuildTargetMetrics | null;
-	modules: BuildBenchmarkModuleInput[];
 }
 
 /** Aggregate exact-commit page and module rows through the single v1 history engine. */
