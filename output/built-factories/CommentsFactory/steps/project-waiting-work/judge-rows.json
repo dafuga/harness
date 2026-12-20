@@ -1,0 +1,59 @@
+[
+	{
+		"id": "project-waiting-work:call",
+		"lane": "call",
+		"description": "Verify project-waiting-work returns declared outputs [what waits for you] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comment threads",
+			"markers",
+			"tasks made from them"
+		],
+		"expectedOutputFields": [
+			"what waits for you"
+		]
+	},
+	{
+		"id": "project-waiting-work:failure",
+		"lane": "failure",
+		"description": "Verify project-waiting-work honors failurePolicy (retry:3) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"comment threads",
+			"markers",
+			"tasks made from them"
+		]
+	},
+	{
+		"id": "project-waiting-work:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [waiting-for-you].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"comment threads",
+			"markers",
+			"tasks made from them"
+		],
+		"expectedOutputFields": [
+			"what waits for you"
+		]
+	},
+	{
+		"id": "project-waiting-work:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against CommentsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comment threads",
+			"markers",
+			"tasks made from them"
+		],
+		"expectedOutputFields": [
+			"what waits for you"
+		]
+	}
+]

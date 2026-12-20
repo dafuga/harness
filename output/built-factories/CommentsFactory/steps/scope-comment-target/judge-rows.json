@@ -1,0 +1,27 @@
+[
+	{
+		"id": "scope-comment-target:call",
+		"lane": "call",
+		"description": "Verify scope-comment-target returns declared outputs [scoped target] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"picked part",
+			"design version, or environment and app version"
+		],
+		"expectedOutputFields": [
+			"scoped target"
+		]
+	},
+	{
+		"id": "scope-comment-target:failure",
+		"lane": "failure",
+		"description": "Verify scope-comment-target honors failurePolicy (retry:3) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"picked part",
+			"design version, or environment and app version"
+		]
+	}
+]
