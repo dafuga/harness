@@ -116,12 +116,8 @@ async function auditSheetsAndScopes(page: Page, info: TestInfo) {
 async function auditAgentsAndConnectionSheets(page: Page, info: TestInfo) {
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 	await tabs.getByRole('button', { name: 'Agents', exact: true }).click();
-	await page.getByRole('button', { name: 'Add agent' }).click();
-	const newAgent = page.getByRole('dialog', { name: 'New agent' });
-	await expectHeaderClearsSafeArea(newAgent.locator('.pa-dialog-head'), 'New agent dialog');
-	expect.soft((await newAgent.boundingBox())!.y, 'New agent phone sheet covers top edge').toBe(0);
-	await captureBoardState(page, info, 'promax-new-agent');
-	await newAgent.getByRole('button', { name: 'Close' }).click();
+	await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Agent conversations' })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Open chat with Chief of Staff' }).click();
 	const overlay = page.getByRole('complementary', { name: 'Chief of Staff chat' });
 	await expectHeaderClearsSafeArea(overlay.locator('.hp-chat-head'), 'Personal chat overlay');

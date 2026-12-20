@@ -266,7 +266,6 @@
 		<HubPersonalAgentsView
 			{maps}
 			live={view.agents}
-			canAdd={Boolean(personal)}
 			openWork={(id) => open('agents', id)}
 			{agents}
 			{scope}

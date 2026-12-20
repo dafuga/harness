@@ -191,8 +191,11 @@ for (const size of sizes) {
 		await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
 		await overview(page);
 		await page.locator('[data-page="agents"]:visible').click();
-		await page.getByRole('button', { name: 'Agent conversations' }).click();
+		await expect(page.getByRole('button', { name: 'Agent conversations' })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+		await page.getByRole('button', { name: 'Open chat with Grok Bot' }).click();
 		const dock = page.locator('dialog.hd-panel');
+		await dock.getByRole('button', { name: 'Back to agents' }).click();
 		await expect(dock.getByRole('textbox')).toHaveCount(0);
 		await dock.getByRole('button', { name: /Chief of Staff/ }).click();
 		await expect(page.getByRole('textbox', { name: 'Message Chief of Staff' })).toBeVisible();

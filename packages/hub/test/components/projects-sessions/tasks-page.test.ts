@@ -182,22 +182,23 @@ test('Only current private rows can complete and reopen, and rejected reads clea
 	}
 });
 
-test('TasksPage wires Resume only for paused tasks when onResume is provided and keeps actions outside Projects', () => {
+test('TasksPage wires Resume only for paused tasks when onResume is provided and omits New task', () => {
 	const paused = { ...taskData, id: 'paused-1', paused: true };
 	const withoutResume = render(TasksPage, {
 		props: { tasks: [taskData, paused], onAddTask: () => {} }
 	}).body;
 	expect(withoutResume).not.toContain('>Resume<');
 	expect(withoutResume).not.toContain('placeholder="Add a task');
+	expect(withoutResume).not.toContain('New task');
+	expect(withoutResume).not.toContain('Cancel');
 	expect(withoutResume).toContain('aria-label="Show work, personal or both"');
 	expect(withoutResume).toContain('>All<');
-	expect(withoutResume).toMatch(
-		/aria-label="Projects"[\s\S]*?<\/div>\s*(?:<!--[^>]*-->\s*)*<div class="tasks-actions/
-	);
-	expect(withoutResume).toContain('>New task<');
-	const projectsBlock =
-		withoutResume.match(/<div[^>]*aria-label="Projects"[\s\S]*?<\/div>/)?.[0] ?? '';
-	expect(projectsBlock).not.toContain('New task');
+
+	const work = render(TasksPage, {
+		props: { tasks: [taskData, paused], scope: 'work' }
+	}).body;
+	expect(work).not.toContain('New task');
+	expect(work).not.toContain('placeholder="Add a task');
 
 	const withResume = render(TasksPage, {
 		props: { tasks: [taskData, paused], onResume: () => {} }

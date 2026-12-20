@@ -63,7 +63,10 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	await expect(computers).toHaveCount(mac.overview.machines.length);
 	await expect(page.getByText('Connect your Mac')).toHaveCount(0);
 	await page.locator('[data-page="agents"]:visible').click();
-	await page.getByRole('button', { name: 'Agent conversations' }).click();
+	await expect(page.getByRole('button', { name: 'Agent conversations' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Add agent' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Open chat with Grok Bot' }).click();
+	await page.locator('dialog.hd-panel').getByRole('button', { name: 'Back to agents' }).click();
 	await expect(page.locator('dialog.hd-panel .hd-row').first()).toBeVisible();
 	await expect(page.getByText('Unknown')).toHaveCount(0);
 	if (process.env.TAKE_SCREENSHOT)

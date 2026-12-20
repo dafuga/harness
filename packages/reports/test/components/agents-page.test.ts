@@ -5,6 +5,7 @@ import { sharedProps, view, personal } from './hub-personal-workspace.fixture';
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
 import AgentsPage from '../../src/components/projects-sessions/hub-home/AgentsPage.svelte';
+import { hubDockRequest } from '../../src/components/projects-sessions/hub-home/hubDockRequest.svelte';
 const agent = {
 	id: 'work',
 	name: 'Reviewer',
@@ -13,24 +14,13 @@ const agent = {
 	status: { tone: 'working' as const, label: 'Working' },
 	followsLabel: ''
 };
-const props = {
-	agents: [agent],
-	live: [{ id: 'work', state: 'working' as const, machine: 'Laptop', model: 'Sample model' }],
-	open: vi.fn(),
-	chat: vi.fn()
-};
+const live = [{ id: 'work', state: 'working' as const, machine: 'Laptop', model: 'Sample model' }];
+const props = { agents: [agent], live, open: vi.fn(), chat: vi.fn() };
+const has = (body: string, ...list: string[]) => list.forEach((t) => expect(body).toContain(t));
 test('agent cards expose detail and chat separately with the current model and machine', () => {
 	const { body } = render(AgentsPage, { props });
-	for (const text of [
-		'1 running',
-		'Reviewer',
-		'Reviewing a change',
-		'Sample model',
-		'Laptop',
-		'Open chat',
-		'Details for Reviewer'
-	])
-		expect(body).toContain(text);
+	has(body, '1 running', 'Reviewer', 'Reviewing a change', 'Sample model', 'Laptop', 'Open chat');
+	has(body, 'Details for Reviewer');
 	expect(body).not.toContain('Add agent');
 	expect(body).not.toContain('Show more');
 	const activity = 'Asked: ' + 'Can we ship the release? '.repeat(30) + 'Final detail';
@@ -68,7 +58,7 @@ function directory(
 		question: null,
 		messages: [{ id: 'private', text: 'Private thread', from: 'agent' as const, at: direct.since }]
 	}));
-	const snapshot = {
+	const snap = {
 		overview: { status: 'unavailable' as const },
 		agents: [direct, ...others],
 		liveOverview: {
@@ -94,7 +84,7 @@ function directory(
 		...view,
 		owner,
 		agents: missingAgents ? null : [direct],
-		computers: { linked: 1, answered: 1, snapshot }
+		computers: { linked: 1, answered: 1, snapshot: snap }
 	};
 	return render(HubPersonalWorkspace, {
 		props: { ...sharedProps, initialPage, personal: { ...personal, scope }, view: home }
@@ -102,14 +92,20 @@ function directory(
 }
 
 test('work directory includes folded agents without adding chat or detail targets', () => {
-	const work = directory(true, 'work');
+	const detach = hubDockRequest.attach(() => {});
+	let work = '';
+	try {
+		work = directory(true, 'work');
+	} finally {
+		detach();
+	}
+	expect(work).not.toContain('Agent conversations');
+	expect(work).not.toContain('Add agent');
 	expect(work.replace(/<!--.*?-->/g, '').match(/>\s*Open chat\s*<\/button>/g)).toHaveLength(1);
 	expect(work.match(/data-harness-component="agent-card"/g)).toHaveLength(26);
+	for (const text of ['24 running', '1 offline', '1 needs you', 'Project 24'])
+		expect(work).toContain(text);
 	for (const text of [
-		'24 running',
-		'1 offline',
-		'1 needs you',
-		'Project 24',
 		'Directory model',
 		'Workstation',
 		'Review changes',
@@ -181,21 +177,20 @@ test('AgentCard groups activity with metadata and uses shared tokens', () => {
 			live: [
 				{ id: 'cos', state: 'needs-you' as const, machine: 'primary-mac', model: 'Opus 5.5' },
 				{ id: 'off', state: 'offline' as const, machine: 'nuc', model: 'Gemini' }
-			],
-			add: vi.fn()
+			]
 		}
 	});
 	const clean = body.replace(/<!--.*?-->/gs, '');
 	expect(clean).toMatch(/class="body[^"]*"[^>]*>.*Sorting decisions.*primary-mac/s);
 	expect(clean).toMatch(/data-status="Needs you"[^>]*>\s*Opus 5\.5 · Needs you\s*<\/span>/);
 	expect(clean).toMatch(/data-status="offline"[^>]*>\s*Gemini · offline\s*<\/span>/);
-	expect(clean).toMatch(/aria-haspopup="dialog"[^>]*>\s*Add agent\s*<\/button>/);
+	expect(clean).not.toContain('Add agent');
 	const dir = resolve(import.meta.dirname, '../../src/components/projects-sessions/hub-home');
 	const style = (f: string) =>
 		readFileSync(resolve(dir, f), 'utf8').match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
 	const [pageCss, cardCss] = [style('AgentsPage.svelte'), style('AgentCard.svelte')];
 	expect(pageCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-	expect(pageCss).toContain('var(--hx-color-primary-contrast)');
+	expect(pageCss).not.toContain('.heading button');
 	expect(cardCss).toMatch(/\.chat\s*\{[^}]*display:\s*inline-flex/s);
 	expect(cardCss).toMatch(/\.badge\[data-status='Needs you'\][^}]*color-mix/s);
 	expect(cardCss).not.toMatch(/\.top\s*\{[^}]*min-height:\s*var\(--hx-space-44\)/s);
