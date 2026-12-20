@@ -75,3 +75,23 @@ export async function admitWebSuite(suite: string, kind: string, memoryMiB: numb
 	if (selectWebHost(suite, placement, 'container', kind, { rootless }) !== 'dcnuc3')
 		throw new Error('Container admission requires available NUC capacity.');
 }
+
+// The desktop suite explicitly allows a fresh native process on a dedicated Mac.
+export async function runDesktopFallback(args: string[]) {
+	const { isUiPartTesterHost } =
+		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
+	const hosted =
+		process.env.GITHUB_ACTIONS === 'true' &&
+		process.env.RUNNER_ENVIRONMENT === 'github-hosted' &&
+		process.env.RUNNER_OS === 'macOS';
+	if (process.platform !== 'darwin' || (!hosted && !isUiPartTesterHost()))
+		throw new Error(
+			'Desktop native tests require macos-vm or the configured dedicated Mac fallback.'
+		);
+	if (args.some((arg) => /^--(?:project|config)(?:=|$)|^-c/.test(arg)))
+		throw new Error('Desktop native project is fixed.');
+	return Bun.spawn(
+		['bun', 'x', '--no-install', 'playwright', 'test', '--project=native', ...args],
+		{ cwd: 'packages/desktop', stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' }
+	).exited;
+}

@@ -1,5 +1,6 @@
 import { ExpectedCliError } from '../../core/errors';
-import { resolve } from 'node:path';
+import { createServer } from 'node:net';
+import { basename, resolve } from 'node:path';
 import type { Command } from 'commander';
 import { loadE2eConfigFile, runBudgetCli, runGateCli } from '../../../packages/e2e-gate/src';
 import { reapE2eContainers } from './e2e-runner/e2eContainerRunner';
@@ -98,6 +99,11 @@ export class E2eCommand {
 
 export function registerSharedTests(test: Command) {
 	test
+		.command('workspace <name> [args...]')
+		.description('Run an app workspace through TestFactory.')
+		.action(runWorkspace);
+
+	test
 		.command('checks')
 		.description('Submit selected checks or a full --release to the shared test queue.')
 		.allowUnknownOption()
@@ -131,4 +137,52 @@ export function registerSharedTests(test: Command) {
 				throw new ExpectedCliError('Specify --mode mock, live or both.');
 			process.exitCode = await runTestGateCli(command.args);
 		});
+}
+
+async function runWorkspace(name: string, args: string[]) {
+	const cwd = process.cwd();
+	const workspace = basename(cwd);
+	if (
+		![
+			'reports-web',
+			'reports-shell',
+			'reports-picker',
+			'reports-entities',
+			'desktop-web',
+			'desktop-electron',
+			'hub-web'
+		].includes(name) ||
+		!name.startsWith(workspace + '-') ||
+		basename(resolve(cwd, '..')) !== 'packages'
+	)
+		throw new ExpectedCliError('Unknown workspace suite.');
+	const suite = workspace === 'reports' ? 'reports-web' : name;
+	if (workspace !== 'reports') await verifyPreviewPort(workspace);
+	const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
+	try {
+		process.chdir(resolve(cwd, '../..'));
+		process.exitCode = await runTestFactoryE2e('module', { suite }, { workspace: { name, args } });
+	} finally {
+		process.chdir(cwd);
+	}
+}
+
+async function verifyPreviewPort(workspace: string) {
+	const key = 'HARNESS_' + workspace.toUpperCase() + '_TEST_PORT';
+	const value = process.env[key];
+	if (value === undefined) return;
+	const port = Number(value);
+	if (!/^\d+$/.test(value) || port < 1024 || port > 65535)
+		throw new ExpectedCliError(key + ' must be a port from 1024 to 65535, not "' + value + '".');
+	await new Promise<void>((ok, fail) => {
+		const probe = createServer();
+		probe.once('error', (error: Error & { code?: string }) =>
+			fail(
+				error.code === 'EADDRINUSE'
+					? new ExpectedCliError('http://127.0.0.1:' + port + ' is already used')
+					: error
+			)
+		);
+		probe.listen(port, '127.0.0.1', () => probe.close((err) => (err ? fail(err) : ok())));
+	});
 }
