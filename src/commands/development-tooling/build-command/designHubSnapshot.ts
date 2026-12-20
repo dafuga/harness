@@ -5,6 +5,7 @@ import { artboardViolations } from '../../../../packages/reports/src/utils/plann
 import postcss from 'postcss';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
+import type { Snapshot } from './designHubSnapshot.types';
 
 const slot = '<!-- COMPONENT -->';
 const snapshot = z.object({
@@ -67,8 +68,6 @@ function readSnapshot(dir: string, page: string) {
 		);
 	}
 }
-type Snapshot = NonNullable<ReturnType<typeof hubSnapshot>>;
-
 export function snapshotInstructions(data: Snapshot) {
 	const where =
 		data.page === 'home'

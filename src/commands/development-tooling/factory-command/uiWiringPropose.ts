@@ -2,7 +2,6 @@
 import { toCamelCase, toKebabCase, toPascalCase } from '../../../core/case';
 import { resolveStepApiRequest } from './uiWiringApi';
 import { discoverCatalog, discoverComponents } from './uiWiringDiscovery';
-import type { z } from 'zod';
 import {
 	canonicalSelectorId,
 	STATE_TEMPLATES,
@@ -11,7 +10,8 @@ import {
 } from './uiWiringGuard';
 import { inventoryItems, planningInventory, rowOperations } from './uiWiringInventory';
 import { matchEndpoint, matchFactory, wiringTokens } from './uiWiringMatch';
-import { type proposal, uiStates } from './uiWiringPlan';
+import { uiStates } from './uiWiringPlan';
+import type { Binding } from './uiWiringPropose.types';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
@@ -152,8 +152,6 @@ function elementKey(b: { kind: string; selector: string }): string {
 	const group = b.kind === 'field' ? 'field' : 'interactive';
 	return id ? `${group} ${id}` : `${b.kind} ${b.selector}`;
 }
-
-type Binding = z.infer<typeof proposal>['bindings'][number];
 
 function alignOwner(inferred: Binding, item?: Binding): Binding {
 	if (!item) return inferred;
