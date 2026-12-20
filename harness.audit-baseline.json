@@ -1223,12 +1223,6 @@
 			"value": 57
 		},
 		{
-			"path": "scripts/shared-checks/checkLease.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "scripts/shared-checks/checkNucActivation.ts",
 			"rule": "small-file",
 			"subject": "file",
