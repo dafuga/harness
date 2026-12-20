@@ -292,6 +292,7 @@
 		"reports.component.planning-collaboration-design-canvas-design-canvas",
 		"reports.component.planning-collaboration-design-canvas-sandboxed-artboard",
 		"reports.component.projects-sessions-delivery-review-actions",
+		"reports.component.projects-sessions-hub-home-choice-list",
 		"reports.component.projects-sessions-hub-home-hub-add-channel-dialog",
 		"reports.component.projects-sessions-hub-home-hub-add-tool-dialog",
 		"reports.component.projects-sessions-hub-home-hub-agent-card",
@@ -6997,6 +6998,12 @@
 			"units": ["reports.component.projects-sessions-delivery-review-actions"]
 		},
 		{
+			"id": "reports-component-projects-sessions-hub-home-choice-list",
+			"title": "ChoiceList",
+			"coverage": "required",
+			"units": ["reports.component.projects-sessions-hub-home-choice-list"]
+		},
+		{
 			"id": "reports-component-projects-sessions-hub-home-hub-add-channel-dialog",
 			"title": "HubAddChannelDialog",
 			"coverage": "required",
@@ -10451,6 +10458,7 @@
 				"reports-component-planning-collaboration-design-canvas-design-canvas",
 				"reports-component-planning-collaboration-design-canvas-sandboxed-artboard",
 				"reports-component-projects-sessions-delivery-review-actions",
+				"reports-component-projects-sessions-hub-home-choice-list",
 				"reports-component-projects-sessions-hub-home-hub-add-channel-dialog",
 				"reports-component-projects-sessions-hub-home-hub-add-tool-dialog",
 				"reports-component-projects-sessions-hub-home-hub-agent-card",

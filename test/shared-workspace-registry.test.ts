@@ -96,7 +96,9 @@ test('the registry names the Web workspace beside the Electron and iOS one as a 
 			unit.dependencies.some((item) => item.unit === 'desktop.component.workspace-shell')
 		)
 		.map((unit) => unit.id);
-	expect(consumers).toEqual(expect.arrayContaining(['desktop.page.root', web]));
+	expect(consumers).toEqual(
+		expect.arrayContaining(['desktop.component.projects-sessions-desktop-root-route-view', web])
+	);
 	const wrapper = await showUnit(web);
 	const reused = wrapper.manifest.dependencies.filter((item) => item.unit.startsWith('desktop.'));
 	const derived = Object.keys(shared).map((unit) => ({ unit, via: 'import', origin: 'derived' }));
