@@ -1,7 +1,11 @@
 import type contracts from '$reports/lib/projects-sessions/hub-home/hubContracts.json';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import type { WorkspaceGallery } from './readLiveProjectParts.types';
+import type {
+	WorkspaceGallery,
+	ExplorerFactorySummary as Spec,
+	ExplorerUiPartSummary as Ui
+} from './readLiveProjectParts.types';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ExplorerPartContract, ExplorerPartScreenshots } from './readLiveProjectParts.types';
@@ -162,6 +166,7 @@ export function workspaceCaptures(input: WorkspaceGallery) {
 	return pairs;
 }
 
+export const designPath = 'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json';
 const shared = 'packages/reports/src/components/projects-sessions/hub-home/';
 const hub = 'packages/hub/src/components/';
 const workspacePaths: Record<keyof typeof contracts.pages, string> = {
@@ -179,4 +184,37 @@ const workspacePaths: Record<keyof typeof contracts.pages, string> = {
 export function workspaceFiles(root: string) {
 	const keys = Object.keys(workspacePaths) as (keyof typeof workspacePaths)[];
 	return keys.map((key) => join(root, workspacePaths[key] + '.svelte'));
+}
+
+// The contract defines membership. A declaration alone cannot attest to a working implementation.
+export function workspaceInventory(ui: Ui[], specs: Spec[], design: typeof contracts) {
+	const components: Ui[] = [];
+	const factories: Spec[] = [];
+	for (const { id: name, description: summary, contract } of Object.values(design.contracts)) {
+		if (name.endsWith('Factory')) {
+			factories.push({
+				group: 'hub-operations',
+				status: 'Contract',
+				stepCount: 0,
+				usedBy: [],
+				...specs.find((row) => row.name === name),
+				name,
+				summary,
+				contract
+			});
+			continue;
+		}
+		const source = ui.find((row) => row.name === name);
+		components.push({
+			kind: 'component',
+			path: designPath,
+			usedBy: [],
+			...source,
+			group: source?.group ?? 'shared',
+			name,
+			contract,
+			status: source ? 'Source' : 'Contract'
+		});
+	}
+	return { components, factories };
 }

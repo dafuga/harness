@@ -1,8 +1,16 @@
 export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
-export type ExplorerPartStatus = 'Live' | 'Complete' | 'Built' | 'Design only';
+export type ExplorerPartStatus =
+	| 'Live'
+	| 'Complete'
+	| 'Built'
+	| 'Design only'
+	| 'Contract'
+	| 'Source';
 
 export interface ExplorerPartContract {
 	inputs: string[];
+	reads?: string[];
+	saves?: string[];
 	outputs: string[];
 	states: string[];
 	errors: string[];

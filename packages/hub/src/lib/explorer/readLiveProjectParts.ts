@@ -16,6 +16,8 @@ import type {
 } from './readLiveProjectParts.types';
 import {
 	workspaceFiles,
+	designPath,
+	workspaceInventory,
 	parsePartContract,
 	resolvePartScreenshots,
 	workspaceCaptures
@@ -173,7 +175,7 @@ function readUiParts(
 		pages: pageFiles
 			.map((f, i) => ({ ...toEntry(f, 'page'), ...pairs?.[i] }))
 			.sort((a, b) => a.name.localeCompare(b.name)),
-		components: compFiles
+		components: (gallery ? [...shared, ...wrapperFiles] : compFiles)
 			.map((f) => toEntry(f, 'component'))
 			.sort((a, b) => a.name.localeCompare(b.name))
 	};
@@ -186,8 +188,11 @@ export function readLiveProjectParts(
 	gallery?: WorkspaceGallery
 ): LiveProjectPartsSnapshot {
 	const root = findRepoRoot(startDir);
-	const factories = readFactories(root);
-	const { pages, components } = readUiParts(root, gallery);
+	const specs = readFactories(root);
+	const { pages, components: ui } = readUiParts(root, gallery);
+	const { components, factories } = gallery
+		? workspaceInventory(ui, specs, JSON.parse(readFileSync(join(root, designPath), 'utf8')))
+		: { components: ui, factories: specs };
 	return {
 		project,
 		source: 'live',
