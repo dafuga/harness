@@ -18,6 +18,15 @@
 		open?: () => void;
 		chat?: (trigger: HTMLElement) => void;
 	} = $props();
+	const activityId = $props.id();
+	let expanded = $state(false);
+	const preview = $derived.by(() => {
+		const text = agent.activity;
+		const limit = 88;
+		if (text.length <= limit) return text;
+		const boundary = new Intl.Segmenter().segment(text).containing(limit)?.index ?? limit;
+		return text.slice(0, boundary).trimEnd() + '…';
+	});
 	const status = $derived(
 		source?.state === 'offline'
 			? 'offline'
@@ -40,10 +49,25 @@
 		{:else}
 			<hx-strong class="name">{agent.name}</hx-strong>
 		{/if}
-		{#if source?.model}<hx-span class="model">{source.model}</hx-span>{/if}
-		<hx-span class="badge" data-status={status}>{status}</hx-span>
+		<hx-span class="badge" data-status={status}
+			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
+		>
 	</hx-div>
-	{#if agent.activity}<hx-p>{agent.activity}</hx-p>{/if}
+	{#if agent.activity}
+		<hx-div>
+			<hx-p id={activityId}>{expanded ? agent.activity : preview}</hx-p>
+			{#if preview !== agent.activity}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-expanded={expanded}
+					aria-controls={activityId}
+					aria-label={(expanded ? 'Show less' : 'Show more') + ' activity for ' + agent.name}
+					onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</hx-button
+				>
+			{/if}
+		</hx-div>
+	{/if}
 	{#if source?.machine || agent.followsLabel}
 		<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
 	{/if}
@@ -71,7 +95,6 @@
 		align-items: center;
 		gap: var(--hx-space-8);
 	}
-	.model,
 	.meta {
 		color: var(--oh-muted);
 		font-size: var(--hx-type-size-compact);
@@ -105,12 +128,13 @@
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line);
 	}
-	.model {
-		max-inline-size: 40%;
-		text-align: right;
+	.toggle {
+		font-size: var(--hx-type-size-compact);
+		text-decoration: underline;
 	}
 	.badge {
-		flex: none;
+		max-inline-size: 60%;
+		text-align: center;
 		font-size: var(--hx-type-size-compact);
 		background: var(--oh-line);
 		border-radius: var(--hx-radius-pill);
