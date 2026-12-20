@@ -151,22 +151,19 @@ export function catalogCapture(directory: string, fixture: unknown) {
 		const png = await catalogPng(browser, size);
 		const image = { page, viewport, file, ...size, sha256: digest(png), bytes: png.length };
 		writeFileSync(join(directory, file), png, { flag: 'wx' });
+		images.push(image);
 		return image;
 	}
 	return {
-		async save(...args: Parameters<typeof save>) {
-			const image = await save(...args);
-			images.push(image);
-			return image;
-		},
-		finish() {
+		save,
+		finish(expected: string[]) {
+			expect(images.map((image) => image.file).sort()).toEqual(expected);
 			expect(catalogSource()).toEqual(source);
-			expect(new Set(images.map((image) => image.sha256)).size).toBe(20);
+			expect(new Set(images.map((image) => image.sha256)).size).toBe(expected.length);
 			const manifest = { version: 1, ...source, fixtureSha256, images };
 			writeFileSync(join(directory, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', {
 				flag: 'wx'
 			});
-			return images;
 		}
 	};
 }

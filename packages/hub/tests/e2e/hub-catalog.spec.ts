@@ -15,8 +15,8 @@ const pages = [
 	'reminders',
 	'agents',
 	'projects',
-	'plans',
 	'prototype',
+	'plans',
 	'vault',
 	'settings',
 	'signin'
@@ -79,14 +79,33 @@ async function enter(page: Page, slug: string) {
 			.getByRole('main', { name: 'Sign in to Harness' })
 			.getByRole('button', { name: 'Sign in with Google' });
 	}
-	await page.goto('/?page=' + slug);
+	if (slug === 'home') await page.goto('/');
+	else {
+		if (slug === 'plans' || slug === 'settings') await page.keyboard.press('Escape');
+		const button = page.locator(
+			slug === 'vault'
+				? 'nav button[data-action="vault"]:visible'
+				: 'nav button[data-page="' + slug + '"]:visible'
+		);
+		if (!(await button.count()))
+			await page
+				.getByRole('navigation', { name: 'Main tabs' })
+				.getByText('More', { exact: true })
+				.click();
+		await button.click();
+		if (slug === 'vault') return page.getByRole('region', { name: 'Vault requests' });
+	}
 	const shell = page.locator('.hs-shell[data-page="' + slug + '"]');
 	await expect(shell).toBeVisible({ timeout: 30000 });
 	const content = shell.locator('.hs-content');
 	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
 	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
-	if (slug === 'home') return content.getByRole('heading', { name: 'Home', exact: true });
-	if (slug === 'tasks') return content.locator('.hb-column:visible').first();
+	if (slug === 'home')
+		return content.getByRole('heading', { name: 'Good evening, Ada', exact: true });
+	if (slug === 'tasks')
+		return content.locator('[data-harness-component="tasks-page"] .col:visible').first();
+	if (slug === 'agents' || slug === 'plans')
+		return content.locator('[data-harness-component="' + slug.slice(0, -1) + '-card"]').first();
 	return content.locator('[data-harness-component="' + slug + '-page"]');
 }
 
@@ -112,18 +131,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 	});
 	for (const [viewport, size] of Object.entries(sizes)) {
 		await page.setViewportSize(size);
-		for (const slug of [
-			'home',
-			'tasks',
-			'reminders',
-			'agents',
-			'projects',
-			'prototype',
-			'plans',
-			'vault',
-			'settings',
-			'signin'
-		]) {
+		for (const slug of pages) {
 			state.signedIn = slug !== 'signin';
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
@@ -132,8 +140,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			if (slug === 'home') await publishHome(page, image);
 		}
 	}
-	const images = catalog.finish();
-	expect(images.map((i) => i.file).sort()).toEqual(
+	catalog.finish(
 		pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
 	);
 });
