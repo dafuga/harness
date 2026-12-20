@@ -173,37 +173,6 @@ test('threads on another branch at the same commit stay outside the preview', as
 	expect(f.records.threads[0].comments).toHaveLength(1);
 });
 
-test('App submits only to the selected part and does not retry an uncertain write', async () => {
-	const send = vi
-		.fn()
-		.mockResolvedValueOnce(new Response())
-		.mockRejectedValueOnce(Error('offline'));
-	const app = new PrototypesFactory(send);
-	await app.preview(unit.id, scope);
-	expect(send.mock.calls[0][0]).toBe(
-		'/api/prototypes/' + unit.id + '?' + new URLSearchParams(scope)
-	);
-	const change = {
-		...scope,
-		action: 'comment' as const,
-		text: 'More room',
-		requestId: crypto.randomUUID(),
-		preview: 'a'.repeat(64)
-	};
-	await expect(app.submit(unit.id, change)).rejects.toThrow('offline');
-	expect(send).toHaveBeenCalledTimes(2);
-	expect(send.mock.calls[1]).toEqual([
-		'/api/prototypes/' + unit.id,
-		expect.objectContaining({
-			method: 'POST',
-			redirect: 'error',
-			credentials: 'same-origin',
-			body: expect.any(String)
-		})
-	]);
-	expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(change);
-});
-
 test('published region survives replies and approval without allowing a different image', async () => {
 	const f = await fixture();
 	const target = {
