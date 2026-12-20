@@ -157,7 +157,7 @@ export function partCounts(parts: ProjectPart[]) {
 }
 
 export function projectPartWork(directory: HomeView['projectDirectory']) {
-	const projects = directory?.filter((entry) => entry.name.toLowerCase() === 'harness');
+	const projects = directory?.filter((entry) => entry.name === 'harness');
 	if (projects?.length !== 1 || !projects[0].partWork) return;
 	return new Map(projects[0].partWork.map(({ id, running, queued }) => [id, { running, queued }]));
 }
