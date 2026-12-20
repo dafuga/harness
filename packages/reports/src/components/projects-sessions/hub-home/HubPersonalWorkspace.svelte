@@ -13,7 +13,6 @@
 		saveTaskPreferences,
 		type TaskPreferences
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
-	import Modal from '$reports/components/Modal.svelte';
 	import VaultPage from './VaultPage.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
@@ -101,7 +100,7 @@
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
 	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
-	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
+	const openVault = $derived(onOpenVault ?? (() => navigate('vault')));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const selectedDetail = $derived(
 		navigation.detailAgentId ? buildAgentDetail(navigation.detailAgentId, view, personal) : null
@@ -154,6 +153,8 @@
 	{/snippet}
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
+	{:else if activePage === 'vault'}
+		<VaultPage pending={vaultPending} open={onOpenVault} />
 	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
@@ -253,12 +254,3 @@
 		onClose={() => (navigation.chatAgentId = null)}
 	/>
 {/if}
-
-<Modal
-	isOpen={navigation.vaultOpen}
-	title="Vault"
-	variant="section"
-	onClose={() => (navigation.vaultOpen = false)}
->
-	<VaultPage pending={vaultPending} open={onOpenVault} />
-</Modal>

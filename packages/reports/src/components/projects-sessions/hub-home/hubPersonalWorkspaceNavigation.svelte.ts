@@ -29,8 +29,7 @@ export function hubPersonalWorkspaceNavigation(
 		},
 		chatAgentId: null as string | null,
 		detailAgentId: null as string | null,
-		homeReplyId: null as string | null,
-		vaultOpen: false
+		homeReplyId: null as string | null
 	});
 
 	function closeDetails(): void {

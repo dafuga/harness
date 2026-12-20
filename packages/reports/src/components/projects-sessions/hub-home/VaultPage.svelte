@@ -1,13 +1,11 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import PageHeader from './PageHeader.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let { pending, open }: { pending?: number; open?: () => void } = $props();
 </script>
 
 <hx-section class="oh-page" data-harness-component="vault-page" aria-label="Vault requests">
-	<PageHeader title="Vault" composition="vault" />
 	<hx-p>Passwords, cards and keys stay on your paired iPhone.</hx-p>
 	<hx-div class="oh-group">
 		<hx-h2>Waiting for you</hx-h2>

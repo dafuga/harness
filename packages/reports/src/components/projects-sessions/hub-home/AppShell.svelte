@@ -73,12 +73,15 @@
 		{ id: 'agents', label: 'Agents' },
 		{ id: 'projects', label: 'Projects' },
 		{ id: 'plans', label: 'Plans' },
+		{ id: 'vault', label: 'Vault' },
 		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
 	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
 	const tabPages = PAGES.filter((page) => TAB_IDS.includes(page.id));
-	const morePages = PAGES.filter((page) => !TAB_IDS.includes(page.id) && page.id !== 'settings');
+	const morePages = PAGES.filter(
+		(page) => !TAB_IDS.includes(page.id) && page.id !== 'settings' && page.id !== 'vault'
+	);
 	/** Sidebar groups: the daily pages, then the work pages; Settings and Vault pin to the bottom. */
 	const DAILY_IDS: HubPageId[] = ['home', 'tasks', 'reminders'];
 	const WORK_IDS: HubPageId[] = ['agents', 'projects', 'plans'];
@@ -135,7 +138,13 @@
 {/snippet}
 
 {#snippet vaultAction()}
-	<hx-button type="button" class="hs-nav-item" data-action="vault" onclick={openVault}>
+	<hx-button
+		type="button"
+		class="hs-nav-item"
+		data-action="vault"
+		aria-current={activePage === 'vault' ? 'page' : undefined}
+		onclick={openVault}
+	>
 		{@render icon('vault')}<hx-span class="hs-nav-label">Vault</hx-span>
 		{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
 	</hx-button>
