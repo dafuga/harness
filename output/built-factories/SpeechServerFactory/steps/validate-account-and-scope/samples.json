@@ -1,0 +1,48 @@
+{
+	"validate-account-and-scope:call": {
+		"recording": {
+			"id": "rec-4821",
+			"operation": "read"
+		},
+		"actor": {
+			"id": "actor-001",
+			"accountId": "acct-001",
+			"status": "active"
+		},
+		"authorizedScope": [
+			"recordings:read"
+		],
+		"correlationId": "corr-2026-001"
+	},
+	"validate-account-and-scope:refused-action": {
+		"recording": {
+			"id": "rec-4821",
+			"operation": "write"
+		},
+		"actor": {
+			"id": "actor-001",
+			"accountId": "acct-001",
+			"status": "active"
+		},
+		"authorizedScope": [
+			"recordings:read"
+		],
+		"correlationId": "corr-2026-002"
+	},
+	"validate-account-and-scope:failure": {
+		"recording": {
+			"id": "rec-4821",
+			"operation": "read"
+		},
+		"actor": {
+			"id": "actor-001",
+			"accountId": "acct-001",
+			"status": "active",
+			"dailyLimitReached": true
+		},
+		"authorizedScope": [
+			"recordings:read"
+		],
+		"correlationId": "corr-2026-003"
+	}
+}

@@ -1,0 +1,26 @@
+[
+	{
+		"id": "list-environments:call",
+		"lane": "call",
+		"description": "Verify list-environments returns declared outputs [environments-in-order, address-version-and-health] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project"
+		],
+		"expectedOutputFields": [
+			"environments-in-order",
+			"address-version-and-health"
+		]
+	},
+	{
+		"id": "list-environments:failure",
+		"lane": "failure",
+		"description": "Verify list-environments honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-project"
+		]
+	}
+]

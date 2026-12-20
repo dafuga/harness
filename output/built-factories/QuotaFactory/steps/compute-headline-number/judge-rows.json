@@ -1,0 +1,25 @@
+[
+	{
+		"id": "compute-headline-number:call",
+		"lane": "call",
+		"description": "Verify compute-headline-number returns declared outputs [headline-number] for valid inputs, where headline-number is the unweighted mean of fresh weekly percentages in deduplicated-readings rounded to the nearest integer, never substituting a session for a week.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		],
+		"expectedOutputFields": [
+			"headline-number"
+		]
+	},
+	{
+		"id": "compute-headline-number:failure",
+		"lane": "failure",
+		"description": "Verify compute-headline-number honors failurePolicy (stop) on error when deduplicated-readings has no eligible fresh weekly percentage, including an empty eligible list or session-only readings: it reports NOT_MEASURED (SUBSCRIPTION_NOT_MEASURED for an unmeasured subscription) and never returns zero as headline-number.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		]
+	}
+]

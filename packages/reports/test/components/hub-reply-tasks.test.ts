@@ -193,9 +193,10 @@ describe('HubReplyDetail markup', () => {
 		expect(html).toContain('Camille wrote');
 		expect(html).toContain('Open the conversation in the Family chat');
 		expect(html).toContain('Your reply');
+		expect(html).toContain('data-part="DraftCard"');
+		expect(html).toContain('>Copy<');
 		expect(html).toContain('Send uses exactly this text');
 		expect(html).toContain('Nothing is sent until you tap Send.');
-		expect(html).toContain('Undo changes');
 		expect(html).toContain('>Send<');
 		expect(html).toContain('History');
 		expect(html).toContain('Family drafted the reply');

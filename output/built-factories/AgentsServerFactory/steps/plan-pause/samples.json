@@ -1,0 +1,82 @@
+{
+	"plan-pause:call": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"run": {
+			"run-id": "run-2026-001",
+			"id": "run-2026-001",
+			"status": "running",
+			"machine-id": "primary-mac",
+			"machine": "primary-mac",
+			"stalled": false
+		}
+	},
+	"plan-pause:failure": {
+		"validated-request": {
+			"actor": "daniel",
+			"account": "daniel-account",
+			"authorized-scope": [
+				"hub:read",
+				"hub:write"
+			],
+			"task": "validate-request",
+			"host-identity": {
+				"id": "primary-mac",
+				"receipt": "host-receipt-001",
+				"confirmed": true,
+				"correlation-id": "corr-2026-001",
+				"run-id": "run-2026-001"
+			},
+			"correlation-id": "corr-2026-001",
+			"run-id": "run-2026-001",
+			"action": {
+				"type": "read",
+				"resource": "task",
+				"scope": "hub:read"
+			},
+			"checks": {
+				"identity": true,
+				"scope": true,
+				"host": true,
+				"correlation": true
+			},
+			"validated": true
+		},
+		"run": {
+			"run-id": "run-2026-001",
+			"id": "run-2026-001",
+			"status": "running",
+			"machine-id": "primary-mac",
+			"machine": "primary-mac",
+			"stalled": true
+		}
+	}
+}

@@ -1,0 +1,44 @@
+[
+	{
+		"id": "validate-request-and-scope:call",
+		"lane": "call",
+		"description": "Verify validate-request-and-scope returns declared outputs [validatedRequest] for valid request, actor, authorizedScope and correlationId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-request-and-scope:failure-unauthorized",
+		"lane": "failure",
+		"description": "Verify an unauthorized actor or actor outside authorizedScope is refused before any read or write and honors failurePolicy (stop) on error.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	},
+	{
+		"id": "validate-request-and-scope:failure-invalid-request",
+		"lane": "failure",
+		"description": "Verify a malformed request record or missing correlationId is rejected before any read or write and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

@@ -19,17 +19,17 @@ export function projectTaskBoard(
 	const projected = builtTasksDuetView({ ...input, openAsks })
 		.filter((item) => item.scope !== 'work' || !done.has(item.id))
 		.map((item) => {
-			if (item.scope !== 'work') return item;
-			const added = state.localReplies[item.id];
-			if (!added?.length) return item;
+			const replies = item.scope === 'work' ? state.localReplies[item.id] : undefined;
+			if (!replies?.length) return item;
 			const messages = item.messages ?? [];
-			const known = new Set(messages.map((message) => message.id));
-			return {
-				...item,
-				messages: [...messages, ...added.filter((message) => !known.has(message.id))]
-			};
+			const known = new Set(messages.map((m) => m.id));
+			return { ...item, messages: [...messages, ...replies.filter((m) => !known.has(m.id))] };
 		});
-	return input.scope === 'personal' ? projected.concat(privateRows) : projected;
+	if (input.scope !== 'personal') return projected;
+	const ids = new Set(projected.map((item) => item.id));
+	return projected.concat(
+		privateRows.filter((r) => r.scope === 'personal' && !ids.has(r.id) && ids.add(r.id))
+	);
 }
 
 export function openTaskCount(input: BuiltTasksDuetInput) {
@@ -53,14 +53,15 @@ export const taskColumns = [
 	['done', 'Done', 'ok']
 ] as const;
 
-export function taskColumn(task: DuetTaskItem) {
+const stateColumns = { 'needs-input': 'needs', working: 'doing', scheduled: 'todo' } as const;
+export function taskColumn(task: DuetTaskItem): (typeof taskColumns)[number][0] {
 	if (task.state === 'done') return 'done';
 	if (task.paused) return 'paused';
-	if (task.scope === 'personal' && task.state === 'ready' && task.stateLabel === 'To do')
-		return 'todo';
-	if (task.state === 'ready' || task.state === 'needs-input') return 'needs';
-	if (task.state === 'working') return 'doing';
-	return task.state === 'scheduled' || task.stateLabel === 'To do' ? 'todo' : 'wait';
+	if (task.state === 'ready')
+		return task.scope === 'personal' && task.stateLabel === 'To do' ? 'todo' : 'needs';
+	if (Object.hasOwn(stateColumns, task.state))
+		return stateColumns[task.state as keyof typeof stateColumns];
+	return task.stateLabel === 'To do' ? 'todo' : 'wait';
 }
 
 export function projectName(task: DuetTaskItem) {

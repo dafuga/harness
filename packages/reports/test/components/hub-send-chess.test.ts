@@ -1,6 +1,5 @@
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import HubChessBoard from '../../src/components/projects-sessions/hub-home/HubChessBoard.svelte';
 import HubPersonalChatOverlay from '../../src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte';
 import HubSendCard from '../../src/components/projects-sessions/hub-home/HubSendCard.svelte';
 import type { HomeOutgoingDraft } from '../../src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
@@ -42,13 +41,15 @@ function draftOf(overrides: Partial<HomeOutgoingDraft> = {}): HomeOutgoingDraft 
 const drawCard = (draft: HomeOutgoingDraft) =>
 	render(HubSendCard, { props: { draft, send: noop, discard: noop, edit: noop } }).body;
 
-describe('HubSendCard rendered states', () => {
-	test('draft shows channel, recipient, account, text and the tap hint', () => {
+describe('HubSendCard delegates to shared DraftCard', () => {
+	test('draft shows channel, recipient, account, text, Copy and the tap hint', () => {
 		const html = drawCard(draftOf());
+		expect(html).toContain('data-part="DraftCard"');
 		expect(html).toContain('iMessage to Dad');
 		expect(html).toContain('From your iMessage');
 		expect(html).toContain('Bring the old chess clock.');
 		expect(html).toContain('Tap the text to change it');
+		expect(html).toContain('>Copy<');
 		expect(html).toContain('Discard');
 		expect(html).toContain('>Send<');
 	});
@@ -108,7 +109,7 @@ describe('HubSendCard receipts', () => {
 	});
 });
 
-describe('HubSendCard sending and chess', () => {
+describe('HubSendCard sending state', () => {
 	test('sending disables the controls and shows Sending…', () => {
 		const html = drawCard(draftOf({ delivery: 'sending' }));
 		expect(html).toContain('Sending…');
@@ -116,8 +117,8 @@ describe('HubSendCard sending and chess', () => {
 	});
 });
 
-test('personal chat renders one board only for the agent who owns the position', () => {
-	const chat = (agentId: string, legalMoves?: readonly string[]) =>
+test('personal chat renders a static ImageCard only for the agent who owns the position, with no interactive board', () => {
+	const chat = (agentId: string, overrides: { imageUrl?: string; fen?: string } = {}) =>
 		render(HubPersonalChatOverlay, {
 			props: {
 				agent: {
@@ -130,63 +131,44 @@ test('personal chat renders one board only for the agent who owns the position',
 				},
 				chess: {
 					agentId,
-					fen: fenAfterBf5,
-					lastMove: { from: 'c8', to: 'f5', san: 'Bf5' },
-					legalMoves
+					fen: overrides.fen ?? fenAfterBf5,
+					imageUrl: overrides.imageUrl,
+					lastMove: { from: 'c8', to: 'f5', san: 'Bf5' }
 				},
-				drafts: [],
+				drafts: [draftOf()],
 				onSendMessage: noop,
 				onOpenDetail: noop,
 				onClose: noop,
 				draftActions: { send: noop, discard: noop, edit: noop }
 			}
 		}).body;
+
 	const html = chat('dad');
-	expect(html.match(/class="chess-square"/g)).toHaveLength(64);
-	expect(html).toContain('Chess board, white to move, after Bf5.');
+	expect(html).toContain('data-part="ImageCard"');
+	expect(html).toContain('data-state="ready"');
+	expect(html).toContain('data:image/svg+xml;charset=utf-8,');
+	expect(html).toContain('Position after Bf5');
+	expect(html).toContain('data-part="DraftCard"');
+	expect(html).toContain('data-action="copy"');
+	expect(html).not.toContain('chess-square');
 	expect(html).not.toContain('data-move-san');
-	const choices = chat('dad', ['Nc3', 'e5']);
-	expect(choices.match(/class="chess-square"/g)).toHaveLength(64);
-	expect(choices).toContain('data-move-san="Nc3"');
-	expect(choices).not.toContain('data-move-san="e5"');
-	const other = chat('other', ['Nc3']);
-	expect(other).not.toContain('chess-figure');
+	expect(html).not.toContain('chess-figure');
+
+	const explicit = chat('dad', { imageUrl: 'https://example.com/daily-chess.png' });
+	expect(explicit).toContain('src="https://example.com/daily-chess.png"');
+
+	const unavailable = chat('dad', { fen: 'not a fen' });
+	expect(unavailable).toContain('data-state="unavailable"');
+	expect(unavailable).toContain('Chess position unavailable.');
+
+	const other = chat('other');
+	expect(other).not.toContain('data-part="ImageCard"');
 	expect(other).not.toContain('data-move-san');
 });
 
-describe('HubChessBoard', () => {
-	test('parses the FEN into 64 squares with Unicode pieces and marks the last move', () => {
-		const html = render(HubChessBoard, {
-			props: {
-				fen: fenAfterBf5,
-				lastMove: { from: 'c8', to: 'f5', san: '3…Bf5' },
-				caption: 'Dad played 3…Bf5'
-			}
-		}).body;
-		const squares = html.match(/class="chess-square"/g) ?? [];
-		expect(squares).toHaveLength(64);
-		const f5 = html.match(/<[a-z-]+[^>]*data-square="f5"[^>]*>[^<]*<\/[a-z-]+>/)?.[0] ?? '';
-		expect(f5).toContain('data-highlight="true"');
-		expect(f5).toContain('data-piece="black bishop"');
-		expect(f5).toContain('♝');
-		const c8 = html.match(/<[a-z-]+[^>]*data-square="c8"[^>]*>/)?.[0] ?? '';
-		expect(c8).toContain('data-highlight="true"');
-		expect(html).toContain('aria-label="Chess board, white to move, after 3…Bf5."');
-		expect(html).toContain('Dad played 3…Bf5');
-	});
-
-	test('the board renders an 8 by 8 grid of labelled squares', () => {
-		const html = render(HubChessBoard, { props: { fen: fenAfterBf5 } }).body;
-		const rows = html.match(/data-square="[a-h][1-8]"/g) ?? [];
-		expect(rows).toHaveLength(64);
-		expect(html).toContain('role="img"');
-	});
-
-	test('a malformed FEN shows a text fallback instead of a board', () => {
+describe('parseFen validation', () => {
+	test('a malformed FEN returns undefined', () => {
 		expect(parseFen('not a fen')).toBeUndefined();
-		const html = render(HubChessBoard, { props: { fen: 'not a fen' } }).body;
-		expect(html).toContain('Chess position unavailable.');
-		expect(html).not.toContain('class="chess-square"');
 	});
 });
 

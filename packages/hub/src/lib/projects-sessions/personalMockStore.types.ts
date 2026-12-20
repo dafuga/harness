@@ -66,6 +66,8 @@ export interface PersonalCalendarItem {
 
 export interface PersonalChessGame {
 	agentId: string;
+	imageUrl?: string;
+	caption?: string;
 	fen: string;
 	lastMove: { from: string; to: string; san: string };
 }

@@ -1,0 +1,52 @@
+[
+	{
+		"id": "consume-dispatch-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-dispatch-receipt returns declared outputs [messages-in-order, message-state, unsent-text, retry-intent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"send-request",
+			"dispatch-receipt"
+		],
+		"expectedOutputFields": [
+			"messages-in-order",
+			"message-state",
+			"unsent-text",
+			"retry-intent"
+		]
+	},
+	{
+		"id": "consume-dispatch-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-dispatch-receipt on SEND_FAILED reports message-state failed (never sent without a matching sent receipt), keeps unsent-text, and emits retry-intent (Try again).",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"send-request",
+			"dispatch-receipt"
+		]
+	},
+	{
+		"id": "consume-dispatch-receipt:transition",
+		"lane": "transition",
+		"description": "Verify message-state transitions through sending and accepted for delivery to sent only with a matching sent receipt in dispatch-receipt, and to failed on failure; never marking sent without a matching sent receipt.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"send-request",
+			"dispatch-receipt"
+		]
+	},
+	{
+		"id": "consume-dispatch-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ChatFactory from emit-send-request through consume-dispatch-receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"send-request",
+			"dispatch-receipt"
+		]
+	}
+]

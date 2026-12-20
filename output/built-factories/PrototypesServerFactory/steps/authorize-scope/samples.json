@@ -1,0 +1,48 @@
+{
+	"authorize-scope:call": {
+		"actor": {
+			"account": "alice",
+			"id": "actor-alice"
+		},
+		"authorizedScope": {
+			"accounts": [
+				"alice"
+			],
+			"planIds": [
+				"plan-routine-read"
+			],
+			"operations": [
+				"read"
+			]
+		},
+		"correlationId": "corr-auth-001",
+		"plan": {
+			"id": "plan-routine-read",
+			"name": "routine-read"
+		},
+		"operation": "read"
+	},
+	"authorize-scope:failure": {
+		"actor": {
+			"account": "bob",
+			"id": "actor-bob"
+		},
+		"authorizedScope": {
+			"accounts": [
+				"alice"
+			],
+			"planIds": [
+				"plan-routine-read"
+			],
+			"operations": [
+				"read"
+			]
+		},
+		"correlationId": "corr-auth-002",
+		"plan": {
+			"id": "plan-routine-read",
+			"name": "routine-read"
+		},
+		"operation": "read"
+	}
+}

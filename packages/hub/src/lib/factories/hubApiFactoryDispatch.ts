@@ -26,6 +26,7 @@ import {
 import { serveCloudGrant } from './serveCloudGrant';
 import { serveDownloadAsset } from './serveDownloadAsset';
 import { serveFeedback } from './serveFeedback';
+import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
 
 /** Authoritative route-to-factory manifest used by Explore and route-thinness checks. */
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
@@ -148,7 +149,8 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	DownloadsServerFactory: serveDownloadAsset,
 	SyncServerFactory: serveAccountSyncRoute,
 	SecureBrowserServerFactory: serveProtectedBrowserRoute,
-	FeedbackServerFactory: serveFeedback
+	FeedbackServerFactory: serveFeedback,
+	AppsServerFactory: handleAppsOperation
 };
 
 const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
@@ -187,6 +189,7 @@ export async function dispatchHubApiFactory(
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
 	if (factory === 'TasksServerFactory') return taskOperation(event, operation);
+	if (factory === 'AppsServerFactory') return handleAppsOperation(event, operation);
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}

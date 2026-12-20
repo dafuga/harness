@@ -1,0 +1,29 @@
+[
+	{
+		"id": "record-receipt:call",
+		"lane": "call",
+		"description": "Verify record-receipt returns declared outputs [receipt] for valid inputs when hostReceipt matches sendIntent by correlationId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntent",
+			"hostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:failure",
+		"lane": "failure",
+		"description": "Verify record-receipt honors failurePolicy (stop) on error when hostReceipt is missing or mismatched by correlationId, and never reports success without a matching trusted host receipt.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sendIntent",
+			"hostReceipt",
+			"correlationId"
+		]
+	}
+]

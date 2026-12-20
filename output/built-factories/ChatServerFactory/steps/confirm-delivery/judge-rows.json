@@ -1,0 +1,66 @@
+[
+	{
+		"id": "confirm-delivery:call",
+		"lane": "call",
+		"description": "Verify confirm-delivery checks the trusted dispatch receipt against save intent, actor, instance, target and messageId and returns reply and delivery-status with sent only for confirmed delivery.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"save-intent",
+			"messageId",
+			"agent",
+			"task",
+			"actor",
+			"dispatchReceipt"
+		],
+		"expectedOutputFields": [
+			"reply",
+			"delivery-status"
+		]
+	},
+	{
+		"id": "confirm-delivery:failure",
+		"lane": "failure",
+		"description": "Verify confirm-delivery honors failurePolicy retry:3, distinguishes accepted from sent, and preserves unsent text on failure instead of reporting sent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"save-intent",
+			"messageId",
+			"agent",
+			"task",
+			"actor",
+			"dispatchReceipt"
+		]
+	},
+	{
+		"id": "confirm-delivery:transition",
+		"lane": "transition",
+		"description": "Verify confirm-delivery transitions from receipt check to a terminal replied or not-sent state according to the dispatch receipt.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"save-intent",
+			"messageId",
+			"agent",
+			"task",
+			"actor",
+			"dispatchReceipt"
+		]
+	},
+	{
+		"id": "confirm-delivery:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ChatServerFactory through prepare-save-message and confirm-delivery.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"save-intent",
+			"messageId",
+			"agent",
+			"task",
+			"actor",
+			"dispatchReceipt"
+		]
+	}
+]

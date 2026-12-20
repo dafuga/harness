@@ -1,0 +1,718 @@
+{
+	"validate-and-emit-intent:call": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:00:00.000Z",
+		"selected-action": "complete",
+		"occurrence-id": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+		"input-receipts": []
+	},
+	"validate-and-emit-intent:failure-missing-time-zone": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"now": "2026-12-20T09:00:00.000Z",
+		"selected-action": "complete",
+		"occurrence-id": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+		"input-receipts": []
+	},
+	"validate-and-emit-intent:failure-missing-selected-action": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:00:00.000Z",
+		"occurrence-id": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+		"input-receipts": []
+	},
+	"validate-and-emit-intent:failure-stale-occurrence": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:00:00.000Z",
+		"selected-action": "complete",
+		"occurrence-id": "reminder:rem-1@2026-12-19T10:00:00.000Z",
+		"input-receipts": []
+	},
+	"validate-and-emit-intent:failure-already-handled": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:00:00.000Z",
+		"selected-action": "complete",
+		"occurrence-id": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+		"input-receipts": [
+			{
+				"occurrenceId": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+				"action": "complete",
+				"status": "completed",
+				"receiptId": "rcpt-1",
+				"handledAt": "2026-12-20T08:55:00.000Z"
+			}
+		]
+	},
+	"validate-and-emit-intent:failure-duplicate-action": {
+		"today-and-later-groups": {
+			"today": [
+				{
+					"id": "rem-1",
+					"title": "Review the build",
+					"dueAt": "2026-12-20T10:00:00Z",
+					"timeZone": "Europe/Lisbon",
+					"kind": "reminder",
+					"sourceKind": "reminder",
+					"sourceId": "rem-1",
+					"key": "reminder:rem-1",
+					"occurrenceAt": "2026-12-20T10:00:00.000Z",
+					"calendarDate": "2026-12-20",
+					"recurrence": null,
+					"type": "reminder"
+				},
+				{
+					"id": "job-1",
+					"title": "Daily backup",
+					"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+					"recurrence": {
+						"freq": "daily",
+						"interval": 1
+					},
+					"timeZone": "Europe/Lisbon",
+					"kind": "repeating-job",
+					"sourceKind": "repeating-job",
+					"sourceId": "job-1",
+					"key": "repeating-job:job-1",
+					"occurrenceAt": "2026-12-20T23:30:00.000Z",
+					"calendarDate": "2026-12-20",
+					"type": "repeating-job"
+				}
+			],
+			"tomorrow": [],
+			"later": []
+		},
+		"calendar-days": [
+			{
+				"date": "2026-12-20",
+				"items": [
+					{
+						"id": "rem-1",
+						"title": "Review the build",
+						"dueAt": "2026-12-20T10:00:00Z",
+						"timeZone": "Europe/Lisbon",
+						"kind": "reminder",
+						"sourceKind": "reminder",
+						"sourceId": "rem-1",
+						"key": "reminder:rem-1",
+						"occurrenceAt": "2026-12-20T10:00:00.000Z",
+						"calendarDate": "2026-12-20",
+						"recurrence": null,
+						"type": "reminder"
+					},
+					{
+						"id": "job-1",
+						"title": "Daily backup",
+						"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+						"recurrence": {
+							"freq": "daily",
+							"interval": 1
+						},
+						"timeZone": "Europe/Lisbon",
+						"kind": "repeating-job",
+						"sourceKind": "repeating-job",
+						"sourceId": "job-1",
+						"key": "repeating-job:job-1",
+						"occurrenceAt": "2026-12-20T23:30:00.000Z",
+						"calendarDate": "2026-12-20",
+						"type": "repeating-job"
+					}
+				]
+			}
+		],
+		"reminders": [
+			{
+				"id": "rem-1",
+				"title": "Review the build",
+				"dueAt": "2026-12-20T10:00:00Z",
+				"timeZone": "Europe/Lisbon",
+				"kind": "reminder",
+				"sourceKind": "reminder",
+				"sourceId": "rem-1",
+				"key": "reminder:rem-1",
+				"occurrenceAt": "2026-12-20T10:00:00.000Z",
+				"calendarDate": "2026-12-20",
+				"recurrence": null,
+				"type": "reminder"
+			}
+		],
+		"repeating-jobs": [
+			{
+				"id": "job-1",
+				"title": "Daily backup",
+				"nextOccurrenceAt": "2026-12-20T23:30:00Z",
+				"recurrence": {
+					"freq": "daily",
+					"interval": 1
+				},
+				"timeZone": "Europe/Lisbon",
+				"kind": "repeating-job",
+				"sourceKind": "repeating-job",
+				"sourceId": "job-1",
+				"key": "repeating-job:job-1",
+				"occurrenceAt": "2026-12-20T23:30:00.000Z",
+				"calendarDate": "2026-12-20",
+				"type": "repeating-job"
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:00:00.000Z",
+		"selected-action": "complete",
+		"occurrence-id": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+		"input-receipts": [
+			{
+				"occurrenceId": "reminder:rem-1@2026-12-20T10:00:00.000Z",
+				"action": "complete",
+				"status": "recorded",
+				"receiptId": "rcpt-1",
+				"recordedAt": "2026-12-20T08:55:00.000Z"
+			}
+		]
+	}
+}

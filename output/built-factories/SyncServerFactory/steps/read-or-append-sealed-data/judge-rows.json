@@ -1,0 +1,26 @@
+[
+	{
+		"id": "read-or-append-sealed-data:call",
+		"lane": "call",
+		"description": "Verify read-or-append-sealed-data returns declared outputs [sealedResult, typedIntent] for valid inputs: reads sealed_objects and sealed_ops for GET, or appends the sealed change and the order of changes for POST and PUT.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest"
+		],
+		"expectedOutputFields": [
+			"sealedResult",
+			"typedIntent"
+		]
+	},
+	{
+		"id": "read-or-append-sealed-data:failure",
+		"lane": "failure",
+		"description": "Verify read-or-append-sealed-data honors failurePolicy (stop) on error, refusing a change missing from the chain with MISSING_CHANGE_IN_CHAIN.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest"
+		]
+	}
+]

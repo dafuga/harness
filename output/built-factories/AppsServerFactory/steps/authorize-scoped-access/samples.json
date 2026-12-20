@@ -1,0 +1,44 @@
+{
+	"authorize-scoped-access:call": {
+		"project": {
+			"id": "proj-001",
+			"name": "Atlas Dashboard",
+			"slug": "atlas-dashboard",
+			"hostId": "host-001",
+			"host": {
+				"id": "host-001",
+				"name": "atlas-prod",
+				"hostname": "atlas-prod.apps.example.com"
+			},
+			"revision": 3,
+			"status": "active",
+			"ownerId": "user-001",
+			"requesterId": "user-001",
+			"members": [
+				"user-001",
+				"user-002"
+			]
+		}
+	},
+	"authorize-scoped-access:failure": {
+		"project": {
+			"id": "proj-001",
+			"name": "Atlas Dashboard",
+			"slug": "atlas-dashboard",
+			"hostId": "host-001",
+			"host": {
+				"id": "host-001",
+				"name": "atlas-prod",
+				"hostname": "atlas-prod.apps.example.com"
+			},
+			"revision": 3,
+			"status": "active",
+			"ownerId": "user-001",
+			"requesterId": "user-999",
+			"members": [
+				"user-001",
+				"user-002"
+			]
+		}
+	}
+}

@@ -1,0 +1,151 @@
+{
+	"record-computer-report:call": {
+		"validated-request": {
+			"signed-computer-report": {
+				"keyId": "key-computer-001",
+				"signedBy": "key-computer-001",
+				"signerKey": "key-computer-001",
+				"signature": "sig-computer-001",
+				"signed": true,
+				"projectId": "project-alpha",
+				"hostId": "host-01",
+				"computerId": "computer-01",
+				"status": "running",
+				"revision": 3,
+				"currentRevision": 3,
+				"writeRevision": 3,
+				"reportedAt": "2026-12-20T10:00:00Z",
+				"load": {
+					"cpuPercent": 42,
+					"memoryPercent": 61,
+					"diskPercent": 38,
+					"networkMbps": 12
+				},
+				"agents": [
+					{
+						"agentId": "agent-01",
+						"kind": "builder",
+						"status": "running",
+						"version": "1.4.0"
+					},
+					{
+						"agentId": "agent-02",
+						"kind": "tester",
+						"status": "idle",
+						"version": "1.4.0"
+					}
+				],
+				"testSlots": [
+					{
+						"slotId": "slot-01",
+						"testId": "test-login",
+						"status": "running",
+						"agentId": "agent-02",
+						"parts": [
+							"part-header",
+							"part-form"
+						]
+					},
+					{
+						"slotId": "slot-02",
+						"testId": "test-checkout",
+						"status": "queued",
+						"agentId": "agent-02",
+						"parts": [
+							"part-cart"
+						]
+					}
+				],
+				"parts": [
+					{
+						"partId": "part-header",
+						"testId": "test-login"
+					},
+					{
+						"partId": "part-form",
+						"testId": "test-login"
+					},
+					{
+						"partId": "part-cart",
+						"testId": "test-checkout"
+					}
+				]
+			},
+			"computer-mode": {
+				"mode": "normal",
+				"status": "running",
+				"projectId": "project-alpha",
+				"hostId": "host-01",
+				"computerId": "computer-01",
+				"revision": 3,
+				"currentRevision": 3,
+				"writeRevision": 3,
+				"revoked_keys": [
+					"key-old-001"
+				]
+			}
+		}
+	},
+	"record-computer-report:failure": {
+		"validated-request": {
+			"signed-computer-report": {
+				"keyId": "key-computer-001",
+				"signedBy": "key-computer-001",
+				"signerKey": "key-computer-001",
+				"signature": "sig-computer-001",
+				"signed": true,
+				"projectId": "project-alpha",
+				"hostId": "host-01",
+				"computerId": "computer-01",
+				"status": "running",
+				"revision": 3,
+				"currentRevision": 3,
+				"writeRevision": 3,
+				"reportedAt": "2026-12-20T10:00:00Z",
+				"load": {
+					"cpuPercent": 42,
+					"memoryPercent": 61,
+					"diskPercent": 38
+				},
+				"agents": [
+					{
+						"agentId": "agent-02",
+						"kind": "tester",
+						"status": "idle",
+						"version": "1.4.0"
+					}
+				],
+				"testSlots": [
+					{
+						"slotId": "slot-01",
+						"testId": "test-login",
+						"status": "running",
+						"agentId": "agent-02",
+						"parts": [
+							"part-header"
+						]
+					}
+				],
+				"parts": [
+					{
+						"partId": "part-header",
+						"testId": "test-login"
+					}
+				]
+			},
+			"computer-mode": {
+				"mode": "normal",
+				"status": "running",
+				"projectId": "project-alpha",
+				"hostId": "host-01",
+				"computerId": "computer-01",
+				"revision": 3,
+				"currentRevision": 3,
+				"writeRevision": 3,
+				"revoked_keys": [
+					"key-computer-001"
+				]
+			}
+		}
+	}
+}

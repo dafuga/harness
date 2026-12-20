@@ -1,0 +1,52 @@
+{
+	"read-server-settings:call": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"actor": {
+			"id": "actor-1",
+			"actorId": "actor-1"
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"mock": true,
+		"deps": {
+			"hubHandler": {
+				"serverSettings": {
+					"resourceId": "resource-123",
+					"operation": "readResource",
+					"scope": "resource:read",
+					"correlationId": "corr-123",
+					"actorId": "actor-1"
+				}
+			}
+		}
+	},
+	"read-server-settings:failure": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"mock": true,
+		"deps": {
+			"hubHandler": {
+				"serverSettings": {
+					"resourceId": "resource-123",
+					"operation": "readResource",
+					"scope": "resource:read",
+					"correlationId": "corr-123",
+					"actorId": "actor-1"
+				}
+			}
+		}
+	}
+}

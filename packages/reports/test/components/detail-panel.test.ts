@@ -131,6 +131,8 @@ test('declares desktop side panel, tablet width, phone full-screen sheet, and 44
 	expect(source).toContain('inset: 0;');
 	expect(source).toContain('min-width: var(--hx-space-44)');
 	expect(source).toContain('min-height: var(--hx-space-44)');
+	expect(source).toContain('event.defaultPrevented');
+	expect(source).toContain("closest('dialog')");
 });
 
 test('resolveDetailPanelState normalizes defaults and flags', () => {

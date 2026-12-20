@@ -1,0 +1,45 @@
+[
+	{
+		"id": "record-release-outcome:call",
+		"lane": "call",
+		"description": "Verify record-release-outcome returns declared outputs [release-outcome] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"release-intent"
+		],
+		"expectedOutputFields": [
+			"release-outcome"
+		]
+	},
+	{
+		"id": "record-release-outcome:failure",
+		"lane": "failure",
+		"description": "Verify record-release-outcome honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"release-intent"
+		]
+	},
+	{
+		"id": "record-release-outcome:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [released, refused, rolled-back, not-found].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"release-intent"
+		]
+	},
+	{
+		"id": "record-release-outcome:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against AppsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"release-intent"
+		]
+	}
+]

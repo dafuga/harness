@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "name": "SchedulesFactory",
+  "summary": "Projects reminders and repeating jobs into today-and-later groups and calendar days as pure data, and emits typed intents for snooze, done, start a session, pause, or run now without performing IO.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "reminders",
+      "jobs"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "project-schedules",
+      "summary": "Project reminders and repeating jobs into today and later groups and calendar days, preserving timezone and recurrence and distinguishing reminder and job ids.",
+      "kind": "code",
+      "inputs": [
+        "reminders",
+        "repeating-jobs",
+        "time-zone",
+        "now",
+        "input-receipts"
+      ],
+      "outputs": [
+        "today-and-later-groups",
+        "calendar-days"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [],
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "validate-and-emit-intent",
+      "summary": "Validate the current occurrence, occurrence id, and idempotency for an explicit selected action using explicit now, then emit only a typed intent for the calling handler to execute.",
+      "kind": "code",
+      "inputs": [
+        "today-and-later-groups",
+        "calendar-days",
+        "reminders",
+        "repeating-jobs",
+        "time-zone",
+        "now",
+        "selected-action",
+        "occurrence-id",
+        "input-receipts"
+      ],
+      "outputs": [
+        "typed-intents"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "project-schedules"
+      ],
+      "outsideActions": [],
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "refresh-handled-reminders",
+      "summary": "Refresh a reminder already handled elsewhere from its input receipt and do not act twice.",
+      "kind": "code",
+      "inputs": [
+        "reminders",
+        "time-zone",
+        "now",
+        "occurrence-id",
+        "input-receipts"
+      ],
+      "outputs": [
+        "refreshed-reminders"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "project-schedules"
+      ],
+      "outsideActions": [],
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "reminders",
+        "type": "array",
+        "description": "Reminder items with reminder ids, titles, timing, timezone, and recurrence to preserve."
+      },
+      {
+        "name": "repeating-jobs",
+        "type": "array",
+        "description": "Repeating job items with job ids distinct from reminder ids, recurrence, timezone, and occurrence ids."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "description": "Explicit time zone preserved in every projection and intent."
+      },
+      {
+        "name": "now",
+        "type": "string",
+        "description": "Explicit current time required for projection and occurrence validation; never inferred."
+      },
+      {
+        "name": "selected-action",
+        "type": "string",
+        "description": "Explicit selected user action: snooze, done, start-session, pause, or run-now; never inferred from display data."
+      },
+      {
+        "name": "occurrence-id",
+        "type": "string",
+        "description": "Explicit current occurrence id the selected action applies to."
+      },
+      {
+        "name": "input-receipts",
+        "type": "array",
+        "description": "Explicit input receipts, including reminders already handled elsewhere."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "today-and-later-groups",
+        "type": "object",
+        "description": "Reminder and job occurrences grouped for today and later."
+      },
+      {
+        "name": "calendar-days",
+        "type": "array",
+        "description": "Calendar days containing projected reminder and job occurrences."
+      },
+      {
+        "name": "typed-intents",
+        "type": "array",
+        "description": "Typed intents only, such as snooze, done, start-session, pause, or run-now, for the calling handler to execute; no IO is performed here."
+      },
+      {
+        "name": "refreshed-reminders",
+        "type": "array",
+        "description": "Reminders refreshed after being handled elsewhere, with no second action emitted."
+      }
+    ],
+    "errors": [
+      {
+        "code": "STALE_OCCURRENCE",
+        "when": "The occurrence id is stale, changed, or no longer current."
+      },
+      {
+        "code": "ALREADY_HANDLED",
+        "when": "A reminder was already handled elsewhere; refresh it and do not act twice."
+      },
+      {
+        "code": "MISSING_SELECTED_ACTION",
+        "when": "No explicit selected action and occurrence id were supplied; a read-only page must not emit a change."
+      },
+      {
+        "code": "DUPLICATE_ACTION",
+        "when": "An idempotency key or occurrence action was already applied."
+      },
+      {
+        "code": "MISSING_TIME_ZONE",
+        "when": "The explicit time zone or explicit now input is missing."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "projected",
+      "intent-emitted",
+      "refreshed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for reminders, repeating jobs, time zone, explicit now, and input receipts."
+      },
+      {
+        "id": "projected",
+        "description": "Today-and-later groups and calendar days projected read-only with timezone and recurrence preserved."
+      },
+      {
+        "id": "intent-emitted",
+        "description": "A validated typed intent was emitted for the calling handler; no IO was performed."
+      },
+      {
+        "id": "refreshed",
+        "description": "An already-handled reminder was refreshed without acting twice."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "projected",
+        "on": "projection-requested"
+      },
+      {
+        "from": "projected",
+        "to": "intent-emitted",
+        "on": "explicit-valid-action-received"
+      },
+      {
+        "from": "waiting",
+        "to": "refreshed",
+        "on": "already-handled-receipt-received"
+      },
+      {
+        "from": "projected",
+        "to": "refreshed",
+        "on": "already-handled-receipt-received"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "project-schedules",
+      "steps": [
+        "project-schedules"
+      ],
+      "description": "Purely project reminders and repeating jobs into today-and-later groups and calendar days."
+    },
+    {
+      "name": "act-on-occurrence",
+      "steps": [
+        "project-schedules",
+        "validate-and-emit-intent"
+      ],
+      "description": "Validate the current occurrence and emit only a typed snooze, done, start-session, pause, or run-now intent for the calling handler."
+    },
+    {
+      "name": "refresh-handled-reminder",
+      "steps": [
+        "project-schedules",
+        "refresh-handled-reminders"
+      ],
+      "description": "Refresh a reminder already handled elsewhere from its receipt without acting twice."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-and-emit-intent",
+      "failure": "The occurrence is stale or changed.",
+      "handling": "Reject the action, emit no intent, and surface STALE_OCCURRENCE."
+    },
+    {
+      "action": "validate-and-emit-intent",
+      "failure": "A reminder was already handled elsewhere.",
+      "handling": "Refresh the reminder only and emit no second intent."
+    },
+    {
+      "action": "validate-and-emit-intent",
+      "failure": "No explicit selected action or occurrence id was supplied.",
+      "handling": "Emit no change; return the read-only projection only."
+    },
+    {
+      "action": "validate-and-emit-intent",
+      "failure": "The same occurrence and idempotency key were submitted again.",
+      "handling": "Do not act twice; emit no duplicate intent."
+    },
+    {
+      "action": "project-schedules",
+      "failure": "Explicit now or time zone is missing.",
+      "handling": "Stop without projecting or inferring the missing value."
+    }
+  ],
+  "data": [
+    {
+      "name": "reminders",
+      "owner": "SchedulesServerFactory",
+      "fields": [
+        "reminder-id",
+        "title",
+        "occurrence-id",
+        "time-zone",
+        "recurrence",
+        "due"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "repeating-jobs",
+      "owner": "SchedulesServerFactory",
+      "fields": [
+        "job-id",
+        "occurrence-id",
+        "time-zone",
+        "recurrence",
+        "status"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "today-and-later-groups",
+      "owner": "harness-hub",
+      "fields": [
+        "reminder-id",
+        "job-id",
+        "occurrence-id",
+        "group",
+        "time-zone",
+        "recurrence"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "calendar-days",
+      "owner": "harness-hub",
+      "fields": [
+        "date",
+        "reminder-id",
+        "job-id",
+        "occurrence-id",
+        "time-zone"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "typed-intents",
+      "owner": "harness-hub",
+      "fields": [
+        "intent-type",
+        "reminder-or-job-id",
+        "occurrence-id",
+        "idempotency-key",
+        "time-zone"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "input-receipts",
+      "owner": "calling-handler",
+      "fields": [
+        "receipt-id",
+        "occurrence-id",
+        "handled-elsewhere",
+        "idempotency-key"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

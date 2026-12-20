@@ -1,0 +1,25 @@
+[
+	{
+		"id": "assemble-computer-cards:call",
+		"lane": "call",
+		"description": "Verify assemble-computer-cards returns declared outputs [computer-cards] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computers"
+		],
+		"expectedOutputFields": [
+			"computer-cards"
+		]
+	},
+	{
+		"id": "assemble-computer-cards:failure",
+		"lane": "failure",
+		"description": "Verify assemble-computer-cards honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computers"
+		]
+	}
+]

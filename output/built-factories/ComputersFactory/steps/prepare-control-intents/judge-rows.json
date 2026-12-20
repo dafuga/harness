@@ -1,0 +1,55 @@
+[
+	{
+		"id": "prepare-control-intents:call",
+		"lane": "call",
+		"description": "Verify prepare-control-intents returns declared outputs [control-intents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pause, drain or resume",
+			"availability"
+		],
+		"expectedOutputFields": [
+			"control-intents"
+		]
+	},
+	{
+		"id": "prepare-control-intents:failure",
+		"lane": "failure",
+		"description": "Verify prepare-control-intents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"pause, drain or resume",
+			"availability"
+		]
+	},
+	{
+		"id": "prepare-control-intents:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [online, draining, paused, offline].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"pause, drain or resume",
+			"availability"
+		],
+		"expectedOutputFields": [
+			"control-intents"
+		]
+	},
+	{
+		"id": "prepare-control-intents:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ComputersFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pause, drain or resume",
+			"availability"
+		],
+		"expectedOutputFields": [
+			"control-intents"
+		]
+	}
+]

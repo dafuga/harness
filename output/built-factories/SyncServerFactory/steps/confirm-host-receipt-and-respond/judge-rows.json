@@ -1,0 +1,54 @@
+[
+	{
+		"id": "confirm-host-receipt-and-respond:call",
+		"lane": "call",
+		"description": "Verify confirm-host-receipt-and-respond returns declared outputs [sealedChangesSince, syncResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sealedResult",
+			"typedIntent",
+			"hostReceipts"
+		],
+		"expectedOutputFields": [
+			"sealedChangesSince",
+			"syncResponse"
+		]
+	},
+	{
+		"id": "confirm-host-receipt-and-respond:failure",
+		"lane": "failure",
+		"description": "Verify confirm-host-receipt-and-respond honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"sealedResult",
+			"typedIntent",
+			"hostReceipts"
+		]
+	},
+	{
+		"id": "confirm-host-receipt-and-respond:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, refused].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"sealedResult",
+			"typedIntent",
+			"hostReceipts"
+		]
+	},
+	{
+		"id": "confirm-host-receipt-and-respond:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SyncServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"sealedResult",
+			"typedIntent",
+			"hostReceipts"
+		]
+	}
+]

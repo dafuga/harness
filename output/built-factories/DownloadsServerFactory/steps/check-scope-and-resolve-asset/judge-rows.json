@@ -1,0 +1,61 @@
+[
+	{
+		"id": "check-scope-and-resolve-asset:call",
+		"lane": "call",
+		"description": "Verify check-scope-and-resolve-asset returns declared outputs [resolvedAsset] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"fileName",
+			"correlationId",
+			"inputRecord"
+		],
+		"expectedOutputFields": [
+			"resolvedAsset"
+		]
+	},
+	{
+		"id": "check-scope-and-resolve-asset:failure-not-found",
+		"lane": "failure",
+		"description": "Verify check-scope-and-resolve-asset honors failurePolicy (stop) with NOT_FOUND on error when fileName is unknown and does not resolve to a released app.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"fileName",
+			"correlationId",
+			"inputRecord"
+		]
+	},
+	{
+		"id": "check-scope-and-resolve-asset:failure-forbidden",
+		"lane": "failure",
+		"description": "Verify check-scope-and-resolve-asset honors failurePolicy (stop) with FORBIDDEN on error when actor or authorizedScope is unauthorized, or fileName is a user path or unsupported method outside the allowed public release download policy and allowlist.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"fileName",
+			"correlationId",
+			"inputRecord"
+		]
+	},
+	{
+		"id": "check-scope-and-resolve-asset:failure-host-receipt",
+		"lane": "failure",
+		"description": "Verify check-scope-and-resolve-asset honors failurePolicy (stop) with MISSING_OR_MISMATCHED_HOST_RECEIPT on error when inputRecord lacks a matching host receipt.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"fileName",
+			"correlationId",
+			"inputRecord"
+		]
+	}
+]

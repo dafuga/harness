@@ -1,0 +1,28 @@
+[
+	{
+		"id": "check-daily-limit:call",
+		"lane": "call",
+		"description": "Verify check-daily-limit reads minutes used today from speech_daily_usage via GET /api/speech for the authorized scope and returns declared outputs [limitCheckedRequest, minutesUsedToday] when the daily limit has not been reached.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"speech_daily_usage"
+		],
+		"expectedOutputFields": [
+			"limitCheckedRequest",
+			"minutesUsedToday"
+		]
+	},
+	{
+		"id": "check-daily-limit:failure",
+		"lane": "failure",
+		"description": "Verify check-daily-limit stops with DAILY_LIMIT_REACHED when minutes used today reaches the daily limit, saying when the user can dictate again.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"speech_daily_usage"
+		]
+	}
+]

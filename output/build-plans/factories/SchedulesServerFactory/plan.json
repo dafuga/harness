@@ -1,0 +1,673 @@
+{
+	"mode": "LIVE",
+	"name": "SchedulesServerFactory",
+	"model": "muse-ember-1.1",
+	"effort": "max",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "max"
+		}
+	],
+	"designPath": "designs/factories/SchedulesServerFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ConfirmReceiptedOutcomes",
+			"stepId": "confirm-receipted-outcomes",
+			"unitId": "service.schedulesserverfactory-confirm-receipted-outcomes",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Consume explicit send, run, and mutation receipts and report reminder sent or job started only after an actual scoped receipt confirms the current occurrence; without a receipt emit no sent or started outcome.",
+				"inputs": [
+					"sendIntents",
+					"runIntents",
+					"mutationIntents",
+					"sendReceipts",
+					"runReceipts",
+					"mutationReceipts"
+				],
+				"outputs": [
+					"reminder-sent",
+					"job-started"
+				],
+				"errors": [
+					"NO_VALID_LEASE",
+					"SCOPE_MISMATCH",
+					"STALE_OCCURRENCE",
+					"CHANGED_OCCURRENCE",
+					"DUPLICATE_OCCURRENCE",
+					"INVALID_SCHEDULE",
+					"MISSING_RECEIPT"
+				]
+			},
+			"dependsOn": [
+				"emit-typed-intents"
+			],
+			"designRowsCovered": [
+				"step:confirm-receipted-outcomes",
+				"flow:minute-tick-with-lease",
+				"flow:overdue-send-once",
+				"transition:waiting->lease-validated",
+				"transition:waiting->blocked",
+				"transition:blocked->waiting",
+				"transition:lease-validated->schedules-validated",
+				"transition:lease-validated->idle",
+				"transition:schedules-validated->due-selected",
+				"transition:schedules-validated->idle",
+				"transition:due-selected->intents-emitted",
+				"transition:intents-emitted->confirmed",
+				"transition:intents-emitted->idle",
+				"transition:confirmed->idle",
+				"failure:validate-lease-and-scope",
+				"failure:validate-schedules",
+				"failure:select-due-occurrences",
+				"failure:emit-typed-intents",
+				"failure:confirm-receipted-outcomes"
+			],
+			"judgeRows": [
+				{
+					"id": "confirm-receipted-outcomes:call",
+					"lane": "call",
+					"description": "Verify confirm-receipted-outcomes returns declared outputs [reminder-sent, job-started] only after scoped receipts confirm the current occurrence.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"runIntents",
+						"mutationIntents",
+						"sendReceipts",
+						"runReceipts",
+						"mutationReceipts"
+					],
+					"expectedOutputFields": [
+						"reminder-sent",
+						"job-started"
+					]
+				},
+				{
+					"id": "confirm-receipted-outcomes:call-send-only",
+					"lane": "call",
+					"description": "Verify confirm-receipted-outcomes emits reminder-sent only when a send receipt confirms the current occurrence and emits no job-started without a run receipt.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"sendReceipts"
+					],
+					"expectedOutputFields": [
+						"reminder-sent"
+					]
+				},
+				{
+					"id": "confirm-receipted-outcomes:call-no-receipt",
+					"lane": "call",
+					"description": "Verify confirm-receipted-outcomes emits no reminder-sent or job-started outcome without an actual scoped receipt, failing with MISSING_RECEIPT.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"runIntents",
+						"mutationIntents"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "confirm-receipted-outcomes:failure",
+					"lane": "failure",
+					"description": "Verify confirm-receipted-outcomes honors failurePolicy (stop) on SCOPE_MISMATCH, STALE_OCCURRENCE, CHANGED_OCCURRENCE, DUPLICATE_OCCURRENCE, INVALID_SCHEDULE, NO_VALID_LEASE or MISSING_RECEIPT and emits no sent or started outcome.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"runIntents",
+						"mutationIntents",
+						"sendReceipts",
+						"runReceipts",
+						"mutationReceipts"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "confirm-receipted-outcomes:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [idle] after intents are confirmed or refused by receipts.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"runIntents",
+						"sendReceipts",
+						"runReceipts"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "confirm-receipted-outcomes:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against SchedulesServerFactory from emit-typed-intents through receipt confirmation to reminder-sent and job-started.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"sendIntents",
+						"runIntents",
+						"mutationIntents",
+						"sendReceipts",
+						"runReceipts",
+						"mutationReceipts"
+					],
+					"expectedOutputFields": [
+						"reminder-sent",
+						"job-started"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "EmitTypedIntents",
+			"stepId": "emit-typed-intents",
+			"unitId": "service.schedulesserverfactory-emit-typed-intents",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit only typed intents for the GET /api/schedules read path, reminder sends, POST /api/schedules/[id]/run starts, and guarded POST /api/schedules mutations recording last-ran times; no direct network, IO, or external adapter calls.",
+				"inputs": [
+					"dueOccurrences",
+					"validatedContext"
+				],
+				"outputs": [
+					"readIntents",
+					"sendIntents",
+					"runIntents",
+					"mutationIntents"
+				],
+				"errors": [
+					"NO_VALID_LEASE",
+					"SCOPE_MISMATCH",
+					"STALE_OCCURRENCE",
+					"CHANGED_OCCURRENCE",
+					"DUPLICATE_OCCURRENCE",
+					"INVALID_SCHEDULE",
+					"MISSING_RECEIPT"
+				]
+			},
+			"dependsOn": [
+				"select-due-occurrences"
+			],
+			"designRowsCovered": [
+				"step:emit-typed-intents",
+				"flow:minute-tick-with-lease",
+				"flow:overdue-send-once",
+				"flow:read-and-guarded-mutation"
+			],
+			"judgeRows": [
+				{
+					"id": "emit-typed-intents:call",
+					"lane": "call",
+					"description": "Verify emit-typed-intents returns declared outputs [readIntents, sendIntents, runIntents, mutationIntents] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"dueOccurrences",
+						"validatedContext"
+					],
+					"expectedOutputFields": [
+						"readIntents",
+						"sendIntents",
+						"runIntents",
+						"mutationIntents"
+					]
+				},
+				{
+					"id": "emit-typed-intents:failure",
+					"lane": "failure",
+					"description": "Verify emit-typed-intents honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"dueOccurrences",
+						"validatedContext"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "SelectDueOccurrences",
+			"stepId": "select-due-occurrences",
+			"unitId": "service.schedulesserverfactory-select-due-occurrences",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Select current due occurrences for this minute, requiring current occurrence and idempotency, never acting on a stale or changed occurrence, and sending an overdue occurrence once when back.",
+				"inputs": [
+					"validatedContext",
+					"validatedSchedules",
+					"clock"
+				],
+				"outputs": [
+					"dueOccurrences"
+				],
+				"errors": [
+					"NO_VALID_LEASE",
+					"SCOPE_MISMATCH",
+					"STALE_OCCURRENCE",
+					"CHANGED_OCCURRENCE",
+					"DUPLICATE_OCCURRENCE",
+					"INVALID_SCHEDULE",
+					"MISSING_RECEIPT"
+				]
+			},
+			"dependsOn": [
+				"validate-schedules"
+			],
+			"designRowsCovered": [
+				"step:select-due-occurrences",
+				"flow:minute-tick-with-lease",
+				"flow:overdue-send-once"
+			],
+			"judgeRows": [
+				{
+					"id": "select-due-occurrences:call",
+					"lane": "call",
+					"description": "Verify select-due-occurrences returns dueOccurrences containing only current occurrences due for this minute from validatedContext, validatedSchedules, and clock.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					],
+					"expectedOutputFields": [
+						"dueOccurrences"
+					]
+				},
+				{
+					"id": "select-due-occurrences:call-overdue-once",
+					"lane": "call",
+					"description": "Verify select-due-occurrences returns an overdue occurrence once when back, idempotently, without duplicate selection on a repeat call for the same minute.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					],
+					"expectedOutputFields": [
+						"dueOccurrences"
+					]
+				},
+				{
+					"id": "select-due-occurrences:failure-stale",
+					"lane": "failure",
+					"description": "Verify select-due-occurrences refuses a stale occurrence with STALE_OCCURRENCE, selects nothing for it, and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					]
+				},
+				{
+					"id": "select-due-occurrences:failure-changed",
+					"lane": "failure",
+					"description": "Verify select-due-occurrences refuses a changed occurrence with CHANGED_OCCURRENCE, selects nothing for it, and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					]
+				},
+				{
+					"id": "select-due-occurrences:failure-duplicate",
+					"lane": "failure",
+					"description": "Verify select-due-occurrences refuses a duplicate occurrence with DUPLICATE_OCCURRENCE to preserve idempotency, and honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					]
+				},
+				{
+					"id": "select-due-occurrences:failure",
+					"lane": "failure",
+					"description": "Verify select-due-occurrences honors failurePolicy (stop) on error, including NO_VALID_LEASE, SCOPE_MISMATCH, INVALID_SCHEDULE, and MISSING_RECEIPT from validatedContext, validatedSchedules, or clock.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"validatedSchedules",
+						"clock"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidateLeaseAndScope",
+			"stepId": "validate-lease-and-scope",
+			"unitId": "service.schedulesserverfactory-validate-lease-and-scope",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check account and scope before any read or write and require a trusted account-scoped lease receipt input from the real lock owner; never derive authority from time and never fall back to sample data.",
+				"inputs": [
+					"clock",
+					"leaseReceipt",
+					"accountScope"
+				],
+				"outputs": [
+					"validatedContext"
+				],
+				"errors": [
+					"NO_VALID_LEASE",
+					"SCOPE_MISMATCH",
+					"STALE_OCCURRENCE",
+					"CHANGED_OCCURRENCE",
+					"DUPLICATE_OCCURRENCE",
+					"INVALID_SCHEDULE",
+					"MISSING_RECEIPT"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-lease-and-scope",
+				"flow:minute-tick-with-lease",
+				"flow:no-lease-no-action",
+				"flow:overdue-send-once",
+				"flow:read-and-guarded-mutation"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-lease-and-scope:call",
+					"lane": "call",
+					"description": "Verify validate-lease-and-scope returns declared outputs [validatedContext] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"clock",
+						"leaseReceipt",
+						"accountScope"
+					],
+					"expectedOutputFields": [
+						"validatedContext"
+					]
+				},
+				{
+					"id": "validate-lease-and-scope:failure",
+					"lane": "failure",
+					"description": "Verify validate-lease-and-scope honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"clock",
+						"leaseReceipt",
+						"accountScope"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidateSchedules",
+			"stepId": "validate-schedules",
+			"unitId": "job.schedulesserverfactory-validate-schedules",
+			"unitKind": "job",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate reminders and jobs as arrays, distinguish reminder and recurring job ids, and preserve timezone and recurrence for every schedule.",
+				"inputs": [
+					"validatedContext",
+					"reminders",
+					"jobs"
+				],
+				"outputs": [
+					"validatedSchedules"
+				],
+				"errors": [
+					"NO_VALID_LEASE",
+					"SCOPE_MISMATCH",
+					"STALE_OCCURRENCE",
+					"CHANGED_OCCURRENCE",
+					"DUPLICATE_OCCURRENCE",
+					"INVALID_SCHEDULE",
+					"MISSING_RECEIPT"
+				]
+			},
+			"dependsOn": [
+				"validate-lease-and-scope"
+			],
+			"designRowsCovered": [
+				"step:validate-schedules",
+				"flow:minute-tick-with-lease",
+				"flow:overdue-send-once",
+				"flow:read-and-guarded-mutation"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-schedules:call",
+					"lane": "call",
+					"description": "Verify validate-schedules returns declared outputs [validatedSchedules] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					],
+					"expectedOutputFields": [
+						"validatedSchedules"
+					]
+				},
+				{
+					"id": "validate-schedules:call:distinguish-ids",
+					"lane": "call",
+					"description": "Verify reminder ids and recurring job ids are distinguished and every schedule is preserved in validatedSchedules.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					],
+					"expectedOutputFields": [
+						"validatedSchedules"
+					]
+				},
+				{
+					"id": "validate-schedules:call:preserve-timezone-recurrence",
+					"lane": "call",
+					"description": "Verify timezone and recurrence are preserved for every reminder and recurring job in validatedSchedules.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					],
+					"expectedOutputFields": [
+						"validatedSchedules"
+					]
+				},
+				{
+					"id": "validate-schedules:failure:invalid-schedule-arrays",
+					"lane": "failure",
+					"description": "Verify INVALID_SCHEDULE when reminders or jobs are not arrays, honoring failurePolicy (stop).",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					]
+				},
+				{
+					"id": "validate-schedules:failure:context-errors",
+					"lane": "failure",
+					"description": "Verify NO_VALID_LEASE, SCOPE_MISMATCH, and MISSING_RECEIPT from validatedContext stop validation of reminders and jobs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					]
+				},
+				{
+					"id": "validate-schedules:failure:occurrence-errors",
+					"lane": "failure",
+					"description": "Verify STALE_OCCURRENCE, CHANGED_OCCURRENCE, and DUPLICATE_OCCURRENCE reject invalid schedules instead of returning validatedSchedules.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedContext",
+						"reminders",
+						"jobs"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-lease-and-scope",
+			"step:validate-schedules",
+			"step:select-due-occurrences",
+			"step:emit-typed-intents",
+			"step:confirm-receipted-outcomes",
+			"transition:waiting->lease-validated",
+			"transition:waiting->blocked",
+			"transition:blocked->waiting",
+			"transition:lease-validated->schedules-validated",
+			"transition:lease-validated->idle",
+			"transition:schedules-validated->due-selected",
+			"transition:schedules-validated->idle",
+			"transition:due-selected->intents-emitted",
+			"transition:intents-emitted->confirmed",
+			"transition:intents-emitted->idle",
+			"transition:confirmed->idle",
+			"flow:minute-tick-with-lease",
+			"flow:no-lease-no-action",
+			"flow:overdue-send-once",
+			"flow:read-and-guarded-mutation",
+			"failure:validate-lease-and-scope",
+			"failure:validate-schedules",
+			"failure:select-due-occurrences",
+			"failure:emit-typed-intents",
+			"failure:confirm-receipted-outcomes"
+		],
+		"coveredRows": [
+			"step:validate-lease-and-scope",
+			"step:validate-schedules",
+			"step:select-due-occurrences",
+			"step:emit-typed-intents",
+			"step:confirm-receipted-outcomes",
+			"transition:waiting->lease-validated",
+			"transition:waiting->blocked",
+			"transition:blocked->waiting",
+			"transition:lease-validated->schedules-validated",
+			"transition:lease-validated->idle",
+			"transition:schedules-validated->due-selected",
+			"transition:schedules-validated->idle",
+			"transition:due-selected->intents-emitted",
+			"transition:intents-emitted->confirmed",
+			"transition:intents-emitted->idle",
+			"transition:confirmed->idle",
+			"flow:minute-tick-with-lease",
+			"flow:no-lease-no-action",
+			"flow:overdue-send-once",
+			"flow:read-and-guarded-mutation",
+			"failure:validate-lease-and-scope",
+			"failure:validate-schedules",
+			"failure:select-due-occurrences",
+			"failure:emit-typed-intents",
+			"failure:confirm-receipted-outcomes"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "3b856e656e483151cff9fbe3da5d49200c92ffe8d027a4e03fb2fbbcc847378b",
+	"judgeContentHash": "45931da2e73a6d5f04a3cff503deb05364f83b05f0e00321c3291ac88a780ffe",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ConfirmReceiptedOutcomes | service | factory-specific | Consume explicit send, run, and mutation receipts and report reminder sent or job started only after an actual scoped receipt confirms the current occurrence; without a receipt emit no sent or started outcome. | emit-typed-intents | step:confirm-receipted-outcomes, flow:minute-tick-with-lease, flow:overdue-send-once, transition:waiting->lease-validated, transition:waiting->blocked, transition:blocked->waiting, transition:lease-validated->schedules-validated, transition:lease-validated->idle, transition:schedules-validated->due-selected, transition:schedules-validated->idle, transition:due-selected->intents-emitted, transition:intents-emitted->confirmed, transition:intents-emitted->idle, transition:confirmed->idle, failure:validate-lease-and-scope, failure:validate-schedules, failure:select-due-occurrences, failure:emit-typed-intents, failure:confirm-receipted-outcomes | call, failure, transition, flow-replay |\n| EmitTypedIntents | service | factory-specific | Emit only typed intents for the GET /api/schedules read path, reminder sends, POST /api/schedules/[id]/run starts, and guarded POST /api/schedules mutations recording last-ran times; no direct network, IO, or external adapter calls. | select-due-occurrences | step:emit-typed-intents, flow:minute-tick-with-lease, flow:overdue-send-once, flow:read-and-guarded-mutation | call, failure |\n| SelectDueOccurrences | service | factory-specific | Select current due occurrences for this minute, requiring current occurrence and idempotency, never acting on a stale or changed occurrence, and sending an overdue occurrence once when back. | validate-schedules | step:select-due-occurrences, flow:minute-tick-with-lease, flow:overdue-send-once | call, failure |\n| ValidateLeaseAndScope | service | factory-specific | Check account and scope before any read or write and require a trusted account-scoped lease receipt input from the real lock owner; never derive authority from time and never fall back to sample data. | — | step:validate-lease-and-scope, flow:minute-tick-with-lease, flow:no-lease-no-action, flow:overdue-send-once, flow:read-and-guarded-mutation | call, failure |\n| ValidateSchedules | job | factory-specific | Validate reminders and jobs as arrays, distinguish reminder and recurring job ids, and preserve timezone and recurrence for every schedule. | validate-lease-and-scope | step:validate-schedules, flow:minute-tick-with-lease, flow:overdue-send-once, flow:read-and-guarded-mutation | call, failure |",
+	"planPath": "output/build-plans/factories/SchedulesServerFactory/plan.json",
+	"tableHtmlPath": "output/build-plans/factories/SchedulesServerFactory/plan-table.html",
+	"tablePngPath": "output/build-plans/factories/SchedulesServerFactory/plan-table.png",
+	"phonePngPath": "output/build-plans/factories/SchedulesServerFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (3b856e656e48)?",
+		"approvalHash": "3b856e656e483151cff9fbe3da5d49200c92ffe8d027a4e03fb2fbbcc847378b",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.schedulesserverfactory-validate-lease-and-scope",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "job.schedulesserverfactory-validate-schedules",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.schedulesserverfactory-select-due-occurrences",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.schedulesserverfactory-emit-typed-intents",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.schedulesserverfactory-confirm-receipted-outcomes",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"paidCalls": 5
+}

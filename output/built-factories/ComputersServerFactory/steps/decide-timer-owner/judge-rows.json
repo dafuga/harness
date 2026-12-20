@@ -1,0 +1,27 @@
+[
+	{
+		"id": "decide-timer-owner:call",
+		"lane": "call",
+		"description": "Verify decide-timer-owner returns declared outputs [timer-owner] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-report",
+			"who-runs-what"
+		],
+		"expectedOutputFields": [
+			"timer-owner"
+		]
+	},
+	{
+		"id": "decide-timer-owner:failure",
+		"lane": "failure",
+		"description": "Verify decide-timer-owner honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-report",
+			"who-runs-what"
+		]
+	}
+]

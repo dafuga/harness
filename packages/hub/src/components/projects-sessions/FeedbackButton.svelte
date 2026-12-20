@@ -16,6 +16,7 @@
 	} = $props();
 	let opened = $state(false);
 	let trigger: HTMLButtonElement;
+	let safePage = $derived('/' + (page.split(/[?#]/)[0].split('/')[1] || ''));
 	async function close() {
 		opened = false;
 		await tick();
@@ -37,7 +38,12 @@
 	>
 </hx-section>
 {#if opened}
-	<FeedbackDialog route={page} viewportWidth={window.innerWidth} onSubmit={save} onClose={close} />
+	<FeedbackDialog
+		route={safePage}
+		viewportWidth={window.innerWidth}
+		onSubmit={save}
+		onClose={close}
+	/>
 {/if}
 
 <style>

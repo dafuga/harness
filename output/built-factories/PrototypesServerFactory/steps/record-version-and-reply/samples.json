@@ -1,0 +1,303 @@
+{
+	"record-version-and-reply:call": {
+		"agentIntent": {
+			"intentType": "EmitAgentIntent",
+			"type": "EmitAgentIntent",
+			"kind": "agent-launch",
+			"action": "launch-agent",
+			"operation": "launch-agent",
+			"intent": "launch-agent",
+			"launch": true,
+			"emitted": true,
+			"status": "ready",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"partId": "part-routine-read-intro",
+			"partIds": [
+				"part-routine-read-intro"
+			],
+			"pickedPart": {
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read"
+			}
+		},
+		"agentLaunchReceipt": {
+			"receiptId": "receipt-agent-launch-001",
+			"kind": "agent-launch",
+			"status": "launched",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"agentId": "agent-routine-read-001"
+		},
+		"designWriteReceipt": {
+			"receiptId": "receipt-design-write-001",
+			"kind": "design-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"designVersionId": "design-routine-read-v1",
+			"version": 1,
+			"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+			"path": "plans/routine-read/design.md"
+		},
+		"commentWriteReceipt": {
+			"receiptId": "receipt-comment-write-001",
+			"kind": "comment-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"commentId": "comment-routine-read-001",
+			"id": "comment-routine-read-001",
+			"body": "Recorded design version 1 for the routine-read intro.",
+			"endpoint": "/api/prototypes/plan-routine-read/comments",
+			"method": "POST"
+		},
+		"changedParts": [
+			{
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read",
+				"designVersionId": "design-routine-read-v1",
+				"version": 1,
+				"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+				"path": "plans/routine-read/design.md"
+			}
+		],
+		"correlationId": "corr-auth-001"
+	},
+	"record-version-and-reply:failure": {
+		"agentIntent": {
+			"intentType": "EmitAgentIntent",
+			"type": "EmitAgentIntent",
+			"kind": "agent-launch",
+			"action": "launch-agent",
+			"operation": "launch-agent",
+			"intent": "launch-agent",
+			"launch": true,
+			"emitted": true,
+			"status": "ready",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"partId": "part-routine-read-intro",
+			"partIds": [
+				"part-routine-read-intro"
+			],
+			"pickedPart": {
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read"
+			}
+		},
+		"agentLaunchReceipt": {
+			"receiptId": "receipt-agent-launch-001",
+			"kind": "agent-launch",
+			"status": "launched",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"agentId": "agent-routine-read-001"
+		},
+		"designWriteReceipt": {
+			"receiptId": "receipt-design-write-001",
+			"kind": "design-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"designVersionId": "design-routine-read-v1",
+			"version": 1,
+			"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+			"path": "plans/routine-read/design.md"
+		},
+		"commentWriteReceipt": {
+			"receiptId": "receipt-comment-write-001",
+			"kind": "comment-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-999",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"commentId": "comment-routine-read-001",
+			"id": "comment-routine-read-001",
+			"body": "Recorded design version 1 for the routine-read intro.",
+			"endpoint": "/api/prototypes/plan-routine-read/comments",
+			"method": "POST"
+		},
+		"changedParts": [
+			{
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read",
+				"designVersionId": "design-routine-read-v1",
+				"version": 1,
+				"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+				"path": "plans/routine-read/design.md"
+			}
+		],
+		"correlationId": "corr-auth-001"
+	},
+	"record-version-and-reply:transition": {
+		"agentIntent": {
+			"intentType": "EmitAgentIntent",
+			"type": "EmitAgentIntent",
+			"kind": "agent-launch",
+			"action": "launch-agent",
+			"operation": "launch-agent",
+			"intent": "launch-agent",
+			"launch": true,
+			"emitted": true,
+			"status": "ready",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"partId": "part-routine-read-intro",
+			"partIds": [
+				"part-routine-read-intro"
+			],
+			"pickedPart": {
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read"
+			}
+		},
+		"agentLaunchReceipt": {
+			"receiptId": "receipt-agent-launch-001",
+			"kind": "agent-launch",
+			"status": "launched",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"agentId": "agent-routine-read-001"
+		},
+		"designWriteReceipt": {
+			"receiptId": "receipt-design-write-001",
+			"kind": "design-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"designVersionId": "design-routine-read-v1",
+			"version": 1,
+			"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+			"path": "plans/routine-read/design.md"
+		},
+		"commentWriteReceipt": {
+			"receiptId": "receipt-comment-write-001",
+			"kind": "comment-write",
+			"status": "updated",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"commentId": "comment-routine-read-001",
+			"id": "comment-routine-read-001",
+			"body": "Recorded design version 1 for the routine-read intro.",
+			"endpoint": "/api/prototypes/plan-routine-read/comments",
+			"method": "POST"
+		},
+		"changedParts": [
+			{
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read",
+				"designVersionId": "design-routine-read-v1",
+				"version": 1,
+				"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+				"path": "plans/routine-read/design.md"
+			}
+		],
+		"correlationId": "corr-auth-001"
+	},
+	"record-version-and-reply:flow-replay": {
+		"agentIntent": {
+			"intentType": "EmitAgentIntent",
+			"type": "EmitAgentIntent",
+			"kind": "agent-launch",
+			"action": "launch-agent",
+			"operation": "launch-agent",
+			"intent": "launch-agent",
+			"launch": true,
+			"emitted": true,
+			"status": "ready",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"partId": "part-routine-read-intro",
+			"partIds": [
+				"part-routine-read-intro"
+			],
+			"pickedPart": {
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read"
+			}
+		},
+		"agentLaunchReceipt": {
+			"receiptId": "receipt-agent-launch-001",
+			"kind": "agent-launch",
+			"status": "launched",
+			"correlationId": "corr-auth-001",
+			"authorizationCorrelationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"agentId": "agent-routine-read-001"
+		},
+		"designWriteReceipt": {
+			"receiptId": "receipt-design-write-001",
+			"kind": "design-write",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"designVersionId": "design-routine-read-v1",
+			"version": 1,
+			"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+			"path": "plans/routine-read/design.md"
+		},
+		"commentWriteReceipt": {
+			"receiptId": "receipt-comment-reply-001",
+			"kind": "comment-reply",
+			"status": "recorded",
+			"correlationId": "corr-auth-001",
+			"planId": "plan-routine-read",
+			"partId": "part-routine-read-intro",
+			"commentId": "reply-routine-read-001",
+			"id": "reply-routine-read-001",
+			"parentId": "comment-routine-read-001",
+			"body": "Reply recorded with design version 1 for the routine-read intro.",
+			"endpoint": "/api/prototypes/plan-routine-read/comments/comment-routine-read-001/reply",
+			"method": "POST"
+		},
+		"changedParts": [
+			{
+				"id": "part-routine-read-intro",
+				"partId": "part-routine-read-intro",
+				"planId": "plan-routine-read",
+				"designVersionId": "design-routine-read-v1",
+				"version": 1,
+				"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+				"path": "plans/routine-read/design.md"
+			}
+		],
+		"correlationId": "corr-auth-001"
+	}
+}

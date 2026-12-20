@@ -84,6 +84,7 @@
 			type="button"
 			class="hx-mic-btn"
 			aria-label={buttonLabel}
+			title={buttonLabel}
 			aria-pressed={phase === 'recording'}
 			disabled={disabled || phase === 'starting' || phase === 'transcribing'}
 			onclick={toggle}

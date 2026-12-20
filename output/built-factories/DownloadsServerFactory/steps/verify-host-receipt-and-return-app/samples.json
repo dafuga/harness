@@ -1,0 +1,146 @@
+{
+	"verify-host-receipt-and-return-app:call": {
+		"downloadIntent": {
+			"kind": "download-intent",
+			"type": "EmitDownloadIntent",
+			"method": "GET",
+			"route": "/downloads/[asset]",
+			"path": "/downloads/harbor",
+			"assetId": "harbor",
+			"correlationId": "corr-check-scope-0001",
+			"scopedToAssetId": "harbor",
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		},
+		"hostReceipt": {
+			"kind": "host-receipt",
+			"type": "HostReceipt",
+			"trusted": true,
+			"verified": true,
+			"status": "verified",
+			"correlationId": "corr-check-scope-0001",
+			"assetId": "harbor",
+			"method": "GET",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		}
+	},
+	"verify-host-receipt-and-return-app:failure": {
+		"downloadIntent": {
+			"kind": "download-intent",
+			"type": "EmitDownloadIntent",
+			"method": "GET",
+			"route": "/downloads/[asset]",
+			"path": "/downloads/harbor",
+			"assetId": "harbor",
+			"correlationId": "corr-check-scope-0001",
+			"scopedToAssetId": "harbor",
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		},
+		"hostReceipt": {
+			"kind": "host-receipt",
+			"type": "HostReceipt",
+			"trusted": true,
+			"verified": true,
+			"status": "verified",
+			"correlationId": "corr-unmatched-9999",
+			"assetId": "harbor",
+			"method": "GET",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-unmatched-9999"
+			}
+		}
+	},
+	"verify-host-receipt-and-return-app:transition": {
+		"downloadIntent": {
+			"kind": "download-intent",
+			"type": "EmitDownloadIntent",
+			"method": "GET",
+			"route": "/downloads/[asset]",
+			"path": "/downloads/harbor",
+			"assetId": "harbor",
+			"correlationId": "corr-check-scope-0001",
+			"scopedToAssetId": "harbor",
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		},
+		"hostReceipt": {
+			"kind": "host-receipt",
+			"type": "HostReceipt",
+			"trusted": true,
+			"verified": true,
+			"status": "verified",
+			"correlationId": "corr-check-scope-0001",
+			"assetId": "harbor",
+			"method": "GET",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		}
+	},
+	"verify-host-receipt-and-return-app:flow-replay": {
+		"downloadIntent": {
+			"kind": "download-intent",
+			"type": "EmitDownloadIntent",
+			"method": "GET",
+			"route": "/downloads/[asset]",
+			"path": "/downloads/harbor",
+			"assetId": "harbor",
+			"correlationId": "corr-check-scope-0001",
+			"scopedToAssetId": "harbor",
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		},
+		"hostReceipt": {
+			"kind": "host-receipt",
+			"type": "HostReceipt",
+			"trusted": true,
+			"verified": true,
+			"status": "verified",
+			"correlationId": "corr-check-scope-0001",
+			"assetId": "harbor",
+			"method": "GET",
+			"scope": {
+				"assetId": "harbor",
+				"method": "GET",
+				"correlationId": "corr-check-scope-0001"
+			}
+		}
+	}
+}

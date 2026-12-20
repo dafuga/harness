@@ -1,0 +1,26 @@
+{
+	"emit-download-intent:call": {
+		"resolvedAsset": {
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"assetId": "harbor",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"method": "GET",
+			"correlationId": "corr-check-scope-0001"
+		},
+		"correlationId": "corr-check-scope-0001"
+	},
+	"emit-download-intent:failure": {
+		"resolvedAsset": {
+			"fileName": "harbor.dmg",
+			"name": "harbor.dmg",
+			"assetId": "harbor",
+			"access": "public-release-download",
+			"releaseChannel": "public",
+			"method": "POST",
+			"correlationId": "corr-check-scope-0001"
+		},
+		"correlationId": "corr-check-scope-0001"
+	}
+}

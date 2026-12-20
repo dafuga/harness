@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { scopedChat } from '../../src/lib/factories/chatServerFactory';
+import { ChatServerFactory, scopedChat } from '../../src/lib/factories/chatServerFactory';
 import { ChatFactory as chat } from '../../src/lib/factories/chatFactory';
 import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
 import { overviewFixture, OTHER } from '../support/trackerOverviewFixture';
@@ -62,3 +62,28 @@ test('authenticated task send, retry, native claim and confirmed delivery throug
 		await close();
 	}
 }, 30000);
+
+test('rejects invalid read scopes, non-POST routes, query strings, and malformed JSON', async () => {
+	const fixture = overviewFixture();
+	const deps = fixture.homeDeps();
+	const cookie = await fixture.browser();
+	const scope = { ...target, accountId: fixture.owner! };
+	const history = { scope, messages: [] };
+	expect(ChatServerFactory.read({ ...scope, accountId: ' ' }, history)).toBeNull();
+	expect(ChatServerFactory.read({ ...scope, agentId: 'other' }, history)).toBeNull();
+	expect((await scopedChat(homeRequest('GET', { cookie }, '/chat'), deps)).status).toBe(404);
+	expect((await scopedChat(homeRequest('POST', { cookie }, '/chat?x=1'), deps)).status).toBe(404);
+	const base = homeRequest('POST', { cookie }, '/chat');
+	const badJson = new Request(base.url, {
+		method: 'POST',
+		headers: base.headers,
+		body: '{'
+	});
+	expect((await scopedChat(badJson, deps)).status).toBe(400);
+	const badUuid = homeRequest('POST', { cookie }, '/chat', {
+		scope,
+		id: 'not-a-uuid',
+		text: 'hello'
+	});
+	expect((await scopedChat(badUuid, deps)).status).toBe(400);
+});

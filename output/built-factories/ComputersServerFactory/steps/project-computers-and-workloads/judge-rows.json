@@ -1,0 +1,27 @@
+[
+	{
+		"id": "project-computers-and-workloads:call",
+		"lane": "call",
+		"description": "Verify project-computers-and-workloads returns declared outputs [computers-and-workloads] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-report",
+			"timer-owner"
+		],
+		"expectedOutputFields": [
+			"computers-and-workloads"
+		]
+	},
+	{
+		"id": "project-computers-and-workloads:failure",
+		"lane": "failure",
+		"description": "Verify project-computers-and-workloads honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-report",
+			"timer-owner"
+		]
+	}
+]

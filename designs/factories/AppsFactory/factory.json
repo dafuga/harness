@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "name": "AppsFactory",
+  "summary": "AppsFactory for Harness Hub prepares a built app for the viewer as pure typed projections and intents only: its environments, the address to open and the version being viewed, with existing authenticated adapters owning all real IO.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "viewer",
+    "readableData": [
+      "environments and versions"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "prepare-viewer-target",
+      "summary": "Pure typed projection for AppsServerFactory and SecureBrowserServerFactory: for the authorized scoped project and host, project the environment list, version, address to show and can-be-opened status from environments and versions, with a revision check and idempotent retry before recording the environment used last on this device; no secrets, live calls or real IO.",
+      "kind": "code",
+      "inputs": [
+        "project",
+        "environments",
+        "chosen environment"
+      ],
+      "outputs": [
+        "address to show",
+        "environment list",
+        "can be opened"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "The scoped project to prepare for the viewer in Harness Hub."
+      },
+      {
+        "name": "environments",
+        "type": "string",
+        "description": "The environments and versions passed in by existing authenticated adapters."
+      },
+      {
+        "name": "chosen environment",
+        "type": "string",
+        "description": "The environment chosen for the viewer."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "address to show",
+        "type": "string",
+        "description": "The address to open for the chosen environment."
+      },
+      {
+        "name": "environment list",
+        "type": "string",
+        "description": "The environment list, including the version you are looking at."
+      },
+      {
+        "name": "can be opened",
+        "type": "string",
+        "description": "Whether the app can be opened: yes, asleep or not live."
+      }
+    ],
+    "errors": [
+      {
+        "code": "ENVIRONMENT_ASLEEP",
+        "when": "The environment is asleep."
+      },
+      {
+        "code": "APP_NOT_SHOWN_IN_HUB",
+        "when": "The app may not be shown inside the Hub."
+      },
+      {
+        "code": "NOT_LIVE",
+        "when": "The chosen environment is not live."
+      },
+      {
+        "code": "UNAUTHORIZED_ACCESS",
+        "when": "Access to the scoped project and host is not authorized."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "asleep",
+      "not-live",
+      "secure-browser"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for project, environments and chosen environment."
+      },
+      {
+        "id": "preparing",
+        "description": "Projecting the environment list, version, address to show and can-be-opened status."
+      },
+      {
+        "id": "ready",
+        "description": "The chosen environment can be opened in the Hub viewer."
+      },
+      {
+        "id": "asleep",
+        "description": "The environment is asleep and offers to start it."
+      },
+      {
+        "id": "not-live",
+        "description": "The chosen environment is not live and cannot be opened."
+      },
+      {
+        "id": "secure-browser",
+        "description": "The app may not be shown inside the Hub and opens in the secure browser, with the same comments."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "preparing",
+        "on": "Project, environments and chosen environment supplied."
+      },
+      {
+        "from": "preparing",
+        "to": "ready",
+        "on": "The chosen environment can be opened."
+      },
+      {
+        "from": "preparing",
+        "to": "asleep",
+        "on": "The environment is asleep."
+      },
+      {
+        "from": "preparing",
+        "to": "not-live",
+        "on": "The chosen environment is not live."
+      },
+      {
+        "from": "preparing",
+        "to": "secure-browser",
+        "on": "The app may not be shown inside the Hub."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "prepare-viewer",
+      "steps": [
+        "prepare-viewer-target"
+      ],
+      "description": "Project the environment list, version, address to show and can-be-opened status for the chosen environment, and record the environment used last on this device."
+    },
+    {
+      "name": "environment-asleep",
+      "steps": [
+        "prepare-viewer-target"
+      ],
+      "description": "When the environment is asleep, report can be opened as asleep and offer to start it."
+    },
+    {
+      "name": "secure-browser-fallback",
+      "steps": [
+        "prepare-viewer-target"
+      ],
+      "description": "When the app may not be shown inside the Hub, open it in the secure browser, with the same comments."
+    }
+  ],
+  "failures": [
+    {
+      "action": "prepare-viewer-target",
+      "failure": "The environment is asleep",
+      "handling": "Offers to start it."
+    },
+    {
+      "action": "prepare-viewer-target",
+      "failure": "The app may not be shown inside the Hub",
+      "handling": "Opens it in the secure browser, with the same comments."
+    },
+    {
+      "action": "prepare-viewer-target",
+      "failure": "The chosen environment is not live",
+      "handling": "Reports can be opened as not live."
+    },
+    {
+      "action": "prepare-viewer-target",
+      "failure": "Access to the scoped project and host is not authorized",
+      "handling": "Refuses the projection; existing authenticated adapters own all real IO and pass in scoped results only."
+    },
+    {
+      "action": "prepare-viewer-target",
+      "failure": "The revision check fails before recording the environment used last on this device",
+      "handling": "Does not save the new environment; retry idempotently with the current revision."
+    }
+  ],
+  "data": [
+    {
+      "name": "environments and versions",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "project",
+        "environments",
+        "chosen environment",
+        "version",
+        "address to show",
+        "can be opened"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "The environment you used last, on this device",
+      "owner": "this device",
+      "fields": [
+        "project",
+        "chosen environment"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

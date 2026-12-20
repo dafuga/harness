@@ -1,0 +1,226 @@
+{
+	"consume-minutes-used-receipt:call": {
+		"transcribedText": "Quarterly planning: storage costs are down and the launch moves to Friday.",
+		"minutesUsedWriteIntent": {
+			"type": "database-write",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			]
+		},
+		"minutesUsedHostReceipt": {
+			"type": "host-receipt",
+			"receiptType": "record-speech-minutes-used",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"status": "succeeded",
+			"trusted": true,
+			"hostVerified": true,
+			"receiptId": "receipt-minutes-001"
+		},
+		"actor": {
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"id": "actor-001"
+		},
+		"authorizedScope": [
+			"recordings:read",
+			"recordings:write",
+			"speech_daily_usage:write",
+			"record-speech-minutes-used"
+		],
+		"correlationId": "corr-2026-001"
+	},
+	"consume-minutes-used-receipt:failure": {
+		"transcribedText": "Quarterly planning: storage costs are down and the launch moves to Friday.",
+		"minutesUsedWriteIntent": {
+			"type": "database-write",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			]
+		},
+		"minutesUsedHostReceipt": {
+			"type": "host-receipt",
+			"receiptType": "record-speech-minutes-used",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-999-mismatch",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"status": "succeeded",
+			"trusted": true,
+			"hostVerified": true,
+			"receiptId": "receipt-minutes-001"
+		},
+		"actor": {
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"id": "actor-001"
+		},
+		"authorizedScope": [
+			"recordings:read",
+			"recordings:write",
+			"speech_daily_usage:write",
+			"record-speech-minutes-used"
+		],
+		"correlationId": "corr-2026-001"
+	},
+	"consume-minutes-used-receipt:transition": {
+		"transcribedText": "Quarterly planning: storage costs are down and the launch moves to Friday.",
+		"minutesUsedWriteIntent": {
+			"type": "database-write",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			]
+		},
+		"minutesUsedHostReceipt": {
+			"type": "host-receipt",
+			"receiptType": "record-speech-minutes-used",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"status": "succeeded",
+			"trusted": true,
+			"hostVerified": true,
+			"receiptId": "receipt-minutes-001"
+		},
+		"actor": {
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"id": "actor-001"
+		},
+		"authorizedScope": [
+			"recordings:read",
+			"recordings:write",
+			"speech_daily_usage:write",
+			"record-speech-minutes-used"
+		],
+		"correlationId": "corr-2026-001"
+	},
+	"consume-minutes-used-receipt:flow-replay": {
+		"transcribedText": "Quarterly planning: storage costs are down and the launch moves to Friday.",
+		"minutesUsedWriteIntent": {
+			"type": "database-write",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			]
+		},
+		"minutesUsedHostReceipt": {
+			"type": "host-receipt",
+			"receiptType": "record-speech-minutes-used",
+			"intentType": "record-speech-minutes-used",
+			"operation": "upsert",
+			"table": "speech_daily_usage",
+			"target": "speech_daily_usage",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"recordingId": "rec-4821",
+			"correlationId": "corr-2026-001",
+			"date": "2026-12-20",
+			"usageDate": "2026-12-20",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"status": "succeeded",
+			"trusted": true,
+			"hostVerified": true,
+			"receiptId": "receipt-minutes-001"
+		},
+		"actor": {
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"id": "actor-001"
+		},
+		"authorizedScope": [
+			"recordings:read",
+			"recordings:write",
+			"speech_daily_usage:write",
+			"record-speech-minutes-used"
+		],
+		"correlationId": "corr-2026-001"
+	}
+}

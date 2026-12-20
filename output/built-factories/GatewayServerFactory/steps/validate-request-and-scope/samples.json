@@ -1,0 +1,67 @@
+{
+	"validate-request-and-scope:call": {
+		"request": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read"
+		},
+		"actor": {
+			"id": "actor-1",
+			"scopes": [
+				"resource:read"
+			],
+			"roles": [
+				"reader"
+			]
+		},
+		"authorizedScope": {
+			"scopes": [
+				"resource:read"
+			],
+			"tenantId": "tenant-1"
+		},
+		"correlationId": "corr-123"
+	},
+	"validate-request-and-scope:failure-unauthorized": {
+		"request": {
+			"operation": "writeResource",
+			"resourceId": "resource-123",
+			"scope": "resource:write"
+		},
+		"actor": {
+			"id": "actor-1",
+			"scopes": [
+				"resource:read"
+			],
+			"roles": [
+				"reader"
+			]
+		},
+		"authorizedScope": {
+			"scopes": [
+				"resource:read"
+			],
+			"actorIds": [
+				"actor-2"
+			]
+		},
+		"correlationId": "corr-456"
+	},
+	"validate-request-and-scope:failure-invalid-request": {
+		"request": {
+			"operation": "readResource",
+			"resourceId": "resource-123"
+		},
+		"actor": {
+			"id": "actor-1",
+			"scopes": [
+				"resource:read"
+			]
+		},
+		"authorizedScope": {
+			"scopes": [
+				"resource:read"
+			]
+		}
+	}
+}

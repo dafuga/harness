@@ -1,0 +1,31 @@
+[
+	{
+		"id": "read-server-settings:call",
+		"lane": "call",
+		"description": "Verify read-server-settings returns declared outputs [serverSettings] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"serverSettings"
+		]
+	},
+	{
+		"id": "read-server-settings:failure",
+		"lane": "failure",
+		"description": "Verify read-server-settings honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

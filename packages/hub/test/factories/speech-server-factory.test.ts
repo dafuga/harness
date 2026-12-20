@@ -69,4 +69,18 @@ test('only an omitted limit defaults to five minutes', () => {
 	expect(SpeechServerFactory.authorize(session, now)?.limit).toBe(300);
 	for (const limit of [0, -1, 1.5, NaN, Infinity, 3601])
 		expect(SpeechServerFactory.authorize(session, now, limit)).toBeNull();
+	for (const invalidNow of [NaN, Infinity, -Infinity])
+		expect(SpeechServerFactory.authorize(session, invalidNow, 10)).toBeNull();
+});
+
+test('rejects blank transcripts, mismatched usage totals, and invalid usage counts', () => {
+	const intent = factory.prepare(5, quota, 'request')!;
+	expect(
+		factory.complete(intent, { ...provider, result: { text: '   ', mock: true } }, usage)
+	).toBeNull();
+	expect(
+		factory.complete(intent, provider, { ...usage, quota: { allowed: true, usedSeconds: 9 } })
+	).toBeNull();
+	for (const invalidUsed of [-1, 1.5, NaN, Infinity])
+		expect(() => factory.usage(invalidUsed)).toThrow('Invalid speech usage');
 });

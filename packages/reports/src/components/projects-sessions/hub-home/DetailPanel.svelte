@@ -34,7 +34,9 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
-		if (!open) return;
+		if (!open || event.defaultPrevented) return;
+		const dialog = event.target instanceof Element ? event.target.closest('dialog') : null;
+		if (dialog && panelElement && dialog !== panelElement.closest('dialog')) return;
 		if (handlePanelEscape(event, props.onClose, props.onBack)) focus.release(props.returnFocusTo);
 	}
 

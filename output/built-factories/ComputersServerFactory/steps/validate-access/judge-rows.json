@@ -1,0 +1,83 @@
+[
+	{
+		"id": "validate-access:call",
+		"lane": "call",
+		"description": "Verify validate-access returns declared outputs [validated-request, accepted-or-refused] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		],
+		"expectedOutputFields": [
+			"validated-request",
+			"accepted-or-refused"
+		]
+	},
+	{
+		"id": "validate-access:failure",
+		"lane": "failure",
+		"description": "Verify validate-access honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	},
+	{
+		"id": "validate-access:failure-revoked-key",
+		"lane": "failure",
+		"description": "Verify validate-access stops with REVOKED_KEY when the signed-computer-report key is in revoked_keys.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	},
+	{
+		"id": "validate-access:failure-unauthorized",
+		"lane": "failure",
+		"description": "Verify validate-access stops with UNAUTHORIZED when there is no authorized access to the scoped project and host.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	},
+	{
+		"id": "validate-access:failure-revision-conflict",
+		"lane": "failure",
+		"description": "Verify validate-access stops with REVISION_CONFLICT when the write revision does not match the current revision.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	},
+	{
+		"id": "validate-access:failure-computer-stopped",
+		"lane": "failure",
+		"description": "Verify validate-access stops with COMPUTER_STOPPED when the scoped computer is stopped.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	},
+	{
+		"id": "validate-access:failure-computer-draining",
+		"lane": "failure",
+		"description": "Verify validate-access stops with COMPUTER_DRAINING when the scoped computer is draining.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signed-computer-report",
+			"computer-mode"
+		]
+	}
+]

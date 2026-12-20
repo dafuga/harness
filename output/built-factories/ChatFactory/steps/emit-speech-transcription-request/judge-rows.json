@@ -1,0 +1,23 @@
+[
+	{
+		"id": "emit-speech-transcription-request:call",
+		"lane": "call",
+		"description": "Verify emit-speech-transcription-request returns declared outputs [speech-transcription-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"unsent-text"
+		],
+		"expectedOutputFields": [
+			"speech-transcription-request"
+		]
+	},
+	{
+		"id": "emit-speech-transcription-request:failure",
+		"lane": "failure",
+		"description": "Verify emit-speech-transcription-request honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

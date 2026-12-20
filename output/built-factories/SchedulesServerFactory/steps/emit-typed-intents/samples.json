@@ -1,0 +1,57 @@
+{
+	"emit-typed-intents:call": {
+		"dueOccurrences": [
+			{
+				"id": "occurrence-20261220-1200",
+				"occurrenceId": "occurrence-20261220-1200",
+				"scheduleId": "schedule-serverfactory-default",
+				"dueAt": "2026-12-20T12:00:00.000Z",
+				"status": "pending"
+			}
+		],
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"receiptId": "lease-receipt-20261220-001",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-issuer"
+		}
+	},
+	"emit-typed-intents:failure": {
+		"dueOccurrences": [
+			{
+				"id": "occurrence-20261220-1200",
+				"occurrenceId": "occurrence-20261220-1200",
+				"scheduleId": "schedule-serverfactory-default",
+				"dueAt": "2026-12-20T12:00:00.000Z",
+				"status": "pending"
+			}
+		],
+		"validatedContext": {
+			"account": "factory-account-1",
+			"accountId": "factory-account-1",
+			"scope": "schedules.serverfactory",
+			"lockOwner": "schedules-lock-owner",
+			"trusted": true,
+			"validatedAt": "2026-12-20T12:00:00.000Z",
+			"now": "2026-12-20T12:00:00.000Z",
+			"nowMs": 1797768000000,
+			"scheduleId": "schedule-serverfactory-default",
+			"occurrenceId": "occurrence-20261220-1200",
+			"expiresAt": "2026-12-20T13:00:00.000Z",
+			"issuedAt": "2026-12-20T11:00:00.000Z",
+			"signature": "sig_9f2c_example",
+			"issuer": "schedules-issuer"
+		}
+	}
+}

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "read-drafts:call",
+		"lane": "call",
+		"description": "Verify read-drafts returns declared outputs [drafts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest",
+			"draftRecords"
+		],
+		"expectedOutputFields": [
+			"drafts"
+		]
+	},
+	{
+		"id": "read-drafts:failure",
+		"lane": "failure",
+		"description": "Verify read-drafts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest",
+			"draftRecords"
+		]
+	}
+]

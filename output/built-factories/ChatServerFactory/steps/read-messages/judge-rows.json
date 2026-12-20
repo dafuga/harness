@@ -1,0 +1,31 @@
+[
+	{
+		"id": "read-messages:call",
+		"lane": "call",
+		"description": "Verify read-messages projects only matching authorized message history and returns declared outputs [messages] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"agent",
+			"task",
+			"history"
+		],
+		"expectedOutputFields": [
+			"messages"
+		]
+	},
+	{
+		"id": "read-messages:failure",
+		"lane": "failure",
+		"description": "Verify read-messages rejects unauthenticated or scope-mismatched history without using samples and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"agent",
+			"task",
+			"history"
+		]
+	}
+]

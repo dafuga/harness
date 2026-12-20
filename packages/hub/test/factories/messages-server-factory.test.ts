@@ -130,3 +130,57 @@ test.each(['failed', 'unconfirmed'] as const)(
 		expect(send).toHaveBeenCalledTimes(1);
 	}
 );
+
+test('rejects unauthorized requests, unsupported methods, missing gateway, malformed inputs, and bad GET payloads', async () => {
+	const { call } = fixture();
+	expect(
+		await (await call(undefined, async () => Response.json({ invalid: true }))).json()
+	).toEqual({ error: 'drafts-unavailable' });
+	const base = 'https://hub.example.test/api/outgoing-drafts';
+	const session = {
+		kind: 'browser' as const,
+		resource: 'projects',
+		idHash: 'fixture',
+		parentHash: null,
+		revokedAt: null,
+		createdAt: now,
+		expiresAt: now + 1000,
+		actor: { id: 'owner', email: 'owner@example.test', name: 'Owner', emailVerified: true as const }
+	};
+	const deps: OutgoingDraftDeps = {
+		ownerId: 'owner',
+		sessions: { resolve: vi.fn().mockResolvedValue(session) },
+		now,
+		fetcher: async () => Response.json([]),
+		gateway: { origin: 'https://tracker.example.test', key }
+	};
+	expect(
+		(
+			await serveOutgoingDrafts(new Request(base), {
+				...deps,
+				sessions: {
+					resolve: vi.fn().mockResolvedValue({ ...session, resource: 'project:other' })
+				}
+			})
+		).status
+	).toBe(403);
+	expect((await serveOutgoingDrafts(new Request(base, { method: 'PUT' }), deps)).status).toBe(405);
+	expect((await serveOutgoingDrafts(new Request(base), { ...deps, gateway: null })).status).toBe(
+		503
+	);
+	expect(
+		(
+			await serveOutgoingDrafts(
+				new Request(base, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: '{'
+				}),
+				deps
+			)
+		).status
+	).toBe(400);
+	expect(await (await call(undefined, async () => Response.json([{ id }]))).json()).toEqual({
+		error: 'drafts-unavailable'
+	});
+});

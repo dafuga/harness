@@ -1,0 +1,65 @@
+[
+	{
+		"id": "report-result:call",
+		"lane": "call",
+		"description": "Verify report-result returns sent, failed, or unconfirmed from the trusted host receipt for the given correlationId without sending again.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"receipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"sent",
+			"failed",
+			"unconfirmed"
+		]
+	},
+	{
+		"id": "report-result:failure",
+		"lane": "failure",
+		"description": "Verify report-result reports failed or unconfirmed, not sent, when the receipt is missing or mismatched for the given correlationId.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"receipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"failed",
+			"unconfirmed"
+		]
+	},
+	{
+		"id": "report-result:transition",
+		"lane": "transition",
+		"description": "Verify report-result transitions reach terminal states sent, failed, or unconfirmed based on the trusted host receipt.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"receipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"sent",
+			"failed",
+			"unconfirmed"
+		]
+	},
+	{
+		"id": "report-result:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the MessagesServerFactory flow through report-result with receipt and correlationId and verify sent, failed, or unconfirmed is reported without a second send.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"receipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"sent",
+			"failed",
+			"unconfirmed"
+		]
+	}
+]

@@ -1,0 +1,265 @@
+{
+	"confirm-host-receipt-and-respond:call": {
+		"sealedResult": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"status": "appended",
+			"operation": "append",
+			"method": "POST",
+			"sinceOrder": 42,
+			"order": 43,
+			"nextOrder": 43,
+			"sealedObject": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"sealedOp": {
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"operation": "append",
+				"method": "POST",
+				"order": 43,
+				"seq": 43,
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			}
+		},
+		"typedIntent": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"type": "append",
+			"kind": "AppendSealedData",
+			"intent": "appendSealedData",
+			"operation": "append",
+			"method": "POST",
+			"sealedChange": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"order": 43,
+			"nextOrder": 43,
+			"predecessor": "prev-hash-000",
+			"expectedPredecessor": "prev-hash-000"
+		},
+		"hostReceipts": [
+			{
+				"receiptId": "host-receipt-001",
+				"host": "sync-host-1",
+				"trusted": true,
+				"verified": true,
+				"status": "accepted",
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000",
+				"order": 43,
+				"seq": 43
+			}
+		]
+	},
+	"confirm-host-receipt-and-respond:failure": {
+		"sealedResult": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"status": "appended",
+			"operation": "append",
+			"method": "POST",
+			"sinceOrder": 42,
+			"order": 43,
+			"nextOrder": 43,
+			"sealedObject": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"sealedOp": {
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"operation": "append",
+				"method": "POST",
+				"order": 43,
+				"seq": 43,
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			}
+		},
+		"typedIntent": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"type": "append",
+			"kind": "AppendSealedData",
+			"intent": "appendSealedData",
+			"operation": "append",
+			"method": "POST",
+			"sealedChange": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"order": 43,
+			"nextOrder": 43,
+			"predecessor": "prev-hash-000",
+			"expectedPredecessor": "prev-hash-000"
+		},
+		"hostReceipts": []
+	},
+	"confirm-host-receipt-and-respond:transition": {
+		"sealedResult": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"status": "appended",
+			"operation": "append",
+			"method": "POST",
+			"sinceOrder": 42,
+			"order": 43,
+			"nextOrder": 43,
+			"sealedObject": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"sealedOp": {
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"operation": "append",
+				"method": "POST",
+				"order": 43,
+				"seq": 43,
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			}
+		},
+		"typedIntent": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"type": "append",
+			"kind": "AppendSealedData",
+			"intent": "appendSealedData",
+			"operation": "append",
+			"method": "POST",
+			"sealedChange": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"order": 43,
+			"nextOrder": 43,
+			"predecessor": "prev-hash-000",
+			"expectedPredecessor": "prev-hash-000"
+		},
+		"hostReceipts": [
+			{
+				"receiptId": "host-receipt-001",
+				"host": "sync-host-1",
+				"trusted": true,
+				"verified": true,
+				"status": "accepted",
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000",
+				"order": 43,
+				"seq": 43
+			}
+		]
+	},
+	"confirm-host-receipt-and-respond:flow-replay": {
+		"sealedResult": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"status": "appended",
+			"operation": "append",
+			"method": "POST",
+			"sinceOrder": 42,
+			"order": 43,
+			"nextOrder": 43,
+			"sealedObject": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"sealedOp": {
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"operation": "append",
+				"method": "POST",
+				"order": 43,
+				"seq": 43,
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			}
+		},
+		"typedIntent": {
+			"accountId": "acct_12345",
+			"actor": "sync-client-1",
+			"syncPath": "/sync/v1/changes",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"type": "append",
+			"kind": "AppendSealedData",
+			"intent": "appendSealedData",
+			"operation": "append",
+			"method": "POST",
+			"sealedChange": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"order": 43,
+			"nextOrder": 43,
+			"predecessor": "prev-hash-000",
+			"expectedPredecessor": "prev-hash-000"
+		},
+		"hostReceipts": [
+			{
+				"receiptId": "host-receipt-001",
+				"host": "sync-host-1",
+				"trusted": true,
+				"verified": true,
+				"status": "accepted",
+				"accountId": "acct_12345",
+				"actor": "sync-client-1",
+				"syncPath": "/sync/v1/changes",
+				"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000",
+				"order": 43,
+				"seq": 43
+			}
+		]
+	}
+}

@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "ComputersPage (v1797762855-ea72)",
+	"artboards": [
+		{ "file": "Desktop.html", "title": "ComputersPage: desktop" },
+		{ "file": "Tablet.html", "title": "ComputersPage: tablet" },
+		{ "file": "Phone.html", "title": "ComputersPage: phone" }
+	]
+}
