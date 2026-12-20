@@ -1,0 +1,103 @@
+[
+	{
+		"id": "validate-paths:call",
+		"lane": "call",
+		"description": "Verify validate-paths returns declared outputs [validatedPaths] for valid validatedRequest, conversations, states, overlayDrawingReferences and paths without running page scripts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		],
+		"expectedOutputFields": [
+			"validatedPaths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:unauthorized-project-or-version",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with UNAUTHORIZED_PROJECT_OR_VERSION when validatedRequest names an unauthorized project or version, reporting the precise reference path.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:path-loop",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with PATH_LOOP when paths contains a loop, reporting the precise looping path without running page scripts.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:missing-path-target",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with MISSING_PATH_TARGET when a path references a missing conversation or state target, reporting the precise reference path.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:absent-drawing",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with ABSENT_DRAWING when overlayDrawingReferences names an absent drawing, reporting the precise reference path.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:missing-compatible-player",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with MISSING_COMPATIBLE_PLAYER when no compatible player exists for the validated request, reporting the precise reference path.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	},
+	{
+		"id": "validate-paths:failure:receipt-mismatch",
+		"lane": "failure",
+		"description": "Verify validate-paths rejects with RECEIPT_MISMATCH when the receipt in validatedRequest does not match the referenced paths, reporting the precise reference path.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"conversations",
+			"states",
+			"overlayDrawingReferences",
+			"paths"
+		]
+	}
+]

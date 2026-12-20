@@ -1,0 +1,116 @@
+[
+	{
+		"id": "resolve-player-and-compute-projection:call",
+		"lane": "call",
+		"description": "Verify resolve-player-and-compute-projection returns declared outputs [projection] for valid inputs, computing kind temporal-design, name and player version, conversations, every state, overlay and path, playback selection from conversation, options and time, and differences versus the prior version.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		],
+		"expectedOutputFields": [
+			"projection"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:call-older-design-compatible-player",
+		"lane": "call",
+		"description": "Verify an older design uses a compatible previously approved player from priorApprovedManifest selected against supportedPlayerVersions, without guessing a missing player version.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		],
+		"expectedOutputFields": [
+			"projection"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-unauthorized-project-or-version",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with UNAUTHORIZED_PROJECT_OR_VERSION when the project or version is not authorized, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-path-loop",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with PATH_LOOP when validatedPaths contain a loop, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-missing-path-target",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with MISSING_PATH_TARGET when a validated path target is missing, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-absent-drawing",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with ABSENT_DRAWING when a required drawing is absent, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-missing-compatible-player",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with MISSING_COMPATIBLE_PLAYER when no compatible previously approved player exists in priorApprovedManifest for supportedPlayerVersions, without guessing a missing player, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	},
+	{
+		"id": "resolve-player-and-compute-projection:failure-receipt-mismatch",
+		"lane": "failure",
+		"description": "Verify resolve-player-and-compute-projection fails with RECEIPT_MISMATCH when priorApprovedManifest does not match validatedPaths, and returns no projection.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedPaths",
+			"priorApprovedManifest",
+			"supportedPlayerVersions"
+		]
+	}
+]

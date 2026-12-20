@@ -1,0 +1,393 @@
+{
+	"validate-paths:call": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2",
+					"path-3",
+					"path-4",
+					"path-5"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			},
+			{
+				"id": "outro",
+				"title": "Outro"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			},
+			{
+				"id": "ended"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			},
+			{
+				"id": "overlay-2",
+				"drawingId": "drawing-2"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			},
+			{
+				"id": "path-3",
+				"from": "details",
+				"to": "playing"
+			},
+			{
+				"id": "path-4",
+				"from": "playing",
+				"to": "outro"
+			},
+			{
+				"id": "path-5",
+				"from": "outro",
+				"to": "ended"
+			}
+		]
+	},
+	"validate-paths:failure:unauthorized-project-or-version": {
+		"validatedRequest": {
+			"project": "project-unauthorized",
+			"version": "v9",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			}
+		]
+	},
+	"validate-paths:failure:path-loop": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "intro"
+			}
+		]
+	},
+	"validate-paths:failure:missing-path-target": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "missing-conversation"
+			}
+		]
+	},
+	"validate-paths:failure:absent-drawing": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			},
+			{
+				"id": "overlay-2",
+				"drawingId": "drawing-missing",
+				"exists": false
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			}
+		]
+	},
+	"validate-paths:failure:missing-compatible-player": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": null,
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-2"
+				],
+				"matches": true
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			}
+		]
+	},
+	"validate-paths:failure:receipt-mismatch": {
+		"validatedRequest": {
+			"project": "project-alpha",
+			"version": "v1",
+			"compatiblePlayer": "player-1",
+			"receipt": {
+				"id": "receipt-1",
+				"pathIds": [
+					"path-1",
+					"path-unknown"
+				],
+				"matches": false
+			}
+		},
+		"conversations": [
+			{
+				"id": "intro",
+				"title": "Intro"
+			},
+			{
+				"id": "details",
+				"title": "Details"
+			}
+		],
+		"states": [
+			{
+				"id": "start"
+			},
+			{
+				"id": "playing"
+			}
+		],
+		"overlayDrawingReferences": [
+			{
+				"id": "overlay-1",
+				"drawingId": "drawing-1"
+			}
+		],
+		"paths": [
+			{
+				"id": "path-1",
+				"from": "intro",
+				"to": "start"
+			},
+			{
+				"id": "path-2",
+				"from": "start",
+				"to": "details"
+			}
+		]
+	}
+}
