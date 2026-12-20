@@ -1,0 +1,101 @@
+[
+	{
+		"id": "confirm-with-host-receipts:call",
+		"lane": "call",
+		"description": "Verify confirm-with-host-receipts consumes matching trusted host receipts for typed intents and returns designToShow, commentThreads, and partsToChange.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		],
+		"expectedOutputFields": [
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "confirm-with-host-receipts:failure-scope-denied",
+		"lane": "failure",
+		"description": "Verify SCOPE_DENIED when a host receipt does not match the scoped typed intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "confirm-with-host-receipts:failure-missing-host-receipt",
+		"lane": "failure",
+		"description": "Verify MISSING_HOST_RECEIPT when a typed intent has no matching trusted host receipt.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "confirm-with-host-receipts:failure-unresolved-comment",
+		"lane": "failure",
+		"description": "Verify UNRESOLVED_COMMENT when a comment thread referenced by a confirmed intent remains unresolved.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "confirm-with-host-receipts:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions after emit-scoped-work-intents reach completed only after host receipts are consumed.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		],
+		"expectedOutputFields": [
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "confirm-with-host-receipts:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared PrototypesFactory flow end-to-end through confirm-with-host-receipts with matching trusted host receipts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipts",
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		],
+		"expectedOutputFields": [
+			"designToShow",
+			"commentThreads",
+			"partsToChange"
+		]
+	}
+]

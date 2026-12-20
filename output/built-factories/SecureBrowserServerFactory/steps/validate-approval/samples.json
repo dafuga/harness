@@ -1,0 +1,64 @@
+{
+	"validate-approval:call": {
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": [
+			"securebrowser.factory.validate-approval"
+		],
+		"signed-approval": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"grant-id": "grant-one-time-001",
+			"one-time": true,
+			"signature": "sig_7f3a9c1e_validated_redacted",
+			"signed-at": "2026-12-20T10:00:00Z"
+		},
+		"correlation-id": "corr-validate-approval-001",
+		"grant-verification": {
+			"verified": true,
+			"one-time": true,
+			"status": "verified",
+			"grant-id": "grant-one-time-001",
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"browser-computer": "online",
+			"host-receipt-id": "receipt-host-001"
+		}
+	},
+	"validate-approval:failure": {
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": [
+			"browser.session.open"
+		],
+		"signed-approval": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.admin",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"grant-id": "grant-one-time-001",
+			"one-time": true,
+			"signature": "sig_7f3a9c1e_validated_redacted",
+			"signed-at": "2026-12-20T10:00:00Z"
+		},
+		"correlation-id": "corr-validate-approval-001",
+		"grant-verification": {
+			"verified": true,
+			"one-time": true,
+			"status": "verified",
+			"grant-id": "grant-one-time-001",
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"correlation-id": "corr-validate-approval-001",
+			"relay-url": "https://relay.securebrowser.example.com/browser/session",
+			"browser-computer": "online",
+			"host-receipt-id": "receipt-host-001"
+		}
+	}
+}

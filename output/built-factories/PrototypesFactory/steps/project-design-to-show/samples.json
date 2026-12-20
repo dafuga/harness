@@ -1,0 +1,141 @@
+{
+	"project-design-to-show:call": {
+		"scopedPlan": {
+			"id": "plan-1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Launch plan",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c1",
+					"status": "resolved",
+					"text": "Looks good"
+				}
+			],
+			"correlationId": "corr-001"
+		},
+		"designVersion": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"requiredScope": "plans:read",
+			"hostReceipt": {
+				"id": "receipt-1",
+				"designVersionId": "dv-1",
+				"status": "received",
+				"correlationId": "corr-001"
+			}
+		},
+		"correlationId": "corr-001"
+	},
+	"project-design-to-show:failure:scope-denied": {
+		"scopedPlan": {
+			"id": "plan-1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Launch plan",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c1",
+					"status": "resolved",
+					"text": "Looks good"
+				}
+			],
+			"correlationId": "corr-001"
+		},
+		"designVersion": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"requiredScope": "designs:publish",
+			"hostReceipt": {
+				"id": "receipt-1",
+				"designVersionId": "dv-1",
+				"status": "received",
+				"correlationId": "corr-001"
+			}
+		},
+		"correlationId": "corr-001"
+	},
+	"project-design-to-show:failure:missing-host-receipt": {
+		"scopedPlan": {
+			"id": "plan-1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Launch plan",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c1",
+					"status": "resolved",
+					"text": "Looks good"
+				}
+			],
+			"correlationId": "corr-001"
+		},
+		"designVersion": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"requiredScope": "plans:read"
+		},
+		"correlationId": "corr-001"
+	},
+	"project-design-to-show:failure:unresolved-comment": {
+		"scopedPlan": {
+			"id": "plan-1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Launch plan",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c1",
+					"status": "resolved",
+					"text": "Looks good"
+				},
+				{
+					"id": "c2",
+					"status": "unresolved",
+					"text": "Please address the onboarding step before showing this design"
+				}
+			],
+			"correlationId": "corr-001"
+		},
+		"designVersion": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"requiredScope": "plans:read",
+			"hostReceipt": {
+				"id": "receipt-1",
+				"designVersionId": "dv-1",
+				"status": "received",
+				"correlationId": "corr-001"
+			}
+		},
+		"correlationId": "corr-001"
+	}
+}

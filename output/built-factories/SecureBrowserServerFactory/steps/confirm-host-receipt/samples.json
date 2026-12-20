@@ -1,0 +1,117 @@
+{
+	"confirm-host-receipt:call": {
+		"protected-browser-intent": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001"
+		},
+		"host-receipt": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"browser-computer": "on",
+			"status": "handed-back",
+			"browser-opened": true,
+			"handed-back": true
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"confirm-host-receipt:refused-action": {
+		"protected-browser-intent": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001"
+		},
+		"host-receipt": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"browser-computer": "on",
+			"status": "handed-back",
+			"browser-opened": true,
+			"handed-back": true
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"confirm-host-receipt:failure": {
+		"protected-browser-intent": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001"
+		},
+		"host-receipt": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-mismatch-001",
+			"browser-computer": "on",
+			"status": "handed-back",
+			"browser-opened": true,
+			"handed-back": true
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"confirm-host-receipt:transition": {
+		"protected-browser-intent": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001"
+		},
+		"host-receipt": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"browser-computer": "on",
+			"status": "handed-back",
+			"browser-opened": true,
+			"handed-back": true
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	},
+	"confirm-host-receipt:flow-replay": {
+		"protected-browser-intent": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"scope": "securebrowser.factory.validate-approval",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001"
+		},
+		"host-receipt": {
+			"actor": "operator.alice@example.com",
+			"account": "acct-secure-browser-001",
+			"authorized-scope": "securebrowser.factory.validate-approval",
+			"correlation-id": "corr-validate-approval-001",
+			"browser-computer": "on",
+			"status": "handed-back",
+			"browser-opened": true,
+			"handed-back": true
+		},
+		"actor": "operator.alice@example.com",
+		"account": "acct-secure-browser-001",
+		"authorized-scope": "securebrowser.factory.validate-approval",
+		"correlation-id": "corr-validate-approval-001"
+	}
+}
