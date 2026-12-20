@@ -1,6 +1,10 @@
 import type { XFeedSource } from '../../services/agents-providers/x-feed-service/xFeed.types';
-
-export const MEDIA_READ_CONTRACT_VERSION = 1 as const;
+import type { MEDIA_READ_CONTRACT_VERSION } from './mediaReadContracts';
+export {
+	MEDIA_READ_CONTRACT_VERSION,
+	X_READ_LIMITS,
+	YOUTUBE_READ_LIMITS
+} from './mediaReadContracts';
 
 export type MediaReadProvider = 'x' | 'youtube';
 export type MediaReadOperation =
@@ -31,20 +35,6 @@ export interface ProviderReadLimits {
 	minCooldownMs: number;
 	maxConcurrentPerScope: number;
 }
-
-export const X_READ_LIMITS: Readonly<ProviderReadLimits> = Object.freeze({
-	maxPageSize: 50,
-	cacheTtlMs: 5 * 60_000,
-	minCooldownMs: 60_000,
-	maxConcurrentPerScope: 1
-});
-
-export const YOUTUBE_READ_LIMITS: Readonly<ProviderReadLimits> = Object.freeze({
-	maxPageSize: 30,
-	cacheTtlMs: 10 * 60_000,
-	minCooldownMs: 30_000,
-	maxConcurrentPerScope: 1
-});
 
 export interface MediaPaginationRequest {
 	cursor?: string;

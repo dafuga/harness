@@ -3,19 +3,14 @@ import { readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { trackerMuseAuthPath } from './trackerMuseKeyPath';
+import type { TrackerMuseTaskLike } from './trackerMuseKey.types';
+
+export type { TrackerMuseTaskLike };
 
 export const trackerMuseKeyHold = 'Tracker host does not have the Muse API key';
 
 const museModelPattern = /\b(?:muse-[a-z0-9]|ember)\b/i;
 const museBriefPattern = /\b(?:muse-(?:ember|spark)\b|ember\b|muse(?:\s+api)?\s+key\b)/i;
-
-export interface TrackerMuseTaskLike {
-	title?: string | null;
-	notes?: string | null;
-	brief?: string | null;
-	model?: string | null;
-	explicit_model?: string | null;
-}
 
 /** Default 0600 Muse API key path (`~/.config/muse/meta-api-key`). Never log or return its contents. */
 export function defaultMuseKeyPath(home: string = homedir()): string {

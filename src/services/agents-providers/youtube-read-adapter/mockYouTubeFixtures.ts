@@ -1,28 +1,11 @@
+import type { YouTubeRecommendation } from '../../../core/agents-providers/mediaReadContracts.types';
 import type {
-	YouTubeCaptionProvenance,
-	YouTubeRecommendation
-} from '../../../core/agents-providers/mediaReadContracts.types';
+	MockCaptionTrack,
+	MockYouTubeRawItem,
+	YouTubeMockCase
+} from './mockYouTubeFixtures.types';
 
-export type YouTubeMockCase =
-	| 'ok'
-	| 'empty'
-	| 'malformed'
-	| 'consent-required'
-	| 'signed-out'
-	| 'throttled';
-
-export interface MockCaptionTrack {
-	language: string;
-	provenance: YouTubeCaptionProvenance;
-	text: string;
-}
-
-export interface MockYouTubeRawItem {
-	videoId: string;
-	title: string;
-	channel: string;
-	publishedAt?: string;
-}
+export type { MockCaptionTrack, MockYouTubeRawItem, YouTubeMockCase };
 
 export const MOCK_YOUTUBE_RECOMMENDATIONS_BY_ACCOUNT: Readonly<
 	Record<string, readonly MockYouTubeRawItem[]>

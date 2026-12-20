@@ -12,6 +12,7 @@ import type {
 	TrackerManagedCommand,
 	TrackerManagedProfiles
 } from './trackerManagedHostLauncher.types';
+import type { GeminiProbeOutcome } from './trackerManagedGeminiCommand.types';
 
 export function trackerGeminiCommand(
 	native: NonNullable<TrackerManagedProfiles['native']>,
@@ -64,8 +65,6 @@ export function withGeminiTrustedWorkspace(
 const geminiModelCacheTtlMs = 60_000;
 const geminiProbeTimeoutMs = 12_000;
 const geminiModelCache = new Map<string, { models: ReadonlySet<string>; expiresAt: number }>();
-
-type GeminiProbeOutcome = 'available' | 'unavailable' | 'timed-out' | 'error';
 
 export async function trackerGeminiLaunchRejection(
 	command: TrackerManagedCommand,

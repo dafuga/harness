@@ -5,15 +5,9 @@ import type {
 	QaTrackerItem,
 	QaTrackerNotes
 } from '../../core/agents-providers/qaSync.types';
-import type { TrackerNoteAdapterConfig } from './TrackerNoteAdapter.types';
+import type { CommentTarget, TrackerNoteAdapterConfig } from './TrackerNoteAdapter.types';
 
 const itemId = /^[a-z0-9]{6,12}$/;
-interface CommentTarget {
-	status: string;
-	blocked_reason?: string | null;
-	runs: { state: string; ended_at: number | null; node?: string; tmux?: string }[];
-	notes_log: { at: string; text: string }[];
-}
 
 /** Routes human QA comments to Tracker and alerts its Chief of Staff inbox. */
 export class TrackerNoteAdapter implements QaTrackerNotes {

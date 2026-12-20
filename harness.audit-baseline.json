@@ -1,5 +1,5 @@
 {
-	"seal": "673fe30a64c7c217f9da830f15750af6f3c23e6bccd52b3d25c16a71467cb893",
+	"seal": "359603ddb3662daed4f7c72c73c8d8cd1d6851d7f613b64c68c41ab947af3981",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4443,26 +4443,6 @@
 			"value": 222
 		},
 		{
-			"path": "src/adapters/agents-providers/TrackerNoteAdapter.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CommentTarget to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerFinishedRunProcesses.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CommandProcessRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerFinishedRunProcesses.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ManagedRunReceiptHint to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move GeminiProbeOutcome to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4769,36 +4749,6 @@
 			"value": 231
 		},
 		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeReuse.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Component to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeReuse.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Plans to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypeBundle to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypeDesign to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeSchema.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PrototypePage to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/planning-collaboration/design-command/prototypeTemporal.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Scenario to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4806,19 +4756,9 @@
 		},
 		{
 			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move HostWorkTiming to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 224
-		},
-		{
-			"path": "src/core/agents-providers/mediaReadContracts.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
+			"value": 223
 		},
 		{
 			"path": "src/index.ts",
@@ -4851,35 +4791,10 @@
 			"value": 228
 		},
 		{
-			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CallContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ResolvedConfig to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 245
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LiveDecisionsOptions to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RawDecisionsPayload to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/agents-providers/tracker-dispatcher-service/launchEligibility.ts",
@@ -4892,21 +4807,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 228
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move MockCaptionTrack to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move MockYouTubeRawItem to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/services/agents-providers/youtube-read-adapter/mockYouTubeFixtures.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move YouTubeMockCase to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "src/services/projects-sessions/TrackerLocalApiService.ts",
@@ -5275,16 +5175,6 @@
 			"subject": "Utility files should export \"checkExecutionContext\"."
 		},
 		{
-			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CheckExecutionContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move CheckExecutionContextKind to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/utils/projects-sessions/normalizeTrackerItemFields.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5296,24 +5186,9 @@
 			"subject": "Utility files should export \"trackerBlockedWait\"."
 		},
 		{
-			"path": "src/utils/projects-sessions/trackerBlockedWait.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerBlockedWait to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
 			"rule": "function-name-pattern",
 			"subject": "Utility files should export \"trackerMuseKey\"."
-		},
-		{
-			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TrackerMuseTaskLike to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "src/validators/accounts-access/VaultManagementValidator.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move VaultManagementResponse to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/adapters/execution-runtimes/container-browser.test.ts",
