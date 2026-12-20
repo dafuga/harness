@@ -1,3 +1,4 @@
+import { hubAgentGateway } from './HubAgentGateway';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { HubApiController } from '../../routes/api/[...path]/hub-api-controller/HubApiController';
@@ -33,7 +34,8 @@ export async function serveHubApiGateway({
 	request,
 	platform
 }: HubApiFactoryEvent): Promise<Response> {
-	const config = hubEnvConfig(mergeEnv(platform));
+	const bindings = mergeEnv(platform);
+	const config = hubEnvConfig(bindings);
 	const limited = await hubRateLimit({
 		request,
 		db: config.DB,
@@ -48,7 +50,12 @@ export async function serveHubApiGateway({
 			}
 		)
 	);
-	return limited ?? new HubApiController(hubRuntime(config)).handle(request);
+	if (limited) return limited;
+	const runtime = hubRuntime(config);
+	// A control-only peer must never advertise general project execution.
+	if (/^\/api\/projects\/[^/]+\/agent$/.test(new URL(request.url).pathname))
+		runtime.agent = hubAgentGateway(bindings.HARNESS_TRACKER_AGENT_GATEWAY, runtime.projectOwnerId);
+	return new HubApiController(runtime).handle(request);
 }
 
 /** PersonalApiFactory handler for /api/hub-personal. */

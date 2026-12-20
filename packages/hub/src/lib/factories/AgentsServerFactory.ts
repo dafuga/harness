@@ -98,7 +98,7 @@ function matches(intent: Intent, result: z.infer<typeof receipt>, minPosition: n
 const control = z.strictObject({
 	method: z.enum(['pauseRun', 'resumeRun', 'runStatus']),
 	requestId: z.string().uuid(),
-	input: z.strictObject({ runId })
+	input: z.strictObject({ runId, position: safePosition.optional() })
 });
 export function controlPayload(body: unknown) {
 	return control.safeParse(body).data?.input;
@@ -120,6 +120,7 @@ const statusCodes = new Map<string, number>([
 
 /** Existing executors keep their original start protocol. New controls require a scoped executor. */
 export async function agentControl(port: HubAgentPort, input: Execution, requestId: unknown) {
+	if (port.control && typeof requestId === 'string') return port.control(input, requestId);
 	const action = actions.get(input.method);
 	if (!action || (action === 'start' && !port.runScope)) return null;
 	if (!port.runScope || typeof requestId !== 'string')

@@ -213,9 +213,12 @@ test('overlapping retries coalesce identical payloads and reject conflicting pay
 		input: Object.fromEntries(Object.entries(start.input).reverse())
 	};
 	const conflict = { ...start, input: { ...start.input, text: 'Different prompt' } };
-	const requests = [f.handle(start, port), f.handle(reordered, port), f.handle(conflict, port)];
+	// Projection reads can resolve out of order. Establish the winning payload before racing a conflict.
+	const requests = [f.handle(start, port), f.handle(reordered, port)];
 	try {
 		await vi.waitFor(() => expect(port.execute).toHaveBeenCalledTimes(1));
+		requests.push(f.handle(conflict, port));
+		await requests[2];
 	} finally {
 		finish();
 	}

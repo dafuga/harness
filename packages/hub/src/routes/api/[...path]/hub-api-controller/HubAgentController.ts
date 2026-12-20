@@ -30,9 +30,13 @@ export class HubAgentController {
 			return hubHttp({ error: 'origin-denied' }, 403);
 		const body = await hubBody(request),
 			method = String(body.method);
+		if (executor.control && !controlMethods.has(method))
+			return hubHttp({ error: 'executor-offline' }, 503);
 		const payload = await this.payload(method, body);
 		const authorize = async () => {
-			await this.authorize();
+			const current = await this.authorize();
+			if (executor.control && (current.role !== 'owner' || current.ownerId !== actor.id))
+				return hubFail('forbidden');
 		};
 		await authorize();
 		const input = { project, actor, method, payload, authorize };
