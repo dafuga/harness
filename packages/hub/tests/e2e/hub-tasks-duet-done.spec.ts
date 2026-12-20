@@ -58,12 +58,11 @@ async function checkScopedBoard(page: Page, viewport: string) {
 	await reply.press('Enter');
 	await expect(page.getByText('Tracker actions are unavailable for this task.')).toBeVisible();
 	await expect(reply).toHaveValue('Private draft');
-	if (viewport === 'mobile') {
-		await page.keyboard.press('Escape');
-		await expect(reply).toHaveCount(0);
-	}
-	await board.locator('[data-scope="work"]').click();
+	await board.getByRole('button', { name: 'Back to tasks' }).click();
 	await expect(reply).toHaveCount(0);
+	await board.locator('[data-scope="work"]').click();
+	await expect(board.getByText(title)).toHaveCount(0);
+	await expect(board.getByText(work).first()).toBeVisible();
 	expect(fixture.sent).toEqual([]);
 }
 
