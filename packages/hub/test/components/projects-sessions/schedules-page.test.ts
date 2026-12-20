@@ -122,3 +122,14 @@ test('SchedulesPage places primary New reminder above list and guards dialog act
 	expect(builtSource).toContain('if (!draft) acted.set(item.key, item.reminder.at)');
 	expect(builtSource).toContain('scope={selectedScope ?? scope}');
 });
+test('Hub URLs cannot switch Tasks or Schedules to the retired page implementations', () => {
+	for (const [bridge, current, obsolete] of [
+		['HubBuiltTasksDuet', 'TasksPage', 'HubTasksDuetPage'],
+		['HubBuiltReminders', 'SchedulesPage', 'HubRemindersPage']
+	]) {
+		const source = readFileSync(`src/components/projects-sessions/${bridge}.svelte`, 'utf8');
+		expect(source).toContain(`<${current}`);
+		expect(source).not.toContain(`${obsolete}.svelte`);
+		expect(source).not.toContain("get('hub')");
+	}
+});
