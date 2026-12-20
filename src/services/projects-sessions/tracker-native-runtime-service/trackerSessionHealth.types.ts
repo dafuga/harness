@@ -16,6 +16,8 @@ export interface TrackerSessionHealthIssue {
 	identity: string;
 	recover?: boolean;
 	blockReason?: string;
+	/** In progress with no managed run, brief, or session binding, and no intentional hold. */
+	unbound?: boolean;
 }
 
 export interface TrackerSessionHealthSnapshot {

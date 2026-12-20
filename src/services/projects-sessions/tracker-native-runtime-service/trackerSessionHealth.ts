@@ -201,10 +201,11 @@ function missingDisposition({
 	aged: boolean;
 	hasBrief: boolean;
 	hold: string | null;
-}) {
+}): { recover: boolean; blockReason?: string; unbound?: boolean } {
 	if (localActive || !aged) return { recover: false };
 	if (hold) return { recover: false, blockReason: hold };
-	if (!hasBrief) return { recover: false, blockReason: 'No launch brief is available' };
+	if (!hasBrief)
+		return { recover: false, blockReason: 'No launch brief is available', unbound: true };
 	return { recover: true };
 }
 
