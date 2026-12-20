@@ -99,6 +99,11 @@
 		gap: var(--hx-space-8) var(--hx-space-16);
 	}
 
+	/* Keep the feedback action beside its prompt, clear of the floating chat controls. */
+	.settings :global(.feedback) {
+		justify-content: flex-start;
+	}
+
 	.settings :global(.hh-notify) {
 		justify-content: space-between;
 	}
