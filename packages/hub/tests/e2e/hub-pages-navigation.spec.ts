@@ -143,7 +143,7 @@ for (const size of sizes) {
 
 		test('a versioned project part opens its prototype', async ({ page }) => {
 			const region = await navigate(page, 'Projects');
-			await region.getByRole('button', { name: 'Harness', exact: true }).click();
+			await region.getByRole('button', { name: 'Harness · Shared', exact: true }).click();
 			await region.getByText('Welcome', { exact: true }).click();
 			await region.getByRole('button', { name: 'Open prototype' }).click();
 			const modal = page.getByRole('dialog', { name: 'hub.page.welcome' });
