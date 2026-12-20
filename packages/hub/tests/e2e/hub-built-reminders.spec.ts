@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { homeClock } from './hub-home-fixture-data';
 import { hubHomeFixture } from './hub-home-fixture';
+import type { HomeReminder } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { snoozeChoices } from '../../../reports/src/lib/projects-sessions/hub-home/reminderTimes';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
@@ -25,7 +26,7 @@ const reminders = [
 	{ itemId: 'w-1', title: 'Send the sample invoice', project: 'sample-hub', at: armed(26) },
 	{ itemId: 'w-2', title: 'Review the sample release', project: 'sample-chain', at: armed(90) }
 ]
-	.map((entry) => ({ ...base, ...entry, group: 'work' as const }))
+	.map<HomeReminder>((entry) => ({ ...base, ...entry, group: 'work' }))
 	.concat(
 		[
 			{ itemId: 'p-0', title: 'Water the sample plant', at: armed(-1), repeats: 'Weekly' },
@@ -51,6 +52,23 @@ const rows = (page: Page) =>
 	page.locator('[data-harness-component="schedules-page"] [data-harness-component="list-row"]');
 const row = (page: Page, title: string) => rows(page).filter({ hasText: title });
 
+async function expectReminderLayout(page: Page, size: keyof typeof sizes) {
+	for (const item of await rows(page).all()) {
+		const title = (await item.locator('[data-action="open"]').boundingBox())!;
+		const snooze = item.getByRole('button', { name: 'Snooze' });
+		const done = item.getByRole('button', { name: 'Done' });
+		const left = (await snooze.boundingBox())!;
+		const right = (await done.boundingBox())!;
+		expect(left.y).toBeCloseTo(right.y, 0);
+		expect(left.x + left.width).toBeLessThanOrEqual(right.x);
+		expect(right.x + right.width).toBeLessThanOrEqual(sizes[size].width);
+		if (size !== 'phone') {
+			expect(left.x).toBeGreaterThanOrEqual(title.x + title.width);
+			expect(left.y + left.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
+		}
+	}
+}
+
 for (const size of ['compact', 'desktop', 'tablet', 'phone'] as const) {
 	test(`built Reminders page lists live reminders and its buttons act (${size})`, async ({
 		page
@@ -72,20 +90,7 @@ for (const size of ['compact', 'desktop', 'tablet', 'phone'] as const) {
 		const width = await page.evaluate(() => document.documentElement.scrollWidth);
 		expect(width).toBeLessThanOrEqual(sizes[size].width);
 		await shot(page, `${size}-list`);
-		for (const item of await rows(page).all()) {
-			const title = (await item.locator('[data-action="open"]').boundingBox())!;
-			const snooze = item.getByRole('button', { name: 'Snooze' });
-			const done = item.getByRole('button', { name: 'Done' });
-			const left = (await snooze.boundingBox())!;
-			const right = (await done.boundingBox())!;
-			expect(left.y).toBeCloseTo(right.y, 0);
-			expect(left.x + left.width).toBeLessThanOrEqual(right.x);
-			expect(right.x + right.width).toBeLessThanOrEqual(sizes[size].width);
-			if (size !== 'phone') {
-				expect(left.x).toBeGreaterThanOrEqual(title.x + title.width);
-				expect(left.y + left.height / 2).toBeCloseTo(title.y + title.height / 2, 0);
-			}
-		}
+		await expectReminderLayout(page, size);
 
 		await row(page, 'Charge the sample camera')
 			.getByRole('button', { name: 'Charge the sample camera' })
