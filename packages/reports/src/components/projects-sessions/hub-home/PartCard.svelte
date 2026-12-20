@@ -18,9 +18,12 @@
 			/>{/if}
 		<hx-span class="tags"
 			><hx-span>{part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)}</hx-span
-			><StatusLabel state={part.status} /></hx-span
+			><StatusLabel state={part.status} />
+			{#if part.work?.queued}<hx-span class="queued">{part.work.queued} queued</hx-span
+				>{/if}</hx-span
 		>
 		<hx-strong>{part.title}</hx-strong><hx-span class="sub">{part.id}</hx-span>
+		{#if part.work?.running}<hx-span class="sub">{part.work.running} running now</hx-span>{/if}
 	</hx-summary>
 	{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
 	{#if part.contract || part.usedBy?.length}
@@ -36,6 +39,9 @@
 </hx-details>
 
 <style>
+	.queued {
+		color: var(--oh-warn);
+	}
 	button {
 		font: inherit;
 		background: var(--oh-line);

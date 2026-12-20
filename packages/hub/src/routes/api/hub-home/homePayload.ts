@@ -146,7 +146,17 @@ const snapshot = z.object({
 			z.object({
 				name: short,
 				state: z.enum(['needs-you', 'blocked', 'active', 'quiet', 'done']),
-				needsYou: unsigned
+				needsYou: unsigned,
+				partWork: z
+					.array(
+						z.object({
+							id: z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,63}$/),
+							running: unsigned,
+							queued: unsigned
+						})
+					)
+					.max(100)
+					.optional()
 			})
 		)
 		.optional(),
