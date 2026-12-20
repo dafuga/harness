@@ -74,9 +74,23 @@ async function mountPersonalMock(page: Page) {
 	return store;
 }
 
-async function assertPageTitle(page: Page, name: string) {
+async function assertPageTitle(page: Page, name: string, phone: boolean) {
 	const title = page.getByRole('heading', { level: 1, name, exact: true });
-	await expect(title).toHaveCount(1);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+	await expect(title).toBeVisible();
+	await expect(
+		page.locator('.hs-main').getByText(name, { exact: true }).filter({ visible: true })
+	).toHaveCount(1);
+	const toolbar = page.locator('.hs-page-head');
+	await expect(toolbar.getByRole('heading', { level: 1 })).toHaveCount(phone ? 1 : 0);
+	if (phone) {
+		const disclosure = page.getByText('How this page is made');
+		await expect(disclosure).toBeVisible();
+		const bottom = await title.evaluate((node) => node.getBoundingClientRect().bottom);
+		expect(bottom).toBeLessThanOrEqual(
+			await disclosure.evaluate((node) => node.getBoundingClientRect().top)
+		);
+	}
 	await expect(title).toBeInViewport({ ratio: 1 });
 	await expect(title).toHaveCSS('clip-path', 'none');
 }
@@ -103,7 +117,13 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 			await page.evaluate(() => document.fonts.ready);
 			await shot(page, `${route}-header-${size}`, false);
-			await assertPageTitle(page, title);
+			await assertPageTitle(page, title, size === 'phone');
+			if (size === 'phone') {
+				for (const width of [641, 640]) {
+					await page.setViewportSize({ width, height: SIZES.phone.height });
+					await assertPageTitle(page, title, width === 640);
+				}
+			}
 			await assertNoOverflow(page);
 		});
 	}

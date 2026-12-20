@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T03:33:23.230Z","name":"xgpzv7","goal":"Show one accessible Tasks or Schedules title in the phone toolbar above the disclosure and keep wider headings in place.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T03:33:47.028Z","loop":"xgpzv7","step":"spec","evidence":"On Tasks and Schedules at 390px the title must be in the toolbar before How this page is made. Keep the inline title on wider screens."}
+{"event":"step.completed","timestamp":"2026-12-20T03:34:04.718Z","loop":"xgpzv7","step":"coverage","evidence":"Hub page header cases only check named heading count and clipping. Check all accessible h1s, toolbar membership, disclosure geometry and breakpoint changes."}
