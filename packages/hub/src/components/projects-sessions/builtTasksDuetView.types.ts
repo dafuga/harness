@@ -69,6 +69,8 @@ export interface HubBuiltTasksDuetProps {
 	scope: HubScope;
 	now: number;
 	send: SendHomeChat;
+	/** Stable per signed-in account and connection. Replace on reconnect, unset on disconnect. */
+	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;
 	createTask?: (request: { scope: HubArea; text: string }) => Promise<boolean>;
 	receipt?: (id: string) => Promise<HomeChatReceipt>;
 	splitWorkPersonal?: boolean;
