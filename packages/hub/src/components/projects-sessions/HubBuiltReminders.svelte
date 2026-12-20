@@ -7,8 +7,6 @@
 	import SchedulesPage from './SchedulesPage.svelte';
 	import { tick } from 'svelte';
 	import HubHomeReminderDetail from '$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte';
-	import HubNewReminderDialog from '$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte';
-	import { todayIso } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
 	import { jobCommand } from '../../lib/factories/SchedulesFactory';
 	import type {
 		HomeRun,
@@ -25,15 +23,11 @@
 		scope,
 		now,
 		send,
-		receipt,
-		createReminder
+		receipt
 	}: HubBuiltRemindersProps = $props();
 	const allItems = $derived(views.scheduleReminders({ live: reminders, stored, scope, now }));
 	let detail = $state.raw<BuiltReminderItem | null>(null);
 	let trigger: HTMLElement | null = null;
-	let creating = $state(false);
-	let selectedDate = $state<string>();
-	let selectedScope = $state<HubBuiltRemindersProps['scope']>();
 	const saveReminder = views.reminderCreator(
 		(m) => send(m),
 		(id) => receipt(id)
@@ -118,11 +112,6 @@
 			busy = false;
 		}
 	}
-	function newReminder(_event: MouseEvent, date?: string, nextScope?: typeof scope) {
-		selectedDate = date;
-		selectedScope = nextScope;
-		creating = true;
-	}
 	const statusTitle = $derived(
 		allItems.find((item) => item.key === status?.key)?.title ??
 			runs?.find((job) => jobKey(job) === status?.key)?.title
@@ -147,7 +136,6 @@
 	{jobTapped}
 	{jobDisabled}
 	open={show}
-	onNewReminder={createReminder || reminders !== null ? newReminder : undefined}
 	{actionable}
 	done={(item) => void tap(item)}
 />
@@ -167,15 +155,6 @@
 		change={changeReminder}
 		tap={(until) => detail && void tap(detail, until)}
 		close={() => void closeDetail()}
-	/>
-{/if}
-
-{#if creating}
-	<HubNewReminderDialog
-		scope={selectedScope ?? scope}
-		date={selectedDate ?? todayIso(now)}
-		onSubmit={createReminder ?? saveReminder}
-		onClose={() => ((creating = false), (selectedScope = undefined))}
 	/>
 {/if}
 

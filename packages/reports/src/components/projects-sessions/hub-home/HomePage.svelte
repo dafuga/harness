@@ -82,10 +82,7 @@
 				: ''}</hx-h2
 		>
 		<hx-p
-			>{data.needs}
-			{data.needs === 1 ? 'task needs' : 'tasks need'} you · {data.due}
-			{data.due === 1 ? 'reminder' : 'reminders'} due{#if data.runningCount !== null}
-				· {data.runningCount} running{/if}</hx-p
+			>{`${data.needs} ${data.needs === 1 ? 'task needs' : 'tasks need'} you · ${data.due} ${data.due === 1 ? 'reminder' : 'reminders'} due${data.runningCount !== null ? ` · ${data.runningCount} running` : ''}`}</hx-p
 		>
 	</hx-div>
 	<hx-div class="oh-tiles">

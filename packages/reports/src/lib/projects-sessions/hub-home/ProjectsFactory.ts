@@ -1,3 +1,4 @@
+import { formatProjectName } from './projectDisplayName';
 import { measurements } from './ProjectsFactory.types';
 import { initialProjectPlans } from './PlansFactory';
 import { mergeProjects } from './prototypeReview';
@@ -150,7 +151,9 @@ function baseChoices(view: HomeView, catalog: boolean) {
 			.map((row) => ({
 				key: 'tracker:' + row.name,
 				project: undefined,
-				label: names.has(row.name.trim().toLowerCase()) ? row.name + ' · Tracker' : row.name,
+				label: names.has(row.name.trim().toLowerCase())
+					? formatProjectName(row.name) + ' · Tracker'
+					: formatProjectName(row.name),
 				tracker: { ...row, counts: work.get(row.name) }
 			}))
 	];

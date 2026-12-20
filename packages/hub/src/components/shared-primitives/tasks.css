@@ -289,6 +289,22 @@
 		color: var(--ink2);
 		white-space: nowrap;
 	}
+	.pill.info {
+		background: color-mix(in srgb, var(--info) 14%, transparent);
+		color: var(--info);
+	}
+	.pill.warn {
+		background: color-mix(in srgb, var(--warn) 15%, transparent);
+		color: var(--warn);
+	}
+	.pill.ok {
+		background: color-mix(in srgb, var(--ok) 14%, transparent);
+		color: var(--ok);
+	}
+	.pill.gold {
+		background: var(--gold-soft);
+		color: var(--accent);
+	}
 	.dot {
 		width: 8px;
 		height: 8px;

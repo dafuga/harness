@@ -5,6 +5,7 @@ import type {
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { reminderGroups } from '$reports/lib/projects-sessions/hub-home/reminderGroups';
+import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 import { reminderShortTitle } from '$reports/lib/projects-sessions/hub-home/reminderShortTitle';
 import type { NewReminderInput } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
 import {
@@ -41,7 +42,9 @@ function toItem(reminder: HomeReminder, live: boolean, now: number): BuiltRemind
 		live,
 		title: reminderShortTitle(reminder.title),
 		dueLabel: next.label,
-		sourceLabel: [reminder.project, reminder.repeats, next.deadline].filter(Boolean).join(' · '),
+		sourceLabel: [formatProjectName(reminder.project), reminder.repeats, next.deadline]
+			.filter(Boolean)
+			.join(' · '),
 		dueNow: next.due
 	};
 }

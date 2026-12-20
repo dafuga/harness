@@ -17,6 +17,14 @@
 	}: { p: Platform; rows: Placement[]; choose?: () => void; children?: import('svelte').Snippet } =
 		$props();
 	const release = $derived(platformRelease(p));
+	function statusTone(status: string) {
+		const s = status.trim().toLowerCase();
+		if (s === 'live') return 'ok';
+		if (s === 'not set up') return 'muted';
+		if (s === 'release unknown' || s === 'beta' || s === 'in review' || s === 'not built')
+			return 'warn';
+		return 'neutral';
+	}
 </script>
 
 <hx-article class="pf-box" data-part="PlatformCard">
@@ -39,7 +47,7 @@
 				><hx-strong>{p.name}</hx-strong><hx-span>{p.technology}</hx-span></hx-button
 			>
 		{:else}<hx-h2>{p.name}</hx-h2>{/if}
-		<hx-span class="pd-pill">{p.status}</hx-span>
+		<hx-span class="pd-pill" data-tone={statusTone(p.status)}>{p.status}</hx-span>
 	</hx-div>
 	{#snippet version()}
 		{#if release.version}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 import type { DuetTaskItem } from '../../built/components/tasks-duet/duetTasks.types';
 import { builtTasksDuetView } from '../../components/projects-sessions/builtTasksDuetView';
 import type {
@@ -65,7 +66,7 @@ export function taskColumn(task: DuetTaskItem): (typeof taskColumns)[number][0] 
 }
 
 export function projectName(task: DuetTaskItem) {
-	return task.project?.trim() || (task.scope === 'personal' ? 'Personal' : 'Work');
+	return formatProjectName(task.project) || (task.scope === 'personal' ? 'Personal' : 'Work');
 }
 
 export function filterTaskBoard(tasks: DuetTaskItem[], project: string | null, query: string) {
