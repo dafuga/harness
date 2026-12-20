@@ -49,19 +49,21 @@ test('scopes the published view and distinguishes missing data from empty schedu
 		recurring: true,
 		paused: true
 	};
+	const late = { ...job, id: 'late', paused: false };
 	const home = {
 		...payload,
 		agents: [],
+		overdue: [late, { ...late, id: 'once-late', recurring: false }],
 		scheduled: [job, { ...job, id: 'once', recurring: false }]
 	};
 	await storeHome(deps.bucket!, OWNER.id, home, deps.now);
 	expect(await (await serveSchedules(request(owner), deps)).json()).toEqual({
 		reminders: null,
-		jobs: [job]
+		jobs: [job, late]
 	});
 	await storeHome(deps.bucket!, OWNER.id, { ...home, reminders: [personal, work] }, deps.now);
 	const read = async (scope: string) =>
 		(await serveSchedules(request({ bearer: await f.native() }, '?scope=' + scope), deps)).json();
 	expect(await read('personal')).toEqual({ reminders: [personal], jobs: [] });
-	expect(await read('work')).toEqual({ reminders: [work], jobs: [job] });
+	expect(await read('work')).toEqual({ reminders: [work], jobs: [job, late] });
 });

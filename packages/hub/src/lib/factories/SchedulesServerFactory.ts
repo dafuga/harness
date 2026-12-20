@@ -48,7 +48,10 @@ function scheduleResponse(
 	const reminders =
 		home.reminders?.filter((row) => scope === 'both' || (row.group ?? 'personal') === scope) ??
 		null;
-	const jobs = scope === 'personal' ? [] : home.scheduled.filter((row) => row.recurring);
+	const jobs =
+		scope === 'personal'
+			? []
+			: [...home.scheduled, ...(home.overdue ?? [])].filter((row) => row.recurring);
 	return Response.json({ reminders, jobs }, { headers });
 }
 

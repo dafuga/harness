@@ -1,5 +1,4 @@
-import { runRecurringJob } from '../../../../tracker-hub/src/lib/projects-sessions/timers/recurringJob';
-import { runRemindersJob } from '../../../../tracker-hub/src/lib/projects-sessions/timers/remindersJob';
+import { runScheduleJobs } from '../../../../tracker-hub/src/lib/projects-sessions/timers/TrackerHubTimerDispatcher';
 import type { ScheduleTimerBinding } from './SchedulesServerFactory.types';
 
 /**
@@ -18,9 +17,7 @@ export function createSchedulesTimer(binding: ScheduleTimerBinding) {
 		running = true;
 		try {
 			const deps = { sql: storage.sql, store, fence, now };
-			const recurring = await runRecurringJob({ ...deps, sink: sinks.process }, firstCounter);
-			const reminders = await runRemindersJob({ ...deps, sink: sinks.reminders });
-			return { recurring, reminders };
+			return await runScheduleJobs(deps, sinks, firstCounter);
 		} finally {
 			running = false;
 		}
