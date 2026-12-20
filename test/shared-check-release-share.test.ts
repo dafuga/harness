@@ -1,0 +1,105 @@
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { planCheck } from '../scripts/run-checks';
+import {
+	clearReleaseClaims,
+	releaseClaims,
+	runClaimedShards
+} from '../scripts/shared-checks/checkReleaseClaims';
+import { partialRelease, planReleaseShards } from '../scripts/shared-checks/checkReleasePlan';
+import { joinReleaseHosts, type HostResult } from '../scripts/shared-checks/checkReleaseShare';
+import type { CheckPlan } from '../scripts/shared-checks/sharedCheck.types';
+import { withTempDir } from './support/temporary';
+
+const share = '11111111-2222-4333-8444-555555555555';
+const browser = ['test:e2e', 'test:package', 'check:desktop', 'check:hub', 'check:reports-source'];
+const plan: CheckPlan = {
+	mode: 'release',
+	checks: planCheck([]).steps.map((id) => ({
+		id,
+		command: ['bun', id],
+		...(browser.includes(id) && { browser: true })
+	}))
+};
+const names = (checks = plan.checks) => planReleaseShards(checks).map(({ name }) => name);
+const signal = new AbortController().signal;
+
+/** What one computer reports after running the given parts. */
+function report(host: string, parts: string[], failed: string[] = []): HostResult {
+	const mine = planReleaseShards(plan.checks).filter(({ name }) => parts.includes(name));
+	const ids = new Set(
+		mine.flatMap(({ steps }) => steps.filter((s) => s.reported).map((s) => s.check.id))
+	);
+	const checks = [...ids].map((id) => ({
+		id,
+		source: 'executed' as const,
+		shard: mine
+			.filter(({ steps }) => steps.some((step) => step.reported && step.check.id === id))
+			.map(({ name }) => name)
+			.join(' '),
+		...(failed.includes(id) && { verdict: 'failed' as const })
+	}));
+	return { host, result: { status: 'passed', batch: [], checks, elapsedMs: 1 } };
+}
+
+test('two computers claim every part exactly once through the shared repository', async () => {
+	await withTempDir('release-share-', async (root) => {
+		const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+		git('init', '-q', '--bare', 'origin.git');
+		const computers = ['mac', 'nuc'].map((host) => {
+			git('clone', '-q', 'origin.git', host);
+			return { host, repo: join(root, host), ran: [] as string[] };
+		});
+		await Promise.all(
+			computers.map(async ({ repo, ran }) => {
+				const candidate = { repo, base: 'b', commit: 'c', tree: 't', share };
+				const claims = releaseClaims(candidate, () => Promise.reject(new Error('not used')));
+				const run = async ({ name }: { name: string }) => {
+					ran.push(name);
+					await new Promise((done) => setTimeout(done, 80));
+				};
+				const room = (running: number) => Promise.resolve(running < 2);
+				const shards = planReleaseShards(plan.checks);
+				await runClaimedShards(shards, { ...claims, room, pollMs: 5 }, run, signal);
+			})
+		);
+		expect(computers.flatMap(({ ran }) => ran).sort()).toEqual(names().sort());
+		for (const { ran } of computers) expect(ran.length).toBeGreaterThan(0);
+		clearReleaseClaims(computers[0].repo, share);
+		expect(git('-C', 'origin.git', 'for-each-ref')).toBe('');
+	});
+}, 60_000);
+
+test('a computer that may not run browser tests is never offered them', () => {
+	const own = partialRelease(plan, { share }, false);
+	expect(own.parts).toEqual(['static', 'unit-1', 'unit-2', 'unit-3', 'unit-4', 'apps']);
+	expect(own.checks.some((check) => check.browser)).toBe(false);
+	expect(partialRelease(plan, { share }, true).parts).toEqual(names());
+});
+
+test('both computers together give one verdict for each check', () => {
+	const mac = ['static', 'unit-1', 'unit-3', 'apps'];
+	const nuc = names().filter((name) => !mac.includes(name));
+	const good = joinReleaseHosts(plan.checks, [report('mac', mac), report('nuc', nuc)]);
+	expect(good.status).toBe('passed');
+	expect(good.checks.map(({ id }) => id)).toEqual(plan.checks.map(({ id }) => id));
+	expect(good.parts).toMatchObject([{ host: 'mac' }, { host: 'nuc' }]);
+	const bad = joinReleaseHosts(plan.checks, [
+		report('mac', mac, ['lint']),
+		report('nuc', nuc, ['test:e2e'])
+	]);
+	expect(bad.status).toBe('failed');
+	expect(bad.checks.filter(({ verdict }) => verdict).map(({ id }) => id)).toEqual(
+		plan.checks.map(({ id }) => id).filter((id) => ['lint', 'test:e2e'].includes(id))
+	);
+});
+
+test('parts lost with a computer are reported as not run, never as passed', () => {
+	const mac = names().filter((name) => name !== 'unit-2' && name !== 'hub');
+	const lost = joinReleaseHosts(plan.checks, [report('mac', mac), report('nuc', [])]);
+	expect(lost.status).toBe('failed');
+	expect(lost.checks.filter(({ verdict }) => verdict === 'blocked').map(({ id }) => id)).toEqual(
+		plan.checks.map(({ id }) => id).filter((id) => ['test:unit', 'check:hub'].includes(id))
+	);
+});

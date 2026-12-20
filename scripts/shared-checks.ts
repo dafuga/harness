@@ -18,6 +18,7 @@ import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { watchCheckRequest } from './shared-checks/checkProgressAlert';
 import { releasePartNames } from './shared-checks/checkReleasePlan';
+import { releasePeer, shareRelease } from './shared-checks/checkReleaseShare';
 import { tolerateReadErrors } from './shared-checks/checkResultWait';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
 import { trackerDefaultDeps } from './shared-checks/checkTrackerCli';
@@ -29,7 +30,7 @@ import type {
 } from './shared-checks/sharedCheck.types';
 
 const usage =
-	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release] [--exact] [--supersede REQUEST_ID] [--json]';
+	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release [--parts NAMES | --share all]] [--exact] [--supersede REQUEST_ID] [--json]';
 
 export async function runSharedChecks(
 	deps: CheckCliDependencies = {
@@ -76,6 +77,7 @@ export async function runSharedChecks(
 		}
 		process.on('SIGTERM', stop);
 		process.on('SIGINT', stop);
+		if (values.share === shareAll) return await submitShared(queue, values, deps, abort.signal);
 		if (!values.serve && !values.drain)
 			return await submitAndAwait(queue, values, deps, {
 				json: values.json,
@@ -105,6 +107,22 @@ export async function runSharedChecks(
 		process.off('SIGINT', stop);
 		queue.close();
 	}
+}
+
+const shareAll = 'all';
+
+async function submitShared(
+	queue: CheckQueue,
+	values: ReturnType<typeof checkArguments>,
+	deps: CheckCliDependencies,
+	signal: AbortSignal
+): Promise<number> {
+	const local = async (share: string) =>
+		await waitForResult(queue, submit(queue, { ...values, share }), deps, signal);
+	const peer = releasePeer(deps.home);
+	const result = await shareRelease({ peer, request: buildCheckRequest(values), signal, local });
+	console.log(JSON.stringify(result, null, values.json ? undefined : 2));
+	return result.status === 'passed' ? 0 : 1;
 }
 
 async function submitAndAwait(
@@ -170,6 +188,7 @@ function checkArguments(args: string[]) {
 			item: { type: 'string' },
 			release: { type: 'boolean' },
 			parts: { type: 'string' },
+			share: { type: 'string' },
 			exact: { type: 'boolean' },
 			priority: { type: 'string' },
 			json: { type: 'boolean' },
@@ -190,7 +209,10 @@ function checkArguments(args: string[]) {
 		throw new ExpectedCliError('--drain runs the queue worker alone.');
 	if (values.supersede !== undefined && values.serve)
 		throw new ExpectedCliError('--supersede requires a candidate submission.');
-	for (const id of [values.cancel, values.supersede]) {
+	if (values.share !== undefined && (!values.release || !values.exact || values.parts))
+		throw new ExpectedCliError('--share needs --release and --exact, and cannot use --parts.');
+	const shareId = values.share === shareAll ? undefined : values.share;
+	for (const id of [values.cancel, values.supersede, shareId]) {
 		if (id !== undefined && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
 			throw new ExpectedCliError('Expected a shared check request ID.');
 	}
@@ -237,6 +259,7 @@ function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequ
 		...(values.parts !== undefined && {
 			parts: releasePartNames(values.parts, values.release)
 		}),
+		...(values.share !== undefined && values.share !== shareAll && { share: values.share }),
 		exact: values.exact
 	};
 }
