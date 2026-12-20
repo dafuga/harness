@@ -3,6 +3,7 @@
 <script lang="ts">
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubDockChat from './HubDockChat.svelte';
+	import { conversationKey } from './hubHomeMessages';
 	import { toOutgoingDraft } from './hubPersonalWorkspace';
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	import type { PersonalAgentSummary } from './personalAgents.types';
@@ -30,37 +31,76 @@
 	} = $props();
 	const visible = $derived(filterByScope(agents, scope, (a) => a.area));
 	const live = $derived(view.agents?.find((a) => a.id === agent.id));
-	const drafts = $derived(
-		(personal?.drafts ?? []).filter((d) => d.agentId === agent.id).map(toOutgoingDraft)
+	const scopedDrafts = $derived((personal?.drafts ?? []).filter((d) => d.agentId === agent.id));
+	const drafts = $derived(scopedDrafts.map(toOutgoingDraft));
+	const messages = $derived(
+		(personal?.messages ?? [])
+			.filter((m) => m.agentId === agent.id)
+			.slice()
+			.sort((left, right) => {
+				const a = Date.parse(left.at);
+				const b = Date.parse(right.at);
+				return Number.isFinite(a) && Number.isFinite(b) ? a - b : 0;
+			})
 	);
-	const messages = $derived((personal?.messages ?? []).filter((m) => m.agentId === agent.id));
+	const chess = $derived(personal?.chess?.agentId === agent.id ? personal.chess : null);
+	const canSend = $derived(Boolean(personal?.mock));
+	let liveDrafts = $state<Record<string, string>>({});
+
+	function assertDraftScope(id: string) {
+		if (!scopedDrafts.some((draft) => draft.id === id)) {
+			throw new Error('Draft is not in this conversation.');
+		}
+	}
+
+	async function sendScopedMessage(targetId: string, text: string) {
+		if (!canSend || targetId !== agent.id) {
+			throw new Error('Personal chat is unavailable for this conversation.');
+		}
+		await actions.sendChat(agent.id, text);
+	}
 </script>
 
 <HubPersonalChatOverlay
 	{agent}
 	{drafts}
 	{messages}
-	chess={personal?.chess ?? null}
+	{chess}
 	agents={visible}
 	{onSwitch}
 	{onOpenDetail}
 	{onClose}
-	canSend={Boolean(personal?.mock)}
-	onSendMessage={actions.sendChat}
+	{canSend}
+	onSendMessage={sendScopedMessage}
 	liveChat={live ? thread : undefined}
 	draftActions={{
-		send: (version) => actions.sendDraft(version.id, version.revision),
-		discard: (version) => actions.discardDraft(version.id, version.revision),
-		edit: (version, fields) => actions.editDraft(version.id, version.revision, fields.body)
+		send: async (version) => {
+			assertDraftScope(version.id);
+			await actions.sendDraft(version.id, version.revision);
+		},
+		discard: async (version) => {
+			assertDraftScope(version.id);
+			await actions.discardDraft(version.id, version.revision);
+		},
+		edit: async (version, fields) => {
+			assertDraftScope(version.id);
+			await actions.editDraft(version.id, version.revision, fields.body);
+		}
 	}}
 />
 
 {#snippet thread()}
-	{#if live}{#key JSON.stringify([agent.id, live?.itemId, live?.runId])}<HubDockChat
+	{#if live}
+		{@const threadKey = conversationKey(live)}
+		{#key threadKey}
+			<HubDockChat
+				bind:draft={() => liveDrafts[threadKey] ?? '', (text) => (liveDrafts[threadKey] = text)}
 				agent={live}
 				asks={view.openAsks}
 				now={view.now}
 				{send}
 				{receipt}
-			/>{/key}{/if}
+			/>
+		{/key}
+	{/if}
 {/snippet}
