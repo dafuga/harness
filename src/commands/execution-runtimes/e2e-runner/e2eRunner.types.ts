@@ -8,7 +8,7 @@ import type {
 export interface E2eDockerEndpoint {
 	socket: string;
 	configDir: string;
-	engine: 'colima' | 'docker';
+	engine: 'colima' | 'docker' | 'podman';
 }
 
 export interface E2eRunOptions {

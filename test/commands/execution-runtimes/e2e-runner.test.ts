@@ -49,7 +49,7 @@ test('resolveE2eDockerEndpoint selects Colima on darwin and native Docker on lin
 		expect(mac.engine).toBe('colima');
 		expect(mac.socket).toContain('.colima');
 
-		const linux = resolveE2eDockerEndpoint('linux', dir, {});
+		const linux = resolveE2eDockerEndpoint('linux', dir, {}, 'generic');
 		expect(linux.engine).toBe('docker');
 		expect(linux.socket).toBe('/var/run/docker.sock');
 
@@ -141,4 +141,29 @@ test('runE2eContainerSuite pulls missing image, runs container, validates webm, 
 	} finally {
 		await rm(dir, { recursive: true, force: true });
 	}
+});
+
+test('dcnuc3 selects local rootless Podman even with a Docker socket override', async () => {
+	const { containerInvocation } =
+		await import('../../../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint');
+	const env = { HARNESS_E2E_DOCKER_SOCKET: '/other.sock' };
+	const endpoint = resolveE2eDockerEndpoint('linux', '/home/harness', env, 'dcnuc3.local');
+	expect(endpoint.engine).toBe('podman');
+	const args = ['run', '--rm', '--network=none', '--cap-drop=ALL', SAMPLE_IMAGE];
+	expect(containerInvocation(endpoint, args, 1001)).toEqual([
+		'podman',
+		'--remote=false',
+		'run',
+		'--userns=keep-id:uid=10001,gid=10001',
+		...args.slice(1)
+	]);
+	expect(containerInvocation(endpoint, ['ps'], 1001)).toEqual(['podman', '--remote=false', 'ps']);
+	expect(() => containerInvocation(endpoint, args, 0)).toThrow('rootless');
+	const generic = resolveE2eDockerEndpoint('linux', '/home/harness', env, 'other');
+	expect(containerInvocation(generic, args, 1001)).toEqual([
+		'docker',
+		'--host',
+		'unix:///other.sock',
+		...args
+	]);
 });

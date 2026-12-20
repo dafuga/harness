@@ -7,7 +7,7 @@ import { loadE2eConfigFile, type E2eConfig } from '../../../../packages/e2e-gate
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { findAndValidateVideos } from './e2eArtifactCheck';
 import { buildContainerRunArgs, writeFocusedConfig } from './e2eContainerArgs';
-import { ensureIsolatedDockerConfig, resolveE2eDockerEndpoint } from './e2eDockerEndpoint';
+import { containerEnv, containerInvocation, resolveE2eDockerEndpoint } from './e2eDockerEndpoint';
 import type {
 	E2eDockerEndpoint,
 	E2eDockerExecutor,
@@ -18,25 +18,15 @@ import type {
 
 const execFileAsync = promisify(execFile);
 
-function dockerEnv(endpoint: E2eDockerEndpoint): Record<string, string | undefined> {
-	const env: Record<string, string | undefined> = {
-		...process.env,
-		DOCKER_CONFIG: endpoint.configDir
-	};
-	delete env.DOCKER_CONTEXT;
-	return env;
-}
-
 function spawnDockerContainer(
 	endpoint: E2eDockerEndpoint,
-	prefix: readonly string[],
 	args: readonly string[],
 	timeoutMs: number
 ): Promise<number> {
-	ensureIsolatedDockerConfig(endpoint.configDir);
+	const [binary, ...argv] = containerInvocation(endpoint, args);
 	return new Promise((resolveCode) => {
-		const child = spawn('docker', [...prefix, ...args], {
-			env: dockerEnv(endpoint),
+		const child = spawn(binary, argv, {
+			env: containerEnv(endpoint),
 			stdio: 'inherit'
 		});
 		const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
@@ -51,15 +41,14 @@ function spawnDockerContainer(
 	});
 }
 
-/** Build a real Docker CLI executor pinned to one socket and isolated DOCKER_CONFIG. */
+/** Use one local engine for the complete run and teardown. */
 export function createCliDockerExecutor(
 	endpoint: E2eDockerEndpoint = resolveE2eDockerEndpoint()
 ): E2eDockerExecutor {
-	const prefix = ['--host', `unix://${endpoint.socket}`];
 	const runExec = async (args: string[], timeoutMs = 30_000) => {
-		ensureIsolatedDockerConfig(endpoint.configDir);
-		return await execFileAsync('docker', [...prefix, ...args], {
-			env: dockerEnv(endpoint),
+		const [binary, ...argv] = containerInvocation(endpoint, args);
+		return await execFileAsync(binary, argv, {
+			env: containerEnv(endpoint),
 			timeout: timeoutMs,
 			maxBuffer: 8 * 1024 * 1024
 		});
@@ -81,7 +70,7 @@ export function createCliDockerExecutor(
 				throw new ExpectedCliError(`Failed to pull E2E image "${image}". ${detail}`);
 			}
 		},
-		runContainer: (args, timeoutMs) => spawnDockerContainer(endpoint, prefix, args, timeoutMs),
+		runContainer: (args, timeoutMs) => spawnDockerContainer(endpoint, args, timeoutMs),
 		async removeContainer(name) {
 			try {
 				await runExec(['rm', '-f', name], 15_000);
