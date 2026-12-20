@@ -58,7 +58,7 @@
 	}
 }
 
-/* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Reminders, Agents and More. */
+/* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Projects, Agents and More. */
 @media (max-width: 640px) {
 	:root {
 		--hs-tabbar-height: calc(var(--hx-layout-personal-tabbar) + env(safe-area-inset-bottom, 0px));

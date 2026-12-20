@@ -141,7 +141,8 @@
 		font-weight: 550;
 		color: var(--hx-color-text-muted);
 	}
-	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'] {
+	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'],
+	.hs-shell .hs-tabbar .hs-more > summary[aria-current='page'] {
 		background: var(--hx-color-selected);
 		color: var(--hx-color-primary);
 	}
