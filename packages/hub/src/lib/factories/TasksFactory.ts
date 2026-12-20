@@ -23,6 +23,10 @@ export function projectTaskBoard(input: BuiltTasksDuetInput, state: TaskBoardSta
 		});
 }
 
+export function openTaskCount(input: BuiltTasksDuetInput) {
+	return builtTasksDuetView(input).filter((task) => task.state !== 'done').length;
+}
+
 /** A scope change cannot leave a hidden task open. Phones return to the list. */
 export function resolveTaskDetail({ tasks, scope, selectedId, desktopSplit }: TaskSelection) {
 	const visibleTasks = scope === 'all' ? tasks : tasks.filter((task) => task.scope === scope);

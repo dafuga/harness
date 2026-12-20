@@ -5,7 +5,8 @@
 	import NumberTile from './NumberTile.svelte';
 	import ListRow from './ListRow.svelte';
 	import ListGroup from './ListGroup.svelte';
-	import { homePageData } from './homePageData';
+	import { getContext } from 'svelte';
+	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView } from './hubHomeView.types';
 	import type { PersonalWorkspaceSnapshot } from './hubPersonalWorkspace.types';
@@ -32,7 +33,8 @@
 		openReply: (id: string) => void;
 	} = $props();
 	const chat = homeCosChat();
-	const data = $derived(homePageData(view, personal, scope));
+	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
+	const data = $derived(homePageData(view, personal, scope, countTasks));
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');

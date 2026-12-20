@@ -21,10 +21,18 @@ function workOverview(view: HomeView, work: boolean) {
 function workProjects(live: ReturnType<typeof workOverview>) {
 	return live?.projects ?? [];
 }
-export function homePageData(
+export const homeTaskCounter = Symbol('homeTaskCounter');
+export type HomeTaskCounter = (
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null,
 	scope: HubScope
+) => number;
+
+export function homePageData(
+	view: HomeView,
+	personal: PersonalWorkspaceSnapshot | null,
+	scope: HubScope,
+	countTasks?: HomeTaskCounter
 ) {
 	const work = scope !== 'personal';
 	const live = workOverview(view, work);
@@ -64,7 +72,10 @@ export function homePageData(
 		agents,
 		running,
 		needs: asks.length + replies.length,
-		taskCount: visibleCount(unavailable || missingWork, tasks + personalTasks.length),
+		taskCount: visibleCount(
+			unavailable || missingWork,
+			countTasks?.(view, personal, scope) ?? tasks + personalTasks.length
+		),
 		agentCount: visibleCount(unavailable || missingAgents, agents.length),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
 		runningCount: visibleCount(
