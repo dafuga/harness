@@ -1,0 +1,196 @@
+{
+	"prepare-release-intent:call": {
+		"project": {
+			"id": "atlas",
+			"name": "atlas",
+			"slug": "atlas",
+			"revision": "rev-41"
+		},
+		"environment": "staging",
+		"version-to-release": "v3",
+		"environment-health-checks": {
+			"checks": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				}
+			]
+		}
+	},
+	"prepare-release-intent:failure": {
+		"project": {
+			"id": "atlas",
+			"name": "atlas",
+			"slug": "atlas",
+			"revision": "rev-41"
+		},
+		"environment": "production",
+		"version-to-release": "v3",
+		"environment-health-checks": {
+			"checks": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				}
+			]
+		}
+	},
+	"prepare-release-intent:failure:new-version-does-not-start": {
+		"project": {
+			"id": "atlas",
+			"name": "atlas",
+			"slug": "atlas",
+			"revision": "rev-41"
+		},
+		"environment": "staging",
+		"version-to-release": "v4",
+		"environment-health-checks": {
+			"checks": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v4",
+					"health": "unhealthy",
+					"healthy": false,
+					"status": "failed"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				}
+			]
+		}
+	},
+	"prepare-release-intent:failure:project-not-found": {
+		"project": {
+			"id": "missing-project",
+			"name": "missing-project",
+			"slug": "missing-project",
+			"found": false
+		},
+		"environment": "staging",
+		"version-to-release": "v3",
+		"environment-health-checks": {
+			"checks": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				}
+			]
+		}
+	},
+	"prepare-release-intent:failure:revision-conflict": {
+		"project": {
+			"id": "atlas",
+			"name": "atlas",
+			"slug": "atlas",
+			"revision": "rev-42",
+			"expectedRevision": "rev-41"
+		},
+		"environment": "staging",
+		"version-to-release": "v3",
+		"environment-health-checks": {
+			"checks": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy",
+					"revision": "rev-42"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy",
+					"healthy": true,
+					"status": "healthy"
+				}
+			]
+		},
+		"expected-revision": "rev-41",
+		"current-revision": "rev-42"
+	}
+}

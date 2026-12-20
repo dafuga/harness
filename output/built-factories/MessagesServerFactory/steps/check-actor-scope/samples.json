@@ -1,0 +1,20 @@
+{
+	"check-actor-scope:call": {
+		"actor": "daniel.fugere",
+		"authorizedScope": [
+			"messages.read",
+			"messages.write"
+		],
+		"correlationId": "corr-msf-check-0001",
+		"requestedScope": "messages.read"
+	},
+	"check-actor-scope:failure": {
+		"actor": "daniel.fugere",
+		"authorizedScope": [
+			"messages.read",
+			"messages.write"
+		],
+		"correlationId": "corr-msf-check-0002",
+		"requestedScope": "messages.admin"
+	}
+}

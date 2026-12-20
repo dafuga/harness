@@ -1,0 +1,87 @@
+{
+	"apply-computer-mode:call": {
+		"computer-mode": {
+			"mode": "drain",
+			"expectedRevision": 7
+		},
+		"computer-report": {
+			"id": "cmp-001",
+			"status": "running",
+			"currentMode": "active",
+			"revision": 7,
+			"activeAgents": 2,
+			"activeTests": 1
+		},
+		"timer-owner": {
+			"id": "timer-owner-1",
+			"keyId": "key-abc",
+			"keyStatus": "active",
+			"authorized": true,
+			"role": "operator"
+		}
+	},
+	"apply-computer-mode:failure": {
+		"computer-mode": {
+			"mode": "pause",
+			"expectedRevision": 2
+		},
+		"computer-report": {
+			"id": "cmp-001",
+			"status": "running",
+			"currentMode": "active",
+			"revision": 2,
+			"activeAgents": 1,
+			"activeTests": 0
+		},
+		"timer-owner": {
+			"id": "timer-owner-1",
+			"keyId": "key-abc",
+			"keyStatus": "revoked",
+			"revoked": true,
+			"authorized": true,
+			"role": "operator"
+		}
+	},
+	"apply-computer-mode:transition": {
+		"computer-mode": {
+			"mode": "resume",
+			"expectedRevision": 4
+		},
+		"computer-report": {
+			"id": "cmp-001",
+			"status": "paused",
+			"currentMode": "paused",
+			"revision": 4,
+			"activeAgents": 0,
+			"activeTests": 0
+		},
+		"timer-owner": {
+			"id": "timer-owner-1",
+			"keyId": "key-abc",
+			"keyStatus": "active",
+			"authorized": true,
+			"role": "operator"
+		}
+	},
+	"apply-computer-mode:flow-replay": {
+		"computer-mode": {
+			"mode": "pause-when-drained",
+			"expectedRevision": 9
+		},
+		"computer-report": {
+			"id": "cmp-001",
+			"status": "running",
+			"currentMode": "active",
+			"revision": 9,
+			"activeAgents": 0,
+			"activeTests": 0
+		},
+		"timer-owner": {
+			"id": "timer-owner-1",
+			"keyId": "key-abc",
+			"keyStatus": "active",
+			"authorized": true,
+			"role": "operator"
+		}
+	}
+}

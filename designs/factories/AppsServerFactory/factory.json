@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "name": "AppsServerFactory",
+  "summary": "AppsServerFactory for Harness Hub knows where each project runs, its environments, their addresses, versions and health, and puts an approved version on the next one, as pure typed projections and intents only.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "releases",
+      "health checks",
+      "project settings"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "authorize-scoped-access",
+      "summary": "Verify authorized access to the scoped project and host from adapter-passed results, answering as if the project does not exist when the requester is not a member of the project.",
+      "kind": "code",
+      "inputs": [
+        "project"
+      ],
+      "outputs": [
+        "scoped-project"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "list-environments",
+      "summary": "Project the environments in order with address, version and health from scoped releases, health checks and project settings, for GET /api/projects/[project]/apps.",
+      "kind": "code",
+      "inputs": [
+        "scoped-project"
+      ],
+      "outputs": [
+        "environments-in-order",
+        "address-version-and-health"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "authorize-scoped-access"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "check-each-environment",
+      "summary": "Check each environment as a typed health projection of adapter-passed health checks, for Job: check each environment.",
+      "kind": "code",
+      "inputs": [
+        "address-version-and-health"
+      ],
+      "outputs": [
+        "environment-health-checks"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "list-environments"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "prepare-release-intent",
+      "summary": "Prepare typed open and start release intents for the next environment, for POST /api/projects/[project]/apps/[env]/open and POST /api/projects/[project]/apps/[env]/start, refusing production without your approval, with revision checks for writes and idempotent retry, and no live calls by this factory.",
+      "kind": "code",
+      "inputs": [
+        "project",
+        "environment",
+        "version-to-release",
+        "environment-health-checks"
+      ],
+      "outputs": [
+        "release-intent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-each-environment"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "record-release-outcome",
+      "summary": "Record the release outcome released, refused or put back and who approved each release, putting the last version back and saying so when the new version does not start, for POST /api/projects/[project]/apps/[env]/release as a typed intent only.",
+      "kind": "code",
+      "inputs": [
+        "release-intent"
+      ],
+      "outputs": [
+        "release-outcome"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "prepare-release-intent"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "Project whose environments and releases are requested."
+      },
+      {
+        "name": "environment",
+        "type": "string",
+        "description": "Environment that is next for the version to release."
+      },
+      {
+        "name": "version-to-release",
+        "type": "string",
+        "description": "Version to release: an approved version to put on the next environment."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "environments-in-order",
+        "type": "array",
+        "description": "Environments in order for the project."
+      },
+      {
+        "name": "address-version-and-health",
+        "type": "object",
+        "description": "Address, version and health for each environment."
+      },
+      {
+        "name": "release-outcome",
+        "type": "string",
+        "description": "Released, refused or put back."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PRODUCTION_APPROVAL_REQUIRED",
+        "when": "Production has no approval from you."
+      },
+      {
+        "code": "NEW_VERSION_DOES_NOT_START",
+        "when": "The new version does not start; the last version is put back and this is reported."
+      },
+      {
+        "code": "PROJECT_NOT_FOUND",
+        "when": "You are not a member of the project, so the project is answered as if it does not exist."
+      },
+      {
+        "code": "REVISION_CONFLICT",
+        "when": "The revision for a write does not match the current release."
+      }
+    ]
+  },
+  "states": {
+    "initial": "checking-environments",
+    "terminal": [
+      "released",
+      "refused",
+      "rolled-back",
+      "not-found"
+    ],
+    "nodes": [
+      {
+        "id": "checking-environments",
+        "description": "Checking the scoped project's environments in order and each environment's address, version and health."
+      },
+      {
+        "id": "preparing-release",
+        "description": "Preparing the open and start intents for an approved version on the next environment, with revision checks and idempotent retry."
+      },
+      {
+        "id": "released",
+        "description": "The approved version was released on the environment."
+      },
+      {
+        "id": "refused",
+        "description": "The release was refused, including production without your approval."
+      },
+      {
+        "id": "rolled-back",
+        "description": "The new version did not start, so the last version was put back and this was reported."
+      },
+      {
+        "id": "not-found",
+        "description": "The project is answered as if it does not exist because the requester is not a member of the project."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "checking-environments",
+        "to": "preparing-release",
+        "on": "Approved version to release for the next environment with a matching revision."
+      },
+      {
+        "from": "checking-environments",
+        "to": "refused",
+        "on": "Production has no approval from you."
+      },
+      {
+        "from": "checking-environments",
+        "to": "not-found",
+        "on": "You are not a member of the project."
+      },
+      {
+        "from": "preparing-release",
+        "to": "released",
+        "on": "The new version starts after release."
+      },
+      {
+        "from": "preparing-release",
+        "to": "rolled-back",
+        "on": "The new version does not start; the last version is put back and this is reported."
+      },
+      {
+        "from": "preparing-release",
+        "to": "refused",
+        "on": "Revision check fails or scoped access is not authorized."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "list-and-check-environments",
+      "steps": [
+        "authorize-scoped-access",
+        "list-environments",
+        "check-each-environment"
+      ],
+      "description": "List the environments in order with address, version and health for a scoped project the requester may access."
+    },
+    {
+      "name": "release-approved-version",
+      "steps": [
+        "authorize-scoped-access",
+        "list-environments",
+        "check-each-environment",
+        "prepare-release-intent",
+        "record-release-outcome"
+      ],
+      "description": "Put an approved version on the next environment as a typed intent, refusing production without approval, recording released, refused or put back and who approved it."
+    },
+    {
+      "name": "put-back-last-version",
+      "steps": [
+        "prepare-release-intent",
+        "record-release-outcome"
+      ],
+      "description": "When the new version does not start, put the last version back and say so."
+    }
+  ],
+  "failures": [
+    {
+      "action": "release",
+      "failure": "Production has no approval from you",
+      "handling": "Refuses the release."
+    },
+    {
+      "action": "start",
+      "failure": "The new version does not start",
+      "handling": "Puts the last one back and says so."
+    },
+    {
+      "action": "access",
+      "failure": "You are not a member of the project",
+      "handling": "Answers as if it does not exist."
+    },
+    {
+      "action": "release",
+      "failure": "Revision mismatch or a retried write",
+      "handling": "Requires revision checks for writes and idempotent retry so a retried release intent is not applied twice."
+    },
+    {
+      "action": "access",
+      "failure": "Access is not authorized for the scoped project and host",
+      "handling": "Refuses access beyond the scoped project and host when adapter-passed results do not authorize it."
+    }
+  ],
+  "data": [
+    {
+      "name": "releases",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "project",
+        "environment",
+        "version-to-release",
+        "release-outcome"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "release-approvals",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "project",
+        "environment",
+        "version-to-release",
+        "approved-by"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

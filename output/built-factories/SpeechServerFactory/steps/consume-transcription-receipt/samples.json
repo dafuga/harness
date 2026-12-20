@@ -1,0 +1,80 @@
+{
+	"consume-transcription-receipt:call": {
+		"transcriptionIntent": {
+			"type": "http-request",
+			"intentType": "prepare-transcription",
+			"method": "POST",
+			"path": "/api/speech",
+			"endpoint": "/api/speech",
+			"operation": "read",
+			"actor": "actor-001",
+			"actorId": "actor-001",
+			"accountId": "acct-001",
+			"recordingId": "rec-4821",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"correlationId": "corr-2026-001",
+			"headers": {
+				"x-correlation-id": "corr-2026-001"
+			},
+			"body": {
+				"recordingId": "rec-4821",
+				"accountId": "acct-001",
+				"actor": "actor-001",
+				"actorId": "actor-001",
+				"authorizedScope": [
+					"recordings:read"
+				],
+				"correlationId": "corr-2026-001"
+			}
+		},
+		"transcriptionHostReceipt": {
+			"type": "host-receipt",
+			"trusted": true,
+			"status": "completed",
+			"correlationId": "corr-2026-001",
+			"recordingId": "rec-4821",
+			"accountId": "acct-001",
+			"actorId": "actor-001",
+			"transcribedText": "Quarterly planning: storage costs are down and the launch moves to Friday.",
+			"minutesUsed": 4,
+			"durationMinutes": 4,
+			"durationSeconds": 210,
+			"usageDate": "2026-12-20",
+			"date": "2026-12-20"
+		}
+	},
+	"consume-transcription-receipt:failure": {
+		"transcriptionIntent": {
+			"type": "http-request",
+			"intentType": "prepare-transcription",
+			"method": "POST",
+			"path": "/api/speech",
+			"endpoint": "/api/speech",
+			"operation": "read",
+			"actor": "actor-001",
+			"actorId": "actor-001",
+			"accountId": "acct-001",
+			"recordingId": "rec-4821",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"correlationId": "corr-2026-001",
+			"headers": {
+				"x-correlation-id": "corr-2026-001"
+			},
+			"body": {
+				"recordingId": "rec-4821",
+				"accountId": "acct-001",
+				"actor": "actor-001",
+				"actorId": "actor-001",
+				"authorizedScope": [
+					"recordings:read"
+				],
+				"correlationId": "corr-2026-001"
+			}
+		},
+		"transcriptionHostReceipt": null
+	}
+}

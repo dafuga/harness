@@ -1,0 +1,60 @@
+[
+	{
+		"id": "check-feedback:call",
+		"lane": "call",
+		"description": "Verify check-feedback returns declared outputs [checked-feedback] for valid authenticated feedback with a valid page key and no private content.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback",
+			"actor"
+		],
+		"expectedOutputFields": [
+			"checked-feedback"
+		]
+	},
+	{
+		"id": "check-feedback:failure:unauthenticated",
+		"lane": "failure",
+		"description": "Verify check-feedback rejects with UNAUTHENTICATED when actor is not authenticated or lacks scope and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback",
+			"actor"
+		]
+	},
+	{
+		"id": "check-feedback:failure:invalid-page-key",
+		"lane": "failure",
+		"description": "Verify check-feedback rejects with INVALID_PAGE_KEY when the page key is invalid or contains a query string or private context and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback",
+			"actor"
+		]
+	},
+	{
+		"id": "check-feedback:failure:private-content",
+		"lane": "failure",
+		"description": "Verify check-feedback rejects with PRIVATE_CONTENT when feedback contains private content before storage and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback",
+			"actor"
+		]
+	},
+	{
+		"id": "check-feedback:failure:receipt-not-confirmed",
+		"lane": "failure",
+		"description": "Verify check-feedback rejects with RECEIPT_NOT_CONFIRMED when receipt is not confirmed and honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback",
+			"actor"
+		]
+	}
+]

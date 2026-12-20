@@ -1,0 +1,53 @@
+[
+	{
+		"id": "apply-computer-mode:call",
+		"lane": "call",
+		"description": "Verify apply-computer-mode returns declared outputs [accepted-or-refused] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-mode",
+			"computer-report",
+			"timer-owner"
+		],
+		"expectedOutputFields": [
+			"accepted-or-refused"
+		]
+	},
+	{
+		"id": "apply-computer-mode:failure",
+		"lane": "failure",
+		"description": "Verify apply-computer-mode honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-mode",
+			"computer-report",
+			"timer-owner"
+		]
+	},
+	{
+		"id": "apply-computer-mode:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [accepted, refused].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-mode",
+			"computer-report",
+			"timer-owner"
+		]
+	},
+	{
+		"id": "apply-computer-mode:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ComputersServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-mode",
+			"computer-report",
+			"timer-owner"
+		]
+	}
+]

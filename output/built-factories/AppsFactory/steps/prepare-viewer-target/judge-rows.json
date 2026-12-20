@@ -1,0 +1,67 @@
+[
+	{
+		"id": "prepare-viewer-target:call",
+		"lane": "call",
+		"description": "Verify prepare-viewer-target returns declared outputs [address to show, environment list, can be opened] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environments",
+			"chosen environment"
+		],
+		"expectedOutputFields": [
+			"address to show",
+			"environment list",
+			"can be opened"
+		]
+	},
+	{
+		"id": "prepare-viewer-target:failure",
+		"lane": "failure",
+		"description": "Verify prepare-viewer-target honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environments",
+			"chosen environment"
+		]
+	},
+	{
+		"id": "prepare-viewer-target:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, asleep, not-live, secure-browser].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environments",
+			"chosen environment"
+		]
+	},
+	{
+		"id": "prepare-viewer-target:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against AppsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environments",
+			"chosen environment"
+		]
+	},
+	{
+		"id": "prepare-viewer-target:tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify prepare-viewer-target call feeds exactly project, environments and chosen environment with no secrets, live calls or real IO.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"project",
+			"environments",
+			"chosen environment"
+		]
+	}
+]

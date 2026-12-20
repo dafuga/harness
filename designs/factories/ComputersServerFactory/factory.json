@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "name": "ComputersServerFactory",
+  "summary": "Knows every computer, how busy it is and what runs there. Checks its key, decides which computer runs each timer, and produces pause, drain and resume intents. Pure typed projections and intents only; existing authenticated adapters own all real IO and pass in scoped results.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "test",
+    "actsFor": "owner",
+    "readableData": [
+      "computers (machines, machine_state)",
+      "keys (revoked_keys)",
+      "who runs what (job_owners, job_fences)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "validate-access",
+      "summary": "Check a signed computer report or mode request against revoked_keys and authorized access to the scoped project and host, and check the write revision.",
+      "kind": "code",
+      "inputs": [
+        "signed-computer-report",
+        "computer-mode"
+      ],
+      "outputs": [
+        "validated-request",
+        "accepted-or-refused"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": [],
+      "failurePolicy": "stop"
+    },
+    {
+      "id": "record-computer-report",
+      "summary": "Save what each computer reports: load, agents, test slots and the parts each test owns, from POST /sync/machine, with revision checks and idempotent retry.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "computer-report",
+        "accepted-or-refused"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-access"
+      ],
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3,
+        "backoffMs": 100
+      },
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    },
+    {
+      "id": "decide-timer-owner",
+      "summary": "Decide which computer runs each timer for POST /admin/job-owner and POST /sync/job-fence, so another computer can take over when a computer stops and nothing runs twice.",
+      "kind": "code",
+      "inputs": [
+        "computer-report",
+        "who-runs-what"
+      ],
+      "outputs": [
+        "timer-owner"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "record-computer-report"
+      ],
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3,
+        "backoffMs": 100
+      },
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    },
+    {
+      "id": "project-computers-and-workloads",
+      "summary": "Project every computer and what runs there for GET /api/computers as a pure typed projection with no outside actions.",
+      "kind": "code",
+      "inputs": [
+        "computer-report",
+        "timer-owner"
+      ],
+      "outputs": [
+        "computers-and-workloads"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "decide-timer-owner"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "apply-computer-mode",
+      "summary": "Produce the pause, drain or resume intent for POST /api/computers/:id/mode; a draining computer gets no new agents or tests and is paused when the last one ends.",
+      "kind": "code",
+      "inputs": [
+        "computer-mode",
+        "computer-report",
+        "timer-owner"
+      ],
+      "outputs": [
+        "accepted-or-refused"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-access"
+      ],
+      "outsideActions": [],
+      "retries": {
+        "maxAttempts": 3,
+        "backoffMs": 100
+      },
+      "receipt": {
+        "recordInputsHash": true,
+        "resumable": true
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "signed-computer-report",
+        "type": "object",
+        "description": "Signed message from a computer: load, agents, test slots and the parts each test owns."
+      },
+      {
+        "name": "computer-mode",
+        "type": "string",
+        "description": "Pause, drain or resume for a computer."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "accepted-or-refused",
+        "type": "string",
+        "description": "Whether the signed report or mode request was accepted or refused."
+      },
+      {
+        "name": "computers-and-workloads",
+        "type": "object",
+        "description": "Every computer and what runs there."
+      },
+      {
+        "name": "timer-owner",
+        "type": "string",
+        "description": "Which computer runs a timer."
+      }
+    ],
+    "errors": [
+      {
+        "code": "REVOKED_KEY",
+        "when": "A key was cancelled; it is refused on the next request."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Access to the scoped project and host is not authorized."
+      },
+      {
+        "code": "REVISION_CONFLICT",
+        "when": "The write revision does not match the current revision."
+      },
+      {
+        "code": "COMPUTER_STOPPED",
+        "when": "A computer stops while it runs a timer."
+      },
+      {
+        "code": "COMPUTER_DRAINING",
+        "when": "A computer is draining and would receive a new agent or test."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "accepted",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a signed message from a computer or a pause, drain or resume request."
+      },
+      {
+        "id": "checked",
+        "description": "The key is not cancelled, scoped project and host access is authorized, and the write revision matches."
+      },
+      {
+        "id": "active",
+        "description": "The computer is active and may run agents, tests and timers."
+      },
+      {
+        "id": "draining",
+        "description": "The computer is draining and gets no new agents or tests."
+      },
+      {
+        "id": "paused",
+        "description": "The computer is paused."
+      },
+      {
+        "id": "assigned",
+        "description": "A timer has a decided owner computer with a job fence, so nothing runs twice."
+      },
+      {
+        "id": "accepted",
+        "description": "The report or mode request was accepted and its intended saves were produced."
+      },
+      {
+        "id": "refused",
+        "description": "The report or mode request was refused."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "checked",
+        "on": "signed report or mode request received and checked"
+      },
+      {
+        "from": "checked",
+        "to": "active",
+        "on": "resume accepted or valid report accepted"
+      },
+      {
+        "from": "checked",
+        "to": "draining",
+        "on": "drain accepted"
+      },
+      {
+        "from": "checked",
+        "to": "paused",
+        "on": "pause accepted"
+      },
+      {
+        "from": "checked",
+        "to": "assigned",
+        "on": "timer owner decided"
+      },
+      {
+        "from": "checked",
+        "to": "refused",
+        "on": "cancelled key, unauthorized access, or revision conflict"
+      },
+      {
+        "from": "active",
+        "to": "assigned",
+        "on": "decide which computer runs a timer"
+      },
+      {
+        "from": "assigned",
+        "to": "accepted",
+        "on": "job owner and job fence saved"
+      },
+      {
+        "from": "active",
+        "to": "accepted",
+        "on": "computer report saved"
+      },
+      {
+        "from": "draining",
+        "to": "paused",
+        "on": "last agent or test ends"
+      },
+      {
+        "from": "paused",
+        "to": "active",
+        "on": "resume accepted"
+      },
+      {
+        "from": "paused",
+        "to": "accepted",
+        "on": "pause saved"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "handle-signed-computer-report",
+      "steps": [
+        "validate-access",
+        "record-computer-report",
+        "decide-timer-owner",
+        "project-computers-and-workloads"
+      ],
+      "description": "Validate the signed message and scoped access, save load, agents, test slots and the parts each test owns, decide which computer runs each timer, and project every computer and what runs there."
+    },
+    {
+      "name": "pause-drain-or-resume",
+      "steps": [
+        "validate-access",
+        "apply-computer-mode"
+      ],
+      "description": "Validate the mode request and produce an accepted or refused decision; draining gives a computer no new agents or tests and pauses it when the last one ends."
+    },
+    {
+      "name": "timer-takeover",
+      "steps": [
+        "validate-access",
+        "record-computer-report",
+        "decide-timer-owner"
+      ],
+      "description": "When a computer stops while it runs a timer, another computer can take over, and nothing runs twice."
+    },
+    {
+      "name": "cancelled-key",
+      "steps": [
+        "validate-access"
+      ],
+      "description": "A cancelled key is refused on the next request, and revoked_keys are treated as keys that no longer work."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-access",
+      "failure": "A key was cancelled.",
+      "handling": "Refuses it on the next request."
+    },
+    {
+      "action": "decide-timer-owner",
+      "failure": "A computer stops while it runs a timer.",
+      "handling": "Another one can take over, and nothing runs twice."
+    },
+    {
+      "action": "apply-computer-mode",
+      "failure": "A computer is draining.",
+      "handling": "Gives it no new agents or tests, and pauses it when the last one ends."
+    },
+    {
+      "action": "validate-access",
+      "failure": "Access to the scoped project and host is not authorized.",
+      "handling": "Refuse the request."
+    },
+    {
+      "action": "record-computer-report",
+      "failure": "The write revision is stale.",
+      "handling": "Check the revision and retry idempotently."
+    }
+  ],
+  "data": [
+    {
+      "name": "computers-and-reports",
+      "owner": "ComputersServerFactory",
+      "fields": [
+        "machines",
+        "machine_state",
+        "load",
+        "agents",
+        "test slots",
+        "parts each test owns",
+        "scoped project",
+        "host",
+        "revision"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "timer-assignments",
+      "owner": "ComputersServerFactory",
+      "fields": [
+        "job_owners",
+        "job_fences",
+        "which computer runs a timer"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "revoked-keys",
+      "owner": "ComputersServerFactory",
+      "fields": [
+        "revoked_keys",
+        "keys that no longer work"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

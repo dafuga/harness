@@ -1,0 +1,47 @@
+{
+	"report-result:call": {
+		"receipt": {
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"id": "receipt-001",
+			"status": "recorded",
+			"trusted": true,
+			"confirmed": true,
+			"source": "host",
+			"recorded": true,
+			"recipient": "alice@example.com"
+		},
+		"correlationId": "corr-emit-001"
+	},
+	"report-result:failure": {
+		"correlationId": "corr-emit-001"
+	},
+	"report-result:transition": {
+		"receipt": {
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"id": "receipt-001",
+			"status": "recorded",
+			"trusted": true,
+			"confirmed": true,
+			"source": "host",
+			"recorded": true,
+			"recipient": "alice@example.com"
+		},
+		"correlationId": "corr-emit-001"
+	},
+	"report-result:flow-replay": {
+		"receipt": {
+			"correlationId": "corr-emit-001",
+			"draftId": "draft-001",
+			"id": "receipt-001",
+			"status": "recorded",
+			"trusted": true,
+			"confirmed": true,
+			"source": "host",
+			"recorded": true,
+			"recipient": "alice@example.com"
+		},
+		"correlationId": "corr-emit-001"
+	}
+}

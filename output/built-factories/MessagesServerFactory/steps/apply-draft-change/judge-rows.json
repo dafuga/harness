@@ -1,0 +1,31 @@
+[
+	{
+		"id": "apply-draft-change:call",
+		"lane": "call",
+		"description": "Verify apply-draft-change returns declared outputs [updatedDraft] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"drafts",
+			"draft",
+			"edit",
+			"discard"
+		],
+		"expectedOutputFields": [
+			"updatedDraft"
+		]
+	},
+	{
+		"id": "apply-draft-change:failure",
+		"lane": "failure",
+		"description": "Verify apply-draft-change honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"drafts",
+			"draft",
+			"edit",
+			"discard"
+		]
+	}
+]

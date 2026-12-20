@@ -1,0 +1,70 @@
+[
+	{
+		"id": "prepare-release-intent:call",
+		"lane": "call",
+		"description": "Verify prepare-release-intent returns declared outputs [release-intent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environment",
+			"version-to-release",
+			"environment-health-checks"
+		],
+		"expectedOutputFields": [
+			"release-intent"
+		]
+	},
+	{
+		"id": "prepare-release-intent:failure",
+		"lane": "failure",
+		"description": "Verify prepare-release-intent refuses production without approval with PRODUCTION_APPROVAL_REQUIRED and honors failurePolicy (stop) on error.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environment",
+			"version-to-release",
+			"environment-health-checks"
+		]
+	},
+	{
+		"id": "prepare-release-intent:failure:new-version-does-not-start",
+		"lane": "failure",
+		"description": "Verify prepare-release-intent fails with NEW_VERSION_DOES_NOT_START when the version to release does not start.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environment",
+			"version-to-release",
+			"environment-health-checks"
+		]
+	},
+	{
+		"id": "prepare-release-intent:failure:project-not-found",
+		"lane": "failure",
+		"description": "Verify prepare-release-intent fails with PROJECT_NOT_FOUND when the project is not found.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environment",
+			"version-to-release",
+			"environment-health-checks"
+		]
+	},
+	{
+		"id": "prepare-release-intent:failure:revision-conflict",
+		"lane": "failure",
+		"description": "Verify prepare-release-intent fails with REVISION_CONFLICT when the revision check for a write fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"environment",
+			"version-to-release",
+			"environment-health-checks"
+		]
+	}
+]

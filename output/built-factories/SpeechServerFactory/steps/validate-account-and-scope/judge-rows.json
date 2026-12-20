@@ -1,0 +1,44 @@
+[
+	{
+		"id": "validate-account-and-scope:call",
+		"lane": "call",
+		"description": "Verify validate-account-and-scope returns validatedRequest for a valid actor, authorizedScope and correlationId with recording, without outputting secrets or falling back to sample data.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"recording",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-account-and-scope:refused-action",
+		"lane": "failure",
+		"description": "Verify validate-account-and-scope refuses an actor or authorizedScope that does not authorize the requested read or write with ACCOUNT_OR_SCOPE_CHECK_FAILED, and produces no validatedRequest or secret output.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"recording",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	},
+	{
+		"id": "validate-account-and-scope:failure",
+		"lane": "failure",
+		"description": "Verify validate-account-and-scope honors failurePolicy (stop) on error such as ACCOUNT_OR_SCOPE_CHECK_FAILED, DAILY_LIMIT_REACHED or MISSING_HOST_RECEIPT, with no fallback to sample data and no validatedRequest output.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"recording",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

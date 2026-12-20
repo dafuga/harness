@@ -1,0 +1,86 @@
+{
+	"project-messages:call": {
+		"agent-or-task": {
+			"id": "task-42",
+			"agentId": "agent-alpha",
+			"accountId": "acct-main",
+			"instanceId": "inst-1"
+		},
+		"messages": [
+			{
+				"id": "m3",
+				"seq": 3,
+				"text": "Third update",
+				"status": "delivered",
+				"receiptId": "rcpt-3",
+				"agentId": "agent-alpha",
+				"accountId": "acct-main"
+			},
+			{
+				"id": "m1",
+				"seq": 1,
+				"text": "First update",
+				"status": "delivered",
+				"receiptId": "rcpt-1",
+				"agentId": "agent-alpha",
+				"accountId": "acct-main"
+			},
+			{
+				"id": "m2",
+				"seq": 2,
+				"text": "Second update",
+				"status": "received",
+				"agentId": "agent-alpha",
+				"accountId": "acct-main"
+			}
+		],
+		"typed-text": "A draft reply that has not been sent yet."
+	},
+	"project-messages:failure": {
+		"agent-or-task": {
+			"id": "task-42",
+			"agentId": "agent-alpha",
+			"accountId": "acct-main"
+		},
+		"messages": [
+			{
+				"id": "m1",
+				"seq": 1,
+				"text": "Hello from agent",
+				"status": "delivered",
+				"receiptId": "rcpt-1",
+				"agentId": "agent-alpha",
+				"accountId": "acct-main"
+			},
+			{
+				"id": "m2",
+				"seq": 2,
+				"text": "Claimed sent without a receipt",
+				"status": "sent",
+				"sent": true,
+				"agentId": "agent-alpha",
+				"accountId": "acct-main"
+			}
+		],
+		"typed-text": "Unsent draft text."
+	},
+	"project-messages:refused-action": {
+		"agent-or-task": {
+			"id": "task-42",
+			"agentId": "agent-alpha",
+			"accountId": "acct-main",
+			"instanceId": "inst-1"
+		},
+		"messages": [
+			{
+				"id": "m1",
+				"seq": 1,
+				"text": "Message for a different agent",
+				"status": "received",
+				"agentId": "agent-beta",
+				"accountId": "acct-main"
+			}
+		],
+		"typed-text": "Draft addressed to agent-alpha; must stay unsent."
+	}
+}

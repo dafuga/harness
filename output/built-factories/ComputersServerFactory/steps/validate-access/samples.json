@@ -1,0 +1,376 @@
+{
+	"validate-access:call": {
+		"signed-computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "normal",
+			"status": "running",
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-computer-001"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	},
+	"validate-access:failure": {
+		"signed-computer-report": {
+			"keyId": "key-revoked-999",
+			"signedBy": "key-revoked-999",
+			"signerKey": "key-revoked-999",
+			"signature": "sig-revoked-generic",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "normal",
+			"status": "running",
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-revoked-999"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	},
+	"validate-access:failure-revoked-key": {
+		"signed-computer-report": {
+			"keyId": "key-revoked-999",
+			"signedBy": "key-revoked-999",
+			"signerKey": "key-revoked-999",
+			"signature": "sig-revoked-999",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "normal",
+			"status": "running",
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-revoked-999"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	},
+	"validate-access:failure-unauthorized": {
+		"signed-computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "normal",
+			"status": "running",
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-beta",
+					"hostId": "host-99",
+					"computerId": "computer-99"
+				}
+			],
+			"authorizedKeys": [
+				"key-computer-001"
+			],
+			"allowedProjects": [
+				"project-beta"
+			],
+			"allowedHosts": [
+				"host-99"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	},
+	"validate-access:failure-revision-conflict": {
+		"signed-computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3
+		},
+		"computer-mode": {
+			"mode": "normal",
+			"status": "running",
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 2,
+			"currentRevision": 3,
+			"writeRevision": 2,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-computer-001"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 2
+	},
+	"validate-access:failure-computer-stopped": {
+		"signed-computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "stopped",
+			"stopped": true,
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "stopped",
+			"status": "stopped",
+			"stopped": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-computer-001"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	},
+	"validate-access:failure-computer-draining": {
+		"signed-computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "draining",
+			"draining": true,
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3
+		},
+		"computer-mode": {
+			"mode": "draining",
+			"status": "draining",
+			"draining": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"revoked_keys": [
+				"key-revoked-999"
+			],
+			"revokedKeys": [
+				"key-revoked-999"
+			],
+			"authorizedAccess": [
+				{
+					"projectId": "project-alpha",
+					"hostId": "host-01",
+					"computerId": "computer-01"
+				}
+			],
+			"authorizedKeys": [
+				"key-computer-001"
+			],
+			"allowedProjects": [
+				"project-alpha"
+			],
+			"allowedHosts": [
+				"host-01"
+			]
+		},
+		"revoked_keys": [
+			"key-revoked-999"
+		],
+		"currentRevision": 3,
+		"writeRevision": 3
+	}
+}

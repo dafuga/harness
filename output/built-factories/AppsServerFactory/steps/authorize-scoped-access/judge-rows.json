@@ -1,0 +1,25 @@
+[
+	{
+		"id": "authorize-scoped-access:call",
+		"lane": "call",
+		"description": "Verify authorize-scoped-access returns declared outputs [scoped-project] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project"
+		],
+		"expectedOutputFields": [
+			"scoped-project"
+		]
+	},
+	{
+		"id": "authorize-scoped-access:failure",
+		"lane": "failure",
+		"description": "Verify authorize-scoped-access honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project"
+		]
+	}
+]

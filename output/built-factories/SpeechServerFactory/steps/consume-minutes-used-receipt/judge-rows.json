@@ -1,0 +1,68 @@
+[
+	{
+		"id": "consume-minutes-used-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-minutes-used-receipt returns declared outputs [text] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"transcribedText",
+			"minutesUsedWriteIntent",
+			"minutesUsedHostReceipt",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"text"
+		]
+	},
+	{
+		"id": "consume-minutes-used-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-minutes-used-receipt fails instead of reporting success when the minutes-used host receipt is missing or mismatched for correlationId, or the account/scope check fails, without outputting secrets.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"transcribedText",
+			"minutesUsedWriteIntent",
+			"minutesUsedHostReceipt",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	},
+	{
+		"id": "consume-minutes-used-receipt:transition",
+		"lane": "transition",
+		"description": "Verify consume-minutes-used-receipt transitions from consume-transcription-receipt to completion only after account/scope re-check and a matching trusted host receipt for correlationId, returning text.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"transcribedText",
+			"minutesUsedWriteIntent",
+			"minutesUsedHostReceipt",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	},
+	{
+		"id": "consume-minutes-used-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SpeechServerFactory, verifying consume-minutes-used-receipt returns text after a matching host receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"transcribedText",
+			"minutesUsedWriteIntent",
+			"minutesUsedHostReceipt",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"text"
+		]
+	}
+]

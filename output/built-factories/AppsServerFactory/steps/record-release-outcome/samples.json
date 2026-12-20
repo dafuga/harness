@@ -1,0 +1,145 @@
+{
+	"record-release-outcome:call": {
+		"release-intent": {
+			"project": "atlas",
+			"projectId": "atlas",
+			"environment": "staging",
+			"targetEnvironment": "staging",
+			"nextEnvironment": "staging",
+			"sourceEnvironment": "development",
+			"version": "v3",
+			"versionToRelease": "v3",
+			"status": "prepared",
+			"liveCall": false,
+			"idempotentRetry": true,
+			"idempotencyKey": "atlas-staging-v3-1in3gcf",
+			"expectedRevision": "rev-41",
+			"currentRevision": "rev-41",
+			"revisionCheck": {
+				"expectedRevision": "rev-41",
+				"currentRevision": "rev-41",
+				"status": "passed"
+			},
+			"sourceHealth": {
+				"environment": "development",
+				"address": "dev-atlas-1",
+				"status": "healthy"
+			},
+			"approvedBy": "sre-lead",
+			"previousVersion": "v2",
+			"currentVersion": "v2",
+			"newVersionStarts": true,
+			"healthCheck": {
+				"started": true,
+				"status": "healthy"
+			}
+		}
+	},
+	"record-release-outcome:failure": {
+		"release-intent": {
+			"project": "atlas",
+			"projectId": "atlas",
+			"environment": "production",
+			"targetEnvironment": "production",
+			"nextEnvironment": "production",
+			"sourceEnvironment": "staging",
+			"version": "v4",
+			"versionToRelease": "v4",
+			"status": "prepared",
+			"liveCall": false,
+			"idempotentRetry": false,
+			"idempotencyKey": "atlas-production-v4-1",
+			"expectedRevision": "rev-50",
+			"currentRevision": "rev-50",
+			"revisionCheck": {
+				"expectedRevision": "rev-50",
+				"currentRevision": "rev-50",
+				"status": "passed"
+			},
+			"sourceHealth": {
+				"environment": "staging",
+				"address": "staging-atlas-1",
+				"status": "healthy"
+			},
+			"previousVersion": "v3",
+			"currentVersion": "v3",
+			"newVersionStarts": true,
+			"healthCheck": {
+				"started": true,
+				"status": "healthy"
+			}
+		}
+	},
+	"record-release-outcome:transition": {
+		"release-intent": {
+			"project": "atlas",
+			"projectId": "atlas",
+			"environment": "staging",
+			"targetEnvironment": "staging",
+			"nextEnvironment": "staging",
+			"sourceEnvironment": "development",
+			"version": "v3",
+			"versionToRelease": "v3",
+			"status": "prepared",
+			"liveCall": false,
+			"idempotentRetry": true,
+			"idempotencyKey": "atlas-staging-v3-1in3gcf",
+			"expectedRevision": "rev-41",
+			"currentRevision": "rev-41",
+			"revisionCheck": {
+				"expectedRevision": "rev-41",
+				"currentRevision": "rev-41",
+				"status": "passed"
+			},
+			"sourceHealth": {
+				"environment": "development",
+				"address": "dev-atlas-1",
+				"status": "healthy"
+			},
+			"approvedBy": "release-manager",
+			"previousVersion": "v2",
+			"currentVersion": "v2",
+			"newVersionStarts": false,
+			"healthCheck": {
+				"started": false,
+				"status": "failed-to-start"
+			}
+		}
+	},
+	"record-release-outcome:flow-replay": {
+		"release-intent": {
+			"project": "atlas",
+			"projectId": "atlas",
+			"environment": "staging",
+			"targetEnvironment": "staging",
+			"nextEnvironment": "staging",
+			"sourceEnvironment": "development",
+			"version": "v3",
+			"versionToRelease": "v3",
+			"status": "prepared",
+			"liveCall": false,
+			"idempotentRetry": true,
+			"idempotencyKey": "atlas-staging-v3-1in3gcf",
+			"expectedRevision": "rev-41",
+			"currentRevision": "rev-41",
+			"revisionCheck": {
+				"expectedRevision": "rev-41",
+				"currentRevision": "rev-41",
+				"status": "passed"
+			},
+			"sourceHealth": {
+				"environment": "development",
+				"address": "dev-atlas-1",
+				"status": "healthy"
+			},
+			"approvedBy": "release-manager",
+			"previousVersion": "v2",
+			"currentVersion": "v2",
+			"newVersionStarts": true,
+			"healthCheck": {
+				"started": true,
+				"status": "healthy"
+			}
+		}
+	}
+}

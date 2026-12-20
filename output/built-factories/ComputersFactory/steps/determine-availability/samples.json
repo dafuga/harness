@@ -1,0 +1,388 @@
+{
+	"determine-availability:call": {
+		"computer-cards": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "online",
+				"online": true,
+				"scopedRecord": {
+					"id": "scope-pc-001",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "8-core",
+						"ram": "32GB",
+						"storage": "1TB SSD"
+					}
+				},
+				"computerId": "pc-001",
+				"computer": {
+					"id": "pc-001",
+					"name": "Design Workstation",
+					"hostname": "workstation-01",
+					"status": "online",
+					"online": true,
+					"scopedRecord": {
+						"id": "scope-pc-001",
+						"scope": "computers-factory",
+						"owner": "factory",
+						"authorized": true,
+						"access": "granted",
+						"record": {
+							"cpu": "8-core",
+							"ram": "32GB",
+							"storage": "1TB SSD"
+						}
+					}
+				}
+			},
+			{
+				"id": "pc-002",
+				"name": "CI Runner",
+				"hostname": "linux-ci-01",
+				"status": "draining",
+				"online": true,
+				"scopedRecord": {
+					"id": "scope-pc-002",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "16-core",
+						"ram": "64GB",
+						"storage": "2TB SSD"
+					}
+				},
+				"computerId": "pc-002",
+				"computer": {
+					"id": "pc-002",
+					"name": "CI Runner",
+					"hostname": "linux-ci-01",
+					"status": "draining",
+					"online": true,
+					"scopedRecord": {
+						"id": "scope-pc-002",
+						"scope": "computers-factory",
+						"owner": "factory",
+						"authorized": true,
+						"access": "granted",
+						"record": {
+							"cpu": "16-core",
+							"ram": "64GB",
+							"storage": "2TB SSD"
+						}
+					}
+				}
+			}
+		],
+		"what-runs-on-each": [
+			{
+				"computer": "workstation-01",
+				"agents": [
+					{
+						"id": "agent-ws-1",
+						"name": "design-agent",
+						"computer": "workstation-01",
+						"status": "running",
+						"role": "design"
+					}
+				],
+				"tests running": [
+					{
+						"id": "test-201",
+						"name": "render-check",
+						"computer": "workstation-01",
+						"status": "running",
+						"suite": "unit"
+					}
+				],
+				"repeating jobs": [
+					{
+						"id": "job-1",
+						"name": "nightly-scan",
+						"computer": "workstation-01",
+						"schedule": "0 2 * * *",
+						"status": "scheduled"
+					}
+				],
+				"counts": {
+					"agents": 1,
+					"tests running": 1,
+					"repeating jobs": 1,
+					"total": 3
+				},
+				"summary": "workstation-01: 1 agent(s), 1 test(s) running, 1 repeating job(s) scheduled."
+			},
+			{
+				"computer": "linux-ci-01",
+				"agents": [
+					{
+						"id": "agent-linux-ci-1",
+						"name": "ci-runner",
+						"computer": "linux-ci-01",
+						"status": "running",
+						"role": "ci"
+					}
+				],
+				"tests running": [
+					{
+						"id": "test-102",
+						"name": "payments-unit",
+						"computer": "linux-ci-01",
+						"status": "running",
+						"suite": "unit"
+					}
+				],
+				"repeating jobs": [
+					{
+						"id": "job-2",
+						"name": "dependency-scan",
+						"computer": "linux-ci-01",
+						"schedule": "0 */6 * * *",
+						"status": "scheduled"
+					}
+				],
+				"counts": {
+					"agents": 1,
+					"tests running": 1,
+					"repeating jobs": 1,
+					"total": 3
+				},
+				"summary": "linux-ci-01: 1 agent(s), 1 test(s) running, 1 repeating job(s) scheduled."
+			}
+		]
+	},
+	"determine-availability:failure-computer-offline": {
+		"computer-cards": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "online",
+				"online": false,
+				"reachable": false,
+				"scopedRecord": {
+					"id": "scope-pc-001",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "8-core",
+						"ram": "32GB",
+						"storage": "1TB SSD"
+					}
+				},
+				"computerId": "pc-001",
+				"computer": {
+					"id": "pc-001",
+					"name": "Design Workstation",
+					"hostname": "workstation-01",
+					"status": "online",
+					"online": false,
+					"reachable": false,
+					"scopedRecord": {
+						"id": "scope-pc-001",
+						"scope": "computers-factory",
+						"owner": "factory",
+						"authorized": true,
+						"access": "granted",
+						"record": {
+							"cpu": "8-core",
+							"ram": "32GB",
+							"storage": "1TB SSD"
+						}
+					}
+				}
+			}
+		],
+		"what-runs-on-each": [
+			{
+				"computer": "workstation-01",
+				"agents": [
+					{
+						"id": "agent-ws-1",
+						"name": "design-agent",
+						"computer": "workstation-01",
+						"status": "running",
+						"role": "design"
+					}
+				],
+				"tests running": [
+					{
+						"id": "test-201",
+						"name": "render-check",
+						"computer": "workstation-01",
+						"status": "running",
+						"suite": "unit"
+					}
+				],
+				"repeating jobs": [
+					{
+						"id": "job-1",
+						"name": "nightly-scan",
+						"computer": "workstation-01",
+						"schedule": "0 2 * * *",
+						"status": "scheduled"
+					}
+				],
+				"counts": {
+					"agents": 1,
+					"tests running": 1,
+					"repeating jobs": 1,
+					"total": 3
+				},
+				"summary": "workstation-01: 1 agent(s), 1 test(s) running, 1 repeating job(s) scheduled."
+			}
+		]
+	},
+	"determine-availability:failure-pause-not-delivered": {
+		"computer-cards": [
+			{
+				"id": "pc-003",
+				"name": "Build Server",
+				"hostname": "build-01",
+				"status": "online",
+				"online": true,
+				"desiredStatus": "paused",
+				"pauseDelivered": false,
+				"scopedRecord": {
+					"id": "scope-pc-003",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "32-core",
+						"ram": "128GB",
+						"storage": "4TB SSD"
+					}
+				},
+				"computerId": "pc-003",
+				"computer": {
+					"id": "pc-003",
+					"name": "Build Server",
+					"hostname": "build-01",
+					"status": "online",
+					"online": true,
+					"desiredStatus": "paused",
+					"pauseDelivered": false,
+					"scopedRecord": {
+						"id": "scope-pc-003",
+						"scope": "computers-factory",
+						"owner": "factory",
+						"authorized": true,
+						"access": "granted",
+						"record": {
+							"cpu": "32-core",
+							"ram": "128GB",
+							"storage": "4TB SSD"
+						}
+					}
+				}
+			}
+		],
+		"what-runs-on-each": [
+			{
+				"computer": "build-01",
+				"agents": [
+					{
+						"id": "agent-build-1",
+						"name": "build-agent",
+						"computer": "build-01",
+						"status": "running",
+						"role": "build"
+					}
+				],
+				"tests running": [
+					{
+						"id": "test-301",
+						"name": "full-suite",
+						"computer": "build-01",
+						"status": "running",
+						"suite": "integration"
+					}
+				],
+				"repeating jobs": [
+					{
+						"id": "job-3",
+						"name": "cleanup",
+						"computer": "build-01",
+						"schedule": "0 3 * * *",
+						"status": "scheduled"
+					}
+				],
+				"counts": {
+					"agents": 1,
+					"tests running": 1,
+					"repeating jobs": 1,
+					"total": 3
+				},
+				"summary": "build-01: 1 agent(s), 1 test(s) running, 1 repeating job(s) scheduled."
+			}
+		]
+	},
+	"determine-availability:failure-unauthorized-scoped-access": {
+		"computer-cards": [
+			{
+				"id": "pc-004",
+				"name": "Lab Machine",
+				"hostname": "lab-01",
+				"status": "online",
+				"online": true,
+				"scopedRecord": {
+					"id": "scope-pc-004",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": false,
+					"access": "denied",
+					"record": {
+						"cpu": "4-core",
+						"ram": "16GB",
+						"storage": "512GB SSD"
+					}
+				},
+				"computerId": "pc-004",
+				"computer": {
+					"id": "pc-004",
+					"name": "Lab Machine",
+					"hostname": "lab-01",
+					"status": "online",
+					"online": true,
+					"scopedRecord": {
+						"id": "scope-pc-004",
+						"scope": "computers-factory",
+						"owner": "factory",
+						"authorized": false,
+						"access": "denied",
+						"record": {
+							"cpu": "4-core",
+							"ram": "16GB",
+							"storage": "512GB SSD"
+						}
+					}
+				}
+			}
+		],
+		"what-runs-on-each": [
+			{
+				"computer": "lab-01",
+				"agents": [],
+				"tests running": [],
+				"repeating jobs": [],
+				"counts": {
+					"agents": 0,
+					"tests running": 0,
+					"repeating jobs": 0,
+					"total": 0
+				},
+				"summary": "lab-01: 0 agent(s), 0 test(s) running, 0 repeating job(s) scheduled."
+			}
+		]
+	}
+}

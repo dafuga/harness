@@ -1,0 +1,249 @@
+{
+	"emit-send-intent:call": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "daniel.fugere",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001"
+		},
+		"actor": "daniel.fugere",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "approved",
+			"approved": true,
+			"tapSend": true,
+			"confirmed": true,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-emit-001",
+				"status": "received"
+			}
+		}
+	},
+	"emit-send-intent:failure-not-approved": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "daniel.fugere",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001"
+		},
+		"actor": "daniel.fugere",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "not_approved",
+			"approved": false,
+			"tapSend": false,
+			"confirmed": false,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-emit-001",
+				"status": "received"
+			}
+		}
+	},
+	"emit-send-intent:failure-unconfirmed": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "daniel.fugere",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001"
+		},
+		"actor": "daniel.fugere",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "approved",
+			"approved": true,
+			"tapSend": true,
+			"confirmed": false,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-emit-001",
+				"status": "received"
+			}
+		}
+	},
+	"emit-send-intent:failure-scope-denied": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "mallory@example.com",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001"
+		},
+		"actor": "mallory@example.com",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "approved",
+			"approved": true,
+			"tapSend": true,
+			"confirmed": true,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-emit-001",
+				"status": "received"
+			}
+		}
+	},
+	"emit-send-intent:failure-host-receipt": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "daniel.fugere",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001"
+		},
+		"actor": "daniel.fugere",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "approved",
+			"approved": true,
+			"tapSend": true,
+			"confirmed": true,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-other-999",
+				"status": "received"
+			}
+		}
+	},
+	"emit-send-intent:failure-duplicate-correlation": {
+		"updatedDraft": {
+			"id": "draft-001",
+			"actor": "daniel.fugere",
+			"recipient": "alice@example.com",
+			"subject": "Weekly update",
+			"body": "Hi Alice, here is the weekly update.",
+			"status": "draft",
+			"createdAt": "2026-12-20T09:00:00.000Z",
+			"updatedAt": "2026-12-20T10:00:00.000Z"
+		},
+		"send": {
+			"tapSend": true,
+			"approved": true,
+			"confirmed": true,
+			"status": "approved",
+			"correlationId": "corr-emit-001",
+			"alreadyEmitted": true,
+			"emittedCorrelationIds": [
+				"corr-emit-001"
+			]
+		},
+		"actor": "daniel.fugere",
+		"authorizedScope": {
+			"actors": [
+				"daniel.fugere"
+			],
+			"actions": [
+				"POST /api/outgoing-drafts"
+			]
+		},
+		"correlationId": "corr-emit-001",
+		"approval": {
+			"status": "approved",
+			"approved": true,
+			"tapSend": true,
+			"confirmed": true,
+			"correlationId": "corr-emit-001",
+			"hostReceipt": {
+				"correlationId": "corr-emit-001",
+				"status": "consumed"
+			}
+		},
+		"emittedCorrelationIds": [
+			"corr-emit-001"
+		]
+	}
+}

@@ -1,0 +1,101 @@
+{
+	"prepare-control-intents:call": {
+		"pause, drain or resume": "pause",
+		"availability": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "online",
+				"state": "online",
+				"online": true,
+				"takesWork": true,
+				"summary": "Design Workstation is online and can take work."
+			},
+			{
+				"id": "pc-002",
+				"name": "Build Workstation",
+				"hostname": "workstation-02",
+				"status": "online",
+				"state": "online",
+				"online": true,
+				"takesWork": true,
+				"summary": "Build Workstation is online and can take work."
+			}
+		]
+	},
+	"prepare-control-intents:failure": {
+		"pause, drain or resume": "pause",
+		"availability": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "offline",
+				"state": "offline",
+				"online": false,
+				"takesWork": false,
+				"summary": "Design Workstation is offline."
+			}
+		]
+	},
+	"prepare-control-intents:transition": {
+		"pause, drain or resume": "resume",
+		"availability": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "paused",
+				"state": "paused",
+				"online": false,
+				"takesWork": false,
+				"summary": "Design Workstation is paused.",
+				"revision": 4
+			},
+			{
+				"id": "pc-002",
+				"name": "Build Workstation",
+				"hostname": "workstation-02",
+				"status": "draining",
+				"state": "draining",
+				"online": false,
+				"takesWork": false,
+				"summary": "Build Workstation is draining.",
+				"revision": 5
+			}
+		]
+	},
+	"prepare-control-intents:flow-replay": {
+		"pause, drain or resume": {
+			"type": "pause",
+			"computerId": "pc-002",
+			"expectedRevision": 7,
+			"idempotencyKey": "flow-replay:pause:pc-002:r7"
+		},
+		"availability": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "online",
+				"state": "online",
+				"online": true,
+				"takesWork": true,
+				"summary": "Design Workstation is online and can take work.",
+				"revision": 3
+			},
+			{
+				"id": "pc-002",
+				"name": "Build Workstation",
+				"hostname": "workstation-02",
+				"status": "online",
+				"state": "online",
+				"online": true,
+				"takesWork": true,
+				"summary": "Build Workstation is online and can take work.",
+				"revision": 7
+			}
+		]
+	}
+}
