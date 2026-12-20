@@ -54,9 +54,9 @@
 	const model = $derived(hubDockModel(source, now));
 	const pill = $derived(dockPillText(model));
 	const chatId = $derived(view.name === 'chat' ? view.agentId : null);
+	const dockAgents = $derived([...source.agents, ...source.asks, ...model.reachable]);
 	const chatAgent = $derived(
-		[...source.agents, ...source.asks, ...model.reachable].find((agent) => agent.id === chatId) ??
-			(held?.id === chatId ? held : null)
+		dockAgents.find((agent) => agent.id === chatId) ?? (held?.id === chatId ? held : null)
 	);
 	$effect(() => void (chatAgent && (held = chatAgent)));
 
@@ -92,7 +92,7 @@
 	$effect(() => hubDockRequest.attach((trigger) => {
 		returnTo = trigger;
 		openDock();
-	}));
+	}, () => dockAgents.map((agent) => agent.id)));
 	$effect(() => {
 		const agentId = hubDockRequest.agentId;
 		if (!agentId) return;
