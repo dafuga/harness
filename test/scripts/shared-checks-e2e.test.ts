@@ -190,3 +190,28 @@ test('the guest reads an isolated focused config and the original suite remains 
 		expect(guest.suites['reports-web']).toEqual(original.suites['reports-web']);
 	});
 });
+
+test('entity preview retains only its reviewed Reports environment and config', async () => {
+	const { configuredSuiteCheck } = await import('../../scripts/shared-checks/e2eContainerPlan');
+	const { focusedPlaywright } =
+		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs');
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const focus = '--config test/entityPreviewPlaywright.ts test/entity-preview.spec.ts';
+	const plan = (prefix: string) =>
+		configuredSuiteCheck(config, 'packages/reports', prefix + 'bun x playwright test ' + focus);
+	const entry = 'ENTITY_PREVIEW_HOME=output/entity-preview';
+	const check = plan(entry + ' ');
+	expect(check?.e2eContainer?.focus).toBe(focus);
+	expect(focusedPlaywright(config.suites['reports-web'].command, focus)?.slice(5)).toEqual([
+		'env',
+		entry,
+		'bun',
+		'x',
+		'playwright',
+		'test',
+		...focus.split(' ')
+	]);
+	expect(plan('')).toBeNull();
+	expect(plan('ENTITY_PREVIEW_HOME=/tmp/other ')).toBeNull();
+	expect(focusedPlaywright(config.suites['hub-web'].command, focus)).toBeUndefined();
+});

@@ -1,5 +1,6 @@
 import {
 	focusedPlaywright,
+	playwrightSelector,
 	validFocus
 } from '../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
 import { join } from 'node:path';
@@ -188,8 +189,7 @@ export function configuredSuiteCheck(
 	cwd: string,
 	command: string
 ): SharedCheck | null {
-	const prefix = 'bun x playwright test ';
-	const focus = command.startsWith(prefix) ? command.slice(prefix.length) : undefined;
+	const focus = playwrightSelector(command);
 	const matches = Object.entries(config.suites).filter(([, suite]) => {
 		if (
 			suite.runtime !== 'container' ||

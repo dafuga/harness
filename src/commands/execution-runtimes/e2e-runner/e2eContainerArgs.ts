@@ -59,6 +59,16 @@ export function buildContainerRunArgs(input: E2eContainerArgInput): string[] {
 	return args;
 }
 
+const preview = 'ENTITY_PREVIEW_HOME=output/entity-preview';
+const previewConfig = '--config test/entityPreviewPlaywright.ts ';
+export function playwrightSelector(command: string) {
+	const prefix = 'bun x playwright test ';
+	const start = command.startsWith(preview + ' ') ? preview + ' ' + prefix : prefix;
+	if (!command.startsWith(start)) return undefined;
+	const focus = command.slice(start.length);
+	return focus.startsWith(previewConfig) === (start !== prefix) ? focus : undefined;
+}
+
 // These are the two reviewed workspace test:e2e commands and their standard
 // Playwright selectors. Never evaluate a candidate shell string.
 export function focusedPlaywright(command: readonly string[], focus: string) {
@@ -76,6 +86,7 @@ export function focusedPlaywright(command: readonly string[], focus: string) {
 		'cd "$1" && shift && exec "$@"',
 		'playwright',
 		cwd,
+		...(focus.startsWith(previewConfig) ? ['env', preview] : []),
 		'bun',
 		'x',
 		'playwright',
@@ -88,6 +99,7 @@ export function validFocus(focus: string) {
 	if (typeof focus !== 'string' || !focus || focus.length > 512) return false;
 	const spec = /^(?:[A-Za-z0-9_][\w.-]*\/)*[A-Za-z0-9_][\w.-]*\.spec\.[jt]s$/;
 	if (spec.test(focus)) return true;
+	if (focus.startsWith(previewConfig)) return spec.test(focus.slice(previewConfig.length));
 	const args = focus.split(' ');
 	return (
 		args[0] === '--config' &&
