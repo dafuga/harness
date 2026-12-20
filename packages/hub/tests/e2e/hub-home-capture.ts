@@ -1,8 +1,8 @@
 import type { Locator } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { buildStamp } from '../../../../src/utils/buildStamp';
 import {
 	evidenceRequested,
@@ -105,6 +105,25 @@ export async function captureHomeTop(page: Page, path: string) {
 		await page.evaluate(() => document.fonts.ready.then(() => {}));
 		await page.screenshot({ path: path });
 	}
+}
+
+// Playwright workers don't inherit the CLI selectors. Read the focused suite that TestFactory
+// mounted in the guest, so a regular release run never exports a catalog by accident.
+export function catalogDirectory(env = process.env) {
+	if (env.HUB_CATALOG_CAPTURE_DIR) return env.HUB_CATALOG_CAPTURE_DIR;
+	const config = env.HARNESS_E2E_CONFIG;
+	const artifacts = env.HEADLESS_RUN_ARTIFACTS;
+	if (
+		env.HARNESS_E2E_SUITE !== 'hub-web' ||
+		!config ||
+		!artifacts ||
+		dirname(config) !== artifacts ||
+		!/^harness-e2e-[a-z0-9-]+\.json$/.test(basename(config))
+	)
+		return;
+	const args = JSON.parse(readFileSync(config, 'utf8')).suites['hub-web'].command;
+	if (Array.isArray(args) && args.includes('tests/e2e/hub-catalog.spec.ts'))
+		return join(artifacts, 'hub-catalog');
 }
 
 function catalogSource() {

@@ -5,9 +5,9 @@ import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
 import { ada, atlas } from './hosted-fixture';
-import { catalogCapture } from './hub-home-capture';
+import { catalogCapture, catalogDirectory } from './hub-home-capture';
 
-const directory = process.env.HUB_CATALOG_CAPTURE_DIR;
+const directory = catalogDirectory();
 const sizes = {
 	desktop: { width: 1440, height: 900 },
 	tablet: { width: 768, height: 1024 },
@@ -205,7 +205,7 @@ test.use({
 	reducedMotion: 'reduce',
 	serviceWorkers: 'block'
 });
-test.skip(!directory, 'Set HUB_CATALOG_CAPTURE_DIR to an empty output directory');
+test.skip(!directory, 'Focus the Hub catalog spec or set HUB_CATALOG_CAPTURE_DIR');
 test('exports the dark Hub catalog with verified Home in Open prototype', async ({
 	page,
 	baseURL
