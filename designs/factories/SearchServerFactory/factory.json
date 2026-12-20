@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "name": "SearchServerFactory",
+  "summary": "Server factory for Harness Hub global search that keeps one index of every project and answers GET /api/search with grouped/ranked results filtered strictly by caller access, indexing Vault entries by name only, with no pending AppPage and a clean integration contract for hubApiFactoryDispatch and GET /api/search route owners.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "search-index"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "search:read",
+      "scope": "search-index",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "search:write",
+      "scope": "search-index",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "authorize-caller",
+      "summary": "Check who is asking (authenticated session / owner identity) and deny unauthorized callers with 404/no-store before reading the index.",
+      "kind": "code",
+      "inputs": [
+        "who"
+      ],
+      "outputs": [
+        "caller"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "search-index",
+      "summary": "Query the one index of every project by text and optional kind, return grouped/ranked results filtered strictly by caller access, leave inaccessible results out silently, and if the index is behind answer from what it has while marking index behind/stale and scheduling catch-up.",
+      "kind": "code",
+      "inputs": [
+        "text",
+        "kind",
+        "caller"
+      ],
+      "outputs": [
+        "results"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "authorize-caller"
+      ]
+    },
+    {
+      "id": "update-index",
+      "summary": "Background job to update the index when something changes, indexing Vault entries by name only - never secret values, passwords, tokens, URLs with secrets, or notes.",
+      "kind": "code",
+      "inputs": [
+        "changes"
+      ],
+      "outputs": [
+        "search-index"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Query string."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "description": "Optional kind filter."
+      },
+      {
+        "name": "who",
+        "type": "string",
+        "description": "Who is asking: authenticated session / owner identity."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "results",
+        "type": "array",
+        "description": "Grouped/ranked search hits the person may open, filtered strictly by caller access; when the index is behind, answers from what it has and marks index behind/stale."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INDEX_BEHIND",
+        "when": "The index is behind - answers from what it has, marks index behind/stale, and schedules catch-up."
+      },
+      {
+        "code": "RESULT_NOT_ACCESSIBLE",
+        "when": "You may not open a result - leaves it out silently (never leaks existence, title, or count of inaccessible items)."
+      },
+      {
+        "code": "UNAUTHORIZED_CALLER",
+        "when": "Unauthorized caller - denies with 404/no-store before reading the index."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "answered",
+      "denied"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for GET /api/search or a background index update."
+      },
+      {
+        "id": "checking-caller",
+        "description": "Checking the authenticated session / owner identity before reading the index."
+      },
+      {
+        "id": "searching",
+        "description": "Querying the search index by text and optional kind, filtered strictly by caller access."
+      },
+      {
+        "id": "index-behind",
+        "description": "The index is behind; answering from what it has, marking index behind/stale, and scheduling catch-up."
+      },
+      {
+        "id": "answered",
+        "description": "Returned grouped/ranked results the person may open."
+      },
+      {
+        "id": "denied",
+        "description": "Unauthorized caller denied with 404/no-store before reading the index."
+      },
+      {
+        "id": "updating-index",
+        "description": "Background job updating the index when something changes, with Vault entries indexed by name only."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "checking-caller",
+        "on": "GET /api/search request received"
+      },
+      {
+        "from": "waiting",
+        "to": "updating-index",
+        "on": "Indexed content changed (background job)"
+      },
+      {
+        "from": "checking-caller",
+        "to": "denied",
+        "on": "Unauthorized caller"
+      },
+      {
+        "from": "checking-caller",
+        "to": "searching",
+        "on": "Caller authorized"
+      },
+      {
+        "from": "searching",
+        "to": "index-behind",
+        "on": "Index is behind/stale"
+      },
+      {
+        "from": "searching",
+        "to": "answered",
+        "on": "Results filtered by caller access are ready"
+      },
+      {
+        "from": "index-behind",
+        "to": "answered",
+        "on": "Stale-marked results returned and catch-up scheduled"
+      },
+      {
+        "from": "updating-index",
+        "to": "waiting",
+        "on": "Index updated"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "search",
+      "steps": [
+        "authorize-caller",
+        "search-index"
+      ],
+      "description": "GET /api/search via hubApiFactoryDispatch: authorize who is asking before reading the index, then query the one index of every project by text and optional kind and return grouped/ranked results the person may open, filtered strictly by caller access; inaccessible results are left out silently and a behind/stale index is marked with catch-up scheduled."
+    },
+    {
+      "name": "update-index",
+      "steps": [
+        "update-index"
+      ],
+      "description": "Background job to update the index when something changes across tasks, parts, plans, agents, comments, schedules, and Vault names, indexing Vault entries by name only - never secret values, passwords, tokens, URLs with secrets, or notes."
+    }
+  ],
+  "failures": [
+    {
+      "action": "authorize-caller",
+      "failure": "Unauthorized caller",
+      "handling": "Denies with 404/no-store before reading the index."
+    },
+    {
+      "action": "search-index",
+      "failure": "The index is behind",
+      "handling": "Answers from what it has, marks index behind/stale, and schedules catch-up."
+    },
+    {
+      "action": "search-index",
+      "failure": "You may not open a result",
+      "handling": "Leaves it out silently (never leaks existence, title, or count of inaccessible items)."
+    },
+    {
+      "action": "update-index",
+      "failure": "Vault entry would expose a secret",
+      "handling": "Indexes Vault entries by name only - never secret values, passwords, tokens, URLs with secrets, or notes."
+    }
+  ],
+  "data": [
+    {
+      "name": "search-index",
+      "owner": "SearchServerFactory",
+      "fields": [
+        "tasks",
+        "parts",
+        "plans",
+        "agents",
+        "comments",
+        "schedules",
+        "vault-names",
+        "settings",
+        "kind"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

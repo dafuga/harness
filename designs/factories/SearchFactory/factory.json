@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "name": "SearchFactory",
+  "summary": "Finds things in every project and puts the best match first, grouping ranked search results by kind.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "results",
+      "opened-last"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "api:search",
+      "scope": "search-server",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "storage:save-opened-items",
+      "scope": "device",
+      "limits": {
+        "maxPerRun": 5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "search-server",
+      "summary": "Get grouped ranked search results from SearchServerFactory (GET /api/search).",
+      "kind": "call-factory",
+      "inputs": [
+        "text",
+        "kind"
+      ],
+      "outputs": [
+        "results"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture",
+        "fixture": "fixtures/search-results.json",
+        "refusePaidCalls": true
+      },
+      "callFactory": {
+        "factory": "SearchServerFactory",
+        "flow": "search",
+        "modes": [
+          "mock",
+          "live"
+        ],
+        "budgetUsd": 2,
+        "timeoutMs": 60000,
+        "inputMap": {
+          "text": "text",
+          "kind": "kind"
+        }
+      }
+    },
+		{
+			"id": "group-and-rank",
+			"summary": "Group results by kind and put the best match first; when the server is offline, search cached on-device entries and set offlineFallback.",
+			"kind": "code",
+			"inputs": [
+				"results",
+				"cachedEntries",
+				"offline"
+			],
+			"outputs": [
+				"grouped-results",
+				"offlineFallback",
+				"suggestion"
+			],
+			"placement": "client",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"search-server"
+			]
+		},
+		{
+			"id": "save-opened-last",
+			"summary": "Save up to five recently opened items on this device only, deduplicated and newest first.",
+			"kind": "code",
+			"inputs": [
+				"openedItem",
+				"openedLast"
+			],
+			"outputs": [
+				"opened-last"
+			],
+			"placement": "client",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"after": [
+				"group-and-rank"
+			]
+		}
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Search query string."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "description": "Optional filter across tasks, parts, plans, agents, comments, schedules, vault, settings."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "results",
+        "type": "array",
+        "description": "Grouped ranked search results by kind with the best match first; Vault entries expose name and metadata only."
+      },
+      {
+        "name": "opened-last",
+        "type": "array",
+        "description": "Up to five recently opened items saved locally on this device."
+      }
+    ],
+    "errors": [
+      {
+        "code": "SERVER_OFFLINE",
+        "when": "The server is offline."
+      },
+      {
+        "code": "NO_MATCHES",
+        "when": "Nothing matches the search query."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "done"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a search query."
+      },
+      {
+        "id": "searching",
+        "description": "Searching every project."
+      },
+      {
+        "id": "results-found",
+        "description": "Grouped ranked results are ready with the best match first."
+      },
+      {
+        "id": "offline-fallback",
+        "description": "Server offline; searching what is already on this device."
+      },
+      {
+        "id": "no-matches",
+        "description": "Nothing matches; empty results with a suggestion to use fewer words."
+      },
+      {
+        "id": "done",
+        "description": "Results shown."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "searching",
+        "on": "search requested"
+      },
+      {
+        "from": "searching",
+        "to": "results-found",
+        "on": "results returned"
+      },
+      {
+        "from": "searching",
+        "to": "offline-fallback",
+        "on": "server offline"
+      },
+      {
+        "from": "searching",
+        "to": "no-matches",
+        "on": "nothing matches"
+      },
+      {
+        "from": "results-found",
+        "to": "done",
+        "on": "results shown"
+      },
+      {
+        "from": "offline-fallback",
+        "to": "done",
+        "on": "local results shown with offline fallback flag"
+      },
+      {
+        "from": "no-matches",
+        "to": "done",
+        "on": "empty results returned"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "search",
+      "steps": [
+        "search-server",
+        "group-and-rank",
+        "save-opened-last"
+      ],
+      "description": "Search every project and show grouped ranked results with the best match first."
+    },
+    {
+      "name": "offline-fallback",
+      "steps": [
+        "search-server",
+        "group-and-rank"
+      ],
+      "description": "When the server is offline, search what is already on this device and say so with the offline fallback flag, never sample work."
+    },
+    {
+      "name": "no-matches",
+      "steps": [
+        "search-server",
+        "group-and-rank"
+      ],
+      "description": "When nothing matches, return empty results and suggest fewer words."
+    }
+  ],
+  "failures": [
+    {
+      "action": "search-server",
+      "failure": "The server is offline.",
+      "handling": "Searches what is already on this device and says so with the offline fallback flag, never sample work."
+    },
+    {
+      "action": "group-and-rank",
+      "failure": "Nothing matches.",
+      "handling": "Returns empty results and suggests fewer words."
+    }
+  ],
+  "data": [
+    {
+      "name": "results",
+      "owner": "SearchServerFactory",
+      "fields": [
+        "kind",
+        "title",
+        "rank",
+        "name",
+        "metadata"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "opened-last",
+      "owner": "SearchFactory",
+      "fields": [
+        "kind",
+        "title",
+        "openedAt"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
