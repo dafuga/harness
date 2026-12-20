@@ -121,7 +121,12 @@ export function provideHubHomeSource(
 	);
 	const raw = $derived(mine ? (cached?.snapshot ?? state.fallback) : null);
 	const freshness = $derived.by(() =>
-		homeSnapshotFreshness(state.fresh ? null : (cached?.at ?? null), Boolean(raw && state.updating))
+		state.updating === 'background'
+			? ''
+			: homeSnapshotFreshness(
+					state.fresh ? null : (cached?.at ?? null),
+					Boolean(raw && state.updating)
+				)
 	);
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
 	watchHome(browser, state, reading, () => account);

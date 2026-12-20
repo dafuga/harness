@@ -41,7 +41,7 @@ export interface Readings {
 	cached: HomeSnapshotCache | null;
 	fallback: OwnerHomeSnapshot | null;
 	fresh: boolean;
-	updating: boolean;
+	updating: boolean | 'background';
 	home: ReadHomeResult | null;
 	live: LinkedHome | null;
 	link: RealtimeState | null;
