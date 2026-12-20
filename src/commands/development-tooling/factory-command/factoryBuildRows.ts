@@ -4,13 +4,13 @@ import type {
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
 	FactoryJudgeRowVerdict,
-	FactoryScriptedDeps,
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
 import { replayDeps, scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
+import type { ReplayRun } from './factoryBuildRows.types';
 import {
 	callOutcome,
 	failureVerdict,
@@ -134,12 +134,6 @@ async function replayAiRow(
 		: replayVerdict(part, row, replay, { scenario, record, outcome });
 	return { verdict: result, reply: record.modelReplies.at(-1), output: outcome.value };
 }
-
-type ReplayRun = {
-	scenario: ReturnType<typeof replayDeps>['scenario'];
-	record: FactoryScriptedDeps;
-	outcome: Outcome;
-};
 
 function replayErrorVerdict(
 	part: FactoryPlannedPart,
