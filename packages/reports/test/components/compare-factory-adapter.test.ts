@@ -58,6 +58,23 @@ const REAL_COMMENTS_ENVELOPE = {
 	replies: []
 };
 
+const REAL_BUILDS_ENVELOPE = {
+	projectId: 'proj-1',
+	revision: 'rev-b1',
+	builds: [
+		{
+			version: '2.15.1',
+			commit: 'abc1234',
+			builtAt: '2026-12-20T15:00:00Z',
+			note: 'Current',
+			openable: true,
+			unavailableReason: null,
+			nearestOpenableVersion: null,
+			environments: ['staging']
+		}
+	]
+};
+
 const REAL_PROTO_HISTORY = {
 	project: 'hub',
 	name: 'Harness Hub',
@@ -72,7 +89,8 @@ const REAL_PROTO_HISTORY = {
 		},
 		{
 			revision: REV_OLD,
-			importedAt: '2026-12-19T12:00:00Z',
+			name: 'Harness Hub',
+			importedAt: null,
 			bytes: 980,
 			latest: false,
 			commentCount: 0
@@ -103,9 +121,7 @@ describe('CompareFactory real-endpoint adapter', () => {
 		const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
 			calls.push({ url, init });
 			if (url.endsWith('/apps')) return jsonResponse(REAL_APPS_ENVELOPE);
-			if (url.endsWith('/apps/builds')) {
-				return jsonResponse({ projectId: 'proj-1', revision: 'rev-b1', builds: [] });
-			}
+			if (url.endsWith('/apps/builds')) return jsonResponse(REAL_BUILDS_ENVELOPE);
 			if (url.endsWith('/comments')) return jsonResponse(REAL_COMMENTS_ENVELOPE);
 			return jsonResponse(REAL_PROTO_HISTORY);
 		});
@@ -118,6 +134,9 @@ describe('CompareFactory real-endpoint adapter', () => {
 		if (!loaded.ok) return;
 		expect(loaded.prototypeVersions.map((v) => v.revision)).toEqual([REV_NEW, REV_OLD]);
 		expect(loaded.prototypeVersions[0].version).toBe(REV_NEW.slice(0, 7));
+		expect(loaded.prototypeVersions[1].note).toBe('Earlier revision');
+		expect(loaded.builds[0]?.unavailableReason).toBeUndefined();
+		expect(loaded.builds[0]?.nearestOpenableVersion).toBeUndefined();
 		expect(loaded.comments.map((c) => c.id)).toEqual(['c1']);
 		expect(calls.some((c) => c.url.includes('history=1'))).toBe(true);
 		expect(calls.every((c) => c.init?.cache === 'no-store' && c.init?.redirect === 'error')).toBe(

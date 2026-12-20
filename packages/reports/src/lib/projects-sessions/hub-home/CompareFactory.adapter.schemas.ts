@@ -43,8 +43,8 @@ export const APPS_BUILDS_SCHEMA = z.object({
 			builtAt: z.string().trim().min(1),
 			note: z.string(),
 			openable: z.boolean(),
-			unavailableReason: z.string().optional(),
-			nearestOpenableVersion: z.string().optional(),
+			unavailableReason: z.string().nullable().optional(),
+			nearestOpenableVersion: z.string().nullable().optional(),
 			environments: z.array(z.string()).default([])
 		})
 	)
@@ -113,7 +113,7 @@ export const PROTOTYPE_HISTORY_SCHEMA = z.object({
 		z.object({
 			revision: SHA256_HEX,
 			name: z.string().trim().min(1).optional(),
-			importedAt: z.string().optional(),
+			importedAt: z.string().nullable().optional(),
 			bytes: z.number().int().nonnegative().optional(),
 			latest: z.boolean(),
 			commentCount: z.number().int().nonnegative().optional()

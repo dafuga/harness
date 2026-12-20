@@ -43,7 +43,14 @@ function extractBuilds(projectId: string, res: JsonFetchResult) {
 	if (!res.ok) return { revision: null, builds: [] };
 	const parsed = APPS_BUILDS_SCHEMA.safeParse(res.data);
 	if (!parsed.success || parsed.data.projectId !== projectId) return { revision: null, builds: [] };
-	return { revision: parsed.data.revision, builds: parsed.data.builds };
+	return {
+		revision: parsed.data.revision,
+		builds: parsed.data.builds.map((b) => ({
+			...b,
+			unavailableReason: b.unavailableReason ?? undefined,
+			nearestOpenableVersion: b.nearestOpenableVersion ?? undefined
+		}))
+	};
 }
 
 function protoOnlyPayload(
