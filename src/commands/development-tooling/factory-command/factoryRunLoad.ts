@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { sharedFields, sharedLabel } from './factoryRunSharedFields';
 import { cropReviewFields } from './factoryRunCropFields';
 import { z } from 'zod';
 import { existsSync, readFileSync } from 'node:fs';
@@ -175,6 +176,7 @@ export function stepFields(
 	sample: unknown,
 	facts?: Record<string, unknown>
 ) {
+	if (outputs.includes(sharedLabel)) return sharedFields(facts);
 	if (outputs.includes('vision-checked crops') && outputs.includes('crop batch verdicts'))
 		return cropReviewFields(facts?.[cropsKey]);
 	if (outputs.includes(selectionKey) && outputs.includes(cropsKey)) return cropFields(facts);
@@ -199,12 +201,9 @@ export function stepFields(
 
 // The legacy replay contains numbered prose. New calls must follow the structured producer contract.
 export function modelShape(name: string, step: FactoryRunStepSpec, sample?: FactoryJsonValue) {
-	if (name === 'UIPlanFactory' && step.id === 'review-crops') return undefined;
-	if (
-		name === 'UIPlanFactory' &&
-		step.id === 'plan-sections' &&
-		step.outputs?.includes(sectionLabel)
-	)
+	if (name !== 'UIPlanFactory') return sample;
+	if (step.id === 'review-crops' || step.id === 'plan-shared') return undefined;
+	if (step.id === 'plan-sections' && step.outputs?.includes(sectionLabel))
 		return {
 			[sectionLabel]: [{ id: 'section-id', title: 'Section title', content: 'Section content' }]
 		};
