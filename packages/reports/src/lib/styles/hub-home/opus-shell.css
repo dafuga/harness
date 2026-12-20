@@ -116,3 +116,18 @@
 	overflow: hidden;
 	white-space: nowrap;
 }
+
+/* The signed web Tasks panel shares its viewport with the reserved freshness line. */
+[data-harness-component='hub-home']:has(
+	> .hs-alerts[role='status'] + .hs-shell[data-page='tasks']
+) {
+	--hs-freshness-height: calc(var(--hx-type-size-sm) * var(--hx-style-leading-tight));
+
+	> .hs-alerts {
+		line-height: var(--hs-freshness-height);
+	}
+
+	.opus-tasks {
+		height: calc(100dvh - var(--hs-freshness-height));
+	}
+}
