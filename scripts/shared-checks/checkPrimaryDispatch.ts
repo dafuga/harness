@@ -171,8 +171,9 @@ export function nucEnabled(home: string): boolean {
 			process.platform === 'darwin' &&
 			process.env.GITHUB_ACTIONS !== 'true' &&
 			Number(process.env.TRACKER_RUN_ID) > 0 &&
-			JSON.parse(readFileSync(join(homedir(), '.config/harness/tracker.json'), 'utf8')).node ===
-				'harbor-mbp-2' &&
+			['harbor-mbp-2', 'daniel-primary-mbp'].includes(
+				JSON.parse(readFileSync(join(homedir(), '.config/harness/tracker.json'), 'utf8')).node
+			) &&
 			!lstatSync(join(home, 'exact-worker'), { throwIfNoEntry: false }) &&
 			!lstatSync(join(home, 'exact-pull'), { throwIfNoEntry: false }) &&
 			readFileSync(join(home, 'linux-worker'), 'utf8').trim() === 'dcnuc3'
