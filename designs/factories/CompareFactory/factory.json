@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "name": "CompareFactory",
+  "summary": "Client-only Harness Hub comparison of two versions: prepare left and right targets and picker options, match or fall back on the page, offer the nearest startable version when one is unavailable, record the last comparison in device memory only, and track 4-step comment progress, with pure typed client projections and no direct DB, secret, or live mutation IO.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "environments",
+      "builds",
+      "prototype-versions",
+      "comments"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "read:environments-builds-prototype-versions-comments",
+      "scope": "project",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "prepare-comparison",
+      "summary": "Choose the default left version (previous prototype version, or another live non-off app environment with a different version, else older build), build both sides and picker options, and flag when both sides match the same version.",
+      "kind": "code",
+      "inputs": [
+        "project",
+        "right-version",
+        "left-version-key",
+        "environments",
+        "builds",
+        "prototype-versions"
+      ],
+      "outputs": [
+        "comparison-targets",
+        "pickable-version-groups"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      }
+    },
+    {
+      "id": "match-synced-page",
+      "summary": "When sync is on match the left page by exact name to the right page name, returning not-in-version with available left pages if absent; when sync is off clamp the left page independently and preserve the left device override.",
+      "kind": "code",
+      "inputs": [
+        "comparison-targets",
+        "current-page",
+        "sync-mode",
+        "left-page-override",
+        "left-device-override"
+      ],
+      "outputs": [
+        "matching-page",
+        "not-in-version-fallback"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "prepare-comparison"
+      ]
+    },
+    {
+      "id": "fallback-unavailable-version",
+      "summary": "When an old build or environment no longer starts (off, soon, asleep, not-live), report unavailable and offer the nearest startable build or environment.",
+      "kind": "code",
+      "inputs": [
+        "comparison-targets",
+        "environments",
+        "builds"
+      ],
+      "outputs": [
+        "unavailable-fallback"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "match-synced-page"
+      ]
+    },
+    {
+      "id": "record-last-comparison",
+      "summary": "Save the last comparison key per project/subject with a pure revision-checked, idempotent per-device save in device memory only, never sent to the server.",
+      "kind": "code",
+      "inputs": [
+        "project",
+        "comparison-targets"
+      ],
+      "outputs": [
+        "last-comparison-record"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "fallback-unavailable-version"
+      ]
+    },
+    {
+      "id": "track-comment-progress",
+      "summary": "Map a Compare comment to the 4 steps (Comment sent, Session is working/changed it, New/Version X ready, Shown in Compare / Waits for your OK) and compute the version-before comparison key.",
+      "kind": "code",
+      "inputs": [
+        "comments",
+        "comparison-targets"
+      ],
+      "outputs": [
+        "comment-progress"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop",
+        "refusePaidCalls": true
+      },
+      "after": [
+        "record-last-comparison"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "The project being compared."
+      },
+      {
+        "name": "right-version",
+        "type": "string",
+        "description": "Right-side version: app environment, build, or prototype version to show."
+      },
+      {
+        "name": "left-version-key",
+        "type": "string",
+        "description": "Optional left version key: e:<env>, b:<version>, or p:<plan>:<ver>."
+      },
+      {
+        "name": "current-page",
+        "type": "string",
+        "description": "Current page on the right side."
+      },
+      {
+        "name": "sync-mode",
+        "type": "string",
+        "description": "Sync mode: on to match the left page by exact name, off to clamp the left page independently."
+      },
+      {
+        "name": "left-page-override",
+        "type": "string",
+        "description": "Optional left page override."
+      },
+      {
+        "name": "left-device-override",
+        "type": "string",
+        "description": "Optional left device override, preserved when sync is off."
+      },
+      {
+        "name": "environments",
+        "type": "array",
+        "description": "Fetched app environments."
+      },
+      {
+        "name": "builds",
+        "type": "array",
+        "description": "Fetched builds with commit, date, and summary."
+      },
+      {
+        "name": "prototype-versions",
+        "type": "array",
+        "description": "Fetched prototype versions."
+      },
+      {
+        "name": "comments",
+        "type": "array",
+        "description": "Fetched Compare comments."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "comparison-targets",
+        "type": "object",
+        "description": "Two versions to show: left and right targets with labels, same-version flag, and fresh-new-build flag."
+      },
+      {
+        "name": "pickable-version-groups",
+        "type": "object",
+        "description": "Pickable version groups: environments, builds with commit/date/summary, and prototype versions."
+      },
+      {
+        "name": "matching-page",
+        "type": "object",
+        "description": "Matching left page index when sync is on and the page exists in the left version, or the independently clamped left page when sync is off."
+      },
+      {
+        "name": "not-in-version-fallback",
+        "type": "object",
+        "description": "Not-in-this-version fallback offering available left pages, plus the timeline single-side notice."
+      },
+      {
+        "name": "unavailable-fallback",
+        "type": "object",
+        "description": "Unavailable-build fallback offering the nearest startable build or environment."
+      },
+      {
+        "name": "last-comparison-record",
+        "type": "object",
+        "description": "Per-device last comparison record keyed by project/subject, saved in device memory only and never sent to the server."
+      },
+      {
+        "name": "comment-progress",
+        "type": "object",
+        "description": "4-step comment progress to the new build (Comment sent; Session is working/changed it; New/Version X ready; Shown in Compare / Waits for your OK), with the compare-with-version-before key."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PAGE_NOT_IN_VERSION",
+        "when": "Sync is on and the right page name is absent from the left version."
+      },
+      {
+        "code": "OLD_BUILD_UNAVAILABLE",
+        "when": "An old build or environment no longer starts (off, soon, asleep, or not-live)."
+      },
+      {
+        "code": "SAME_VERSION",
+        "when": "Both sides match the same version."
+      },
+      {
+        "code": "UNAUTHORIZED_ACCESS",
+        "when": "The user is not authorized to access the requested project or version."
+      },
+      {
+        "code": "REVISION_CONFLICT",
+        "when": "The stored per-device last comparison record revision is stale when saving."
+      }
+    ]
+  },
+  "states": {
+    "initial": "preparing-comparison",
+    "terminal": [
+      "comparison-ready"
+    ],
+    "nodes": [
+      {
+        "id": "preparing-comparison",
+        "description": "Choosing the default left version and building both sides and picker options."
+      },
+      {
+        "id": "matching-page",
+        "description": "Matching the left page by exact name when sync is on, or clamping it independently when sync is off."
+      },
+      {
+        "id": "not-in-version",
+        "description": "The requested page is absent in the left version and available left pages are offered, plus the timeline single-side notice."
+      },
+      {
+        "id": "fallback-unavailable-version",
+        "description": "An old build or environment no longer starts and the nearest startable version is offered."
+      },
+      {
+        "id": "recording-last-comparison",
+        "description": "Saving the last comparison key per project/subject in device memory only."
+      },
+      {
+        "id": "tracking-comment-progress",
+        "description": "Mapping a Compare comment to its 4-step progress to the new build and computing the version-before key."
+      },
+      {
+        "id": "comparison-ready",
+        "description": "Both versions, the matched page or fallback, and comment progress are ready to show."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "preparing-comparison",
+        "to": "matching-page",
+        "on": "comparison targets prepared"
+      },
+      {
+        "from": "matching-page",
+        "to": "not-in-version",
+        "on": "page not in version when sync is on"
+      },
+      {
+        "from": "matching-page",
+        "to": "fallback-unavailable-version",
+        "on": "old build or environment unavailable"
+      },
+      {
+        "from": "not-in-version",
+        "to": "recording-last-comparison",
+        "on": "available left pages offered"
+      },
+      {
+        "from": "fallback-unavailable-version",
+        "to": "recording-last-comparison",
+        "on": "nearest startable version offered"
+      },
+      {
+        "from": "matching-page",
+        "to": "recording-last-comparison",
+        "on": "page matched or clamped"
+      },
+      {
+        "from": "recording-last-comparison",
+        "to": "tracking-comment-progress",
+        "on": "last comparison recorded"
+      },
+      {
+        "from": "tracking-comment-progress",
+        "to": "comparison-ready",
+        "on": "comment progress computed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "compare-versions-synced",
+      "steps": [
+        "prepare-comparison",
+        "match-synced-page",
+        "record-last-comparison",
+        "track-comment-progress"
+      ],
+      "description": "Prepare both sides and picker options, match the synced page by exact name or return the not-in-version fallback, record the last comparison on this device, and track comment progress to the new build."
+    },
+    {
+      "name": "compare-versions-unavailable-fallback",
+      "steps": [
+        "prepare-comparison",
+        "fallback-unavailable-version",
+        "record-last-comparison",
+        "track-comment-progress"
+      ],
+      "description": "When an old build or environment no longer starts (off, soon, asleep, not-live), report it unavailable and offer the nearest startable build or environment before recording the last comparison and tracking comment progress."
+    },
+    {
+      "name": "compare-versions-unsynced",
+      "steps": [
+        "prepare-comparison",
+        "match-synced-page",
+        "record-last-comparison"
+      ],
+      "description": "When sync is off, clamp the left page independently while preserving the left device override, then record the last comparison on this device."
+    }
+  ],
+  "failures": [
+    {
+      "action": "match-synced-page",
+      "failure": "PAGE_NOT_IN_VERSION: sync is on and the right page name is absent from the left version.",
+      "handling": "Return not-in-version with available left pages, plus the timeline single-side notice."
+    },
+    {
+      "action": "fallback-unavailable-version",
+      "failure": "OLD_BUILD_UNAVAILABLE: an old build or environment no longer starts (off, soon, asleep, or not-live).",
+      "handling": "Report unavailable and offer the nearest startable build or environment."
+    },
+    {
+      "action": "prepare-comparison",
+      "failure": "SAME_VERSION: both sides match the same version.",
+      "handling": "Flag same-version on the comparison targets."
+    },
+    {
+      "action": "prepare-comparison",
+      "failure": "UNAUTHORIZED_ACCESS: the user is not authorized to access the requested project or version.",
+      "handling": "Stop and show no comparison targets, picker options, or comments for that project."
+    },
+    {
+      "action": "record-last-comparison",
+      "failure": "REVISION_CONFLICT: the stored per-device record revision is stale.",
+      "handling": "Reject the stale save, keep the existing device-memory record, and apply the new save idempotently only at the current revision; never send the record to the server."
+    }
+  ],
+  "data": [
+    {
+      "name": "environments",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "environment key",
+        "version",
+        "status"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "builds",
+      "owner": "AppsServerFactory",
+      "fields": [
+        "build version",
+        "commit",
+        "date",
+        "summary",
+        "startable status"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "prototype-versions",
+      "owner": "PrototypesServerFactory",
+      "fields": [
+        "plan",
+        "version",
+        "label"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "comments",
+      "owner": "CommentsServerFactory",
+      "fields": [
+        "comment",
+        "compare-with-version-before key",
+        "progress step"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "comparison-targets",
+      "owner": "CompareFactory",
+      "fields": [
+        "left target",
+        "right target",
+        "left label",
+        "right label",
+        "same-version flag",
+        "fresh-new-build flag"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "last-comparison-record",
+      "owner": "CompareFactory",
+      "fields": [
+        "project",
+        "subject",
+        "comparison key",
+        "device",
+        "revision"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

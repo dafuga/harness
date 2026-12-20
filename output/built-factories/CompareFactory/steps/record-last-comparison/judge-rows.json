@@ -1,0 +1,42 @@
+[
+	{
+		"id": "record-last-comparison:call",
+		"lane": "call",
+		"description": "Verify record-last-comparison returns declared outputs [last-comparison-record] for valid inputs, saving the last comparison key per project/subject with a pure revision-checked, idempotent per-device save in device memory only, never sent to the server.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"comparison-targets"
+		],
+		"expectedOutputFields": [
+			"last-comparison-record"
+		]
+	},
+	{
+		"id": "record-last-comparison:call-tools-inputs-shape",
+		"lane": "call",
+		"description": "Verify record-last-comparison calls no server tools and performs only a pure in-memory per-device save for inputs project and comparison-targets, with no network send.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"project",
+			"comparison-targets"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"last-comparison-record"
+		]
+	},
+	{
+		"id": "record-last-comparison:failure",
+		"lane": "failure",
+		"description": "Verify record-last-comparison honors failurePolicy (stop) on error such as REVISION_CONFLICT for inputs project and comparison-targets, refusing the save without overwriting the prior last-comparison-record.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"comparison-targets"
+		]
+	}
+]
