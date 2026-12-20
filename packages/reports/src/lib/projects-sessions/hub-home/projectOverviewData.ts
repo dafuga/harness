@@ -36,10 +36,15 @@ const AGENT_DOT: Partial<Record<HomeAgent['state'], ProjectOverviewTask['dotColo
 export function projectSummaryText(input: {
 	projectName: string;
 	tab: ProjectTab;
+	platformCount?: number;
 	parts: ProjectPart[] | null;
 	tracker?: { state: OverviewCard['state']; needsYou?: number };
 }): string {
 	const { projectName, tab, parts, tracker } = input;
+	if (tab === 'Platforms' && input.platformCount !== undefined) {
+		const n = input.platformCount;
+		return `${projectName} runs on ${n} ${n === 1 ? 'platform' : 'platforms'}`;
+	}
 	if (tab === 'Overview') {
 		if (!tracker) return projectName;
 		const word = tracker.needsYou === 1 ? 'needs' : 'need';

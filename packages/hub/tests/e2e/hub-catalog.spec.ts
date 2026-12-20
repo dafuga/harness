@@ -7,6 +7,7 @@ import { homeClock } from './hub-home-fixture-data';
 import { ada, atlas } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 
+import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 
 const directory = catalogDirectory();
@@ -92,6 +93,9 @@ async function fixture(page: Page, baseURL: string) {
 			}
 		})
 	);
+	await page.route('**/api/projects/' + atlas + '/comments?*', (route) =>
+		route.fulfill({ json: { comments: [], replies: [] } })
+	);
 	state.actor = ada;
 	snapshot.reminders = [reminder];
 	// Work badges decorate cards. The decorated card must still open its original review.
@@ -128,8 +132,25 @@ async function publishHome(page: Page, home: Capture, previous: Capture[]) {
 		screenshots: Object.fromEntries(captures.map((image) => [image.viewport, image.path])),
 		captures
 	};
+	const source = (name: string, kind: string) => ({
+		name,
+		kind,
+		status: 'Source',
+		usedBy: [],
+		summary: ''
+	});
+	const pages = Object.values(contracts.pages).map(({ name }) =>
+		name === 'Home' ? row : source(name.replace('Sign-in', 'SignIn') + 'Page', 'page')
+	);
+	const names = Object.keys(contracts.contracts);
+	const components = names
+		.filter((name) => !name.endsWith('Factory'))
+		.map((name) => source(name, 'component'));
+	const factories = names
+		.filter((name) => name.endsWith('Factory'))
+		.map((name) => source(name, 'factory'));
 	await page.route('**/api/explore', (route) =>
-		route.fulfill({ json: { pages: [row], components: [], factories: [] } })
+		route.fulfill({ json: { pages, components, factories } })
 	);
 }
 
@@ -140,6 +161,11 @@ async function enterPlatforms(page: Page) {
 	await expect(area.locator('[data-part="PlatformCard"]')).toHaveCount(6);
 	const counts = page.locator('.page-contracts summary');
 	await expect(counts).toContainText('34 components · 11 app factories · 20 server factories');
+	await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
+	await expect(area.getByRole('button', { name: '13 pages on iOS', exact: true })).toBeVisible();
+	await expect(
+		area.getByRole('button', { name: '49 components on Web', exact: true })
+	).toBeVisible();
 	await expect(area.getByText('What runs where', { exact: true })).toBeVisible();
 	return area;
 }
@@ -151,8 +177,9 @@ async function checkPlatforms(page: Page) {
 	await area.getByRole('button', { name: 'Only here' }).click();
 	await area.getByText('iPhone Vault', { exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
-	await expect(sheet.locator('[data-part="PlatformBadges"]')).toContainText('Only here');
-	await sheet.getByRole('button', { name: 'iOS', exact: true }).click();
+	const badges = sheet.locator('[data-part="PlatformBadges"]');
+	await expect(badges).toContainText('Only here');
+	await badges.getByRole('button', { name: 'iOS', exact: true }).click();
 	await expect(sheet).toHaveCount(0);
 	await tabs.getByRole('button', { name: 'Pages', exact: true }).click();
 	await expect(counts).toContainText('35 components · 14 app factories · 23 server factories');
