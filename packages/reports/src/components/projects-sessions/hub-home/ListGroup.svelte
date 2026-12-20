@@ -10,7 +10,7 @@
 	}: { title: string; label?: string; open?: () => void; children: Snippet } = $props();
 </script>
 
-<hx-section class="oh-group" aria-label={title}>
+<hx-section data-part="ListGroup" class="oh-group" aria-label={title}>
 	<hx-div class="oh-group-head">
 		<hx-h2>{title}</hx-h2>
 		{#if open}<hx-button class="oh-link" type="button" onclick={open}

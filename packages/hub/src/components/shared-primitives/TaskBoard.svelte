@@ -37,7 +37,11 @@
 		{/each}
 	</hx-div>
 {/if}
-<hx-div class={layout === 'board' ? 'board' : 'tlist'} data-harness-component="task-board">
+<hx-div
+	class={layout === 'board' ? 'board' : 'tlist'}
+	data-part="TaskBoard"
+	data-harness-component="task-board"
+>
 	{#each columns as col (col.id)}
 		{#if layout === 'board' || col.tasks.length}
 			<hx-section class={active === col.id ? 'col cur' : 'col'} aria-label={col.label}>

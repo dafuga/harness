@@ -5,7 +5,12 @@
 	let { from, text, time }: { from: 'agent' | 'you'; text: string; time: string } = $props();
 </script>
 
-<hx-div class="hp-chat-bubble" data-harness-component="message-bubble" data-from={from}>
+<hx-div
+	class="hp-chat-bubble"
+	data-part="MessageBubble"
+	data-harness-component="message-bubble"
+	data-from={from}
+>
 	<hx-p class="hp-chat-text"><LinkifiedText {text} /></hx-p>
 	<hx-span class="hp-chat-time">{time}</hx-span>
 </hx-div>

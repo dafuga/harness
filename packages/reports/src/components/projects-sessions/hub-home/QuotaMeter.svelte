@@ -45,7 +45,7 @@
 	></hx-span>
 	<hx-strong>{value(summary.left)}</hx-strong><hx-span class="oq-label">quota left</hx-span>
 </hx-button>
-<hx-dialog bind:this={dialog} class="oq-dialog" aria-label="Quota">
+<hx-dialog bind:this={dialog} data-part="QuotaMeter" class="oq-dialog" aria-label="Quota">
 	<hx-div class="oq-head"
 		><hx-h2>Quota: {label}</hx-h2><hx-button
 			type="button"
@@ -56,20 +56,35 @@
 	<hx-p>The average of what is left this week.</hx-p>
 	{#each summary.rows as row}
 		<hx-section class="oq-reading" data-status={row.status}>
-			<hx-strong
-				>{names[row.provider]}{row.status === 'stale'
-					? ' · Stale'
-					: row.status === 'not-measured'
-						? ' · Not measured'
-						: ''}</hx-strong
-			>
-			{#each [{ name: 'Week', left: row.weekly, reset: row.weeklyReset }, { name: 'Session', left: row.session, reset: row.sessionReset }] as limit}
+			<hx-div class="oq-head">
+				<hx-strong
+					>{names[row.provider]}{row.status === 'stale'
+						? ' · Stale'
+						: row.status === 'not-measured'
+							? ' · Not measured'
+							: ''}</hx-strong
+				>
+				{#if row.weekly !== null}
+					<hx-span class="oq-state" data-warning={row.weekly < 20}
+						>{row.weekly < 20 ? 'Low' : 'OK'}</hx-span
+					>
+				{/if}
+			</hx-div>
+			{#each [{ name: 'This week', left: row.weekly, reset: row.weeklyReset }, { name: '5 hours', left: row.session, reset: row.sessionReset }] as limit}
 				<hx-div class="oq-line"
-					><hx-span>{limit.name}</hx-span><hx-strong>{value(limit.left)}</hx-strong>
+					><hx-span>{limit.name}</hx-span><hx-strong
+						>{value(limit.left)}{limit.left === null ? '' : ' left'}</hx-strong
+					>
 					{#if limit.reset}<hx-span>Resets {date.format(new Date(limit.reset))}</hx-span
 						>{/if}</hx-div
 				>
-				{#if limit.left !== null}<hx-div class="oq-bar"
+				{#if limit.left !== null}<hx-div
+						class="oq-bar"
+						role="meter"
+						aria-label={limit.name + ' left'}
+						aria-valuemin={0}
+						aria-valuemax={100}
+						aria-valuenow={limit.left}
 						><hx-span style={'width:' + limit.left + '%'} data-low={limit.left < 20}
 						></hx-span></hx-div
 					>{/if}

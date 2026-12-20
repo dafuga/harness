@@ -24,7 +24,7 @@
 	} = $props();
 </script>
 
-<hx-div class="setting" data-harness-component="setting-row">
+<hx-div class="setting" data-harness-component="setting-row" data-part="SettingRow">
 	<hx-div class="copy"><hx-strong>{name}</hx-strong><hx-p>{help}</hx-p></hx-div>
 	{#if value === null}
 		<hx-span class="status">{status ?? 'Unavailable'}</hx-span>

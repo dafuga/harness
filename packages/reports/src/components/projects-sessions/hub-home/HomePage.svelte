@@ -73,7 +73,7 @@
 	});
 </script>
 
-<hx-div class="oh-page" data-scope={scope}>
+<hx-div data-part="HomePage" class="oh-page" data-scope={scope}>
 	<hx-div class="oh-heading">
 		<hx-h2
 			>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}{firstName

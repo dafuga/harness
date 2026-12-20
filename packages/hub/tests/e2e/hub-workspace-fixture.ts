@@ -150,7 +150,7 @@ export async function home(page: Page, mode: 'default' | 'busy' | 'empty', width
 	return fixture;
 }
 
-export async function quotaDetails(page: Page) {
+export async function settingsDetails(page: Page) {
 	await workspacePage(page, 'Settings');
 	return page.locator('[data-harness-component="settings-page"]');
 }

@@ -33,7 +33,12 @@
 </script>
 
 {#if link}
-	<hx-section class="timeline-card" aria-label="Timeline" data-harness-component="timeline-card">
+	<hx-section
+		class="timeline-card"
+		aria-label="Timeline"
+		data-part="TimelineCard"
+		data-harness-component="timeline-card"
+	>
 		{#if failed}
 			<hx-p role="alert">Timeline unavailable.</hx-p><hx-button
 				type="button"
