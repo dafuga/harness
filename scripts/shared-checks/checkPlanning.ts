@@ -20,6 +20,7 @@ import {
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
 import { planCheck } from '../run-checks';
 import { narrowOwnedUncertainty, scopeCheckImpact } from './checkImpactScope';
+import { selectOwnedPrCoverage, sharedInfraChange } from './checkOwnershipSelection';
 import { packageChecksFor, withoutCheckedPackages } from './checkPackages';
 import { changedStaticFiles } from './checkStaticFiles';
 import { candidateTestFactoryChecks } from './checkTestFactory';
@@ -123,11 +124,11 @@ async function checkImpact(candidate: CandidateTree) {
 	const scoped = scopeCheckImpact(withoutCheckedPackages(base), withoutCheckedPackages(head));
 	const owned = narrowOwnedUncertainty(scoped.base, scoped.head);
 	try {
-		return await finalizeImpactSelection(
-			service,
-			owned,
-			await service.compute(owned.base, owned.head)
-		);
+		const impact = await service.compute(owned.base, owned.head);
+		const minimal = selectOwnedPrCoverage(owned.base, owned.head, impact);
+		return minimal
+			? { impact, head: owned.head, ...minimal }
+			: await finalizeImpactSelection(service, owned, impact);
 	} finally {
 		runtime.close();
 	}
@@ -135,8 +136,10 @@ async function checkImpact(candidate: CandidateTree) {
 
 async function focusedPlan(candidate: CandidateTree): Promise<CheckPlan> {
 	const analyzed = await checkImpact(candidate);
-	if ('invalid' in analyzed && analyzed.invalid) return analyzed.invalid;
+	if ('invalid' in analyzed) return analyzed.invalid;
 	const { impact, head, scenarios, selectedTests } = analyzed;
+	const infra = sharedInfraChange(impact);
+	if (infra) return broadPlan('unknown', `Shared infrastructure changed: ${infra}`);
 	if (impact.expanded) {
 		return broadPlan('unknown', expansionReason(impact));
 	}
