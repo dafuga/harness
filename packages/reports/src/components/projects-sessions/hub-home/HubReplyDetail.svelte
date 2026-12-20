@@ -31,8 +31,14 @@
 	} = $props();
 
 	const titleId = $props.id();
-	const editable = $derived(draft.status === 'draft' && draft.delivery !== 'sending');
+	const editable = $derived(
+		draft.status === 'draft' && (draft.delivery === 'idle' || draft.delivery === 'failed')
+	);
 	const finished = $derived(draft.status !== 'draft');
+	const needsAttention = $derived(
+		draft.delivery === 'failed' || draft.delivery === 'unconfirmed' || draft.canSend === false
+	);
+	const headerChip = $derived(finished ? 'Done' : needsAttention ? 'Your move' : 'Reply ready');
 	const sentLabel = $derived(draft.status === 'discarded' ? 'Discarded' : 'Sent');
 	let phase = $state<'open' | 'result' | 'leaving'>('open');
 	let timers: ReturnType<typeof setTimeout>[] = [];
@@ -64,9 +70,7 @@
 	data-phase={phase}
 >
 	<hx-header class="reply-detail-head">
-		<hx-span class="reply-chip" data-chip={finished ? 'done' : 'ready'}
-			>{finished ? 'Done' : 'Reply ready'}</hx-span
-		>
+		<hx-span class="reply-chip" data-chip={finished ? 'done' : 'ready'}>{headerChip}</hx-span>
 		<hx-span class="reply-area">{replyAreaLabels[task.area]}</hx-span>
 		<hx-button type="button" class="reply-close" aria-label="Close" onclick={onClose}>×</hx-button>
 	</hx-header>
@@ -93,7 +97,7 @@
 		/>
 		{#if editable}
 			<hx-p class="reply-helper">Send uses exactly this text. {replyHelperCopy}</hx-p>
-		{:else}
+		{:else if finished}
 			<hx-p class="reply-receipt">
 				{sentLabel === 'Sent'
 					? 'Sent exactly as shown. The item moved to Done.'

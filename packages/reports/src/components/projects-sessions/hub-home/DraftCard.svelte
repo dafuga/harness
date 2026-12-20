@@ -118,10 +118,11 @@
 	{#if draft.message.thread?.label}
 		<hx-p class="send-context">In reply to {draft.message.thread.label}</hx-p>
 	{/if}
-	{#if canType}
+	{#if canType || view.phase === 'unconfirmed' || view.phase === 'sending'}
 		<hx-textarea
 			class="send-text"
 			aria-label="Message text"
+			disabled={!canType}
 			rows={1}
 			value={view.body}
 			oninput={(event) => (local.text = event.currentTarget.value)}
@@ -181,7 +182,7 @@
 				onclick={discardNow}>{discarding ? 'Discarding' : 'Discard'}</hx-button
 			>
 		{/if}
-		{#if view.canSend || view.phase === 'sending'}
+		{#if view.canEdit || view.phase === 'unconfirmed' || view.phase === 'sending'}
 			<hx-button
 				type="button"
 				class="po-action send-primary"
