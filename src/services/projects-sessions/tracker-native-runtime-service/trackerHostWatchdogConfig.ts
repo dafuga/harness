@@ -1,7 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerHostEffects } from './nativeTrackerHostEffects.types';
-
-type WatchdogConfig = NonNullable<TrackerHostEffects['watchdog']>;
+import type { WatchdogConfig } from './trackerHostWatchdogConfig.types';
 
 /**
  * A computer that launches managed tmux sessions watches its own panes, so a context handoff,

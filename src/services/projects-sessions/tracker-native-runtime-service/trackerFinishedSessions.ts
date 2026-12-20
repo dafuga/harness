@@ -4,6 +4,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
 import type { CompletedTrackerPaneRun, TrackerSessionSweep } from './trackerHostLaunch.types';
+import type { OrphanedRunCandidate } from './trackerFinishedSessions.types';
 
 /** Time for a finishing session to print its last words; the scheduler ticks every few seconds. */
 const finishedGrace = 30_000;
@@ -153,15 +154,6 @@ function readFinishedPaneRun(
 			pane.name,
 			pane.key
 		) as CompletedTrackerPaneRun | undefined;
-}
-
-interface OrphanedRunCandidate {
-	id: number;
-	itemId: string;
-	auto: string | null;
-	attempt: number;
-	sessionId: string | null;
-	tmux: string | null;
 }
 
 /** Whether a managed attempt token belongs to a finished run whose tmux session is already gone. */

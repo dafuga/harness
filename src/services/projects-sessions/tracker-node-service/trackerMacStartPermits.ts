@@ -3,7 +3,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
-import type { LeaseTerm, Link } from './trackerMacStartPermits.types';
+import type { LeaseTerm, Link, TrackerStartRecordOutcome } from './trackerMacStartPermits.types';
+
+export type { TrackerStartRecordOutcome };
 
 const permitItem = z.object({
 	operation: z.string().min(1),
@@ -84,11 +86,6 @@ export const jobDecision = z.object({
 	expiresAt: z.int().nonnegative().default(0),
 	result: z.string().optional()
 });
-
-export type TrackerStartRecordOutcome =
-	| { status: 'allowed'; generation: number; result: string }
-	| { status: 'duplicate'; generation: number; recordedBy: string }
-	| { status: 'denied'; reason: string };
 
 function startReceiptOperation(id: string, token: string, attempt = 1): string {
 	return attempt > 1

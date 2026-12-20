@@ -5,13 +5,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type { TrackerHostLaunchConfig } from './nativeTrackerHostEffects.types';
 import type { TrackerHostRoute } from './trackerHostLaunch.types';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
-import type { TrackerDispatchEvent } from '../../agents-providers/TrackerDispatcherService.types';
-
-type Start<R extends { run: { item_id: string } }> = (
-	reservation: R,
-	signal: AbortSignal,
-	instructions: string
-) => Promise<TrackerDispatchEvent | undefined>;
+import type { Start } from './trackerStartResourceGuard.types';
 
 /**
  * Admission checked the host when the launch was queued. The disk, load or RAM can change before

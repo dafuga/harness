@@ -14,6 +14,7 @@ import {
 	reviewerToken
 } from './trackerDetachedReview';
 import type { DetachedCheckInput, DetachedCheckRecord } from './trackerDetachedChecks.types';
+import type { BlockedHandoffRow, UpsertRow } from './trackerDetachedCheckStore.types';
 
 const hour = 60 * 60_000;
 
@@ -107,21 +108,6 @@ export function recordDetachedCheckHandoff(
 	});
 }
 
-interface UpsertRow {
-	itemId: string;
-	owner: string;
-	repo: string | null;
-	pr: number | null;
-	head: string | null;
-	requestId: string;
-	queueHost: string | null;
-	queueHome: string | null;
-	githubRun: string | null;
-	reviewer: string | null;
-	recheckAt: number | null;
-	now: number;
-}
-
 function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 	store.database
 		.prepare(
@@ -153,16 +139,6 @@ function upsertDetachedCheck(store: TrackerPersistenceService, row: UpsertRow) {
 			row.now,
 			row.now
 		);
-}
-
-interface BlockedHandoffRow {
-	id: string;
-	blocked_reason: string | null;
-	blocked_owner: string | null;
-	owner: string | null;
-	repo: string | null;
-	blocked_recheck_at: string | null;
-	clocks: string | null;
 }
 
 /**

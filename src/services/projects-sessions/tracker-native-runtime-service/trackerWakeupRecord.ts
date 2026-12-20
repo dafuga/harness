@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import type { WakeupRow } from './trackerWakeupRecord.types';
 
 /** Claude's own record of the pending ScheduleWakeup, unless a later call ended the loop. */
 export function lastWakeupAt(lines: readonly string[]): number | undefined {
@@ -11,11 +12,6 @@ export function lastWakeupAt(lines: readonly string[]): number | undefined {
 		if (typeof due === 'number' && Number.isSafeInteger(due)) return due;
 	}
 	return undefined;
-}
-
-interface WakeupRow {
-	toolUseResult?: { scheduledFor?: unknown } | null;
-	message?: { content?: unknown } | null;
 }
 
 function stopsLoop(row: WakeupRow | undefined): boolean {

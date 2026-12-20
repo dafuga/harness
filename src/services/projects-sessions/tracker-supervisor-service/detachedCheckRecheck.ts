@@ -17,16 +17,12 @@ import type {
 	DetachedCheckOutcome,
 	DetachedCheckPort
 } from './detachedCheck.types';
+import type { DecideContext, SweepContext } from './detachedCheckRecheck.types';
 
 const inFlight = new WeakMap<
 	TrackerPersistenceService,
 	Map<string, Promise<DetachedCheckOutcome>>
 >();
-
-interface SweepContext {
-	at: number;
-	signal?: AbortSignal;
-}
 
 /**
  * Monitor detached verifications after their clients exit: backfill structured records,
@@ -105,15 +101,6 @@ async function inspectSafely(
 		ctx.signal?.throwIfAborted();
 		return undefined;
 	}
-}
-
-interface DecideContext {
-	store: TrackerPersistenceService;
-	record: DetachedCheckRecord;
-	port: DetachedCheckPort;
-	inspection: DetachedCheckInspection;
-	at: number;
-	pinned: string | null;
 }
 
 function pinHead(ctx: DecideContext): void {

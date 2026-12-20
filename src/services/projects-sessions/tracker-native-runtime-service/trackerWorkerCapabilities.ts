@@ -6,12 +6,14 @@ import type {
 } from '../../agents-providers/TrackerDispatcherService.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type {
+	TrackerCapabilityTaskLike,
 	TrackerWorkerCapabilityProfile,
 	TrackerWorkerCapabilityRequirement
 } from './trackerWorkerCapabilities.types';
 import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe';
 
 export type {
+	TrackerCapabilityTaskLike,
 	TrackerWorkerCapabilityProfile,
 	TrackerWorkerCapabilityRequirement
 } from './trackerWorkerCapabilities.types';
@@ -21,13 +23,6 @@ export const danielPrimarySnapshotWriterCapability = 'daniel-primary-mbp-snapsho
 export const dockerDaemonCapability = 'docker-daemon';
 export const dockerDaemonCapabilityLabel = 'Docker daemon access for the worker account';
 
-/** Item fields read for capability detection; every field is optional. */
-export interface TrackerCapabilityTaskLike {
-	readonly title?: string | null;
-	readonly submittedTitle?: string | null;
-	readonly brief?: string | null;
-	readonly notes?: string | null;
-}
 const snapshotWriterHost = 'daniel-primary-mbp';
 
 const qaSnapshotDirectPattern =

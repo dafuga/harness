@@ -19,3 +19,11 @@ export interface TrackerWorkerCapabilityRequirement {
 	readonly kind: 'readonly-input' | 'host';
 	readonly requiredHost?: string;
 }
+
+/** Item fields read for capability detection; every field is optional. */
+export interface TrackerCapabilityTaskLike {
+	readonly title?: string | null;
+	readonly submittedTitle?: string | null;
+	readonly brief?: string | null;
+	readonly notes?: string | null;
+}

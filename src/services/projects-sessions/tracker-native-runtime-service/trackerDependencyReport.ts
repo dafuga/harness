@@ -7,17 +7,14 @@ import type {
 	TrackerDependencyWait,
 	TrackerDependencyWaitItem
 } from './trackerDependencyWaits';
+import type { DependencyReportRoute } from './trackerDependencyReport.types';
+
+export type { DependencyReportRoute };
 
 export const dependencyWaitAlertKind = 'dependency-wait';
 
 const standaloneWait = /^waiting on (?:item )?([a-z0-9]{6,10})[.!]?$/i;
 const embeddedWait = /\bwaiting on (?:item )?([a-z0-9]{6,10})\b/i;
-
-/** How a stall report maps onto a dependency wait: stay silent, alert the owner, or evaluate. */
-export type DependencyReportRoute =
-	| { kind: 'silent' }
-	| { kind: 'unresolved'; ref: string }
-	| { kind: 'wait'; wait: TrackerDependencyWait };
 
 /**
  * Route a stall report by its explicit dependency ref. A ref the item no longer carries
