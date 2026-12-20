@@ -170,7 +170,17 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			state.signedIn = slug !== 'signin';
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
-			if (slug === 'prototype') await expect(marker).toHaveJSProperty('naturalWidth', size.width);
+			if (slug === 'prototype') {
+				await expect(marker).toHaveJSProperty('naturalWidth', size.width);
+				const options = page.locator('[data-harness-component="prototype-canvas"] [aria-pressed]');
+				if (viewport === 'phone') {
+					await expect(options).toHaveCount(3);
+					const tops = await options.evaluateAll((buttons) =>
+						buttons.map((button) => button.getBoundingClientRect().top)
+					);
+					expect(new Set(tops).size).toBe(1);
+				}
+			}
 			await page.mouse.move(0, 0);
 			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
