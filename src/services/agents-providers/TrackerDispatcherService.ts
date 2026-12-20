@@ -122,5 +122,6 @@ export type {
 	TrackerLaunchRequest,
 	TrackerLaunchRung,
 	TrackerRunReceipt,
-	TrackerSessionEvidence
+	TrackerSessionEvidence,
+	TrackerStartupPhase
 } from './TrackerDispatcherService.types';

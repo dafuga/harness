@@ -15,6 +15,20 @@ export interface TrackerReceiptUsage {
 	credits_balance?: string | null;
 }
 
+/**
+ * Last startup phase observed for a reservation, preserved so an expired launch
+ * names where claim/dispatch stopped instead of a bare expiry reason.
+ */
+export type TrackerStartupPhase =
+	| 'queued'
+	| 'dispatched'
+	| 'awaiting-evidence'
+	| 'startup-failed'
+	| 'startup-stalled'
+	| 'started'
+	| 'expired'
+	| 'cancelled';
+
 /** Legacy run columns keep these receipts consumable by the Tracker analytics adapter. */
 export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	node: string;
@@ -40,6 +54,9 @@ export interface TrackerRunReceipt extends TrackerReceiptUsage {
 	exit_code?: number | null;
 	queued_at: number;
 	dispatch_at?: number;
+	/** Last observed startup phase; absent on receipts written before phase tracking. */
+	startup_phase?: TrackerStartupPhase | null;
+	startup_phase_at?: number | null;
 	started_at: number | null;
 	ended_at: number | null;
 	resumed_at?: number;
@@ -95,6 +112,10 @@ export type TrackerDispatchEvent =
 			pending?: boolean;
 	  }
 	| { type: 'never-started' }
+	| {
+			/** The host has produced no startup evidence for a dispatched reservation yet. */
+			type: 'startup-progress';
+	  }
 	| {
 			type: 'verified';
 			passed: boolean;
