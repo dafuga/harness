@@ -121,7 +121,11 @@ for (const size of sizes) {
 				const region = await navigate(page, route);
 				await expect(region).toBeVisible();
 				await capture(page, route);
-				await contract(page, route === 'Vault' ? region : page.locator('body'), id, name);
+				if (route === 'Vault') {
+					await expect(page.getByRole('dialog')).toHaveCount(0);
+					await expect(page.locator('[data-page="vault"]')).toBeVisible();
+				}
+				await contract(page, page.locator('body'), id, name);
 			});
 		}
 

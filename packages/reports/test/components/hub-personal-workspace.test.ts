@@ -153,3 +153,13 @@ test.each([
 		context.mockRestore();
 	}
 });
+
+test('Vault renders in the workspace with its own current navigation and one disclosure', () => {
+	const { body } = render(HubPersonalWorkspace, {
+		props: { ...sharedProps, initialPage: 'vault', vaultPending: 2 }
+	});
+	expect(body.includes('2 requests waiting for review.')).toBe(true);
+	expect(body).toMatch(/data-action="vault"[^>]+aria-current="page"/);
+	expect(body.match(/How this page is made/g)).toHaveLength(1);
+	expect(body).not.toContain('role="dialog"');
+});
