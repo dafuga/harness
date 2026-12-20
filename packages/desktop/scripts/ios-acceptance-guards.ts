@@ -138,19 +138,23 @@ export function preparePreview(target: string, resource: string) {
 	return withTarget(target, async (message) => {
 		const frame = async () => {
 			const tree = await message('Page.getFrameTree', {});
-			return (tree.frameTree as { frame: { id: string; url: string; urlFragment?: string } }).frame;
+			const {
+				id,
+				url,
+				urlFragment = ''
+			} = (tree.frameTree as { frame: { id: string; url: string; urlFragment?: string } }).frame;
+			return { id, url: url + urlFragment };
 		};
 		const blank = await frame();
 		const marker = 'about:blank#harness-' + resource;
-		if (!blank.id || blank.url + (blank.urlFragment ?? '') !== marker) return false;
+		if (!blank.id || blank.url !== marker) return false;
 		const navigation = await message('Page.navigate', { url: privatePreview, frameId: blank.id });
 		if (navigation.errorText || navigation.isDownload || navigation.frameId !== blank.id)
 			return false;
 		for (let i = 0; i < 50; i++) {
 			const current = await frame();
 			if (current.id !== blank.id) return false;
-			if (current.url + (current.urlFragment ?? '') !== marker)
-				return new URL(current.url).origin === privatePreview;
+			if (current.url !== marker) return new URL(current.url).origin === privatePreview;
 			await delay(100);
 		}
 		return false;

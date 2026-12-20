@@ -53,6 +53,7 @@ export function runIn<T>(files: Record<string, string>, body: (dir: string) => T
 		const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
 		return { value, calls };
 	} finally {
+		vi.unstubAllGlobals();
 		vi.unstubAllEnvs();
 		rmSync(dir, { recursive: true, force: true });
 	}
@@ -80,8 +81,31 @@ test('Reuses the named device, erasing it before boot', () => {
 
 const resource = 'ceda20a2-28b3-4031-9e56-76449a455812';
 const preview = 'https://proof-0zrebk.dafuga-harness.pages.dev';
+const tab = '42ba0191-19b7-46cf-ac6a-f98b722ae1c8';
 const target = 'A'.repeat(32);
 
+function stubNavigation() {
+	let url = 'about:blank#harness-' + tab;
+	vi.stubGlobal(
+		'WebSocket',
+		class {
+			static OPEN = 1;
+			readyState = 1;
+			close = vi.fn();
+			onmessage?: (event: { data: string }) => void;
+			send(raw: string) {
+				const { method, id, params } = JSON.parse(raw);
+				if (method === 'Page.navigate') url = params.url;
+				const result =
+					method === 'Page.navigate'
+						? { frameId: 'frame' }
+						: { frameTree: { frame: { id: 'frame', url } } };
+				this.onmessage?.({ data: JSON.stringify({ id, result }) });
+			}
+		}
+	);
+	return () => url;
+}
 function fakeCommands(origin: string, pid: number, closed: string[]) {
 	const approve = vi.fn(async () => true);
 	const tool = ([, , action, , , last]: string[]) => {
@@ -95,11 +119,11 @@ function fakeCommands(origin: string, pid: number, closed: string[]) {
 		throw new Error('Unexpected simulator command');
 	};
 	const execFileSync = (file: string, args: string[]) => {
-		if (file === 'harness' && args[1] === 'tab' && args[2] === preview)
-			return JSON.stringify({ resource: 'tab', target });
+		if (file === 'harness' && args.join(' ') === 'hygiene tab --persistent about:blank')
+			return JSON.stringify({ resource: tab, target });
 		if (file === 'harness' && args[1] === 'close') {
 			closed.push(args[2]);
-			return '';
+			return JSON.stringify({ closed: args[2] });
 		}
 		if (file === '/usr/bin/plutil')
 			return (
@@ -153,7 +177,8 @@ test.runIf(process.platform === 'darwin').each([
 		vi.doMock(ledger, () => ({
 			hygieneDirectory: () => root,
 			isClosing: () => false,
-			readResource: () => ({ kind: 'simulator', udid: UDID })
+			readResource: (path: string) =>
+				path === join(root, tab) ? { kind: 'tab', target } : { kind: 'simulator', udid: UDID }
 		}));
 		vi.doMock('node:fs', async (importOriginal) => ({
 			...(await importOriginal<Record<string, unknown>>()),
@@ -163,12 +188,14 @@ test.runIf(process.platform === 'darwin').each([
 		}));
 		try {
 			const approve = fakeCommands(origin, pid, closed);
+			const currentUrl = stubNavigation();
 			const { previewMain } = await import('../../scripts/ios-acceptance-simulator');
 			const action = previewMain(['--preview-owner', resource]);
 			if (ok) await action;
 			else await expect(action).rejects.toThrow('Preview approval refused');
+			expect(currentUrl()).toBe(preview);
 			expect(approve).toHaveBeenCalledTimes(ok ? 1 : 0);
-			expect(closed).toEqual(['tab']);
+			expect(closed).toEqual([tab]);
 		} finally {
 			for (const name of [
 				ledger,
@@ -178,6 +205,7 @@ test.runIf(process.platform === 'darwin').each([
 				'../../scripts/ios-acceptance-guards'
 			])
 				vi.doUnmock(name);
+			vi.unstubAllGlobals();
 			vi.unstubAllEnvs();
 			vi.resetModules();
 			rmSync(root, { recursive: true, force: true });
