@@ -62,9 +62,8 @@ export async function shootSheetPng(
 	root: string,
 	html: string,
 	size: number | ArtboardSize,
-	path: string,
-	rendered?: { tag: string; id: string; className: string }[]
-): Promise<void> {
+	path: string
+) {
 	const browser = await (await loadChromium(root)).launch();
 	try {
 		const context = await browser.newContext({
@@ -77,9 +76,9 @@ export async function shootSheetPng(
 			const page = await context.newPage();
 			await page.setContent(html, { waitUntil: 'load' });
 			await page.screenshot({ path, fullPage: typeof size === 'number', animations: 'disabled' });
-			if (rendered) {
-				const elements = await page.evaluate(() =>
-					Array.from(document.body.querySelectorAll('*'))
+			if (typeof size !== 'number') {
+				return await page.evaluate(() =>
+					Array.from(globalThis.document.body.querySelectorAll('*'))
 						.filter((el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
 						.map((el) => ({
 							tag: el.localName,
@@ -87,8 +86,8 @@ export async function shootSheetPng(
 							className: el.getAttribute('class') ?? ''
 						}))
 				);
-				for (const element of elements) rendered.push(element);
 			}
+			return undefined;
 		} finally {
 			await context.close();
 		}

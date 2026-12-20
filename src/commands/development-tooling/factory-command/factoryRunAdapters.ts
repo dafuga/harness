@@ -105,10 +105,7 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 	try {
 		const file = join(dir, 'render.png');
 		const size = board ?? Number(request.width ?? 390);
-		const rendered: { tag: string; id: string; className: string }[] | undefined = board
-			? []
-			: undefined;
-		await shootSheetPng(root, String(request.html ?? ''), size, file, rendered);
+		const rendered = await shootSheetPng(root, String(request.html ?? ''), size, file);
 		const png = readFileSync(file);
 		if (
 			board &&
