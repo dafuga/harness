@@ -1,7 +1,53 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../shared-primitives/atoms -->
 <!-- @harness-uid u_gajnvwx5u6 -->
+<script module lang="ts">
+	export class ReviewScreenshot {
+		name = $state('');
+		status = $state('');
+		processing = $state(false);
+		data = $state<string>();
+		failed = $state(false);
+		get blocked() {
+			return this.processing || this.failed;
+		}
+		private encode: (file: File) => Promise<string>;
+		constructor(encode: (file: File) => Promise<string>) {
+			this.encode = encode;
+		}
+
+		remove = () => {
+			if (this.processing) return;
+			this.data = undefined;
+			this.name = '';
+			this.failed = false;
+			this.status = 'Screenshot removed';
+		};
+
+		async select(file: File) {
+			if (this.processing) return;
+			this.processing = true;
+			this.status = 'Preparing screenshot…';
+			try {
+				this.data = await this.encode(file);
+				this.name = file.name;
+				this.failed = false;
+				this.status = 'Screenshot attached';
+			} catch {
+				this.failed = true;
+				this.status =
+					'Could not attach this screenshot. Choose a PNG, JPEG or WebP image up to 20 MB or remove the selection.';
+				if (!this.data) this.name = file.name;
+				else this.status += ' The previous screenshot is still attached.';
+			} finally {
+				this.processing = false;
+			}
+		}
+	}
+</script>
+
 <script lang="ts">
+	import MessageBox from './hub-home/MessageBox.svelte';
 	import Modal from '../Modal.svelte';
 	import type { DeliveryReviewActionsProps } from './DeliveryReviewActions.types';
 	import { reviewScreenshotMax } from '../../../../../src/utils/projects-sessions/trackerDeliveryReview';
@@ -9,9 +55,6 @@
 	let { busy, votes, feedback, onapprove, onsubmit }: DeliveryReviewActionsProps = $props();
 	let asking = $state(false);
 	let comment = $state('');
-	let photo = $state<string>();
-	let photoStatus = $state('');
-	let processing = $state(false);
 	const screenVotes = $derived(
 		[...votes]
 			.sort(([a], [b]) => a - b)
@@ -19,21 +62,7 @@
 			.join(', ')
 	);
 
-	async function photoSelected(event: Event) {
-		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		photo = undefined;
-		photoStatus = '';
-		if (!file || processing) return;
-		processing = true;
-		try {
-			photo = await screenshotData(file);
-			photoStatus = 'Screenshot attached';
-		} catch {
-			photoStatus = 'Could not attach this screenshot. Choose a PNG, JPEG or WebP image.';
-		} finally {
-			processing = false;
-		}
-	}
+	const screenshot = new ReviewScreenshot(screenshotData);
 
 	async function screenshotData(file: File) {
 		if (!/^image\/(?:jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024)
@@ -59,10 +88,10 @@
 	}
 
 	function requestChanges() {
-		if (!comment.trim() || busy || processing) return;
+		if (!comment.trim() || busy || screenshot.blocked) return;
 		const screens = screenVotes ? `\nScreen votes: ${screenVotes}` : '';
 		asking = false;
-		onsubmit(`Request changes\n${comment.trim()}${screens}`, photo);
+		onsubmit(`Request changes\n${comment.trim()}${screens}`, screenshot.data);
 	}
 </script>
 
@@ -90,23 +119,15 @@
 {#if asking}
 	<Modal isOpen title="Request changes" variant="text" onClose={() => (asking = false)}>
 		<hx-div class="delivery-feedback">
-			<hx-label for="delivery-comment">Comment</hx-label>
-			<hx-textarea id="delivery-comment" rows="5" maxlength={1500} bind:value={comment}
-			></hx-textarea>
-			<hx-label for="delivery-screenshot">Marked-up screenshot (optional)</hx-label>
-			<hx-input-file
-				id="delivery-screenshot"
-				accept="image/png,image/jpeg,image/webp"
-				disabled={processing}
-				onchange={photoSelected}
+			<MessageBox
+				bind:value={comment}
+				label="Comment"
+				action="Send request"
+				maxlength={1500}
+				sending={busy}
+				send={requestChanges}
+				{screenshot}
 			/>
-			{#if photoStatus}<hx-p role="status">{photoStatus}</hx-p>{/if}
-			<hx-button
-				type="button"
-				class="delivery-approve"
-				disabled={busy || processing || !comment.trim()}
-				onclick={requestChanges}>Send request</hx-button
-			>
 		</hx-div>
 	</Modal>
 {/if}
@@ -119,15 +140,6 @@
 	}
 	.delivery-feedback {
 		padding: var(--hx-space-16);
-	}
-	textarea {
-		box-sizing: border-box;
-		width: 100%;
-		resize: vertical;
-		background: var(--hx-color-background);
-		color: var(--hx-color-text);
-		font: inherit;
-		font-size: var(--hx-type-size-base);
 	}
 	button {
 		min-height: var(--hx-space-44);

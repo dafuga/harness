@@ -10,6 +10,7 @@
 		sending,
 		send,
 		children,
+		screenshot,
 		chat = false,
 		maxlength,
 		disabled = false,
@@ -23,7 +24,15 @@
 		placeholder?: string;
 		action: string;
 		sending: boolean;
-		send: () => Promise<void>;
+		send: () => Promise<void> | void;
+		screenshot?: {
+			name: string;
+			status: string;
+			blocked: boolean;
+			processing: boolean;
+			select: (file: File) => void;
+			remove: () => void;
+		};
 		children?: Snippet;
 		chat?: boolean;
 		maxlength?: number;
@@ -37,7 +46,7 @@
 	let localError = $state('');
 	const busy = $derived(sending || pending);
 	const tooLong = $derived(maxlength !== undefined && value.trim().length > maxlength);
-	const canSubmit = $derived(!disabled && !busy && Boolean(value.trim()) && !tooLong);
+	const canSubmit = $derived(!disabled && !screenshot?.blocked && !busy && Boolean(value.trim()) && !tooLong);
 	const shownError = $derived(error || localError);
 
 	async function submit(event: Event) {
@@ -52,6 +61,12 @@
 		} finally {
 			pending = false;
 		}
+	}
+	function selectFile(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = '';
+		if (file && !disabled && !busy && screenshot && !screenshot.processing) void screenshot.select(file);
 	}
 	function key(event: KeyboardEvent) {
 		if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
@@ -69,7 +84,7 @@
 >
 	<hx-textarea
 		class:hp-chat-input={chat}
-		rows={chat ? 1 : 3}
+		rows={chat ? 1 : screenshot ? 5 : 3}
 		aria-label={label}
 		aria-invalid={shownError ? 'true' : undefined}
 		placeholder={placeholder ?? label}
@@ -82,6 +97,26 @@
 		onkeydown={key}
 	></hx-textarea>
 	{@render children?.()}
+	{#if screenshot}
+		<hx-label
+			>Marked-up screenshot (optional)
+			<hx-input-file
+				accept="image/png,image/jpeg,image/webp"
+				disabled={disabled || busy || screenshot.processing}
+				onchange={selectFile}
+			/>
+		</hx-label>
+		{#if screenshot.name}
+			<hx-span>{screenshot.name}</hx-span>
+			<hx-button
+				class="remove"
+				type="button"
+				disabled={disabled || busy || screenshot.processing}
+				onclick={screenshot.remove}>Remove screenshot</hx-button
+			>
+		{/if}
+		{#if screenshot.status}<hx-p role="status">{screenshot.status}</hx-p>{/if}
+	{/if}
 	{#if onCancel}
 		<hx-button class="hp-msg-cancel" type="button" disabled={disabled || busy} onclick={onCancel}
 			>{cancelLabel}</hx-button
@@ -135,6 +170,18 @@
 		background: transparent;
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		cursor: pointer;
+	}
+	label,
+	input,
+	span {
+		min-width: 0;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+	button.remove {
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	}
 	button:disabled {
 		opacity: var(--hx-opacity-disabled);

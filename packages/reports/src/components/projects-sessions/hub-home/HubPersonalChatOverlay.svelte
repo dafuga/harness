@@ -92,12 +92,13 @@
 	async function submit(): Promise<void> {
 		const draft = composer;
 		draft.failed = false;
-		const text = draft.input.trim();
+		const original = draft.input;
+		const text = original.trim();
 		if (!text || draft.sending) return;
 		draft.sending = true;
 		try {
 			await onSendMessage(agent.id, text);
-			draft.input = '';
+			if (draft.input === original) draft.input = '';
 		} catch {
 			draft.failed = true;
 		} finally {

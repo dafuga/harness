@@ -1,9 +1,29 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	// Keep drafts across window closes only for the lifetime of this workspace.
+	import { conversationKey } from './hubHomeMessages';
+
+	class RunDraft {
+		text = $state('');
+	}
+
+	const byWorkspace = new WeakMap<object, Map<string, RunDraft>>();
+	export function runDraft(workspace: object, agent: Parameters<typeof conversationKey>[0]) {
+		const key = conversationKey(agent);
+		const drafts = byWorkspace.get(workspace) ?? new Map<string, RunDraft>();
+		const existing = drafts.get(key);
+		if (existing) return existing;
+		const draft = new RunDraft();
+		drafts.set(key, draft);
+		byWorkspace.set(workspace, drafts);
+		return draft;
+	}
+</script>
+
 <script lang="ts">
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubDockChat from './HubDockChat.svelte';
-	import { conversationKey } from './hubHomeMessages';
 	import { toOutgoingDraft } from './hubPersonalWorkspace';
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	import type { PersonalAgentSummary } from './personalAgents.types';
@@ -45,7 +65,6 @@
 	);
 	const chess = $derived(personal?.chess?.agentId === agent.id ? personal.chess : null);
 	const canSend = $derived(Boolean(personal?.mock));
-	let liveDrafts = $state<Record<string, string>>({});
 
 	function assertDraftScope(id: string) {
 		if (!scopedDrafts.some((draft) => draft.id === id)) {
@@ -93,16 +112,15 @@
 
 {#snippet thread()}
 	{#if live}
-		{@const threadKey = conversationKey(live)}
-		{#key threadKey}
+		{#each [runDraft(actions, live)] as local (local)}
 			<HubDockChat
-				bind:draft={() => liveDrafts[threadKey] ?? '', (text) => (liveDrafts[threadKey] = text)}
+				bind:draft={local.text}
 				agent={live}
 				asks={view.openAsks}
 				now={view.now}
 				{send}
 				{receipt}
 			/>
-		{/key}
+		{/each}
 	{/if}
 {/snippet}
