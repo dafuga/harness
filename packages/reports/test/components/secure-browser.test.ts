@@ -40,7 +40,7 @@ test('valid HTTPS site strips query and fragment while showing privacy notice an
 	expect(body).not.toContain('<iframe');
 });
 
-test('computer-off and expired states disable hand back and change nothing', () => {
+test('computer-off, expired, and unknown states fail closed and disable actions', () => {
 	const off = render(SecureBrowser, {
 		props: {
 			site: 'https://auth.example.test/login',
@@ -65,4 +65,18 @@ test('computer-off and expired states disable hand back and change nothing', () 
 	}).body;
 	expect(expired).toContain('This sign-in window expired.');
 	expect(expired).toMatch(/disabled=""[^>]*>\s*Hand back/);
+
+	const unknown = render(SecureBrowser, {
+		props: {
+			site: 'https://auth.example.test/login',
+			timeLeft: Number.NaN,
+			status: 'unexpected-state',
+			onHandBack: () => {},
+			onStop: () => {}
+		}
+	}).body;
+	expect(unknown).toContain('Browser session status unavailable.');
+	expect(unknown).toContain('data-tone="neutral"');
+	expect(unknown).not.toContain('In your control');
+	expect(unknown.match(/disabled=""/g)?.length ?? 0).toBe(2);
 });

@@ -31,24 +31,22 @@
 		requirement = null,
 		busy = false,
 		disabled = false,
+		verifiedDevice = false,
 		error = '',
 		saved = null,
 		onSave,
-		onScanCard
+		onScanCard,
+		onOpenNative
 	}: {
 		requirement?: SecretRequirement | null;
 		busy?: boolean;
 		disabled?: boolean;
+		verifiedDevice?: boolean;
 		error?: string;
 		saved?: SecretSavedSummary | null;
-		onSave?: (submission: {
-			id?: string;
-			kind: SecretKind;
-			label: string;
-			site?: string;
-			value: string;
-		}) => void | Promise<void>;
+		onSave?: (submission: { id?: string; kind: SecretKind; label: string; site?: string; value: string }) => void | Promise<void>;
 		onScanCard?: () => void;
+		onOpenNative?: () => void;
 	} = $props();
 
 	let secretValue = $state('');
@@ -81,6 +79,7 @@
 	});
 	const inputId = $derived(`secret-input-${spec?.id ?? spec?.kind ?? 'vault'}`);
 	const alertText = $derived(localError || error);
+	const canEnterSecret = $derived(verifiedDevice === true && Boolean(onSave));
 	const metaRows = $derived.by(() => {
 		if (!spec) return [];
 		const list: Array<{ key: string; label: string; value: string }> = [];
@@ -91,7 +90,7 @@
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		if (!spec || !onSave || busy || disabled) return;
+		if (!verifiedDevice || !spec || !onSave || busy || disabled) return;
 		const value = secretValue;
 		// Clear immediately so the secret never lingers in DOM or component state.
 		secretValue = '';
@@ -116,22 +115,16 @@
 		<hx-header class="sf-head">
 			<hx-div class="sf-title">
 				<hx-h3>{confirmed.label}</hx-h3>
-				<hx-p class="sf-sub">
-					{confirmed.kindLabel} saved{confirmed.site ? ` for ${confirmed.site}` : ''}.
-				</hx-p>
+				<hx-p class="sf-sub">{confirmed.kindLabel} saved{confirmed.site ? ` for ${confirmed.site}` : ''}.</hx-p>
 			</hx-div>
 			<StatusLabel status="approved" label="Saved" />
 		</hx-header>
-		<hx-p class="sf-boundary" role="status">
-			Stored straight in {spec.destination}. The value is not shown.
-		</hx-p>
+		<hx-p class="sf-boundary" role="status">Stored straight in {spec.destination}. The value is not shown.</hx-p>
 	{:else}
 		<hx-header class="sf-head">
 			<hx-div class="sf-title">
 				<hx-h3>{spec.label}</hx-h3>
-				<hx-p class="sf-sub">
-					{spec.kindLabel}{spec.site ? ` · ${spec.site}` : ''}
-				</hx-p>
+				<hx-p class="sf-sub">{spec.kindLabel}{spec.site ? ` · ${spec.site}` : ''}</hx-p>
 			</hx-div>
 			<StatusLabel status="waiting" label="Vault only" />
 		</hx-header>
@@ -141,39 +134,32 @@
 				{#snippet children(row)}{row.value}{/snippet}
 			</DetailList>
 		{/if}
-		<hx-form class="sf-form" onsubmit={handleSubmit}>
-			<hx-div class="sf-field">
-				<hx-label for={inputId}>{spec.kindLabel}</hx-label>
-				<hx-input
-					id={inputId}
-					name="vault-secret"
-					type="password"
-					autocomplete="new-password"
-					spellcheck="false"
-					disabled={busy || disabled || !onSave}
-					value={secretValue}
-					oninput={(event) => (secretValue = event.currentTarget.value)}
-					placeholder={`Enter ${spec.kindLabel.toLowerCase()}`}
-				/>
-			</hx-div>
-			<hx-p class="sf-boundary">
-				Goes straight into {spec.destination}. Hub never saves or displays the value.
+		{#if !verifiedDevice}
+			<hx-p class="sf-boundary" role="status">
+				Secrets stay on your paired iPhone. Open Vault there to add this {spec.kindLabel.toLowerCase()}.
 			</hx-p>
 			{#if alertText}<hx-p class="sf-error" role="alert">{alertText}</hx-p>{/if}
-			<hx-footer class="sf-actions">
-				<hx-button type="submit" class="sf-btn sf-primary" disabled={busy || disabled || !onSave}
-					>Save to Vault</hx-button
-				>
-				{#if spec.kind === 'card' && onScanCard}
-					<hx-button
-						type="button"
-						class="sf-btn sf-secondary"
-						disabled={busy || disabled}
-						onclick={onScanCard}>Scan card</hx-button
-					>
-				{/if}
-			</hx-footer>
-		</hx-form>
+			{#if onOpenNative}
+				<hx-footer class="sf-actions">
+					<hx-button type="button" class="sf-btn sf-secondary" disabled={busy || disabled} onclick={() => onOpenNative?.()}>Open Vault on iPhone</hx-button>
+				</hx-footer>
+			{/if}
+		{:else}
+			<hx-form class="sf-form" onsubmit={handleSubmit}>
+				<hx-div class="sf-field">
+					<hx-label for={inputId}>{spec.kindLabel}</hx-label>
+					<hx-input id={inputId} name="vault-secret" type="password" autocomplete="new-password" spellcheck="false" disabled={busy || disabled || !canEnterSecret} value={secretValue} oninput={(event) => (secretValue = event.currentTarget.value)} placeholder={`Enter ${spec.kindLabel.toLowerCase()}`} />
+				</hx-div>
+				<hx-p class="sf-boundary">Goes straight into {spec.destination}. Hub never saves or displays the value.</hx-p>
+				{#if alertText}<hx-p class="sf-error" role="alert">{alertText}</hx-p>{/if}
+				<hx-footer class="sf-actions">
+					<hx-button type="submit" class="sf-btn sf-primary" disabled={busy || disabled || !canEnterSecret}>Save to Vault</hx-button>
+					{#if spec.kind === 'card' && onScanCard}
+						<hx-button type="button" class="sf-btn sf-secondary" disabled={busy || disabled} onclick={onScanCard}>Scan card</hx-button>
+					{/if}
+				</hx-footer>
+			</hx-form>
+		{/if}
 	{/if}
 </hx-section>
 

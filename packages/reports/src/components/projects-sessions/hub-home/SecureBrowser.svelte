@@ -4,14 +4,15 @@
 	import type { SecureBrowserStatus } from './SecureBrowser.types';
 	export type { SecureBrowserStatus };
 
-	const STATUS_LABELS: Record<SecureBrowserStatus, string> = {
+	const STATUS_LABELS: Record<SecureBrowserStatus | 'unavailable', string> = {
 		active: 'In your control',
 		handoff: 'Waiting for you',
 		agent: 'Agent paused',
 		paused: 'Paused',
 		'computer-off': 'Computer off',
 		expired: 'Expired',
-		stopped: 'Stopped'
+		stopped: 'Stopped',
+		unavailable: 'Unavailable'
 	};
 
 	function safeHttpsSite(raw: unknown): { origin: string; display: string } | null {
@@ -26,7 +27,8 @@
 
 	function parseTimeLeft(value: number | string | undefined): { label: string; expired: boolean } {
 		if (typeof value === 'number') {
-			if (!Number.isFinite(value) || value <= 0) return { label: 'Expired', expired: true };
+			if (!Number.isFinite(value)) return { label: 'Unavailable', expired: false };
+			if (value <= 0) return { label: 'Expired', expired: true };
 			const whole = Math.ceil(value);
 			return whole < 60
 				? { label: `${whole}s left`, expired: false }
@@ -59,7 +61,7 @@
 	}: {
 		site?: string;
 		timeLeft?: number | string;
-		status?: SecureBrowserStatus;
+		status?: SecureBrowserStatus | string;
 		computerLabel?: string;
 		taskTitle?: string;
 		busy?: boolean;
@@ -71,21 +73,23 @@
 
 	const target = $derived(safeHttpsSite(site));
 	const timing = $derived(parseTimeLeft(timeLeft));
-	const effectiveStatus = $derived<SecureBrowserStatus>(
+	const effectiveStatus = $derived<SecureBrowserStatus | 'unavailable'>(
 		status === 'computer-off' || status === 'stopped'
 			? status
 			: timing.expired
 				? 'expired'
-				: status in STATUS_LABELS
-					? status
-					: 'active'
+				: typeof status === 'string' && Object.hasOwn(STATUS_LABELS, status)
+					? (status as SecureBrowserStatus)
+					: 'unavailable'
 	);
 	const pillState = $derived(
 		effectiveStatus === 'active' || effectiveStatus === 'agent'
 			? 'running'
 			: effectiveStatus === 'handoff' || effectiveStatus === 'paused'
 				? 'waiting'
-				: 'error'
+				: effectiveStatus === 'unavailable'
+					? 'unavailable'
+					: 'error'
 	);
 	const canHandBack = $derived(
 		Boolean(onHandBack) &&
@@ -93,14 +97,16 @@
 			!disabled &&
 			effectiveStatus !== 'computer-off' &&
 			effectiveStatus !== 'expired' &&
-			effectiveStatus !== 'stopped'
+			effectiveStatus !== 'stopped' &&
+			effectiveStatus !== 'unavailable'
 	);
 	const canStop = $derived(
 		Boolean(onStop) &&
 			!busy &&
 			!disabled &&
 			effectiveStatus !== 'stopped' &&
-			effectiveStatus !== 'computer-off'
+			effectiveStatus !== 'computer-off' &&
+			effectiveStatus !== 'unavailable'
 	);
 	const rows = $derived.by(() => {
 		if (!target) return [];
@@ -137,15 +143,13 @@
 		{#if effectiveStatus === 'computer-off'}
 			<hx-p class="sb-notice" role="status">The browser computer is off. Nothing was changed.</hx-p>
 		{:else if effectiveStatus === 'expired'}
-			<hx-p class="sb-notice" role="status">
-				This sign-in window expired. Start a new request to continue.
-			</hx-p>
+			<hx-p class="sb-notice" role="status">This sign-in window expired. Start a new request to continue.</hx-p>
 		{:else if effectiveStatus === 'stopped'}
 			<hx-p class="sb-notice" role="status">Session stopped. The agent has no access.</hx-p>
+		{:else if effectiveStatus === 'unavailable'}
+			<hx-p class="sb-notice" role="status">Browser session status unavailable.</hx-p>
 		{:else}
-			<hx-p class="sb-boundary">
-				The agent cannot watch this browser step. Hand it back when you are finished.
-			</hx-p>
+			<hx-p class="sb-boundary">The agent cannot watch this browser step. Hand it back when you are finished.</hx-p>
 		{/if}
 		{#if error}<hx-p class="sb-error" role="alert">{error}</hx-p>{/if}
 		<hx-footer class="sb-actions">
