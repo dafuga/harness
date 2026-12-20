@@ -37,7 +37,7 @@ async function fixture(page: Page, baseURL: string) {
 	);
 	await page.routeWebSocket(/.*/, (socket) => {
 		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();
-		else socket.close();
+		else return socket.close();
 	});
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, 'default');
@@ -103,7 +103,10 @@ async function contentMarker(page: Page, slug: string) {
 	const content = shell.locator('.hs-content');
 	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
 	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
-	if (slug === 'home') return content.getByRole('heading', { name: 'Next reminders', exact: true });
+	if (slug === 'home')
+		return content
+			.getByRole('region', { name: 'Next reminders' })
+			.getByText(reminder.title, { exact: true });
 	if (slug === 'tasks')
 		return content.locator('[data-harness-component="tasks-page"] .col:visible').first();
 	if (slug === 'agents' || slug === 'plans')
@@ -138,6 +141,8 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
 			await page.mouse.move(0, 0);
+			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
 			if (slug === 'home') await publishHome(page, image);
