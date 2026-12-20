@@ -20,7 +20,12 @@
 	const summary = $derived(planCards(plans ?? [], agents ?? [], maps));
 </script>
 
-<hx-section class="oh-page" aria-label="Plans" data-harness-component="plans-page">
+<hx-section
+	class="oh-page"
+	aria-label="Plans"
+	data-harness-component="plans-page"
+	data-part="PlansPage"
+>
 	{#if !plans}<hx-p role="status">Plans unavailable.</hx-p>
 	{:else if !plans.length}<hx-p>No plans yet.</hx-p>
 	{:else}
