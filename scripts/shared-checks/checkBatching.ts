@@ -59,17 +59,8 @@ function groupChecks(checks: SharedCheck[]): CheckGroup[] {
 			current.targets.push(desc.target);
 			continue;
 		}
-		const created: CheckGroup = {
-			descriptor: {
-				key: desc.key,
-				limit: desc.limit,
-				prefix: desc.prefix,
-				cwd: desc.cwd,
-				browser: desc.browser
-			},
-			targets: [desc.target],
-			checks: [check]
-		};
+		const { target, ...descriptor } = desc;
+		const created: CheckGroup = { descriptor, targets: [target], checks: [check] };
 		groups.push(created);
 		openByKey.set(desc.key, created);
 	}
@@ -150,6 +141,7 @@ async function executeGroup(
 		}
 		return undefined;
 	}
+	if (hasUnsafeCheckCleanup(result)) return formatCheckFailure(batchCheck, result);
 	const mid = Math.ceil(group.checks.length / 2);
 	const left: CheckGroup = {
 		descriptor: group.descriptor,
