@@ -12,7 +12,6 @@ import {
 	runSplitUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
 import {
-	maxUnitWorkers,
 	preferredUnitWorkers,
 	unitTestCommand,
 	unitWorkerArguments,
@@ -31,24 +30,23 @@ const idle = snapshot({
 });
 
 describe('shared release unit workers', () => {
-	test('uses current CPU and memory headroom, the inherited budget, and the worker cap', () => {
+	test('uses live CPU and memory headroom while keeping the 4-core / 8 GB reserve', () => {
 		const config = resourceConfigSchema.parse({});
-		expect(unitWorkerBudget(idle, config, 10)).toBe(6);
+		expect(unitWorkerBudget(idle, config)).toBe(4);
 		expect(unitWorkerBudget(idle, config, 2)).toBe(2);
-		expect(unitWorkerBudget({ ...idle, cpuAvailableCores: 3.9 }, config, maxUnitWorkers)).toBe(2);
-		expect(
-			unitWorkerBudget({ ...idle, memoryAvailableBytes: 7_680 * mib }, config, maxUnitWorkers)
-		).toBe(2);
-		expect(unitWorkerBudget({ ...idle, status: 'unavailable' }, config, maxUnitWorkers)).toBe(1);
+		expect(unitWorkerBudget({ ...idle, cpuAvailableCores: 3.9 }, config)).toBe(1);
+		expect(unitWorkerBudget({ ...idle, memoryAvailableBytes: 7_680 * mib }, config)).toBe(1);
+		expect(unitWorkerBudget({ ...idle, status: 'unavailable' }, config)).toBe(1);
 		const mac18 = {
 			...idle,
 			usableCores: 18,
 			logicalCores: 18,
-			cpuAvailableCores: 14,
+			cpuAvailableCores: 18,
 			memoryTotalBytes: 36_864 * mib,
-			memoryAvailableBytes: 24_576 * mib
+			memoryAvailableBytes: 28_672 * mib
 		};
-		expect(unitWorkerBudget(mac18, config, maxUnitWorkers)).toBe(maxUnitWorkers);
+		expect(unitWorkerBudget(mac18, config)).toBe(10);
+		expect(unitWorkerBudget({ ...mac18, cpuAvailableCores: 10 }, config)).toBe(6);
 	});
 
 	test('keeps the unit script exclusion and sets the runner cap explicitly', () => {
@@ -92,11 +90,10 @@ describe('shared check worker caps', () => {
 		const home = mkdtempSync(join(tmpdir(), 'harness-workers-'));
 		try {
 			const resources = { home, snapshot: async () => idle };
-			expect(await preferredUnitWorkers(resources, {}, maxUnitWorkers)).toBe(6);
-			expect(await preferredUnitWorkers(resources, {}, 4)).toBe(4);
+			expect(await preferredUnitWorkers(resources, {})).toBe(4);
 			expect(await preferredUnitWorkers(resources, {}, 2)).toBe(2);
 			const env = { HARNESS_SHARED_CHECK_MAX_WORKERS: '1' };
-			expect(await preferredUnitWorkers(resources, env, maxUnitWorkers)).toBe(1);
+			expect(await preferredUnitWorkers(resources, env)).toBe(1);
 		} finally {
 			rmSync(home, { recursive: true, force: true });
 		}
