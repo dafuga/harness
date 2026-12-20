@@ -44,7 +44,7 @@
 	{#snippet version()}
 		{#if release.version}
 			<hx-strong>{release.version}</hx-strong>{#if release.details}
-				· {release.details}{/if}
+				{' · '}{release.details}{/if}
 		{:else}No version yet{/if}
 	{/snippet}
 	{#if choose}
@@ -56,6 +56,7 @@
 					{(c.n === 1 ? c.kind.replace(/ies$/, 'y').replace(/s$/, '') : c.kind).toLowerCase()}</hx-span
 				>
 			{:else}Nothing runs here yet{/each}
+			{@render children?.()}
 		</hx-div>
 	{:else}
 		<hx-p>{p.description}</hx-p>
@@ -65,8 +66,8 @@
 						? p.path
 						: p.technology}{/if}{/snippet}
 		</DetailList>
+		{@render children?.()}
 	{/if}
-	{@render children?.()}
 </hx-article>
 
 <style>

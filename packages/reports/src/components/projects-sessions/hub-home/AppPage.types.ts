@@ -9,6 +9,7 @@ export interface AppEnvironmentComments {
 	readonly consumers?: readonly string[];
 	readonly canComment?: boolean;
 	readonly openCount?: number;
+	readonly openByPart?: ReadonlyMap<string, number>;
 }
 
 export interface AppCommentSubmission {

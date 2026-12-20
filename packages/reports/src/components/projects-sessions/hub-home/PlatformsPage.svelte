@@ -7,17 +7,56 @@
 	import PlatformMatrix from './PlatformMatrix.svelte';
 	import PartCard from './PartCard.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
+	import CommentBadge from './CommentBadge.svelte';
+	import {
+		readProjectApps,
+		readProjectAppComments
+	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
+	import { usePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	let {
+		projectId,
+		allowedHosts,
+		counts,
 		platforms,
 		rows,
 		selected = $bindable(),
 		onOpen
 	}: {
+		projectId?: string;
+		allowedHosts?: readonly string[];
+		counts?: ReadonlyMap<string, number>;
 		platforms: PF.Platform[];
 		rows: PF.Placement[];
 		selected?: string;
 		onOpen: (part: ProjectPart, origin: HTMLElement, comment?: boolean) => void;
 	} = $props();
+	const native = usePreview();
+	let loaded = $state.raw<ReadonlyMap<string, number>>();
+	$effect(() => {
+		loaded = undefined;
+		if (!projectId || selected || counts) return;
+		const req = { projectId, allowedHosts, fetcher: previewFetcher(native(), projectId) };
+		let active = true;
+		readProjectApps(req)
+			.then(async (apps) => {
+				if (!active || !apps.ok) return;
+				const environment = apps.environments.find((e) => e.id === apps.selectedEnvironmentId);
+				if (!environment) return;
+				const result = await readProjectAppComments({
+					...req,
+					environment,
+					revision: apps.revision,
+					pageId: 'ProjectsPage'
+				});
+				if (active && result.ok) loaded = result.comments.openByPart;
+			})
+			.catch(() => {
+				if (active) loaded = undefined;
+			});
+		return () => {
+			active = false;
+		};
+	});
 	let kind = $state<PF.Kind>();
 	let scope = $state<PF.Scope>('all');
 	let work = $state(false);
@@ -55,7 +94,12 @@
 	{:else if !p}
 		<hx-div class="pf-grid">
 			{#each platforms as platform (platform.id)}
-				<PlatformCard p={platform} {rows} choose={() => choose(platform.id)} />
+				<PlatformCard p={platform} {rows} choose={() => choose(platform.id)}>
+					<CommentBadge
+						count={(counts ?? loaded)?.get(platform.id) ?? 0}
+						open={(e) => details(platform, e.currentTarget)}
+					/>
+				</PlatformCard>
 			{/each}
 		</hx-div>
 		<PlatformMatrix {platforms} {rows} {choose} />
