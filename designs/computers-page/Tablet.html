@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="artboard-size" content="768x920">
+<title>ComputersPage: tablet</title>
+<style>
+:root{--hx-font-family-body:Inter,ui-sans-serif,system-ui,sans-serif;--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#ffffff;--hx-color-text:#0d1a26;--hx-color-text-muted:#5a6674;--hx-color-border:#d4dae3;--hx-color-border-strong:#b7c1cf;--hx-color-primary:#f3c33b;--hx-color-warning:#e89a2c;--hx-color-warning-soft:#f3e4c0;--hx-color-warning-line:#d8b366;--hx-color-warning-ink:#8f4300}
+:root[data-theme="dark"]{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;--hx-color-surface-raised:#14273a;--hx-color-text:#f2f5fa;--hx-color-text-muted:#8fa1b8;--hx-color-border:#1f3144;--hx-color-border-strong:#2c4259;--hx-color-primary:#f3c33b;--hx-color-warning:#f3ad41;--hx-color-warning-soft:color-mix(in srgb,var(--hx-color-warning) 14%,transparent);--hx-color-warning-line:color-mix(in srgb,var(--hx-color-warning) 40%,transparent);--hx-color-warning-ink:#f3ad41}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--hx-font-family-body);background:var(--hx-color-background);color:var(--hx-color-text);padding:24px;width:768px;display:grid;gap:16px}
+.head,.top,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.head,.top{justify-content:space-between}
+.card{background:var(--hx-color-surface);border:1px solid var(--hx-color-border);border-radius:14px;overflow:hidden}
+.row{padding:16px;border-bottom:1px solid var(--hx-color-border);display:grid;gap:10px}
+.row:last-child{border-bottom:0}
+.muted{font-size:12px;color:var(--hx-color-text-muted)}
+.status{padding:4px 10px;border-radius:999px;border:1px solid var(--hx-color-border-strong);font-size:12px;font-weight:600}
+.status.warn{border-color:var(--hx-color-warning-line);background:var(--hx-color-warning-soft);color:var(--hx-color-warning-ink)}
+.m-row{display:grid;gap:4px}
+.m-head{display:flex;justify-content:space-between;font-size:12px}
+.track{height:6px;border-radius:999px;background:var(--hx-color-surface-raised);border:1px solid var(--hx-color-border);overflow:hidden}
+.fill{height:100%;background:var(--hx-color-text-muted)}
+.fill.warn{background:var(--hx-color-warning)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hx-color-border-strong);background:var(--hx-color-surface-raised);color:var(--hx-color-text);font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+<header class="head"><div><h1>Computers</h1><p class="muted">1 online · 1 draining · 1 offline</p></div><button class="btn" type="button">Refresh</button></header>
+<section class="card">
+  <article class="row">
+    <div class="top"><h2>daniel-primary-mbp</h2><span class="status">Online</span></div>
+    <div class="m-row"><div class="m-head"><span>CPU</span><strong>42%</strong></div><div class="track"><div class="fill" style="width:42%"></div></div></div>
+    <div class="m-row"><div class="m-head"><span>Memory</span><strong style="color:var(--hx-color-warning-ink)">88%</strong></div><div class="track"><div class="fill warn" style="width:88%"></div></div></div>
+    <div class="m-row"><div class="m-head"><span>Disk</span><strong style="color:var(--hx-color-warning-ink)">85%</strong></div><div class="track"><div class="fill warn" style="width:85%"></div></div></div>
+    <div class="actions"><button class="btn" type="button">Drain</button><button class="btn" type="button">Pause</button></div>
+  </article>
+  <article class="row">
+    <div class="top"><h2>harbor-mbp-2</h2><span class="status">Offline</span></div>
+    <p class="muted">Current load unavailable while offline.</p>
+  </article>
+</section>
+<footer class="muted">Load turns orange from 85%.</footer>
+</body>
+</html>
