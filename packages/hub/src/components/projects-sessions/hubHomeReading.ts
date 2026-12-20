@@ -27,15 +27,27 @@ export async function refresh(state: Readings, reading: Reading, computersOnly =
 	const reads = reading.reads;
 	if (!reads) return;
 	const turn = ++reading.readTurn;
+	// Invalidate writes immediately. Only defer the visual indicator for fresh data.
+	state.updating = state.fresh ? 'background' : true;
 	state.fresh = false;
-	state.updating = true;
-	await (computersOnly ? reads.computers() : reads.read());
-	if (reading.reads !== reads || reading.readTurn !== turn) return;
+	const current = () => reading.reads === reads && reading.readTurn === turn;
+	const timer =
+		state.updating === 'background'
+			? setTimeout(() => {
+					if (current()) state.updating = true;
+				}, 750)
+			: undefined;
+	try {
+		await (computersOnly ? reads.computers() : reads.read());
+	} finally {
+		clearTimeout(timer);
+		if (current()) state.updating = false;
+	}
+	if (!current()) return;
 	const snapshot = liveSnapshot(state);
 	if (snapshot) saveReading(state, snapshot);
 	else saveRefreshFallback(state);
 	state.fresh = Boolean(snapshot);
-	state.updating = false;
 }
 
 function saveRefreshFallback(state: Readings) {
