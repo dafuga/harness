@@ -1,3 +1,6 @@
+import { runCheckAttempt } from '../scripts/shared-checks/checkInvocation';
+import type { CheckSnapshot } from '../scripts/shared-checks/checkExecution.types';
+import { snapshot } from './support/resourceFixture';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -91,4 +94,47 @@ test('every listed package names existing paths and a real root script', () => {
 		expect(scripts[entry.script]).toContain(entry.root.slice(0, -1));
 		for (const path of [entry.root, ...entry.scripts]) expect(existsSync(path), path).toBe(true);
 	}
+});
+
+test('package checks reserve at most four workers and retry serially', async () => {
+	const requests: number[] = [];
+	const resources = {
+		home: repo,
+		snapshot: async () =>
+			snapshot({
+				usableCores: 16,
+				logicalCores: 16,
+				cpuAvailableCores: 16,
+				memoryTotalBytes: 64 * 2 ** 30,
+				memoryAvailableBytes: 48 * 2 ** 30
+			}),
+		run: async ({ cpus }: { cpus: number }, execute: (lease: unknown) => Promise<unknown>) => {
+			requests.push(cpus);
+			return execute({ env: { PATH: process.env.PATH }, track: () => {} });
+		}
+	};
+	const check = {
+		id: 'test:package',
+		command: ['/bin/sh', '-c', 'printf "%s" "$HARNESS_RESOURCE_UNIT_WORKERS"']
+	};
+	const env: Record<string, string> = {};
+	const context = {
+		candidate: { repo },
+		directory: repo,
+		queue: { home: repo },
+		beforeStart: async () => {},
+		resources,
+		env,
+		signal: new AbortController().signal
+	} as unknown as CheckSnapshot;
+	const attempt = async (serial = false) => {
+		const result = await runCheckAttempt(context, check, serial);
+		expect(result.status).toBe('passed');
+		return readFileSync(result.log.path, 'utf8');
+	};
+	expect(await attempt()).toBe('4');
+	env.HARNESS_SHARED_CHECK_MAX_WORKERS = '2';
+	expect(await attempt()).toBe('2');
+	expect(await attempt(true)).toBe('1');
+	expect(requests).toEqual([4, 2, 1]);
 });

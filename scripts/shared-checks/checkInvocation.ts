@@ -46,6 +46,11 @@ export async function retryCheckTimeout(
 	};
 }
 
+// The package script's second Vitest invocation keeps --no-file-parallelism.
+function usesVitestConfig(check: SharedCheck) {
+	return isRootUnitCheck(check) || check.id === 'test:e2e' || check.id === 'test:package';
+}
+
 export async function runCheckAttempt(
 	snapshot: CheckSnapshot,
 	check: SharedCheck,
@@ -54,11 +59,9 @@ export async function runCheckAttempt(
 	const { resources, env, signal } = snapshot;
 	const usesWorkers =
 		!serial &&
-		(isRootUnitCheck(check) ||
-			isVitestBatchCheck(check) ||
-			isPlaywrightBatchCheck(check) ||
-			check.id === 'test:e2e');
-	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env) : 1;
+		(usesVitestConfig(check) || isVitestBatchCheck(check) || isPlaywrightBatchCheck(check));
+	const cap = check.id === 'test:package' ? 4 : undefined;
+	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
 		resources.run(
@@ -105,8 +108,7 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
-	if (isRootUnitCheck(check) || check.id === 'test:e2e')
-		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
+	if (usesVitestConfig(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	if (check.browser && !check.e2eContainer) await assignBrowserTestPorts(env);
 	const timedArgs = withTimeoutReporter(args);
 	const log = join(snapshot.queue.home, 'logs', `${randomUUID()}.log`);
