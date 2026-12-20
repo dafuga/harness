@@ -1,6 +1,8 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import PartContract from './PartContract.svelte';
+	import StatusLabel from './StatusLabel.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	let { part, review }: { part: ProjectPart; review?: () => void } = $props();
 	let failed = $state(false);
@@ -16,16 +18,17 @@
 			/>{/if}
 		<hx-span class="tags"
 			><hx-span>{part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)}</hx-span
-			><hx-span>{part.status}</hx-span></hx-span
+			><StatusLabel state={part.status} /></hx-span
 		>
 		<hx-strong>{part.title}</hx-strong><hx-span class="sub">{part.id}</hx-span>
 	</hx-summary>
 	{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
-	{#if part.usedBy}<hx-p>Used by {part.usedBy.join(', ') || 'no recorded parts'}</hx-p>{/if}
-	{#if part.contract}
-		{#each Object.entries(part.contract) as [label, values]}
-			{#if values.length}<hx-p>{label} · {values.join(', ')}</hx-p>{/if}
-		{/each}
+	{#if part.contract || part.usedBy?.length}
+		<PartContract
+			contract={part.contract}
+			factory={part.category === 'Factories'}
+			usedBy={part.usedBy}
+		/>
 	{/if}
 	{#if !part.summary && !part.usedBy && !part.contract}<hx-p>No additional details published.</hx-p
 		>{/if}
