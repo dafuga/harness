@@ -42,7 +42,64 @@ export async function discussPlan(page: Page, fixture: HomeFixture) {
 }
 
 export async function openTasks(page: Page) {
-	await page.getByRole('button', { name: /^Tasks(?: \d+)?$/ }).click();
+	await page
+		.getByRole('navigation')
+		.getByRole('button', { name: /^Tasks(?: \d+)?$/ })
+		.click();
+	// The phone puts the page heading in the banner, desktop in main.
+	await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
+}
+
+export async function workspacePage(
+	page: Page,
+	name: 'Agents' | 'Plans' | 'Projects' | 'Schedules' | 'Settings'
+) {
+	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+	await expect(page.getByRole('navigation', { name: /^(Pages|Main tabs)$/ })).toBeVisible();
+	if (name !== 'Agents' && name !== 'Schedules' && (await tabs.isVisible()))
+		await tabs.getByText('More', { exact: true }).click();
+	await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+	await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+}
+
+export async function openDialog(page: Page, title: 'Quota' | 'Projects') {
+	if (title === 'Quota') {
+		await page.getByRole('button', { name: /^Quota,/ }).click();
+	} else {
+		await workspacePage(page, 'Projects');
+		await page.getByRole('button', { name: 'Overview', exact: true }).click();
+	}
+	const dialog = page.getByRole('dialog', { name: title, exact: true });
+	await expect(dialog).toBeVisible();
+	return dialog;
+}
+
+export async function closeDialog(page: Page) {
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+export async function openChiefDetails(page: Page) {
+	await workspacePage(page, 'Agents');
+	const opener = page.getByRole('button', { name: 'Details for Chief of Staff', exact: true });
+	await opener.click();
+	return opener;
+}
+
+export async function discussPlanCard(page: Page, fixture: HomeFixture) {
+	await workspacePage(page, 'Plans');
+	const title = fixture.snapshot.plans[0].title;
+	const card = page
+		.getByRole('region', { name: 'Plans' })
+		.getByRole('button')
+		.filter({ hasText: title });
+	await card.click();
+	const plan = page.getByRole('dialog', { name: title });
+	await expect(plan).toBeVisible();
+	const discuss = plan.getByRole('button', { name: 'Discuss', exact: true });
+	await expect(discuss).toBeVisible();
+	await discuss.click();
+	return card;
 }
 
 /** The page never scrolls sideways; a phone shows one board column, wider screens all five. */

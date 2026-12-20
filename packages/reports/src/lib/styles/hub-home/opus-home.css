@@ -172,6 +172,18 @@
 .oh-icon {
 	flex: none;
 }
+@media (max-width: 640px) {
+	/* Leave room for both 52px floating buttons and their 12px gap while rows scroll. */
+	.oh-two .oh-group .li {
+		padding-inline-end: 116px;
+	}
+}
+@media (max-width: 359px) {
+	.oh-two .oh-group-head {
+		flex-wrap: wrap;
+		padding-inline-end: 116px;
+	}
+}
 @media (max-width: 719px) {
 	.oh-group .li {
 		flex-wrap: wrap;
