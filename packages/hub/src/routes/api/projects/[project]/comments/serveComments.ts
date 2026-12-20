@@ -1,3 +1,4 @@
+import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
 import {
@@ -12,6 +13,7 @@ import {
 import type { StoredCommentRecord } from '../../../../../lib/factories/CommentsServerFactory.types';
 import type { HubApiFactoryEvent } from '../../../../../lib/factories/hubApiFactoryDispatch.types';
 import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolicy';
+import { createProvisionedOwnerCommentsStore } from './serveCommentsProject';
 import {
 	applyReplyIfNeeded,
 	checkCommentsRequest,
@@ -29,7 +31,7 @@ import {
 	refreshCommentReceipts,
 	sendCommentBundleToTracker
 } from './serveCommentsRelay';
-import { CommentsStoreConflictError, createOwnerCommentsStore } from './serveCommentsStore';
+import { CommentsStoreConflictError } from './serveCommentsStore';
 import type {
 	CommentsRouteAction,
 	CommentsRouteCtx,
@@ -196,12 +198,16 @@ export function handleCommentsOperation(
 	const config = hubEnvConfig(privateEnv);
 	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() ?? '';
 	if (!ownerId) return Promise.resolve(commentsJson({ error: 'not-found' }, 404));
-	const store = config.CACHE ? createOwnerCommentsStore(config.CACHE, ownerId) : null;
-	const relay = {
-		gateway: commentsGateway(privateEnv.HARNESS_TRACKER_COMMENTS_GATEWAY),
-		fetcher: fetch,
-		now: Date.now()
-	};
+	const gateway = commentsGateway(privateEnv.HARNESS_TRACKER_COMMENTS_GATEWAY);
+	const now = Date.now();
+	const bucket = config.CACHE;
+	const store = bucket
+		? createProvisionedOwnerCommentsStore(
+				{ bucket, ownerId, config, hubVersion: version, now },
+				{ hasRelayGateway: Boolean(gateway) }
+			)
+		: null;
+	const relay = { gateway, fetcher: fetch, now };
 	return serveCommentsServer(
 		event.request,
 		action,

@@ -25,4 +25,5 @@ export interface AppsRouteStore {
 export interface AppsServerDeps {
 	sessions: OverviewDeps['sessions'];
 	store: AppsRouteStore | null;
+	ownerId?: string;
 }

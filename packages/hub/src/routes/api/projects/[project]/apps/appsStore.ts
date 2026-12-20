@@ -132,21 +132,29 @@ async function appsKeyFor(ownerId: string, section: string, ...parts: string[]) 
 	return `${await ownerRoot(ownerId)}${section}/${hashed.join('/')}.json`;
 }
 
+const HOST_RE =
+	/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:]+\])$/;
+
+function normalizeStoredHosts(raw?: readonly string[]): string[] | null {
+	if (!raw?.length) return null;
+	const hosts = raw
+		.map((entry) => entry.trim().toLowerCase())
+		.filter((entry) => entry.length <= 253 && HOST_RE.test(entry));
+	return hosts.length === raw.length ? [...new Set(hosts)] : null;
+}
+
 async function readStoredProject(
 	bucket: OverviewBucket,
 	ownerId: string,
 	projectId: string
 ): Promise<AppsProjectRecord | null> {
-	if (!ownerId || !projectId.trim()) return null;
-	const raw = await readJson<unknown>(
-		bucket,
-		await appsKeyFor(ownerId, 'projects', projectId.trim())
-	);
+	const id = projectId.trim();
+	if (!ownerId || !id) return null;
+	const raw = await readJson<unknown>(bucket, await appsKeyFor(ownerId, 'projects', id));
 	const parsed = projectSchema.safeParse(raw);
-	if (!parsed.success) return null;
-	return parsed.data.ownerId === ownerId && parsed.data.id === projectId.trim()
-		? parsed.data
-		: null;
+	if (!parsed.success || parsed.data.ownerId !== ownerId || parsed.data.id !== id) return null;
+	const allowedHosts = normalizeStoredHosts(parsed.data.allowedHosts);
+	return allowedHosts ? { ...parsed.data, allowedHosts } : null;
 }
 
 async function readStoredReceipt(
