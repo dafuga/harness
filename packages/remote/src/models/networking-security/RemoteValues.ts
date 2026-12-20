@@ -91,6 +91,7 @@ export const localMethods = [
 	'projectOverview',
 	'outgoingDrafts',
 	'homeAskDesign',
+	'prototypeRequest',
 	'trackerInboxRead',
 	'trackerInboxWrite'
 ] as const;
@@ -138,6 +139,7 @@ export const mutationMethods: readonly RemoteMethod[] = [
 	'personalTasks',
 	'trackerInboxWrite',
 	'outgoingDrafts',
+	'prototypeRequest',
 	...commentMethods,
 	...agentMethods,
 	'gameCreate',

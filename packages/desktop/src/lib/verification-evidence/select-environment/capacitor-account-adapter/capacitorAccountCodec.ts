@@ -2,9 +2,11 @@
 import type { Query } from '../../../../models/development-tooling/BrowserApi.types';
 import { browserError } from '../../../../adapters/explorer-ui/browser-project-adapter/browserError';
 import type {
+	AccountNativeCall,
 	AccountNativeReply,
 	AccountNativeStatus
 } from '../../../../models/development-tooling/Environment.types';
+import type { NativePrototypeRequest } from '../../../../models/development-tooling/DesktopBridge.types';
 import type { NativeHostedStatus } from '../../../../models/projects-sessions/ProjectContext.types';
 
 /** The most bytes of one answer; the plugin refuses a larger one before it reaches the page. */
@@ -125,4 +127,82 @@ export function accountIdentity(status: NativeHostedStatus | null): string {
 /** The account whose protected views are currently shown. */
 export function principal(status: NativeHostedStatus | null): string | null {
 	return status?.state === 'signed-in' ? (status.actor?.id ?? '') : null;
+}
+
+const prototypePath = '/api/prototypes/imports';
+const prototypeSlug = /^[a-z][a-z0-9-]{0,62}$/;
+const prototypeHex = /^[a-f0-9]{64}$/;
+const prototypeUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const prototypeCommentMaxBytes = 65_536;
+const prototypeKeys = ['method', 'project', 'body'];
+const prototypeCommentKeys = ['action', 'project', 'revision', 'text', 'requestId', 'threadId'];
+const refusedPrototype = () =>
+	failure(400, 'request-refused', 'This prototype request is not allowed.');
+
+const isHex64 = (value: unknown): value is string =>
+	typeof value === 'string' && prototypeHex.test(value);
+const isUuid = (value: unknown): value is string =>
+	typeof value === 'string' && prototypeUuid.test(value);
+const isSlug = (value: unknown): value is string =>
+	typeof value === 'string' && prototypeSlug.test(value);
+
+function validCommentFields(row: Record<string, unknown>, project: string, text: string): boolean {
+	const threadOk = row.threadId === undefined || isUuid(row.threadId);
+	return [
+		row.action === 'comment',
+		row.project === project,
+		isHex64(row.revision),
+		Boolean(text),
+		text.length <= 12_000,
+		isUuid(row.requestId),
+		threadOk
+	].every(Boolean);
+}
+
+function prototypeCommentBody(project: string, raw: string): Record<string, string> {
+	if (new TextEncoder().encode(raw).byteLength > prototypeCommentMaxBytes) throw refusedPrototype();
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(raw);
+	} catch {
+		throw refusedPrototype();
+	}
+	if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw refusedPrototype();
+	const row = parsed as Record<string, unknown>;
+	if (Object.keys(row).some((key) => !prototypeCommentKeys.includes(key))) throw refusedPrototype();
+	const text = typeof row.text === 'string' ? row.text.trim() : '';
+	if (!validCommentFields(row, project, text)) throw refusedPrototype();
+	return {
+		action: 'comment',
+		project,
+		revision: row.revision as string,
+		text,
+		requestId: row.requestId as string,
+		...(typeof row.threadId === 'string' ? { threadId: row.threadId } : {})
+	};
+}
+
+function prototypeGetCall(row: Record<string, unknown>): AccountNativeCall {
+	if (row.body !== undefined) throw refusedPrototype();
+	if (row.project === undefined) return { method: 'GET', path: prototypePath };
+	if (isSlug(row.project))
+		return { method: 'GET', path: prototypePath, query: { project: row.project } };
+	throw refusedPrototype();
+}
+
+/** Allowlists imported prototype requests onto the exact Hub owner imports route. */
+export function prototypeImportCall(
+	input: Parameters<NativePrototypeRequest>[0]
+): AccountNativeCall {
+	if (!input || typeof input !== 'object' || Array.isArray(input)) throw refusedPrototype();
+	const row = input as Record<string, unknown>;
+	if (Object.keys(row).some((key) => !prototypeKeys.includes(key))) throw refusedPrototype();
+	if (row.method === 'GET') return prototypeGetCall(row);
+	if (row.method === 'POST' && isSlug(row.project) && typeof row.body === 'string')
+		return {
+			method: 'POST',
+			path: prototypePath,
+			body: prototypeCommentBody(row.project, row.body)
+		};
+	throw refusedPrototype();
 }

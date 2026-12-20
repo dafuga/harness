@@ -161,3 +161,16 @@ test('Rejects listing only when every listing bridge rejects', async () => {
 		}
 	]);
 });
+
+test('exposes prototypeRequest from the Hub account bridge only', () => {
+	const cloudRequest = async () => ({ projects: [] });
+	const macRequest = async () => ({ projects: [{ project: 'mac' }] });
+	const bridge = service(
+		{ prototypeRequest: cloudRequest } as unknown as Methods,
+		{ prototypeRequest: macRequest } as unknown as Methods
+	);
+	expect(bridge.prototypeRequest).toBe(cloudRequest);
+	expect(
+		service({}, { prototypeRequest: macRequest } as unknown as Methods).prototypeRequest
+	).toBeUndefined();
+});
