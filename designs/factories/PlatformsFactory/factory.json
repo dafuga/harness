@@ -28,14 +28,14 @@
       "outputs": [
         "verifiedProject"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       }
     },
     {
       "id": "load-records",
-      "summary": "Load platforms, parts and versions on each platform from supplied project code, adapter and release records using authorized typed projections only, through PlatformsServerFactory and PartsServerFactory using Harness shared contracts.",
+      "summary": "Read the authorized outputs of PlatformsServerFactory and PartsServerFactory for the current project and commit. No direct server or file access.",
       "kind": "code",
       "inputs": [
         "verifiedProject"
@@ -45,7 +45,7 @@
         "parts",
         "versions"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -65,7 +65,7 @@
         "classifiedParts",
         "countsByKind"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -84,7 +84,7 @@
       "outputs": [
         "platformVersions"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
