@@ -2,7 +2,7 @@
 	"name": "70v4h3-lease-fallback",
 	"goal": "Lease-rejected shared-check notes, persisted Tracker handoffs and deadline alerts select a reachable Mac or NUC when MB2 is offline. Preserve review and exact-candidate gates.",
 	"createdAt": "2026-12-20T21:17:56.901Z",
-	"updatedAt": "2026-12-20T21:22:40.916Z",
+	"updatedAt": "2026-12-20T21:24:42.639Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T21:24:42.639Z",
+			"evidence": "Frozen inputs and explicit minimal environment: red at c512e9a7652, green at cb8107c2acb. 23 focused tests passed including landing routes, timeouts and shared claims."
 		},
 		{
 			"id": "siblings",

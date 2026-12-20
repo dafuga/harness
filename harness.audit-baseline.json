@@ -1,5 +1,5 @@
 {
-	"seal": "44bf546b21ff7537fa114c43dc9987acb029b5f0acbcadd6fe23d00e003ed3d1",
+	"seal": "04b0528781e4c6f1b52d8fbe5455cd0979eaf75aa2424d239d757dfb907e6cda",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -5054,12 +5054,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 226
-		},
-		{
-			"path": "test/services/projects-sessions/tracker-check-handoff.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
 		},
 		{
 			"path": "test/services/projects-sessions/tracker-context-compaction.test.ts",
