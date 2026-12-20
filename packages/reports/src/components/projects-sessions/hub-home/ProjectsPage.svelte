@@ -115,18 +115,20 @@
 		return () => (selection = target);
 	}
 	function select(id: string) {
-		capture = undefined;
-		selection = undefined;
-		detailPart = undefined;
+		capture = selection = detailPart = filter = undefined;
 		chosen = id;
-		filter = undefined;
 		onlyWork = false;
 		query = '';
 		tab = 'Pages';
 	}
 </script>
 
-<hx-section class="oh-page" aria-label="Projects" data-harness-component="projects-page">
+<hx-section
+	class="oh-page"
+	aria-label="Projects"
+	data-part="ProjectsPage"
+	data-harness-component="projects-page"
+>
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
 		{#if selected && view.native}

@@ -119,6 +119,7 @@ test('explorer parts preserve published reads and saves, including an empty list
 
 test('Projects renders summary above project chips and lists real Tracker choices', () => {
 	const html = page({ projectDirectory }, true);
+	expect(html.match(/data-part="ProjectsPage"/g)).toHaveLength(1);
 	expect(html).toMatch(
 		/class="proj-summary"[^>]*>Harness<\/.*aria-label="Choose a project".*aria-pressed="true"[^>]*>Harness<\/button>.*Orion.*Atlas/s
 	);
