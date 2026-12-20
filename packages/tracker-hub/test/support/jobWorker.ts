@@ -52,6 +52,8 @@ async function createWorker(environment: string, delivery?: Delivery) {
 							value: environment === 'live' ? 'authoritative' : 'workers-dev-test'
 						},
 						TRACKER_JOBS_NODE: { type: 'text', value: 'primary' },
+						TRACKER_AGENT_OWNER_NODE: { type: 'text', value: 'primary' },
+						TRACKER_AGENT_OWNER_ID: { type: 'text', value: 'owner' },
 						TRACKER_NODE_SECRET_PRIMARY: { type: 'text', value: secret },
 						TRACKER_HUB_IMPORT_TOKEN: { type: 'text', value: 'mock-admin' }
 					},
