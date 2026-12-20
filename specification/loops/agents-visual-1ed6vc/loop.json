@@ -2,7 +2,7 @@
 	"name": "agents-visual-1ed6vc",
 	"goal": "Match AgentsPage and AgentCard visual layout, chat icon, status badges, spacing and tokens to approved Opus 1797787060-1198 mockup while keeping real data and owner-control invariants",
 	"createdAt": "2026-12-20T19:36:21.221Z",
-	"updatedAt": "2026-12-20T19:36:30.270Z",
+	"updatedAt": "2026-12-20T19:43:19.092Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:40:29.604Z",
+			"evidence": "Recorded red checkpoint dc8dbf14 at 7d0463e85f: agents-page.test.ts failed missing chat SVG icon and missing .body grouping container."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:41:34.617Z",
+			"evidence": "Updated AgentsPage.svelte to primary tokens and AgentCard.svelte with chat SVG icon, .body grouping, compact .top/badge styling, and 44px button.name hit box via negative vertical margin."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:43:19.092Z",
+			"evidence": "Matched red 7d0463e85f (failed) and green 1cb0abb9b6 (passed) recorded with clean deterministic environment against unchanged packages/reports/test/components/agents-page.test.ts."
 		},
 		{
 			"id": "siblings",
