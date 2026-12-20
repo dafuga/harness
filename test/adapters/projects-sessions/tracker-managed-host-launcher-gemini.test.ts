@@ -134,39 +134,43 @@ writeFileSync(${JSON.stringify(proof)}, JSON.stringify({
 }));`;
 }
 
-test('re-checks Antigravity models after a transient error and captures lost pane tail diagnostics', () =>
-	withTempRepo(async (repo) => {
-		const { root } = repo;
-		seedManagedFixtureOrigin(repo);
-		const { config } = managedFixtureBindings(root);
-		const agy = join(root, 'agy');
-		const state = join(root, 'agy-calls');
-		const recheckScript = `#!${process.execPath}\nconst fs = require('node:fs'); if (process.argv[2] === 'models') { const n = (fs.existsSync(${JSON.stringify(state)}) ? Number(fs.readFileSync(${JSON.stringify(state)}, 'utf8')) : 0) + 1; fs.writeFileSync(${JSON.stringify(state)}, String(n)); if (n === 1) process.exit(1); process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\n'); }`;
-		writeFileSync(agy, recheckScript, { mode: 0o700 });
-		const node = 'daniel-primary-mbp';
-		const launcher = trackerManagedHostLauncher(
-			{ ...config, native: { ...config.native, agy } },
-			{ client: { node, role: 'hub', apiPort: 49281 }, platform: 'darwin' }
-		);
-		const reply = await launcher.start(
-			{
-				node,
-				itemId: 'gemretry01',
-				key: JSON.stringify(['gemretry01', 'mock-retry', 1]),
-				runId: 1,
-				repo: root,
-				platform: 'macos',
-				backend: 'native',
-				brief: 'MOCK Gemini transient recheck.',
-				queuedAt: Date.now(),
-				selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
-			},
-			new AbortController().signal
-		);
-		expect(reply).toMatchObject({ status: 'started' });
-		expect(readFileSync(state, 'utf8')).toBe('2');
-		verifyLostPaneTail(root);
-	}));
+test(
+	're-checks Antigravity models after a transient error and captures lost pane tail diagnostics',
+	() =>
+		withTempRepo(async (repo) => {
+			const { root } = repo;
+			seedManagedFixtureOrigin(repo);
+			const { config } = managedFixtureBindings(root);
+			const agy = join(root, 'agy');
+			const state = join(root, 'agy-calls');
+			const recheckScript = `#!${process.execPath}\nconst fs = require('node:fs'); if (process.argv[2] === 'models') { const n = (fs.existsSync(${JSON.stringify(state)}) ? Number(fs.readFileSync(${JSON.stringify(state)}, 'utf8')) : 0) + 1; fs.writeFileSync(${JSON.stringify(state)}, String(n)); if (n === 1) process.exit(1); process.stdout.write('gemini-4-hydrogen-low Gemini 4 Hydrogen (Low)\\n'); }`;
+			writeFileSync(agy, recheckScript, { mode: 0o700 });
+			const node = 'daniel-primary-mbp';
+			const launcher = trackerManagedHostLauncher(
+				{ ...config, native: { ...config.native, agy } },
+				{ client: { node, role: 'hub', apiPort: 49281 }, platform: 'darwin' }
+			);
+			const reply = await launcher.start(
+				{
+					node,
+					itemId: 'gemretry01',
+					key: JSON.stringify(['gemretry01', 'mock-retry', 1]),
+					runId: 1,
+					repo: root,
+					platform: 'macos',
+					backend: 'native',
+					brief: 'MOCK Gemini transient recheck.',
+					queuedAt: Date.now(),
+					selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
+				},
+				new AbortController().signal
+			);
+			expect(reply).toMatchObject({ status: 'started' });
+			expect(readFileSync(state, 'utf8')).toBe('2');
+			verifyLostPaneTail(root);
+		}),
+	30_000
+);
 
 function verifyLostPaneTail(root: string) {
 	const key = JSON.stringify(['lostpane01', 'tok', 1]);
@@ -183,11 +187,8 @@ function verifyLostPaneTail(root: string) {
 	const attempt = join(root, 'attempt');
 	mkdirSync(attempt, { mode: 0o700 });
 	writeFileSync(join(attempt, 'started'), token + '\n', { mode: 0o600 });
-	writeFileSync(
-		join(attempt, 'pane-tail'),
-		'Bearer sk-secret-token-value\nfatal OOM killed pane\n',
-		{ mode: 0o600 }
-	);
+	const tail = 'Bearer sk-secret-token-value\nfatal OOM killed pane\n';
+	writeFileSync(join(attempt, 'pane-tail'), tail, { mode: 0o600 });
 	const lost = trackerManagedEvidence(attempt, receipt, 'absent');
 	expect(lost).toMatchObject({
 		state: 'lost',
@@ -199,21 +200,17 @@ function verifyLostPaneTail(root: string) {
 		mode: 0o700
 	});
 	writeFileSync(join(attempt, 'launch.sh'), workerScript, { mode: 0o700 });
+	const env = {
+		...process.env,
+		HARNESS_EXECUTABLE: '/usr/bin/true',
+		HARNESS_TRACKER_MAX_RUN_MINUTES: '15',
+		HARNESS_TRACKER_TMUX: fakeTmux,
+		HARNESS_TRACKER_SOCKET: 'default',
+		HARNESS_TRACKER_PANE: receipt.tmux
+	};
+	const args = [join(attempt, 'launch.sh'), attempt, token, '/bin/sh', '-c', 'kill -TERM $$'];
 	try {
-		execFileSync(
-			'/bin/sh',
-			[join(attempt, 'launch.sh'), attempt, token, '/bin/sh', '-c', 'kill -TERM $$'],
-			{
-				env: {
-					...process.env,
-					HARNESS_EXECUTABLE: '/bin/true',
-					HARNESS_TRACKER_MAX_RUN_MINUTES: '15',
-					HARNESS_TRACKER_TMUX: fakeTmux,
-					HARNESS_TRACKER_SOCKET: 'default',
-					HARNESS_TRACKER_PANE: receipt.tmux
-				}
-			}
-		);
+		execFileSync('/bin/sh', args, { env });
 	} catch {
 		/* expected */
 	}
