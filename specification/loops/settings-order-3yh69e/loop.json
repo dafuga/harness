@@ -2,7 +2,7 @@
 	"name": "settings-order-3yh69e",
 	"goal": "Place Account before Tasks and show the real notification state after Appearance.",
 	"createdAt": "2026-12-20T03:50:17.505Z",
-	"updatedAt": "2026-12-20T03:50:58.351Z",
+	"updatedAt": "2026-12-20T03:52:42.352Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -20,7 +20,9 @@
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:52:42.352Z",
+			"evidence": "hub-appearance checked group existence alone. Assert placement, push actions and unavailable state after the API responds."
 		},
 		{
 			"id": "red",

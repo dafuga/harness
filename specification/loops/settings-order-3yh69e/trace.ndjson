@@ -1,2 +1,3 @@
 {"event":"loop.created","timestamp":"2026-12-20T03:50:17.505Z","name":"settings-order-3yh69e","goal":"Place Account before Tasks and show the real notification state after Appearance.","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-20T03:50:58.351Z","loop":"settings-order-3yh69e","step":"spec","evidence":"Signed Settings needs Account directly below the page build panel, then Tasks, Appearance and data-backed Notifications."}
+{"event":"step.completed","timestamp":"2026-12-20T03:52:42.352Z","loop":"settings-order-3yh69e","step":"coverage","evidence":"hub-appearance checked group existence alone. Assert placement, push actions and unavailable state after the API responds."}

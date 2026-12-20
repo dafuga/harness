@@ -154,15 +154,22 @@ async function settingsGeometry(settings: Locator, width: number) {
 	}
 }
 
+async function changeQuietHours(page: Page, notifications: Locator) {
+	await notifications.getByRole('button', { name: 'Turn on notifications' }).click();
+	await expect(notifications).toContainText('quiet 22:00–08:00 Lisbon');
+	await notifications.getByRole('button', { name: 'Notification settings' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Notifications' });
+	await dialog.getByLabel('Until').fill('07:30');
+	await dialog.getByRole('button', { name: 'Save' }).click();
+	await expect(notifications).toContainText('quiet 22:00–07:30');
+}
+
 for (const width of [390, 768, 1440]) {
 	test(`workspace Settings choices and account at ${width}`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		const { writes } = await webPushFixture(page, { permission: 'default' });
-		const devices = ['Phone', 'Laptop'].map((name) => ({
-			id: name,
-			name,
-			lastSeenAt: new Date(boardClock).toISOString()
-		}));
+		const lastSeenAt = new Date(boardClock).toISOString();
+		const devices = ['Phone', 'Laptop'].map((name) => ({ id: name, name, lastSeenAt }));
 		await page.route('**/api/account/devices', (route) =>
 			route.fulfill({ json: { devices, currentDeviceId: 'Phone' } })
 		);
@@ -172,8 +179,7 @@ for (const width of [390, 768, 1440]) {
 		const account = settings.getByRole('region', { name: 'Account' });
 		await expect(account).toContainText('ada@example.invalid');
 		const notifications = settings.getByRole('group', { name: 'Notifications' });
-		const enable = notifications.getByRole('button', { name: 'Turn on notifications' });
-		await expect(enable).toBeVisible();
+		await expect(notifications).toHaveAttribute('data-device', 'off');
 		await expect(account).toContainText('2 signed-in devices');
 		await page.evaluate(async () => {
 			await document.fonts.ready;
@@ -185,32 +191,19 @@ for (const width of [390, 768, 1440]) {
 		await shot(page, `workspace-notifications-${width}`);
 		await expect(account).toContainText('Owner');
 		await expect(page.locator('.page-contracts')).toBeVisible();
-		await expect(settings.locator(':scope > :first-child')).toHaveAttribute(
-			'aria-label',
-			'Account'
-		);
-		await expect(
-			settings.locator(
-				'[aria-label="Account"] + [aria-label="Tasks"] + .appearance-settings + [aria-label="Notifications"]'
-			)
-		).toBeVisible();
-		await enable.click();
-		await expect(notifications).toContainText('quiet 22:00–08:00 Lisbon');
+		const order =
+			'[aria-label="Account"]:first-child + [aria-label="Tasks"] + .appearance-settings';
+		await expect(settings.locator(order + ' + [aria-label="Notifications"]')).toBeVisible();
+		await changeQuietHours(page, notifications);
 		expect(writes[0]).toMatchObject({ method: 'POST', path: '/api/push/subscription' });
-		await notifications.getByRole('button', { name: 'Notification settings' }).click();
-		const dialog = page.getByRole('dialog', { name: 'Notifications' });
-		await dialog.getByLabel('Until').fill('07:30');
-		await dialog.getByRole('button', { name: 'Save' }).click();
-		await expect(notifications).toContainText('quiet 22:00–07:30');
 		expect(writes.at(-1)?.body).toEqual({ quiet: { enabled: true, start: '22:00', end: '07:30' } });
-		await expect(account.getByRole('link', { name: 'Devices' })).toHaveAttribute(
-			'href',
-			'/devices'
-		);
+		const devicesLink = account.getByRole('link', { name: 'Devices' });
+		await expect(devicesLink).toHaveAttribute('href', '/devices');
 		await expect(account.getByRole('button', { name: 'Sign out' })).toBeVisible();
 		const split = settings.getByRole('switch');
 		await split.click();
-		await settings.getByRole('button', { name: 'List', exact: true }).click();
+		const list = settings.getByRole('button', { name: 'List', exact: true });
+		await list.click();
 		await page.route('**/api/hub-home', (route) =>
 			route.fulfill({ json: { granted: false, snapshot: null } })
 		);
@@ -218,10 +211,7 @@ for (const width of [390, 768, 1440]) {
 		await page.route('**/api/push', (route) => route.fulfill({ json: { available: false } }));
 		await Promise.all([page.waitForResponse(/\/api\/push$/), page.reload()]);
 		await expect(split).toHaveAttribute('aria-checked', 'false');
-		await expect(settings.getByRole('button', { name: 'List', exact: true })).toHaveAttribute(
-			'aria-pressed',
-			'true'
-		);
+		await expect(list).toHaveAttribute('aria-pressed', 'true');
 		await expect(account).toContainText('ada@example.invalid');
 		await expect(account).not.toContainText(/Owner|\d+ signed-in device/);
 		await expect(notifications).toHaveCount(0);
