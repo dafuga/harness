@@ -8,7 +8,7 @@ import {
 	choiceSnapshot,
 	createScopedTask,
 	canSendTaskChat,
-	buildAddTaskMessage,
+	buildAddTaskMessage as addWork,
 	buildAnswerMessage,
 	buildDoneMessage,
 	buildReplyMessage,
@@ -71,10 +71,7 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 		kind: 'answer',
 		text: 'Wait 10m'
 	});
-	expect(
-		buildAddTaskMessage('Check build', 'harness', 'work'),
-		'Expected scoped task'
-	).toMatchObject({
+	expect(addWork('Check build', 'harness', 'work'), 'Expected scoped task').toMatchObject({
 		project: 'harness',
 		agentId: 'cos',
 		itemId: 'new:work',
@@ -85,11 +82,11 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	expect(buildDoneMessage(task, ask)).toBeNull();
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
 	for (const name of ['', 'Personal', 'Unknown', ' Family '])
-		expect(buildAddTaskMessage('Private', name, 'work')).toBeNull();
-	expect(buildAddTaskMessage('Private', 'harness', 'all')).toBeNull();
-	expect(buildAddTaskMessage('Private', 'harness', 'personal')).toBeNull();
-	expect(buildAddTaskMessage('one\ntwo', 'harness', 'work')).toBeNull();
-	const message = buildAddTaskMessage('Test', 'harness', 'work')!;
+		expect(addWork('Private', name, 'work')).toBeNull();
+	expect(addWork('Private', 'harness', 'all')).toBeNull();
+	expect(addWork('Private', 'harness', 'personal')).toBeNull();
+	expect(addWork('one\ntwo', 'harness', 'work')).toBeNull();
+	const message = addWork('Test', 'harness', 'work')!;
 	const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Sent' });
 	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
 	expect(send).toHaveBeenCalledTimes(1);
@@ -210,7 +207,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 test.each(['queued', 'refused', 'unconfirmed', 'unrelated'] as const)(
 	'Tasks never commits a %s receipt',
 	async (status) => {
-		const message = buildAddTaskMessage('Review work', 'harness', 'work')!;
+		const message = addWork('Review work', 'harness', 'work')!;
 		const send = vi.fn(async () =>
 			status === 'unrelated' ? { id: 'other', status: 'sent' as const } : { id: message.id, status }
 		);
