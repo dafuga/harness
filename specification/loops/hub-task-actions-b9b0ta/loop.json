@@ -2,7 +2,7 @@
 	"name": "hub-task-actions-b9b0ta",
 	"goal": "Keep the signed-in task composer, four launchers and phone tabs independently usable on phone and tablet.",
 	"createdAt": "2026-12-20T02:39:02.759Z",
-	"updatedAt": "2026-12-20T02:41:51.557Z",
+	"updatedAt": "2026-12-20T02:52:54.964Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:45:19.456Z",
+			"evidence": "d7eb30f3f1 loop record failed Floating actions clear Add a task. At 390x844 actions began at y642 before the composer ended at y682.56."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:46:31.002Z",
+			"evidence": "Reserve one row above the tabs, constrain Tasks to the remaining space and compact the Agents launcher on phones."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:52:54.964Z",
+			"evidence": "Harness paired d7eb30f3f1 failure with b7aec6299c pass on unchanged signed Tasks browser case across mobile, tablet and desktop."
 		},
 		{
 			"id": "siblings",
