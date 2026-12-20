@@ -22,6 +22,7 @@ export type HubWorkerApiFactoryName =
 	| 'SyncServerFactory'
 	| 'SecureBrowserServerFactory'
 	| 'FeedbackServerFactory'
+	| 'ComputersServerFactory'
 	| 'AppsServerFactory'
 	| 'CommentsServerFactory';
 
@@ -46,6 +47,7 @@ export type HubApiFactoryOperation =
 	| 'download-head'
 	| 'explore-parts'
 	| 'explore-screenshot'
+	| 'computer-mode'
 	| 'apps-list'
 	| 'apps-open'
 	| 'apps-start'

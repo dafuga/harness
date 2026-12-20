@@ -23,7 +23,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
-	FeedbackFactory: ['FeedbackWidget'],
+	FeedbackFactory: [],
 	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 	ChatServerFactory: ['/api/hub-home/chat'],
@@ -49,6 +49,12 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	DownloadsServerFactory: ['/downloads/[asset]'],
 	SyncServerFactory: ['/api/sync/v1/[...path]'],
 	SecureBrowserServerFactory: ['/api/protected-browser'],
+	AppsServerFactory: [
+		'/api/projects/[project]/apps',
+		'/api/projects/[project]/apps/[env]/open',
+		'/api/projects/[project]/apps/[env]/start',
+		'/api/projects/[project]/apps/[env]/release'
+	],
 	CommentsServerFactory: [
 		'/api/projects/[project]/comments',
 		'/api/projects/[project]/comments/[comment]/reply',
@@ -76,6 +82,7 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
 	'ExplorerFactory',
+	'AppsServerFactory',
 	'CommentsServerFactory'
 ]);
 
