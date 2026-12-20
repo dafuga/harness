@@ -12,8 +12,11 @@
 .cal .day{font-style:normal;font-weight:600;width:25px;height:25px;border-radius:50%;display:grid;place-items:center}
 .cal .event{font-style:normal;font-size:12px;border-radius:6px;padding:2px 6px;background:var(--gold-soft);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal .event.p{background:color-mix(in srgb,var(--info) 16%,transparent)}
 .li .t{display:block;overflow-wrap:anywhere}.li .sub{display:block}.cal .event{display:block}.cal button{overflow:hidden}.seg{max-width:100%}
+@container app (max-width:560px) {
+.stackp{flex-wrap:wrap}.stackp>.actions{width:100%}.actions button{flex:1;text-align:center}
+}
 @container app (max-width:700px) {
-.two{grid-template-columns:1fr}.stackp{flex-wrap:wrap}.stackp>.actions{width:100%}.actions button{flex:1;text-align:center}
+.two{grid-template-columns:1fr}
 .row > .seg {flex:1 1 auto}
 .row > .seg button {flex:1 1 auto;white-space:normal}
 @container app (max-width:360px) {
