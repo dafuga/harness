@@ -128,6 +128,7 @@
 {/snippet}
 <hx-div
 	class="hs-shell"
+	data-part="AppShell"
 	data-harness-component="app-shell"
 	data-page={activePage}
 	data-scope={scope}
