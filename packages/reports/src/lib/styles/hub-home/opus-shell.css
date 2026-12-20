@@ -177,7 +177,6 @@ body:has(.hs-shell) {
 /* Signed Tasks scrolls inside the space above one row of launchers and the phone tabs. */
 body:has(.hs-shell .opus-tasks) {
 	--hs-actions-bottom: calc(var(--hs-tabbar-height, 0px) + var(--hx-space-16));
-
 	.hs-shell {
 		box-sizing: border-box;
 		height: calc(100dvh - var(--hs-freshness-height, 0px));
