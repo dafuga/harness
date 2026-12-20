@@ -80,7 +80,6 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	});
 	expect(buildDoneMessage(task)).toBeNull();
 	expect(buildDoneMessage(task, ask)).toBeNull();
-
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
 	const outcome = await dispatchTrackerChat({
 		send,
@@ -89,6 +88,10 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	});
 	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
 	expect(send).toHaveBeenCalledTimes(1);
+	await checkScopedActions(task);
+});
+
+async function checkScopedActions(task: ReturnType<typeof builtTasksDuetView>[number]) {
 	const create = vi.fn(async () => true);
 	for (const scope of ['personal', 'work'] as const) {
 		expect(await createScopedTask(' Check build ', scope, create)).toBe(true);
@@ -102,11 +105,11 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	expect(canSendTaskChat(task, [], 'all')).toBe(false);
 	const privateTask = { ...task, scope: 'personal' as const };
 	expect(canSendTaskChat(privateTask, [privateTask], 'all')).toBe(false);
-});
+}
 
-test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false', () => {
+function mixedSources(): HubBuiltTasksDuetProps {
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
-	const props: HubBuiltTasksDuetProps = {
+	return {
 		openAsks: [
 			{
 				itemId: 'private-ask',
@@ -119,7 +122,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 			}
 		],
 		pastDue: [workRun('work-1'), { ...workRun('private-run'), agent: 'Personal' }],
-		schedule: [{ ...workRun('private-job'), agent: 'personal' }],
+		schedule: [{ ...workRun('private-job'), agent: 'Family' }],
 		replyPairs: [
 			{
 				area: 'personal',
@@ -153,15 +156,21 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 		now: NOW,
 		send
 	};
+}
+
+test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false', () => {
+	const props = mixedSources();
 	const html = render(HubBuiltTasksDuet, { props }).body;
 	const work = render(HubBuiltTasksDuet, {
 		props: { ...props, scope: 'work', splitWorkPersonal: true }
 	}).body;
 	expect(work).toContain('Task work-1');
-	for (const title of ['Task private-run', 'Task private-job', 'Private choice', 'Call dentist']) {
+	for (const title of ['Task private-run', 'Task private-job', 'Private choice']) {
 		expect(work, 'work excludes personal tasks').not.toContain(title);
-		expect(html).toContain(title);
+		expect(html).not.toContain(title);
 	}
+	expect(work).not.toContain('Call dentist');
+	expect(html).toContain('unavailable');
 	const pair = props.replyPairs![0];
 	const projected = projectTaskBoard(props, {
 		answeredIds: ['private-ask'],
@@ -172,12 +181,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 			]
 		}
 	});
-	expect(projected.map((t) => t.id).sort()).toEqual([
-		'personal-1',
-		'private-ask',
-		'private-job',
-		'private-run'
-	]);
+	expect(projected.map((t) => t.id).sort()).toEqual(['personal-1']);
 	expect(projected.find((t) => t.id === pair.task.id)?.messages?.map((m) => m.text)).not.toContain(
 		'Work only'
 	);
