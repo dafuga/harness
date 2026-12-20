@@ -20,7 +20,11 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
 
     static let sharedSession: HubAccountSession = {
         #if DEBUG && targetEnvironment(simulator)
-        if previewLaunch { return HubAccountSession(origin: hubOrigin, vault: PreviewVault()) }
+        if previewLaunch {
+            let preview = HubAccountSession(origin: hubOrigin, vault: PreviewVault())
+            preview.accountEnded = { TrackerRefresh.session.endAccount() }
+            return preview
+        }
         #endif
         let session = HubAccountSession(origin: hubOrigin)
         session.accountEnded = { TrackerRefresh.session.endAccount() }
@@ -33,7 +37,11 @@ public class HarnessAccountPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticat
 
     static func storedSubject() -> String? {
         #if DEBUG && targetEnvironment(simulator)
-        if previewLaunch { return nil }
+        if previewLaunch {
+            // RemoteSession asks from its own queue. Read the current actor without caching it.
+            let preview = sharedSession
+            return preview.queue.sync { preview.live()?.subject }
+        }
         #endif
         guard let kept = HubAccountKeychain().load(), kept.origin == hubOrigin?.absoluteString,
             kept.expiresAt > Date() else { return nil }
