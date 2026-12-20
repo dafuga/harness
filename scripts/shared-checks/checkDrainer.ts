@@ -8,7 +8,8 @@ import { checkGit, checkMain, combineCandidates } from './checkGit';
 import { checkPlan } from './checkPlanning';
 import { markChecking } from './checkProgressAlert';
 import { candidateOutcome } from './checkScheduling';
-import { Database } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
+import { openCheckSqlite } from './checkSqlite';
 import { spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -71,7 +72,7 @@ export function startCheckDrainer(queue: CheckQueue, entry: string): string | un
 }
 
 function workerLatchHeld(home: string): boolean {
-	const latch = new Database(join(home, 'worker.sqlite'));
+	const latch = openCheckSqlite(join(home, 'worker.sqlite'));
 	try {
 		latch.exec('PRAGMA busy_timeout=0');
 		latch.exec('BEGIN IMMEDIATE');

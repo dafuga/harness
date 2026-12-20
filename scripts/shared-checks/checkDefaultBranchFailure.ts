@@ -1,5 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
-import { Database } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
+import { openCheckSqlite } from './checkSqlite';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
@@ -201,7 +202,7 @@ async function executeCheckOnBase(
 }
 
 function openFailureDb(home: string): Database {
-	const db = new Database(join(home, 'queue.sqlite'));
+	const db = openCheckSqlite(join(home, 'queue.sqlite'));
 	db.exec('PRAGMA busy_timeout=5000');
 	db.exec(schema);
 	return db;

@@ -1,5 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
-import { Database } from 'bun:sqlite';
+import { openCheckSqlite } from './checkSqlite';
 import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,7 +15,7 @@ function identity(file: string) {
 }
 
 function idle(file: string) {
-	const queue = new Database(file, { readonly: true });
+	const queue = openCheckSqlite(file, { readonly: true });
 	try {
 		queue.exec('PRAGMA busy_timeout=0; PRAGMA trusted_schema=OFF');
 		const table = queue
@@ -39,7 +39,7 @@ export async function withIdleQueue(state: string, work: (check: () => void) => 
 	const latch = join(state, 'worker.sqlite');
 	const queueId = identity(file);
 	const latchId = identity(latch);
-	const db = new Database(latch, { readwrite: true, create: false });
+	const db = openCheckSqlite(latch, { readwrite: true, create: false });
 	const check = () => {
 		if (identity(latch) !== latchId || identity(file) !== queueId)
 			throw new Error('Queue files changed');

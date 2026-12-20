@@ -6,7 +6,8 @@ import {
 	type DemotedRequest
 } from './checkHeadGuard';
 import type { QueueStallWatch } from './sharedCheck.types';
-import { Database } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
+import { openCheckSqlite } from './checkSqlite';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,7 +19,7 @@ const repeatAlertMs = 60 * 60_000;
  * queue database, repeated at most hourly) when nothing has finished for the limit.
  */
 export async function alertStalledQueue(watch: QueueStallWatch): Promise<boolean> {
-	const db = new Database(join(watch.home, 'queue.sqlite'));
+	const db = openCheckSqlite(join(watch.home, 'queue.sqlite'));
 	try {
 		db.exec('PRAGMA busy_timeout=5000');
 		const claim = db.transaction(() => claimStallAlert(db, watch)).immediate();
@@ -66,7 +67,7 @@ export function markChecking(
 	batch: { id: string }[],
 	onDemote: (entry: DemotedRequest, message: string) => void = defaultDemoteAlert
 ) {
-	const db = new Database(join(home, 'queue.sqlite'));
+	const db = openCheckSqlite(join(home, 'queue.sqlite'));
 	db.exec('PRAGMA busy_timeout=5000');
 	const ids = batch.map(({ id }) => id);
 	const keys = ids.map((id) => 'running:' + id);
@@ -120,7 +121,7 @@ export function watchCheckRequest(
 	return async () => {
 		const { item, id } = request;
 		if (!item || now() - start <= 600000) return;
-		const db = new Database(join(home, 'queue.sqlite'));
+		const db = openCheckSqlite(join(home, 'queue.sqlite'));
 		try {
 			const at = progressAt(db, 'running:' + id);
 			const stage = at !== undefined && Date.now() - at < 60000 ? 'check running' : 'queued';
