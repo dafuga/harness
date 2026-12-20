@@ -103,6 +103,24 @@
         "vitest": "^3.1.2",
       },
     },
+    "packages/e2e-gate": {
+      "name": "@dafuga01/e2e-gate",
+      "version": "0.1.0",
+      "dependencies": {
+        "zod": "^4.6.5",
+      },
+      "devDependencies": {
+        "@eslint/js": "^9.25.1",
+        "@types/bun": "^1.2.18",
+        "@typescript-eslint/eslint-plugin": "^8.31.1",
+        "@typescript-eslint/parser": "^8.31.1",
+        "eslint": "^9.25.1",
+        "eslint-config-prettier": "^10.1.2",
+        "prettier": "^3.5.3",
+        "typescript": "^5.8.3",
+        "vitest": "^3.1.2",
+      },
+    },
     "packages/factory-runtime": {
       "name": "@dafuga01/factory-runtime",
       "version": "0.1.0",
@@ -402,6 +420,8 @@
     "@cloudflare/workers-types": ["@cloudflare/workers-types@4.20260702.1", "", {}, "sha512-mOhf5TUEB1m2vPrxtqoIGfz0fUC9xyxRDx5gWHy5s+OCo6dcV+g7wI1R7gYCMFohhqF/2y2xeKVwMwCJjfn/WA=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
+
+    "@dafuga01/e2e-gate": ["@dafuga01/e2e-gate@workspace:packages/e2e-gate"],
 
     "@dafuga01/factory-runtime": ["@dafuga01/factory-runtime@workspace:packages/factory-runtime"],
 

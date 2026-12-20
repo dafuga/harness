@@ -8,6 +8,7 @@ import { getPriority, homedir, hostname } from 'node:os';
 import { join, relative } from 'node:path';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import type { CheckOutcome } from './checkExecution.types';
 import type {
 	CandidateTree,
@@ -94,6 +95,7 @@ function installed(path: string) {
 
 function linuxCheck(check: SharedCheck): boolean {
 	if (isMacSpot(check)) return false;
+	if (check.e2eContainer) return isContainerizedLinuxCheck(check);
 	const { id, command, cwd, timeoutMs, browser } = check;
 	if (!cwd)
 		return (
