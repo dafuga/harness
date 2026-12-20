@@ -51,7 +51,7 @@
 	<aside class="hub-sidebar" aria-label="App navigation">
 		<nav class="hub-side-nav">
 			{#each DESKTOP_NAV as item (item.id)}
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
 					class="hub-side-link"
 					href={item.href}
@@ -59,6 +59,7 @@
 				>
 					<span>{item.label}</span>
 				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/each}
 		</nav>
 		<footer class="hub-side-foot">
