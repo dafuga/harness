@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import CommentList from './CommentList.svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { onMount } from 'svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
@@ -15,7 +16,19 @@
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
-	let chosen = $state.raw<Review['images'][number]>();
+	let chosen = $state<string>();
+	function imageKey({ viewport, state, option, sha256 }: Review['images'][number]) {
+		return JSON.stringify([viewport, state, option, sha256]);
+	}
+	const phone = new MediaQuery('(max-width: 719px)');
+	const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
+	const images = $derived(review?.images ?? []);
+	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
+	const selected = $derived.by(() => {
+		const match = images.find((image) => imageKey(image) === chosen);
+		const viewport = phone.current ? 'phone' : tablet.current ? 'tablet' : undefined;
+		return match ?? images.find((image) => image.viewport === viewport) ?? images[0];
+	});
 	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
@@ -66,6 +79,23 @@
 		onBack={() => dialog.close()}
 	>
 		{#snippet actions()}
+			{#if images.length > 1}
+				<hx-span class="toggle sizes">
+					<HarnessIcon name="platforms" size={20} />
+					<hx-select
+						aria-label="Screen size"
+						title="Screen size"
+						value={imageKey(selected)}
+						onchange={(event) => (chosen = event.currentTarget.value)}
+					>
+						{#each images as image}
+							<hx-option value={imageKey(image)}
+								>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option
+							>
+						{/each}
+					</hx-select>
+				</hx-span>
+			{/if}
 			{#if review}
 				<hx-button
 					class="toggle"
@@ -83,14 +113,12 @@
 			{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
 			{#if error}
 				<hx-p role="alert">Reload this design to check its current version.</hx-p>
-				<hx-button type="button" onclick={refresh}>Reload</hx-button>
+				<hx-button class="toggle" type="button" onclick={refresh}>Reload</hx-button>
 			{:else if review}
 				<hx-div class="layout" class:comments>
 					<PrototypeCanvas
-						{review}
-						bind:chosen
+						review={selected ? { ...review, images: [selected] } : review}
 						title={selection.part}
-						version={selection.version}
 					/>
 					{#if comments}
 						<hx-section class="oh-group" aria-label="Comments">
@@ -147,12 +175,28 @@
 	}
 	.toggle {
 		display: inline-flex;
+		align-self: start;
+		cursor: pointer;
 		align-items: center;
 		gap: var(--hx-space-8);
 		padding: 0 14px;
 		font-size: 13px;
 		color: var(--hx-color-text);
 	}
+	.sizes {
+		position: relative;
+		justify-content: center;
+		width: var(--hx-space-44);
+		padding: 0;
+	}
+	.sizes select {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.sizes:focus-within,
 	.toggle[aria-expanded='true'] {
 		outline: var(--hx-border-thin) solid currentColor;
 	}
@@ -172,22 +216,5 @@
 		.comments section {
 			grid-row: 1;
 		}
-	}
-	button {
-		font: inherit;
-		color: inherit;
-		background: var(--oh-line);
-		border: 0;
-		border-radius: 20px;
-		padding: 10px 16px;
-		min-height: 44px;
-	}
-	button {
-		cursor: pointer;
-		justify-self: start;
-		align-self: start;
-	}
-	button:disabled {
-		opacity: 0.6;
 	}
 </style>
