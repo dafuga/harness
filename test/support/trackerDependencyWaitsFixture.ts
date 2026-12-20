@@ -5,8 +5,10 @@ import {
 	dependencyWaitAlertKind,
 	sweepDependencyWaits
 } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
-import type { TrackerWatchdogAlert } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog.types';
 import { readWatchdogAlerts } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
+import type { SeedRun, WaitWorld } from './trackerDependencyWaitsFixture.types';
+
+export type { WaitWorld };
 import { trackerStallFields } from '../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 import {
 	verifyAgedLaunchAlert,
@@ -23,31 +25,6 @@ const D3 = 'downstrm3';
 const D4 = 'downstrm4';
 const D5 = 'downstrm5';
 const DUP = 'dupitem01';
-
-interface WaitItem {
-	status?: string;
-	blocked_on?: string;
-	auto?: string | null;
-	notes_log: { text: string }[];
-	[key: string]: unknown;
-}
-
-export interface WaitWorld {
-	store: TrackerPersistenceService;
-	advance: (elapsed: number) => void;
-	now: () => number;
-	iso: (at: number) => string;
-	act: (id: string, verb: string, body?: object) => Promise<WaitItem>;
-	blockOn: (
-		id: string,
-		ref: string,
-		opts?: { reason?: string; recheck?: string; note?: string }
-	) => Promise<WaitItem>;
-	get: (id: string) => Promise<WaitItem>;
-	alertsFor: (id: string, kind: string) => TrackerWatchdogAlert[];
-	stall: (id: string, kind: string, reason: string, identity: string) => void;
-	childrenOf: (id: string) => Promise<unknown[]>;
-}
 
 function waitWorld(
 	runtime: TrackerNativeRuntimeService,
@@ -190,18 +167,6 @@ async function verifyExitedAndFailedWaits(world: WaitWorld) {
 	expect(failed).toHaveLength(1);
 	expect(failed[0].reason).toContain('failed');
 	expect(failed[0].reason).toContain('harbor-mbp-2');
-}
-
-interface SeedRun {
-	node?: string;
-	id: number;
-	itemId: string;
-	state: string;
-	outcome?: string | null;
-	failureReason?: string | null;
-	queuedAt: number;
-	startedAt: number;
-	endedAt?: number | null;
 }
 
 function seedRun(store: TrackerPersistenceService, run: SeedRun) {

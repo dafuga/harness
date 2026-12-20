@@ -7,6 +7,7 @@ import { browserErrorCollector } from './browserTest';
 import { videoCaptureDiagnostics } from './videoCaptureDiagnostics';
 import type { TemporaryRepo } from './temporary.types';
 import type { NativeRecordingSession } from '../../src/services/verification-evidence/NativeVideoRecorderService.types';
+import type { Page, Scope } from './videoCaptureReal.types';
 
 const signature = (state: string, viewport = { width: 160, height: 120 }) =>
 	createHash('sha256').update(`${state}|${viewport.width}x${viewport.height}`).digest('hex');
@@ -71,8 +72,6 @@ export async function assertRealVideoCapture(repo: TemporaryRepo) {
  * real 20 fps when Chromium renders that fast; on a busy host, most of the frames it rendered.
  */
 function renderedRateProbe() {
-	type Page = NativeRecordingSession['page'];
-	type Scope = typeof globalThis & { __renderedFrames?: number };
 	const read = (page: Page) =>
 		page.evaluate(() => ({
 			count: (globalThis as Scope).__renderedFrames!,

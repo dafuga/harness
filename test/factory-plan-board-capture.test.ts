@@ -3,8 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { executeLoadAndCapture } from '../output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { withTempDir } from './support/temporary';
-
-type Row = Record<string, unknown>;
+import type { Row } from './factory-plan-board-capture.types';
 
 // The last row is a viewport-fixed marker. Rescaling a full-page screenshot
 // or cropping an 844px viewport cannot put it at the right coordinates.

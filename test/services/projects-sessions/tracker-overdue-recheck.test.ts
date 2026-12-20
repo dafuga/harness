@@ -11,11 +11,10 @@ import { escalateMissedOverdueRechecks } from '../../../src/services/projects-se
 import { cosReceiptReference } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostCos';
 import { stallAlertKind } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerStallEvents';
 import { stallRetroRuntime } from '../../support/trackerStallRetrosFixture';
+import type { Runtime } from './tracker-overdue-recheck.types';
 
 const t0 = Date.parse('2026-12-19T19:52:53Z');
 const minute = 60_000;
-
-type Runtime = ReturnType<typeof stallRetroRuntime>;
 
 function seedLive(runtime: Runtime, id: string) {
 	runtime.store.appendLocal({

@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import type { isolatedFlow } from './fixture';
+import type { Fixture } from './runner.types';
 
 export function compile(root: string, pin: string) {
 	if (!/^[a-zA-Z0-9_-]{87}$/u.test(pin)) throw Error('Invalid disposable executor pin');
@@ -55,7 +55,6 @@ export function compile(root: string, pin: string) {
 	return output;
 }
 
-type Fixture = Awaited<ReturnType<typeof isolatedFlow>>;
 async function json(reply: Response, status = 200) {
 	if (
 		reply.status !== status ||

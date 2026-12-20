@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomInt } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
+import type { Proof } from './route.types';
 
 export function pins(root: string) {
 	const { signingKey, decisionKey } = JSON.parse(
@@ -19,7 +20,6 @@ export function pins(root: string) {
 	return { signingKey, decisionKey };
 }
 
-type Proof = string | ((path: string, body: string, header: unknown) => Promise<unknown>);
 function unauthorized(req: IncomingMessage, key: Proof) {
 	return typeof key === 'string' && (!key || req.headers['x-harness-test'] !== key);
 }

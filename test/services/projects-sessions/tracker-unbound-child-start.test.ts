@@ -13,6 +13,7 @@ import {
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import type { WatchdogPane } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
 import type { TrackerWatchdogLaunch } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionHealth.types';
+import type { World } from './tracker-unbound-child-start.types';
 
 const host = 'fixture-mac';
 const now = Date.UTC(2026, 11, 20, 12);
@@ -45,7 +46,6 @@ function startWorld(storeNow: () => number, chiefReview = true) {
 	return { database, store, items, request };
 }
 
-type World = ReturnType<typeof startWorld>;
 const agedWorld = () => startWorld(() => now - 720_000, false);
 
 async function createChild(request: World['request'], title: string, fields: object = {}) {
