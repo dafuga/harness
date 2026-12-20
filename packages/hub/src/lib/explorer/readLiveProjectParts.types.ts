@@ -19,6 +19,7 @@ export interface ExplorerPartContract {
 export interface ExplorerPartScreenshots {
 	desktop?: string;
 	phone?: string;
+	tablet?: string;
 }
 
 export interface ExplorerFactorySummary {

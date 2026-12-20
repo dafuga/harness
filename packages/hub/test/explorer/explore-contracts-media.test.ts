@@ -168,7 +168,9 @@ test('workspace catalog requires three verified images of the current ten Hub pa
 		const { snapshot, images } = publish(manifest);
 		checkInventory(snapshot);
 		expect(Object.keys(images)).toHaveLength(30);
-		expect(snapshot.pages.every((page) => page.screenshots?.tablet?.endsWith('-tablet.png'))).toBe(true);
+		expect(snapshot.pages.every((page) => page.screenshots?.tablet?.endsWith('-tablet.png'))).toBe(
+			true
+		);
 		for (const bad of [
 			{ revision: tree },
 			{ tree: revision },

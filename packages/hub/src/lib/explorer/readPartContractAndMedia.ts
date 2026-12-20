@@ -72,7 +72,7 @@ export function parsePartContract(source: string): ExplorerPartContract {
 	};
 }
 
-/** Resolves verified dark-mode desktop/phone screenshot URLs when files exist on disk. */
+/** Resolves verified dark-mode screenshot URLs when files exist on disk. */
 export function resolvePartScreenshots(
 	root: string,
 	name: string
@@ -80,24 +80,21 @@ export function resolvePartScreenshots(
 	const slug = PAGE_SCREENSHOT_SLUGS[name];
 	if (!slug) return undefined;
 	const snapDir = join(root, 'design-snapshots', '2026-12-18-built');
-	const desktopFile = `${slug}-desktop.png`;
-	const phoneFile = `${slug}-phone.png`;
 	const shots: ExplorerPartScreenshots = {};
-	if (existsSync(join(snapDir, desktopFile))) {
-		shots.desktop = `/api/explore/screenshot/${desktopFile}`;
+	for (const viewport of viewports) {
+		const file = slug + '-' + viewport + '.png';
+		if (existsSync(join(snapDir, file))) shots[viewport] = '/api/explore/screenshot/' + file;
 	}
-	if (existsSync(join(snapDir, phoneFile))) {
-		shots.phone = `/api/explore/screenshot/${phoneFile}`;
-	}
-	return shots.desktop || shots.phone ? shots : undefined;
+	return Object.keys(shots).length ? shots : undefined;
 }
 
-const dimensions = { desktop: [1440, 900], phone: [390, 844] } as const;
+const dimensions = { desktop: [1440, 900], phone: [390, 844], tablet: [768, 1024] } as const;
+const viewports = ['desktop', 'phone', 'tablet'] as const;
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const commit = z.string().regex(/^[a-f0-9]{40}$/);
 const capture = z.object({
 	page: z.string(),
-	viewport: z.enum(['desktop', 'phone']),
+	viewport: z.enum(viewports),
 	file: z.string(),
 	width: z.number(),
 	height: z.number(),
@@ -144,11 +141,12 @@ export function workspaceCaptures(input: WorkspaceGallery) {
 	const bundle = manifest.parse(JSON.parse(raw.toString('utf8')));
 	if (bundle.revision !== input.revision || bundle.tree !== input.tree)
 		throw new Error('Hub gallery belongs to a different revision');
-	if (bundle.images.length !== pages.length * 2) throw new Error('Incomplete Hub gallery');
+	if (bundle.images.length !== pages.length * viewports.length)
+		throw new Error('Incomplete Hub gallery');
 	const images: Record<string, string> = {};
 	const state = 'Build ' + bundle.revision.slice(0, 12);
-	const pairs = pages.map((page) => {
-		const captures = (['desktop', 'phone'] as const).map((viewport) => {
+	const sets = pages.map((page) => {
+		const captures = viewports.map((viewport) => {
 			const row = bundle.images.find((img) => img.page === page && img.viewport === viewport);
 			if (!row) throw new Error('Missing Hub capture for ' + page + ' ' + viewport);
 			images[row.file] = verifiedImage(input.directory, row);
@@ -160,10 +158,13 @@ export function workspaceCaptures(input: WorkspaceGallery) {
 				sha256: row.sha256
 			};
 		});
-		return { captures, screenshots: { desktop: captures[0].path, phone: captures[1].path } };
+		return {
+			captures,
+			screenshots: { desktop: captures[0].path, phone: captures[1].path, tablet: captures[2].path }
+		};
 	});
 	Object.assign(input.images, images);
-	return pairs;
+	return sets;
 }
 
 export const designPath = 'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json';
