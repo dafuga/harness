@@ -1,5 +1,5 @@
 import type { Batch } from './importSnapshot.types';
-import { initializeOutgoingDrafts } from '../reviews-drafts/OutgoingDraftStore';
+import { BackupServerFactory } from '../backup/backupVerify';
 import type { TrackerHubStore } from '../../../models/projects-sessions/TrackerHub.types';
 import { sha256Hex } from '../reviews-drafts/outgoingDraftCodec';
 import { draftHashes, projectRows } from './snapshotProjection';
@@ -46,7 +46,7 @@ function persist(storage: DurableObjectStorage, b: Batch, hashes: string[]) {
 			'CREATE TABLE IF NOT EXISTS native_snapshot(tbl TEXT,pos INTEGER,part INTEGER,n INTEGER,data BLOB,PRIMARY KEY(tbl,pos,part))'
 		);
 		if (!sql.exec('SELECT 1 FROM native_snapshot LIMIT 1').toArray().length) {
-			if (!emptyTarget(sql)) return null;
+			if (!BackupServerFactory.emptyTarget(sql)) return null;
 		}
 		const existing = read(sql, b);
 		if (existing) return existing === raw ? existing : null;
@@ -120,15 +120,6 @@ function inventory(sql: SqlStorage) {
 			counts[table] = sql.exec<{ n: number }>('SELECT count(*) n FROM ' + table).one().n;
 	}
 	return Response.json({ tables: Object.fromEntries(tables.map((t) => [t.tbl, t.n])), counts });
-}
-
-function emptyTarget(sql: SqlStorage) {
-	initializeOutgoingDrafts(sql);
-	for (const table of ['items', 'ops', 'item_notes', 'machines', 'runs', 'outgoing_drafts']) {
-		if (sql.exec('SELECT 1 FROM ' + table + ' LIMIT 1').toArray().length) return false;
-	}
-	return !sql.exec("SELECT 1 FROM meta WHERE k NOT IN ('db_id','created_at') LIMIT 1").toArray()
-		.length;
 }
 
 function refreshIdentity(store: TrackerHubStore, table: string) {
