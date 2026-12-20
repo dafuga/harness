@@ -39,3 +39,59 @@ test('the record counts every assertion and never prints or keeps a code it was 
 	expect(everything).not.toContain('stack');
 	expect(printed).toContain('FAIL nothing reached the relay');
 });
+
+import {vi, afterEach} from 'vitest';
+import { previewApproval, managedPreview } from '../scripts/ios-acceptance-guards';
+
+const origin = 'https://proof-0zrebk.dafuga-harness.pages.dev';
+const run = '71c71c76-4129-4d02-bf15-b7a6499a2d84';
+const request = {handoffId:'a'.repeat(43), userCode:'QRST-2345', expiresAt:new Date(Date.now()+120000).toISOString()};
+afterEach(()=>vi.unstubAllGlobals());
+
+test('only the exact managed booted simulator on the primary is eligible',()=>{
+ const device={name:'Harness run '+run, state:'Booted',udid:run};
+ const allowed=(node:string, id:string, candidate= device)=>managedPreview(node,id,run,[candidate]);
+ expect(allowed('daniel-primary-mbp',run)).toBe(true);
+ expect(allowed('harbor-mbp-2',run)).toBe(false);
+ expect(allowed('daniel-primary-mbp','../'+run)).toBe(false);
+ for(const change of [{state:'Shutdown'},{name:'personal'},{udid:'other'}])
+ expect(allowed('daniel-primary-mbp',run,{...device,...change})).toBe(false);
+});
+
+function browser(status=200,resource='projects',state='pending'){
+ vi.stubGlobal('location',{origin});
+ const send=vi.fn(async (url:string,options:RequestInit)=>{
+ expect(options.redirect).toBe('error');
+ expect(options.credentials).toBe('same-origin');
+ if(url===origin+'/api/quota')return Response.json({}, {status});
+ if(url===origin+'/api/auth/native/poll')return Response.json({resource,status:state});
+ if(url===origin+'/api/auth/native/approve')return Response.json({resource,approved:true});
+ throw new Error('unexpected request');
+ });
+ vi.stubGlobal('fetch',send);
+ return send;
+}
+
+test('the browser approves only the supplied fresh projects request once',async()=>{
+ const send=browser();
+ expect(await previewApproval(request)).toBe(true);
+ expect(send).toHaveBeenCalledTimes(3);
+ expect(JSON.parse(String(send.mock.calls[2][1].body))).toEqual({handoffId:request.handoffId,userCode:request.userCode});
+});
+
+test('wrong origin, malformed or expired input cannot even probe',async()=>{
+ const send=browser();
+ for(const change of [{userCode:'bad'},{handoffId:'../'},{expiresAt:'bad'},{expiresAt:new Date(0).toISOString()}])
+ expect(await previewApproval({...request,...change})).toBe(false);
+ vi.stubGlobal('location',{origin:origin+'.example.org'});
+ expect(await previewApproval(request)).toBe(false);
+ expect(send).not.toHaveBeenCalled();
+});
+
+test('no approval on missing owner, other scope, replay or redirect',async()=>{
+ for(const send of [()=>browser(404),()=>browser(200,'other'),()=>browser(200,'projects','approved'),()=>browser(302)]){
+ const mock=send();
+ expect(await previewApproval(request)).toBe(false);
+ expect(mock.mock.calls.some(([url])=>url.endsWith('/approve'))).toBe(false);
+ }
+});
