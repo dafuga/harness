@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test, expect } from 'vitest';
 import { render } from 'svelte/server';
 import AgentCard from '../../src/components/projects-sessions/hub-home/AgentCard.svelte';
@@ -137,9 +139,20 @@ test('PlanCard and AgentCard format lowercase project and agent slugs for displa
 				name: 'buildflexity',
 				area: 'work',
 				activity: '',
-				status: { tone: 'quiet', label: 'Idle' }
-			}
+				status: { tone: 'needs', label: 'Needs you' }
+			},
+			source: { model: 'gemini-helium:high', machine: 'mac', state: 'needs-you' }
 		}
 	}).body;
 	expect(aHtml).toContain('>BuildFlexity<');
+	expect(aHtml).toContain('Gemini Helium · Needs you');
+	const vaultCss = readFileSync(
+		resolve(
+			import.meta.dirname,
+			'../../src/components/projects-sessions/hub-home/VaultPage.svelte'
+		),
+		'utf8'
+	);
+	expect(vaultCss).not.toMatch(/#241905/i);
+	expect(vaultCss).toContain('var(--hx-color-primary-contrast)');
 });

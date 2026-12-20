@@ -114,7 +114,7 @@ function catalogPageId(id: string) {
 	if (route === 'sign-in' || route === 'signin') return 'SignInPage';
 	if (route === 'reminders' || route === 'scheduled') return 'SchedulesPage';
 	if (
-		!/^(home|tasks|schedules|agents|projects|plans|prototype|vault|settings|computers|app)$/.test(
+		!/^(home|tasks|schedules|agents|projects|platforms|plans|prototype|vault|settings|computers|app)$/.test(
 			route
 		)
 	)

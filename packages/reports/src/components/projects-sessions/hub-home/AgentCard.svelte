@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { PersonalAgentSummary } from './personalAgents.types';
+	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
@@ -31,6 +32,7 @@
 		return text.slice(0, end).trimEnd() + '…';
 	});
 	const displayName = $derived(formatProjectName(agent.name) || agent.name);
+	const modelLabel = $derived(formatModelName(source?.model));
 	const status = $derived(
 		source?.state === 'offline'
 			? 'offline'
@@ -54,7 +56,7 @@
 			<hx-strong class="name">{displayName}</hx-strong>
 		{/if}
 		<hx-span class="badge" data-status={status}
-			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
+			>{modelLabel ? modelLabel + ' · ' : ''}{status}</hx-span
 		>
 	</hx-div>
 	{#if agent.activity || source?.machine || agent.followsLabel}
