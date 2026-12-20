@@ -1,3 +1,4 @@
+import { hubAgentGateway } from './HubAgentGateway';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { HubApiController } from '../../routes/api/[...path]/hub-api-controller/HubApiController';
@@ -52,6 +53,7 @@ function gatewayBadRequest(): Response {
 
 async function invokeGatewayController(
 	config: ReturnType<typeof hubEnvConfig>,
+	agentBinding: unknown,
 	request: Request,
 	intent: Extract<ReturnType<typeof routeGatewayRequest>, { ok: true }>['value']
 ): Promise<{
@@ -64,7 +66,10 @@ async function invokeGatewayController(
 		status: number;
 	};
 }> {
-	const result = await new HubApiController(hubRuntime(config)).handle(request);
+	const runtime = hubRuntime(config);
+	if (/^\/api\/projects\/[^/]+\/agent$/.test(new URL(request.url).pathname))
+		runtime.agent = hubAgentGateway(agentBinding, runtime.projectOwnerId);
+	const result = await new HubApiController(runtime).handle(request);
 	const isResponse = result instanceof Response;
 	return {
 		response: isResponse ? result : null,
@@ -91,7 +96,8 @@ export async function serveHubApiGateway({
 		correlationId: crypto.randomUUID()
 	});
 	if (!validated.ok) return gatewayBadRequest();
-	const config = hubEnvConfig(mergeEnv(platform));
+	const bindings = mergeEnv(platform);
+	const config = hubEnvConfig(bindings);
 	const limitCheck = await checkHubRateLimit(
 		{
 			request,
@@ -108,7 +114,7 @@ export async function serveHubApiGateway({
 	if (limitCheck.status === 'rate-limited') return limitCheck.response;
 	const routed = routeGatewayRequest(validated.value, limitCheck);
 	if (!routed.ok) return gatewayUnavailable();
-	const { response, receipt } = await invokeGatewayController(config, request, routed.value);
+	const { response, receipt } = await invokeGatewayController(config, bindings.HARNESS_TRACKER_AGENT_GATEWAY, request, routed.value);
 	const answered = confirmAnswerReceipt(routed.value, receipt);
 	return answered.ok && response ? response : gatewayUnavailable();
 }
