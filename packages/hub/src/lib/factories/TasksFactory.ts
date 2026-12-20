@@ -96,12 +96,12 @@ export function filterTaskBoard(tasks: DuetTaskItem[], project: string | null, q
 
 const privateTitle = z
 	.string()
-	.regex(/^[^\r\n\u2028\u2029]*$/)
+	.regex(/^[^\r\n\u0085\u2028\u2029]*$/)
 	.trim()
 	.min(1)
 	.max(300);
 const privateRow = z.strictObject({
-	id: z.string().uuid(),
+	id: z.string().uuid().toLowerCase(),
 	title: privateTitle,
 	createdAt: z.string().datetime({ offset: true }),
 	done: z.boolean()
@@ -152,7 +152,6 @@ export function personalTaskSession(
 	publish: (tasks: DuetTaskItem[], notice: string | null) => void
 ) {
 	if (scope !== 'personal' || !call) return null;
-
 	let closed = false;
 	let busy = false;
 	let cards: DuetTaskItem[] = [];
@@ -186,6 +185,7 @@ export function personalTaskSession(
 		create: personalCreator(
 			request,
 			() => closed || busy,
+			(id) => cards.some((card) => card.id === 'personal:' + id),
 			() => publish(cards, 'Enter a single line of up to 300 characters.')
 		),
 		change,
@@ -197,10 +197,10 @@ export function personalTaskSession(
 		}
 	};
 }
-
 function personalCreator(
 	request: (input: Record<string, unknown>) => Promise<boolean>,
 	blocked: () => boolean,
+	known: (id: string) => boolean,
 	invalid: () => void
 ) {
 	let retry: { id: string; title: string } | undefined;
@@ -213,7 +213,7 @@ function personalCreator(
 		}
 		if (retry?.title !== title.data) retry = { id: crypto.randomUUID(), title: title.data };
 		const ok = await request({ action: 'create', ...retry });
-		if (ok) retry = undefined;
+		if (ok || known(retry.id)) retry = undefined;
 		return ok;
 	};
 }
