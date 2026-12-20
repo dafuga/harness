@@ -59,6 +59,13 @@ async function answer(route: Route, state: HostedState) {
 		body: request.postData() ? (request.postDataJSON() as Record<string, unknown>) : null
 	};
 	state.calls.push(call);
+	if (
+		state.signedIn &&
+		call.path === '/api/prototypes/imports' &&
+		call.method === 'GET' &&
+		!url.search
+	)
+		return route.fulfill({ json: { projects: [] } });
 	const auth = emailAnswer(state, call) ?? nativeAnswer(state, call) ?? authAnswer(state, call);
 	const found = auth ?? projectAnswer(state, call);
 	if (found.bytes)

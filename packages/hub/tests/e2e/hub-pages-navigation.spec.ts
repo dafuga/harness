@@ -71,7 +71,7 @@ async function navigate(page: Page, name: string) {
 		timeout: 30000
 	});
 	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
-	if (name !== 'Agents' && (await tabs.isVisible()))
+	if (name === 'Vault' && (await tabs.isVisible()))
 		await tabs.getByText('More', { exact: true }).click();
 	await page
 		.getByRole('navigation')
@@ -144,14 +144,21 @@ for (const size of sizes) {
 
 		test('a versioned project part opens its prototype', async ({ page }) => {
 			const region = await navigate(page, 'Projects');
-			await region.getByRole('button', { name: 'Harness', exact: true }).click();
-			await region.getByText('Welcome', { exact: true }).click();
-			await region.getByRole('button', { name: 'Open prototype' }).click();
+			await region.getByRole('button', { name: 'Harness · Shared', exact: true }).click();
+			const origin = region.getByRole('button', { name: /Welcome/ });
+			await origin.click();
+			await page
+				.getByRole('dialog', { name: 'Welcome', exact: true })
+				.getByRole('button', { name: 'Open prototype' })
+				.click();
 			const modal = page.getByRole('dialog', { name: 'hub.page.welcome' });
 			await expect(modal.getByText('No design images published.')).toBeVisible();
-			await expect(modal.getByRole('button', { name: 'Comments (0)' })).toBeVisible();
+			await expect(modal.getByRole('button', { name: 'Comments, 0 open' })).toBeVisible();
 			await capture(page, 'Prototype');
 			await checkContrast(modal.getByText('No design images published.'));
+			await modal.getByRole('button', { name: 'Back', exact: true }).click();
+			await expect(modal).toHaveCount(0);
+			await expect(origin).toBeFocused();
 		});
 	});
 }
