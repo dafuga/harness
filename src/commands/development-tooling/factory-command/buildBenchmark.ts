@@ -5,7 +5,6 @@ import {
 	buildBenchmarkBudgetsSchema,
 	COMMIT_SHA_RE,
 	dedupeCalls,
-	DEFAULT_BUILD_BUDGETS,
 	mergeBuildBudgets,
 	normalizeTargetMetrics,
 	safeIdSchema,
@@ -23,7 +22,12 @@ import {
 	type PerformanceBudget
 } from './buildBenchmark.types';
 
-export { aggregateHistoryRows, buildBenchmarkBudgetsSchema, buildBenchmarkModuleInputSchema, buildCallTimingSchema, buildTargetMetricsSchema, dedupeCalls, DEFAULT_BUILD_BUDGETS, e2eHistoryRowV1Schema, medianNullable, mergeBuildBudgets, normalizeTargetMetrics, performanceBudgetSchema } from './buildBenchmarkSchema';
+export * from './buildBenchmarkSchema';
+export {
+	benchmarkManifestModuleSchema,
+	benchmarkMeasurementRequestV1Schema,
+	benchmarkTelemetryV1Schema
+} from './buildBenchmarkTelemetry';
 
 function sumNullable(values: Array<number | null>): number | null {
 	const present = values.filter((v): v is number => v !== null);
@@ -125,10 +129,7 @@ function evaluateModules(
 export function evaluateBuildBenchmark(
 	input: BuildBenchmarkEvaluationInput
 ): BuildBenchmarkResultV1 {
-	const budgets =
-		input.budgets === undefined
-			? DEFAULT_BUILD_BUDGETS
-			: buildBenchmarkBudgetsSchema.parse(input.budgets);
+	const budgets = mergeBuildBudgets(input.budgets);
 	const commit = input.commit ?? null;
 	if (commit !== null && !COMMIT_SHA_RE.test(commit)) {
 		throw Object.assign(new Error('Invalid benchmark commit SHA'), {
@@ -158,7 +159,8 @@ export function evaluateBuildBenchmark(
 		modules: moduleResults,
 		budgets,
 		violations,
-		passed: violations.length === 0
+		passed: violations.length === 0,
+		...(input.invocation ? { invocation: input.invocation } : {})
 	};
 }
 

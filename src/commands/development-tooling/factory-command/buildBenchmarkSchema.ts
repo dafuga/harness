@@ -212,8 +212,7 @@ export function normalizeTargetMetrics(raw: Partial<BuildTargetMetrics> = {}): B
 	const calls = dedupeCalls(raw.calls);
 	const explicit = finiteNonNeg(raw.callMs);
 	const maxObserved = calls.length === 0 ? null : Math.max(...calls.map((c) => c.durationMs));
-	const callMs =
-		explicit === null ? maxObserved : Math.max(explicit, maxObserved ?? explicit);
+	const callMs = explicit === null ? maxObserved : Math.max(explicit, maxObserved ?? explicit);
 	return buildTargetMetricsSchema.parse({
 		loadMs: finiteNonNeg(raw.loadMs),
 		renderMs: finiteNonNeg(raw.renderMs),
