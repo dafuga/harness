@@ -131,7 +131,11 @@ test('linked Home counts visible Harness tasks by exact part without publishing 
 	expect(project, 'Current part work').toHaveProperty('partWork');
 	expect(JSON.stringify(directory)).not.toContain('packages/');
 	expect(project.partWork).toHaveLength(3);
-	const work = projectPartWork(directory);
+	const other = { ...project, name: 'Harness', partWork: [] };
+	const work = projectPartWork([other, ...directory]);
+	expect(work?.size, 'Exact Tracker identity').toBe(3);
+	expect(projectPartWork([project, project])).toBeUndefined();
+	expect(projectPartWork([other])).toBeUndefined();
 	expect(work?.get('TasksPage')).toEqual({ running: 1, queued: 0 });
 	expect(work?.get('TaskCard')).toEqual({ running: 1, queued: 1 });
 	expect(work?.get('TasksFactory')).toEqual({ running: 1, queued: 0 });
