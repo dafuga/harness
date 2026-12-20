@@ -9,6 +9,7 @@ import {
 	quotaDetails,
 	checkTaskActions,
 	captureDecision,
+	checkAnswerClearance,
 	workspacePage
 } from './hub-workspace-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -179,7 +180,7 @@ test('Daniel can add a session he created so it is listed under Agents', async (
 
 for (const width of [390, 768, 1440]) {
 	test(`Home Needs you keeps the action beside long asks at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 844 });
+		await page.setViewportSize({ width, height: width === 390 ? 715 : 844 });
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		const { snapshot } = await hubHomeFixture(page, 'default');
 		const agent = snapshot.agents[0];
@@ -192,10 +193,15 @@ for (const width of [390, 768, 1440]) {
 		agent.task = title;
 		agent.question = question;
 		agent.model = 'Opus';
+		if (width === 390) {
+			const second = { id: 'second', itemId: 'second', task: 'Other release' };
+			snapshot.agents.push({ ...agent, ...second });
+		}
 		await page.goto('/');
 		const group = page.getByRole('region', { name: 'Needs you', exact: true });
 		const open = group.getByRole('button', { name: title });
 		await expect(open).toBeVisible({ timeout: 15000 });
+		if (width === 390) await checkAnswerClearance(page);
 		await captureDecision(page, width);
 		await expect(open).toHaveAccessibleName(title + ' ' + agent.name + ' · Opus');
 		await expect(group).not.toContainText(question);
