@@ -127,6 +127,7 @@ test('Resolves the selected fixture page and output', async () => {
 	expect(imported.filter((item) => !cases.components.aliases.includes(item.module))).toEqual([]);
 	expect(cases.components.aliases).toEqual(
 		[
+			'$app/environment',
 			'$app/forms',
 			'$app/navigation',
 			'$app/paths',
