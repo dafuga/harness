@@ -7,12 +7,13 @@ import {
 } from '$reports/lib/projects-sessions/hub-home/hubScope';
 import type {
 	PersonalChatMessage,
+	PersonalWorkspaceDraft,
 	PersonalWorkspaceActions,
 	PersonalWorkspaceSnapshot
 } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 
 function buildActions(
-	post: (payload: Record<string, unknown>) => Promise<boolean>,
+	post: (payload: Record<string, unknown>) => Promise<void>,
 	onScope: (scope: HubScope) => void,
 	onChat: (agentId: string, text: string) => void
 ): PersonalWorkspaceActions {
@@ -34,8 +35,8 @@ function buildActions(
 			await post({ action: 'remove-channel', agentId, channel: channelId });
 		},
 		async sendChat(agentId, text) {
-			onChat(agentId, text);
 			await post({ action: 'chat-message', agentId, text });
+			onChat(agentId, text);
 		},
 		async editDraft(id, revision, body) {
 			await post({ action: 'draft-edit', id, revision, body });
@@ -47,6 +48,38 @@ function buildActions(
 			await post({ action: 'draft-discard', id, revision });
 		}
 	};
+}
+
+function confirmDraft(payload: Record<string, unknown>, next: PersonalWorkspaceSnapshot) {
+	const { action, id, revision } = payload;
+	if (action !== 'draft-edit' && action !== 'draft-send' && action !== 'draft-discard') return;
+	const draft = next.drafts.find((row) => row.id === id);
+	if (!draft || typeof revision !== 'number' || draft.revision !== revision + 1)
+		throw new Error('Draft version not confirmed.');
+	confirmStatus(action, draft, payload.body);
+}
+
+function confirmStatus(action: string, draft: PersonalWorkspaceDraft, body: unknown) {
+	if (action === 'draft-send' && (draft.status !== 'sent' || !draft.receipt?.at))
+		throw new Error('Delivery not confirmed.');
+	if (action === 'draft-discard' && draft.status !== 'discarded')
+		throw new Error('Discard not confirmed.');
+	if (action === 'draft-edit' && (draft.status !== 'draft' || draft.body !== body))
+		throw new Error('Edit not confirmed.');
+}
+
+async function requestUpdate(payload: Record<string, unknown>) {
+	const res = await fetch('/api/hub-personal', {
+		method: 'POST',
+		credentials: 'include',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload)
+	});
+	if (!res.ok)
+		throw new Error(
+			res.status === 409 ? 'Draft changed. Reload before retrying.' : 'Workspace update refused.'
+		);
+	return (await res.json()) as PersonalWorkspaceSnapshot;
 }
 
 /** Reactive client store for /api/hub-personal (mock mode in dev/test, local scope in live). */
@@ -66,18 +99,17 @@ export function createHubPersonalClient(userId = 'owner') {
 		}
 	}
 
-	async function post(payload: Record<string, unknown>): Promise<boolean> {
-		if (!snapshot?.mock) return false;
-		const res = await fetch('/api/hub-personal', {
-			method: 'POST',
-			credentials: 'include',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload)
-		});
-		if (!res.ok) return false;
-		const next = (await res.json()) as PersonalWorkspaceSnapshot;
+	async function post(payload: Record<string, unknown>): Promise<void> {
+		if (!snapshot?.mock) {
+			if (payload.action === 'set-scope') return;
+			throw new Error('Personal workspace updates are unavailable.');
+		}
+		const next = await requestUpdate(payload);
+		if (payload.action === 'set-scope') return;
+		if (next?.mock !== true || !Array.isArray(next.drafts))
+			throw new Error('Workspace update not confirmed.');
+		confirmDraft(payload, next);
 		snapshot = { ...next, messages };
-		return true;
 	}
 
 	const actions = buildActions(
@@ -89,6 +121,7 @@ export function createHubPersonalClient(userId = 'owner') {
 		(agentId, text) => {
 			const at = new SvelteDate().toISOString();
 			messages = [...messages, { id: `msg-${Date.now()}`, agentId, from: 'you', text, at }];
+			if (snapshot) snapshot = { ...snapshot, messages };
 		}
 	);
 
