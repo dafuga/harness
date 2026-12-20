@@ -151,8 +151,9 @@ async function checkPlatforms(page: Page) {
 	await area.getByRole('button', { name: 'Only here' }).click();
 	await area.getByText('iPhone Vault', { exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
-	await expect(sheet.locator('[data-part="PlatformBadges"]')).toContainText('Only here');
-	await sheet.getByRole('button', { name: 'iOS', exact: true }).click();
+	const badges = sheet.locator('[data-part="PlatformBadges"]');
+	await expect(badges).toContainText('Only here');
+	await badges.getByRole('button', { name: 'iOS', exact: true }).click();
 	await expect(sheet).toHaveCount(0);
 	await tabs.getByRole('button', { name: 'Pages', exact: true }).click();
 	await expect(counts).toContainText('35 components · 14 app factories · 23 server factories');
