@@ -116,3 +116,52 @@
 	overflow: hidden;
 	white-space: nowrap;
 }
+
+/* Give the page its own scrollport. A focused row must clear the entire action
+   strip, including when browser chrome or the on-screen keyboard resizes it. */
+:root:has(.hs-shell .oh-actions) {
+	--hub-action-bottom: calc(var(--hs-tabbar-height, env(safe-area-inset-bottom, 0px)) + 14px);
+	--hh-dock-band: 0px;
+}
+.hs-shell:has(.oh-actions) {
+	box-sizing: border-box;
+	min-height: 100dvh;
+	padding-bottom: 0;
+}
+.hs-shell:has(.oh-actions) .hs-main {
+	height: calc(100dvh - var(--hub-action-bottom) - 66px);
+	overflow-y: auto;
+	scroll-padding-block: 12px;
+}
+.hs-shell:has(.oh-actions) .hs-content {
+	padding-bottom: 16px;
+}
+.hs-shell .oh-actions {
+	bottom: var(--hub-action-bottom);
+}
+body:has(.hs-shell .oh-actions) .hh-home .hd-bar {
+	inset: auto 150px var(--hub-action-bottom) auto;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+@media (max-width: 719px) {
+	body:has(.hs-shell .oh-actions) .hh-home .hd-bar {
+		right: 136px;
+	}
+	body:has(.hs-shell .oh-actions) .hd-launch {
+		padding-inline: 10px;
+	}
+	body:has(.hs-shell .oh-actions) .hd-launch > :not(.hd-launch-name) {
+		display: none;
+	}
+}
+@media (max-width: 359px) {
+	.hs-shell .oh-actions {
+		gap: 6px;
+		right: 8px;
+	}
+	body:has(.hs-shell .oh-actions) .hh-home .hd-bar {
+		right: 122px;
+	}
+}

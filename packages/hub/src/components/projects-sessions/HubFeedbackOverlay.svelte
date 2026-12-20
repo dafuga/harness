@@ -67,4 +67,11 @@
 			bottom: var(--hx-space-16);
 		}
 	}
+	:global(body:has(.hs-shell .oh-actions)) .hf-band {
+		display: none;
+	}
+	:global(body:has(.hs-shell .oh-actions)) .hf-dock[data-docked] {
+		bottom: var(--hub-action-bottom);
+		left: 10px;
+	}
 </style>
