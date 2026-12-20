@@ -8,7 +8,11 @@ import { ada } from './hosted-fixture';
 import { catalogCapture } from './hub-home-capture';
 
 const directory = process.env.HUB_CATALOG_CAPTURE_DIR;
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+const sizes = {
+	desktop: { width: 1440, height: 900 },
+	tablet: { width: 768, height: 1024 },
+	phone: { width: 390, height: 844 }
+};
 const pages = [
 	'home',
 	'tasks',
@@ -66,21 +70,25 @@ async function fixture(page: Page, baseURL: string) {
 	return { state, snapshot };
 }
 
-async function publishHome(
-	page: Page,
-	home: { file: string; viewport: string; sha256: string; bytes: number }
-) {
+type Capture = { file: string; viewport: string; sha256: string; bytes: number };
+async function publishHome(page: Page, home: Capture, previous: Capture[]) {
 	const path = '/api/explore/screenshot/' + home.file;
 	const body = readFileSync(join(directory!, home.file));
 	await page.route('**' + path, (route) => route.fulfill({ contentType: 'image/png', body }));
+	previous.push(home);
+	const captures = previous.map((image) => ({
+		...image,
+		state: 'Default',
+		path: '/api/explore/screenshot/' + image.file
+	}));
 	const row = {
 		name: 'HomePage',
 		kind: 'page',
 		status: 'verified',
 		usedBy: [],
 		summary: 'Home dashboard',
-		screenshots: { [home.viewport]: path },
-		captures: [{ ...home, state: 'Default', path }]
+		screenshots: Object.fromEntries(captures.map((image) => [image.viewport, image.path])),
+		captures
 	};
 	await page.route('**/api/explore', (route) =>
 		route.fulfill({ json: { pages: [row], components: [], factories: [] } })
@@ -155,18 +163,20 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		account,
 		projects: state.data.projects
 	});
+	const captures: Capture[] = [];
 	for (const [viewport, size] of Object.entries(sizes)) {
 		await page.setViewportSize(size);
 		for (const slug of pages) {
 			state.signedIn = slug !== 'signin';
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
+			if (slug === 'prototype') await expect(marker).toHaveJSProperty('naturalWidth', size.width);
 			await page.mouse.move(0, 0);
 			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
-			if (slug === 'home') await publishHome(page, image);
+			if (slug === 'home') await publishHome(page, image, captures);
 		}
 	}
 	catalog.finish(
