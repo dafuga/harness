@@ -1,0 +1,72 @@
+[
+	{
+		"id": "present-platforms:call",
+		"lane": "call",
+		"description": "Verify present-platforms returns declared outputs [platformCards, countsTable, platformParts, partPlatforms] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"chosenPlatform",
+			"kind",
+			"scope",
+			"searchText",
+			"classifiedParts",
+			"countsByKind",
+			"platformVersions"
+		],
+		"expectedOutputFields": [
+			"platformCards",
+			"countsTable",
+			"platformParts",
+			"partPlatforms"
+		]
+	},
+	{
+		"id": "present-platforms:failure",
+		"lane": "failure",
+		"description": "Verify present-platforms honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"chosenPlatform",
+			"kind",
+			"scope",
+			"searchText",
+			"classifiedParts",
+			"countsByKind",
+			"platformVersions"
+		]
+	},
+	{
+		"id": "present-platforms:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [displayed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"chosenPlatform",
+			"kind",
+			"scope",
+			"searchText",
+			"classifiedParts",
+			"countsByKind",
+			"platformVersions"
+		]
+	},
+	{
+		"id": "present-platforms:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PlatformsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"chosenPlatform",
+			"kind",
+			"scope",
+			"searchText",
+			"classifiedParts",
+			"countsByKind",
+			"platformVersions"
+		]
+	}
+]

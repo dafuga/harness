@@ -1,0 +1,91 @@
+[
+	{
+		"id": "classify-parts:call",
+		"lane": "call",
+		"description": "Verify classify-parts returns declared outputs [classifiedParts, countsByKind] for valid platforms and parts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		],
+		"expectedOutputFields": [
+			"classifiedParts",
+			"countsByKind"
+		]
+	},
+	{
+		"id": "classify-parts:shared-and-local",
+		"lane": "call",
+		"description": "Verify parts are classified as shared when they run on multiple platforms and only here when they run on a single platform.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		],
+		"expectedOutputFields": [
+			"classifiedParts",
+			"countsByKind"
+		]
+	},
+	{
+		"id": "classify-parts:counts-by-kind",
+		"lane": "call",
+		"description": "Verify countsByKind counts classified parts for each kind: pages, components, app factories, server factories and adapters.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		],
+		"expectedOutputFields": [
+			"classifiedParts",
+			"countsByKind"
+		]
+	},
+	{
+		"id": "classify-parts:project-mismatch",
+		"lane": "failure",
+		"description": "Verify classify-parts fails with PROJECT_MISMATCH when platforms and parts belong to different projects.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		]
+	},
+	{
+		"id": "classify-parts:platform-not-set-up",
+		"lane": "failure",
+		"description": "Verify classify-parts fails with PLATFORM_NOT_SET_UP when a part references a platform that is not set up.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		]
+	},
+	{
+		"id": "classify-parts:version-not-recorded",
+		"lane": "failure",
+		"description": "Verify classify-parts fails with VERSION_NOT_RECORDED when a platform or part version is not recorded.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		]
+	},
+	{
+		"id": "classify-parts:placement-unknown",
+		"lane": "failure",
+		"description": "Verify classify-parts fails with PART_PLACEMENT_UNKNOWN when a part placement cannot be determined as shared, only here, unknown or not set up.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"parts"
+		]
+	}
+]

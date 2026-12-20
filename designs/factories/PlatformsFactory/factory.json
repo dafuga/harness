@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "name": "PlatformsFactory",
+  "summary": "Works out where each part of an app runs: which parts are shared, which are only for one platform, and what version each platform has now.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "platforms",
+      "parts",
+      "versions on each platform"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "verify-project",
+      "summary": "Verify project identity and commit match before showing any data.",
+      "kind": "code",
+      "inputs": [
+        "project"
+      ],
+      "outputs": [
+        "verifiedProject"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-records",
+      "summary": "Read the authorized outputs of PlatformsServerFactory and PartsServerFactory for the current project and commit. No direct server or file access.",
+      "kind": "code",
+      "inputs": [
+        "verifiedProject"
+      ],
+      "outputs": [
+        "platforms",
+        "parts",
+        "versions"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-project"
+      ]
+    },
+    {
+      "id": "classify-parts",
+      "summary": "Work out where each part runs, distinguishing shared, only here, unknown and not set up, and include counts by kind for pages, components, app factories, server factories and adapters.",
+      "kind": "code",
+      "inputs": [
+        "platforms",
+        "parts"
+      ],
+      "outputs": [
+        "classifiedParts",
+        "countsByKind"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "load-records"
+      ]
+    },
+    {
+      "id": "resolve-versions",
+      "summary": "Resolve what version each platform has now from supplied release records, saying not recorded and never guessing when the version is not known, and retaining the date on stale data.",
+      "kind": "code",
+      "inputs": [
+        "platforms",
+        "versions"
+      ],
+      "outputs": [
+        "platformVersions"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "load-records"
+      ]
+    },
+    {
+      "id": "present-platforms",
+      "summary": "Show platform cards, a table of counts, parts of one platform and platforms of one part, filtered by chosen platform, kind, shared or only here, and search text, marking unknown parts, not recorded versions and not set up platforms.",
+      "kind": "code",
+      "inputs": [
+        "chosenPlatform",
+        "kind",
+        "scope",
+        "searchText",
+        "classifiedParts",
+        "countsByKind",
+        "platformVersions"
+      ],
+      "outputs": [
+        "platformCards",
+        "countsTable",
+        "platformParts",
+        "partPlatforms"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "classify-parts",
+        "resolve-versions"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "The project whose supplied code, adapter and release records are used; project identity and commit must match before showing any data."
+      },
+      {
+        "name": "chosenPlatform",
+        "type": "string",
+        "description": "The chosen platform; the platform you opened last, on this device, is remembered."
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "description": "Kind filter: pages, components, app factories, server factories or adapters."
+      },
+      {
+        "name": "scope",
+        "type": "string",
+        "description": "Shared or only here filter."
+      },
+      {
+        "name": "searchText",
+        "type": "string",
+        "description": "Search text for parts."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "platformCards",
+        "type": "string",
+        "description": "Platform cards showing shared, only here, unknown and not set up platforms, and what version each platform has now or not recorded."
+      },
+      {
+        "name": "countsTable",
+        "type": "string",
+        "description": "Table of counts by kind for pages, components, app factories, server factories and adapters, distinguishing shared, only here and unknown."
+      },
+      {
+        "name": "platformParts",
+        "type": "string",
+        "description": "Parts of one platform for the chosen platform, filtered by kind, shared or only here, and search text."
+      },
+      {
+        "name": "partPlatforms",
+        "type": "string",
+        "description": "Platforms of one part, listing a part that does not say where it runs under the platforms of its kind and marking it."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PROJECT_MISMATCH",
+        "when": "Project identity and commit do not match, so no data is shown."
+      },
+      {
+        "code": "PLATFORM_NOT_SET_UP",
+        "when": "A platform is not set up; it is shown as not set up, with nothing on it."
+      },
+      {
+        "code": "VERSION_NOT_RECORDED",
+        "when": "The version is not known; it says not recorded, and never guesses."
+      },
+      {
+        "code": "PART_PLACEMENT_UNKNOWN",
+        "when": "A part does not say where it runs; it is listed under the platforms of its kind and marked."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "displayed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a project, chosen platform, kind, shared or only here filter, and search text."
+      },
+      {
+        "id": "verifying",
+        "description": "Verifying project identity and commit match before showing any data."
+      },
+      {
+        "id": "loading",
+        "description": "Loading platforms, parts and versions on each platform from supplied project code, adapter and release records using authorized typed projections only, through PlatformsServerFactory and PartsServerFactory Harness shared contracts."
+      },
+      {
+        "id": "classifying",
+        "description": "Distinguishing shared, only here, unknown and not set up, and counting pages, components, app factories, server factories and adapters by kind."
+      },
+      {
+        "id": "displayed",
+        "description": "Showing platform cards, a table of counts, parts of one platform and platforms of one part, with the version each platform has now, not recorded when unknown, retained date on stale data, and the platform opened last on this device."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "verifying",
+        "on": "project chosen"
+      },
+      {
+        "from": "verifying",
+        "to": "loading",
+        "on": "project identity and commit match"
+      },
+      {
+        "from": "verifying",
+        "to": "waiting",
+        "on": "project identity or commit mismatch shows no data"
+      },
+      {
+        "from": "loading",
+        "to": "classifying",
+        "on": "platforms, parts and versions loaded"
+      },
+      {
+        "from": "classifying",
+        "to": "displayed",
+        "on": "shared, only here, unknown, not set up and versions resolved"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "show-platforms",
+      "steps": [
+        "verify-project",
+        "load-records",
+        "classify-parts",
+        "resolve-versions",
+        "present-platforms"
+      ],
+      "description": "Verify project identity and commit, load supplied platforms, parts and versions, classify shared, only here and unknown parts, resolve versions, then show platform cards and a table of counts by kind."
+    },
+    {
+      "name": "show-platform-parts",
+      "steps": [
+        "verify-project",
+        "load-records",
+        "classify-parts",
+        "present-platforms"
+      ],
+      "description": "Show parts of one platform filtered by chosen platform, kind, shared or only here, and search text."
+    },
+    {
+      "name": "show-part-platforms",
+      "steps": [
+        "verify-project",
+        "load-records",
+        "classify-parts",
+        "present-platforms"
+      ],
+      "description": "Show the platforms of one part, marking a part that does not say where it runs as unknown."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-project",
+      "failure": "Project identity and commit do not match.",
+      "handling": "Show no data until project identity and commit match."
+    },
+    {
+      "action": "present-platforms",
+      "failure": "A platform is not set up.",
+      "handling": "Shows it as not set up, with nothing on it."
+    },
+    {
+      "action": "resolve-versions",
+      "failure": "The version is not known.",
+      "handling": "Says not recorded, and never guesses."
+    },
+    {
+      "action": "classify-parts",
+      "failure": "A part does not say where it runs.",
+      "handling": "Lists it under the platforms of its kind and marks it as unknown."
+    },
+    {
+      "action": "load-records",
+      "failure": "Supplied records are stale.",
+      "handling": "Retains the date on stale data."
+    }
+  ],
+  "data": [
+    {
+      "name": "platforms",
+      "owner": "PlatformsServerFactory",
+      "fields": [
+        "platform",
+        "shared",
+        "only here",
+        "unknown",
+        "not set up",
+        "version on each platform"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "parts",
+      "owner": "PartsServerFactory",
+      "fields": [
+        "part",
+        "kind",
+        "pages",
+        "components",
+        "app factories",
+        "server factories",
+        "adapters",
+        "shared or only here",
+        "unknown placement"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "versions",
+      "owner": "PlatformsServerFactory",
+      "fields": [
+        "platform",
+        "version",
+        "not recorded",
+        "date",
+        "stale"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "lastOpenedPlatform",
+      "owner": "PlatformsFactory",
+      "fields": [
+        "chosen platform",
+        "on this device"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

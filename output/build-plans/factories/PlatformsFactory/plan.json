@@ -1,0 +1,599 @@
+{
+	"mode": "LIVE",
+	"name": "PlatformsFactory",
+	"model": "muse-ember-1.1",
+	"effort": "max",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "max"
+		}
+	],
+	"designPath": "designs/factories/PlatformsFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ClassifyParts",
+			"stepId": "classify-parts",
+			"unitId": "adapter.platformsfactory-classify-parts",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Work out where each part runs, distinguishing shared, only here, unknown and not set up, and include counts by kind for pages, components, app factories, server factories and adapters.",
+				"inputs": [
+					"platforms",
+					"parts"
+				],
+				"outputs": [
+					"classifiedParts",
+					"countsByKind"
+				],
+				"errors": [
+					"PROJECT_MISMATCH",
+					"PLATFORM_NOT_SET_UP",
+					"VERSION_NOT_RECORDED",
+					"PART_PLACEMENT_UNKNOWN"
+				]
+			},
+			"dependsOn": [
+				"load-records"
+			],
+			"designRowsCovered": [
+				"step:classify-parts",
+				"flow:show-platforms",
+				"flow:show-platform-parts",
+				"flow:show-part-platforms"
+			],
+			"judgeRows": [
+				{
+					"id": "classify-parts:call",
+					"lane": "call",
+					"description": "Verify classify-parts returns declared outputs [classifiedParts, countsByKind] for valid platforms and parts.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					],
+					"expectedOutputFields": [
+						"classifiedParts",
+						"countsByKind"
+					]
+				},
+				{
+					"id": "classify-parts:shared-and-local",
+					"lane": "call",
+					"description": "Verify parts are classified as shared when they run on multiple platforms and only here when they run on a single platform.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					],
+					"expectedOutputFields": [
+						"classifiedParts",
+						"countsByKind"
+					]
+				},
+				{
+					"id": "classify-parts:counts-by-kind",
+					"lane": "call",
+					"description": "Verify countsByKind counts classified parts for each kind: pages, components, app factories, server factories and adapters.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					],
+					"expectedOutputFields": [
+						"classifiedParts",
+						"countsByKind"
+					]
+				},
+				{
+					"id": "classify-parts:project-mismatch",
+					"lane": "failure",
+					"description": "Verify classify-parts fails with PROJECT_MISMATCH when platforms and parts belong to different projects.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					]
+				},
+				{
+					"id": "classify-parts:platform-not-set-up",
+					"lane": "failure",
+					"description": "Verify classify-parts fails with PLATFORM_NOT_SET_UP when a part references a platform that is not set up.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					]
+				},
+				{
+					"id": "classify-parts:version-not-recorded",
+					"lane": "failure",
+					"description": "Verify classify-parts fails with VERSION_NOT_RECORDED when a platform or part version is not recorded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					]
+				},
+				{
+					"id": "classify-parts:placement-unknown",
+					"lane": "failure",
+					"description": "Verify classify-parts fails with PART_PLACEMENT_UNKNOWN when a part placement cannot be determined as shared, only here, unknown or not set up.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"parts"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "LoadRecords",
+			"stepId": "load-records",
+			"unitId": "adapter.platformsfactory-load-records",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Read the authorized outputs of PlatformsServerFactory and PartsServerFactory for the current project and commit. No direct server or file access.",
+				"inputs": [
+					"verifiedProject"
+				],
+				"outputs": [
+					"platforms",
+					"parts",
+					"versions"
+				],
+				"errors": [
+					"PROJECT_MISMATCH",
+					"PLATFORM_NOT_SET_UP",
+					"VERSION_NOT_RECORDED",
+					"PART_PLACEMENT_UNKNOWN"
+				]
+			},
+			"dependsOn": [
+				"verify-project"
+			],
+			"designRowsCovered": [
+				"step:load-records",
+				"flow:show-platforms",
+				"flow:show-platform-parts",
+				"flow:show-part-platforms"
+			],
+			"judgeRows": [
+				{
+					"id": "load-records:call",
+					"lane": "call",
+					"description": "Verify load-records returns declared outputs [platforms, parts, versions] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					],
+					"expectedOutputFields": [
+						"platforms",
+						"parts",
+						"versions"
+					]
+				},
+				{
+					"id": "load-records:failure",
+					"lane": "failure",
+					"description": "Verify load-records honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					]
+				},
+				{
+					"id": "load-records:failure-project-mismatch",
+					"lane": "failure",
+					"description": "Verify load-records stops with PROJECT_MISMATCH when verifiedProject does not match the current project.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					]
+				},
+				{
+					"id": "load-records:failure-platform-not-set-up",
+					"lane": "failure",
+					"description": "Verify load-records stops with PLATFORM_NOT_SET_UP when no platform is set up for the project.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					]
+				},
+				{
+					"id": "load-records:failure-version-not-recorded",
+					"lane": "failure",
+					"description": "Verify load-records stops with VERSION_NOT_RECORDED when a required version is not recorded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					]
+				},
+				{
+					"id": "load-records:failure-part-placement-unknown",
+					"lane": "failure",
+					"description": "Verify load-records stops with PART_PLACEMENT_UNKNOWN when a part placement is unknown.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verifiedProject"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PresentPlatforms",
+			"stepId": "present-platforms",
+			"unitId": "adapter.platformsfactory-present-platforms",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Show platform cards, a table of counts, parts of one platform and platforms of one part, filtered by chosen platform, kind, shared or only here, and search text, marking unknown parts, not recorded versions and not set up platforms.",
+				"inputs": [
+					"chosenPlatform",
+					"kind",
+					"scope",
+					"searchText",
+					"classifiedParts",
+					"countsByKind",
+					"platformVersions"
+				],
+				"outputs": [
+					"platformCards",
+					"countsTable",
+					"platformParts",
+					"partPlatforms"
+				],
+				"errors": [
+					"PROJECT_MISMATCH",
+					"PLATFORM_NOT_SET_UP",
+					"VERSION_NOT_RECORDED",
+					"PART_PLACEMENT_UNKNOWN"
+				]
+			},
+			"dependsOn": [
+				"classify-parts",
+				"resolve-versions"
+			],
+			"designRowsCovered": [
+				"step:present-platforms",
+				"flow:show-platforms",
+				"flow:show-platform-parts",
+				"flow:show-part-platforms",
+				"transition:waiting->verifying",
+				"transition:verifying->loading",
+				"transition:verifying->waiting",
+				"transition:loading->classifying",
+				"transition:classifying->displayed",
+				"failure:verify-project",
+				"failure:present-platforms",
+				"failure:resolve-versions",
+				"failure:classify-parts",
+				"failure:load-records"
+			],
+			"judgeRows": [
+				{
+					"id": "present-platforms:call",
+					"lane": "call",
+					"description": "Verify present-platforms returns declared outputs [platformCards, countsTable, platformParts, partPlatforms] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"chosenPlatform",
+						"kind",
+						"scope",
+						"searchText",
+						"classifiedParts",
+						"countsByKind",
+						"platformVersions"
+					],
+					"expectedOutputFields": [
+						"platformCards",
+						"countsTable",
+						"platformParts",
+						"partPlatforms"
+					]
+				},
+				{
+					"id": "present-platforms:failure",
+					"lane": "failure",
+					"description": "Verify present-platforms honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"chosenPlatform",
+						"kind",
+						"scope",
+						"searchText",
+						"classifiedParts",
+						"countsByKind",
+						"platformVersions"
+					]
+				},
+				{
+					"id": "present-platforms:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [displayed].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"chosenPlatform",
+						"kind",
+						"scope",
+						"searchText",
+						"classifiedParts",
+						"countsByKind",
+						"platformVersions"
+					]
+				},
+				{
+					"id": "present-platforms:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against PlatformsFactory.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"chosenPlatform",
+						"kind",
+						"scope",
+						"searchText",
+						"classifiedParts",
+						"countsByKind",
+						"platformVersions"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "ResolveVersions",
+			"stepId": "resolve-versions",
+			"unitId": "adapter.platformsfactory-resolve-versions",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Resolve what version each platform has now from supplied release records, saying not recorded and never guessing when the version is not known, and retaining the date on stale data.",
+				"inputs": [
+					"platforms",
+					"versions"
+				],
+				"outputs": [
+					"platformVersions"
+				],
+				"errors": [
+					"PROJECT_MISMATCH",
+					"PLATFORM_NOT_SET_UP",
+					"VERSION_NOT_RECORDED",
+					"PART_PLACEMENT_UNKNOWN"
+				]
+			},
+			"dependsOn": [
+				"load-records"
+			],
+			"designRowsCovered": [
+				"step:resolve-versions",
+				"flow:show-platforms"
+			],
+			"judgeRows": [
+				{
+					"id": "resolve-versions:call",
+					"lane": "call",
+					"description": "Verify resolve-versions returns declared outputs [platformVersions] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"versions"
+					],
+					"expectedOutputFields": [
+						"platformVersions"
+					]
+				},
+				{
+					"id": "resolve-versions:failure",
+					"lane": "failure",
+					"description": "Verify resolve-versions honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"platforms",
+						"versions"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "VerifyProject",
+			"stepId": "verify-project",
+			"unitId": "adapter.platformsfactory-verify-project",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Verify project identity and commit match before showing any data.",
+				"inputs": [
+					"project"
+				],
+				"outputs": [
+					"verifiedProject"
+				],
+				"errors": [
+					"PROJECT_MISMATCH",
+					"PLATFORM_NOT_SET_UP",
+					"VERSION_NOT_RECORDED",
+					"PART_PLACEMENT_UNKNOWN"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:verify-project",
+				"flow:show-platforms",
+				"flow:show-platform-parts",
+				"flow:show-part-platforms"
+			],
+			"judgeRows": [
+				{
+					"id": "verify-project:call",
+					"lane": "call",
+					"description": "Verify verify-project returns declared outputs [verifiedProject] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project"
+					],
+					"expectedOutputFields": [
+						"verifiedProject"
+					]
+				},
+				{
+					"id": "verify-project:failure",
+					"lane": "failure",
+					"description": "Verify verify-project honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:verify-project",
+			"step:load-records",
+			"step:classify-parts",
+			"step:resolve-versions",
+			"step:present-platforms",
+			"transition:waiting->verifying",
+			"transition:verifying->loading",
+			"transition:verifying->waiting",
+			"transition:loading->classifying",
+			"transition:classifying->displayed",
+			"flow:show-platforms",
+			"flow:show-platform-parts",
+			"flow:show-part-platforms",
+			"failure:verify-project",
+			"failure:present-platforms",
+			"failure:resolve-versions",
+			"failure:classify-parts",
+			"failure:load-records"
+		],
+		"coveredRows": [
+			"step:verify-project",
+			"step:load-records",
+			"step:classify-parts",
+			"step:resolve-versions",
+			"step:present-platforms",
+			"transition:waiting->verifying",
+			"transition:verifying->loading",
+			"transition:verifying->waiting",
+			"transition:loading->classifying",
+			"transition:classifying->displayed",
+			"flow:show-platforms",
+			"flow:show-platform-parts",
+			"flow:show-part-platforms",
+			"failure:verify-project",
+			"failure:present-platforms",
+			"failure:resolve-versions",
+			"failure:classify-parts",
+			"failure:load-records"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "a931ba03f53728c19009a2652dbd9ef9689ae05d59cbda061f435d3c92caeddd",
+	"judgeContentHash": "c4b9d92c0b13d3d618edd9ae93cc4825d09083d3df3a02e26f5437b9a64e7856",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ClassifyParts | adapter | factory-specific | Work out where each part runs, distinguishing shared, only here, unknown and not set up, and include counts by kind for pages, components, app factories, server factories and adapters. | load-records | step:classify-parts, flow:show-platforms, flow:show-platform-parts, flow:show-part-platforms | call, failure |\n| LoadRecords | adapter | factory-specific | Read the authorized outputs of PlatformsServerFactory and PartsServerFactory for the current project and commit. No direct server or file access. | verify-project | step:load-records, flow:show-platforms, flow:show-platform-parts, flow:show-part-platforms | call, failure |\n| PresentPlatforms | adapter | factory-specific | Show platform cards, a table of counts, parts of one platform and platforms of one part, filtered by chosen platform, kind, shared or only here, and search text, marking unknown parts, not recorded versions and not set up platforms. | classify-parts, resolve-versions | step:present-platforms, flow:show-platforms, flow:show-platform-parts, flow:show-part-platforms, transition:waiting->verifying, transition:verifying->loading, transition:verifying->waiting, transition:loading->classifying, transition:classifying->displayed, failure:verify-project, failure:present-platforms, failure:resolve-versions, failure:classify-parts, failure:load-records | call, failure, transition, flow-replay |\n| ResolveVersions | adapter | factory-specific | Resolve what version each platform has now from supplied release records, saying not recorded and never guessing when the version is not known, and retaining the date on stale data. | load-records | step:resolve-versions, flow:show-platforms | call, failure |\n| VerifyProject | adapter | factory-specific | Verify project identity and commit match before showing any data. | — | step:verify-project, flow:show-platforms, flow:show-platform-parts, flow:show-part-platforms | call, failure |",
+	"planPath": "/Users/danielfugere/projects/hub-max31w-PlatformsFactory/output/build-plans/factories/PlatformsFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/hub-max31w-PlatformsFactory/output/build-plans/factories/PlatformsFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/hub-max31w-PlatformsFactory/output/build-plans/factories/PlatformsFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/hub-max31w-PlatformsFactory/output/build-plans/factories/PlatformsFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (a931ba03f537)?",
+		"approvalHash": "a931ba03f53728c19009a2652dbd9ef9689ae05d59cbda061f435d3c92caeddd",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.platformsfactory-verify-project",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.platformsfactory-load-records",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.platformsfactory-classify-parts",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.platformsfactory-resolve-versions",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.platformsfactory-present-platforms",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"paidCalls": 5
+}

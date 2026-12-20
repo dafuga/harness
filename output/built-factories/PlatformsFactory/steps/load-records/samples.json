@@ -1,0 +1,86 @@
+{
+	"load-records:call": {
+		"verifiedProject": {
+			"id": "proj-liquor-store-frontend",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": true,
+			"version": "1.4.2",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "platformsfactory",
+			"placement": "platformsfactory"
+		}
+	},
+	"load-records:failure": {
+		"verifiedProject": {
+			"id": "proj-liquor-store-frontend",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": false,
+			"version": "1.4.2",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "platformsfactory",
+			"placement": "platformsfactory"
+		}
+	},
+	"load-records:failure-project-mismatch": {
+		"verifiedProject": {
+			"id": "proj-other-project",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": true,
+			"version": "1.4.2",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "platformsfactory",
+			"placement": "platformsfactory"
+		}
+	},
+	"load-records:failure-platform-not-set-up": {
+		"verifiedProject": {
+			"id": "proj-liquor-store-frontend",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": false,
+			"version": "1.4.2",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "platformsfactory",
+			"placement": "platformsfactory"
+		}
+	},
+	"load-records:failure-version-not-recorded": {
+		"verifiedProject": {
+			"id": "proj-liquor-store-frontend",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": true,
+			"version": "",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "platformsfactory",
+			"placement": "platformsfactory"
+		}
+	},
+	"load-records:failure-part-placement-unknown": {
+		"verifiedProject": {
+			"id": "proj-liquor-store-frontend",
+			"name": "Liquor Store Frontend",
+			"platform": "platformsfactory",
+			"platformSetUp": true,
+			"version": "1.4.2",
+			"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"expectedProjectId": "proj-liquor-store-frontend",
+			"expectedCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+			"partPlacement": "unknown",
+			"placement": "unknown"
+		}
+	}
+}
