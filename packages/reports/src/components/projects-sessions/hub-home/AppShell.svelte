@@ -146,13 +146,14 @@
 		{ id: 'computers', label: 'Computers' },
 		{ id: 'reminders', label: 'Schedules' },
 		{ id: 'plans', label: 'Plans' },
+		{ id: 'vault', label: 'Vault' },
 		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'projects', 'agents'];
 	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
 	const tabPages = PAGES.filter((p) => TAB_IDS.includes(p.id));
-	const morePages = PAGES.filter((p) => !TAB_IDS.includes(p.id) && p.id !== 'settings');
-	const navPages = PAGES.filter((p) => p.id !== 'settings');
+	const morePages = PAGES.filter((p) => !TAB_IDS.includes(p.id) && p.id !== 'settings' && p.id !== 'vault');
+	const navPages = PAGES.filter((p) => p.id !== 'settings' && p.id !== 'vault');
 	const settingsPages = PAGES.filter((p) => p.id === 'settings');
 	const activeLabel = $derived(PAGES.find((p) => p.id === activePage)?.label ?? 'Schedules');
 	const scoped = $derived(!pageScope && SCOPED_PAGES.includes(activePage));
@@ -223,7 +224,13 @@
 	</hx-button>
 {/snippet}
 {#snippet vaultAction()}
-	<hx-button type="button" class="hs-nav-item" data-action="vault" onclick={openVault}>
+	<hx-button
+		type="button"
+		class="hs-nav-item"
+		data-action="vault"
+		aria-current={activePage === 'vault' ? 'page' : undefined}
+		onclick={openVault}
+	>
 		{@render icon('vault')}<hx-span class="hs-nav-label">Vault</hx-span>
 		{#if vaultPending > 0}<hx-span class="hs-badge">{vaultPending}</hx-span>{/if}
 	</hx-button>
