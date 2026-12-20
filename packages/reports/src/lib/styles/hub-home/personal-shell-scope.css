@@ -114,3 +114,32 @@
 .hs-more summary::-webkit-details-marker {
 	display: none;
 }
+
+/* The greeting replaces Home's visible page title at the same 720px breakpoint. */
+@media (min-width: 720px) {
+	.hs-content:has(> .oh-page):has(> .hs-page-head .hs-scope) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 18px var(--hx-space-16);
+		align-content: start;
+
+		> .page-contracts,
+		> .hs-vault-error,
+		.oh-page > :not(.oh-heading) {
+			grid-column: 1 / -1;
+		}
+		> .hs-page-head {
+			grid-column: 2;
+			grid-row: 2;
+			align-self: start;
+		}
+		> .oh-page {
+			display: contents;
+		}
+		.oh-heading {
+			grid-column: 1;
+			grid-row: 2;
+			overflow-wrap: anywhere;
+		}
+	}
+}
