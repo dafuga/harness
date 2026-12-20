@@ -174,7 +174,7 @@ test('signing out unsubscribes this browser first', async ({ page }) => {
 	await open(page, 'desktop');
 	await row(page).getByRole('button', { name: 'Turn on notifications' }).click();
 	await expect(row(page).getByRole('status')).toContainText('Notifications on');
-	await page.getByRole('button', { name: 'Account' }).click();
+	await page.getByRole('button', { name: /, profile$/ }).click();
 	await page.getByRole('button', { name: 'Log out' }).click();
 	await expect(page.getByRole('main', { name: 'Sign in to Harness' })).toBeVisible();
 	expect(writes.at(-1)).toEqual({
