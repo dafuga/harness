@@ -1,0 +1,67 @@
+{
+	"name": "hub-plan-marks",
+	"goal": "The UI plan review step must receive the exact shared component list from plan-shared, never turning generated paths or refs into host actions.",
+	"createdAt": "2026-12-19T18:57:43.275Z",
+	"updatedAt": "2026-12-19T19:03:50.339Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:03:10.307Z",
+			"evidence": "TasksPage and NumberTile stopped on missing shared component marks when publishing a plan."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:03:11.463Z",
+			"evidence": "Run the generated publish step after projecting the prior shared records and cover invalid path lists."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:03:36.122Z",
+			"evidence": "97b293cea4f failed the component marks regression."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:03:43.483Z",
+			"evidence": "Map only shared records at the declared review input."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T19:03:50.339Z",
+			"evidence": "Unchanged tests green at 7a3bbcd154a, 59 focused passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

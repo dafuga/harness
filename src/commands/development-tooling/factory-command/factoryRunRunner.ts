@@ -28,29 +28,9 @@ import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
-import { factorySharedInputs } from './factorySharedInputs';
+import { factorySharedInputs, factoryStepInput } from './factorySharedInputs';
 
-/**
- * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
- * plus `step-receipts` (the receipts so far). A declared input `a|b|c` gets the first present one.
- * @pure
- */
-export function factoryStepInput(
-	bag: FactoryJsonRecord,
-	step: FactoryRunStepSpec,
-	receipts: FactoryRunStepReceipt[]
-): FactoryJsonRecord {
-	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
-	const declaredInputs = step.inputs ?? [];
-	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
-	if (!declaresMock) delete input.mock;
-	for (const name of declaredInputs) {
-		if (!name.includes('|') || input[name] !== undefined) continue;
-		const first = name.split('|').find((alt) => input[alt] !== undefined);
-		if (first) input[name] = input[first];
-	}
-	return input;
-}
+export { factoryStepInput };
 
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
 	const root = resolve(options.root ?? process.cwd());
