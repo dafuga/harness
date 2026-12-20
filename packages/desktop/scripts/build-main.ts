@@ -39,7 +39,7 @@ export function releaseDefine(
 }
 
 /** Accepts only `https://host[:port]` exactly as written, with a public, dotted host name. */
-function canonicalHubOrigin(value: string): string {
+export function canonicalHubOrigin(value: string): string {
 	const url = parseUrl(value);
 	if (!url || url.protocol !== 'https:' || url.origin !== value || isLocalOrPrivate(url.hostname)) {
 		throw new ExpectedCliError(
