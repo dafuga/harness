@@ -295,7 +295,7 @@
     },
     {
       "id": "select-test-host",
-      "summary": "Pure server code selection from placementRequest: validate partKey, browserRequired, and candidates in stable rendezvous affinity order; select the first allowed candidate whose node is daniel-primary-mbp, dcnuc3, or harbor-mbp-2, with fits true, status ok, and freeSlots a positive integer, selecting harbor-mbp-2 only for browserRequired work; never select a missing, busy, offline, or unsupported node; usedFallback is true only when the selected candidate is not candidates[0]; defer with host null in placementDecision when none fit, and fail closed with host null on invalid input.",
+      "summary": "Pure server placement for place-tests: require placementRequest with partKey, kind (module, page, factory, component), runtime (container, web-review, macos-vm, contract) and candidates in stable rendezvous order, each candidate having node, fits, status, freeSlots and allowed; select the FIRST candidate with allowed true, fits true, status ok, freeSlots a positive integer, node one of daniel-primary-mbp, dcnuc3, harbor-mbp-2, and runtime support (container and web-review: trusted dcnuc3 or harbor-mbp-2 only; macos-vm: harbor-mbp-2 only; contract: all three); never select a missing, busy, offline or unsupported node; emit placementDecision {host, partKey, usedFallback, reason}, deferring with host null when none fit and failing closed with no host selected on invalid input; no I/O, execution, leases or cancellation, which the harness test runner owns.",
       "kind": "code",
       "inputs": [
         "placementRequest"
@@ -305,7 +305,7 @@
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop",
+        "mode": "local-fake",
         "refusePaidCalls": true
       },
       "after": [],
@@ -351,8 +351,8 @@
       },
       {
         "name": "placementRequest",
-        "type": "object",
-        "description": "Optional in the public interface and required by place-tests: {partKey:string,browserRequired:boolean,candidates:[{node:string,fits:boolean,status:string,freeSlots:integer,allowed:boolean}]} in stable rendezvous affinity order; valid nodes are daniel-primary-mbp, dcnuc3, harbor-mbp-2; browser work only on harbor-mbp-2; invalid input fails closed."
+        "type": "json",
+        "description": "Optional in the public TestFactory interface but mandatory for the place-tests flow. Object with partKey (string), kind (module, page, factory or component), runtime (container, web-review, macos-vm or contract), and candidates in stable rendezvous order; each candidate has node, fits, status, freeSlots and allowed. Only daniel-primary-mbp, dcnuc3 and harbor-mbp-2 are valid nodes."
       }
     ],
     "outputs": [
@@ -388,8 +388,8 @@
       },
       {
         "name": "placementDecision",
-        "type": "object",
-        "description": "{host:string|null,partKey:string,usedFallback:boolean,reason:string}; host is the first allowed fitting candidate with status ok and positive integer freeSlots, or null when deferred (no candidate fits) or input is invalid."
+        "type": "json",
+        "description": "Object {host: string|null, partKey: string, usedFallback: boolean, reason: string} produced by select-test-host in the place-tests flow. host is the first eligible candidate in stable rendezvous order (allowed true, fits true, status ok, freeSlots a positive integer, valid node with runtime support) or null to defer when none fit; usedFallback is true when the selected host is not the first candidate and false for the first candidate or a null-host deferral; reason explains the selection, deferral or fail-closed rejection. Never a missing, busy, offline or unsupported node."
       }
     ],
     "errors": [
@@ -427,7 +427,7 @@
       },
       {
         "code": "PLACEMENT_REQUEST_INVALID",
-        "when": "place-tests is run without a valid placementRequest (partKey, browserRequired, or candidates with node, fits, status, freeSlots, and allowed), so selection fails closed with no host selected."
+        "when": "In the place-tests flow placementRequest is missing or invalid (bad partKey, kind, runtime, candidates order, or a candidate node/fits/status/freeSlots/allowed), so select-test-host fails closed and selects no host."
       }
     ]
   },
@@ -572,7 +572,7 @@
       "steps": [
         "select-test-host"
       ],
-      "description": "Independent place-tests flow supplied with placementRequest by the shared-check runner, which supplies measured CPU/RAM and lease limits, checks placementDecision before dispatch, and owns all I/O and cancellation; select-test-host is pure server code with no dependencies, outside actions, or AI, returns placementDecision {host:string|null,partKey:string,usedFallback:boolean,reason:string}, defers with null host if none fit, and fails closed on invalid input."
+      "description": "Independent single-step place-tests flow using only the pure server code step select-test-host, with placementRequest mandatory for this flow. The harness test runner validates identity and CPU/RAM availability, uses this flow for all four target kinds (module, page, factory, component), executes the shared yrbfwx container or Mac VM or #2351 contract tester on the chosen worker, and owns all I/O, leases and cancellation; no secondary engine. select-test-host picks the first eligible host in stable rendezvous order or defers with placementDecision.host null."
     }
   ],
   "failures": [
@@ -588,7 +588,7 @@
     },
     {
       "action": "run-target-factory",
-      "failure": "Executing target factory built steps via factoryRunRunner, or a single module's judge rows, fails, times out, or a target step exits non-zero.",
+      "failure": "Executing the target factory or module via factoryRunRunner or factoryBuildRows/factoryBuildJudge fails, times out, or produces no target outputs.",
       "handling": "Record the target step failure in stepResults, move running -> diagnosing, render the result sheet and test-receipt.json, then gate-exit non-zero to failed."
     },
     {
@@ -618,13 +618,13 @@
     },
     {
       "action": "select-test-host",
-      "failure": "placementRequest is missing or invalid (partKey, browserRequired, or candidates with node, fits, status, freeSlots, and allowed).",
-      "handling": "Fail closed: select no host, defer with placementDecision host null and an explanatory reason; the shared-check runner checks the decision before dispatch and owns all I/O and cancellation."
+      "failure": "placementRequest is missing or invalid for the place-tests flow, including an unsupported kind or runtime, malformed candidates, an invalid node, or non-positive freeSlots.",
+      "handling": "Fail closed with PLACEMENT_REQUEST_INVALID and select no host; never select a missing, busy, offline or unsupported node."
     },
     {
       "action": "select-test-host",
-      "failure": "No allowed candidate has fits true, status ok, positive integer freeSlots, a valid node, and (for browserRequired) node harbor-mbp-2.",
-      "handling": "Defer with placementDecision host null, usedFallback false, and a reason stating no candidate fits; never select a missing, busy, offline, or unsupported node."
+      "failure": "No candidate in stable rendezvous order is eligible for the requested runtime (allowed, fits, status ok, positive integer freeSlots, valid node with runtime support).",
+      "handling": "Defer by emitting placementDecision with host null, partKey from the request, usedFallback false and a reason stating no eligible host; the harness test runner owns all I/O, leases, execution and cancellation."
     }
   ],
   "data": [
