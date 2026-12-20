@@ -77,7 +77,7 @@
 			<hx-button type="button" onclick={refresh}>Reload</hx-button>
 		{:else if review}
 			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} bind:chosen title={selection.part} />
+				<PrototypeCanvas {review} bind:chosen title={selection.part} version={selection.version} />
 				{#if comments}
 					<hx-section class="oh-group" aria-label="Comments">
 						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}

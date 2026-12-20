@@ -6,12 +6,17 @@
 	let {
 		review,
 		title,
+		version,
 		chosen = $bindable()
 	}: {
 		review: Review;
 		title: string;
+		version?: string;
 		chosen?: Review['images'][number];
 	} = $props();
+	const sharedVersion = $derived(
+		!!version && review.images.every((image) => image.state === version)
+	);
 	const phone = new MediaQuery('(max-width: 719px)');
 	const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
 	let selected = $derived.by(() => {
@@ -66,7 +71,7 @@
 		<hx-div class="screens">
 			{#each review.images as image}
 				<hx-button type="button" aria-pressed={selected === image} onclick={() => (chosen = image)}
-					>{image.state} · {image.viewport}</hx-button
+					>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-button
 				>
 			{/each}
 		</hx-div>
