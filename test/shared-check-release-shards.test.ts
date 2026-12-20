@@ -192,6 +192,7 @@ test('release E2E slices separate costly files and cover the same paths on every
 		slices.push(selected.map((file) => file.moduleId.slice(root.length + 1)));
 	}
 	expect(slices.flat().sort()).toEqual(files.sort());
+	expect(slices[1]).toContain('test/game-cli.e2e.test.ts');
 	expect(slices.every((slice) => slice.length > 0)).toBe(true);
 	const heaviest = ['cli', 'game-cli', 'budget-performance', 'loop'].map((name) =>
 		slices.findIndex((slice) => slice.includes('test/' + name + '.e2e.test.ts'))

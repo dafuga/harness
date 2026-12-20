@@ -101,14 +101,28 @@ export function releaseClaims(
  * The order to claim in. Not every computer may run browser parts, so one that may takes those
  * first and leaves the rest to the others. The end-to-end slices are the longest of them.
  */
-export function claimOrder(shards: readonly ReleaseShard[]): ReleaseShard[] {
+export function claimOrder(
+	shards: readonly ReleaseShard[],
+	node = localCheckNode()
+): ReleaseShard[] {
+	// Prefer the NUC for the nested game browser in slice 2. Start at opposite
+	// ends of the measured split without excluding any work after a lost peer.
+	const preferred =
+		node === 'dcnuc3'
+			? [2, 1, 3, 7, 8, 6, 5, 4]
+			: node === 'daniel-primary-mbp'
+				? [4, 5, 6, 8, 7, 3, 1, 2]
+				: [];
+	const order = preferred.map((index) => 'e2e-' + index);
 	const rank = ({ steps }: ReleaseShard) =>
 		steps.some(({ check }) => check.id === 'test:e2e')
 			? 0
 			: steps.some(({ check }) => check.browser)
 				? 1
 				: 2;
-	return [...shards].sort((a, b) => rank(a) - rank(b));
+	return [...shards].sort(
+		(a, b) => rank(a) - rank(b) || order.indexOf(a.name) - order.indexOf(b.name)
+	);
 }
 
 async function runWithLease(

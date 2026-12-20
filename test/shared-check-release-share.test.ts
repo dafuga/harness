@@ -149,3 +149,17 @@ test('a busy computer keeps its one part but takes no more', async () => {
 	expect(await room(2, 16, 4)).toBe(false);
 	expect(await room(2, 9, 0)).toBe(true);
 });
+
+test('primary and NUC prefer different slices and retain all fallback work', () => {
+	const shards = planReleaseShards(plan.checks);
+	const order = (node: string) => claimOrder(shards, node).map((s) => s.name);
+	const primary = order('daniel-primary-mbp');
+	const nuc = order('dcnuc3');
+	expect(primary.slice(0, 3)).toEqual(['e2e-4', 'e2e-5', 'e2e-6']);
+	expect(nuc[0]).toBe('e2e-2');
+	expect(primary[7]).toBe('e2e-2');
+	expect([...primary.slice(0, 3), ...nuc.slice(0, 5)].sort()).toEqual(primary.slice(0, 8).sort());
+	expect([...primary].sort()).toEqual(names().sort());
+	expect([...nuc].sort()).toEqual(names().sort());
+	expect(order('harbor-mbp-2')[0]).toBe('e2e-1');
+});
