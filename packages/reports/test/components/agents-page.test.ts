@@ -43,7 +43,8 @@ test('unavailable agent data differs from an empty list', () => {
 function directory(
 	owner: boolean,
 	scope: 'work' | 'personal' | 'both',
-	initialPage: 'agents' | 'home' = 'agents'
+	initialPage: 'agents' | 'home' = 'agents',
+	missingAgents = false
 ) {
 	const direct = { ...view.agents![0], id: 'cos', name: 'Chief of Staff' };
 	const others = Array.from({ length: 25 }, (_, i) => ({
@@ -61,6 +62,21 @@ function directory(
 	const snapshot = {
 		overview: { status: 'unavailable' as const },
 		agents: [direct, ...others],
+		liveOverview: {
+			readAt: direct.since,
+			hiddenRuns: 0,
+			omittedRows: 0,
+			machines: [],
+			projects: [
+				{
+					agent: 'Harness',
+					running: 4,
+					counts: { open: 2, in_progress: 4, blocked: 0, done: 0 },
+					rows: [],
+					updatedAt: direct.since
+				}
+			]
+		},
 		plans: [],
 		scheduled: [],
 		providers: { routines: null, quota: null }
@@ -68,7 +84,7 @@ function directory(
 	const home = {
 		...view,
 		owner,
-		agents: [direct],
+		agents: missingAgents ? null : [direct],
 		computers: { linked: 1, answered: 1, snapshot }
 	};
 	return render(HubPersonalWorkspace, {
@@ -130,12 +146,24 @@ test('chat uses an accessible icon and progress belongs to the matching item', (
 	);
 });
 
-test('Home counts the same agents as the scoped directory', () => {
-	for (const scope of ['work', 'personal', 'both'] as const) {
-		const cards = directory(true, scope).match(/data-harness-component="agent-card"/g) ?? [];
-		const tile = directory(true, scope, 'home')
-			.split('data-home-tile="agents"')[1]
-			?.split('</button>')[0];
-		expect(tile?.includes('>' + cards.length + '<')).toBe(true);
+function agentTile(home: string) {
+	return home.split('data-home-tile="agents"')[1]?.split('</button>')[0];
+}
+
+test('Home counts directory agents and shows the running task total separately', () => {
+	for (const owner of [true, false]) {
+		for (const scope of ['work', 'personal', 'both'] as const) {
+			const page = directory(owner, scope);
+			const cards = page.match(/data-harness-component="agent-card"/g) ?? [];
+			const activity = page.match(/\d+ running/)?.[0];
+			const home = directory(owner, scope, 'home');
+			const tile = agentTile(home);
+			expect(tile).toContain('>' + cards.length + '<');
+			expect(activity).toBeDefined();
+			if (scope === 'personal') expect(tile).toContain('>' + activity + '<');
+			else expect(tile).toContain('>4 running tasks<');
+			if (scope === 'work') expect(home.split('data-home-tile')[0]).toContain('4 running');
+		}
 	}
+	expect(agentTile(directory(true, 'work', 'home', true))).toContain('Unavailable');
 });

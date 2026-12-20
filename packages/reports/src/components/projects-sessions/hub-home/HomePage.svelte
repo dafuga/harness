@@ -42,6 +42,16 @@
 		if (chat) chat.openAsk(event.currentTarget as HTMLElement, id);
 		else tasks();
 	}
+	// Work lists Tracker tasks. A single agent may have multiple runs or be waiting on a decision.
+	const agentActivity = $derived.by(() => {
+		if (scope === 'personal') {
+			return data.runningAgentCount === null
+				? 'Status unavailable'
+				: data.runningAgentCount + ' running';
+		}
+		if (data.runningCount === null) return 'Runs unavailable';
+		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';
+	});
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
@@ -84,7 +94,7 @@
 			id="agents"
 			label="Agents"
 			number={data.agentCount}
-			status={data.runningCount === null ? 'Status unavailable' : data.runningCount + ' running'}
+			status={agentActivity}
 			open={agents}
 		/>
 		<NumberTile
