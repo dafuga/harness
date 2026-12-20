@@ -117,8 +117,7 @@ test('omits inaccessible results silently without leaking titles, ids, or counts
 	});
 	expect(res.status).toBe(200);
 	const body = await res.json();
-	expect(body.totalCount).toBe(1);
-	expect(body.results.map((item: { id: string }) => item.id)).toEqual(['t-open']);
+	expect(body).toMatchObject({ totalCount: 1, results: [{ id: 't-open' }] });
 	expect(JSON.stringify(body)).not.toContain('t-hidden');
 	expect(JSON.stringify(body)).not.toContain('Deploy Secret Plan');
 });
