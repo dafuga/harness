@@ -147,10 +147,12 @@ export interface ProjectRunRequest extends ProjectContext {
 	designOptions?: number;
 }
 
-/** Structural match for `PrototypeRequest` in hub-home `prototypeReview.types.ts`. */
+/** Structural match for `PrototypeRevisionRequest` in hub-home `prototypeReview.types.ts`. */
 export type NativePrototypeRequest = (input: {
 	method: 'GET' | 'POST';
 	project?: string;
+	revision?: string;
+	history?: boolean;
 	body?: string;
 }) => Promise<unknown>;
 

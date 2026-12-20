@@ -104,20 +104,38 @@ private func prototypeImportChecks(_ attachmentId: String) {
     let allowedImports = [
         HubAccountCall(method: "GET", path: imports),
         HubAccountCall(method: "GET", path: imports, query: ["project": "elan"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "history": "1"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "revision": attachmentId]),
         HubAccountCall(method: "POST", path: imports, body: commentBody)
     ]
     let blockedImports = [
         HubAccountCall(method: "GET", path: imports + "/"),
         HubAccountCall(method: "GET", path: imports, query: ["project": "BadSlug"]),
+        HubAccountCall(method: "GET", path: imports, query: ["history": "1"]),
+        HubAccountCall(method: "GET", path: imports, query: ["revision": attachmentId]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "history": "0"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "history": "true"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "revision": attachmentId.uppercased()]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "revision": String(repeating: "a", count: 63)]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "revision": "\(attachmentId)\n"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "history": "1", "revision": attachmentId]),
         HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "x": "1"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "history": "1"], body: commentBody),
         HubAccountCall(method: "GET", path: imports, body: commentBody),
         HubAccountCall(method: "POST", path: imports, query: ["project": "elan"], body: commentBody),
+        HubAccountCall(method: "POST", path: imports, query: ["project": "elan", "history": "1"], body: commentBody),
+        HubAccountCall(method: "POST", path: imports, query: ["project": "elan", "revision": attachmentId], body: commentBody),
         HubAccountCall(method: "POST", path: imports, body: importBody),
         HubAccountCall(method: "POST", path: imports, body: Data("not-json".utf8)),
         HubAccountCall(method: "POST", path: imports, body: Data(count: HubAccountLimits.bodyBytes + 1))
     ]
     check(allowedImports.allSatisfy(HubAccountPolicy.allowed) && blockedImports.allSatisfy { !HubAccountPolicy.allowed($0) },
-          "account: only exact owner prototype imports reads and bounded comment actions reach the Hub")
+          "account: only exact owner prototype imports reads, history, revisions and bounded comment actions reach the Hub")
+    let historyReq = HubAccountPolicy.request(hubOrigin, allowedImports[2], token: hubToken)
+    let revReq = HubAccountPolicy.request(hubOrigin, allowedImports[3], token: hubToken)
+    check(historyReq?.url?.absoluteString.hasSuffix("\(imports)?history=1&project=elan") == true
+        && revReq?.url?.absoluteString.hasSuffix("\(imports)?project=elan&revision=\(attachmentId)") == true,
+        "account: prototype history and revision queries serialize cleanly")
 }
 
 func accountPolicyChecks() {
