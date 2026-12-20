@@ -18,6 +18,11 @@ const text = z
 	.transform((value) => sanitizeText(value));
 const id = z.string().min(1).max(200);
 
+// Older Tasks clients encoded the button as a Chief of Staff prompt with no work scope.
+export function legacyTaskPrompt(input: Pick<HomeChatInput, 'kind' | 'agentId' | 'text'>) {
+	return input.kind === 'message' && input.agentId === 'cos' && input.text.startsWith('Add task: ');
+}
+
 export const chatId = z.string().uuid();
 
 /** `<computer>#<run>`: one exact Tracker run, never "whichever session is there now". */
@@ -77,6 +82,7 @@ export const homeChatInput = z
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine((value) => !legacyTaskPrompt(value))
 	.refine(
 		(v) =>
 			v.kind !== 'reminder-create' ||
