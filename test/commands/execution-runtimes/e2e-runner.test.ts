@@ -167,3 +167,20 @@ test('dcnuc3 selects local rootless Podman even with a Docker socket override', 
 		...args
 	]);
 });
+
+test('the frozen gate build includes every tracked workspace manifest before install', async () => {
+	const { execFileSync } = await import('node:child_process');
+	const root = new URL('../../../', import.meta.url);
+	const manifests = execFileSync('git', ['ls-files', 'packages/*/package.json'], {
+		cwd: root,
+		encoding: 'utf8'
+	})
+		.trim()
+		.split('\n')
+		.filter((path) => /^packages\/[^/]+\/package\.json$/.test(path));
+	expect(manifests).toContain('packages/e2e-gate/package.json');
+	const dockerfile = await readFile(new URL('deploy/e2e-container/Dockerfile', root), 'utf8');
+	const [context, install] = dockerfile.split('RUN bun install ');
+	expect(install.split('\n')[0]).toContain('--frozen-lockfile');
+	for (const path of manifests) expect(context).toContain('COPY ' + path + ' ' + path + '\n');
+});

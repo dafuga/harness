@@ -7,9 +7,19 @@ FROM docker.io/oven/bun:1.2.18-slim AS bun-runtime
 FROM docker.io/oven/bun:1.2.18-slim AS gate-builder
 WORKDIR /build
 COPY package.json bun.lock ./
+COPY packages/collaboration/package.json packages/collaboration/package.json
+COPY packages/desktop/package.json packages/desktop/package.json
 COPY packages/e2e-gate/package.json packages/e2e-gate/package.json
+COPY packages/factory-runtime/package.json packages/factory-runtime/package.json
+COPY packages/game/package.json packages/game/package.json
+COPY packages/hub/package.json packages/hub/package.json
+COPY packages/planning/package.json packages/planning/package.json
+COPY packages/relay/package.json packages/relay/package.json
+COPY packages/remote/package.json packages/remote/package.json
+COPY packages/reports/package.json packages/reports/package.json
+COPY packages/tracker-hub/package.json packages/tracker-hub/package.json
 COPY packages/e2e-gate/src packages/e2e-gate/src
-RUN bun install --cwd packages/e2e-gate --production --network-concurrency 1 \
+RUN bun install --filter @dafuga01/e2e-gate --production --ignore-scripts --frozen-lockfile --network-concurrency 1 \
  && bun build \
       packages/e2e-gate/src/cli/e2eGateCli.ts \
       packages/e2e-gate/src/cli/e2eBudgetCli.ts \
