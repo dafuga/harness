@@ -64,24 +64,20 @@ export async function verifyPlanWork(page: Page, mode: string) {
 	await expect(all).toBeFocused();
 }
 
-/** The Mac's board keeps plans and the schedule behind its page buttons, each in a dialog. */
+/** The Mac's board shows Plans and Schedules on their pages; /tracker?view=work opens scheduled chat. */
 export async function verifyBoardPages(page: Page, messages: HomeChatInput[]) {
 	const pages = page.getByRole('navigation', { name: 'Pages' });
 	await pages.getByRole('button', { name: 'Plans', exact: true }).click();
-	await page.getByRole('button', { name: 'Open plans', exact: true }).click();
-	const plans = page.getByRole('dialog', { name: 'Plans', exact: true });
+	const plans = page.getByRole('region', { name: 'Plans', exact: true });
+	await expect(plans).toBeVisible();
 	await checkDetail(
 		page,
-		plans.getByRole('button', { name: planTitle, exact: true }),
+		plans.locator('[data-harness-component="plan-card"]', { hasText: planTitle }),
 		'mac',
 		'plan-detail'
 	);
-	await page.keyboard.press('Escape');
-	await expect(plans).toHaveCount(0);
-	await pages.getByRole('button', { name: 'Scheduled', exact: true }).click();
-	await page.getByRole('button', { name: 'Open scheduled', exact: true }).click();
-	const scheduled = page.getByRole('dialog', { name: 'Scheduled', exact: true });
-	await expect(scheduled.getByRole('button', { name: scheduledTitle, exact: true })).toBeVisible();
+	await pages.getByRole('button', { name: 'Schedules', exact: true }).click();
+	await expect(page.getByRole('group', { name: 'Schedule view', exact: true })).toBeVisible();
 	await page.goto('/tracker?view=work');
 	await verifyScheduledChat(page, 'mac', messages);
 }

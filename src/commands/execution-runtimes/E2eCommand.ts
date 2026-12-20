@@ -1,14 +1,9 @@
-import { resolve } from 'node:path';
+import { ExpectedCliError } from '../../core/errors';
+import { createServer } from 'node:net';
+import { basename, resolve } from 'node:path';
 import type { Command } from 'commander';
-import {
-	loadE2eConfigFile,
-	runBudgetCli,
-	runGateCli,
-	type E2eBudgetMode,
-	type E2eProfileName,
-	type E2eTargetName
-} from '../../../packages/e2e-gate/src';
-import { reapE2eContainers, runE2eContainerSuite } from './e2e-runner/e2eContainerRunner';
+import { loadE2eConfigFile, runBudgetCli, runGateCli } from '../../../packages/e2e-gate/src';
+import { reapE2eContainers } from './e2e-runner/e2eContainerRunner';
 
 /** Registers the `harness e2e` command family (run, validate, gate, budget, reap). */
 export class E2eCommand {
@@ -41,19 +36,19 @@ export class E2eCommand {
 			.option('--task-id <id>', 'Owner label for container hygiene')
 			.option('--dry-run', 'Validate config and print docker command without starting container')
 			.action(async (opts) => {
-				const result = await runE2eContainerSuite({
-					suite: opts.suite,
-					configPath: opts.config,
-					profile: opts.profile as E2eProfileName | undefined,
-					seed: opts.seed ? Number(opts.seed) : undefined,
-					budgetMode: opts.budgetMode as E2eBudgetMode | undefined,
-					target: opts.target as E2eTargetName | undefined,
-					artifactsDir: opts.artifacts,
-					taskId: opts.taskId,
-					dryRun: Boolean(opts.dryRun)
-				});
-				if (opts.dryRun) console.log(JSON.stringify(result, null, 2));
-				process.exitCode = result.exitCode;
+				const { runTestFactoryE2e } =
+					await import('../../../scripts/shared-checks/e2eContainerPlan');
+				process.exitCode = await runTestFactoryE2e(
+					'module',
+					{ suite: opts.suite, profile: opts.profile, seed: opts.seed, dryRun: opts.dryRun },
+					{
+						configPath: opts.config,
+						budgetMode: opts.budgetMode,
+						target: opts.target,
+						artifactsDir: opts.artifacts,
+						taskId: opts.taskId
+					}
+				);
 			});
 	}
 
@@ -100,4 +95,94 @@ export class E2eCommand {
 				console.log(`Reaped ${removed.length} container(s).`);
 			});
 	}
+}
+
+export function registerSharedTests(test: Command) {
+	test
+		.command('workspace <name> [args...]')
+		.description('Run an app workspace through TestFactory.')
+		.action(runWorkspace);
+
+	test
+		.command('checks')
+		.description('Submit selected checks or a full --release to the shared test queue.')
+		.allowUnknownOption()
+		.allowExcessArguments()
+		.action(async (_options, command: Command) => {
+			const { runSharedChecks } = await import('../../../scripts/shared-checks');
+			process.exitCode = await runSharedChecks(undefined, command.args);
+		});
+
+	test
+		.command('e2e <kind>')
+		.description('Test a module, page, component or factory.')
+		.option('--suite <name>', 'Suite from harness.tester.json')
+		.option('--cases <file>', 'Reviewed contract-tester cases')
+		.option('--focus <selector>', 'Workspace Playwright spec or reviewed config selector')
+		.option('--profile <name>', 'Network profile')
+		.option('--seed <integer>', 'Network seed')
+		.option('--dry-run', 'Inspect the target and eligible hosts without executing tests')
+		.action(async (kind: string, options) => {
+			const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
+			process.exitCode = await runTestFactoryE2e(kind, options);
+		});
+	test
+		.command('gate')
+		.description('Run TestFactory gates.')
+		.allowUnknownOption()
+		.allowExcessArguments()
+		.action(async (_options, command: Command) => {
+			const { runTestGateCli } = await import('../../../scripts/check-test-factory');
+			if (!command.args.includes('--mode'))
+				throw new ExpectedCliError('Specify --mode mock, live or both.');
+			process.exitCode = await runTestGateCli(command.args);
+		});
+}
+
+async function runWorkspace(name: string, args: string[]) {
+	const cwd = process.cwd();
+	const workspace = basename(cwd);
+	if (
+		![
+			'reports-web',
+			'reports-shell',
+			'reports-picker',
+			'reports-entities',
+			'desktop-web',
+			'desktop-electron',
+			'hub-web'
+		].includes(name) ||
+		!name.startsWith(workspace + '-') ||
+		basename(resolve(cwd, '..')) !== 'packages'
+	)
+		throw new ExpectedCliError('Unknown workspace suite.');
+	const suite = workspace === 'reports' ? 'reports-web' : name;
+	if (workspace !== 'reports') await verifyPreviewPort(workspace);
+	const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
+	try {
+		process.chdir(resolve(cwd, '../..'));
+		process.exitCode = await runTestFactoryE2e('module', { suite }, { workspace: { name, args } });
+	} finally {
+		process.chdir(cwd);
+	}
+}
+
+async function verifyPreviewPort(workspace: string) {
+	const key = 'HARNESS_' + workspace.toUpperCase() + '_TEST_PORT';
+	const value = process.env[key];
+	if (value === undefined) return;
+	const port = Number(value);
+	if (!/^\d+$/.test(value) || port < 1024 || port > 65535)
+		throw new ExpectedCliError(key + ' must be a port from 1024 to 65535, not "' + value + '".');
+	await new Promise<void>((ok, fail) => {
+		const probe = createServer();
+		probe.once('error', (error: Error & { code?: string }) =>
+			fail(
+				error.code === 'EADDRINUSE'
+					? new ExpectedCliError('http://127.0.0.1:' + port + ' is already used')
+					: error
+			)
+		);
+		probe.listen(port, '127.0.0.1', () => probe.close((err) => (err ? fail(err) : ok())));
+	});
 }

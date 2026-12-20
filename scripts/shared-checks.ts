@@ -2,6 +2,7 @@
 import { ExpectedCliError } from '../src/core/errors';
 import { classifyCheckExecutionContext } from '../src/utils/projects-sessions/checkExecutionContext';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { getPriority, setPriority } from 'node:os';
 import { parseArgs } from 'node:util';
@@ -32,6 +33,7 @@ const usage =
 export async function runSharedChecks(
 	deps: CheckCliDependencies = {
 		home: sharedCheckHome,
+		workerEntry: fileURLToPath(import.meta.url),
 		...trackerDefaultDeps(sharedCheckHome, checkHousekeeping)
 	},
 	args = process.argv.slice(2),
@@ -149,7 +151,9 @@ async function waitForResult(
 		}
 		if (Date.now() - probed >= 5_000) {
 			probed = Date.now();
-			const worker = startWorker(() => startCheckDrainer(queue, process.argv[1]!));
+			const worker = startWorker(() =>
+				startCheckDrainer(queue, deps.workerEntry ?? process.argv[1]!)
+			);
 			if (worker) console.error(worker);
 		}
 		await Bun.sleep(500);

@@ -87,6 +87,7 @@ async function assertHostedAccountMenu(component: Locator, id: string, width: nu
 async function assertTrackerChoices(component: Locator, id: string) {
 	if (
 		id !== 'desktop.component.development-tooling-tracker-inbox-tracker-inbox-choices' &&
+		id !== 'reports.component.projects-sessions-hub-home-choice-list' &&
 		id !== 'hub.component.projects-sessions-hub-home-choices'
 	)
 		return;

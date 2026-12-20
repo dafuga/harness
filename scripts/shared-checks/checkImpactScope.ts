@@ -1,11 +1,17 @@
 // @harness-uid u_sbz3zzk4fx
 import { posix } from 'node:path';
-import type { GraphEdge, UncertainNode } from '../../src/core/development-tooling/sourceTypes';
+import type {
+	GraphEdge,
+	ResolvedReference,
+	UncertainNode
+} from '../../src/core/development-tooling/sourceTypes';
 import { scenariosDirectory, unitsDirectory } from '../../src/core/development-tooling/unitsConfig';
 import { impactSeeds } from '../../src/services/reports-media/impact-service/impactSeeds';
 import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
+
+type OwnedContext = { paths: string[]; nodes: Set<string> };
 
 export function scopeCheckImpact(base: RevisionSide, head: RevisionSide) {
 	const initial = [base, head].map(addTrackedDirectoryEdges);
@@ -19,30 +25,69 @@ export function scopeCheckImpact(base: RevisionSide, head: RevisionSide) {
 	}
 	const { seeds } = impactSeeds(changes, { base, head });
 	const relevant = workspaceDependents(initial, new Set(seeds), roots);
-	return {
-		base: narrowUncertainty(initial[0]!, relevant),
-		head: narrowUncertainty(initial[1]!, relevant)
-	};
+	const [b, h] = initial as [RevisionSide, RevisionSide];
+	return { base: narrowUncertainty(b, relevant), head: narrowUncertainty(h, relevant) };
+}
+
+/** Narrow unrelated uncertain seeds when every non-ignored change has unambiguous ownership. */
+export function narrowOwnedUncertainty(base: RevisionSide, head: RevisionSide) {
+	const paths = new Set<string>();
+	const nodes = new Set<string>();
+	for (const { path, status } of treeChanges(base.entries, head.entries)) {
+		const side = status === 'removed' ? base : head;
+		const { classification } = classifyPath(path, side.config);
+		if (classification === 'ignored') continue;
+		const owned = ownedPathsForChange({ base, head, side }, { path, status, classification });
+		if (!owned) return { base, head };
+		owned.forEach((file) => (paths.add(file), nodes.add(`file:${file}`)));
+	}
+	if (!paths.size) return { base, head };
+	const ctx: OwnedContext = { paths: [...paths], nodes };
+	const prune = (side: RevisionSide) => ({
+		...side,
+		graph: {
+			...side.graph,
+			uncertain: side.graph.uncertain.filter((e) => keepOwnedEntry(side, e, ctx))
+		}
+	});
+	return { base: prune(base), head: prune(head) };
+}
+
+function ownedPathsForChange(
+	sides: { base: RevisionSide; head: RevisionSide; side: RevisionSide },
+	change: { path: string; status: string; classification: string }
+): string[] | undefined {
+	const { path, status, classification } = change;
+	if (classification === 'test') return [path];
+	if (classification === 'source') {
+		const owners = (s: RevisionSide) =>
+			s.manifests.filter((u) => u.status === 'active' && u.owns.source.includes(path)).length;
+		return owners(sides.side) === 1 && (status !== 'modified' || owners(sides.base) <= 1)
+			? [path]
+			: undefined;
+	}
+	if (classification !== 'registry') return undefined;
+	const owned = [sides.base, sides.head].flatMap((side) => registryOwnedPaths(side, path));
+	return owned.length ? owned : undefined;
 }
 
 function workspaceSeedPaths(side: RevisionSide, path: string): string[] | undefined {
 	const { classification } = classifyPath(path, side.config);
 	if (classification === 'ignored') return [];
 	if (classification === 'source' || classification === 'test') return [path];
-	let units: string[] = [];
-	if (path.startsWith(`${unitsDirectory}/`) && path.endsWith('.json')) {
-		units = [path.slice(unitsDirectory.length + 1, -5)];
-	}
-	if (path.startsWith(`${scenariosDirectory}/`) && path.endsWith('.json')) {
-		const scenario = side.scenarios.find(
-			({ id }) => id === path.slice(scenariosDirectory.length + 1, -5)
-		);
-		units = scenario?.units ?? [];
-	}
-	const owned = side.manifests
-		.filter(({ id }) => units.includes(id))
-		.flatMap(({ owns }) => owns.source);
+	const owned = registryOwnedPaths(side, path);
 	return owned.length ? owned : undefined;
+}
+
+function registryOwnedPaths(side: RevisionSide, path: string): string[] {
+	let units: string[] = [];
+	if (path.startsWith(`${unitsDirectory}/`) && path.endsWith('.json'))
+		units = [path.slice(unitsDirectory.length + 1, -5)];
+	if (path.startsWith(`${scenariosDirectory}/`) && path.endsWith('.json')) {
+		const id = path.slice(scenariosDirectory.length + 1, -5);
+		units = side.scenarios.find((scenario) => scenario.id === id)?.units ?? [];
+	}
+	return side.manifests.filter(({ id }) => units.includes(id)).flatMap(({ owns }) => owns.source);
 }
 
 function workspaceDependents(
@@ -109,29 +154,59 @@ function addTrackedDirectoryEdges(side: RevisionSide): RevisionSide {
 	return { ...side, graph: { ...side.graph, uncertain, edges: [...side.graph.edges, ...edges] } };
 }
 
+function keepOwnedEntry(side: RevisionSide, entry: UncertainNode, context: OwnedContext): boolean {
+	if (!entry.node.startsWith('file:')) return true;
+	const reference = findUncertainReference(side, entry);
+	if (!reference || reference.via === 'import') return true;
+	if (context.nodes.has(entry.node)) return true;
+	if (reference.via === 'http') return false;
+	if (reference.via === 'url') {
+		const target = relativeTarget(side, entry);
+		return target === undefined || context.paths.some((path) => matchesTarget(path, target));
+	}
+	// An expression can resolve outside its literal prefix, even with a unique file owner.
+	return true;
+}
+
+function findUncertainReference(
+	side: RevisionSide,
+	entry: UncertainNode
+): ResolvedReference | undefined {
+	return side.index.files
+		.get(entry.node.slice(5))
+		?.references.find(
+			({ uncertain }) => uncertain?.reason === entry.reason && uncertain.detail === entry.detail
+		);
+}
+
+function normalizeWithinRepo(file: string, spec: string): string | undefined {
+	const target = posix.normalize(posix.join(posix.dirname(file), spec)).replace(/\/$/, '');
+	return target === '..' || target.startsWith('../') ? undefined : target;
+}
+function matchesTarget(path: string, target: string): boolean {
+	return (
+		path === target ||
+		path.startsWith(`${target}/`) ||
+		path.startsWith(`${target}.`) ||
+		target.startsWith(`${path}/`)
+	);
+}
 function relativeTarget(
 	side: RevisionSide,
 	entry: UncertainNode,
 	directoryOnly = false
 ): string | undefined {
-	const file = entry.node.slice(5);
 	if (
 		!entry.node.startsWith('file:') ||
 		entry.reason !== 'unresolved-import' ||
 		!/^\.\.?\/[\w./@-]*$/.test(entry.detail)
 	)
 		return undefined;
-	const reference = side.index.files
-		.get(file)
-		?.references.find(
-			({ uncertain }) => uncertain?.reason === entry.reason && uncertain.detail === entry.detail
-		);
+	const reference = findUncertainReference(side, entry);
 	if (!reference || reference.via === 'http') return undefined;
 	if (directoryOnly && reference.via !== 'url') return undefined;
-	const target = posix.normalize(posix.join(posix.dirname(file), entry.detail)).replace(/\/$/, '');
-	return target === '..' || target.startsWith('../') ? undefined : target;
+	return normalizeWithinRepo(entry.node.slice(5), entry.detail);
 }
-
 function trackedDescendants(side: RevisionSide, directory: string): string[] {
 	const prefix = directory === '.' ? 'file:' : `file:${directory}/`;
 	return side.graph.nodes.map(({ id }) => id).filter((id) => id.startsWith(prefix));

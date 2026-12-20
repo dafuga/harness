@@ -105,15 +105,8 @@ function watchHome(
 	});
 }
 
-/**
- * Held by the layout, so every page shares one reading and one connection to each linked
- * computer. It reads only while `wanted` names a signed-in account.
- */
-export function provideHubHomeSource(
-	browser: HostedBrowser,
-	wanted: () => string | undefined
-): HubHomeSource {
-	const state = $state<Readings>({
+function initialReadings(): Readings {
+	return {
 		account: null,
 		cached: null,
 		fallback: null,
@@ -123,7 +116,18 @@ export function provideHubHomeSource(
 		live: null,
 		link: null,
 		now: Date.now()
-	});
+	};
+}
+
+/**
+ * Held by the layout, so every page shares one reading and one connection to each linked
+ * computer. It reads only while `wanted` names a signed-in account.
+ */
+export function provideHubHomeSource(
+	browser: HostedBrowser,
+	wanted: () => string | undefined
+): HubHomeSource {
+	const state = $state<Readings>(initialReadings());
 	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
 	const mine = $derived(account === state.account);
@@ -133,7 +137,12 @@ export function provideHubHomeSource(
 	);
 	const raw = $derived(mine ? (cached?.snapshot ?? state.fallback) : null);
 	const freshness = $derived.by(() =>
-		homeSnapshotFreshness(state.fresh ? null : (cached?.at ?? null), Boolean(raw && state.updating))
+		state.updating === 'background'
+			? ''
+			: homeSnapshotFreshness(
+					state.fresh ? null : (cached?.at ?? null),
+					Boolean(raw && state.updating)
+				)
 	);
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
 	watchHome(browser, state, reading, () => account);

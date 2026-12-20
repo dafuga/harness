@@ -59,8 +59,9 @@ for (const name of ['mac', 'iphone'] as const)
 			let home = await openHomeNeeds(page);
 			if (name === 'iphone') {
 				expect(home.countText).toBe('1');
+				expect(home.homeNeedsText).toContain('Approve the service spec');
 				await expect(home.waiting).toBeVisible();
-				await expect(home.waiting).toContainText('Approve the service spec');
+				await expect(home.waiting).toContainText('Fixture spec review');
 				await capturePlanWork(page, name, 'home');
 				const cleared = await tracker.fetcher(`http://127.0.0.1:7701/items/${specItem}/unflag`, {
 					method: 'POST',
@@ -72,6 +73,7 @@ for (const name of ['mac', 'iphone'] as const)
 				home = await openHomeNeeds(page);
 			}
 			expect(home.countText).toBe('0');
+			expect(home.homeNeedsText).not.toContain('Approve the service spec');
 			await expect(home.waiting).toHaveCount(0);
 			await capturePlanWork(page, name, 'home-empty');
 			if (name === 'iphone') {
