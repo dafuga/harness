@@ -70,7 +70,7 @@
 	.pf-head {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: var(--hx-space-12);
 	}
 	.pf-icon {
 		display: grid;
@@ -78,7 +78,7 @@
 		background: var(--hx-color-surface-raised);
 		flex: 0 0 40px;
 		height: 40px;
-		border-radius: 12px;
+		border-radius: var(--hx-radius-large);
 	}
 	.pf-head :is(h2, button) {
 		flex: 1;
@@ -90,11 +90,11 @@
 		background: transparent;
 		min-width: 0;
 		color: inherit;
-		line-height: 1.25;
+		line-height: var(--hx-style-leading-compact);
 	}
 	.pf-link strong {
 		display: block;
-		font-size: 16px;
+		font-size: var(--hx-type-size-base);
 	}
 	.pf-link::after {
 		content: '';
@@ -103,13 +103,13 @@
 	}
 	.pf-link span {
 		color: var(--hx-color-text-muted);
-		font-size: 13px;
+		font-size: var(--hx-type-size-compact);
 	}
 	.pf-box :global(dl) {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: 8px 20px;
-		font-size: 14px;
+		gap: var(--hx-space-8) var(--hx-space-20);
+		font-size: var(--hx-type-size-sm);
 	}
 	.pf-box :global(dd) {
 		margin: 0;

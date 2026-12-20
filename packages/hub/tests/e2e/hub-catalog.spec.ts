@@ -7,7 +7,7 @@ import { homeClock } from './hub-home-fixture-data';
 import { ada, atlas } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 
-import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json';
+import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 
 const directory = catalogDirectory();

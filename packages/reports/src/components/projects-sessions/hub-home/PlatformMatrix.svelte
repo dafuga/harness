@@ -54,13 +54,13 @@
 		width: 100%;
 		min-width: 560px;
 		border-collapse: collapse;
-		font-size: 14px;
+		font-size: var(--hx-type-size-sm);
 		white-space: nowrap;
 	}
 	.pf-box :is(th, td) {
-		padding: 4px;
+		padding: var(--hx-space-4);
 		text-align: center;
-		border-top: 1px solid var(--hx-color-border);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 	}
 	.pf-box th:first-child {
 		text-align: left;
@@ -75,10 +75,10 @@
 		color: inherit;
 		background: transparent;
 		cursor: pointer;
-		font-weight: 650;
+		font-weight: var(--hx-style-weight-semibold);
 		min-width: 44px;
 		min-height: 34px;
-		border-radius: 9px;
+		border-radius: var(--hx-radius);
 	}
 	.pf-box td button:hover {
 		background: var(--hx-color-surface-raised);

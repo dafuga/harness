@@ -1,16 +1,17 @@
+@import './platforms.css';
 .page-contracts {
 	flex: none;
-	border: 1px dashed var(--hx-color-border-strong);
-	border-radius: 12px;
-	font-size: 13px;
-	line-height: 1.4;
+	border: var(--hx-border-thin) dashed var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-large);
+	font-size: var(--hx-type-size-compact);
+	line-height: var(--hx-style-leading-snug);
 }
 .page-contracts summary {
 	display: flex;
 	align-items: center;
-	gap: 9px;
-	font-weight: 650;
-	padding: 6px 12px;
+	gap: var(--hx-space-9);
+	font-weight: var(--hx-style-weight-semibold);
+	padding: var(--hx-space-6) var(--hx-space-12);
 	cursor: pointer;
 	min-height: 40px;
 	box-sizing: border-box;
@@ -21,43 +22,43 @@
 .page-contracts summary::after {
 	content: '›';
 	margin-left: auto;
-	font-size: 18px;
+	font-size: var(--hx-type-size-lg);
 }
 .page-contracts[open] summary::after {
 	transform: rotate(90deg);
 }
 .page-contracts section {
-	padding: 12px;
-	border-top: 1px solid var(--hx-color-border);
+	padding: var(--hx-space-12);
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
 }
 .page-contracts h3 {
-	margin: 0 0 8px;
-	font-size: 14px;
+	margin: 0 0 var(--hx-space-8);
+	font-size: var(--hx-type-size-sm);
 }
 .page-contracts :is(span, p) {
-	font-weight: 400;
+	font-weight: var(--hx-style-weight-regular);
 	color: var(--hx-color-text-muted);
 }
 .page-contracts .part-buttons {
 	display: flex;
-	gap: 6px;
+	gap: var(--hx-space-6);
 	flex-wrap: wrap;
 }
 .page-contracts button {
-	border: 1px solid var(--hx-color-border);
-	border-radius: 22px;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
 	background: var(--hx-color-surface-raised);
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
 	min-height: 40px;
-	padding: 6px 12px;
+	padding: var(--hx-space-6) var(--hx-space-12);
 }
 .page-contracts button:hover {
 	background: var(--hx-color-selected);
 }
 .page-contracts > button {
-	margin: 0 12px 12px;
+	margin: 0 var(--hx-space-12) var(--hx-space-12);
 }
 @media (max-width: 719px) {
 	.page-contracts summary span {
@@ -79,7 +80,7 @@
 	background: var(--hx-color-surface);
 }
 .contract-sheet::backdrop {
-	background: #0006;
+	background: var(--hx-color-scrim);
 }
 .contract-sheet .hx-detail-panel {
 	width: 100%;
@@ -92,19 +93,19 @@
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 10px 14px;
+		gap: var(--hx-space-10) var(--hx-space-14);
 	}
 	.proj-head [data-action='open-app'] {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		padding: 0 16px;
+		gap: var(--hx-space-6);
+		padding: 0 var(--hx-space-16);
 		min-height: 36px;
 		border: 0;
-		border-radius: 22px;
-		color: var(--oh-on-gold, #191919);
-		background: var(--oh-gold, #f3c33b);
-		font-weight: 600;
+		border-radius: var(--hx-radius-pill);
+		color: var(--hx-color-primary-contrast);
+		background: var(--hx-color-primary);
+		font-weight: var(--hx-style-weight-semibold);
 	}
 	.proj-summary {
 		margin: 0;
@@ -113,20 +114,20 @@
 	.strip {
 		min-width: 0;
 		display: flex;
-		gap: 8px;
+		gap: var(--hx-space-8);
 		overflow-x: auto;
-		padding: 4px;
+		padding: var(--hx-space-4);
 		scrollbar-width: none;
 	}
 	.proj-find,
 	.strip button {
 		color: inherit;
 		font: inherit;
-		font-size: 14px;
+		font-size: var(--hx-type-size-sm);
 		background: var(--oh-card);
-		border: 1px solid var(--oh-line);
-		border-radius: 24px;
-		padding: 0 14px;
+		border: var(--hx-border-thin) solid var(--oh-line);
+		border-radius: var(--hx-radius-pill);
+		padding: 0 var(--hx-space-14);
 		min-height: 44px;
 		min-width: 0;
 	}
@@ -136,9 +137,9 @@
 		min-height: 40px;
 	}
 	.proj-find:focus-visible {
-		border-color: #f3c33b;
-		outline: 2px solid #f3c33b;
-		outline-offset: 1px;
+		border-color: var(--hx-color-primary);
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-1);
 	}
 	@media (max-width: 719px) {
 		.proj-find {
@@ -146,13 +147,13 @@
 			flex: 1 1 100%;
 			margin-inline-start: 0;
 			min-height: 44px;
-			font-size: 16px;
+			font-size: var(--hx-type-size-base);
 		}
 	}
 	.strip button {
 		cursor: pointer;
 		flex-shrink: 0;
-		font-weight: 600;
+		font-weight: var(--hx-style-weight-semibold);
 		min-width: max-content;
 	}
 	.strip button[aria-pressed='true'] {
@@ -162,20 +163,20 @@
 	}
 	.cards {
 		display: grid;
-		gap: 14px;
+		gap: var(--hx-space-14);
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		align-items: start;
 	}
 	.tabs {
 		width: fit-content;
 		max-width: 100%;
-		gap: 2px;
-		border-radius: 25px;
+		gap: var(--hx-space-2);
+		border-radius: var(--hx-radius-pill);
 		background: var(--oh-card);
 	}
 	.tabs button {
-		font-size: 12.5px;
-		padding: 0 clamp(6px, 1vw, 12px);
+		font-size: var(--hx-type-size-personal-caption);
+		padding: 0 clamp(var(--hx-space-6), 1vw, var(--hx-space-12));
 		min-height: 40px;
 		border: none;
 		flex-grow: 1;
@@ -188,76 +189,21 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: var(--hx-space-8);
 	}
 	.filters .tabs {
 		flex: 0 1 auto;
 	}
 	> .filters > button {
 		min-height: 38px;
-		border-radius: 24px;
-		padding: 0 14px;
+		border-radius: var(--hx-radius-pill);
+		padding: 0 var(--hx-space-14);
 		color: inherit;
 		background: var(--oh-card);
-		border: 1px solid var(--oh-line);
+		border: var(--hx-border-thin) solid var(--oh-line);
 	}
 	> .filters > button[aria-pressed='true'] {
 		color: var(--oh-warn);
 		border-color: currentColor;
 	}
-}
-.pf-box {
-	position: relative;
-	min-width: 0;
-	padding: 16px;
-	border: 1px solid var(--hx-color-border);
-	background: var(--oh-card, var(--hx-color-surface));
-	border-radius: 16px;
-}
-.pf-box .pd-pill {
-	padding: 4px 8px;
-	background: var(--hx-color-surface-raised);
-	font-size: 12px;
-	font-weight: 600;
-	border-radius: 20px;
-}
-[data-part='PlatformCard'] {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-}
-[data-part='PlatformCard'] > :is(p, .pf-row) {
-	margin: 0;
-	gap: 6px 14px;
-}
-.pf-box p,
-.pf-box .pf-row {
-	color: var(--hx-color-text-muted);
-	font-size: 13px;
-}
-.pf-box strong {
-	color: var(--hx-color-text, currentColor);
-}
-.pf-box :is(h2, h3) {
-	margin: 0;
-	font-size: 16px;
-}
-.pf-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-	margin: 10px 0;
-}
-.pf-row button {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 7px 12px;
-	border-radius: 20px;
-	border: 1px solid var(--hx-color-border);
-	min-height: 36px;
-}
-.pf-row button[aria-pressed='true'] {
-	background: var(--hx-color-selected);
 }
