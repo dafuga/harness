@@ -34,6 +34,7 @@ import {
 	recheckTrackerRecovery
 } from './trackerSessionHealthRuntime';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
+import { trackerWatchdogWindows } from './trackerWatchdogPort';
 import type { WatchdogSessionHost, WatchdogSessionScan } from './trackerWatchHostSessions.types';
 
 export function watchHostSessions(hosts: WatchdogSessionHost, options: WatchdogSessionScan) {
@@ -114,9 +115,11 @@ async function inspectHostSessions(
 	const { rows, snapshot, launch, settle, waking } = input;
 	recordStartupAlerts(store, snapshot, new WatchdogStartupService());
 	await watchIdleCodexDrafts(store, driver, snapshot, signal);
+	const windows = await trackerWatchdogWindows(driver, signal);
+	signal.throwIfAborted();
 	await applyTrackerSessionHealth(
 		store,
-		readTrackerSessionHealth(store, rows, snapshot.panes, snapshot.now),
+		readTrackerSessionHealth(store, rows, { panes: snapshot.panes, now: snapshot.now, windows }),
 		{
 			now: snapshot.now,
 			items: rows,

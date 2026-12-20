@@ -46,7 +46,7 @@ export async function verifyOperatorStopRetainsHoldWithoutRetro(itemId: string) 
 	const rows = spokeItems.list();
 	await applyTrackerSessionHealth(
 		spoke,
-		readTrackerSessionHealth(spoke, rows, [], now),
+		readTrackerSessionHealth(spoke, rows, { panes: [], now }),
 		{ now, items: rows },
 		new AbortController().signal
 	);

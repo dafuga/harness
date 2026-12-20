@@ -21,27 +21,27 @@ import { flagRecoveryError, recoverTrackerSession } from './trackerSessionRecove
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type {
 	TrackerSessionHealthIssue,
+	TrackerSessionHealthReadInput,
 	TrackerWatchdogLaunch
 } from './trackerSessionHealth.types';
+import { trackerWatchdogWindows } from './trackerWatchdogPort';
 
 const healthKinds = new Set(['missing', 'launch-stuck', 'orphan', 'finished']);
 
 export function readTrackerSessionHealth(
 	store: TrackerPersistenceService,
 	items: readonly TrackerItem[],
-	panes: readonly WatchdogPane[],
-	now: number
+	snapshot: TrackerSessionHealthReadInput
 ) {
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	const clocks = store.database.prepare('SELECT clocks FROM items WHERE id = ?');
 	const links = store.database.prepare('SELECT v FROM meta WHERE k GLOB ?');
 	return trackerSessionHealth({
-		judgedByRun: runJudgedPanes(store, panes, now),
+		...snapshot,
+		judgedByRun: runJudgedPanes(store, snapshot.panes, snapshot.now),
 		host: store.node,
-		now,
 		reportUnassigned: store.node === 'daniel-primary-mbp',
 		items,
-		panes,
 		runs: (id) => runs.list({ itemId: id }),
 		scheduleAt(id) {
 			const row = clocks.get(id) as { clocks: string } | undefined;
@@ -230,8 +230,9 @@ export async function recheckTrackerRecovery(
 	const panes = await (driver.inventory?.(signal) ?? driver.scan(signal));
 	signal.throwIfAborted();
 	if (!panes) return { status: 'ignored', reason: 'tmux inventory unavailable' } as const;
+	const windows = await trackerWatchdogWindows(driver, signal);
 	const current = repository.getStored(item.id);
-	const issue = readTrackerSessionHealth(store, [current], panes, now).find(
+	const issue = readTrackerSessionHealth(store, [current], { panes, now, windows }).find(
 		({ item_id }) => item_id === item.id
 	);
 	if (current.auto !== item.auto || issue?.kind !== 'missing' || !issue.recover)
