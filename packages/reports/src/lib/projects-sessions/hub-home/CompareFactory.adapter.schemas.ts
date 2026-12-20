@@ -1,9 +1,13 @@
 import { z } from 'zod';
-import type {
-	CompareCommentInput,
-	CompareFactoryErrorCode,
-	ComparePrototypeVersionInput
-} from './CompareFactory.types';
+import type { CompareFactoryErrorCode, ComparePrototypeVersionInput } from './CompareFactory.types';
+
+export {
+	COMMENT_TASK_RECEIPT_SCHEMA,
+	COMMENT_VERSION_EVIDENCE_SCHEMA,
+	COMMENTS_LIST_SCHEMA,
+	extractCompareComments,
+	mapCompareComments
+} from './CompareFactory.adapter.receipts';
 
 const SHA256_HEX = z.string().regex(/^[a-f0-9]{64}$/);
 const HEALTH_ENUM = z.enum(['healthy', 'degraded', 'unhealthy', 'asleep', 'not-live', 'unknown']);
@@ -68,40 +72,6 @@ export const BUILD_OPEN_INTENT_SCHEMA = z.object({
 		liveCall: z.literal(false),
 		executedProductionAction: z.literal(false)
 	})
-});
-
-/** Real CommentsServerFactory GET /api/projects/[project]/comments envelope. */
-export const COMMENTS_LIST_SCHEMA = z.object({
-	comments: z.array(
-		z.object({
-			id: z.string().trim().min(1),
-			projectId: z.string().trim().min(1).optional(),
-			partId: z.string().optional(),
-			pageId: z.string().optional(),
-			versionId: z.string().optional(),
-			authorId: z.string().optional(),
-			authorKind: z.enum(['person', 'agent']).optional(),
-			body: z.string().optional(),
-			revision: z.string().optional(),
-			visible: z.boolean().optional(),
-			createdAt: z.string().optional(),
-			status: z.enum([
-				'waiting',
-				'work',
-				'working',
-				'updated',
-				'answered',
-				'done',
-				'ok',
-				'resolved'
-			]),
-			comparedWith: z.string().nullable().optional(),
-			readyVersion: z.string().nullable().optional(),
-			finalVersion: z.string().nullable().optional(),
-			waitingForOk: z.boolean().optional()
-		})
-	),
-	replies: z.array(z.unknown()).optional()
 });
 
 /** Exact GET /api/prototypes/imports?project=<slug>&history=1 schema aligned with 90qx8d. */
@@ -174,20 +144,4 @@ export function mapPrototypeHistory(
 			}
 		]
 	};
-}
-
-export function mapCompareComments(raw: unknown): readonly CompareCommentInput[] {
-	const parsed = COMMENTS_LIST_SCHEMA.safeParse(raw);
-	if (!parsed.success) return [];
-	return parsed.data.comments
-		.filter((c) => c.visible !== false)
-		.map((c) => ({
-			id: c.id,
-			status: c.status,
-			comparedWith: c.comparedWith ?? null,
-			readyVersion: c.readyVersion ?? null,
-			finalVersion: c.finalVersion ?? null,
-			version: c.versionId ?? null,
-			waitingForOk: c.waitingForOk
-		}));
 }

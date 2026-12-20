@@ -9,7 +9,15 @@ import {
 	openCompareBuild
 } from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter';
 import type { CompareSourcesLoadResult } from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.types';
-import type { CompareKey } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
+import {
+	hasActiveCompareComments,
+	refreshCompareSources,
+	watchCompareSources
+} from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.refresh';
+import type {
+	CompareCommentInput,
+	CompareKey
+} from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 import { readProjectApps } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
@@ -18,11 +26,28 @@ import type { AppEnvironmentItem } from './BrowserBar.types';
 export type Sources = Extract<CompareSourcesLoadResult, { ok: true }>;
 export type Reference = { review: Review } | { environment: AppEnvironmentItem; secure: boolean };
 
+export { hasActiveCompareComments };
+
+export const selectActiveCompareComment = (
+	source: Sources,
+	activeCommentId?: string | null
+): CompareCommentInput | null =>
+	(activeCommentId
+		? source.comments.find((c) => c.id === activeCommentId)
+		: source.comments.find((c) => Boolean(c.comparedWith))) ?? null;
+export const refreshComparison = refreshCompareSources;
+export const watchComparisonRefresh = watchCompareSources;
+
 export function projectComparison(
 	source: Sources,
 	rightKey: CompareKey,
 	leftKey: CompareKey | null,
-	{ sync, page, override }: { sync: boolean; page: string; override?: number }
+	{
+		sync,
+		page,
+		override,
+		activeCommentId
+	}: { sync: boolean; page: string; override?: number; activeCommentId?: string | null }
 ) {
 	const current = [{ name: page }];
 	const withPages = <T extends { pages?: readonly { name: string }[] }>(row: T) => ({
@@ -43,33 +68,50 @@ export function projectComparison(
 		environments: source.environments.map(withPages),
 		builds: source.builds.map(withPages),
 		prototypeVersions: available.map(withPages),
-		comments: source.comments
+		comments: source.comments,
+		activeCommentId
 	});
+}
+
+async function loadNativeComparison(
+	projectId: string,
+	slug: string,
+	native: PrototypeRevisionRequest,
+	signal?: AbortSignal
+): Promise<Sources | null> {
+	const history = await new PrototypesFactory().listImportRevisions(slug, native);
+	if (signal?.aborted) return null;
+	const mapped = mapPrototypeHistory(history);
+	if (!mapped) return null;
+	return {
+		ok: true,
+		projectId,
+		revision: mapped.latestRevision,
+		buildsRevision: null,
+		builds: [],
+		environments: [],
+		comments: [],
+		prototypeVersions: mapped.versions
+	};
 }
 
 export async function loadComparison(
 	projectId: string,
 	slug = projectId,
-	native?: PrototypeRevisionRequest
+	native?: PrototypeRevisionRequest,
+	options?: { readonly refresh?: boolean; readonly signal?: AbortSignal }
 ): Promise<Sources | null> {
+	const signal = options?.signal;
+	if (signal?.aborted) return null;
 	try {
-		if (!native) {
-			const result = await readCompareSources({ projectId, prototypeProjectSlug: slug });
-			return result.ok ? result : null;
-		}
-		const history = await new PrototypesFactory().listImportRevisions(slug, native);
-		const mapped = mapPrototypeHistory(history);
-		if (!mapped) return null;
-		return {
-			ok: true,
+		if (native) return await loadNativeComparison(projectId, slug, native, signal);
+		const result = await readCompareSources({
 			projectId,
-			revision: mapped.latestRevision,
-			buildsRevision: null,
-			builds: [],
-			environments: [],
-			comments: [],
-			prototypeVersions: mapped.versions
-		};
+			prototypeProjectSlug: slug,
+			refresh: options?.refresh,
+			signal
+		});
+		return result.ok ? result : null;
 	} catch {
 		return null;
 	}
