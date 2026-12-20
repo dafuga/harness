@@ -4,11 +4,7 @@ import type {
 	AgentControlResult
 } from './agentControlStore.types';
 
-export type {
-	AgentControlCommand,
-	AgentControlReceipt,
-	AgentControlResult
-} from './agentControlStore.types';
+export type { AgentControlCommand, AgentControlReceipt, AgentControlResult };
 
 export function ensureAgentControlSchema(sql: SqlStorage): void {
 	sql.exec(`CREATE TABLE IF NOT EXISTS agent_controls(
@@ -79,10 +75,7 @@ function runState(sql: SqlStorage, key: string, revision: unknown) {
 		.exec<{
 			position: number;
 			status: string;
-		}>(
-			'SELECT position,status FROM agent_controls WHERE run_key=? ORDER BY position DESC LIMIT 1',
-			key
-		)
+		}>('SELECT position,status FROM agent_controls WHERE run_key=? ORDER BY position DESC LIMIT 1', key)
 		.toArray()[0];
 	const next = latest ? latest.position + Number(latest.status !== 'pending') : 0;
 	const position = revision === undefined ? next : revision;
@@ -91,10 +84,7 @@ function runState(sql: SqlStorage, key: string, revision: unknown) {
 	const applied = sql
 		.exec<{
 			action: string;
-		}>(
-			"SELECT action FROM agent_controls WHERE run_key=? AND status='applied' ORDER BY position DESC LIMIT 1",
-			key
-		)
+		}>("SELECT action FROM agent_controls WHERE run_key=? AND status='applied' ORDER BY position DESC LIMIT 1", key)
 		.toArray()[0];
 	const pending = latest?.status === 'pending' && latest.position === position;
 	return { key, position, paused: applied?.action === 'pause', pending };
@@ -105,8 +95,11 @@ function currentRun(sql: SqlStorage, host: string, run: string | number, project
 	if (!payload || payload.project !== project) return null;
 	if (payload.state !== 'running' || payload.ended_at != null) return null;
 	if (typeof payload.item_id !== 'string' || !payload.item_id.trim()) return null;
-	const key = JSON.stringify([host, payload.id, payload.item_id, payload.started_at]);
-	return runState(sql, key, payload.revision);
+	const { item_id: itemId, started_at: startedAt } = payload;
+	if (!Number.isSafeInteger(startedAt) || startedAt <= 0) return null;
+	const key = JSON.stringify([host, payload.id, itemId, startedAt]);
+	const state = runState(sql, key, payload.revision);
+	return state && { ...state, itemId, startedAt };
 }
 
 export function readAgentControlState(
@@ -121,9 +114,9 @@ export function readAgentControlState(
 	return { position, paused, pending };
 }
 
-function pendingKey(sql: SqlStorage, receipt: AgentControlReceipt) {
+function pendingRun(sql: SqlStorage, receipt: AgentControlReceipt) {
 	const state = currentRun(sql, receipt.host, receipt.run, receipt.project);
-	return state?.pending && state.position === receipt.position ? state.key : null;
+	return state?.pending && state.position === receipt.position ? state : null;
 }
 
 // Serialize across actors. Only one command can own the current revision.
@@ -157,17 +150,23 @@ export function reserveAgentControl(
 	});
 }
 
-export function pollAgentControls(sql: SqlStorage, host: string): AgentControlReceipt[] {
+export function pollAgentControls(sql: SqlStorage, host: string) {
 	return sql
 		.exec<AgentControlReceipt & { run_key: string }>(
 			`SELECT ${fields}, run_key FROM agent_controls WHERE host=? AND status='pending' ORDER BY position, rowid`,
 			host
 		)
 		.toArray()
-		.flatMap(({ run_key, ...receipt }) => (pendingKey(sql, receipt) === run_key ? [receipt] : []));
+		.flatMap(({ run_key, ...receipt }) => {
+			const state = pendingRun(sql, receipt);
+			if (!state || state.key !== run_key) return [];
+			return [{ ...receipt, itemId: state.itemId, startedAt: state.startedAt }];
+		});
 }
 
 function validResult(host: string, result: AgentControlResult) {
+	if (typeof result.itemId !== 'string' || !result.itemId.trim()) return false;
+	if (!Number.isSafeInteger(result.startedAt) || result.startedAt <= 0) return false;
 	return valid(result) && host === result.host && ['applied', 'failed'].includes(result.status);
 }
 
@@ -180,9 +179,18 @@ export function submitAgentControlResult(
 	if (!validResult(host, result)) return null;
 	return storage.transactionSync(() => {
 		const { sql } = storage;
-		const { actor, project, requestId, status } = result;
-		const prior = readAgentControl(sql, actor, project, requestId);
-		if (!prior || !matches(prior, result)) return null;
+		const { actor, project, requestId, status, itemId, startedAt } = result;
+		const key = JSON.stringify([host, Number(result.run), itemId, startedAt]);
+		const prior = sql
+			.exec<AgentControlReceipt>(
+				`SELECT ${fields} FROM agent_controls WHERE run_key=? AND position=?`,
+				key,
+				result.position
+			)
+			.toArray()[0];
+		if (prior?.actor !== actor || prior.project !== project || prior.requestId !== requestId)
+			return null;
+		if (!matches(prior, result)) return null;
 		if (prior.status !== 'pending') return prior.status === status ? prior : null;
 		return complete(sql, prior, status);
 	});
@@ -194,7 +202,7 @@ function complete(
 	status: AgentControlResult['status']
 ) {
 	const { actor, project, requestId } = prior;
-	const key = pendingKey(sql, prior);
+	const key = pendingRun(sql, prior)?.key;
 	if (!key) return null;
 	const update = sql.exec(
 		'UPDATE agent_controls SET status=? WHERE actor=? AND project=? AND requestId=? AND run_key=?',

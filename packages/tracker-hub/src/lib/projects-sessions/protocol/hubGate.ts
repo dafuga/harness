@@ -52,7 +52,9 @@ export async function forwardVerified(
 		if ('refused' in decision) return decision.refused;
 		const headers = forwardedHeaders(request, decision);
 		const response = await object().fetch(new Request(request, { headers, body }));
-		return await checkCloudResponse(request, env, response, decision.key);
+		const checked = await checkCloudResponse(request, env, response, decision.key);
+		if (!checked.ok || pathAndQuery.split('?')[0] !== '/sync/agent-controls/poll') return checked;
+		return await signControlPoll(checked, env, decision.key, { request, body });
 	} catch (error) {
 		return hubErrorResponse(request, error);
 	}
@@ -169,4 +171,27 @@ async function checkCloudResponse(
 	if (current && (await secretFingerprint(current.secret)) === key) return response;
 	await response.body?.cancel();
 	return trackerHubResponse(401, { error: 'unauthorized' });
+}
+
+// Only the gate has current node bindings. Bind the reply to this exact signed poll.
+async function signControlPoll(
+	response: Response,
+	env: TrackerHubEnv,
+	key: string,
+	{ request, body: poll }: { request: Request; body?: string }
+) {
+	const peer = request.headers.get('x-tracker-node') ?? '';
+	const secret = findNodeSecret(env, peer);
+	if (!poll || !secret || (await secretFingerprint(secret)) !== key)
+		return trackerHubResponse(401, { error: 'unauthorized' });
+	const auth = new TrackerSyncAuth(secret);
+	const { commands } = await response.json<{ commands: unknown[] }>();
+	const signature = await auth.authorizationHeader({
+		method: 'RESPONSE',
+		pathAndQuery: rawPathAndQuery(request.url),
+		body: JSON.stringify([peer, poll, commands])
+	});
+	const headers = new Headers(response.headers);
+	headers.delete('content-length');
+	return new Response(JSON.stringify({ commands, signature }), { headers });
 }
