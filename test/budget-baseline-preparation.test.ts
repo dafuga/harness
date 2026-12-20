@@ -1,6 +1,6 @@
 import type { Refusal } from './budget-baseline-preparation.test.types';
 import { existsSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, inject, test } from 'vitest';
 import { baselineRepo, type VerifyOutcome, type VerifyRepo } from './support/verifyRepo';
 
 /** Prepares a baseline, keeping each actual verification; `starve` empties the second one. */
@@ -56,5 +56,26 @@ test('a valid prepared baseline is returned once its second verification passed'
 		expect('returned' in result ? result.returned.root : undefined).toBe(seen.repo?.root);
 	} finally {
 		await seen.repo?.dispose();
+	}
+}, 180_000);
+
+test('default baselines have independent Git state and files even after their creator exits', async () => {
+	const first = await baselineRepo();
+	const head = await first.git(['rev-parse', 'HEAD^{tree}']);
+	try {
+		await first.write('unique.txt', 'first only');
+		await first.commit('feat: private change');
+	} finally {
+		await first.dispose();
+	}
+	const next = await baselineRepo();
+	try {
+		expect(await next.git(['rev-parse', 'HEAD^{tree}'])).toBe(head);
+		const seed = inject('verifiedFixtureDirectory');
+		if (seed) expect(existsSync(seed + '/demo/.git')).toBe(true);
+		expect(existsSync(next.root + '/unique.txt')).toBe(false);
+		expect(await next.git(['status', '--porcelain'])).toBe('');
+	} finally {
+		await next.dispose();
 	}
 }, 180_000);

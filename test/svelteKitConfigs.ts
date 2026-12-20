@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import type { TestProject } from 'vitest/node';
+import { tmpdir } from 'node:os';
+import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** The config `svelte-kit sync` writes; a SvelteKit package's tsconfig.json extends it. */
@@ -23,11 +25,22 @@ export function unsyncedKitPackages(root: string): string[] {
 }
 
 /** Vitest global setup: generates each missing SvelteKit config once, before collection. */
-export default function setup(): void {
+export default function setup(project: TestProject) {
 	const root = resolve(import.meta.dirname, '..');
 	for (const name of unsyncedKitPackages(root)) {
 		const cwd = join(root, 'packages', name);
 		const synced = spawnSync('bun', ['run', 'svelte-kit', 'sync'], { cwd, stdio: 'inherit' });
 		if (synced.status !== 0) throw new Error(`svelte-kit sync failed in packages/${name}`);
 	}
+
+	// Never carry a verified fixture across runs, watch edits or evidence captures.
+	if (
+		project.config.watch ||
+		process.env.HARNESS_EVIDENCE_DIR ||
+		process.env.HARNESS_RUNTIME_PROFILE_DIR
+	)
+		return undefined;
+	const directory = mkdtempSync(join(tmpdir(), 'harness-verified-seed-'));
+	project.provide('verifiedFixtureDirectory', directory);
+	return () => rmSync(directory, { recursive: true, force: true });
 }

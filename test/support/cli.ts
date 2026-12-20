@@ -6,7 +6,7 @@ import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const cliPath = join(repoRoot, 'src/index.ts');
+const cliPath = join(repoRoot, 'src/cli/index.ts');
 
 /** What `harness verify` gives a check; a command under test must not inherit it by accident. */
 const verificationContext = [

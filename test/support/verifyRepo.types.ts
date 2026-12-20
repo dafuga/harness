@@ -21,3 +21,9 @@ export interface VerifyRepo extends UnitProject {
 	run(args: string[], env?: Record<string, string>): Promise<CommandResult>;
 	dispose(): Promise<void>;
 }
+
+declare module 'vitest' {
+	interface ProvidedContext {
+		verifiedFixtureDirectory?: string;
+	}
+}

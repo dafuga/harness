@@ -90,13 +90,34 @@ test('recognizes a passed evidence-branch record as a warning signal for its uni
 		await mkdir(join(root, 'records/commit/record'), { recursive: true });
 		await writeFile(
 			record,
-			JSON.stringify({ status: 'passed', components: [{ unit: 'unit.feature' }] })
+			JSON.stringify({
+				status: 'passed',
+				components: [{ unit: 'unit.feature' }, { unit: 'unit+second' }]
+			})
 		);
 		git('add', 'records');
 		git('commit', '-q', '-m', 'fixture');
-		expect(verifiedUnitsInHistory(root, new Set(['unit.feature']))).toEqual(
-			new Set(['unit.feature'])
-		);
+		expect(
+			verifiedUnitsInHistory(root, new Set(['unit.feature', 'unit+second', 'unitXfeature']))
+		).toEqual(new Set(['unit.feature', 'unit+second']));
 		expect(verifiedUnitsInHistory(root, new Set(['unit.unknown']))).toEqual(new Set());
+	});
+});
+
+test('one completed trace can link multiple planned documents and each report sees fresh evidence', async () => {
+	await withTempDir('feature-status-trace-', async (root) => {
+		const paths = ['one', 'two'].map((name) => 'specification/features/planned/' + name + '.md');
+		const loop = join(root, 'specification/loops/shared');
+		await mkdir(loop, { recursive: true });
+		await mkdir(join(root, 'specification/features/planned'), { recursive: true });
+		for (const path of paths) await writeFile(join(root, path), metadata('planned'));
+		await writeFile(join(loop, 'trace.ndjson'), paths.join('\n'));
+		const file = join(loop, 'loop.json');
+		await writeFile(file, JSON.stringify({ steps: [{ status: 'complete' }] }));
+		expect(featureStatusReport(root, new Set()).stalePlanned).toEqual(
+			paths.map((path) => ({ path, reasons: ['complete loop specification/loops/shared'] }))
+		);
+		await writeFile(file, JSON.stringify({ steps: [{ status: 'pending' }] }));
+		expect(featureStatusReport(root, new Set()).stalePlanned).toEqual([]);
 	});
 });

@@ -1,0 +1,47 @@
+{
+	"name": "70v4h3-stages",
+	"goal": "Measure one, ten and all suites against their lower bounds with unchanged assertions and a green release under ten minutes.",
+	"createdAt": "2026-12-20T20:02:18.697Z",
+	"updatedAt": "2026-12-20T20:13:17.007Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:02:54.857Z",
+			"evidence": "Tracker 70v4h3 PLAN and stage notes specify pins, timing floors, counts and <600s full green."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:13:15.372Z",
+			"evidence": "Use the CLI entry shared by dev and build, copy only successfully verified default repositories inside a single Vitest run, and scan loop and Git evidence once per report."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:13:17.007Z",
+			"evidence": "35/35 across 8 files with two workers. Default baseline mutation isolation, extended fixture failure retention, matching multiple documents and exact unit names. Paired 1 and 10 file E2E timings on Tracker."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
