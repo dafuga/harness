@@ -62,7 +62,7 @@ test(
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			// Harness verifies a Git-free export. Stage its real Hub inputs at a full revision.
-			for (const source of ['packages/hub/src/built', 'packages/reports/src/lib/styles']) {
+			for (const source of ['packages/hub/src', 'packages/reports/src/lib/styles']) {
 				await cp(source, join(root, source), { recursive: true });
 			}
 			git('add', 'packages');

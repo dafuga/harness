@@ -5,7 +5,6 @@ import type { AST } from 'svelte/compiler';
 import { z } from 'zod';
 import { loadStepExport } from './factoryBuildCode';
 import { scriptedFactoryDeps } from './factoryBuildDeps';
-import { unwiredOutsideActions } from './factoryRunAdapterRegistry';
 import type { FactoryCallFactoryRequest } from './factoryRun.types';
 
 function coded(code: string, message: string): Error {
@@ -28,6 +27,7 @@ async function checkAdapterUsage(
 	declaredActions: string[],
 	outputs: string[]
 ): Promise<void> {
+	const { unwiredOutsideActions } = await import('./factoryRunAdapterRegistry');
 	const unwired = unwiredOutsideActions(declaredActions);
 	if (unwired.length > 0) {
 		throw coded('E_MISSING_ADAPTER', `missing adapter ${unwired.join(', ')}`);
