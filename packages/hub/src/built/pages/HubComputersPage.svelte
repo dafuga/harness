@@ -23,7 +23,6 @@
 		computers = [],
 		loading = false,
 		errorMessage = null,
-		errorCode = null,
 		pendingComputerId = null,
 		pendingAction = null,
 		summary = null,
@@ -72,8 +71,8 @@
 	</header>
 
 	{#if errorMessage}
-		<div class="hx-notice" role="alert" data-error-code={errorCode ?? undefined}>
-			<span>{#if errorCode}<strong>{errorCode}: </strong>{/if}{errorMessage}</span>
+		<div class="hx-notice" role="alert">
+			<span>{errorMessage}</span>
 			{#if onRefresh}
 				<button type="button" class="hx-btn" disabled={loading} onclick={() => onRefresh?.()}>
 					{loading ? 'Retrying…' : 'Retry'}

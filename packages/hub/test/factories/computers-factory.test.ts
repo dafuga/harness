@@ -7,6 +7,9 @@ import {
 	determineAvailability,
 	fetchComputers,
 	fromHomeComputers,
+	isAuthDenied,
+	isGatewayUnavailable,
+	plainComputerError,
 	prepareControlIntent,
 	projectWhatRuns,
 	sendComputerModeIntent,
@@ -176,40 +179,29 @@ test('fetchComputers and sendComputerModeIntent match PR #2614 wire contracts wi
 	});
 
 	const denied = await fetchComputers({ fetcher: mockFetch });
-	expect(denied).toMatchObject({
-		ok: false,
-		error: { code: 'REVOKED_KEY', message: 'Key cancelled' }
-	});
+	expect(denied).toMatchObject({ ok: false, error: { code: 'REVOKED_KEY', status: 401 } });
+});
+
+test('fetchComputers separates unauthorized, forbidden and missing gateway without raw codes', async () => {
+	const reply = (status: number, body: Record<string, unknown>) =>
+		fetchComputers({ fetcher: (async () => new Response(JSON.stringify(body), { status })) as typeof fetch });
+	const unauth = await reply(401, { ok: false, code: 'UNAUTHORIZED', error: 'Auth required' });
+	const forbid = await reply(403, { ok: false, code: 'UNAUTHORIZED', error: 'Owner required' });
+	const noGw = await reply(503, { ok: false, code: 'COMPUTER_OFFLINE', error: 'No gateway' });
+	expect([isAuthDenied(unauth.error), isGatewayUnavailable(unauth.error)]).toEqual([true, false]);
+	expect([isAuthDenied(forbid.error), isGatewayUnavailable(forbid.error)]).toEqual([true, false]);
+	expect([isAuthDenied(noGw.error), isGatewayUnavailable(noGw.error)]).toEqual([false, true]);
+	expect(plainComputerError(unauth.error)).toBe('Sign in to view computers.');
+	expect(plainComputerError(forbid.error)).toBe('Only the workspace owner can view computers.');
+	expect(plainComputerError({ code: 'PAUSE_NOT_DELIVERED', status: 503 })).not.toContain('PAUSE_NOT_DELIVERED');
 });
 
 test('sendComputerModeIntent surfaces conflicts and delivery failures cleanly', async () => {
 	const conflictFetch = (async () =>
-		new Response(
-			JSON.stringify({
-				ok: false,
-				code: 'REVISION_CONFLICT',
-				error: 'Stale revision',
-				mode: 'paused',
-				revision: 9
-			}),
-			{ status: 409 }
-		)) as typeof fetch;
-	const conflict = await sendComputerModeIntent(
-		{ computerId: 'dcnuc3', project: 'harness', mode: 'resume', revision: 4, requestId: 'r-c' },
-		{ fetcher: conflictFetch }
-	);
-	expect(conflict).toEqual({
-		ok: false,
-		status: 409,
-		code: 'REVISION_CONFLICT',
-		error: 'Stale revision',
-		mode: 'paused',
-		revision: 9
-	});
-
-	const offlineFetch = (async () => {
-		throw new Error('network down');
-	}) as typeof fetch;
+		new Response(JSON.stringify({ ok: false, code: 'REVISION_CONFLICT', error: 'Stale revision', mode: 'paused', revision: 9 }), { status: 409 })) as typeof fetch;
+	const conflict = await sendComputerModeIntent({ computerId: 'dcnuc3', project: 'harness', mode: 'resume', revision: 4, requestId: 'r-c' }, { fetcher: conflictFetch });
+	expect(conflict).toEqual({ ok: false, status: 409, code: 'REVISION_CONFLICT', error: 'Stale revision', mode: 'paused', revision: 9 });
+	const offlineFetch = (async () => { throw new Error('network down'); }) as typeof fetch;
 	const deliveryFail = await sendComputerModeIntent(
 		{ computerId: 'dcnuc3', project: 'harness', mode: 'pause', revision: 9, requestId: 'r-d' },
 		{ fetcher: offlineFetch }

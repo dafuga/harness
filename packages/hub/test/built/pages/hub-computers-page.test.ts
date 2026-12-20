@@ -48,8 +48,7 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 	const withError = render(HubComputersPage, {
 		props: {
 			computers: example.computers,
-			errorCode: 'PAUSE_NOT_DELIVERED',
-			errorMessage: 'Could not reach dcnuc3.',
+			errorMessage: 'Could not reach that computer. Showing its last confirmed state.',
 			pendingComputerId: 'daniel-primary-mbp',
 			pendingAction: 'pause',
 			onRefresh: () => {},
@@ -57,8 +56,9 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 		}
 	}).body;
 	expect(withError).toContain('role="alert"');
-	expect(withError).toContain('PAUSE_NOT_DELIVERED');
-	expect(withError).toContain('Could not reach dcnuc3.');
+	expect(withError).toContain('Could not reach that computer. Showing its last confirmed state.');
+	expect(withError).not.toContain('PAUSE_NOT_DELIVERED');
+	expect(withError).not.toContain('data-error-code');
 	expect(withError).toContain('Retry');
 	expect(withError).toContain('Pause…');
 	expect(withError).toContain('daniel-primary-mbp');

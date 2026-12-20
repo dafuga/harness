@@ -4,7 +4,6 @@ export interface HubComputersPageProps {
 	computers?: readonly ComputerCard[];
 	loading?: boolean;
 	errorMessage?: string | null;
-	errorCode?: string | null;
 	pendingComputerId?: string | null;
 	pendingAction?: ComputerModeAction | null;
 	summary?: string | null;

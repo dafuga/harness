@@ -1,8 +1,8 @@
 import type {
 	ComputerCard, ComputerLoadMetrics, ComputerModeAction, ComputerModeDecision,
 	ComputerModeErrorCode, ComputerModeIntent, ComputerOperatingMode, ComputerProjectionRow,
-	ComputersClientOptions, ComputersListResult, ComputerStatusLabel, ComputerWorkloadSummary,
-	HomeComputerInput
+	ComputersClientOptions, ComputersListError, ComputersListResult, ComputerStatusLabel,
+	ComputerWorkloadSummary, HomeComputerInput
 } from './ComputersFactory.types';
 
 export const LOAD_WARNING_THRESHOLD = 85;
@@ -162,28 +162,42 @@ function readErrorPayload(body: unknown, status: number): ComputerModeDecision {
 	};
 }
 
-function toListResult(ok: boolean, body: unknown): ComputersListResult {
-	const rec = ((body && typeof body === 'object' ? body : {}) as {
-		ok?: boolean; computers?: ComputerProjectionRow[]; code?: ComputerModeErrorCode; error?: string;
-	});
-	if (!ok || !rec.ok || !Array.isArray(rec.computers)) {
-		return {
-			ok: false, computers: [], counts: countByStatus([]),
-			error: { code: rec.code ?? 'UNAUTHORIZED', message: rec.error ?? 'Could not load computers.' }
-		};
-	}
+const ERROR_TEXT: Record<ComputerModeErrorCode, string> = {
+	UNAUTHORIZED: 'You do not have access to computers.',
+	REVOKED_KEY: 'Your access key is no longer valid. Sign in again.',
+	UNKNOWN_COMPUTER: 'That computer is no longer registered.',
+	INVALID_REQUEST: 'That action is not available right now.',
+	IDEMPOTENCY_CONFLICT: 'That request conflicted with an earlier change. Try again.',
+	REVISION_CONFLICT: 'This computer changed. Refreshing its state.',
+	COMPUTER_DRAINING: 'This computer is draining and takes no new work.',
+	COMPUTER_PAUSED: 'This computer is paused.',
+	PAUSE_NOT_DELIVERED: 'Could not reach that computer. Showing its last confirmed state.',
+	COMPUTER_OFFLINE: 'Could not reach the computers service.'
+};
+export const isGatewayUnavailable = (err?: ComputersListError | null) =>
+	err?.status === 503 && err.code === 'COMPUTER_OFFLINE';
+export const isAuthDenied = (err?: ComputersListError | null) =>
+	err?.status === 401 || err?.status === 403 || err?.code === 'UNAUTHORIZED' || err?.code === 'REVOKED_KEY';
+export function plainComputerError(err?: { code?: ComputerModeErrorCode; status?: number } | null): string {
+	if (err?.status === 401) return 'Sign in to view computers.';
+	if (err?.status === 403) return 'Only the workspace owner can view computers.';
+	return (err?.code && ERROR_TEXT[err.code]) || 'Could not load computers right now.';
+}
+function toListResult(ok: boolean, status: number, body: unknown): ComputersListResult {
+	const rec = ((body && typeof body === 'object' ? body : {}) as { ok?: boolean; computers?: ComputerProjectionRow[]; code?: ComputerModeErrorCode; error?: string });
+	if (!ok || !rec.ok || !Array.isArray(rec.computers))
+		return { ok: false, computers: [], counts: countByStatus([]), error: { code: rec.code ?? 'UNAUTHORIZED', message: rec.error ?? 'Could not load computers.', status } };
 	const computers = assembleComputerCards(rec.computers);
 	return { ok: true, computers, counts: countByStatus(computers) };
 }
-
 export async function fetchComputers(options: ComputersClientOptions = {}, project?: string): Promise<ComputersListResult> {
 	const root = (options.baseUrl ?? '').replace(/\/$/, '');
 	const q = project?.trim() ? `?project=${encodeURIComponent(project.trim())}` : '';
 	try {
 		const res = await (options.fetcher ?? fetch)(`${root}/api/computers${q}`, { headers: { accept: 'application/json' } });
-		return toListResult(res.ok, await res.json().catch(() => null));
+		return toListResult(res.ok, res.status, await res.json().catch(() => null));
 	} catch {
-		return { ok: false, computers: [], counts: countByStatus([]), error: { code: 'COMPUTER_OFFLINE', message: 'Could not reach the Hub server.' } };
+		return { ok: false, computers: [], counts: countByStatus([]), error: { code: 'COMPUTER_OFFLINE', message: 'Could not reach the Hub server.', status: 0 } };
 	}
 }
 

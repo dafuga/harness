@@ -148,11 +148,17 @@ export interface ComputerModeDecisionFailure {
 
 export type ComputerModeDecision = ComputerModeDecisionSuccess | ComputerModeDecisionFailure;
 
+export interface ComputersListError {
+	code: ComputerModeErrorCode;
+	message: string;
+	status?: number;
+}
+
 export interface ComputersListResult {
 	ok: boolean;
 	computers: ComputerCard[];
 	counts: Record<ComputerStatusLabel, number>;
-	error?: { code: ComputerModeErrorCode; message: string };
+	error?: ComputersListError;
 }
 
 export interface ComputersClientOptions {

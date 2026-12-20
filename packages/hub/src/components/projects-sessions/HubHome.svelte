@@ -34,16 +34,14 @@
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
-	import { fetchComputers, prepareControlIntent, sendComputerModeIntent } from '../../lib/factories/ComputersFactory';
-	import type { ComputerCard, ComputerModeAction, ComputerModeErrorCode } from '../../lib/factories/ComputersFactory.types';
+	import { fetchComputers, fromHomeComputers, isAuthDenied, isGatewayUnavailable, plainComputerError, prepareControlIntent, sendComputerModeIntent } from '../../lib/factories/ComputersFactory';
+	import type { ComputerCard, ComputerModeAction, ComputersListError } from '../../lib/factories/ComputersFactory.types';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session, projects } = browserContext();
-	const initialPage = $derived(
-		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
-	);
+	const initialPage = $derived((page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage);
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
 	const cosChat = homeCosChat()!;
@@ -54,8 +52,9 @@
 	let projectSnapshots = $state<Record<string, ProjectSnapshot>>({});
 	const projectFlights = new SvelteMap<string, Promise<ProjectSnapshot>>();
 	let projectError = $state(false);
-	let computersState = $state<{ actor?: string; rows: ComputerCard[]; loading: boolean; error: { code: ComputerModeErrorCode; message: string } | null }>({ rows: [], loading: false, error: null });
+	let computersState = $state<{ actor?: string; rows: ComputerCard[]; loading: boolean; error: ComputersListError | null; fallback: boolean }>({ rows: [], loading: false, error: null, fallback: false });
 	let computerPending = $state<{ id: string; action: ComputerModeAction } | null>(null);
+	let computersFlight = 0;
 	let flight = 0;
 	let opener: HTMLElement | null = null;
 	const home = $derived(source.home);
@@ -63,16 +62,11 @@
 	const now = $derived(source.now);
 	const snapshot = $derived(source.snapshot);
 	const settled = $derived(Boolean(snapshot) || (home !== null && live !== null));
-	const routinesConnected = $derived(
-		Array.isArray(snapshot?.providers.routines) &&
-			!presentation.staleReading(snapshot.providers.routinesReadAt, now)
-	);
+	const routinesConnected = $derived(Array.isArray(snapshot?.providers.routines) && !presentation.staleReading(snapshot.providers.routinesReadAt, now));
 	const board = $derived(snapshot ? homeBoard(snapshot, routinesConnected, now) : null);
 	const pastDue = $derived(board?.pastDue ?? []);
 	const unavailable = { status: 'unavailable' } as const;
-	const overview = $derived(
-		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
-	);
+	const overview = $derived(workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue));
 	const linkedComputers = $derived(live?.linked ?? 0);
 	const projectsFailed = $derived(projectError && !list?.length);
 	const view: Home.HomeView = $derived({
@@ -172,28 +166,37 @@
 		source.setControlled(result.controlled);
 		source.refresh();
 	}
+	const resetComputers = () => { computersFlight += 1; computersState = { rows: [], loading: false, error: null, fallback: false }; computerPending = null; };
 	const loadComputers = async () => {
 		const actor = session.actor?.id;
-		if (!actor || !home?.granted) return;
-		const keep = computersState.actor === actor ? computersState.rows : [];
-		computersState = { actor, rows: keep, loading: true, error: null };
+		if (!actor || !home?.granted) return resetComputers();
+		const turn = ++computersFlight, keep = computersState.actor === actor && !computersState.fallback ? computersState.rows : [];
+		computersState = { actor, rows: keep, loading: true, error: null, fallback: false };
 		const res = await fetchComputers();
-		if (actor === session.actor?.id) computersState = res.ok ? { actor, rows: res.computers, loading: false, error: null } : { actor, rows: keep, loading: false, error: res.error ?? { code: 'COMPUTER_OFFLINE', message: 'Could not load computers.' } };
+		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
+		if (res.ok) return void (computersState = { actor, rows: res.computers, loading: false, error: null, fallback: false });
+		const err = res.error ?? { code: 'COMPUTER_OFFLINE', message: '' }, fallback = isGatewayUnavailable(err);
+		computersState = { actor, rows: fallback || isAuthDenied(err) ? [] : keep, loading: false, error: fallback ? null : err, fallback };
 	};
 	const changeComputerMode = async (card: ComputerCard, action: ComputerModeAction) => {
+		const actor = session.actor?.id;
+		if (!actor || !home?.granted || computersState.fallback || !card.canControl) return;
 		const prep = prepareControlIntent(card, action);
 		if (!prep.ok) return void (computersState = { ...computersState, error: { code: prep.code, message: prep.error } });
-		computerPending = { id: card.id, action };
+		const turn = ++computersFlight; computerPending = { id: card.id, action };
 		const res = await sendComputerModeIntent(prep.intent);
+		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		computerPending = null;
-		if (!res.ok) computersState = { ...computersState, error: { code: res.code, message: res.error } };
+		if (!res.ok) computersState = { ...computersState, error: { code: res.code, message: res.error, status: res.status } };
 		else await loadComputers();
 	};
-	$effect(() => { const granted = Boolean(session.actor?.id && home?.granted); untrack(() => (granted ? void loadComputers() : (computersState = { rows: [], loading: false, error: null }))); });
+	const computersActor = $derived(home?.granted ? (session.actor?.id ?? null) : null);
+	const shownComputers = $derived(!computersActor ? [] : computersState.fallback ? fromHomeComputers(snapshot?.liveOverview?.machines ?? [], snapshot?.liveOverview?.readAt) : computersState.actor === computersActor ? computersState.rows : []);
+	$effect(() => { const actor = computersActor; untrack(() => (actor ? void loadComputers() : resetComputers())); });
 </script>
 
 <!-- prettier-ignore -->
-{#snippet builtComputers()}<HubComputersPage computers={computersState.actor === session.actor?.id ? computersState.rows : []} loading={computersState.loading} errorCode={computersState.error?.code ?? null} errorMessage={computersState.error?.message ?? null} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
+{#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
