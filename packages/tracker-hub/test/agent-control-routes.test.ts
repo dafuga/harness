@@ -94,6 +94,7 @@ test('the signed Worker poll binds the host to the reserved incarnation across d
 		expect((await call(root + 'reserve', command)).status).toBe(202);
 		const local = {
 			...run,
+			node: target.host,
 			state: 'running' as const,
 			queued_at: 1,
 			cli: 'fixture',
