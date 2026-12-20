@@ -51,11 +51,26 @@ test('plan detail uses shared steps and shows each authorized image once', async
 			{ id: '2', title: 'Verify', done: false }
 		]
 	};
-	const assigned = { ...view.agents![0], name: detail.project! };
+	const assigned = { ...view.agents![0], name: detail.project!, itemId: '2' };
 	const show = (agents: typeof view.agents) =>
 		render(Detail, { props: { plan: detail, close: vi.fn(), agents, discuss: vi.fn() } }).body;
 	expect(show(null)).not.toContain('Discuss');
 	expect(show([view.agents![0], { ...assigned, itemId: null }])).not.toContain('Discuss');
+	const { default: List } =
+		await import('../../src/components/projects-sessions/hub-home/HubHomePlans.svelte');
+	const list = (agents: (typeof assigned)[]) =>
+		render(List, { props: { plans: [detail], agents, openPlan: vi.fn(), discuss: vi.fn() } }).body;
+	for (const renderPlans of [show, list]) {
+		for (const itemId of ['different', '1']) {
+			expect(
+				renderPlans([{ ...assigned, itemId }]),
+				'Unrelated work must not open chat'
+			).not.toContain('Discuss');
+		}
+		expect(renderPlans([{ ...assigned, state: 'offline' }])).not.toContain('Discuss');
+		expect(renderPlans([{ ...assigned, name: 'Renamed', itemId: detail.id }])).toContain('Discuss');
+		expect(renderPlans([assigned])).toContain('Discuss');
+	}
 	const html = show([view.agents![0], assigned]);
 	expect(html).toContain('Discuss');
 	expect(html).toContain('1 of 2 steps done');
