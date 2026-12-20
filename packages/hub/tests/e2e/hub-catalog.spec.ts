@@ -48,7 +48,7 @@ async function fixture(page: Page, baseURL: string) {
 
 async function publishHome(
 	page: Page,
-	home: Awaited<ReturnType<ReturnType<typeof catalogCapture>['save']>>
+	home: { file: string; viewport: string; sha256: string; bytes: number }
 ) {
 	const path = '/api/explore/screenshot/' + home.file;
 	const body = readFileSync(join(directory!, home.file));
@@ -95,13 +95,15 @@ async function enter(page: Page, slug: string) {
 		await button.click();
 		if (slug === 'vault') return page.getByRole('region', { name: 'Vault requests' });
 	}
+	return contentMarker(page, slug);
+}
+async function contentMarker(page: Page, slug: string) {
 	const shell = page.locator('.hs-shell[data-page="' + slug + '"]');
 	await expect(shell).toBeVisible({ timeout: 30000 });
 	const content = shell.locator('.hs-content');
 	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
 	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
-	if (slug === 'home')
-		return content.getByRole('heading', { name: 'Good evening, Ada', exact: true });
+	if (slug === 'home') return content.getByRole('heading', { name: 'Next reminders', exact: true });
 	if (slug === 'tasks')
 		return content.locator('[data-harness-component="tasks-page"] .col:visible').first();
 	if (slug === 'agents' || slug === 'plans')
@@ -135,6 +137,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			state.signedIn = slug !== 'signin';
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
+			await page.mouse.move(0, 0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
 			if (slug === 'home') await publishHome(page, image);

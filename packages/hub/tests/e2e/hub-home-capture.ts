@@ -140,7 +140,15 @@ export function catalogCapture(directory: string, fixture: unknown) {
 	expect(readdirSync(directory), 'Use a fresh catalog directory').toEqual([]);
 	const digest = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 	const fixtureSha256 = digest(JSON.stringify(fixture));
-	const images: Awaited<ReturnType<typeof save>>[] = [];
+	const images: {
+		page: string;
+		viewport: string;
+		file: string;
+		width: number;
+		height: number;
+		sha256: string;
+		bytes: number;
+	}[] = [];
 	async function save(
 		browser: Page,
 		page: string,
