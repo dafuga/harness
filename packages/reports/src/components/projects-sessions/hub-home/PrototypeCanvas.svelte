@@ -1,34 +1,57 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<script lang="ts">
+<script module lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	export function createImageSelector() {
+		const phone = new MediaQuery('(max-width: 719px)');
+		const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
+		return (images: Review['images'], manual?: Review['images'][number]) => {
+			if (images.length < 2) return images[0];
+			const match =
+				manual &&
+				images.find(
+					(image) =>
+						image.viewport === manual.viewport &&
+						image.state === manual.state &&
+						image.option === manual.option &&
+						image.sha256 === manual.sha256
+				);
+			if (match) return match;
+			if (phone.current) return images.find((image) => image.viewport === 'phone') ?? images[0];
+			if (tablet.current) return images.find((image) => image.viewport === 'tablet') ?? images[0];
+			return images[0];
+		};
+	}
+</script>
+
+<script lang="ts">
 	let {
 		review,
 		title,
+		version,
 		chosen = $bindable()
 	}: {
 		review: Review;
 		title: string;
+		version?: string;
 		chosen?: Review['images'][number];
 	} = $props();
-	const phone = new MediaQuery('(max-width: 719px)');
-	let selected = $derived.by(() => {
-		const manual = chosen;
-		const match =
-			manual &&
-			review.images.find(
-				(image) =>
-					image.viewport === manual.viewport &&
-					image.state === manual.state &&
-					image.option === manual.option &&
-					image.sha256 === manual.sha256
-			);
-		if (match) return match;
-		if (phone.current)
-			return review.images.find((image) => image.viewport === 'phone') ?? review.images[0];
-		return review.images[0];
-	});
+	const PROTOTYPE_CSP =
+		"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+	function sandboxDocument(html: string): string {
+		const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">`;
+		const trimmed = html.replace(/^\uFEFF?\s*/, '');
+		const match = /^<!doctype[^>]*>/i.exec(trimmed);
+		if (match) return match[0] + meta + trimmed.slice(match[0].length);
+		return '<!doctype html>' + meta + trimmed;
+	}
+	const srcdoc = $derived(review.html ? sandboxDocument(review.html) : undefined);
+	const sharedVersion = $derived(
+		!!version && review.images.every((image) => image.state === version)
+	);
+	const selectImage = createImageSelector();
+	const selected = $derived(selectImage(review.images, chosen));
 	let src = $state('');
 	let failed = $state(false);
 	function release(url: string) {
@@ -58,17 +81,19 @@
 	});
 </script>
 
-<hx-div data-part="PrototypeCanvas" data-harness-component="prototype-canvas">
+<hx-div data-harness-component="prototype-canvas">
 	{#if review.images.length > 1}
 		<hx-div class="screens">
 			{#each review.images as image}
 				<hx-button type="button" aria-pressed={selected === image} onclick={() => (chosen = image)}
-					>{image.state} · {image.viewport}</hx-button
+					>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-button
 				>
 			{/each}
 		</hx-div>
 	{/if}
-	{#if !review.images.length}<hx-p>No design images published.</hx-p>
+	{#if srcdoc}
+		<hx-iframe {title} sandbox="allow-scripts" referrerpolicy="no-referrer" {srcdoc}></hx-iframe>
+	{:else if !review.images.length}<hx-p>No design images published.</hx-p>
 	{:else if failed}<hx-p role="alert">This image is unavailable.</hx-p>
 	{:else if src && selected}<hx-img
 			{src}
@@ -79,6 +104,13 @@
 </hx-div>
 
 <style>
+	iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 60dvh;
+		border: 0;
+	}
 	.screens {
 		display: flex;
 		gap: 6px;

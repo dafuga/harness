@@ -1,4 +1,5 @@
 import { render } from 'svelte/server';
+import PrototypePage from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
 import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
 
 import { test, expect, vi } from 'vitest';
@@ -131,4 +132,32 @@ test('a refreshed review honors the chosen image only while it is still publishe
 		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
 		expect(pressed).toBe(available ? 'Home · desktop' : 'Home · phone');
 	}
+});
+
+test('the header identifies a shared build once and distinct states stay visible', () => {
+	const version = 'Build 18ea41941408';
+	const images = ['desktop', 'phone', 'tablet'].map((viewport) => ({
+		state: version,
+		viewport,
+		sha256: 'c'.repeat(64),
+		bytes: 100
+	}));
+	const review = { images, messages: [], consumers: [], image: vi.fn() };
+	const labels = () => {
+		const props = { review, title: 'Home', version };
+		const html = render(PrototypeCanvas, { props }).body;
+		return Array.from(html.matchAll(/<button[^>]*aria-pressed[^>]*>([^<]+)/g), (m) => m[1]);
+	};
+	expect(labels()).toEqual(['desktop', 'phone', 'tablet']);
+	images[2].state = 'After';
+	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
+});
+
+test('the loading viewer has a single Back action and keeps the part and version visible', () => {
+	const props = { selection, read: vi.fn(), close: vi.fn() };
+	const html = render(PrototypePage, { props }).body;
+	expect(html).toContain('Loading design…');
+	expect(html).toContain(selection.part);
+	expect(html).toContain(selection.version);
+	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
 });

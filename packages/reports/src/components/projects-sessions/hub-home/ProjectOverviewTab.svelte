@@ -9,10 +9,14 @@
 	let {
 		projectName,
 		overview,
+		initial,
+		onPrototype,
 		onOpenBoard
 	}: {
 		projectName: string;
 		overview: ProjectOverviewData;
+		initial?: { title: string; sections: readonly string[] };
+		onPrototype?: () => void;
 		onOpenBoard?: () => void;
 	} = $props();
 	const todoStatus = $derived(
@@ -23,67 +27,75 @@
 	const noop = () => {};
 </script>
 
-<hx-div class="proj-overview" aria-live="polite" data-harness-component="project-overview-tab">
-	<hx-div class="oh-tiles proj-tiles">
-		<NumberTile
-			id="proj-needs"
-			label="Needs you"
-			number={overview.counts.needsYou}
-			status=""
-			open={onOpenBoard ?? noop}
-		/>
-		<NumberTile
-			id="proj-doing"
-			label="In progress"
-			number={overview.counts.inProgress}
-			status=""
-			open={onOpenBoard ?? noop}
-		/>
-		<NumberTile
-			id="proj-todo"
-			label="To do"
-			number={overview.counts.todo}
-			status={todoStatus}
-			open={onOpenBoard ?? noop}
-		/>
-		<NumberTile
-			id="proj-done"
-			label="Done"
-			number={overview.counts.done}
-			status=""
-			open={onOpenBoard ?? noop}
-		/>
-	</hx-div>
-	<hx-div class="oh-two proj-ov-grid">
-		<ListGroup
-			title="Open tasks"
-			label={onOpenBoard ? 'Open the board' : undefined}
-			open={onOpenBoard}
-		>
-			{#each overview.tasks as row (row.id)}
-				<ListRow title={row.title} quietLine={row.quietLine} dotColor={row.dotColor} />
-			{:else}
-				<EmptyMessage text="No open tasks." />
-			{/each}
-		</ListGroup>
-		<hx-div class="proj-ov-side">
-			<ListGroup title="Plans and repeating jobs">
-				{#each overview.plansAndJobs as row (row.id)}
+{#if initial}
+	<ListGroup title={initial.title} label="Prototype" open={onPrototype}>
+		{#each initial.sections.slice(1) as section}
+			<ListRow title={section} />
+		{/each}
+	</ListGroup>
+{:else}
+	<hx-div class="proj-overview" aria-live="polite" data-harness-component="project-overview-tab">
+		<hx-div class="oh-tiles proj-tiles">
+			<NumberTile
+				id="proj-needs"
+				label="Needs you"
+				number={overview.counts.needsYou}
+				status=""
+				open={onOpenBoard ?? noop}
+			/>
+			<NumberTile
+				id="proj-doing"
+				label="In progress"
+				number={overview.counts.inProgress}
+				status=""
+				open={onOpenBoard ?? noop}
+			/>
+			<NumberTile
+				id="proj-todo"
+				label="To do"
+				number={overview.counts.todo}
+				status={todoStatus}
+				open={onOpenBoard ?? noop}
+			/>
+			<NumberTile
+				id="proj-done"
+				label="Done"
+				number={overview.counts.done}
+				status=""
+				open={onOpenBoard ?? noop}
+			/>
+		</hx-div>
+		<hx-div class="oh-two proj-ov-grid">
+			<ListGroup
+				title="Open tasks"
+				label={onOpenBoard ? 'Open the board' : undefined}
+				open={onOpenBoard}
+			>
+				{#each overview.tasks as row (row.id)}
 					<ListRow title={row.title} quietLine={row.quietLine} dotColor={row.dotColor} />
 				{:else}
-					<EmptyMessage text="No plan yet." />
+					<EmptyMessage text="No open tasks." />
 				{/each}
 			</ListGroup>
-			<ListGroup title="Agents">
-				{#each overview.agents as row (row.id)}
-					<ListRow title={row.title} quietLine={row.quietLine} dotColor={row.dotColor} />
-				{:else}
-					<EmptyMessage text={`No agents on ${projectName}.`} />
-				{/each}
-			</ListGroup>
+			<hx-div class="proj-ov-side">
+				<ListGroup title="Plans and repeating jobs">
+					{#each overview.plansAndJobs as row (row.id)}
+						<ListRow title={row.title} quietLine={row.quietLine} dotColor={row.dotColor} />
+					{:else}
+						<EmptyMessage text="No plan yet." />
+					{/each}
+				</ListGroup>
+				<ListGroup title="Agents">
+					{#each overview.agents as row (row.id)}
+						<ListRow title={row.title} quietLine={row.quietLine} dotColor={row.dotColor} />
+					{:else}
+						<EmptyMessage text={`No agents on ${projectName}.`} />
+					{/each}
+				</ListGroup>
+			</hx-div>
 		</hx-div>
 	</hx-div>
-</hx-div>
+{/if}
 
 <style>
 	.proj-overview {
