@@ -162,6 +162,16 @@ test('workspace catalog requires both verified images of the current ten Hub pag
 			return { snapshot, images };
 		};
 		const { snapshot, images } = publish(manifest);
+		expect(snapshot.counts.components, 'Current Hub component count').toBe(39);
+		expect(snapshot.counts.factories).toBe(44);
+		expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
+		expect(
+			snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length
+		).toBeGreaterThan(0);
+		expect(
+			snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
+		).toContain('session');
+		expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
 		expect(snapshot.counts.pages, 'Current Hub page count').toBe(10);
 		expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
 			'AgentsPage',
