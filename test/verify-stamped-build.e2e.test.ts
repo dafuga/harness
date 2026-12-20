@@ -9,7 +9,7 @@ import { servedRepo } from './support/servedRepo';
 import { cloneRepo, type VerifyOutcome, type VerifyRepo } from './support/verifyRepo';
 let baseline: VerifyRepo;
 let stamped: Verified;
-const cli = resolve('src/index.ts');
+const cli = resolve('src/cli/index.ts');
 const hash = /^[0-9a-f]{64}$/;
 const site = { id: 'site', directory: 'build', buildId: expect.stringMatching(hash), files: 2 };
 const worker = { id: 'worker', directory: 'out', buildId: expect.stringMatching(hash), files: 2 };

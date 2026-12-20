@@ -27,32 +27,45 @@ export function featureDocuments(root: string) {
 }
 
 export function completeLoopsFor(root: string, docPath: string): string[] {
-	const featureBase = docPath.slice(docPath.lastIndexOf('/') + 1, -'.md'.length);
+	return completedLoops(root, [docPath]).get(docPath) ?? [];
+}
+
+/** Read each completed loop once per report, preserving the directory order of its matches. */
+export function completedLoops(root: string, paths: string[]): Map<string, string[]> {
+	const matches = new Map(paths.map((path) => [path, new Array<string>()]));
+	if (!matches.size) return matches;
 	const loopRoots = [join(root, 'specification', 'loops')];
 	const packages = join(root, 'packages');
 	for (const entry of safeEntries(packages)) {
 		if (entry.isDirectory()) loopRoots.push(join(packages, entry.name, 'specification', 'loops'));
 	}
-	const loops: string[] = [];
+
 	for (const loopRoot of loopRoots) {
 		for (const entry of safeEntries(loopRoot)) {
 			if (!entry.isDirectory()) continue;
-			const file = join(loopRoot, entry.name, 'loop.json');
-			try {
-				const loop = JSON.parse(readFileSync(file, 'utf8')) as {
-					steps?: Array<{ status?: string }>;
-				};
-				const trace = readOptional(join(loopRoot, entry.name, 'trace.ndjson'));
-				const text = `${readFileSync(file, 'utf8')}\n${trace}`;
-				const matches = entry.name === featureBase || text.includes(docPath);
-				if (matches && loop.steps?.length && loop.steps.every((step) => step.status === 'complete'))
-					loops.push(relative(root, join(loopRoot, entry.name)));
-			} catch {
-				// Incomplete or invalid loop evidence is not treated as a completed loop.
+			const directory = join(loopRoot, entry.name);
+			const evidence = completedEvidence(directory);
+			if (!evidence) continue;
+			for (const [path, loops] of matches) {
+				const base = path.slice(path.lastIndexOf('/') + 1, -'.md'.length);
+				if (entry.name === base || evidence.includes(path)) loops.push(relative(root, directory));
 			}
 		}
 	}
-	return loops;
+	return matches;
+}
+
+function completedEvidence(directory: string) {
+	try {
+		const source = readFileSync(join(directory, 'loop.json'), 'utf8');
+		const loop = JSON.parse(source) as { steps?: Array<{ status?: string }> };
+		if (!loop.steps?.length || !loop.steps.every((step) => step.status === 'complete'))
+			return undefined;
+		return source + '\n' + readOptional(join(directory, 'trace.ndjson'));
+	} catch {
+		// Missing or malformed loops do not establish completion.
+		return undefined;
+	}
 }
 
 export function filesBelow(directory: string): string[] {

@@ -14,7 +14,7 @@ import {
 } from './support/historyRepo';
 import { baselineRepo, cloneRepo, repoAt, type VerifyRepo } from './support/verifyRepo';
 
-const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/index.ts');
+const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/cli/index.ts');
 const command = ['--command', `bun ${cli}`];
 const upper = (source: string) => source.replace('toLowerCase', 'toUpperCase');
 const grow = (source: string) =>

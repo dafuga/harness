@@ -19,7 +19,7 @@ async function declare(repo: VerifyRepo, writing: 1 | 2): Promise<void> {
 
 test('a repository that declares writing 2 holds its commit messages, staged and stored', async () => {
 	const repo = await cloneRepo(baseline);
-	const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/index.ts');
+	const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/cli/index.ts');
 	expect((await repo.run(['hooks', 'install', '--command', `bun ${cli}`])).exitCode).toBe(0);
 	const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@harness.invalid'];
 	const commit = (subject: string, more: string[] = []) =>

@@ -132,7 +132,7 @@ test('a declared output may be written, and nothing else may be', async () => {
 async function expectCancelledArtifactBuild(artifactArgs: string[]): Promise<void> {
 	const repo = await cloneRepo(baseline);
 	const marker = join(repo.root, '.git', 'setup-process.json');
-	const cli = fileURLToPath(new URL('../src/index.ts', import.meta.url));
+	const cli = fileURLToPath(new URL('../src/cli/index.ts', import.meta.url));
 	let pid: number | undefined;
 	let snapshot: string | undefined;
 	try {

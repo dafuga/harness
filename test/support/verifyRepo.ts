@@ -1,5 +1,6 @@
 import type { VerifyRepo, VerifyOutcome } from './verifyRepo.types';
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { VerificationRecord } from '../../src/core/verificationTypes';
@@ -93,8 +94,38 @@ export class PreparationFailed extends Error {
  * commit.
  */
 export async function baselineRepo(
-	extend: (repo: VerifyRepo) => Promise<void> = () => Promise.resolve()
+	extend?: (repo: VerifyRepo) => Promise<void>
 ): Promise<VerifyRepo> {
+	if (extend || !process.env.VITEST) return prepareRepo(extend);
+	const { inject } = await import('vitest');
+	const directory = inject('verifiedFixtureDirectory');
+	if (!directory) return prepareRepo();
+	const seed = join(directory, 'demo');
+	if (existsSync(seed)) return cloneRepo(repoAt(seed));
+	const repo = await prepareRepo();
+	try {
+		await publishSeed(directory, seed, repo.root);
+		return repo;
+	} catch (error) {
+		await repo.dispose();
+		throw error;
+	}
+}
+
+/** Concurrent workers can finish together. Publish only a complete copy, never the caller's tree. */
+async function publishSeed(directory: string, seed: string, root: string) {
+	const staging = await mkdtemp(join(directory, 'staging-'));
+	try {
+		await cp(root, staging, { recursive: true });
+		await rename(staging, seed);
+	} catch (error) {
+		if (!existsSync(seed)) throw error;
+	} finally {
+		await rm(staging, { recursive: true, force: true });
+	}
+}
+
+async function prepareRepo(extend?: (repo: VerifyRepo) => Promise<void>): Promise<VerifyRepo> {
 	const project = await unitProject('lib');
 	const repo = repoAt(project.root);
 	for (const [path, contents] of Object.entries(fixtureSources)) await repo.write(path, contents);
@@ -110,7 +141,7 @@ export async function baselineRepo(
 		JSON.stringify({ ...manifest, budgets: { ...manifest.budgets, performance } })
 	);
 	await repo.harness(['units', 'index', '--write']);
-	await extend(repo);
+	await extend?.(repo);
 	await repo.git(['init', '-q', '-b', 'main']);
 	await repo.commit('feat: fixture');
 	await repo.explainAll(['--base', 'none', '--head', 'HEAD']);

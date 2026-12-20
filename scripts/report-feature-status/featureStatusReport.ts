@@ -2,22 +2,25 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { completeLoopsFor, featureDocuments, filesBelow } from './featureStatusSources';
+import { completedLoops, featureDocuments, filesBelow } from './featureStatusSources';
 
 const evidenceRef = 'refs/heads/harness-evidence';
 
 /** Reports stale planned labels without changing a document or deciding that work shipped. */
 export function featureStatusReport(root: string, verifiedUnitIds: ReadonlySet<string>) {
 	const docs = featureDocuments(root);
-	const stalePlanned = docs
-		.filter(({ status }) => status === 'planned')
-		.flatMap(({ path, metadata }) => {
-			const reasons: string[] = [];
-			for (const loop of completeLoopsFor(root, path)) reasons.push(`complete loop ${loop}`);
-			const verified = metadata.unitIds.filter((id) => verifiedUnitIds.has(id));
-			if (verified.length > 0) reasons.push(`verified units ${verified.join(', ')}`);
-			return reasons.length > 0 ? [{ path, reasons }] : [];
-		});
+	const planned = docs.filter(({ status }) => status === 'planned');
+	const loops = completedLoops(
+		root,
+		planned.map((doc) => doc.path)
+	);
+	const stalePlanned = planned.flatMap(({ path, metadata }) => {
+		const reasons: string[] = [];
+		for (const loop of loops.get(path) ?? []) reasons.push(`complete loop ${loop}`);
+		const verified = metadata.unitIds.filter((id) => verifiedUnitIds.has(id));
+		if (verified.length > 0) reasons.push(`verified units ${verified.join(', ')}`);
+		return reasons.length > 0 ? [{ path, reasons }] : [];
+	});
 	return {
 		documents: docs.length,
 		planned: docs.filter((doc) => doc.status === 'planned').length,
@@ -63,42 +66,35 @@ export function linkedUnits(root: string): Map<string, string[]> {
 export function verifiedUnitsInHistory(root: string, unitIds: ReadonlySet<string>): Set<string> {
 	if (unitIds.size === 0 || !refExists(root, evidenceRef)) return new Set();
 	const verified = new Set<string>();
-	for (const unitId of unitIds) {
-		let candidates = '';
+	const candidates = matchingRecords(root, unitIds);
+	for (const result of candidates.split('\n').filter(Boolean)) {
 		try {
-			const escaped = unitId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			candidates = git(root, [
-				'grep',
-				'-l',
-				'-E',
-				`"unit"[[:space:]]*:[[:space:]]*"${escaped}"`,
-				evidenceRef,
-				'--',
-				'records/**/record.json'
-			]);
-		} catch {
-			continue;
-		}
-		for (const result of candidates.split('\n').filter(Boolean)) {
-			try {
-				const path = result.slice(result.indexOf(':') + 1);
-				const record = JSON.parse(git(root, ['show', `${evidenceRef}:${path}`])) as {
-					status?: string;
-					components?: Array<{ unit?: string }>;
-				};
-				if (
-					record.status === 'passed' &&
-					record.components?.some((component) => component.unit === unitId)
-				) {
-					verified.add(unitId);
-					break;
-				}
-			} catch {
-				// Missing or malformed historical records are not verification evidence.
+			const record = JSON.parse(git(root, ['show', result])) as {
+				status?: string;
+				components?: Array<{ unit?: string }>;
+			};
+			if (record.status !== 'passed') continue;
+			for (const { unit } of record.components ?? []) {
+				if (unit && unitIds.has(unit)) verified.add(unit);
 			}
+			if (verified.size === unitIds.size) break;
+		} catch {
+			// Missing or malformed historical records are not verification evidence.
 		}
 	}
 	return verified;
+}
+
+function matchingRecords(root: string, unitIds: ReadonlySet<string>) {
+	const patterns = [...unitIds].map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+	const pattern = `"unit"[[:space:]]*:[[:space:]]*"(${patterns.join('|')})"`;
+
+	try {
+		return git(root, ['grep', '-l', '-E', pattern, evidenceRef, '--', 'records/**/record.json']);
+	} catch (error) {
+		if ((error as { status?: number }).status === 1) return '';
+		throw error;
+	}
 }
 
 function refExists(root: string, ref: string): boolean {

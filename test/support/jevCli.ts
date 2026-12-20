@@ -12,7 +12,7 @@ export function runJevCli(cwd: string, args: string[], scenario = 'meets'): Prom
 			[
 				'--preload',
 				join(repoRoot, 'test/support/jevPreload.ts'),
-				join(repoRoot, 'src/index.ts'),
+				join(repoRoot, 'src/cli/index.ts'),
 				...args
 			],
 			{

@@ -7,7 +7,7 @@ import { GameDocumentRepository } from '../packages/game/src/repositories/game-a
 import type { GameDocument } from '../packages/game/src/models/game-authoring/Game.types';
 import { playableGame, gameCli } from './support/playableGame';
 import { gameCommand, createGameWithCli, generateGamePieces } from './support/gameCommand';
-const cli = resolve('src/index.ts');
+const cli = resolve('src/cli/index.ts');
 
 test.each([
 	['2d', 'source'],

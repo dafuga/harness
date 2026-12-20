@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { runCommand } from './cli';
 import { firstMessageHook, legacyCommandLine, legacyPrePush } from './legacyHooks';
 
-const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/index.ts');
+const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/cli/index.ts');
 const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@harness.invalid'];
 const signing = ['-c', 'commit.gpgsign=false'];
 const lines = (file: string) =>
