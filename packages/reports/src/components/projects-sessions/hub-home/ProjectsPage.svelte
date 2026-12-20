@@ -18,10 +18,11 @@
 	const proto = new PrototypesFactory();
 	let imported = $state.raw<types.PrototypeImportSummary[]>([]);
 	const nativeRequest = $derived(view.native?.prototypeRequest);
+	const canList = $derived(view.native ? !!nativeRequest : view.owner);
 	$effect(() => {
 		const request = nativeRequest;
 		imported = [];
-		if (view.native ? !request : !view.owner) return;
+		if (!canList) return;
 		return reviews.observeProjectRead(
 			proto.listImports(request),
 			(list) => (imported = list),
