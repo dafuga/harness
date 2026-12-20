@@ -25,6 +25,11 @@
 </script>
 
 <hx-div class="oh-page settings" data-harness-component="settings-page">
+	{#if accountPanel}
+		<ListGroup title="Account">
+			<hx-div class="account-details">{@render accountPanel()}</hx-div>
+		</ListGroup>
+	{/if}
 	<ListGroup title="Tasks">
 		<SettingRow
 			name="Split work and personal"
@@ -47,11 +52,6 @@
 	<AppearanceSettings />
 	{#if settingsPanel}{@render settingsPanel()}{/if}
 	{@render children?.()}
-	{#if accountPanel}
-		<ListGroup title="Account">
-			<hx-div class="account-details">{@render accountPanel()}</hx-div>
-		</ListGroup>
-	{/if}
 </hx-div>
 
 <style>
