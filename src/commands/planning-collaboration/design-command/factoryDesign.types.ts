@@ -1,13 +1,18 @@
 // @harness-uid u_mivrfzcqpq
 import type { z } from 'zod';
-import type { FactorySpec, FactoryValidationIssue } from '../../../../packages/factory-runtime/src';
+import type {
+	FactoryAiLadderRung,
+	FactorySpec,
+	FactoryValidationIssue,
+	MuseMetaAdapter
+} from '../../../../packages/factory-runtime/src';
 import type {
 	AskNotifier,
 	CommitAndAskResult
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
 
-export type FactoryDesignModelId = 'claude-sonnet-5-5';
-export type FactoryDesignEffortLevel = 'high';
+export type FactoryDesignModelId = string;
+export type FactoryDesignEffortLevel = string;
 
 export interface FactoryDesignExample {
 	inputs?: Record<string, unknown>;
@@ -68,11 +73,14 @@ export interface FactoryDesignDrawInput {
 	budgetUsd: number;
 	caller: FactoryDesignModelCaller;
 	paid: boolean;
+	ladder?: FactoryAiLadderRung[];
 	examples?: FactoryDesignExample[];
 }
 
 export interface FactoryDesignDrawResult {
 	spec: FactorySpec;
+	model: FactoryDesignModelId;
+	effort: FactoryDesignEffortLevel;
 	costUsd: number;
 	selfFixRounds: number;
 	modelCalls: FactoryDesignModelCall[];
@@ -97,6 +105,10 @@ export interface FactoryDesignOptions {
 	examples?: FactoryDesignExample[];
 	skipPngRender?: boolean;
 	modelCaller?: FactoryDesignModelCaller;
+	museAdapter?: MuseMetaAdapter;
+	model?: string;
+	maxModel?: string;
+	modelLadder?: FactoryAiLadderRung[];
 	item?: string;
 	notifier?: AskNotifier;
 }
@@ -106,6 +118,8 @@ export interface FactoryDesignCliOptions {
 	from?: string;
 	spec?: string;
 	budgetUsd?: string;
+	model?: string;
+	maxModel?: string;
 	out?: string;
 	mock?: boolean;
 	reviewUrl?: string;
@@ -119,6 +133,7 @@ export interface FactoryDesignReceipt {
 	name: string;
 	model: FactoryDesignModelId;
 	effort: FactoryDesignEffortLevel;
+	modelLadder: FactoryAiLadderRung[];
 	factoryPath: string;
 	blob: string;
 	costUsd: number;
