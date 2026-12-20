@@ -116,3 +116,13 @@ test('AppShell renders exact Opus 1797762855-ea72 SVG shapes and highlights More
 		expect(summary, page).not.toContain('aria-current="page"');
 	}
 });
+test('phone summary yields space to Open app and uses the compact Opus header', () => {
+	const project = readStyle('page-contracts.css').split('@media (max-width: 719px)').at(-1)!;
+	expect(project).toContain('flex: 1 1 120px');
+	expect(project).toContain('min-height: 42px');
+	const phone = readStyle('personal-shell-responsive.css')
+		.split('.hs-shell .hs-main > .hs-content {')
+		.at(-1)!;
+	expect(phone.split('}')[0]).toContain('padding-top: var(--hx-space-8)');
+	expect(phone.split('}')[0]).toContain('gap: var(--hx-space-10)');
+});
