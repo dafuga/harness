@@ -15,6 +15,7 @@ test('an absent or failing Vault provider never reports an empty inbox', async (
 	const bridge = native('HarnessVaultPlugin')
 		.split('@objc func pendingCount')[1]
 		.split('@objc func open')[0];
+	expect(bridge).toContain('call.resolve([:])');
 	expect(bridge).not.toContain('getDeliveredNotifications');
 	expect(bridge).not.toContain('VaultNotifications.shared.pendingCount');
 	expect(native('VaultRootView+Polling')).not.toContain('notifications.pendingCount');
