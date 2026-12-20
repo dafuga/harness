@@ -2,7 +2,7 @@
 	"name": "ty0kb3-task-create",
 	"goal": "Only a shown work project can receive a task via the linked writer. Replays return one receipt and duplicates stay blocked.",
 	"createdAt": "2026-12-20T03:12:32.001Z",
-	"updatedAt": "2026-12-20T03:13:58.322Z",
+	"updatedAt": "2026-12-20T03:15:53.615Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:15:53.615Z",
+			"evidence": "1bd35e0b44 failed on unrecognized project and native invalid-message, with 29 existing cases passing."
 		},
 		{
 			"id": "implement",
