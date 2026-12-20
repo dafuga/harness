@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import HubProjectFactoriesPage from '../../../src/built/pages/HubProjectFactoriesPage.svelte';
@@ -40,7 +41,10 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 		TrackerOverviewFactory: ['/api/tracker-overview', '/api/tracker-overview/deliveries']
 	};
 	for (const [name, usedBy] of Object.entries(routes)) {
-		expect(snapshot.factories.find((f) => f.name === name), name).toMatchObject({
+		expect(
+			snapshot.factories.find((f) => f.name === name),
+			name
+		).toMatchObject({
 			usedBy,
 			status: 'Complete'
 		});
@@ -51,6 +55,9 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	]);
 	expect(isWiredCommandFactory('PrototypeFactory')).toBe(true);
 	expect(isWiredApiFactory('PrototypeFactory')).toBe(false);
+	expect(isWiredFactory('ChatFactory')).toBe(true);
+	expect(isWiredApiFactory('ChatFactory')).toBe(false);
+	expect(isWiredCommandFactory('ChatFactory')).toBe(false);
 	expect(isWiredFactory('UnknownServerFactory')).toBe(false);
 	expect(snapshot.factories.filter((f) => f.usedBy.length === 0)).toEqual([]);
 	expect(snapshot.factories.filter((f) => f.status !== 'Complete')).toEqual([]);
@@ -60,8 +67,16 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 		'HubFeedbackOverlay'
 	);
 	expect(snapshot.components.find((c) => c.name === 'HubAppShell')?.usedBy).toEqual(
-		expect.arrayContaining(['/explore', '/tasks'])
+		expect.arrayContaining(['/explore', 'HubTasksRouteView'])
 	);
+	const tasks = readFileSync(
+		new URL('../../../src/routes/tasks/+page.svelte', import.meta.url),
+		'utf8'
+	);
+	expect(tasks).toContain(
+		"import HubTasksRouteView from '../../components/projects-sessions/HubTasksRouteView.svelte'"
+	);
+	expect(tasks).toContain('<HubTasksRouteView />');
 });
 
 test('HubProjectFactoriesPage renders Hub operations and Build pipeline sections with counts and Used by', () => {
