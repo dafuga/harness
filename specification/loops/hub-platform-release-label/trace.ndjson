@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T18:53:18.537Z","name":"hub-platform-release-label","goal":"Real release values fit each platform card and show a short commit and date across desktop and phone without modifying evidence.","template":"bug-fix","templateLineage":["bug-fix"]}
