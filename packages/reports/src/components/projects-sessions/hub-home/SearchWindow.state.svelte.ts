@@ -170,11 +170,8 @@ export class SearchShellState {
 	}
 	resetForAccount(): void {
 		this.#requestId += 1;
-		this.text = '';
-		this.kind = 'all';
-		this.resultsByKind = {};
+		Object.assign(this, { text: '', kind: 'all', resultsByKind: {}, selectedItem: null });
 		this.#openedOverride = null;
-		this.selectedItem = null;
 		this.loading = this.offlineFallback = this.indexBehind = false;
 	}
 	show(origin?: EventTarget | null): void {
@@ -205,11 +202,13 @@ export class SearchShellState {
 		this.loading = true;
 		const next = await this.client.search({ text: nextText, kind: nextKind });
 		if (id !== this.#requestId) return;
-		this.resultsByKind = next.resultsByKind;
+		Object.assign(this, {
+			resultsByKind: next.resultsByKind,
+			offlineFallback: next.offlineFallback,
+			indexBehind: next.indexBehind,
+			loading: false
+		});
 		this.#openedOverride = next.openedLast;
-		this.offlineFallback = next.offlineFallback;
-		this.indexBehind = next.indexBehind;
-		this.loading = false;
 	}
 	openResult(item: SearchResultItem | SearchOpenedItem): SearchNavigationTarget {
 		const safe = sanitizeSearchResultItem(item as SearchResultItem);
@@ -222,15 +221,9 @@ export class SearchShellState {
 		return target;
 	}
 	handleKeydown(event: KeyboardEvent): void {
-		if (isSearchShortcut(event)) {
-			event.preventDefault();
-			if (this.open) this.close();
-			else this.show();
-			return;
-		}
-		if (!this.open && isSearchSlashShortcut(event)) {
-			event.preventDefault();
-			this.show();
-		}
+		if (!isSearchShortcut(event) && (this.open || !isSearchSlashShortcut(event))) return;
+		event.preventDefault();
+		if (this.open) this.close();
+		else this.show();
 	}
 }

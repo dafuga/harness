@@ -79,24 +79,32 @@ function publishedReview(row: ExplorerUiPartSummary): Review | undefined {
 	};
 }
 
+function explorerPart(
+	row:
+		| LiveProjectPartsSnapshot['pages'][number]
+		| LiveProjectPartsSnapshot['components'][number]
+		| LiveProjectPartsSnapshot['factories'][number]
+): ProjectPart {
+	const category = partCategory('kind' in row ? row.kind : 'factory');
+	const raw =
+		'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
+	const image = raw && /^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(raw) ? raw : undefined;
+	return {
+		id: row.name,
+		pageSpeed: measurements(row, category),
+		title: row.name.replace(/([a-z])([A-Z])/g, '$1 $2'),
+		category,
+		status: row.status,
+		summary: 'summary' in row ? row.summary : '',
+		usedBy: row.usedBy,
+		contract: row.contract,
+		published: 'screenshots' in row ? publishedReview(row) : undefined,
+		image
+	};
+}
+
 export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[] {
-	return [...snapshot.pages, ...snapshot.components, ...snapshot.factories].map((row) => {
-		const image =
-			'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
-		return {
-			id: row.name,
-			pageSpeed: measurements(row, partCategory('kind' in row ? row.kind : 'factory')),
-			title: row.name.replace(/([a-z])([A-Z])/g, '$1 $2'),
-			category: partCategory('kind' in row ? row.kind : 'factory'),
-			status: row.status,
-			summary: 'summary' in row ? row.summary : '',
-			usedBy: row.usedBy,
-			contract: row.contract,
-			published: 'screenshots' in row ? publishedReview(row) : undefined,
-			image:
-				image && /^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(image) ? image : undefined
-		};
-	});
+	return [...snapshot.pages, ...snapshot.components, ...snapshot.factories].map(explorerPart);
 }
 
 export function filterParts(

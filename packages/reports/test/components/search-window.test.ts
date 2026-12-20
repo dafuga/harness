@@ -1,3 +1,4 @@
+import type { SearchShellState as SearchShellStateClass } from '../../src/components/projects-sessions/hub-home/SearchWindow.state.svelte';
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import SearchWindow from '../../src/components/projects-sessions/hub-home/SearchWindow.svelte';
@@ -190,6 +191,13 @@ test('dispatches exact parts/search.js sopen actions and toggles via Cmd+K / ope
 		'j-1'
 	]);
 	expect(onNavigate).not.toHaveBeenCalled();
+	assertSearchKeyToggle(SearchShellState, onNavigate);
+});
+
+function assertSearchKeyToggle(
+	SearchShellState: typeof SearchShellStateClass,
+	onNavigate: ReturnType<typeof vi.fn>
+) {
 	const st = new SearchShellState({
 		getFactory: () => undefined,
 		getAccountId: () => 'a',
@@ -212,4 +220,4 @@ test('dispatches exact parts/search.js sopen actions and toggles via Cmd+K / ope
 	expect(st.open).toBe(false);
 	st.handleKeydown(key('/', { target: { closest: () => ({}) } as unknown as EventTarget }));
 	expect(st.open).toBe(false);
-});
+}
