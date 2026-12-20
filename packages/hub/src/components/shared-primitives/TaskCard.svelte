@@ -28,6 +28,7 @@
 
 <hx-article
 	class={'tc' + (layout === 'row' ? ' compact' : '') + (selected ? ' sel' : '')}
+	data-part="TaskCard"
 	data-harness-component="task-card"
 >
 	<hx-div class="top"

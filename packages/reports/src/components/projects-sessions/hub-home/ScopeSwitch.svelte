@@ -31,6 +31,7 @@
 
 <hx-div
 	class={iconsOnly ? 'seg ics' : 'hs-scope'}
+	data-part="ScopeSwitch"
 	data-harness-component="scope-switch"
 	role="group"
 	aria-label="Show work, personal or both"

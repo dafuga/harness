@@ -80,5 +80,7 @@
 {#if inline}
 	<hx-span class="li stackp" data-harness-component="list-row">{@render body()}</hx-span>
 {:else}
-	<hx-div class="li stackp" data-harness-component="list-row">{@render body()}</hx-div>
+	<hx-div data-part="ListRow" class="li stackp" data-harness-component="list-row"
+		>{@render body()}</hx-div
+	>
 {/if}

@@ -45,7 +45,7 @@
 	></hx-span>
 	<hx-strong>{value(summary.left)}</hx-strong><hx-span class="oq-label">quota left</hx-span>
 </hx-button>
-<hx-dialog bind:this={dialog} class="oq-dialog" aria-label="Quota">
+<hx-dialog bind:this={dialog} data-part="QuotaMeter" class="oq-dialog" aria-label="Quota">
 	<hx-div class="oq-head"
 		><hx-h2>Quota: {label}</hx-h2><hx-button
 			type="button"

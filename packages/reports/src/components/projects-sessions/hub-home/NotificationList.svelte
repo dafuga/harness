@@ -23,6 +23,7 @@
 
 <hx-div
 	class="oh-notices"
+	data-part="NotificationList"
 	data-harness-component="notification-list"
 	role="region"
 	aria-label="Alerts"
