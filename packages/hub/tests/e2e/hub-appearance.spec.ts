@@ -70,7 +70,7 @@ test('dark is the default and Settings keeps the chosen theme on this device', a
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
 
-	await page.getByRole('button', { name: 'Settings', exact: true }).click();
+	await page.goto('/?page=settings');
 	const lightChoice = page.getByRole('button', { name: 'Light', exact: true });
 	const darkChoice = page.getByRole('button', { name: 'Dark', exact: true });
 	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
