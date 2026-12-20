@@ -179,7 +179,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 		expect(html).not.toContain(title);
 	}
 	expect(work).not.toContain('Call dentist');
-	expect(html).toContain('unavailable');
+	expect(html).not.toContain('New task');
 	const pair = props.replyPairs![0];
 	const projected = projectTaskBoard(props, {
 		answeredIds: ['private-ask'],
@@ -207,7 +207,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 	expect(html).toContain('Call dentist');
 	expect(html).toContain('data-harness-component="tasks-page"');
 	expect(html).toContain('Find a task');
-	expect(html).toContain('Add a task…');
+	expect(html).not.toContain('Add a task…');
 	expect(html).not.toContain('Task work-1');
 });
 
