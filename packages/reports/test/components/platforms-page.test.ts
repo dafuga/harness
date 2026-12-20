@@ -14,7 +14,6 @@ import CommentBadge from '../../src/components/projects-sessions/hub-home/Commen
 import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
 import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
 import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
-
 const part = (id: string, category: ProjectPart['category']): ProjectPart => ({
 	id,
 	title: id,
@@ -67,13 +66,17 @@ test('no platform projection crosses a project boundary', async () => {
 		)
 	).rejects.toThrow();
 });
-
 test('cards and matrix reflect the same active screens and adapters', async () => {
 	const rows = await projectPlatforms(platforms, parts);
-	const props = { platforms, rows, onOpen: () => {} };
+	const build = '963fd1ea4fd33ae499eab2a0ea8742d6b1a37eac';
+	const web = { version: '0.1.0-' + build + '.1797792400', build, recordedAt: '2026-12-20T18:48:00Z' };
+	const live = platforms.map((p) => (p.id === 'web' ? { ...p, ...web } : p));
+	const props = { platforms: live, rows, onOpen: () => {} };
 	const html = render(PlatformsPage, { props }).body;
 	expect(html.match(/data-part="PlatformCard"/g)).toHaveLength(6);
 	expect(html).toContain('What runs where');
+	expect(html).toContain('Commit 963fd1e');
+	expect(html).toContain('20 Dec');
 	expect(html).toContain('1 adapters on ios');
 	expect(html).not.toContain('on android');
 	const detail = render(PlatformsPage, { props: { ...props, selected: 'ios' } }).body;
@@ -109,7 +112,6 @@ test('native transport grants a project scoped platforms GET only', async () => 
 	await expect(fetcher('/api/projects/harness/platforms', { method: 'POST' })).rejects.toThrow();
 	expect(calls).toHaveLength(1);
 });
-
 function proofFixture() {
 	const requestId = 'request-ios-001',
 		projectId = 'harness',
@@ -184,7 +186,6 @@ test('a platform spot is sent only with an explicit intent and a matching tracke
 	await expect(send({ ...receipt, projectId: 'other' })).rejects.toThrow('Tracker receipt');
 	await expect(send(receipt)).resolves.toMatchObject({ state: 'shared', commentId: requestId });
 });
-
 test('part comments reuse grouped threads with an external spot composer and no duplicate input', () => {
 	const messages = ['Review iOS', 'On it'].map((text, i) => ({
 		text,
@@ -207,7 +208,6 @@ test('part comments reuse grouped threads with an external spot composer and no 
 	expect(html).not.toContain('<textarea');
 	expect(html).toContain('Reply');
 });
-
 test('the command line shares exactly the two services in the published matrix', async () => {
 	const servers = ['Quota', 'Agents', 'Computers', 'Apps'].map((name) =>
 		part(name + 'ServerFactory', 'Factories')
