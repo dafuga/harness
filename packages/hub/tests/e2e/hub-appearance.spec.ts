@@ -21,7 +21,7 @@ const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, heig
 const dark = 'rgb(13, 26, 38)';
 const light = 'rgb(242, 239, 227)';
 
-async function signedIn(page: Page, size: keyof typeof sizes) {
+async function openSignedInBoard(page: Page, size: keyof typeof sizes) {
 	await page.setViewportSize(sizes[size]);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await hubHomeFixture(page, 'default');
@@ -34,6 +34,13 @@ async function signedIn(page: Page, size: keyof typeof sizes) {
 	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
 	await linkedComputersFixture(page, answer, []);
 	await page.route('**/api/account/devices', (route) => route.fulfill({ json: { devices: [] } }));
+	await page.goto('/');
+	await openTasks(page);
+	const needs = page.getByRole('region', { name: 'Needs you' });
+	const ask = needs.getByRole('article').filter({ hasText: 'Needs input' });
+	await expect(ask).toHaveCount(1);
+	await expect(ask.getByRole('button', { name: 'Pick the seed catalogue layout' })).toBeVisible();
+	await expect(ask.getByRole('button', { name: 'Choose' })).toBeVisible();
 }
 
 /** The theme and page colour at the first frame that has a body: what a flash would show. */
@@ -61,17 +68,14 @@ async function shot(page: Page, name: string) {
 }
 
 test('dark is the default and Settings keeps the chosen theme on this device', async ({ page }) => {
-	await signedIn(page, 'desktop');
 	await page.emulateMedia({ colorScheme: 'light' });
 	await recordFirstPaint(page);
-	await page.goto('/');
-	await openTasks(page);
-	await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
+	await openSignedInBoard(page, 'desktop');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
 
-	await page.getByRole('button', { name: 'Account' }).click();
-	await page.getByRole('link', { name: 'Settings' }).click();
+	await page.goto('/devices');
+	await page.getByRole('link', { name: 'Settings', exact: true }).click();
 	const lightChoice = page.getByRole('button', { name: 'Light', exact: true });
 	const darkChoice = page.getByRole('button', { name: 'Dark', exact: true });
 	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
@@ -102,7 +106,6 @@ test('dark is the default and Settings keeps the chosen theme on this device', a
 for (const theme of ['dark', 'light'] as const)
 	for (const size of ['desktop', 'phone'] as const)
 		test(`signed-in screens read in the ${theme} theme (${size})`, async ({ page }) => {
-			await signedIn(page, size);
 			await chooseTheme(page, theme);
 			const weak: Record<string, string[]> = {};
 			const check = async (name: string) => {
@@ -113,21 +116,18 @@ for (const theme of ['dark', 'light'] as const)
 					sizes[size].width
 				);
 			};
-			await page.goto('/');
-			await openTasks(page);
-			await expect(page.locator('.hb-card[data-needs]')).toHaveCount(1);
+			await openSignedInBoard(page, size);
 			await check('board');
-			await page
-				.getByRole('button', { name: /agents/i })
-				.last()
-				.click();
-			await check('dock');
-			for (const path of ['settings', 'devices', 'projects', 'about']) {
+			for (const path of ['devices', 'projects', 'about', 'settings']) {
 				await page.goto(`/${path}`);
 				await expect(page.locator('h1').first()).toBeVisible();
 				await page.waitForLoadState('networkidle');
 				await check(path);
 			}
+			// Standalone Settings retains the agents dock outside the workspace shell.
+			await page.getByRole('button', { name: /^Agents,/ }).click();
+			await expect(page.getByRole('dialog', { name: 'Agents' })).toBeVisible();
+			await check('dock');
 			expect(weak).toEqual({});
 		});
 
