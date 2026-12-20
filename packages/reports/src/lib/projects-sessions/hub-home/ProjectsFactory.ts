@@ -52,7 +52,7 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 function publishedReview(row: ExplorerUiPartSummary): Review | undefined {
 	const images = row.captures?.filter(
 		({ path, viewport }) =>
-			(viewport === 'desktop' || viewport === 'phone') &&
+			(viewport === 'desktop' || viewport === 'phone' || viewport === 'tablet') &&
 			row.screenshots?.[viewport] === path &&
 			/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(path)
 	);
