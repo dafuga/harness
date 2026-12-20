@@ -26,6 +26,8 @@ test('Plans the dedicated headless Playwright config', () => {
 	expect(paths).toEqual([
 		'tests/e2e/plugin-support/browserTest.ts',
 		'tests/e2e/plugin-support/browserTest.types.ts',
+		'tests/e2e/plugin-support/pageMetrics.ts',
+		'tests/e2e/plugin-support/pageMetrics.types.ts',
 		configPath
 	]);
 	expect(config).toContain("testDir: '../../../tests/e2e/browser'");
@@ -42,7 +44,7 @@ test('Plans the dedicated headless Playwright config', () => {
 		},
 		[
 			{
-				name: 'two browser support files then the dedicated config',
+				name: 'four browser support files then the dedicated config',
 				input: {},
 				output: { paths, configLines }
 			}
@@ -54,7 +56,7 @@ test('Rewrites support files into the plugin-support folder', () => {
 	const paths = browserTestingFiles.map((file) => file.path);
 
 	expect(paths.some((path) => path.includes('tests/e2e/support'))).toBe(false);
-	expect(paths.filter((path) => path.startsWith('tests/e2e/plugin-support/'))).toHaveLength(2);
+	expect(paths.filter((path) => path.startsWith('tests/e2e/plugin-support/'))).toHaveLength(4);
 	expect(paths).toContain(configPath);
 	expect(configPath).not.toBe('playwright.config.ts');
 	recordExampleCases(
