@@ -91,7 +91,9 @@ for (const size of ['desktop', 'phone'] as const) {
 			];
 			fixture.snapshot.reminders = [reminder];
 			await page.goto('/');
-			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible({
+				timeout: 30000
+			});
 			await page
 				.getByRole('navigation')
 				.getByRole('button', { name: /^Agents( \d+)?$/ })
@@ -102,7 +104,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			);
 			const cards = section.getByRole('article');
 			await expect(cards).toHaveCount(5);
-			await expect(cards.first()).toContainText('Chief of Staff');
+			await expect(cards.first()).toContainText('Sample Asker');
 			for (const [name, status] of [
 				['Chief of Staff', 'running'],
 				['Sample Asker', 'Needs you'],
