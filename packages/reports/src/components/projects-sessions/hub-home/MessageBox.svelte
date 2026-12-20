@@ -46,7 +46,9 @@
 	let localError = $state('');
 	const busy = $derived(sending || pending);
 	const tooLong = $derived(maxlength !== undefined && value.trim().length > maxlength);
-	const canSubmit = $derived(!disabled && !screenshot?.blocked && !busy && Boolean(value.trim()) && !tooLong);
+	const canSubmit = $derived(
+		!disabled && !screenshot?.blocked && !busy && Boolean(value.trim()) && !tooLong
+	);
 	const shownError = $derived(error || localError);
 
 	async function submit(event: Event) {
@@ -66,7 +68,8 @@
 		const input = event.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
-		if (file && !disabled && !busy && screenshot && !screenshot.processing) void screenshot.select(file);
+		if (file && !disabled && !busy && screenshot && !screenshot.processing)
+			void screenshot.select(file);
 	}
 	function key(event: KeyboardEvent) {
 		if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {

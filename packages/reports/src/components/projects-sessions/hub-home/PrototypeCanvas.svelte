@@ -2,7 +2,10 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import type { Review, ReviewTarget } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type {
+		Review,
+		ReviewTarget
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	export function createImageSelector() {
 		const phone = new MediaQuery('(max-width: 719px)');
 		const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
@@ -30,12 +33,18 @@
 		review,
 		title,
 		version,
-		target,pick = () => {},sending = false,chosen = $bindable()
+		target,
+		pick = () => {},
+		sending = false,
+		chosen = $bindable()
 	}: {
 		review: Review;
 		title: string;
 		version?: string;
-		target?: ReviewTarget; pick?: (target:ReviewTarget)=>void; sending?:boolean; chosen?: Review['images'][number];
+		target?: ReviewTarget;
+		pick?: (target: ReviewTarget) => void;
+		sending?: boolean;
+		chosen?: Review['images'][number];
 	} = $props();
 	const PROTOTYPE_CSP =
 		"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -53,7 +62,7 @@
 	const selectImage = createImageSelector();
 	const selected = $derived(selectImage(review.images, chosen));
 
-let image = $derived(selected);
+	let image = $derived(selected);
 	let region = $derived(
 		target?.imageSha256 === image?.sha256 &&
 			target?.state === image?.state &&

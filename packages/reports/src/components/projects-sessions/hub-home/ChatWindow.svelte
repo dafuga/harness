@@ -81,33 +81,33 @@
 </script>
 
 <hx-div data-part="ChatWindow" style="display: contents">
-<HubPersonalChatOverlay
-	{agent}
-	{drafts}
-	{messages}
-	{chess}
-	agents={visible}
-	{onSwitch}
-	{onOpenDetail}
-	{onClose}
-	{canSend}
-	onSendMessage={sendScopedMessage}
-	liveChat={live ? thread : undefined}
-	draftActions={{
-		send: async (version) => {
-			assertDraftScope(version.id);
-			await actions.sendDraft(version.id, version.revision);
-		},
-		discard: async (version) => {
-			assertDraftScope(version.id);
-			await actions.discardDraft(version.id, version.revision);
-		},
-		edit: async (version, fields) => {
-			assertDraftScope(version.id);
-			await actions.editDraft(version.id, version.revision, fields.body);
-		}
-	}}
-/>
+	<HubPersonalChatOverlay
+		{agent}
+		{drafts}
+		{messages}
+		{chess}
+		agents={visible}
+		{onSwitch}
+		{onOpenDetail}
+		{onClose}
+		{canSend}
+		onSendMessage={sendScopedMessage}
+		liveChat={live ? thread : undefined}
+		draftActions={{
+			send: async (version) => {
+				assertDraftScope(version.id);
+				await actions.sendDraft(version.id, version.revision);
+			},
+			discard: async (version) => {
+				assertDraftScope(version.id);
+				await actions.discardDraft(version.id, version.revision);
+			},
+			edit: async (version, fields) => {
+				assertDraftScope(version.id);
+				await actions.editDraft(version.id, version.revision, fields.body);
+			}
+		}}
+	/>
 </hx-div>
 
 {#snippet thread()}

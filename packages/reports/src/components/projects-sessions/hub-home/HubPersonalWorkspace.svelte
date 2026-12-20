@@ -3,7 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
-	import Modal from "$reports/components/Modal.svelte";
+	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
 	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';

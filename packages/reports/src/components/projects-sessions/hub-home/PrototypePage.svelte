@@ -23,7 +23,7 @@
 	const selected = $derived(selectImage(images, chosen));
 	let replying = $state<string>();
 	let target = $state<ReviewTarget>();
-	
+
 	function change(next: number) {
 		if (sending || next === images.indexOf(selected)) return;
 		chosen = images[next];
@@ -140,7 +140,10 @@
 				<hx-button class="toggle" type="button" onclick={() => void refresh()}>Reload</hx-button>
 			{:else if review}
 				<hx-div class="layout" class:comments>
-					<PrototypeCanvas {target} {pick} {sending}
+					<PrototypeCanvas
+						{target}
+						{pick}
+						{sending}
 						review={selected ? { ...review, images: [selected] } : review}
 						title={selection.part}
 					/>

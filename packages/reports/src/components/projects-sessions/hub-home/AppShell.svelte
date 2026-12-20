@@ -152,7 +152,9 @@
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'projects', 'agents'];
 	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
 	const tabPages = PAGES.filter((p) => TAB_IDS.includes(p.id));
-	const morePages = PAGES.filter((p) => !TAB_IDS.includes(p.id) && p.id !== 'settings' && p.id !== 'vault');
+	const morePages = PAGES.filter(
+		(p) => !TAB_IDS.includes(p.id) && p.id !== 'settings' && p.id !== 'vault'
+	);
 	const navPages = PAGES.filter((p) => p.id !== 'settings' && p.id !== 'vault');
 	const settingsPages = PAGES.filter((p) => p.id === 'settings');
 	const activeLabel = $derived(PAGES.find((p) => p.id === activePage)?.label ?? 'Schedules');

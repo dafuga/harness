@@ -2,7 +2,10 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
-	import type { Review, ReviewTarget } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type {
+		Review,
+		ReviewTarget
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import MessageBox from './MessageBox.svelte';
 
 	let {
@@ -95,7 +98,9 @@
 					>{resolveError.message}</hx-p
 				>{/if}
 			{#if root.target && !review.comment}
-				<hx-button type="button" onclick={() => pick?.(root.target ?? undefined,thread.id)}>Show {root.target.state} · {root.target.viewport}</hx-button>
+				<hx-button type="button" onclick={() => pick?.(root.target ?? undefined, thread.id)}
+					>Show {root.target.state} · {root.target.viewport}</hx-button
+				>
 			{/if}
 			{#if review.comment && !isResolved}
 				<hx-div class="row">
@@ -103,8 +108,16 @@
 						type="button"
 						disabled={sending || resolvingId === thread.id}
 						aria-pressed={replying === thread.id}
-						onclick={() => pick ? pick(replying === thread.id ? undefined : root.target ?? undefined, replying === thread.id ? undefined : thread.id) : (replying = replying === thread.id ? undefined : thread.id)}
-						>{root.target ? 'Reply · ' + root.target.state + ' · ' + root.target.viewport : 'Reply'}</hx-button
+						onclick={() =>
+							pick
+								? pick(
+										replying === thread.id ? undefined : (root.target ?? undefined),
+										replying === thread.id ? undefined : thread.id
+									)
+								: (replying = replying === thread.id ? undefined : thread.id)}
+						>{root.target
+							? 'Reply · ' + root.target.state + ' · ' + root.target.viewport
+							: 'Reply'}</hx-button
 					>
 					{#if allowResolve}<hx-button
 							type="button"
@@ -121,14 +134,21 @@
 		{#if replying}
 			<hx-div class="row">
 				<hx-span class="meta" role="status">{replyBanner}</hx-span>
-				<hx-button type="button" disabled={replyBusy} onclick={() => pick ? pick() : (replying = undefined)}
-					>Cancel reply</hx-button
+				<hx-button
+					type="button"
+					disabled={replyBusy}
+					onclick={() => (pick ? pick() : (replying = undefined))}>Cancel reply</hx-button
 				>
 			</hx-div>
 		{/if}
 		{#if target}
-			<hx-p>Selected {target.state} · {target.viewport} · {Math.round(target.region.x * 100)}% from left, {Math.round(target.region.y * 100)}% from top</hx-p>
-			<hx-button type="button" disabled={sending} onclick={() => pick?.()}>Clear selection</hx-button>
+			<hx-p
+				>Selected {target.state} · {target.viewport} · {Math.round(target.region.x * 100)}% from
+				left, {Math.round(target.region.y * 100)}% from top</hx-p
+			>
+			<hx-button type="button" disabled={sending} onclick={() => pick?.()}
+				>Clear selection</hx-button
+			>
 		{/if}
 		<MessageBox
 			bind:value={draft}

@@ -44,7 +44,8 @@
 {:else}
 	<hx-article
 		class={'tc' + (layout === 'row' ? ' compact' : '') + (selected ? ' sel' : '')}
-		data-part="TaskCard" data-harness-component="task-card"
+		data-part="TaskCard"
+		data-harness-component="task-card"
 		data-task-id={id}
 	>
 		<hx-div class="top"
