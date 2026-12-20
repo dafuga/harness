@@ -178,3 +178,35 @@ test('trackerHostLaunch probe verdict wins over a static capability claim', () =
 		expect(verified?.(item, { node: nuc, rung })).toBeNull();
 		expect(primary).toBe('daniel-primary-mbp');
 	}));
+
+test('trackerHostLaunch refreshes an async docker probe without blocking preflight or capacity', () =>
+	withTempDir('tracker-docker-async-wiring-', async (root) => {
+		const env = qaSnapshotDispatch(root, { title: proofTitle });
+		const driverPath = join(root, 'driver.js');
+		writeFileSync(
+			driverPath,
+			`#!${process.execPath}\nrequire('node:fs').readFileSync(0, 'utf8');process.stdout.write('[]');\n`,
+			{ mode: 0o700 }
+		);
+		const parsed = trackerHostEffectsSchema.parse({
+			mode: 'active',
+			checkpoint: 'docker-preflight-async-test',
+			launch: {
+				driver: driverPath,
+				repositories: { harness: { repo: root, platform: 'linux' } },
+				capabilities: { hostCapabilities: [dockerDaemonCapability] }
+			}
+		});
+		if (parsed.mode !== 'active' || !parsed.launch) throw new Error('expected active launch');
+		const item = { id: sampleId, title: proofTitle, kind: 'task', status: 'open' as const };
+		const rung = { id: 'neon', cli: 'gemini' as const, model: 'gemini-4-neon' };
+		const host = trackerHostLaunch(env.store, parsed.launch, {
+			dockerProbe: async () => okProbe
+		});
+		expect(host.policy.preflightCapabilities?.(item, { node: nuc, rung })?.missing).toEqual([
+			dockerDaemonCapability
+		]);
+		await host.runner.refresh?.(signal(), []);
+		expect(host.policy.preflightCapabilities?.(item, { node: nuc, rung })).toBeNull();
+		expect(host.runner.capacity?.().capabilities?.dockerDaemon).toBe(true);
+	}));
