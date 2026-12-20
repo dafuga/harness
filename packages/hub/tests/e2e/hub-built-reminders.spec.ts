@@ -60,12 +60,8 @@ async function checkPhoneDone(page: Page) {
 	);
 }
 
-async function checkNewReminder(page: Page, size: string) {
-	await page.getByRole('button', { name: 'New reminder' }).click();
-	const dialog = page.getByRole('dialog', { name: 'New reminder' });
-	await expect(dialog.getByLabel('Reminder', { exact: true })).toBeVisible();
-	await expect(dialog.getByRole('button', { name: 'Add reminder' })).toBeDisabled();
-	await shot(page, `${size}-new-reminder`);
+async function checkNoExtraNewReminder(page: Page) {
+	await expect(page.getByRole('button', { name: 'New reminder' })).toHaveCount(0);
 }
 
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
@@ -121,7 +117,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 		]);
 		await shot(page, `${size}-saved`);
 
-		await checkNewReminder(page, size);
+		await checkNoExtraNewReminder(page);
 	});
 }
 
