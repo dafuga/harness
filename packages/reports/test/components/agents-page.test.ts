@@ -30,6 +30,13 @@ test('agent cards expose detail and chat separately with the current model and m
 	])
 		expect(body).toContain(text);
 	expect(body).not.toContain('Add agent');
+	expect(body).not.toContain('Show more');
+	const activity = 'Asked: ' + 'Can we ship the release? '.repeat(30) + 'Final detail';
+	const long = render(AgentsPage, { props: { ...props, agents: [{ ...agent, activity }] } }).body;
+	expect(long).toContain('Asked: Can we ship');
+	expect(long).not.toContain('Final detail');
+	expect(long).toContain('aria-expanded="false"');
+	expect(long).toContain('Show more');
 });
 test('unavailable agent data differs from an empty list', () => {
 	const unavailable = render(AgentsPage, { props: { ...props, agents: [], live: null } }).body;
@@ -127,8 +134,7 @@ test('chat has a visible label and progress belongs to the matching item', () =>
 		.replace(/<!--.*?-->/gs, '');
 	const header = card.split('</div>')[0];
 	expect(header).toContain('Details for Reviewer');
-	expect(header).toContain('Sample model');
-	expect(header).toMatch(/data-status="running"[^>]*>\s*running\s*<\/span>/);
+	expect(header).toMatch(/data-status="running"[^>]*>\s*Sample model · running\s*<\/span>/);
 	expect(card).toMatch(/Reviewing a change.*Laptop.*3 of 7 tickets done.*Open chat with Reviewer/s);
 	expect(body.replace(/<!--.*?-->/g, '')).toMatch(
 		/aria-label="Open chat with Reviewer"[^>]*>\s*Open chat\s*<\/button>/
