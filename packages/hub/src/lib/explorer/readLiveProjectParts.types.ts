@@ -33,6 +33,7 @@ export interface ExplorerFactorySummary {
 }
 
 export interface ExplorerUiPartSummary {
+	pageSpeed?: import('../../../../reports/src/lib/projects-sessions/hub-home/pageSpeedProjection.types').PageSpeedData;
 	name: string;
 	kind: 'page' | 'component';
 	group: string;

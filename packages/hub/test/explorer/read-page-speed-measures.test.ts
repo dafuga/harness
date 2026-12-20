@@ -1,3 +1,5 @@
+import { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
+import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -145,4 +147,37 @@ test('enforces positive limits, integer requestCount, and reads BuildBenchmarkBu
 	const v1 = readPageSpeedBudgets(v1File, undefined, 'ProjectsPage');
 	expect(v1.get('ProjectsPage')).toEqual({ transferBytes: 350_000, requestCount: 25 });
 	expect(readPageSpeedBudgets(v1File).size).toBe(0);
+});
+
+test('catalog passes measured history and build warnings only to the matching page through ProjectsFactory', () => {
+	const historyDir = makeTempDir();
+	const budgetsFile = join(historyDir, 'limits.json');
+	const pageId = 'HubProjectFactoriesPage';
+	writeFileSync(
+		join(historyDir, 'run.jsonl'),
+		historyLine({ pageId, loadMs: 910, renderMs: 600, bundleBytes: 600000 })
+	);
+	writeFileSync(
+		budgetsFile,
+		JSON.stringify({ schemaVersion: 1, page: { bundleBytes: 550000, loadMs: 900 } })
+	);
+	const snapshot = readLiveProjectParts(process.cwd(), 'Harness', undefined, {
+		historyDir,
+		budgetsFile
+	});
+	const parts = explorerParts(JSON.parse(JSON.stringify(snapshot)));
+	const measured = parts.filter((part) => part.pageSpeed?.current?.length);
+	expect(measured.map((part) => part.id)).toEqual([pageId]);
+	expect(measured[0].pageSpeed?.current?.[0]).toMatchObject({
+		commit: SHA_A,
+		loadMs: 910,
+		renderMs: 600
+	});
+	expect(measured[0].pageSpeed?.warnings?.map((w) => w.metric).sort()).toEqual([
+		'bundleBytes',
+		'loadMs'
+	]);
+	expect(parts.filter((part) => part.category !== 'Pages').every((part) => !part.pageSpeed)).toBe(
+		true
+	);
 });

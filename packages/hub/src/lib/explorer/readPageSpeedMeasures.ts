@@ -1,10 +1,11 @@
+import type { ExplorerUiPartSummary } from './readLiveProjectParts.types';
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
 	aggregatePageSpeedHistory,
 	evaluatePageBudgets,
 	parsePageSpeedHistoryJsonl
-} from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection';
+} from '../../../../reports/src/lib/projects-sessions/hub-home/pageSpeedProjection';
 import type {
 	PagePerformanceBudgets,
 	PageSpeedData,
@@ -140,15 +141,25 @@ export function readPageSpeedMeasures(options: ReadPageSpeedOptions): Map<string
 	const budgetsMap = readPageSpeedBudgets(
 		options.budgetsFile,
 		options.maxFileBytes,
-		options.pageId
+		options.pageId ?? '*'
 	);
+	const defaults = budgetsMap.get('*');
+	budgetsMap.delete('*');
 	const pageIds = new Set<string>([...aggregated.keys(), ...budgetsMap.keys()]);
+	const latestBundles = new Map<string, { recordedAt: string; bytes: number | null }>();
+	for (const row of rows) {
+		const prev = latestBundles.get(row.pageId);
+		if (!prev || Date.parse(row.recordedAt) > Date.parse(prev.recordedAt))
+			latestBundles.set(row.pageId, { recordedAt: row.recordedAt, bytes: row.bundleBytes ?? null });
+	}
 	const result = new Map<string, PageSpeedData>();
 	for (const pageId of pageIds) {
 		if (options.pageId && pageId !== options.pageId) continue;
 		const entry = aggregated.get(pageId);
-		const budgets = budgetsMap.get(pageId);
+		const budgets = budgetsMap.get(pageId) ?? defaults;
+		const bundleBytes = latestBundles.get(pageId)?.bytes;
 		const data: PageSpeedData = {
+			...(bundleBytes != null ? { bundleBytes } : {}),
 			...(budgets ? { budgets } : {}),
 			...(entry?.current.length ? { current: entry.current } : {}),
 			...(entry?.history.length ? { history: entry.history } : {})
@@ -158,4 +169,21 @@ export function readPageSpeedMeasures(options: ReadPageSpeedOptions): Map<string
 		result.set(pageId, data);
 	}
 	return result;
+}
+
+export function withPageSpeed(
+	root: string,
+	pages: ExplorerUiPartSummary[],
+	options?: ReadPageSpeedOptions
+) {
+	const measures = readPageSpeedMeasures(
+		options ?? {
+			historyDir: process.env.HUB_PAGE_SPEED_HISTORY_DIR || join(root, '.harness/test/history'),
+			budgetsFile: join(root, 'harness.build.budgets.json')
+		}
+	);
+	return pages.map((page) => {
+		const pageSpeed = measures.get(page.name);
+		return pageSpeed ? { ...page, pageSpeed } : page;
+	});
 }
