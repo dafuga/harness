@@ -9,6 +9,13 @@ import { trackerUpstreamLink } from '../../../src/services/projects-sessions/tra
 import { nodeSecretEnvKey } from '../src/lib/projects-sessions/auth/trackerSyncAuth';
 import { startHubWorker, type HubWorkerFixture } from './support/hubWorkerFixture';
 
+const writer = { node: 'dcnuc3', secret: 'synthetic-secret-dcnuc3-restart-32b' };
+const reader = { node: 'harbor-mbp-2', secret: 'synthetic-secret-harbor-restart-32b' };
+const nodeSecrets = {
+	[nodeSecretEnvKey(writer.node)]: writer.secret,
+	[nodeSecretEnvKey(reader.node)]: reader.secret
+};
+
 function createRuntime(node: string, startMs: number) {
 	const db = new DatabaseSync(':memory:');
 	let tick = startMs;
@@ -36,11 +43,10 @@ function connectSpoke(secret: string, origin: string, runtime: TrackerNativeRunt
 async function seedInitialItem(
 	hub: HubWorkerFixture,
 	dcnuc: TrackerNativeRuntimeService,
-	harbor: TrackerNativeRuntimeService,
-	secrets: { dcnuc: string; harbor: string }
+	harbor: TrackerNativeRuntimeService
 ): Promise<string> {
-	const dcnucSync = connectSpoke(secrets.dcnuc, hub.origin, dcnuc);
-	const harborSync = connectSpoke(secrets.harbor, hub.origin, harbor);
+	const dcnucSync = connectSpoke(writer.secret, hub.origin, dcnuc);
+	const harborSync = connectSpoke(reader.secret, hub.origin, harbor);
 	const created = await dcnuc.items.handle(
 		new Request('http://fixture.invalid/items', {
 			method: 'POST',
@@ -91,12 +97,7 @@ async function verifyPostRestartSync(
 
 test('persists DO SQLite state across hub restart and spokes reconnect cleanly', async () => {
 	const persistPath = mkdtempSync(join(tmpdir(), 'tracker-hub-do-persist-'));
-	const dcnucSecret = 'synthetic-secret-dcnuc3-restart-32b';
-	const harborSecret = 'synthetic-secret-harbor-restart-32b';
-	const nodeSecrets = {
-		[nodeSecretEnvKey('dcnuc3')]: dcnucSecret,
-		[nodeSecretEnvKey('harbor-mbp-2')]: harborSecret
-	};
+
 	const dcnuc = createRuntime('dcnuc3', 1_765_950_000_000);
 	const harbor = createRuntime('harbor-mbp-2', 1_765_950_010_000);
 	let hub: HubWorkerFixture | undefined;
@@ -108,10 +109,7 @@ test('persists DO SQLite state across hub restart and spokes reconnect cleanly',
 			nodeSecrets,
 			persistPath
 		});
-		const id = await seedInitialItem(hub, dcnuc.runtime, harbor.runtime, {
-			dcnuc: dcnucSecret,
-			harbor: harborSecret
-		});
+		const id = await seedInitialItem(hub, dcnuc.runtime, harbor.runtime);
 		await hub.stop();
 		hub = await startHubWorker({
 			node: 'cloudflare-hub',
@@ -121,13 +119,100 @@ test('persists DO SQLite state across hub restart and spokes reconnect cleanly',
 		});
 		await verifyPostRestartSync(hub, dcnuc.runtime, harbor.runtime, {
 			id,
-			dcnucSecret,
-			harborSecret
+			dcnucSecret: writer.secret,
+			harborSecret: reader.secret
 		});
 	} finally {
 		await hub?.stop();
 		dcnuc.db.close();
 		harbor.db.close();
+		rmSync(persistPath, { recursive: true, force: true });
+	}
+}, 20_000);
+
+const reminderTime = '2027-01-02T10:00:00Z';
+const run = { id: 17, item_id: 'task', status: 'running' };
+
+function operation(node: string, tick: number, item_id: string, fields: Record<string, unknown>) {
+	const hlc = `001765950000000-00000${tick}-${node}`;
+	return { node, hlc, op_id: hlc, item_id, fields };
+}
+
+const task = operation(writer.node, 1, 'task', { title: 'Review schedule', status: 'open' });
+const reminder = operation(writer.node, 3, 'alarm', { kind: 'reminder', remind_at: reminderTime });
+
+function post(hub: HubWorkerFixture, peer: typeof writer, path: string, body: object) {
+	return hub.send({ ...peer, method: 'POST', path, text: JSON.stringify(body) });
+}
+
+async function checkJournal(hub: HubWorkerFixture) {
+	const duplicate = { ...task, fields: { title: 'Must not overwrite' } };
+	const retry = { node: writer.node, ops: [duplicate, reminder] };
+	expect(await (await post(hub, writer, '/sync/push', retry)).json()).toMatchObject({
+		applied: 0,
+		last: 2
+	});
+	const stale = operation(reader.node, 2, 'alarm', {
+		title: 'Call',
+		remind_at: '2027-01-01T10:00:00Z'
+	});
+	const mixed = { node: reader.node, ops: [stale, task] };
+	expect((await post(hub, reader, '/sync/push', mixed)).status).toBe(403);
+	const accepted = await post(hub, reader, '/sync/push', { node: reader.node, ops: [stale] });
+	expect(await accepted.json()).toMatchObject({ applied: 1, last: 3 });
+	const pull = await hub.send({ ...reader, method: 'GET', path: '/sync/pull?since=1' });
+	expect(await pull.json()).toMatchObject({ last: 3, ops: [reminder, stale] });
+	const rows = await hub.query<{ state: string; clocks: string }>(
+		'SELECT state, clocks FROM items ORDER BY id'
+	);
+	expect(rows.map((row) => JSON.parse(row.state))).toEqual([
+		{ ...reminder.fields, title: 'Call' },
+		task.fields
+	]);
+	expect(JSON.parse(rows[0].clocks)).toMatchObject({ remind_at: reminder.hlc, title: stale.hlc });
+}
+
+async function checkHistory(hub: HubWorkerFixture) {
+	const machine = '/sync/machine';
+	const original = { ...run, node: writer.node };
+	const first = await post(hub, reader, machine, { runs: [run] });
+	expect(await first.json()).toMatchObject({ run_history: [original] });
+	const finished = { ...run, status: 'finished' };
+	const invalid = await post(hub, writer, machine, { sample: [], runs: [finished] });
+	expect(invalid.status).toBe(400);
+	expect(await (await post(hub, reader, machine, {})).json()).toMatchObject({
+		run_history: [original]
+	});
+	const report = { runs: [finished, { id: null }] };
+	const response = await post(hub, writer, machine, report);
+	expect(await response.json()).toMatchObject({ run_history: [{ ...run, node: reader.node }] });
+	const feed = 'SELECT rowid, id, updated_at FROM run_feed ORDER BY id';
+	const before = await hub.query(feed);
+	expect((await post(hub, writer, machine, report)).status).toBe(200);
+	expect(await hub.query(feed)).toEqual(before);
+	const history = await post(hub, reader, machine, {});
+	expect(await history.json()).toMatchObject({ run_history: [{ ...finished, node: writer.node }] });
+	expect(await hub.query('SELECT id FROM runs ORDER BY id')).toEqual(
+		[writer, reader].map((peer) => ({ id: JSON.stringify([peer.node, run.id]) }))
+	);
+}
+
+test('reopens task, reminder and run storage before replay and conflicting updates', async () => {
+	const persistPath = mkdtempSync(join(tmpdir(), 'tracker-hub-replay-'));
+	const options = { syncSecret: '', nodeSecrets, persistPath };
+	let hub: HubWorkerFixture | undefined;
+	try {
+		hub = await startHubWorker(options);
+		const batch = { node: writer.node, ops: [task, reminder] };
+		const push = await post(hub, writer, '/sync/push', batch);
+		expect(await push.json()).toMatchObject({ applied: 2, last: 2 });
+		expect((await post(hub, writer, '/sync/machine', { runs: [run] })).status).toBe(200);
+		await hub.stop();
+		hub = await startHubWorker(options);
+		await checkJournal(hub);
+		await checkHistory(hub);
+	} finally {
+		await hub?.stop();
 		rmSync(persistPath, { recursive: true, force: true });
 	}
 }, 20_000);

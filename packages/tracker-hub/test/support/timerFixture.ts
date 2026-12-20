@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { TrackerHubSqlStore } from '../../src/lib/projects-sessions/store/TrackerHubSqlStore';
 import {
@@ -19,9 +22,10 @@ export type { TimerTestFixture };
 
 /** Create an offline SQLite-backed durable timer fixture with fake time and fake sinks. */
 export function createTimerFixture(
-	initialNow = Date.parse('2026-12-17T10:00:00Z')
+	initialNow = Date.parse('2026-12-17T10:00:00Z'),
+	databasePath = ':memory:'
 ): TimerTestFixture {
-	const db = new DatabaseSync(':memory:');
+	const db = new DatabaseSync(databasePath);
 	const storage = createSqliteStorage(db);
 	const alarm = createAlarmRecorder();
 	const sinks = createMockTimerSinks({ TRACKER_TIMER_MOCK: '1', NODE_ENV: 'test' });
@@ -164,5 +168,14 @@ function cursor<T>(rows: T[]) {
 			if (rows.length !== 1) throw new Error(`expected 1 row, got ${rows.length}`);
 			return rows[0];
 		}
+	};
+}
+
+/** Keep the same SQLite file while replacing all dispatcher and sink state. */
+export function temporaryTimerDatabase() {
+	const dir = mkdtempSync(join(tmpdir(), 'hub-retry-'));
+	return {
+		path: join(dir, 'timer.sqlite'),
+		remove: () => rmSync(dir, { recursive: true, force: true })
 	};
 }
