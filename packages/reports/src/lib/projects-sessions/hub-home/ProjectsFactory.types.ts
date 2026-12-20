@@ -11,6 +11,8 @@ export type ProjectPart = {
 	pageSpeed?: PageMeasurements;
 	work?: { running: number; queued: number };
 	id: string;
+	branch?: string;
+	commit?: string;
 	version?: string;
 	title: string;
 	category: ProjectCategory;
@@ -42,6 +44,17 @@ export interface ProjectOverviewData {
 	plansAndJobs: ProjectOverviewTask[];
 	agents: ProjectOverviewTask[];
 }
+/** A part's published design version, when its row carries one at this revision. */
+export function partVersion(row: {
+	planned: boolean;
+	kind: string;
+	latestVersion: string | null;
+}): string | undefined {
+	return !row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
+		? (row.latestVersion ?? undefined)
+		: undefined;
+}
+
 export function measurements(
 	row: object,
 	category: ProjectPart['category']

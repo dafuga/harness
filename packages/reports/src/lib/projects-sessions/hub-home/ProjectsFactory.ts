@@ -1,5 +1,5 @@
 import { formatProjectName } from './projectDisplayName';
-import { measurements } from './ProjectsFactory.types';
+import { measurements, partVersion } from './ProjectsFactory.types';
 import { initialProjectPlans } from './PlansFactory';
 import { mergeProjects } from './prototypeReview';
 import type { Review, PrototypeImportSummary } from './prototypeReview.types';
@@ -37,11 +37,10 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		)
 		.map((row) => ({
 			id: row.id,
+			branch: snapshot.revision.branch,
+			commit: snapshot.revision.commit,
 			pageSpeed: measurements(row, partCategory(row.category)),
-			version:
-				!row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
-					? (row.latestVersion ?? undefined)
-					: undefined,
+			version: partVersion(row),
 			title: row.title,
 			category: partCategory(row.kind === 'factory' ? 'factory' : row.category),
 			status: row.planned ? 'Planned' : row.verification,

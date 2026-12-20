@@ -1,20 +1,30 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
- import {watchThumbnail} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
+	import { watchThumbnail } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import PlatformBadges from './PlatformBadges.svelte';
- import SpotPicker from './SpotPicker.svelte';
- import type {Platform} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
- import PageSpeed from './PageSpeed.svelte';
+	import SpotPicker from './SpotPicker.svelte';
+	import type { Platform } from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	import PageSpeed from './PageSpeed.svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import ImageCard from './ImageCard.svelte';
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	import {
+		currentPartEntry,
+		formatPartRevision
+	} from '$reports/lib/projects-sessions/hub-home/partHistory';
+	import PartHistory from './PartHistory.svelte';
 	let {
 		part,
-		projectId,startingComment,allowedHosts,platforms=[],onPlatform,showGroups = false,
+		projectId,
+		startingComment,
+		allowedHosts,
+		platforms = [],
+		onPlatform,
+		showGroups = false,
 		returnFocusTo,
 		onClose,
 		onBrowse,
@@ -22,24 +32,32 @@
 		onReview
 	}: {
 		part: ProjectPart;
-		projectId?:string;startingComment?:boolean;allowedHosts?:readonly string[];
- platforms?:Platform[];onPlatform?:(id:string)=>void;
- showGroups?: boolean;
+		projectId?: string;
+		startingComment?: boolean;
+		allowedHosts?: readonly string[];
+		platforms?: Platform[];
+		onPlatform?: (id: string) => void;
+		showGroups?: boolean;
 		returnFocusTo?: HTMLElement;
 		onClose: () => void;
 		onBrowse?: (page: string, tab: ProjectPart['category'], query?: string) => void;
 		onOpenPart?: (id: string) => void;
 		onReview?: () => void;
 	} = $props();
-	let body=$state<HTMLElement>();
- let preview=$state<string>();
- $effect(()=>watchThumbnail(part,value=>preview=value));
- const image=$derived(part.image??preview);
- let dialog = $state<HTMLDialogElement>();
+	let body = $state<HTMLElement>();
+	let preview = $state<string>();
+	$effect(() => watchThumbnail(part, (value) => (preview = value)));
+	const image = $derived(part.image ?? preview);
+	let dialog = $state<HTMLDialogElement>();
 	const kindLabel = $derived(
 		part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)
 	);
 	const groups = $derived(showGroups && part.category === 'Pages' ? publishedGroups(part.id) : []);
+	const revision = $derived(formatPartRevision(part));
+	const historyEntries = $derived.by(() => {
+		const entry = currentPartEntry(part);
+		return entry ? [entry] : [];
+	});
 	const queued = $derived(part.work?.queued ?? 0);
 	const running = $derived(part.work?.running ?? 0);
 	$effect(() => {
@@ -60,8 +78,15 @@
 				{#if queued}<hx-span class="pd-pill pd-warn">{queued} queued</hx-span>{/if}
 				{#if running}<hx-span class="pd-pill pd-info">{running} running now</hx-span>{/if}
 			</hx-div>
-			<PlatformBadges {platforms} choose={(id)=>{close();onPlatform?.(id)}}/>
- {#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
+			{#if revision}<hx-p class="pd-rev">{revision}</hx-p>{/if}
+			<PlatformBadges
+				{platforms}
+				choose={(id) => {
+					close();
+					onPlatform?.(id);
+				}}
+			/>
+			{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
 			{#if part.category !== 'Factories' && image}
 				<ImageCard src={image} alt={'Picture of ' + part.title} />
 			{/if}
@@ -108,6 +133,7 @@
 					openPart={onOpenPart}
 				/>
 			{/if}
+			<PartHistory entries={historyEntries} />
 			<hx-section class="pd-box" aria-label="Queued work">
 				<hx-h3
 					>{queued || running
@@ -118,7 +144,13 @@
 			</hx-section>
 		</hx-div>
 		{#snippet footer()}
- {#if projectId}{#key projectId}<SpotPicker {projectId} partId={part.id} {body} {allowedHosts} initial={startingComment}/>{/key}{/if}
+			{#if projectId}{#key projectId}<SpotPicker
+						{projectId}
+						partId={part.id}
+						{body}
+						{allowedHosts}
+						initial={startingComment}
+					/>{/key}{/if}
 			{#if onReview}
 				<hx-button
 					type="button"
@@ -164,6 +196,13 @@
 	.pd-mut {
 		color: var(--oh-muted, var(--hx-color-text-muted));
 		font-size: 13px;
+	}
+	.pd-rev {
+		margin: 0;
+		font-family: ui-monospace, Menlo, monospace;
+		font-size: 12.5px;
+		color: var(--oh-muted, var(--hx-color-text-muted));
+		overflow-wrap: anywhere;
 	}
 	.pd-pill {
 		font-size: 12px;

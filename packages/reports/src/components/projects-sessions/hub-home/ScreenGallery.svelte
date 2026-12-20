@@ -11,13 +11,17 @@
 		pictures,
 		open,
 		next,
-		previous
+		previous,
+		inspect
 	}: {
 		pictures: readonly Picture[];
 		open?: (picture: Picture) => void;
 		next?: (picture: Picture) => void;
 		previous?: (picture: Picture) => void;
+		/** Handles a tap by inspecting the picture's part; return true to skip the zoom. */
+		inspect?: (picture: Picture) => boolean;
 	} = $props();
+	let labels = $state(true);
 
 	const resolved = $derived.by(() => {
 		const bySrc = new Map<string, Picture>();
@@ -39,6 +43,11 @@
 			if (picture) notify(picture);
 		};
 	}
+
+	function forwardInspect(image: ImageCardItem): boolean {
+		const picture = resolved.bySrc.get(image.src);
+		return picture ? (inspect?.(picture) ?? false) : false;
+	}
 </script>
 
 {#if pictures.length}
@@ -48,10 +57,20 @@
 		data-harness-component="screen-gallery"
 		data-field="pictures"
 	>
+		<hx-div class="sg-head">
+			<hx-button
+				type="button"
+				class="sg-toggle"
+				aria-pressed={labels}
+				onclick={() => (labels = !labels)}>Labels</hx-button
+			>
+		</hx-div>
 		<ImageCard
 			title="Screenshots"
 			images={resolved.items}
 			unavailableMessage="Screenshots unavailable."
+			showLabels={labels}
+			onInspect={forwardInspect}
 			open={forward(open)}
 			next={forward(next)}
 			previous={forward(previous)}
@@ -64,5 +83,28 @@
 		display: block;
 		min-width: 0;
 		max-width: 100%;
+	}
+	.sg-head {
+		display: flex;
+		margin-bottom: var(--hx-space-8);
+	}
+	.sg-toggle {
+		min-height: 44px;
+		padding: 0 var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: 99px;
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text);
+		font: inherit;
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		cursor: pointer;
+	}
+	.sg-toggle[aria-pressed='true'] {
+		border-color: var(--hx-color-border-strong);
+	}
+	.sg-toggle:focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
 	}
 </style>
