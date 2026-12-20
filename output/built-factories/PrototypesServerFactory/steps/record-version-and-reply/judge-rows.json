@@ -1,0 +1,68 @@
+[
+	{
+		"id": "record-version-and-reply:call",
+		"lane": "call",
+		"description": "Verify record-version-and-reply returns declared outputs [designVersions, comments, changedParts, status] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agentIntent",
+			"agentLaunchReceipt",
+			"designWriteReceipt",
+			"commentWriteReceipt",
+			"changedParts",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"designVersions",
+			"comments",
+			"changedParts",
+			"status"
+		]
+	},
+	{
+		"id": "record-version-and-reply:failure",
+		"lane": "failure",
+		"description": "Verify record-version-and-reply honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agentIntent",
+			"agentLaunchReceipt",
+			"designWriteReceipt",
+			"commentWriteReceipt",
+			"changedParts",
+			"correlationId"
+		]
+	},
+	{
+		"id": "record-version-and-reply:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [updated, waiting-for-agent].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"agentIntent",
+			"agentLaunchReceipt",
+			"designWriteReceipt",
+			"commentWriteReceipt",
+			"changedParts",
+			"correlationId"
+		]
+	},
+	{
+		"id": "record-version-and-reply:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PrototypesServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agentIntent",
+			"agentLaunchReceipt",
+			"designWriteReceipt",
+			"commentWriteReceipt",
+			"changedParts",
+			"correlationId"
+		]
+	}
+]

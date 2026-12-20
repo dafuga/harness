@@ -7,12 +7,12 @@ import { recordExampleCases } from '../../../../test/support/recordExampleCases'
 
 test('Resolves a dynamic route ID with its required parameter', () => {
 	const input = {
-		routeId: '/projects/[projectId]/members',
-		params: { projectId: 'project-example' }
+		routeId: '/native/[handoffId]',
+		params: { handoffId: 'handoff-example' }
 	} as const;
 	const output = resolve(input.routeId, input.params);
 
-	expect(output).toBe('/projects/project-example/members');
+	expect(output).toBe('/native/handoff-example');
 	recordExampleCases(
 		{
 			unitId: 'hub.module.route-types-d',
@@ -21,6 +21,6 @@ test('Resolves a dynamic route ID with its required parameter', () => {
 			evidence: 'examples-cases',
 			file: 'resolves-a-dynamic-route-id-with-its-required-parameter.json'
 		},
-		[{ name: 'Project members route', input, output }]
+		[{ name: 'Native handoff route', input, output }]
 	);
 });

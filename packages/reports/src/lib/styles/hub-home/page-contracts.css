@@ -84,3 +84,82 @@
 .contract-sheet .hx-detail-panel {
 	width: 100%;
 }
+
+/* Workspace contract browser. Keep the strip scrollable without shrinking the cards. */
+[data-harness-component='projects-page'] {
+	.strip {
+		min-width: 0;
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 4px;
+	}
+	> input,
+	.strip button {
+		color: inherit;
+		font: inherit;
+		font-size: 14px;
+		background: var(--oh-card);
+		border: 1px solid var(--oh-line);
+		border-radius: 24px;
+		padding: 0 14px;
+		min-height: 44px;
+		min-width: 0;
+	}
+	.strip button {
+		cursor: pointer;
+		flex-shrink: 0;
+		font-weight: 600;
+		min-width: max-content;
+	}
+	.strip button[aria-pressed='true'] {
+		color: var(--oh-warn);
+		border-color: currentColor;
+		background: color-mix(in srgb, var(--oh-warn) 12%, transparent);
+	}
+	.cards {
+		display: grid;
+		gap: 14px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		align-items: start;
+	}
+	.tabs {
+		width: fit-content;
+		max-width: 100%;
+		gap: 2px;
+		border-radius: 25px;
+		background: var(--oh-card);
+	}
+	.tabs button {
+		font-size: 12.5px;
+		padding: 0 clamp(6px, 1vw, 12px);
+		min-height: 40px;
+		border: none;
+		flex-grow: 1;
+	}
+	.tabs button[aria-pressed='true'] {
+		color: inherit;
+		background: var(--oh-line);
+	}
+	> .filters {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.filters .tabs {
+		flex: 0 1 auto;
+	}
+	> .filters > button {
+		min-height: 38px;
+		border-radius: 24px;
+		padding: 0 14px;
+		color: inherit;
+		background: var(--oh-card);
+		border: 1px solid var(--oh-line);
+	}
+	> .filters > button[aria-pressed='true'] {
+		color: var(--oh-warn);
+		border-color: currentColor;
+	}
+}

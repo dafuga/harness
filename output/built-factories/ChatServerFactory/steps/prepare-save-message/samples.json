@@ -1,0 +1,102 @@
+{
+	"prepare-save-message:call": {
+		"actor": {
+			"id": "user-1",
+			"authenticated": true,
+			"agentId": "agent-1",
+			"scopes": [
+				"agent:agent-1"
+			]
+		},
+		"message": {
+			"id": "msg-1001",
+			"status": "sent",
+			"sent": true,
+			"text": "Hello from the hub home chat.",
+			"agentId": "agent-1"
+		},
+		"messageId": "msg-1001",
+		"agent": "agent-1",
+		"task": null
+	},
+	"prepare-save-message:failure-unauthenticated": {
+		"actor": {
+			"id": "user-1",
+			"authenticated": false,
+			"agentId": "agent-1",
+			"scopes": [
+				"agent:agent-1"
+			]
+		},
+		"message": {
+			"id": "msg-1001",
+			"status": "sent",
+			"sent": true,
+			"text": "Hello from the hub home chat.",
+			"agentId": "agent-1"
+		},
+		"messageId": "msg-1001",
+		"agent": "agent-1",
+		"task": null
+	},
+	"prepare-save-message:failure-scope-mismatch": {
+		"actor": {
+			"id": "user-1",
+			"authenticated": true,
+			"agentId": "agent-1",
+			"scopes": [
+				"agent:agent-1"
+			]
+		},
+		"message": {
+			"id": "msg-1001",
+			"status": "sent",
+			"sent": true,
+			"text": "Hello from the hub home chat.",
+			"agentId": "agent-1"
+		},
+		"messageId": "msg-1001",
+		"agent": "agent-999",
+		"task": null
+	},
+	"prepare-save-message:failure-missing-stable-id": {
+		"actor": {
+			"id": "user-1",
+			"authenticated": true,
+			"agentId": "agent-1",
+			"scopes": [
+				"agent:agent-1"
+			]
+		},
+		"message": {
+			"id": "msg-1001",
+			"status": "sent",
+			"sent": true,
+			"text": "Hello from the hub home chat.",
+			"agentId": "agent-1"
+		},
+		"messageId": "",
+		"agent": "agent-1",
+		"task": null
+	},
+	"prepare-save-message:failure-not-sent": {
+		"actor": {
+			"id": "user-1",
+			"authenticated": true,
+			"agentId": "agent-1",
+			"scopes": [
+				"agent:agent-1"
+			]
+		},
+		"message": {
+			"id": "msg-1001",
+			"status": "draft",
+			"sent": false,
+			"text": "Hello from the hub home chat.",
+			"agentId": "agent-1"
+		},
+		"messageId": "msg-1001",
+		"agent": "agent-1",
+		"task": null
+	}
+}

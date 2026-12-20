@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { HubApiController } from '../../routes/api/[...path]/hub-api-controller/HubApiController';
-import { hubRateLimit } from '../../routes/api/[...path]/hubRateLimit';
+import { checkHubRateLimit } from '../../routes/api/[...path]/hubRateLimit';
 import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
 import {
 	personalStoreFor,
@@ -16,6 +16,11 @@ import {
 } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
 import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import { serveOutgoingDrafts } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts';
+import {
+	confirmAnswerReceipt,
+	routeGatewayRequest,
+	validateGatewayRequest
+} from './GatewayServerFactory';
 import { protectedTestScope } from './protectedTestScope';
 import { failure, relay } from '../../routes/(accounts-access)/api/protected-browser/relay';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
@@ -28,27 +33,84 @@ function eventHostname(event: HubApiFactoryEvent): string {
 	return (event.url ?? new URL(event.request.url)).hostname;
 }
 
+function gatewayUnavailable(): Response {
+	return Response.json(
+		{ error: 'unavailable' },
+		{
+			status: 503,
+			headers: { 'cache-control': 'no-store' }
+		}
+	);
+}
+
+function gatewayBadRequest(): Response {
+	return Response.json(
+		{ error: 'invalid-request' },
+		{ status: 400, headers: { 'cache-control': 'no-store' } }
+	);
+}
+
+async function invokeGatewayController(
+	config: ReturnType<typeof hubEnvConfig>,
+	request: Request,
+	intent: Extract<ReturnType<typeof routeGatewayRequest>, { ok: true }>['value']
+): Promise<{
+	response: Response | null;
+	receipt: {
+		trusted: boolean;
+		correlationId: string;
+		target: typeof intent.target;
+		authorizedScope: string;
+		status: number;
+	};
+}> {
+	const result = await new HubApiController(hubRuntime(config)).handle(request);
+	const isResponse = result instanceof Response;
+	return {
+		response: isResponse ? result : null,
+		receipt: {
+			trusted: isResponse,
+			correlationId: intent.correlationId,
+			target: intent.target,
+			authorizedScope: intent.authorizedScope,
+			status: isResponse ? result.status : 0
+		}
+	};
+}
+
 /** GatewayServerFactory handler for /api/[...path]. */
 export async function serveHubApiGateway({
 	request,
 	platform
 }: HubApiFactoryEvent): Promise<Response> {
+	const validated = validateGatewayRequest({
+		method: request.method,
+		pathname: new URL(request.url).pathname,
+		actor: 'gateway-caller',
+		authorizedScope: 'api:gateway',
+		correlationId: crypto.randomUUID()
+	});
+	if (!validated.ok) return gatewayBadRequest();
 	const config = hubEnvConfig(mergeEnv(platform));
-	const limited = await hubRateLimit({
-		request,
-		db: config.DB,
-		secret: config.HARNESS_SESSION_SECRET,
-		ip: request.headers.get('CF-Connecting-IP') ?? undefined
-	}).catch(() =>
-		Response.json(
-			{ error: 'unavailable' },
-			{
-				status: 503,
-				headers: { 'cache-control': 'no-store' }
-			}
-		)
+	const limitCheck = await checkHubRateLimit(
+		{
+			request,
+			db: config.DB,
+			secret: config.HARNESS_SESSION_SECRET,
+			ip: request.headers.get('CF-Connecting-IP') ?? undefined
+		},
+		{
+			actor: validated.value.actor,
+			authorizedScope: validated.value.authorizedScope,
+			correlationId: validated.value.correlationId
+		}
 	);
-	return limited ?? new HubApiController(hubRuntime(config)).handle(request);
+	if (limitCheck.status === 'rate-limited') return limitCheck.response;
+	const routed = routeGatewayRequest(validated.value, limitCheck);
+	if (!routed.ok) return gatewayUnavailable();
+	const { response, receipt } = await invokeGatewayController(config, request, routed.value);
+	const answered = confirmAnswerReceipt(routed.value, receipt);
+	return answered.ok && response ? response : gatewayUnavailable();
 }
 
 /** PersonalApiFactory handler for /api/hub-personal. */

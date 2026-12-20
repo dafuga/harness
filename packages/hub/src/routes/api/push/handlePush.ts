@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
 import { overviewSessions } from '../tracker-overview/trackerOverviewPolicy';
-import { servePush } from './pushPolicy';
+import { servePush } from '../../../lib/factories/NotificationsServerFactory';
 
 export function handlePush({
 	request,

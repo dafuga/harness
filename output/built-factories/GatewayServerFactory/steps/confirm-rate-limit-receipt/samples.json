@@ -1,0 +1,156 @@
+{
+	"confirm-rate-limit-receipt:call": {
+		"actor": {
+			"id": "actor-1",
+			"scopes": [
+				"resource:read"
+			]
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"rateLimitIntent": {
+			"type": "hub_rate_limits.incrementRequestCount",
+			"intentType": "rateLimitIntent",
+			"kind": "hub_rate_limits.write",
+			"table": "hub_rate_limits",
+			"store": "hub_rate_limits",
+			"operation": "incrementRequestCount",
+			"action": "writeRequestCount",
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"scope": "resource:read",
+			"scopes": [
+				"resource:read"
+			],
+			"requestOperation": "readResource",
+			"correlationId": "corr-123",
+			"currentCount": 3,
+			"nextCount": 4,
+			"count": 4,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 0
+		},
+		"rateLimitHostReceipt": {
+			"trusted": true,
+			"host": "hub_rate_limits",
+			"status": "confirmed",
+			"type": "hub_rate_limits.incrementRequestCount",
+			"intentType": "rateLimitIntent",
+			"kind": "hub_rate_limits.write",
+			"table": "hub_rate_limits",
+			"store": "hub_rate_limits",
+			"operation": "incrementRequestCount",
+			"action": "writeRequestCount",
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"currentCount": 3,
+			"nextCount": 4,
+			"count": 4,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 0,
+			"rateLimitIntent": {
+				"type": "hub_rate_limits.incrementRequestCount",
+				"intentType": "rateLimitIntent",
+				"kind": "hub_rate_limits.write",
+				"table": "hub_rate_limits",
+				"store": "hub_rate_limits",
+				"operation": "incrementRequestCount",
+				"action": "writeRequestCount",
+				"resourceId": "resource-123",
+				"actorId": "actor-1",
+				"scope": "resource:read",
+				"scopes": [
+					"resource:read"
+				],
+				"requestOperation": "readResource",
+				"correlationId": "corr-123",
+				"currentCount": 3,
+				"nextCount": 4,
+				"count": 4,
+				"limit": 100,
+				"windowSeconds": 60,
+				"retryAfterSeconds": 0
+			}
+		}
+	},
+	"confirm-rate-limit-receipt:failure": {
+		"actor": {
+			"id": "actor-1",
+			"scopes": [
+				"resource:write"
+			]
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"rateLimitIntent": {
+			"type": "hub_rate_limits.incrementRequestCount",
+			"intentType": "rateLimitIntent",
+			"kind": "hub_rate_limits.write",
+			"table": "hub_rate_limits",
+			"store": "hub_rate_limits",
+			"operation": "incrementRequestCount",
+			"action": "writeRequestCount",
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"scope": "resource:read",
+			"scopes": [
+				"resource:read"
+			],
+			"requestOperation": "readResource",
+			"correlationId": "corr-123",
+			"currentCount": 3,
+			"nextCount": 4,
+			"count": 4,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 0
+		},
+		"rateLimitHostReceipt": {
+			"trusted": true,
+			"host": "hub_rate_limits",
+			"status": "confirmed",
+			"type": "hub_rate_limits.incrementRequestCount",
+			"intentType": "rateLimitIntent",
+			"kind": "hub_rate_limits.write",
+			"table": "hub_rate_limits",
+			"store": "hub_rate_limits",
+			"operation": "incrementRequestCount",
+			"action": "writeRequestCount",
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"correlationId": "corr-123",
+			"currentCount": 3,
+			"nextCount": 4,
+			"count": 4,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 0,
+			"rateLimitIntent": {
+				"type": "hub_rate_limits.incrementRequestCount",
+				"intentType": "rateLimitIntent",
+				"kind": "hub_rate_limits.write",
+				"table": "hub_rate_limits",
+				"store": "hub_rate_limits",
+				"operation": "incrementRequestCount",
+				"action": "writeRequestCount",
+				"resourceId": "resource-123",
+				"actorId": "actor-1",
+				"scope": "resource:read",
+				"scopes": [
+					"resource:read"
+				],
+				"requestOperation": "readResource",
+				"correlationId": "corr-123",
+				"currentCount": 3,
+				"nextCount": 4,
+				"count": 4,
+				"limit": 100,
+				"windowSeconds": 60,
+				"retryAfterSeconds": 0
+			}
+		}
+	}
+}

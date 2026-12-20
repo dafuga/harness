@@ -1,0 +1,30 @@
+[
+	{
+		"id": "project-comment-thread:call",
+		"lane": "call",
+		"description": "Verify project-comment-thread returns declared outputs [comment threads, markers] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped target",
+			"text, photos and files",
+			"comments"
+		],
+		"expectedOutputFields": [
+			"comment threads",
+			"markers"
+		]
+	},
+	{
+		"id": "project-comment-thread:failure",
+		"lane": "failure",
+		"description": "Verify project-comment-thread honors failurePolicy (retry:3) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped target",
+			"text, photos and files",
+			"comments"
+		]
+	}
+]

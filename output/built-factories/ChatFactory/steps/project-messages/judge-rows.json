@@ -1,0 +1,42 @@
+[
+	{
+		"id": "project-messages:call",
+		"lane": "call",
+		"description": "Verify project-messages returns declared outputs [messages-in-order, unsent-text] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-or-task",
+			"messages",
+			"typed-text"
+		],
+		"expectedOutputFields": [
+			"messages-in-order",
+			"unsent-text"
+		]
+	},
+	{
+		"id": "project-messages:failure",
+		"lane": "failure",
+		"description": "Verify project-messages honors failurePolicy (stop) on error (SEND_FAILED, MISSING_SENT_RECEIPT) and returns no messages-in-order output.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-or-task",
+			"messages",
+			"typed-text"
+		]
+	},
+	{
+		"id": "project-messages:refused-action",
+		"lane": "call",
+		"description": "Verify project-messages refuses CROSS_CONTEXT_RELAY when relaying to a different account, agent, item or instance, preserving typed-text as unsent-text.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-or-task",
+			"messages",
+			"typed-text"
+		]
+	}
+]

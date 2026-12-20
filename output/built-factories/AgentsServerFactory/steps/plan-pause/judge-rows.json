@@ -1,0 +1,27 @@
+[
+	{
+		"id": "plan-pause:call",
+		"lane": "call",
+		"description": "Verify plan-pause returns declared outputs [pause-intent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"run"
+		],
+		"expectedOutputFields": [
+			"pause-intent"
+		]
+	},
+	{
+		"id": "plan-pause:failure",
+		"lane": "failure",
+		"description": "Verify plan-pause honors failurePolicy (stop) on error without emitting pause-intent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"run"
+		]
+	}
+]

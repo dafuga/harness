@@ -2,12 +2,23 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { HubGlobalAlerts, HubPageId } from './hubPagesShell.types';
+	import {
+		formatMissingSources,
+		summarizeNotifications
+	} from '$reports/lib/projects-sessions/hub-home/NotificationsFactory';
+	import type { NotificationSourceKey } from '$reports/lib/projects-sessions/hub-home/NotificationsFactory.types';
 	let {
 		alerts,
 		go,
-		onOpenVault
-	}: { alerts: HubGlobalAlerts; go: (page: HubPageId) => void; onOpenVault?: () => void } =
-		$props();
+		onOpenVault,
+		missingSources
+	}: {
+		alerts: HubGlobalAlerts | null | undefined;
+		go: (page: HubPageId) => void;
+		onOpenVault?: () => void;
+		missingSources?: readonly NotificationSourceKey[];
+	} = $props();
+	const summary = $derived(summarizeNotifications(alerts, { missingSources }));
 </script>
 
 <hx-div
@@ -16,21 +27,34 @@
 	role="region"
 	aria-label="Alerts"
 >
-	{#if alerts.overloaded}<hx-p>Laptop overloaded {alerts.overloaded}</hx-p>{/if}
-	{#if alerts.needsYou}<hx-button type="button" onclick={() => go('tasks')}
-			>{alerts.needsYou} need you</hx-button
-		>{/if}
-	{#if alerts.remindersDue}<hx-button type="button" onclick={() => go('reminders')}
-			>{alerts.remindersDue} {alerts.remindersDue === 1 ? 'reminder' : 'reminders'} due</hx-button
-		>{/if}
-	{#if onOpenVault && alerts.vaultPending}<hx-button
-			type="button"
-			onclick={() => {
-				onOpenVault?.();
-			}}>{alerts.vaultPending} waiting in Vault</hx-button
-		>{/if}
-	{#if !onOpenVault && alerts.vaultPending}<hx-p>{alerts.vaultPending} waiting in Vault</hx-p>{/if}
-	{#if !alerts.overloaded && !alerts.needsYou && !alerts.remindersDue && !alerts.vaultPending}<hx-p
-			>No new notifications.</hx-p
-		>{/if}
+	{#if summary.unavailable}
+		<hx-p role="status">Notifications unavailable.</hx-p>
+	{:else}
+		{#each summary.groups as group (group.id)}
+			{#if group.action === 'vault'}
+				{#if onOpenVault}
+					<hx-button
+						type="button"
+						onclick={() => {
+							onOpenVault?.();
+						}}>{group.label}</hx-button
+					>
+				{:else}
+					<hx-p>{group.label}</hx-p>
+				{/if}
+			{:else if group.action === 'tasks'}
+				<hx-button type="button" onclick={() => go('tasks')}>{group.label}</hx-button>
+			{:else if group.action === 'reminders'}
+				<hx-button type="button" onclick={() => go('reminders')}>{group.label}</hx-button>
+			{:else}
+				<hx-p>{group.label}</hx-p>
+			{/if}
+		{/each}
+		{#if summary.missing.length}
+			<hx-p role="status">{formatMissingSources(summary.missing)}</hx-p>
+		{/if}
+		{#if !summary.groups.length && !summary.missing.length}
+			<hx-p>No new notifications.</hx-p>
+		{/if}
+	{/if}
 </hx-div>

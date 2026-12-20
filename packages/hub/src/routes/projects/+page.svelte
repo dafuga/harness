@@ -3,8 +3,8 @@
 <!-- @harness-uid u_hubproj222 -->
 <!-- @harness-view overview -->
 <script lang="ts">
-	import HubProjectsRouteView from '../../components/projects-sessions/HubProjectsRouteView.svelte';
+	import HubRootPage from '../../components/projects-sessions/HubRootPage.svelte';
 </script>
 
-<svelte:head><title>Harness · Shared projects</title></svelte:head>
-<HubProjectsRouteView />
+<svelte:head><title>Projects</title></svelte:head>
+<HubRootPage defaultPage="projects" />

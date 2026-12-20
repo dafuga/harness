@@ -1,0 +1,187 @@
+{
+	"check-rate-limit:call": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"serverSettings": {
+			"resourceId": "resource-123",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1",
+			"allowedActorIds": [
+				"actor-1"
+			],
+			"allowedScopes": [
+				"resource:read"
+			],
+			"maxRequests": 100,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 60
+		},
+		"hubRateLimitRecord": {
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"currentCount": 3,
+			"count": 3,
+			"limit": 100,
+			"windowSeconds": 60
+		},
+		"correlationId": "corr-123"
+	},
+	"check-rate-limit:refused-unauthorized": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:write",
+			"correlationId": "corr-unauth-9",
+			"actorId": "actor-unauthorized"
+		},
+		"serverSettings": {
+			"resourceId": "resource-123",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"correlationId": "corr-unauth-9",
+			"actorId": "actor-1",
+			"allowedActorIds": [
+				"actor-1"
+			],
+			"allowedScopes": [
+				"resource:read"
+			],
+			"maxRequests": 100,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 60
+		},
+		"hubRateLimitRecord": {
+			"resourceId": "resource-123",
+			"actorId": "actor-unauthorized",
+			"scope": "resource:write",
+			"correlationId": "corr-unauth-9",
+			"currentCount": 1,
+			"count": 1,
+			"limit": 100,
+			"windowSeconds": 60
+		},
+		"correlationId": "corr-unauth-9"
+	},
+	"check-rate-limit:refused-rate-limited": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-limited-5",
+			"actorId": "actor-1"
+		},
+		"serverSettings": {
+			"resourceId": "resource-123",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"correlationId": "corr-limited-5",
+			"actorId": "actor-1",
+			"allowedActorIds": [
+				"actor-1"
+			],
+			"allowedScopes": [
+				"resource:read"
+			],
+			"maxRequests": 5,
+			"limit": 5,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 42
+		},
+		"hubRateLimitRecord": {
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"scope": "resource:read",
+			"correlationId": "corr-limited-5",
+			"currentCount": 5,
+			"count": 5,
+			"limit": 5,
+			"windowSeconds": 60
+		},
+		"correlationId": "corr-limited-5"
+	},
+	"check-rate-limit:failure": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-fail-1",
+			"actorId": "actor-1"
+		},
+		"serverSettings": {
+			"resourceId": "resource-123",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"correlationId": "corr-fail-1",
+			"actorId": "actor-1",
+			"allowedActorIds": [
+				"actor-1"
+			],
+			"allowedScopes": [
+				"resource:read"
+			],
+			"maxRequests": 100,
+			"limit": 100,
+			"windowSeconds": 60,
+			"retryAfterSeconds": 60
+		},
+		"hubRateLimitRecord": {
+			"resourceId": "resource-123",
+			"actorId": "actor-1",
+			"scope": "resource:read",
+			"correlationId": "corr-fail-1",
+			"available": false,
+			"readable": false,
+			"status": "unavailable",
+			"error": "hub_rate_limits read failed"
+		},
+		"correlationId": "corr-fail-1"
+	},
+	"check-rate-limit:transition": {
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-456",
+			"scope": "resource:read",
+			"correlationId": "corr-transition-7",
+			"actorId": "actor-2"
+		},
+		"serverSettings": {
+			"resourceId": "resource-456",
+			"operation": "readResource",
+			"scope": "resource:read",
+			"correlationId": "corr-transition-7",
+			"actorId": "actor-2",
+			"allowedActorIds": [
+				"actor-2"
+			],
+			"allowedScopes": [
+				"resource:read"
+			],
+			"maxRequests": 10,
+			"limit": 10,
+			"windowSeconds": 30,
+			"retryAfterSeconds": 15
+		},
+		"hubRateLimitRecord": {
+			"resourceId": "resource-456",
+			"actorId": "actor-2",
+			"scope": "resource:read",
+			"correlationId": "corr-transition-7",
+			"currentCount": 9,
+			"count": 9,
+			"limit": 10,
+			"windowSeconds": 30
+		},
+		"correlationId": "corr-transition-7"
+	}
+}

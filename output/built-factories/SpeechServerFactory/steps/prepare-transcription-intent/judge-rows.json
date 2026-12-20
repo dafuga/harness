@@ -1,0 +1,31 @@
+[
+	{
+		"id": "prepare-transcription-intent:call",
+		"lane": "call",
+		"description": "Verify prepare-transcription-intent returns declared outputs [transcriptionIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"limitCheckedRequest",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"transcriptionIntent"
+		]
+	},
+	{
+		"id": "prepare-transcription-intent:failure",
+		"lane": "failure",
+		"description": "Verify prepare-transcription-intent honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"limitCheckedRequest",
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

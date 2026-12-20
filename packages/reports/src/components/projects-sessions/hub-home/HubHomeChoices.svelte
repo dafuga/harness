@@ -36,6 +36,10 @@
 	let pending = $state<number | null>(null);
 	const pendingChoice = $derived(choices.find((entry) => entry.number === pending) ?? null);
 
+	$effect(() => {
+		if (pending !== null && !pendingChoice) pending = null;
+	});
+
 	let opener: HTMLElement | null = null;
 
 	function openDetail(content: Snippet, trigger: HTMLElement) {
@@ -66,6 +70,7 @@
 	}
 
 	function tap(number: number, trigger: HTMLElement) {
+		if (busy || !choices.some((entry) => entry.number === number)) return;
 		if (!present) opener = trigger;
 		if (!agent.confirm) {
 			onpick(number, false);
@@ -76,7 +81,7 @@
 	}
 
 	function confirm() {
-		if (pending === null) return;
+		if (busy || pending === null || !pendingChoice) return;
 		const number = pending;
 		closeDetail();
 		onpick(number, true);
@@ -97,6 +102,7 @@
 		aria-haspopup="dialog"
 		disabled={busy}
 		onclick={(event) => {
+			if (busy) return;
 			if (present) openDetail(otherDialog, event.currentTarget);
 			else {
 				opener = event.currentTarget;
@@ -117,7 +123,9 @@
 		maxlength={2000}
 		confirm={agent.confirm}
 		{busy}
-		onsend={onother}
+		onsend={(text, confirmed) => {
+			if (!busy) onother(text, confirmed);
+		}}
 		onclose={closeDetail}
 	/>
 {/snippet}

@@ -1,0 +1,195 @@
+{
+	"confirm-delivery:call": {
+		"save-intent": {
+			"type": "save-message",
+			"operation": "save-message",
+			"endpoint": "/api/hub-home/chat",
+			"method": "POST",
+			"actorId": "user-1",
+			"messageId": "msg-1001",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"message": {
+				"id": "msg-1001",
+				"status": "sent",
+				"sent": true,
+				"text": "Hello from the hub home chat.",
+				"agentId": "agent-1"
+			}
+		},
+		"messageId": "msg-1001",
+		"agent": {
+			"id": "agent-1",
+			"name": "Hub assistant",
+			"instanceId": "instance-1"
+		},
+		"task": null,
+		"actor": {
+			"id": "user-1",
+			"role": "user"
+		},
+		"dispatchReceipt": {
+			"status": "sent",
+			"confirmed": true,
+			"delivered": true,
+			"sent": true,
+			"accepted": true,
+			"messageId": "msg-1001",
+			"actorId": "user-1",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"instanceId": "instance-1",
+			"receiptId": "receipt-1001",
+			"trusted": true
+		}
+	},
+	"confirm-delivery:failure": {
+		"save-intent": {
+			"type": "save-message",
+			"operation": "save-message",
+			"endpoint": "/api/hub-home/chat",
+			"method": "POST",
+			"actorId": "user-1",
+			"messageId": "msg-1001",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"message": {
+				"id": "msg-1001",
+				"status": "sent",
+				"sent": true,
+				"text": "Hello from the hub home chat.",
+				"agentId": "agent-1"
+			}
+		},
+		"messageId": "msg-1001",
+		"agent": {
+			"id": "agent-1",
+			"name": "Hub assistant",
+			"instanceId": "instance-1"
+		},
+		"task": null,
+		"actor": {
+			"id": "user-1",
+			"role": "user"
+		},
+		"dispatchReceipt": {
+			"status": "failed",
+			"confirmed": false,
+			"delivered": false,
+			"sent": false,
+			"accepted": false,
+			"error": "Agent unreachable",
+			"messageId": "msg-1001",
+			"actorId": "user-1",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"instanceId": "instance-1",
+			"receiptId": "receipt-1001",
+			"trusted": true
+		}
+	},
+	"confirm-delivery:transition": {
+		"save-intent": {
+			"type": "save-message",
+			"operation": "save-message",
+			"endpoint": "/api/hub-home/chat",
+			"method": "POST",
+			"actorId": "user-1",
+			"messageId": "msg-1001",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"message": {
+				"id": "msg-1001",
+				"status": "sent",
+				"sent": true,
+				"text": "Hello from the hub home chat.",
+				"agentId": "agent-1"
+			}
+		},
+		"messageId": "msg-1001",
+		"agent": {
+			"id": "agent-1",
+			"name": "Hub assistant",
+			"instanceId": "instance-1"
+		},
+		"task": null,
+		"actor": {
+			"id": "user-1",
+			"role": "user"
+		},
+		"dispatchReceipt": {
+			"status": "delivered",
+			"confirmed": true,
+			"delivered": true,
+			"sent": true,
+			"accepted": true,
+			"messageId": "msg-1001",
+			"actorId": "user-1",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"instanceId": "instance-1",
+			"receiptId": "receipt-1001",
+			"trusted": true
+		}
+	},
+	"confirm-delivery:flow-replay": {
+		"save-intent": {
+			"type": "save-message",
+			"operation": "save-message",
+			"endpoint": "/api/hub-home/chat",
+			"method": "POST",
+			"actorId": "user-1",
+			"messageId": "msg-1001",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"message": {
+				"id": "msg-1001",
+				"status": "sent",
+				"sent": true,
+				"text": "Hello from the hub home chat.",
+				"agentId": "agent-1"
+			}
+		},
+		"messageId": "msg-1001",
+		"agent": {
+			"id": "agent-1",
+			"name": "Hub assistant",
+			"instanceId": "instance-1"
+		},
+		"task": null,
+		"actor": {
+			"id": "user-1",
+			"role": "user"
+		},
+		"dispatchReceipt": {
+			"status": "delivered",
+			"confirmed": true,
+			"delivered": true,
+			"sent": true,
+			"accepted": true,
+			"messageId": "msg-1001",
+			"actorId": "user-1",
+			"targetType": "agent",
+			"targetId": "agent-1",
+			"agentId": "agent-1",
+			"taskId": null,
+			"instanceId": "instance-1",
+			"receiptId": "receipt-1001",
+			"trusted": true
+		}
+	}
+}

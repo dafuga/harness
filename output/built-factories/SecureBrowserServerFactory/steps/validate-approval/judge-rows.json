@@ -1,0 +1,35 @@
+[
+	{
+		"id": "validate-approval:call",
+		"lane": "call",
+		"description": "Verify validate-approval returns declared outputs [validated-approval] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"account",
+			"authorized-scope",
+			"signed-approval",
+			"correlation-id",
+			"grant-verification"
+		],
+		"expectedOutputFields": [
+			"validated-approval"
+		]
+	},
+	{
+		"id": "validate-approval:failure",
+		"lane": "failure",
+		"description": "Verify validate-approval honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"account",
+			"authorized-scope",
+			"signed-approval",
+			"correlation-id",
+			"grant-verification"
+		]
+	}
+]

@@ -1,0 +1,172 @@
+{
+	"project-waiting-work:call": {
+		"commentThreads": [
+			{
+				"id": "thr-pricing-copy",
+				"title": "Pricing page copy needs a human decision",
+				"status": "open",
+				"agentCanMakeChange": false,
+				"reason": "Two approved prices conflict; product owner must pick one before the copy can change."
+			},
+			{
+				"id": "thr-header-typo",
+				"title": "Header typo",
+				"status": "resolved",
+				"agentCanMakeChange": true,
+				"reason": ""
+			}
+		],
+		"markers": [
+			{
+				"id": "mk-pricing",
+				"threadId": "thr-pricing-copy",
+				"label": "Pricing heading",
+				"picked": true,
+				"exists": true
+			},
+			{
+				"id": "mk-header",
+				"threadId": "thr-header-typo",
+				"label": "Header",
+				"picked": true,
+				"exists": true
+			}
+		],
+		"tasksMadeFromThem": [
+			{
+				"id": "task-pricing-copy",
+				"sourceThreadId": "thr-pricing-copy",
+				"title": "Decide pricing copy",
+				"status": "waiting-for-you",
+				"waitingFor": "you",
+				"reason": "Two approved prices conflict; product owner must pick one before the copy can change."
+			}
+		]
+	},
+	"project-waiting-work:failure": {
+		"commentThreads": [
+			{
+				"id": "thr-gone",
+				"title": "Inline note on removed section",
+				"status": "open",
+				"agentCanMakeChange": false,
+				"reason": "The picked section was removed."
+			}
+		],
+		"markers": [
+			{
+				"id": "mk-gone",
+				"threadId": "thr-gone",
+				"label": "Removed section",
+				"picked": true,
+				"exists": false
+			}
+		],
+		"tasksMadeFromThem": [
+			{
+				"id": "task-gone",
+				"sourceThreadId": "thr-gone",
+				"title": "Review removed section note",
+				"status": "waiting-for-you",
+				"waitingFor": "you",
+				"reason": "The picked section was removed."
+			}
+		]
+	},
+	"project-waiting-work:transition": {
+		"commentThreads": [
+			{
+				"id": "thr-brief",
+				"title": "Launch brief wording",
+				"status": "open",
+				"agentCanMakeChange": false,
+				"reason": "Brand voice choice is undecided."
+			},
+			{
+				"id": "thr-assets",
+				"title": "Hero image selection",
+				"status": "open",
+				"agentCanMakeChange": false,
+				"reason": "Pick one of two approved images."
+			}
+		],
+		"markers": [
+			{
+				"id": "mk-brief",
+				"threadId": "thr-brief",
+				"label": "Brief intro",
+				"picked": true,
+				"exists": true
+			},
+			{
+				"id": "mk-assets",
+				"threadId": "thr-assets",
+				"label": "Hero image",
+				"picked": true,
+				"exists": true
+			}
+		],
+		"tasksMadeFromThem": [
+			{
+				"id": "task-brief",
+				"sourceThreadId": "thr-brief",
+				"title": "Choose launch brief wording",
+				"status": "waiting-for-you",
+				"waitingFor": "you",
+				"reason": "Brand voice choice is undecided."
+			},
+			{
+				"id": "task-assets",
+				"sourceThreadId": "thr-assets",
+				"title": "Pick hero image",
+				"status": "waiting-for-you",
+				"waitingFor": "you",
+				"reason": "Pick one of two approved images."
+			}
+		]
+	},
+	"project-waiting-work:flow-replay": {
+		"commentThreads": [
+			{
+				"id": "thr-shipping",
+				"title": "Shipping note on checkout thread",
+				"status": "open",
+				"agentCanMakeChange": false,
+				"reason": "Carrier contract must be approved before checkout copy changes."
+			},
+			{
+				"id": "thr-typo",
+				"title": "Typo in footer",
+				"status": "resolved",
+				"agentCanMakeChange": true,
+				"reason": ""
+			}
+		],
+		"markers": [
+			{
+				"id": "mk-shipping",
+				"threadId": "thr-shipping",
+				"label": "Shipping note",
+				"picked": true,
+				"exists": true
+			},
+			{
+				"id": "mk-footer",
+				"threadId": "thr-typo",
+				"label": "Footer",
+				"picked": true,
+				"exists": true
+			}
+		],
+		"tasksMadeFromThem": [
+			{
+				"id": "task-shipping",
+				"sourceThreadId": "thr-shipping",
+				"title": "Approve carrier contract for checkout copy",
+				"status": "waiting-for-you",
+				"waitingFor": "you",
+				"reason": "Carrier contract must be approved before checkout copy changes."
+			}
+		]
+	}
+}

@@ -1,0 +1,29 @@
+[
+	{
+		"id": "plan-resume:call",
+		"lane": "call",
+		"description": "Verify plan-resume returns declared outputs [resume-intent] for valid inputs, emitting a scoped typed resume intent for the identified account, task, host and correlation id using POST /api/runs/[id]/resume, including resuming a stalled run that keeps its place.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"run",
+			"live-status"
+		],
+		"expectedOutputFields": [
+			"resume-intent"
+		]
+	},
+	{
+		"id": "plan-resume:failure",
+		"lane": "failure",
+		"description": "Verify plan-resume honors failurePolicy (stop) on error for valid inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"run",
+			"live-status"
+		]
+	}
+]

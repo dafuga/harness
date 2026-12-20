@@ -1,0 +1,89 @@
+[
+	{
+		"id": "group-comments-by-part:call",
+		"lane": "call",
+		"description": "Verify group-comments-by-part returns declared outputs [groupedComments, changedParts] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"existingComments",
+			"comment",
+			"pickedPart",
+			"correlationId",
+			"authorizedRequest",
+			"existingDesignVersions"
+		],
+		"expectedOutputFields": [
+			"groupedComments",
+			"changedParts"
+		]
+	},
+	{
+		"id": "group-comments-by-part:transition",
+		"lane": "transition",
+		"description": "Verify group-comments-by-part groups the new comment with any earlier comment on the same picked part in order, preserves earlier comments on removed parts, serializes updates by thread revision, and derives changedParts.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"existingComments",
+			"comment",
+			"pickedPart",
+			"correlationId",
+			"authorizedRequest",
+			"existingDesignVersions"
+		],
+		"expectedOutputFields": [
+			"groupedComments",
+			"changedParts"
+		]
+	},
+	{
+		"id": "group-comments-by-part:refused",
+		"lane": "failure",
+		"description": "Verify group-comments-by-part rejects a stale target and scope or receipt mismatch instead of grouping when the picked part is not current in existingDesignVersions or authorizedRequest does not match.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"existingComments",
+			"comment",
+			"pickedPart",
+			"correlationId",
+			"authorizedRequest",
+			"existingDesignVersions"
+		]
+	},
+	{
+		"id": "group-comments-by-part:failure",
+		"lane": "failure",
+		"description": "Verify group-comments-by-part honors failurePolicy (stop) on error for an invalid comment or host receipt mismatch.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"existingComments",
+			"comment",
+			"pickedPart",
+			"correlationId",
+			"authorizedRequest",
+			"existingDesignVersions"
+		]
+	},
+	{
+		"id": "group-comments-by-part:shape",
+		"lane": "call",
+		"description": "Verify group-comments-by-part tools inputs shape feeds exactly the declared step inputs and returns groupedComments and changedParts.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"existingComments",
+			"comment",
+			"pickedPart",
+			"correlationId",
+			"authorizedRequest",
+			"existingDesignVersions"
+		],
+		"expectedOutputFields": [
+			"groupedComments",
+			"changedParts"
+		]
+	}
+]

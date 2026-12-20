@@ -205,27 +205,30 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 });
 
 test('sign-out clears Home cache and another account cannot restore it', async ({ page }) => {
-	const fixture = await cachedAsk(page, '/?view=needs-you');
+	const fixture = await cachedAsk(page, '/');
 	const owner = fixture.state.actor;
 	const release = await holdHome(page);
 	try {
 		fixture.state.actor = { ...owner, id: 'fixture-other-account', name: 'Other account' };
 		await reloadSignedHome(page);
-		const account = page.getByRole('button', { name: 'Account', exact: true });
-		await expect(account).toContainText('Other account');
+		const account = page.getByRole('button', { name: /, profile$/ });
+		await expect(account).toHaveAccessibleName('Other account, profile');
 		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
 
 		fixture.state.actor = owner;
 		await reloadSignedHome(page);
-		await expect(account).toContainText(owner.name);
+		await expect(account).toHaveAccessibleName(owner.name + ', profile');
 		await expect(page.getByText('Ship harbor?', { exact: true }).first()).toBeVisible();
 		await account.click();
-		await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+		const profile = page.getByRole('dialog', { name: 'Profile' });
+		await expect(profile).toBeVisible();
+		await expect(profile.getByRole('link')).toHaveCount(0);
+		await profile.getByRole('button', { name: 'Log out', exact: true }).click();
 		await expect(account).toHaveCount(0);
 
 		fixture.state.signedIn = true;
 		await reloadSignedHome(page);
-		await expect(account).toContainText(owner.name);
+		await expect(account).toHaveAccessibleName(owner.name + ', profile');
 		await expect(page.getByText('Ship harbor?', { exact: true })).toHaveCount(0);
 	} finally {
 		release();

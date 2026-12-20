@@ -1,0 +1,113 @@
+{
+	"project-comments:call": {
+		"scoped-access": {
+			"authorized": true,
+			"requester": "user-42",
+			"projectId": "proj-harbor",
+			"host": "host-1",
+			"scope": null,
+			"revision": "rev-128",
+			"expectedRevision": "rev-128",
+			"write": true
+		},
+		"comments": [
+			{
+				"id": "c1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-42",
+				"body": "Check the hero spacing",
+				"visible": true,
+				"replies": [
+					{
+						"id": "r1",
+						"projectId": "proj-harbor",
+						"partId": "part-1",
+						"pageId": "page-1",
+						"versionId": "v1",
+						"authorId": "user-7",
+						"body": "Agreed, tightening it now",
+						"visible": true
+					}
+				]
+			},
+			{
+				"id": "c2",
+				"projectId": "proj-harbor",
+				"partId": "part-2",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-9",
+				"body": "Comment on another part",
+				"visible": true
+			}
+		],
+		"version-parts": {
+			"partId": "part-1",
+			"pageId": "page-1",
+			"versionId": "v1"
+		}
+	},
+	"project-comments:refused-access": {
+		"scoped-access": {
+			"authorized": false,
+			"requester": "user-42",
+			"projectId": "proj-harbor",
+			"host": "host-1",
+			"scope": null,
+			"revision": "rev-128",
+			"expectedRevision": "rev-128",
+			"write": false
+		},
+		"comments": [
+			{
+				"id": "c1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-42",
+				"body": "Check the hero spacing",
+				"visible": true,
+				"replies": [
+					{
+						"id": "r1",
+						"projectId": "proj-harbor",
+						"partId": "part-1",
+						"pageId": "page-1",
+						"versionId": "v1",
+						"authorId": "user-7",
+						"body": "Agreed, tightening it now",
+						"visible": true
+					}
+				]
+			}
+		],
+		"version-parts": {
+			"partId": "part-1",
+			"pageId": "page-1",
+			"versionId": "v1"
+		}
+	},
+	"project-comments:failure": {
+		"comments": [
+			{
+				"id": "c1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-42",
+				"body": "Check the hero spacing",
+				"visible": true
+			}
+		],
+		"version-parts": {
+			"partId": "part-1",
+			"pageId": "page-1",
+			"versionId": "v1"
+		}
+	}
+}

@@ -1,0 +1,163 @@
+{
+	"refresh-handled-reminders:call": {
+		"reminders": [
+			{
+				"id": "rem-001",
+				"title": "Submit weekly report",
+				"status": "pending",
+				"state": "projected",
+				"version": 3,
+				"updatedAt": "2026-12-20T09:00:00.000Z",
+				"occurrenceId": "occ-2026-12-20-001",
+				"occurrences": [
+					{
+						"id": "occ-2026-12-20-001",
+						"scheduledAt": "2026-12-20T09:30:00.000Z",
+						"status": "pending"
+					}
+				],
+				"appliedActions": []
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T09:40:00.000Z",
+		"occurrence-id": "occ-2026-12-20-001",
+		"input-receipts": [
+			{
+				"id": "receipt-001",
+				"occurrenceId": "occ-2026-12-20-001",
+				"status": "handled-elsewhere",
+				"handledElsewhere": true,
+				"handledAt": "2026-12-20T09:35:00.000Z",
+				"baseVersion": 3,
+				"selectedAction": {
+					"id": "act-dismiss-001",
+					"type": "dismiss",
+					"label": "Dismissed in calendar app"
+				}
+			}
+		]
+	},
+	"refresh-handled-reminders:failure": {
+		"reminders": [
+			{
+				"id": "rem-004",
+				"title": "Book travel",
+				"status": "pending",
+				"state": "projected",
+				"version": 2,
+				"updatedAt": "2026-12-20T08:00:00.000Z",
+				"occurrenceId": "occ-2026-12-20-004",
+				"occurrences": [
+					{
+						"id": "occ-2026-12-20-004",
+						"scheduledAt": "2026-12-20T08:30:00.000Z",
+						"status": "pending"
+					}
+				],
+				"appliedActions": [
+					{
+						"id": "act-dismiss-004",
+						"type": "dismiss"
+					}
+				]
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T08:40:00.000Z",
+		"occurrence-id": "occ-2026-12-20-004",
+		"input-receipts": [
+			{
+				"id": "receipt-004",
+				"occurrenceId": "occ-2026-12-20-004",
+				"status": "handled-elsewhere",
+				"handledElsewhere": true,
+				"handledAt": "2026-12-20T08:35:00.000Z",
+				"baseVersion": 2,
+				"selectedAction": {
+					"id": "act-dismiss-004",
+					"type": "dismiss",
+					"label": "Dismissed elsewhere"
+				}
+			}
+		]
+	},
+	"refresh-handled-reminders:transition": {
+		"reminders": [
+			{
+				"id": "rem-002",
+				"title": "Call dentist",
+				"status": "intent-emitted",
+				"state": "intent-emitted",
+				"version": 5,
+				"updatedAt": "2026-12-20T10:00:00.000Z",
+				"occurrenceId": "occ-2026-12-20-002",
+				"occurrences": [
+					{
+						"id": "occ-2026-12-20-002",
+						"scheduledAt": "2026-12-20T10:15:00.000Z",
+						"status": "intent-emitted"
+					}
+				],
+				"appliedActions": []
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T10:40:00.000Z",
+		"occurrence-id": "occ-2026-12-20-002",
+		"input-receipts": [
+			{
+				"id": "receipt-002",
+				"occurrenceId": "occ-2026-12-20-002",
+				"status": "handled-elsewhere",
+				"handledElsewhere": true,
+				"handledAt": "2026-12-20T10:35:00.000Z",
+				"baseVersion": 5,
+				"selectedAction": {
+					"id": "act-snooze-002",
+					"type": "snooze",
+					"label": "Snoozed in mobile app"
+				}
+			}
+		]
+	},
+	"refresh-handled-reminders:flow-replay": {
+		"reminders": [
+			{
+				"id": "rem-003",
+				"title": "Review pull request",
+				"status": "scheduled",
+				"state": "projected",
+				"version": 1,
+				"updatedAt": "2026-12-20T11:00:00.000Z",
+				"occurrenceId": "occ-2026-12-20-003",
+				"occurrences": [
+					{
+						"id": "occ-2026-12-20-003",
+						"scheduledAt": "2026-12-20T11:30:00.000Z",
+						"status": "scheduled"
+					}
+				],
+				"appliedActions": []
+			}
+		],
+		"time-zone": "Europe/Lisbon",
+		"now": "2026-12-20T11:45:00.000Z",
+		"occurrence-id": "occ-2026-12-20-003",
+		"input-receipts": [
+			{
+				"id": "receipt-003",
+				"occurrenceId": "occ-2026-12-20-003",
+				"status": "handled-elsewhere",
+				"handledElsewhere": true,
+				"handledAt": "2026-12-20T11:40:00.000Z",
+				"baseVersion": 1,
+				"selectedAction": {
+					"id": "act-complete-003",
+					"type": "complete",
+					"label": "Completed in another app"
+				}
+			}
+		]
+	}
+}

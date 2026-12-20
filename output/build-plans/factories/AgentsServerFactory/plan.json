@@ -1,0 +1,963 @@
+{
+	"mode": "LIVE",
+	"name": "AgentsServerFactory",
+	"model": "muse-ember-1.1",
+	"effort": "max",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "max"
+		}
+	],
+	"designPath": "designs/factories/AgentsServerFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ConsumeHostReceipt",
+			"stepId": "consume-host-receipt",
+			"unitId": "service.agentsserverfactory-consume-host-receipt",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Consume host receipts instead of declaring external adapter calls and require a matching trusted host receipt by correlation id, account, task and host identity before reporting success; do not guess a start succeeded, and mark a run stalled keeping its place when it stops answering.",
+				"inputs": [
+					"start-intent",
+					"pause-intent",
+					"resume-intent",
+					"host-receipt"
+				],
+				"outputs": [
+					"run",
+					"live-status"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"plan-start",
+				"plan-pause",
+				"plan-resume"
+			],
+			"designRowsCovered": [
+				"step:consume-host-receipt",
+				"flow:start",
+				"flow:pause",
+				"flow:resume"
+			],
+			"judgeRows": [
+				{
+					"id": "consume-host-receipt:call",
+					"lane": "call",
+					"description": "Verify consume-host-receipt returns declared outputs [run, live-status] for valid inputs when a matching trusted host receipt by correlation id, account, task and host identity is present.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"start-intent",
+						"pause-intent",
+						"resume-intent",
+						"host-receipt"
+					],
+					"expectedOutputFields": [
+						"run",
+						"live-status"
+					]
+				},
+				{
+					"id": "consume-host-receipt:failure",
+					"lane": "failure",
+					"description": "Verify consume-host-receipt honors failurePolicy (stop) on error with HOST_RECEIPT_MISSING when no matching trusted host receipt is present and does not guess a start succeeded.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"start-intent",
+						"host-receipt"
+					]
+				},
+				{
+					"id": "consume-host-receipt:missing-identity",
+					"lane": "failure",
+					"description": "Verify consume-host-receipt fails with MISSING_IDENTITY when correlation id, account, task or host identity is missing from host-receipt.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"host-receipt"
+					]
+				},
+				{
+					"id": "consume-host-receipt:scope-unauthorized",
+					"lane": "call",
+					"description": "Verify consume-host-receipt fails with SCOPE_UNAUTHORIZED when host-receipt account, task or host identity does not match the intent.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"start-intent",
+						"host-receipt"
+					]
+				},
+				{
+					"id": "consume-host-receipt:waiting-for-computer",
+					"lane": "failure",
+					"description": "Verify consume-host-receipt fails with WAITING_FOR_COMPUTER when no host receipt has arrived yet for resume-intent.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"resume-intent",
+						"host-receipt"
+					]
+				},
+				{
+					"id": "consume-host-receipt:run-stalled",
+					"lane": "transition",
+					"description": "Verify consume-host-receipt marks run RUN_STALLED and returns live-status keeping its place when the host stops answering instead of reporting success.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"pause-intent",
+						"host-receipt"
+					],
+					"expectedOutputFields": [
+						"run",
+						"live-status"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PlanPause",
+			"stepId": "plan-pause",
+			"unitId": "service.agentsserverfactory-plan-pause",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit a scoped typed pause intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/pause for the identified account, task, host and correlation id.",
+				"inputs": [
+					"validated-request",
+					"run"
+				],
+				"outputs": [
+					"pause-intent"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"project-live-status"
+			],
+			"designRowsCovered": [
+				"step:plan-pause",
+				"flow:pause"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-pause:call",
+					"lane": "call",
+					"description": "Verify plan-pause returns declared outputs [pause-intent] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"run"
+					],
+					"expectedOutputFields": [
+						"pause-intent"
+					]
+				},
+				{
+					"id": "plan-pause:failure",
+					"lane": "failure",
+					"description": "Verify plan-pause honors failurePolicy (stop) on error without emitting pause-intent.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"run"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PlanResume",
+			"stepId": "plan-resume",
+			"unitId": "service.agentsserverfactory-plan-resume",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit a scoped typed resume intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/resume for the identified account, task, host and correlation id, including resuming a stalled run that keeps its place.",
+				"inputs": [
+					"validated-request",
+					"run",
+					"live-status"
+				],
+				"outputs": [
+					"resume-intent"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"project-live-status"
+			],
+			"designRowsCovered": [
+				"step:plan-resume",
+				"flow:resume"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-resume:call",
+					"lane": "call",
+					"description": "Verify plan-resume returns declared outputs [resume-intent] for valid inputs, emitting a scoped typed resume intent for the identified account, task, host and correlation id using POST /api/runs/[id]/resume, including resuming a stalled run that keeps its place.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"run",
+						"live-status"
+					],
+					"expectedOutputFields": [
+						"resume-intent"
+					]
+				},
+				{
+					"id": "plan-resume:failure",
+					"lane": "failure",
+					"description": "Verify plan-resume honors failurePolicy (stop) on error for valid inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"run",
+						"live-status"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PlanStart",
+			"stepId": "plan-start",
+			"unitId": "service.agentsserverfactory-plan-start",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit a scoped typed start intent for the calling handler, which owns all real IO, using POST /api/hub-home/agents, DELETE /api/hub-home/agents, POST /sync/starts/poll, POST /sync/starts/result, POST /sync/machine and POST /sync/permit-automatic; if the computer is asleep keep waiting-for-computer and name which computer.",
+				"inputs": [
+					"validated-request",
+					"live-status",
+					"computer-status"
+				],
+				"outputs": [
+					"start-intent"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"project-live-status"
+			],
+			"designRowsCovered": [
+				"step:plan-start",
+				"flow:start"
+			],
+			"judgeRows": [
+				{
+					"id": "plan-start:call",
+					"lane": "call",
+					"description": "Verify plan-start returns declared outputs [start-intent] for valid inputs, emitting a scoped typed start intent for the calling handler which owns all real IO.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					],
+					"expectedOutputFields": [
+						"start-intent"
+					]
+				},
+				{
+					"id": "plan-start:missing-identity",
+					"lane": "failure",
+					"description": "Verify plan-start fails with MISSING_IDENTITY when validated-request lacks identity.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					]
+				},
+				{
+					"id": "plan-start:scope-unauthorized",
+					"lane": "failure",
+					"description": "Verify plan-start refuses with SCOPE_UNAUTHORIZED when validated-request scope is not authorized for the start intent.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					]
+				},
+				{
+					"id": "plan-start:waiting-for-computer",
+					"lane": "failure",
+					"description": "Verify plan-start returns WAITING_FOR_COMPUTER (waiting-for-computer) and names which computer when computer-status shows that computer is asleep.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					]
+				},
+				{
+					"id": "plan-start:host-receipt-missing",
+					"lane": "failure",
+					"description": "Verify plan-start fails with HOST_RECEIPT_MISSING when live-status lacks the host receipt for the start.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					]
+				},
+				{
+					"id": "plan-start:run-stalled",
+					"lane": "failure",
+					"description": "Verify plan-start fails with RUN_STALLED when live-status shows a stalled run.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"live-status",
+						"computer-status"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ProjectLiveStatus",
+			"stepId": "project-live-status",
+			"unitId": "service.agentsserverfactory-project-live-status",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Independently and purely project runs, run_feed and machines into the run and live status, checking account and scope on reads; name the asleep computer when waiting-for-computer and mark stalled when a run stops answering.",
+				"inputs": [
+					"validated-request",
+					"runs",
+					"run_feed",
+					"machines"
+				],
+				"outputs": [
+					"run",
+					"live-status"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"validate-request"
+			],
+			"designRowsCovered": [
+				"step:project-live-status",
+				"flow:start",
+				"flow:pause",
+				"flow:resume",
+				"flow:projection"
+			],
+			"judgeRows": [
+				{
+					"id": "project-live-status:call",
+					"lane": "call",
+					"description": "Verify project-live-status returns declared outputs [run, live-status] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					],
+					"expectedOutputFields": [
+						"run",
+						"live-status"
+					]
+				},
+				{
+					"id": "project-live-status:failure",
+					"lane": "failure",
+					"description": "Verify project-live-status honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				},
+				{
+					"id": "project-live-status:missing-identity",
+					"lane": "call",
+					"description": "Verify project-live-status refuses with MISSING_IDENTITY when validated-request lacks account identity for scope checking on reads.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				},
+				{
+					"id": "project-live-status:scope-unauthorized",
+					"lane": "call",
+					"description": "Verify project-live-status refuses with SCOPE_UNAUTHORIZED when account and scope on reads do not authorize projecting runs, run_feed and machines.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				},
+				{
+					"id": "project-live-status:waiting-for-computer",
+					"lane": "failure",
+					"description": "Verify project-live-status fails with WAITING_FOR_COMPUTER and names the asleep computer when the required machine is not available.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				},
+				{
+					"id": "project-live-status:host-receipt-missing",
+					"lane": "failure",
+					"description": "Verify project-live-status fails with HOST_RECEIPT_MISSING when the host receipt for the target machine is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				},
+				{
+					"id": "project-live-status:run-stalled",
+					"lane": "failure",
+					"description": "Verify project-live-status fails with RUN_STALLED and marks the run stalled when a run stops answering in run_feed.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"runs",
+						"run_feed",
+						"machines"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ReportRunStatus",
+			"stepId": "report-run-status",
+			"unitId": "service.agentsserverfactory-report-run-status",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Report the run and live status only after a matching trusted host receipt, naming the awaited computer in waiting-for-computer and the stalled place for a stalled run, with account and scope checked and no secrets output.",
+				"inputs": [
+					"run",
+					"live-status"
+				],
+				"outputs": [
+					"run",
+					"live-status"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [
+				"consume-host-receipt",
+				"project-live-status"
+			],
+			"designRowsCovered": [
+				"step:report-run-status",
+				"flow:start",
+				"flow:pause",
+				"flow:resume",
+				"flow:projection",
+				"transition:requested->queued",
+				"transition:requested->cancelled",
+				"transition:requested->failed",
+				"transition:queued->waiting-for-computer",
+				"transition:queued->starting",
+				"transition:queued->cancelled",
+				"transition:waiting-for-computer->queued",
+				"transition:waiting-for-computer->cancelled",
+				"transition:starting->running",
+				"transition:starting->waiting-for-computer",
+				"transition:starting->stalled",
+				"transition:starting->failed",
+				"transition:starting->cancelled",
+				"transition:running->paused",
+				"transition:running->stalled",
+				"transition:running->completed",
+				"transition:running->cancelled",
+				"transition:paused->resuming",
+				"transition:paused->stalled",
+				"transition:paused->cancelled",
+				"transition:resuming->running",
+				"transition:resuming->stalled",
+				"transition:resuming->cancelled",
+				"transition:stalled->resuming",
+				"transition:stalled->running",
+				"transition:stalled->cancelled",
+				"failure:start",
+				"failure:pause",
+				"failure:resume",
+				"failure:project-live-status",
+				"failure:validate-request"
+			],
+			"judgeRows": [
+				{
+					"id": "report-run-status:call",
+					"lane": "call",
+					"description": "Verify report-run-status returns declared outputs [run, live-status] only after a matching trusted host receipt, with account and scope checked and no secrets output, for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"run",
+						"live-status"
+					],
+					"expectedOutputFields": [
+						"run",
+						"live-status"
+					]
+				},
+				{
+					"id": "report-run-status:failure",
+					"lane": "failure",
+					"description": "Verify report-run-status fails closed on MISSING_IDENTITY, SCOPE_UNAUTHORIZED, HOST_RECEIPT_MISSING, WAITING_FOR_COMPUTER (naming the awaited computer), or RUN_STALLED (naming the stalled place), outputting no secrets.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"run",
+						"live-status"
+					]
+				},
+				{
+					"id": "report-run-status:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [completed, failed, cancelled] for run and live-status.",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": [
+						"run",
+						"live-status"
+					]
+				},
+				{
+					"id": "report-run-status:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against AgentsServerFactory after consume-host-receipt and project-live-status, reporting only run and live-status.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"run",
+						"live-status"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "ValidateRequest",
+			"stepId": "validate-request",
+			"unitId": "service.agentsserverfactory-validate-request",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check actor, account, authorized scope, task and host identity and correlation id before every read and write using real existing Hub handler ports; reject missing identity, out-of-scope access, arbitrary paths or command execution, never output secrets and use no fallback to sample data.",
+				"inputs": [
+					"actor",
+					"authorized-scope",
+					"account",
+					"task",
+					"host-identity",
+					"correlation-id",
+					"run-id",
+					"action"
+				],
+				"outputs": [
+					"validated-request"
+				],
+				"errors": [
+					"MISSING_IDENTITY",
+					"SCOPE_UNAUTHORIZED",
+					"WAITING_FOR_COMPUTER",
+					"HOST_RECEIPT_MISSING",
+					"RUN_STALLED"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-request",
+				"flow:start",
+				"flow:pause",
+				"flow:resume",
+				"flow:projection"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-request:call",
+					"lane": "call",
+					"description": "Verify validate-request returns declared outputs [validated-request] for valid inputs with actor, account, authorized scope, task, host identity and correlation id checked before any read or write.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-request:failure-missing-identity",
+					"lane": "failure",
+					"description": "Verify validate-request rejects missing identity with MISSING_IDENTITY and produces no validated-request.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				},
+				{
+					"id": "validate-request:failure-scope-unauthorized",
+					"lane": "failure",
+					"description": "Verify validate-request rejects out-of-scope access with SCOPE_UNAUTHORIZED and produces no validated-request.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				},
+				{
+					"id": "validate-request:failure-arbitrary-path-command",
+					"lane": "failure",
+					"description": "Verify validate-request rejects arbitrary paths or command execution in action with SCOPE_UNAUTHORIZED and never outputs secrets.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				},
+				{
+					"id": "validate-request:failure-waiting-for-computer",
+					"lane": "failure",
+					"description": "Verify validate-request returns WAITING_FOR_COMPUTER when host-identity is not available and uses no fallback to sample data.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				},
+				{
+					"id": "validate-request:failure-host-receipt-missing",
+					"lane": "failure",
+					"description": "Verify validate-request returns HOST_RECEIPT_MISSING when host identity cannot be confirmed for correlation-id and run-id.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				},
+				{
+					"id": "validate-request:failure-run-stalled",
+					"lane": "failure",
+					"description": "Verify validate-request returns RUN_STALLED when run-id validation stalls and produces no validated-request.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorized-scope",
+						"account",
+						"task",
+						"host-identity",
+						"correlation-id",
+						"run-id",
+						"action"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-request",
+			"step:project-live-status",
+			"step:plan-start",
+			"step:plan-pause",
+			"step:plan-resume",
+			"step:consume-host-receipt",
+			"step:report-run-status",
+			"transition:requested->queued",
+			"transition:requested->cancelled",
+			"transition:requested->failed",
+			"transition:queued->waiting-for-computer",
+			"transition:queued->starting",
+			"transition:queued->cancelled",
+			"transition:waiting-for-computer->queued",
+			"transition:waiting-for-computer->cancelled",
+			"transition:starting->running",
+			"transition:starting->waiting-for-computer",
+			"transition:starting->stalled",
+			"transition:starting->failed",
+			"transition:starting->cancelled",
+			"transition:running->paused",
+			"transition:running->stalled",
+			"transition:running->completed",
+			"transition:running->cancelled",
+			"transition:paused->resuming",
+			"transition:paused->stalled",
+			"transition:paused->cancelled",
+			"transition:resuming->running",
+			"transition:resuming->stalled",
+			"transition:resuming->cancelled",
+			"transition:stalled->resuming",
+			"transition:stalled->running",
+			"transition:stalled->cancelled",
+			"flow:start",
+			"flow:pause",
+			"flow:resume",
+			"flow:projection",
+			"failure:start",
+			"failure:pause",
+			"failure:resume",
+			"failure:project-live-status",
+			"failure:validate-request"
+		],
+		"coveredRows": [
+			"step:validate-request",
+			"step:project-live-status",
+			"step:plan-start",
+			"step:plan-pause",
+			"step:plan-resume",
+			"step:consume-host-receipt",
+			"step:report-run-status",
+			"transition:requested->queued",
+			"transition:requested->cancelled",
+			"transition:requested->failed",
+			"transition:queued->waiting-for-computer",
+			"transition:queued->starting",
+			"transition:queued->cancelled",
+			"transition:waiting-for-computer->queued",
+			"transition:waiting-for-computer->cancelled",
+			"transition:starting->running",
+			"transition:starting->waiting-for-computer",
+			"transition:starting->stalled",
+			"transition:starting->failed",
+			"transition:starting->cancelled",
+			"transition:running->paused",
+			"transition:running->stalled",
+			"transition:running->completed",
+			"transition:running->cancelled",
+			"transition:paused->resuming",
+			"transition:paused->stalled",
+			"transition:paused->cancelled",
+			"transition:resuming->running",
+			"transition:resuming->stalled",
+			"transition:resuming->cancelled",
+			"transition:stalled->resuming",
+			"transition:stalled->running",
+			"transition:stalled->cancelled",
+			"flow:start",
+			"flow:pause",
+			"flow:resume",
+			"flow:projection",
+			"failure:start",
+			"failure:pause",
+			"failure:resume",
+			"failure:project-live-status",
+			"failure:validate-request"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "3c9f16b7c2a87bed6f98eedb628cf098f8300fbb42eb91007e291f3d15a8455e",
+	"judgeContentHash": "70943e3846cb2c823311a87a88049afb420c1cc02306b3b94d4668d3885aaa89",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ConsumeHostReceipt | service | factory-specific | Consume host receipts instead of declaring external adapter calls and require a matching trusted host receipt by correlation id, account, task and host identity before reporting success; do not guess a start succeeded, and mark a run stalled keeping its place when it stops answering. | plan-start, plan-pause, plan-resume | step:consume-host-receipt, flow:start, flow:pause, flow:resume | call, failure |\n| PlanPause | service | factory-specific | Emit a scoped typed pause intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/pause for the identified account, task, host and correlation id. | project-live-status | step:plan-pause, flow:pause | call, failure |\n| PlanResume | service | factory-specific | Emit a scoped typed resume intent for the calling handler, which owns all real IO, using POST /api/runs/[id]/resume for the identified account, task, host and correlation id, including resuming a stalled run that keeps its place. | project-live-status | step:plan-resume, flow:resume | call, failure |\n| PlanStart | service | factory-specific | Emit a scoped typed start intent for the calling handler, which owns all real IO, using POST /api/hub-home/agents, DELETE /api/hub-home/agents, POST /sync/starts/poll, POST /sync/starts/result, POST /sync/machine and POST /sync/permit-automatic; if the computer is asleep keep waiting-for-computer and name which computer. | project-live-status | step:plan-start, flow:start | call, failure |\n| ProjectLiveStatus | service | factory-specific | Independently and purely project runs, run_feed and machines into the run and live status, checking account and scope on reads; name the asleep computer when waiting-for-computer and mark stalled when a run stops answering. | validate-request | step:project-live-status, flow:start, flow:pause, flow:resume, flow:projection | call, failure |\n| ReportRunStatus | service | factory-specific | Report the run and live status only after a matching trusted host receipt, naming the awaited computer in waiting-for-computer and the stalled place for a stalled run, with account and scope checked and no secrets output. | consume-host-receipt, project-live-status | step:report-run-status, flow:start, flow:pause, flow:resume, flow:projection, transition:requested->queued, transition:requested->cancelled, transition:requested->failed, transition:queued->waiting-for-computer, transition:queued->starting, transition:queued->cancelled, transition:waiting-for-computer->queued, transition:waiting-for-computer->cancelled, transition:starting->running, transition:starting->waiting-for-computer, transition:starting->stalled, transition:starting->failed, transition:starting->cancelled, transition:running->paused, transition:running->stalled, transition:running->completed, transition:running->cancelled, transition:paused->resuming, transition:paused->stalled, transition:paused->cancelled, transition:resuming->running, transition:resuming->stalled, transition:resuming->cancelled, transition:stalled->resuming, transition:stalled->running, transition:stalled->cancelled, failure:start, failure:pause, failure:resume, failure:project-live-status, failure:validate-request | call, failure, transition, flow-replay |\n| ValidateRequest | service | factory-specific | Check actor, account, authorized scope, task and host identity and correlation id before every read and write using real existing Hub handler ports; reject missing identity, out-of-scope access, arbitrary paths or command execution, never output secrets and use no fallback to sample data. | — | step:validate-request, flow:start, flow:pause, flow:resume, flow:projection | call, failure |",
+	"planPath": "output/build-plans/factories/AgentsServerFactory/plan.json",
+	"tableHtmlPath": "output/build-plans/factories/AgentsServerFactory/plan-table.html",
+	"tablePngPath": "output/build-plans/factories/AgentsServerFactory/plan-table.png",
+	"phonePngPath": "output/build-plans/factories/AgentsServerFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (3c9f16b7c2a8)?",
+		"approvalHash": "3c9f16b7c2a87bed6f98eedb628cf098f8300fbb42eb91007e291f3d15a8455e",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-validate-request",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-project-live-status",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-plan-start",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-plan-pause",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-plan-resume",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-consume-host-receipt",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.agentsserverfactory-report-run-status",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"paidCalls": 7
+}

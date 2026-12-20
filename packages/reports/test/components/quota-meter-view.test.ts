@@ -8,6 +8,10 @@ test('quota has an accessible unavailable state with no fabricated percentage', 
 	const { body } = render(QuotaMeter, { props: { quota: null, now: 0 } });
 	expect(body).toContain('Quota, Not measured');
 	expect(body).not.toContain('>0%');
+	for (const name of ['Claude', 'Codex', 'Gemini', 'Meta']) {
+		expect(body).toContain(`${name} · Not measured`);
+		expect(body).toContain(`No reading available for ${name}.`);
+	}
 });
 
 test('a low weekly allowance is shown separately from a session reset', () => {
@@ -35,7 +39,60 @@ test('a low weekly allowance is shown separately from a session reset', () => {
 	expect(body).toContain('Quota, 12% left, low');
 	expect(body).toContain('79%');
 	expect(body).toContain('Claude');
+	expect(body).toContain('Codex · Not measured');
+	expect(body).toContain('Gemini · Not measured');
+	expect(body).toContain('Meta · Not measured');
 	expect(body).not.toContain('private-name');
+});
+
+test('Meta, stale and unmeasured provider rows render distinct statuses', () => {
+	const now = Date.parse('2026-12-19T18:00:00Z');
+	const { body } = render(QuotaMeter, {
+		props: {
+			now,
+			quota: [
+				{
+					id: 'm',
+					provider: 'meta',
+					account: null,
+					plan: null,
+					credits: null,
+					readAt: new Date(now).toISOString(),
+					history: [],
+					agents: [],
+					limits: [{ id: 'weekly', label: 'Weekly', left: 64, resetsAt: null }]
+				},
+				{
+					id: 'c',
+					provider: 'codex',
+					account: null,
+					plan: null,
+					credits: null,
+					readAt: new Date(now - 3_600_001).toISOString(),
+					history: [],
+					agents: [],
+					limits: [{ id: 'weekly', label: 'Weekly', left: 90, resetsAt: null }]
+				},
+				{
+					id: 'g',
+					provider: 'gemini',
+					account: null,
+					plan: null,
+					credits: null,
+					readAt: new Date(now).toISOString(),
+					history: [],
+					agents: [],
+					limits: []
+				}
+			]
+		}
+	});
+	expect(body).toContain('64%');
+	expect(body).toContain('Meta');
+	expect(body).not.toContain('Meta · Not measured');
+	expect(body).toContain('Codex · Stale');
+	expect(body).toContain('Gemini · Not measured');
+	expect(body).toContain('Claude · Not measured');
 });
 
 test('native and non-owner quota summaries keep the unavailable message', () => {

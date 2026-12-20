@@ -1,0 +1,124 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify validate-request returns declared outputs [validated-request] for valid inputs with actor, account, authorized scope, task, host identity and correlation id checked before any read or write.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:failure-missing-identity",
+		"lane": "failure",
+		"description": "Verify validate-request rejects missing identity with MISSING_IDENTITY and produces no validated-request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	},
+	{
+		"id": "validate-request:failure-scope-unauthorized",
+		"lane": "failure",
+		"description": "Verify validate-request rejects out-of-scope access with SCOPE_UNAUTHORIZED and produces no validated-request.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	},
+	{
+		"id": "validate-request:failure-arbitrary-path-command",
+		"lane": "failure",
+		"description": "Verify validate-request rejects arbitrary paths or command execution in action with SCOPE_UNAUTHORIZED and never outputs secrets.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	},
+	{
+		"id": "validate-request:failure-waiting-for-computer",
+		"lane": "failure",
+		"description": "Verify validate-request returns WAITING_FOR_COMPUTER when host-identity is not available and uses no fallback to sample data.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	},
+	{
+		"id": "validate-request:failure-host-receipt-missing",
+		"lane": "failure",
+		"description": "Verify validate-request returns HOST_RECEIPT_MISSING when host identity cannot be confirmed for correlation-id and run-id.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	},
+	{
+		"id": "validate-request:failure-run-stalled",
+		"lane": "failure",
+		"description": "Verify validate-request returns RUN_STALLED when run-id validation stalls and produces no validated-request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorized-scope",
+			"account",
+			"task",
+			"host-identity",
+			"correlation-id",
+			"run-id",
+			"action"
+		]
+	}
+]

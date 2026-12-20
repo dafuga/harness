@@ -208,3 +208,23 @@ test('MOCK exact slots isolate stalls, commit verdicts separately and hold the l
 		]);
 	});
 }, 10000);
+
+test('MOCK admission reserves session capacity and falls back on pressure or unavailable readings', () => {
+	const proof = `
+	import {mock} from 'bun:test';
+	let sample, closed = 0;
+	mock.module('./src/services/execution-runtimes/ResourceQueueService',()=>({
+		ResourceQueueService:class { snapshot(){if(!sample)throw Error('offline');return sample} close(){closed++} }
+	}));
+	for (const key of ['GITHUB_ACTIONS','HARNESS_RESOURCE_LEASE']) delete process.env[key];
+	const {candidateSlots}=await import('./scripts/shared-checks/checkExecution');
+	const enough={status:'available',memoryPressure:'normal',cpuAvailableCores:6,memoryAvailableBytes:12*1024**3};
+	const results=[];
+	for(sample of [enough,{...enough,cpuAvailableCores:5},{...enough,memoryAvailableBytes:enough.memoryAvailableBytes-1},{...enough,memoryPressure:'critical'},undefined]) results.push(await candidateSlots());
+	process.env.HARNESS_RESOURCE_LEASE='inherited';
+	console.log(JSON.stringify([...results,await candidateSlots(),closed]));
+	`;
+	expect(JSON.parse(execFileSync('bun', ['-e', proof], { encoding: 'utf8' }))).toEqual([
+		2, 1, 1, 1, 1, 1, 5
+	]);
+});

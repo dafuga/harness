@@ -128,23 +128,20 @@ test('only explicit active primary spoke configuration can construct job ports',
 		const syncSecretFile = join(root, 'key');
 		writeFileSync(syncSecretFile, secret, { mode: 0o600 });
 		const load = (overrides: object = {}) => {
-			writeFileSync(
-				path,
-				JSON.stringify({
-					version: 1,
-					node,
-					role: 'spoke',
-					jobs: true,
-					syncSecretFile,
-					database: join(root, 'db'),
-					legacyFenceFile: join(root, 'fence'),
-					apiPort: 41234,
-					upstream: { url: 'https://fixture.invalid', nodeScoped: true },
-					hostEffects: { mode: 'held' },
-					...overrides
-				}),
-				{ mode: 0o600 }
-			);
+			const config = {
+				version: 1,
+				node,
+				role: 'spoke',
+				jobs: true,
+				syncSecretFile,
+				apiPort: 41234,
+				database: join(root, 'db'),
+				legacyFenceFile: join(root, 'fence'),
+				upstream: { url: 'https://fixture.invalid', nodeScoped: true },
+				hostEffects: { mode: 'held' },
+				...overrides
+			};
+			writeFileSync(path, JSON.stringify(config), { mode: 0o600 });
 			return trackerNodeRuntime(loadTrackerNodeConfig(path));
 		};
 		expect(() => load({ node: 'dcnuc3' })).toThrow(/primary Mac/);
@@ -201,3 +198,22 @@ test('MOCK fenced starts consult the remote claim owner and hold on loss of auth
 			await data.close();
 		}
 	}));
+
+test('MOCK six successive cursor races still renew before expiry', async () => {
+	const { a, data, hub, refresh } = await racingProcesses();
+	const term = (await refresh(a))!;
+	const counts = vi.spyOn(data.runtime.store, 'countOpsSince');
+	const send = hub.link.transport.getMockImplementation()!;
+	hub.link.transport.mockImplementation(async (req) => {
+		if (JSON.parse(req.body!).job === 'starts' && hub.state.max < 6)
+			data.runtime.store.writeMeta({ pull_cursor: String(++hub.state.max) });
+		return send(req);
+	});
+	try {
+		expect((await refresh(a))?.grants.has('starts')).toBe(true);
+		expect(term.valid()).toBe(true);
+		expect(counts).not.toHaveBeenCalled();
+	} finally {
+		await data.close();
+	}
+});

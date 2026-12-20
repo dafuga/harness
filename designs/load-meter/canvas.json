@@ -1,0 +1,8 @@
+{
+	"schemaVersion": 1,
+	"title": "LoadMeter (v1797762855-ea72)",
+	"artboards": [
+		{ "file": "Desktop.html", "title": "LoadMeter states: desktop" },
+		{ "file": "Phone.html", "title": "LoadMeter states: phone" }
+	]
+}

@@ -1,0 +1,66 @@
+{
+	"read-drafts:call": {
+		"scopedRequest": {
+			"actor": "daniel.fugere",
+			"authorizedScope": [
+				"messages.read",
+				"messages.write"
+			],
+			"correlationId": "corr-msf-check-0001",
+			"service": "messagesserverfactory",
+			"scopesChecked": [
+				"messages.read"
+			],
+			"approved": true
+		},
+		"draftRecords": [
+			{
+				"id": "draft-001",
+				"actor": "daniel.fugere",
+				"recipient": "alice@example.com",
+				"subject": "Weekly update",
+				"body": "Hi Alice, here is the weekly update.",
+				"status": "draft",
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"updatedAt": "2026-12-20T09:30:00.000Z"
+			},
+			{
+				"id": "draft-002",
+				"actor": "daniel.fugere",
+				"recipient": "bob@example.com",
+				"subject": "Meeting notes",
+				"body": "Hi Bob, attaching the meeting notes.",
+				"status": "draft",
+				"createdAt": "2026-12-20T10:00:00.000Z",
+				"updatedAt": "2026-12-20T10:15:00.000Z"
+			}
+		]
+	},
+	"read-drafts:failure": {
+		"scopedRequest": {
+			"actor": "daniel.fugere",
+			"authorizedScope": [
+				"messages.read",
+				"messages.write"
+			],
+			"correlationId": "corr-msf-check-0001",
+			"service": "messagesserverfactory",
+			"scopesChecked": [
+				"messages.read"
+			],
+			"approved": false
+		},
+		"draftRecords": [
+			{
+				"id": "draft-001",
+				"actor": "daniel.fugere",
+				"recipient": "alice@example.com",
+				"subject": "Weekly update",
+				"body": "Hi Alice, here is the weekly update.",
+				"status": "draft",
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"updatedAt": "2026-12-20T09:30:00.000Z"
+			}
+		]
+	}
+}

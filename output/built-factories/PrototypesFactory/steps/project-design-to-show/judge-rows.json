@@ -1,0 +1,53 @@
+[
+	{
+		"id": "project-design-to-show:call",
+		"lane": "call",
+		"description": "Verify project-design-to-show returns declared outputs [designToShow] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedPlan",
+			"designVersion",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"designToShow"
+		]
+	},
+	{
+		"id": "project-design-to-show:failure:scope-denied",
+		"lane": "failure",
+		"description": "Verify project-design-to-show returns SCOPE_DENIED when scopedPlan does not authorize the requested designVersion.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedPlan",
+			"designVersion",
+			"correlationId"
+		]
+	},
+	{
+		"id": "project-design-to-show:failure:missing-host-receipt",
+		"lane": "failure",
+		"description": "Verify project-design-to-show returns MISSING_HOST_RECEIPT when the host receipt for the design version is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedPlan",
+			"designVersion",
+			"correlationId"
+		]
+	},
+	{
+		"id": "project-design-to-show:failure:unresolved-comment",
+		"lane": "failure",
+		"description": "Verify project-design-to-show returns UNRESOLVED_COMMENT when an unresolved comment blocks projecting the design version.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedPlan",
+			"designVersion",
+			"correlationId"
+		]
+	}
+]

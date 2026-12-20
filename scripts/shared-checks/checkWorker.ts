@@ -3,7 +3,6 @@ import {
 	checkExecutionRoute,
 	classifyCheckExecutionContext
 } from '../../src/utils/projects-sessions/checkExecutionContext';
-import { trustedCheckRemote } from './checkCache';
 import { markChecking } from './checkProgressAlert';
 import { reportDefaultBranchOutcome } from './checkDefaultBranchFailure';
 import { nucEnabled } from './checkPrimaryDispatch';
@@ -36,46 +35,43 @@ export async function workCheckQueue(
 			await Bun.sleep(750);
 			const waiting = queue.pending();
 			const first = waiting[0];
-			if (
-				first &&
-				!first.release &&
-				deps.candidateSlots &&
-				waiting.length > 1 &&
-				(first.exact || trustedCheckRemote(first.repo))
-			) {
-				const slots = await deps.candidateSlots();
-				const batches = new Map<string, CheckRequest[]>();
-				for (const request of waiting) {
-					if (
-						Boolean(request.exact) !== Boolean(first.exact) ||
-						request.release ||
-						request.repo !== first.repo ||
-						request.base !== first.base
-					)
-						break;
-					const batch = batches.get(request.commit);
-					if (batch && batch.length < 24) batch.push(request);
-					else if (!batch && (batches.size < slots || !batches.size))
-						batches.set(request.commit, [request]);
-				}
-				const outcomes = await Promise.allSettled(
-					[...batches.values()].map((batch) => finishBatch(queue, batch, deps, report).then(report))
-				);
-				for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
-			} else if (first) {
-				// Results commit atomically after bisection. A failed pair costs at most three runs.
-				const batch = waiting
-					.filter((request) => batchCompatible(first, request))
-					.slice(0, first.exact ? 24 : 2);
-				const local = () => finishBatch(queue, batch, deps, report);
+			if (first) {
+				const run = (batch: CheckRequest[]) => finishBatch(queue, batch, deps, report);
 				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
-					await alongsideNuc(queue, first, deps, local);
-				} else await local();
+					await alongsideNuc(queue, first, deps, () => run(takeBatch(waiting)));
+				} else {
+					const slots =
+						first.release || waiting.length < 2 ? 1 : ((await deps.candidateSlots?.()) ?? 1);
+					const batches = [takeBatch(waiting)];
+					const next = waiting[0];
+					if (
+						slots >= 2 &&
+						next &&
+						!next.release &&
+						next.priority === first.priority &&
+						Boolean(next.exact) === Boolean(first.exact)
+					)
+						batches.push(takeBatch(waiting));
+					// No sibling may outlive the latch, even if cancellation or delivery throws.
+					const outcomes = await Promise.allSettled(
+						batches.map((batch) => run(batch).then(report))
+					);
+					for (const outcome of outcomes) if (outcome.status === 'rejected') throw outcome.reason;
+				}
 			}
 		}
 		await reportCompleted(queue, deps);
 	});
+}
+
+function takeBatch(waiting: CheckRequest[]) {
+	const first = waiting[0]!;
+	const batch = waiting
+		.filter((request) => batchCompatible(first, request))
+		.slice(0, first.exact ? 24 : 2);
+	for (const request of batch) waiting.splice(waiting.indexOf(request), 1);
+	return batch;
 }
 
 async function finishBatch(

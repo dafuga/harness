@@ -1,0 +1,24 @@
+{
+	"authorize-caller:call": {
+		"who": {
+			"authenticated": true,
+			"authorized": true,
+			"id": "owner-1",
+			"ownerId": "owner-1",
+			"roles": [
+				"owner"
+			]
+		}
+	},
+	"authorize-caller:refused-action": {
+		"who": {
+			"authenticated": false,
+			"authorized": false,
+			"id": "anonymous",
+			"roles": [
+				"guest"
+			]
+		}
+	},
+	"authorize-caller:failure": {}
+}

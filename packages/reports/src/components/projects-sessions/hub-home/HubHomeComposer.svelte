@@ -3,7 +3,7 @@
 <!-- @harness-uid u_bizwcg2fkv -->
 <script lang="ts">
 	import Select from '../../shared-primitives/Select.svelte';
-	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type {
@@ -102,7 +102,7 @@
 			maxlength={maxLength}
 			bind:value={draft}
 		/>
-		<SpeechMicButton
+		<SpeakButton
 			disabled={pending}
 			label={`Dictate to ${active.name}`}
 			onTranscript={(spoken) => {

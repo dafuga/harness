@@ -1,0 +1,56 @@
+[
+	{
+		"id": "confirm-feedback-receipt:call",
+		"lane": "call",
+		"description": "Verify confirm-feedback-receipt returns received only when feedback-intent, taskReceipt and actor match the durable receipt by account, submission id and payload and a confirmed task id is present.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-intent",
+			"taskReceipt",
+			"actor"
+		],
+		"expectedOutputFields": [
+			"received"
+		]
+	},
+	{
+		"id": "confirm-feedback-receipt:failure",
+		"lane": "failure",
+		"description": "Verify confirm-feedback-receipt does not return received and retains the draft on failure, including unconfirmed receipt, unauthenticated actor, invalid page key or private content.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-intent",
+			"taskReceipt",
+			"actor"
+		]
+	},
+	{
+		"id": "confirm-feedback-receipt:transition",
+		"lane": "transition",
+		"description": "Verify the transition after prepare-feedback-intent reaches received only with a confirmed task id matching account, submission id and payload, and otherwise does not reach received.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-intent",
+			"taskReceipt",
+			"actor"
+		]
+	},
+	{
+		"id": "confirm-feedback-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay the FeedbackServerFactory flow through confirm-feedback-receipt end-to-end and verify received is returned only for a confirmed matching task receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"feedback-intent",
+			"taskReceipt",
+			"actor"
+		],
+		"expectedOutputFields": [
+			"received"
+		]
+	}
+]

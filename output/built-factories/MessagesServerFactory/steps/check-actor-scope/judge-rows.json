@@ -1,0 +1,29 @@
+[
+	{
+		"id": "check-actor-scope:call",
+		"lane": "call",
+		"description": "Verify check-actor-scope returns declared outputs [scopedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"scopedRequest"
+		]
+	},
+	{
+		"id": "check-actor-scope:failure",
+		"lane": "failure",
+		"description": "Verify check-actor-scope honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId"
+		]
+	}
+]

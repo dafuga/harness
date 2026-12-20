@@ -95,7 +95,7 @@
 		{#if workspace.bridge?.trackerInbox}<hx-a
 				data-sveltekit-reload
 				href={workspace.bridge.homeSnapshot
-					? resolve('/') + '?view=needs-you'
+					? resolve('/')
 					: resolve('/tracker' as '/')}><hx-span>Needs you</hx-span></hx-a
 			>{/if}
 	</hx-nav>

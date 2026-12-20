@@ -63,13 +63,8 @@ export async function workspacePage(
 	await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 }
 
-export async function openDialog(page: Page, title: 'Quota' | 'Projects') {
-	if (title === 'Quota') {
-		await page.getByRole('button', { name: /^Quota,/ }).click();
-	} else {
-		await workspacePage(page, 'Projects');
-		await page.getByRole('button', { name: 'Overview', exact: true }).click();
-	}
+export async function openDialog(page: Page, title: 'Quota') {
+	await page.getByRole('button', { name: /^Quota,/ }).click();
 	const dialog = page.getByRole('dialog', { name: title, exact: true });
 	await expect(dialog).toBeVisible();
 	return dialog;
@@ -168,9 +163,7 @@ export async function checkTaskActions(page: Page, width: number, height: number
 		await document.fonts.ready;
 		await Promise.all(Array.from(document.images, (image) => image.decode()));
 	});
-	const actions = page.locator(
-		'.oh-actions button:visible, .hd-launch:visible, .hx-feedback-trigger:visible'
-	);
+	const actions = page.locator('.oh-actions button:visible, .hd-launch:visible');
 	await expect(actions).toHaveCount(2);
 	const tabs = page.locator('.hs-tabbar');
 	const bottom = (await tabs.boundingBox())?.y ?? height;
@@ -181,7 +174,7 @@ export async function checkTaskActions(page: Page, width: number, height: number
 		await button.click({ trial: true });
 	}
 	await expect(page.locator('.hd-bar')).toBeHidden();
-	await expect(page.locator('.hx-feedback-trigger')).toBeHidden();
+	await expect(page.locator('.hx-feedback-trigger')).toHaveCount(0);
 	if (process.env.TASKS_DONE_SHOT_DIR)
 		await page.screenshot({ path: `${process.env.TASKS_DONE_SHOT_DIR}/tasks-shell-${width}.png` });
 }

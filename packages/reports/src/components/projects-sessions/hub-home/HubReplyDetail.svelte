@@ -3,14 +3,13 @@
 <!-- @harness-uid u_glwdf4lpg6 -->
 <script lang="ts">
 	import '../../../lib/styles/hub-home/personal-replies.css';
-	import { tick } from 'svelte';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
-	import { outgoingChannels, outgoingHref } from './hubHomeOutgoingDraft';
+	import DraftCard from './DraftCard.svelte';
 	import type { HomeOutgoingDraft, HomeOutgoingVersion } from './hubHomeOutgoingDraft.types';
 	import { openReplyChat, replyAreaLabels, replyChatLabel, replyHelperCopy } from './hubReplyTasks';
 	import type { HubReplyScope, HubReplyTask } from './hubReplyTasks.types';
 
-	/** The Reply task detail: the received message, a Send card to edit in place, and history. */
+	/** The Reply task detail: the received message, the shared DraftCard, and history. */
 	let {
 		task,
 		draft,
@@ -32,50 +31,35 @@
 	} = $props();
 
 	const titleId = $props.id();
-	let body = $state('');
-	const channel = $derived(outgoingChannels[draft.message.channel]);
-	const receipt = $derived(outgoingHref(draft.receipt?.url));
-	const editable = $derived(draft.status === 'draft' && draft.delivery !== 'sending');
+	const editable = $derived(
+		draft.status === 'draft' && (draft.delivery === 'idle' || draft.delivery === 'failed')
+	);
 	const finished = $derived(draft.status !== 'draft');
-	const dirty = $derived(body !== draft.message.body);
+	const needsAttention = $derived(
+		draft.delivery === 'failed' || draft.delivery === 'unconfirmed' || draft.canSend === false
+	);
+	const headerChip = $derived(finished ? 'Done' : needsAttention ? 'Your move' : 'Reply ready');
 	const sentLabel = $derived(draft.status === 'discarded' ? 'Discarded' : 'Sent');
-	let pending = $state<'send' | 'discard'>();
 	let phase = $state<'open' | 'result' | 'leaving'>('open');
-	let error = $state('');
 	let timers: ReturnType<typeof setTimeout>[] = [];
 
-	$effect(() => {
-		body = draft.message.body;
-	});
 	$effect(() => () => timers.forEach(clearTimeout));
 
 	/** Shows the result, then fades the panel out before closing it. */
-	function finish() {
+	function finish(): void {
 		phase = 'result';
 		timers.push(setTimeout(() => (phase = 'leaving'), 700));
 		timers.push(setTimeout(onClose, 1000));
 	}
 
-	async function act(action: 'send' | 'discard') {
-		if (pending || !editable) return;
-		const version = () => ({ id: draft.id, revision: draft.revision });
-		pending = action;
-		error = '';
-		try {
-			if (action === 'send' && dirty) {
-				await onEdit(version(), body);
-				await tick();
-			}
-			await (action === 'send' ? onSend : onDiscard)(version());
-			finish();
-		} catch {
-			error =
-				action === 'send'
-					? 'Could not send this reply. Check its latest status before trying again.'
-					: 'Could not discard this reply. Check its latest status before trying again.';
-		} finally {
-			pending = undefined;
-		}
+	async function handleSend(version: HomeOutgoingVersion): Promise<void> {
+		await onSend(version);
+		finish();
+	}
+
+	async function handleDiscard(version: HomeOutgoingVersion): Promise<void> {
+		await onDiscard(version);
+		finish();
 	}
 </script>
 
@@ -86,9 +70,7 @@
 	data-phase={phase}
 >
 	<hx-header class="reply-detail-head">
-		<hx-span class="reply-chip" data-chip={finished ? 'done' : 'ready'}
-			>{finished ? 'Done' : 'Reply ready'}</hx-span
-		>
+		<hx-span class="reply-chip" data-chip={finished ? 'done' : 'ready'}>{headerChip}</hx-span>
 		<hx-span class="reply-area">{replyAreaLabels[task.area]}</hx-span>
 		<hx-button type="button" class="reply-close" aria-label="Close" onclick={onClose}>×</hx-button>
 	</hx-header>
@@ -104,56 +86,25 @@
 		>{replyChatLabel(task)}</hx-button
 	>
 
-	<hx-article class="reply-send-card" aria-label="Your reply">
-		<hx-header class="reply-send-head">
-			<hx-div>
-				<hx-h4>Your reply</hx-h4>
-				<hx-span class="reply-send-to"
-					>{channel.label} to {draft.message.to.join(', ') || draft.message.account}</hx-span
-				>
-			</hx-div>
-			<hx-span class="reply-chip" data-chip={editable ? 'editing' : 'done'}
-				>{editable ? 'Editing' : sentLabel}</hx-span
-			>
-		</hx-header>
-		<hx-textarea
-			class="reply-body"
-			aria-label="Reply text"
-			rows={5}
-			bind:value={body}
-			disabled={!editable}
-		></hx-textarea>
+	<hx-section class="reply-send-wrap" aria-label="Your reply" data-scope={scope}>
+		<hx-h4 class="reply-send-heading">Your reply</hx-h4>
+		<DraftCard
+			{draft}
+			editedByUser={Boolean(task.editedByUser)}
+			edit={editable ? (version, fields) => onEdit(version, fields.body) : undefined}
+			send={handleSend}
+			discard={handleDiscard}
+		/>
 		{#if editable}
 			<hx-p class="reply-helper">Send uses exactly this text. {replyHelperCopy}</hx-p>
-			<hx-footer class="reply-send-actions">
-				<hx-button
-					type="button"
-					disabled={!dirty || Boolean(pending)}
-					onclick={() => (body = draft.message.body)}>Undo changes</hx-button
-				>
-				<hx-button type="button" disabled={Boolean(pending)} onclick={() => act('discard')}
-					>{pending === 'discard' ? 'Discarding' : 'Discard'}</hx-button
-				>
-				<hx-button
-					type="button"
-					class="reply-send"
-					disabled={Boolean(pending)}
-					onclick={() => act('send')}>{pending === 'send' ? 'Sending' : 'Send'}</hx-button
-				>
-			</hx-footer>
-		{:else}
+		{:else if finished}
 			<hx-p class="reply-receipt">
 				{sentLabel === 'Sent'
 					? 'Sent exactly as shown. The item moved to Done.'
 					: 'Discarded. The item moved to Done.'}
-				{#if receipt}<hx-a href={receipt} target="_blank" rel="noopener noreferrer"
-						>View receipt</hx-a
-					>{/if}
-				{#if task.editedByUser}<hx-span class="reply-edited">edited by you</hx-span>{/if}
 			</hx-p>
 		{/if}
-		{#if error}<hx-p class="reply-notice" role="alert">{error}</hx-p>{/if}
-	</hx-article>
+	</hx-section>
 
 	<hx-section class="reply-history" aria-label="History">
 		<hx-h4>History</hx-h4>

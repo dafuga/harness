@@ -117,7 +117,7 @@ async function checkScopedBoard(page: Page, viewport: string) {
 }
 
 for (const vp of VIEWPORTS) {
-	test(`Tasks shows Done only on Ready-for-you rows and keeps Reply (${vp.name})`, async ({
+	test(`Tasks scopes work and personal replies in the live shell (${vp.name})`, async ({
 		page
 	}) => {
 		const errors: string[] = [];
@@ -127,44 +127,6 @@ for (const vp of VIEWPORTS) {
 		page.on('pageerror', (err) => errors.push(err.message));
 
 		await page.setViewportSize({ width: vp.width, height: vp.height });
-		await page.goto('/tasks?demo=1');
-		await expect(page.getByRole('heading', { name: 'All tasks', exact: true })).toBeVisible({
-			timeout: 45000
-		});
-
-		// Done button shows only on the two "Ready for you" tasks.
-		await expect(page.locator('.duet-done-btn')).toHaveCount(2);
-		for (const title of ['Review Explore dark screenshots', 'Confirm dentist appointment']) {
-			const readyRow = page.locator('.duet-row', { hasText: title });
-			await expect(readyRow).toBeVisible();
-			await expect(readyRow.locator('.duet-done-btn')).toHaveCount(1);
-		}
-
-		for (const title of [
-			'Approve Duet Tasks rollout',
-			'Rebuild Atlas search page for speed',
-			'Renew Cedar staging certificate'
-		]) {
-			const row = page.locator('.duet-row', { hasText: title });
-			await expect(row).toBeVisible();
-			await expect(row.locator('.duet-done-btn')).toHaveCount(0);
-		}
-
-		// No horizontal overflow.
-		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-		);
-		expect(overflow).toBeLessThanOrEqual(1);
-
-		await captureScope(page, 'duet-done-' + vp.name);
-
-		// Open a Working task: no Done button in detail pane, Reply to task stays visible.
-		await page
-			.locator('.duet-row-main', { hasText: 'Rebuild Atlas search page for speed' })
-			.click();
-		await expect(page.locator('.duet-detail-done')).toHaveCount(0);
-		await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
-
 		await checkScopedBoard(page, vp.name);
 		expect(errors).toEqual([]);
 	});

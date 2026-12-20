@@ -56,15 +56,26 @@ test('an empty Home explains itself and offers one next step', async ({ page }) 
 		.toHaveAttribute('href', '/downloads/Harness-mac-arm64.zip');
 	await workspacePage(page, 'Plans');
 	await expect(page.getByRole('region', { name: 'Plans' })).toContainText('No plans yet.');
-	const projects = await openDialog(page, 'Projects');
-	await expect
-		.soft(projects.getByRole('link', { name: 'Manage projects' }))
-		.toHaveAttribute('href', '/projects');
-	await closeDialog(page);
+	await workspacePage(page, 'Projects');
+	const projects = page.getByRole('region', { name: 'Projects', exact: true });
+	await expect(projects).toBeVisible();
+	await expect(projects.getByRole('button', { name: 'Overview', exact: true })).toHaveCount(0);
+	await expect(projects.getByRole('link', { name: 'Manage projects' })).toHaveCount(0);
 	const quota = await openDialog(page, 'Quota');
 	await expect(quota.getByText('Connect subscriptions in the Harness Mac app.')).toBeVisible();
 	await expect(quota.getByRole('button', { name: /connect/i })).toHaveCount(0);
 });
+
+for (const width of [390, 1440]) {
+	test('Home and Settings have no feedback control at ' + width, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await home(page, 'default');
+		const feedback = page.getByRole('button', { name: /feedback/i, includeHidden: true });
+		await expect(feedback).toHaveCount(0);
+		await expect(await quotaDetails(page)).toBeVisible();
+		await expect(feedback).toHaveCount(0);
+	});
+}
 
 test('quota warnings and dialog summaries follow the design', async ({ page }) => {
 	await home(page, 'default');
@@ -96,9 +107,11 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 	const cards = plans.locator('[data-harness-component="plan-card"]');
 	await expect(cards.locator('[data-field="status"][data-status="done"]')).toHaveCount(1);
 	await expect(cards.locator('[data-field="status"]:not([data-status="done"])')).toHaveCount(4);
-	const projects = await openDialog(page, 'Projects');
-	await expect.soft(projects.locator('.po-totals')).toHaveText(/^6 projects( · \d+ apps)?$/);
-	await closeDialog(page);
+	await workspacePage(page, 'Projects');
+	const projects = page.getByRole('region', { name: 'Projects', exact: true });
+	await expect(projects).toBeVisible();
+	await expect(projects.getByRole('button', { name: 'Overview', exact: true })).toHaveCount(0);
+	await expect(projects.getByRole('link', { name: 'Manage projects' })).toHaveCount(0);
 	await workspacePage(page, 'Schedules');
 	const scheduled = page.getByRole('main');
 	await expect(scheduled.getByText(/^\d+ due now · \d+ coming up$/)).toBeVisible();

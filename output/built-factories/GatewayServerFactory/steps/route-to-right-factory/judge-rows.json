@@ -1,0 +1,47 @@
+[
+	{
+		"id": "route-to-right-factory:call",
+		"lane": "call",
+		"description": "Verify route-to-right-factory returns declared outputs [routedRequestIntent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"validatedRequest",
+			"rateLimitConfirmed"
+		],
+		"expectedOutputFields": [
+			"routedRequestIntent"
+		]
+	},
+	{
+		"id": "route-to-right-factory:call-refused",
+		"lane": "call",
+		"description": "Verify route-to-right-factory refuses and emits no routedRequestIntent when authorization or rate-limit confirmation is invalid (UNAUTHORIZED, RATE_LIMITED, HOST_RECEIPT_MISSING).",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"validatedRequest",
+			"rateLimitConfirmed"
+		]
+	},
+	{
+		"id": "route-to-right-factory:failure",
+		"lane": "failure",
+		"description": "Verify route-to-right-factory honors failurePolicy (stop) on error (LIMIT_STORE_DOWN) and emits no routedRequestIntent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"validatedRequest",
+			"rateLimitConfirmed"
+		]
+	}
+]

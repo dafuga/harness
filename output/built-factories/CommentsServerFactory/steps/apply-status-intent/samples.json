@@ -1,0 +1,174 @@
+{
+	"apply-status-intent:call": {
+		"agent-wake-intent": {
+			"id": "agent-wake-intent:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"idempotencyKey": "agent-wake:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"kind": "agent-wake-intent",
+			"operation": "wake-agent",
+			"projectId": "proj-harbor",
+			"agentId": "agent-harbor-1",
+			"targetAgentId": "agent-harbor-1",
+			"agentSource": "configured-agent-id",
+			"requester": "user-42",
+			"host": "host-1",
+			"revision": "rev-128",
+			"count": 1,
+			"taskIntentId": "task-intent:proj-harbor:c1",
+			"taskIntentIds": [
+				"task-intent:proj-harbor:c1"
+			],
+			"commentIds": [
+				"c1"
+			],
+			"wakeReason": "new-reply"
+		},
+		"replies": [
+			{
+				"id": "r1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-7",
+				"body": "Agreed, tightening it now",
+				"visible": true
+			}
+		]
+	},
+	"apply-status-intent:refused-action": {
+		"agent-wake-intent": {
+			"id": "agent-wake-intent:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"idempotencyKey": "agent-wake:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"kind": "agent-wake-intent",
+			"operation": "resolve-comment",
+			"desiredStatus": "resolved",
+			"targetStatus": "resolved",
+			"projectId": "proj-harbor",
+			"agentId": "agent-harbor-1",
+			"targetAgentId": "agent-harbor-1",
+			"agentSource": "configured-agent-id",
+			"requester": "user-42",
+			"host": "host-1",
+			"revision": "rev-128",
+			"count": 1,
+			"taskIntentId": "task-intent:proj-harbor:c1",
+			"taskIntentIds": [
+				"task-intent:proj-harbor:c1"
+			],
+			"commentIds": [
+				"c1"
+			],
+			"wakeReason": "new-reply"
+		},
+		"replies": [
+			{
+				"id": "r1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-7",
+				"body": "Agreed, tightening it now",
+				"visible": true
+			}
+		]
+	},
+	"apply-status-intent:failure": {
+		"agent-wake-intent": {
+			"id": "agent-wake-intent:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"idempotencyKey": "agent-wake:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"kind": "agent-wake-intent",
+			"operation": "wake-agent",
+			"projectId": "proj-harbor",
+			"agentId": "agent-harbor-1",
+			"targetAgentId": "agent-harbor-1",
+			"agentSource": "configured-agent-id",
+			"requester": "user-42",
+			"host": "host-1",
+			"revision": "rev-128",
+			"count": 1,
+			"taskIntentId": "task-intent:proj-harbor:c1",
+			"taskIntentIds": [
+				"task-intent:proj-harbor:c1"
+			],
+			"commentIds": [
+				"c1"
+			],
+			"wakeReason": "new-reply",
+			"projectForbidden": true
+		},
+		"replies": [
+			{
+				"id": "r1",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "user-7",
+				"body": "Agreed, tightening it now",
+				"visible": true
+			}
+		]
+	},
+	"apply-status-intent:transition": {
+		"agent-wake-intent": {
+			"id": "agent-wake-intent:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"idempotencyKey": "agent-wake:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"kind": "agent-wake-intent",
+			"operation": "wake-agent",
+			"projectId": "proj-harbor",
+			"agentId": "agent-harbor-1",
+			"targetAgentId": "agent-harbor-1",
+			"agentSource": "configured-agent-id",
+			"requester": "user-42",
+			"host": "host-1",
+			"revision": "rev-128",
+			"count": 1,
+			"taskIntentId": "task-intent:proj-harbor:c1",
+			"taskIntentIds": [
+				"task-intent:proj-harbor:c1"
+			],
+			"commentIds": [
+				"c1"
+			],
+			"wakeReason": "new-reply"
+		},
+		"replies": []
+	},
+	"apply-status-intent:flow-replay": {
+		"agent-wake-intent": {
+			"id": "agent-wake-intent:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"idempotencyKey": "agent-wake:proj-harbor:agent-harbor-1:4f09b53e0dbc03a5",
+			"kind": "agent-wake-intent",
+			"operation": "wake-agent",
+			"projectId": "proj-harbor",
+			"agentId": "agent-harbor-1",
+			"targetAgentId": "agent-harbor-1",
+			"agentSource": "configured-agent-id",
+			"requester": "user-42",
+			"host": "host-1",
+			"revision": "rev-128",
+			"count": 1,
+			"taskIntentId": "task-intent:proj-harbor:c1",
+			"taskIntentIds": [
+				"task-intent:proj-harbor:c1"
+			],
+			"commentIds": [
+				"c1"
+			],
+			"wakeReason": "new-reply"
+		},
+		"replies": [
+			{
+				"id": "r2",
+				"projectId": "proj-harbor",
+				"partId": "part-1",
+				"pageId": "page-1",
+				"versionId": "v1",
+				"authorId": "agent-harbor-1",
+				"body": "Tightened the wording and answered the comment",
+				"visible": true
+			}
+		]
+	}
+}

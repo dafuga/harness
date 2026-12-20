@@ -1,0 +1,26 @@
+{
+	"prepare-feedback-intent:call": {
+		"checked-feedback": {
+			"pageKey": "dashboard",
+			"content": "The layout is clear and the filters are easy to use.",
+			"actorId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "checked",
+			"receiptConfirmed": true
+		}
+	},
+	"prepare-feedback-intent:failure": {
+		"checked-feedback": {
+			"pageKey": "dashboard",
+			"content": "The layout is clear and the filters are easy to use.",
+			"actorId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "checked",
+			"receiptConfirmed": false
+		}
+	}
+}

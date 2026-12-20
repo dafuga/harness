@@ -37,9 +37,7 @@ function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown
 async function mountPersonalMock(page: Page) {
 	const store = new PersonalMockStore();
 	function snapshot() {
-		const data = store.snapshot();
-		const chess = data.chess && { ...data.chess, legalMoves: ['Nf3', 'Ke4'] };
-		return { ...data, chess };
+		return store.snapshot();
 	}
 	await page.route('**/api/hub-personal', async (route) => {
 		const req = route.request();
@@ -145,18 +143,22 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await assertNoOverflow(page);
 			await shot(page, `agents-both-${size}-${scheme}`);
 
-			// Open Dad chat overlay -> chess board visible -> send move Nf3 -> Draft Send card appears.
+			// Open Dad chat overlay -> static ImageCard visible (no interactive board or move buttons) -> send message Nf3 -> DraftCard appears with Copy.
 			await dadCard.click();
 			const overlay = page.locator('[data-harness-component="personal-chat-overlay"]');
 			await expect(overlay).toBeVisible();
-			await expect(overlay.locator('.chess-square')).toHaveCount(64);
-			await expect(overlay.locator('[data-move-san="Ke4"]')).toHaveCount(0);
-			await checkContrast(overlay.locator('.cb-pill').first());
+			const imageCard = overlay.locator('[data-part="ImageCard"]');
+			await expect(imageCard).toBeVisible();
+			await expect(imageCard.locator('img')).toBeVisible();
+			await expect(overlay.locator('.chess-square')).toHaveCount(0);
+			await expect(overlay.locator('[data-move-san]')).toHaveCount(0);
 			await shot(page, `chat-chess-${size}-${scheme}`, false);
 
-			await overlay.locator('[data-move-san="Nf3"]').click();
-			await expect(overlay.getByLabel('Message Dad')).toHaveValue('Nf3');
+			await overlay.getByLabel('Message Dad').fill('Nf3');
 			await overlay.getByRole('button', { name: 'Send', exact: true }).last().click();
+			const draftCard = overlay.locator('[data-part="DraftCard"]').last();
+			await expect(draftCard).toBeVisible();
+			await expect(draftCard.getByRole('button', { name: 'Copy' })).toBeVisible();
 			await expect(overlay.getByLabel('Message text', { exact: true }).last()).toHaveValue('Nf3');
 			await shot(page, `chat-send-card-${size}-${scheme}`, false);
 

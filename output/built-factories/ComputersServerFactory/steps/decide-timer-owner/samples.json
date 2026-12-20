@@ -1,0 +1,112 @@
+{
+	"decide-timer-owner:call": {
+		"computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"mode": "normal",
+			"storedRevision": 3,
+			"load": null,
+			"agents": [],
+			"testSlots": [],
+			"slots": [],
+			"tests": [],
+			"parts": [],
+			"partsByTest": {},
+			"reportedAt": null
+		},
+		"who-runs-what": {
+			"projectId": "project-alpha",
+			"revision": 3,
+			"currentRevision": 3,
+			"timers": [
+				{
+					"timerId": "timer-sync-jobs",
+					"jobId": "job-sync",
+					"computerId": "computer-01"
+				},
+				{
+					"timerId": "timer-cleanup",
+					"jobId": "job-cleanup",
+					"computerId": "computer-01"
+				}
+			],
+			"candidates": [
+				{
+					"computerId": "computer-02",
+					"hostId": "host-02",
+					"status": "running"
+				},
+				{
+					"computerId": "computer-01",
+					"hostId": "host-01",
+					"status": "running"
+				}
+			]
+		}
+	},
+	"decide-timer-owner:failure": {
+		"computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": false,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"mode": "normal",
+			"storedRevision": 3,
+			"load": null,
+			"agents": [],
+			"testSlots": [],
+			"slots": [],
+			"tests": [],
+			"parts": [],
+			"partsByTest": {},
+			"reportedAt": null
+		},
+		"who-runs-what": {
+			"projectId": "project-alpha",
+			"revision": 3,
+			"currentRevision": 3,
+			"timers": [
+				{
+					"timerId": "timer-sync-jobs",
+					"jobId": "job-sync",
+					"computerId": "computer-01"
+				},
+				{
+					"timerId": "timer-cleanup",
+					"jobId": "job-cleanup",
+					"computerId": "computer-01"
+				}
+			],
+			"candidates": [
+				{
+					"computerId": "computer-02",
+					"hostId": "host-02",
+					"status": "running"
+				},
+				{
+					"computerId": "computer-01",
+					"hostId": "host-01",
+					"status": "running"
+				}
+			]
+		}
+	}
+}

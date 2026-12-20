@@ -51,6 +51,19 @@ const receipts = new Map<string, z.ZodType>([
 	['/v1/private-browser/viewer-grant', z.object({ status: z.enum(['approved', 'unavailable']) })]
 ]);
 
+const allowedPaths = new Set([
+	'assert',
+	'/v1/device/bind',
+	'/v1/device/challenge',
+	'/v1/device/requests',
+	'/v1/device/decision',
+	'/v1/device/imports',
+	'/api/cloud-grants/list',
+	'/api/cloud-grants/approve',
+	'/api/cloud-grants/deny',
+	'/api/cloud-grants/revoke'
+]);
+
 /** The broker verifies the signature and consumes the path-bound nonce. Hub never issues a browser grant. */
 export function SecureBrowserServerFactory(session: SessionRecord, owner: unknown) {
 	if (
@@ -65,8 +78,8 @@ export function SecureBrowserServerFactory(session: SessionRecord, owner: unknow
 		return null;
 	return {
 		permits(path: string, body: string) {
-			if (session.expiresAt <= Date.now()) return false;
-			if (!path.startsWith('/v1/private-browser/')) return true;
+			if (session.revokedAt !== null || session.expiresAt <= Date.now()) return false;
+			if (!path.startsWith('/v1/private-browser/')) return allowedPaths.has(path);
 			try {
 				return receipts.has(path) && proof.safeParse(JSON.parse(body)).success;
 			} catch {

@@ -116,7 +116,8 @@ test('plan detail uses shared steps and shows each authorized image once', async
 	expect(html).toContain('Reviewed');
 	expect(html).toContain('Verify');
 	expect(html.match(/<img /g)).toHaveLength(1);
-	expect(html).toContain('Open screenshot: Page');
+	expect(html).toContain('Open image: Page');
+	expect(html).toContain('data-part="ImageCard"');
 	expect(page([plan])).toContain('data-tone="warn"');
 });
 

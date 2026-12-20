@@ -1,0 +1,111 @@
+[
+	{
+		"id": "validate-and-emit-intent:call",
+		"lane": "call",
+		"description": "Verify validate-and-emit-intent returns declared outputs [typed-intents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"selected-action",
+			"occurrence-id",
+			"input-receipts"
+		],
+		"expectedOutputFields": [
+			"typed-intents"
+		]
+	},
+	{
+		"id": "validate-and-emit-intent:failure-missing-time-zone",
+		"lane": "failure",
+		"description": "Verify validate-and-emit-intent honors failurePolicy (stop) with MISSING_TIME_ZONE and emits no typed intent when time-zone is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"now",
+			"selected-action",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "validate-and-emit-intent:failure-missing-selected-action",
+		"lane": "failure",
+		"description": "Verify validate-and-emit-intent honors failurePolicy (stop) with MISSING_SELECTED_ACTION and emits no typed intent when selected-action is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "validate-and-emit-intent:failure-stale-occurrence",
+		"lane": "failure",
+		"description": "Verify validate-and-emit-intent honors failurePolicy (stop) with STALE_OCCURRENCE and emits no typed intent when occurrence-id does not match the current occurrence for now.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"selected-action",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "validate-and-emit-intent:failure-already-handled",
+		"lane": "failure",
+		"description": "Verify validate-and-emit-intent honors failurePolicy (stop) with ALREADY_HANDLED and emits no typed intent when input-receipts show the occurrence was already handled.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"selected-action",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "validate-and-emit-intent:failure-duplicate-action",
+		"lane": "failure",
+		"description": "Verify validate-and-emit-intent honors failurePolicy (stop) with DUPLICATE_ACTION and emits no typed intent when input-receipts show a duplicate selected-action for the occurrence.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"today-and-later-groups",
+			"calendar-days",
+			"reminders",
+			"repeating-jobs",
+			"time-zone",
+			"now",
+			"selected-action",
+			"occurrence-id",
+			"input-receipts"
+		]
+	}
+]

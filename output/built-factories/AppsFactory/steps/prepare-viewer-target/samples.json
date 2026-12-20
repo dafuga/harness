@@ -1,0 +1,204 @@
+{
+	"prepare-viewer-target:call": {
+		"project": {
+			"id": "harmony-hub",
+			"name": "Harmony Hub",
+			"authorized": true,
+			"shownInHub": true,
+			"host": "https://hub.example.test",
+			"revision": 7
+		},
+		"environments": [
+			{
+				"id": "development",
+				"name": "Development",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://development.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "staging",
+				"name": "Staging",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://staging.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "production",
+				"name": "Production",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			}
+		],
+		"chosen environment": "production"
+	},
+	"prepare-viewer-target:failure": {
+		"project": {
+			"id": "harmony-hub",
+			"name": "Harmony Hub",
+			"authorized": true,
+			"shownInHub": true,
+			"host": "https://hub.example.test",
+			"revision": 7
+		},
+		"environments": [
+			{
+				"id": "development",
+				"name": "Development",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://development.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "production",
+				"name": "Production",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://harmony-hub.example.test",
+				"status": "asleep",
+				"asleep": true
+			},
+			{
+				"id": "staging",
+				"name": "Staging",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://staging.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			}
+		],
+		"chosen environment": "production"
+	},
+	"prepare-viewer-target:transition": {
+		"project": {
+			"id": "secure-docs",
+			"name": "Secure Docs",
+			"authorized": true,
+			"shownInHub": true,
+			"factory": "SecureBrowserServerFactory",
+			"host": "https://secure.example.test",
+			"revision": 2
+		},
+		"environments": [
+			{
+				"id": "development",
+				"name": "Development",
+				"version": "2.1.0",
+				"revision": 2,
+				"address": "https://development.secure-docs.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "staging",
+				"name": "Staging",
+				"version": "2.1.0",
+				"revision": 2,
+				"address": "https://secure.example.test/staging",
+				"status": "secure-browser",
+				"secureBrowser": true,
+				"live": true
+			},
+			{
+				"id": "production",
+				"name": "Production",
+				"version": "2.1.0",
+				"revision": 2,
+				"address": "https://secure-docs.example.test",
+				"status": "ready",
+				"live": true
+			}
+		],
+		"chosen environment": "staging"
+	},
+	"prepare-viewer-target:flow-replay": {
+		"project": {
+			"id": "field-notes",
+			"name": "Field Notes",
+			"authorized": true,
+			"shownInHub": true,
+			"host": "https://hub.example.test",
+			"revision": 5
+		},
+		"environments": [
+			{
+				"id": "development",
+				"name": "Development",
+				"version": "0.9.2",
+				"revision": 5,
+				"address": "https://development.field-notes.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "staging",
+				"name": "Staging",
+				"version": "0.9.2",
+				"revision": 5,
+				"address": "https://staging.field-notes.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "production",
+				"name": "Production",
+				"version": "0.9.2",
+				"revision": 5,
+				"address": "https://field-notes.example.test",
+				"status": "ready",
+				"live": true
+			}
+		],
+		"chosen environment": "development"
+	},
+	"prepare-viewer-target:tools-inputs-shape": {
+		"project": {
+			"id": "harmony-hub",
+			"name": "Harmony Hub",
+			"authorized": true,
+			"shownInHub": true,
+			"host": "https://hub.example.test",
+			"revision": 7
+		},
+		"environments": [
+			{
+				"id": "development",
+				"name": "Development",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://development.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "staging",
+				"name": "Staging",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://staging.harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			},
+			{
+				"id": "production",
+				"name": "Production",
+				"version": "1.4.0",
+				"revision": 7,
+				"address": "https://harmony-hub.example.test",
+				"status": "ready",
+				"live": true
+			}
+		],
+		"chosen environment": "staging"
+	}
+}

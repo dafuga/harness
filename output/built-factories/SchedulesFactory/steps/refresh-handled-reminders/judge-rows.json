@@ -1,0 +1,61 @@
+[
+	{
+		"id": "refresh-handled-reminders:call",
+		"lane": "call",
+		"description": "Verify refresh-handled-reminders returns declared outputs [refreshed-reminders] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"time-zone",
+			"now",
+			"occurrence-id",
+			"input-receipts"
+		],
+		"expectedOutputFields": [
+			"refreshed-reminders"
+		]
+	},
+	{
+		"id": "refresh-handled-reminders:failure",
+		"lane": "failure",
+		"description": "Verify refresh-handled-reminders honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"time-zone",
+			"now",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "refresh-handled-reminders:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [projected, intent-emitted, refreshed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"time-zone",
+			"now",
+			"occurrence-id",
+			"input-receipts"
+		]
+	},
+	{
+		"id": "refresh-handled-reminders:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SchedulesFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"reminders",
+			"time-zone",
+			"now",
+			"occurrence-id",
+			"input-receipts"
+		]
+	}
+]

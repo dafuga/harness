@@ -33,8 +33,16 @@ const script = `
 	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: ++runs })));
 	const remaining = queue.pending().length;
 	const first = queue.result('backlog-0')?.status;
+	let active=0, peak=0;
+	await workCheckQueue(queue, {...deps(async () => {
+		peak=Math.max(peak,++active);
+		await trackCheckStep(()=>Bun.sleep(200));
+		active--;
+		return {status:'passed',checks:[],elapsedMs:200};
+	}),candidateSlots:async()=>2});
+	const pairs=[2,3,4,5].map(i=>queue.result('backlog-'+i)?.batch);
 	const relatched = await queue.work(async () => {});
-	console.log(JSON.stringify({ runs, remaining, first, stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
+	console.log(JSON.stringify({ peak, pairs, runs, remaining, first, stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
 	queue.close();
 `;
 
@@ -70,6 +78,11 @@ test('a worker with no running step for the stall limit releases the queue with 
 		expect(result.first).toBe('failed');
 		expect(result.remaining, 'bound failed bisection before publishing results').toBe(22);
 		expect(result.runs).toBe(3);
+		expect(result.peak).toBe(2);
+		expect(result.pairs[0]).toHaveLength(2);
+		expect(result.pairs[0]).toEqual(result.pairs[1]);
+		expect(result.pairs[2]).toEqual(result.pairs[3]);
+		expect(new Set(result.pairs.flat()).size).toBe(4);
 	});
 }, 35_000);
 

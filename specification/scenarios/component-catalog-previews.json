@@ -8732,7 +8732,7 @@
 		},
 		{
 			"id": "reports-component-shared-primitives-speech-mic-button",
-			"title": "SpeechMicButton",
+			"title": "SpeakButton",
 			"coverage": "required",
 			"units": ["reports.component.shared-primitives-speech-mic-button"]
 		},

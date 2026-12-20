@@ -1,0 +1,46 @@
+[
+	{
+		"id": "build-breakdown:call",
+		"lane": "call",
+		"description": "Verify build-breakdown lists session, weekly and next reset per subscription from deduplicated-readings, flags low as under 20 percent, and shows Not measured for unreadable subscriptions, returning declared outputs [breakdown, reset-times] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		],
+		"expectedOutputFields": [
+			"breakdown",
+			"reset-times"
+		]
+	},
+	{
+		"id": "build-breakdown:failure",
+		"lane": "failure",
+		"description": "Verify build-breakdown honors failurePolicy (stop) on error when deduplicated-readings cannot be processed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		]
+	},
+	{
+		"id": "build-breakdown:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, not-measured] for deduplicated-readings.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		]
+	},
+	{
+		"id": "build-breakdown:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against QuotaFactory using deduplicated-readings.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"deduplicated-readings"
+		]
+	}
+]

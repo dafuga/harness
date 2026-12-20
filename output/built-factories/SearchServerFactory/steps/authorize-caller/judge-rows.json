@@ -1,0 +1,35 @@
+[
+	{
+		"id": "authorize-caller:call",
+		"lane": "call",
+		"description": "Verify authorize-caller returns declared outputs [caller] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"who"
+		],
+		"expectedOutputFields": [
+			"caller"
+		]
+	},
+	{
+		"id": "authorize-caller:refused-action",
+		"lane": "failure",
+		"description": "Verify authorize-caller denies an unauthorized caller with UNAUTHORIZED_CALLER (404/no-store) before reading the index.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"who"
+		]
+	},
+	{
+		"id": "authorize-caller:failure",
+		"lane": "failure",
+		"description": "Verify authorize-caller honors failurePolicy (stop) on error and does not return caller.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"who"
+		]
+	}
+]

@@ -1,0 +1,83 @@
+[
+	{
+		"id": "confirm-host-receipt:call",
+		"lane": "call",
+		"description": "Verify confirm-host-receipt returns declared outputs [browser-opened-handed-back] when the trusted host receipt matches actor, account, authorized scope and correlation id for protected-browser-intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"protected-browser-intent",
+			"host-receipt",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		],
+		"expectedOutputFields": [
+			"browser-opened-handed-back"
+		]
+	},
+	{
+		"id": "confirm-host-receipt:refused-action",
+		"lane": "call",
+		"description": "Verify confirm-host-receipt refuses without browser-opened-handed-back when host-receipt actor, account, authorized scope or correlation id mismatches, is missing, or reports BROWSER_COMPUTER_OFF, changing nothing and making no claim of successful open or handback.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"protected-browser-intent",
+			"host-receipt",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		]
+	},
+	{
+		"id": "confirm-host-receipt:failure",
+		"lane": "failure",
+		"description": "Verify confirm-host-receipt honors failurePolicy (stop) on error for INVALID_APPROVAL, OUT_OF_SCOPE, MISSING_HOST_RECEIPT, HOST_RECEIPT_MISMATCH and BROWSER_COMPUTER_OFF without reporting browser-opened-handed-back.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"protected-browser-intent",
+			"host-receipt",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		]
+	},
+	{
+		"id": "confirm-host-receipt:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [handed-back, computer-off, rejected] based on host-receipt match, mismatch, or browser computer off.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"protected-browser-intent",
+			"host-receipt",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		]
+	},
+	{
+		"id": "confirm-host-receipt:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SecureBrowserServerFactory, consuming the trusted host receipt after emit-protected-browser-intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"protected-browser-intent",
+			"host-receipt",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		],
+		"expectedOutputFields": [
+			"browser-opened-handed-back"
+		]
+	}
+]

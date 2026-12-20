@@ -19,6 +19,19 @@ import { parseBody } from './hubRoutes';
 const verifiedHeader = 'x-tracker-hub-verified';
 const keyHeader = 'x-tracker-hub-key';
 const revokeHeader = 'x-tracker-hub-revoke';
+const computerModePath = /^\/api\/computers\/([^/]+)\/mode$/;
+
+function isComputerModePath(pathAndQuery: string): boolean {
+	const path = pathAndQuery.split('?', 1)[0];
+	return path === '/api/computers' || computerModePath.test(path);
+}
+
+function isAdminAuthRequest(pathAndQuery: string, authorization: string | undefined): boolean {
+	return (
+		isAdminPath(pathAndQuery) ||
+		(isComputerModePath(pathAndQuery) && Boolean(authorization?.startsWith('Bearer ')))
+	);
+}
 
 /**
  * Check credentials in the Worker, then forward the request to the hub object.
@@ -77,7 +90,8 @@ async function verifyCaller(
 	body: string
 ): Promise<HubGateDecision> {
 	const authorization = request.headers.get('authorization') ?? undefined;
-	if (isAdminPath(pathAndQuery)) {
+	const adminRequest = isAdminAuthRequest(pathAndQuery, authorization);
+	if (adminRequest) {
 		const revocation = pathAndQuery === '/admin/revoke' ? body : undefined;
 		return verifyAdmin(env, authorization, revocation);
 	}

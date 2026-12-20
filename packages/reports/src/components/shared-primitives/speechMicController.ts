@@ -44,7 +44,7 @@ function createSessionEvents(
 	};
 }
 
-/** Coordinates SpeechMicButton transitions so starts cannot overlap and unmount cancels without uploading. */
+/** Coordinates SpeakButton transitions so starts cannot overlap and unmount cancels without uploading. */
 export function createSpeechMicController(
 	callbacks: SpeechMicControllerCallbacks,
 	getOptions: () => SpeechDictationOptions = () => ({})

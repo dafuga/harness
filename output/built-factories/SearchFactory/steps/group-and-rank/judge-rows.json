@@ -1,0 +1,48 @@
+[
+	{
+		"id": "group-and-rank:call",
+		"lane": "call",
+		"description": "Verify group-and-rank groups results by kind, puts the best match first, and returns grouped-results, offlineFallback, and suggestion for valid online inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"results",
+			"cachedEntries",
+			"offline"
+		],
+		"expectedOutputFields": [
+			"grouped-results",
+			"offlineFallback",
+			"suggestion"
+		]
+	},
+	{
+		"id": "group-and-rank:offline-fallback",
+		"lane": "call",
+		"description": "Verify when offline is true, group-and-rank searches cachedEntries on-device, groups and ranks those entries, and sets offlineFallback in grouped-results, offlineFallback, and suggestion.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"results",
+			"cachedEntries",
+			"offline"
+		],
+		"expectedOutputFields": [
+			"grouped-results",
+			"offlineFallback",
+			"suggestion"
+		]
+	},
+	{
+		"id": "group-and-rank:failure",
+		"lane": "failure",
+		"description": "Verify group-and-rank honors failurePolicy (stop) on error, including SERVER_OFFLINE and NO_MATCHES.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"results",
+			"cachedEntries",
+			"offline"
+		]
+	}
+]

@@ -4,7 +4,7 @@
 	"uid": "u_3a6nqkomco",
 	"kind": "function",
 	"title": "speechMicController",
-	"responsibility": "Coordinates SpeechMicButton dictation phases so pending starts cannot overlap and destroy cancels active or pending sessions without uploading, and carries whether the host offers dictation.",
+	"responsibility": "Coordinates SpeakButton dictation phases so pending starts cannot overlap and destroy cancels active or pending sessions without uploading, and carries whether the host offers dictation.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -42,12 +42,12 @@
 			{
 				"name": "createSpeechMicController",
 				"type": "SpeechMicController",
-				"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeechMicButton."
+				"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeakButton."
 			},
 			{
 				"name": "speechDictationAvailable",
 				"type": "boolean",
-				"description": "Whether an enclosed SpeechMicButton renders and probes; true unless an enclosing host provided false."
+				"description": "Whether an enclosed SpeakButton renders and probes; true unless an enclosing host provided false."
 			}
 		],
 		"errors": [],
@@ -73,7 +73,7 @@
 					{
 						"name": "createSpeechMicController",
 						"type": "SpeechMicController",
-						"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeechMicButton."
+						"description": "Controller exposing toggle, setMock, destroy, and getPhase for SpeakButton."
 					}
 				],
 				"errors": [],
@@ -105,7 +105,7 @@
 					{
 						"name": "speechDictationAvailable",
 						"type": "boolean",
-						"description": "Whether an enclosed SpeechMicButton renders and probes; true unless an enclosing host provided false."
+						"description": "Whether an enclosed SpeakButton renders and probes; true unless an enclosing host provided false."
 					}
 				],
 				"errors": [],

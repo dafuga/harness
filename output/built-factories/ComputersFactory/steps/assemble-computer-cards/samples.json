@@ -1,0 +1,62 @@
+{
+	"assemble-computer-cards:call": {
+		"computers": [
+			{
+				"id": "pc-001",
+				"name": "Design Workstation",
+				"hostname": "workstation-01",
+				"status": "online",
+				"online": true,
+				"scopedRecord": {
+					"id": "scope-pc-001",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "8-core",
+						"ram": "32GB",
+						"storage": "1TB SSD"
+					}
+				}
+			},
+			{
+				"id": "pc-002",
+				"name": "Build Workstation",
+				"hostname": "workstation-02",
+				"status": "online",
+				"online": true,
+				"scopedRecord": {
+					"id": "scope-pc-002",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted",
+					"record": {
+						"cpu": "16-core",
+						"ram": "64GB",
+						"storage": "2TB SSD"
+					}
+				}
+			}
+		]
+	},
+	"assemble-computer-cards:failure": {
+		"computers": [
+			{
+				"id": "pc-099",
+				"name": "Offline Workstation",
+				"hostname": "workstation-99",
+				"status": "offline",
+				"online": false,
+				"scopedRecord": {
+					"id": "scope-pc-099",
+					"scope": "computers-factory",
+					"owner": "factory",
+					"authorized": true,
+					"access": "granted"
+				}
+			}
+		]
+	}
+}

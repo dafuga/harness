@@ -25,6 +25,7 @@ export async function verifiedSender(
 			atob(publicKey.replaceAll('-', '+').replaceAll('_', '/')),
 			(character) => character.charCodeAt(0)
 		);
+		if (point.length !== 65 || point[0] !== 4) return false;
 		const key = await importJWK(
 			{
 				kty: 'EC',

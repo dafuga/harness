@@ -1,0 +1,32 @@
+[
+	{
+		"id": "resolve-comments-to-parts:call",
+		"lane": "call",
+		"description": "Verify resolve-comments-to-parts returns declared outputs [commentThreads, partsToChange] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"designToShow",
+			"comments",
+			"pickedPart",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"commentThreads",
+			"partsToChange"
+		]
+	},
+	{
+		"id": "resolve-comments-to-parts:failure",
+		"lane": "failure",
+		"description": "Verify resolve-comments-to-parts honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"designToShow",
+			"comments",
+			"pickedPart",
+			"correlationId"
+		]
+	}
+]

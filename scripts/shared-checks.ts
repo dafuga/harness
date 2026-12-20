@@ -78,13 +78,12 @@ export async function runSharedChecks(
 				json: values.json,
 				signal: abort.signal
 			});
-		const { executeCandidate } = await import('./shared-checks/checkExecution');
+		const { executeCandidate, candidateSlots } = await import('./shared-checks/checkExecution');
 		if (getPriority() < 10) setPriority(10);
-		const { testFactorySlots } = await import('./shared-checks/checkTestFactory');
 		const worker = {
-			candidateSlots: testFactorySlots,
 			...deps,
 			routeCandidate: true,
+			candidateSlots,
 			run: (candidate: CandidateTree, release: boolean, signal: AbortSignal) =>
 				executeCandidate(queue, candidate, release, signal),
 			signal: abort.signal

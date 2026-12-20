@@ -34,7 +34,6 @@ import {createRawSnippet} from 'svelte';
 import Shell from './packages/hub/src/built/components/shell/HubAppShell.svelte';
 import Home, {example as home} from './packages/hub/src/built/pages/HubHomePage.svelte';
 import Tasks, {example as tasks} from './packages/hub/src/built/pages/HubTasksDuetPage.svelte';
-import Feedback from './packages/hub/src/built/components/feedback/FeedbackWidget.svelte';
 export function frame(page){
  const content = page === 'home'
   ? render(Home, {props: home})
@@ -42,8 +41,7 @@ export function frame(page){
      {...tasks.tasks[0], id:'draft', title:'DRAFT_SLOT'}, ...tasks.tasks
     ]}});
  const children = createRawSnippet(()=>({render:()=>content.body}));
- return render(Shell,{props:{activeNav:page,children}}).body +
-  render(Feedback,{props:{sampleMode:true}}).body;
+ return render(Shell,{props:{activeNav:page,children}}).body;
 }`;
 const result = await build({
 	stdin: { contents: entry, resolveDir: root },
@@ -58,25 +56,21 @@ const { frame }: { frame(page: string): string } = await import(
 );
 
 function snapshot(page: string) {
-	// Keep the reader's legacy hooks on the current account, Agents and feedback controls.
+	// Keep the reader's legacy hooks on the current account and Agents controls.
 	const html = frame(page)
 		.replace(/<!--[\s\S]*?-->/g, '')
 		.replace('href="/agents"', 'id="chief-btn"')
 		.replace(/\s+href="[^"]*"/g, '')
 		// Preserve the composer layout without permitting forms in static artboards.
 		.replace(/<(\/?)form\b/g, '<$1div')
-		.replace('<span class="hub-mobile-pill ', '<span id="account-btn" class="hub-mobile-pill ')
-		.replace(
-			'<button type="button" class="hx-feedback-trigger ',
-			'<button id="fb-trigger" type="button" class="hx-feedback-trigger '
-		);
+		.replace('<span class="hub-mobile-pill ', '<span id="account-btn" class="hub-mobile-pill ');
 	const slot =
 		page === 'home'
 			? /(?=<span id="account-btn")/
 			: /<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?DRAFT_SLOT[\s\S]*?<\/article>/;
 	if (
 		!slot.test(html) ||
-		!['account-btn', 'chief-btn', 'fb-trigger'].every((id) => html.includes('id="' + id + '"'))
+		!['account-btn', 'chief-btn'].every((id) => html.includes('id="' + id + '"'))
 	)
 		throw Error('Hub layout changed: ' + page);
 	return html.replace(slot, '<!-- COMPONENT -->');
@@ -84,9 +78,7 @@ function snapshot(page: string) {
 // The shell normally hides the account header on desktop. Keep the design slot visible.
 // Static frames cannot toggle the Duet split or dock the widget on resize.
 const layout = `
-#fb-trigger { position:fixed; right:var(--hx-space-24); bottom:var(--hx-space-16); z-index:var(--hx-layer-popover) }
 @media (max-width:899px) {
- #fb-trigger { bottom:calc(var(--hx-space-64) + var(--hx-space-24)) }
  .hub-shell .duet-tasks-shell.desktop-split { grid-template-columns:minmax(0,1fr) }
  .hub-shell .duet-detail { display:none }
 }

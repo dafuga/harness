@@ -1,0 +1,30 @@
+[
+	{
+		"id": "emit-typed-intents:call",
+		"lane": "call",
+		"description": "Verify emit-typed-intents returns declared outputs [readIntents, sendIntents, runIntents, mutationIntents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"dueOccurrences",
+			"validatedContext"
+		],
+		"expectedOutputFields": [
+			"readIntents",
+			"sendIntents",
+			"runIntents",
+			"mutationIntents"
+		]
+	},
+	{
+		"id": "emit-typed-intents:failure",
+		"lane": "failure",
+		"description": "Verify emit-typed-intents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"dueOccurrences",
+			"validatedContext"
+		]
+	}
+]

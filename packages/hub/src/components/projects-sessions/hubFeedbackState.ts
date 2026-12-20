@@ -1,10 +1,4 @@
-import { hubDockPage } from '../../utils/networking-security/hubDockPage';
-import type { FeedbackSubmission } from '../../built/components/feedback/FeedbackWidget.types';
-
-/** @pure Whether the floating feedback trigger should mount for this route and session. */
-export function hubFeedbackVisible(routeId: string | null, signedIn: boolean): boolean {
-	return signedIn && hubDockPage(routeId);
-}
+import type { FeedbackSubmission } from '../../built/components/feedback/FeedbackSubmission.types';
 
 /** @pure Builds the POST request payload for the Hub feedback endpoint. */
 export function buildFeedbackRequest(

@@ -7,7 +7,6 @@ import { codePartAffinityKey } from './checkPrimaryHostCapacity';
 import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
 import type { CheckPlan } from './sharedCheck.types';
-import { preferredUnitWorkers } from './checkUnitWorkers';
 import { checkGit } from './checkGit';
 import type { FactoryRunReceipt } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
 import type { GateMode, TestFactoryPlanOptions } from './checkTestFactory.types';
@@ -44,21 +43,6 @@ export function testFactoryPlacement(plan: CheckPlan, local: string, placement?:
 	});
 	if (choice.host !== 'dcnuc3') return undefined;
 	return { partKey, hosts, placement, leases: offers };
-}
-
-// Each isolated snapshot still acquires its own heavy lane and resource reservations.
-export async function testFactorySlots(): Promise<number> {
-	if (process.env.GITHUB_ACTIONS === 'true' || process.env.HARNESS_RESOURCE_LEASE) return 1;
-	const { ResourceQueueService } =
-		await import('../../src/services/execution-runtimes/ResourceQueueService');
-	const resources = new ResourceQueueService();
-	try {
-		return await preferredUnitWorkers(resources, process.env, 3);
-	} catch {
-		return 1;
-	} finally {
-		resources.close();
-	}
 }
 
 export const DEFAULT_TEST_FACTORY_MAX_MODEL = 'muse-ember-1.1';

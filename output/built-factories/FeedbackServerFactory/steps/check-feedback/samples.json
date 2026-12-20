@@ -1,0 +1,72 @@
+{
+	"check-feedback:call": {
+		"feedback": {
+			"pageKey": "dashboard",
+			"content": "The layout is clear and the filters are easy to use.",
+			"receiptConfirmed": true
+		},
+		"actor": {
+			"id": "user-12345",
+			"authenticated": true,
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"check-feedback:failure:unauthenticated": {
+		"feedback": {
+			"pageKey": "dashboard",
+			"content": "The layout is clear and the filters are easy to use.",
+			"receiptConfirmed": true
+		},
+		"actor": {
+			"id": "user-12345",
+			"authenticated": false,
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"check-feedback:failure:invalid-page-key": {
+		"feedback": {
+			"pageKey": "dashboard?returnTo=/settings&session=abc123",
+			"content": "The layout is clear and the filters are easy to use.",
+			"receiptConfirmed": true
+		},
+		"actor": {
+			"id": "user-12345",
+			"authenticated": true,
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"check-feedback:failure:private-content": {
+		"feedback": {
+			"pageKey": "dashboard",
+			"content": "Please contact jane.doe@example.com because my password is riverstone42 and I cannot sign in.",
+			"receiptConfirmed": true
+		},
+		"actor": {
+			"id": "user-12345",
+			"authenticated": true,
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"check-feedback:failure:receipt-not-confirmed": {
+		"feedback": {
+			"pageKey": "dashboard",
+			"content": "The export button is easy to find and works well.",
+			"receiptConfirmed": false
+		},
+		"actor": {
+			"id": "user-12345",
+			"authenticated": true,
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	}
+}

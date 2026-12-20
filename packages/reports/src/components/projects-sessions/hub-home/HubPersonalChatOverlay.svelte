@@ -11,13 +11,12 @@
 	import MessageBubble from './MessageBubble.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import MessageBox from './MessageBox.svelte';
-	import SpeechMicButton from '../../shared-primitives/SpeechMicButton.svelte';
+	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
-	import ChessBoard from './ChessBoard.svelte';
-	import { validateChessMove } from './ChessBoard';
-	import HubChessBoard from './HubChessBoard.svelte';
-	import HubSendCard from './HubSendCard.svelte';
+	import DraftCard from './DraftCard.svelte';
+	import ImageCard from './ImageCard.svelte';
+	import { resolveChessPicture } from './hubChessImage';
 	import type { PersonalChatMessage, PersonalWorkspaceChess } from './hubPersonalWorkspace.types';
 	import type { PersonalAgentSummary } from './personalAgents.types';
 
@@ -66,21 +65,20 @@
 		composers.set(agent.id, fresh);
 		return fresh;
 	});
-	const moves = $derived.by(() => {
-		if (!chess || chess.agentId !== agent.id || !Array.isArray(chess.legalMoves)) return [];
-		const { fen, legalMoves } = chess;
-		return [
-			...new Set(
-				legalMoves.filter((san) => typeof san === 'string' && validateChessMove(fen, san).legal)
-			)
-		];
-	});
 
-	function pick(san: string) {
-		if (composer.sending || !moves.includes(san)) return;
-		const text = composer.input;
-		composer.input = text && !/\s$/.test(text) ? text + ' ' + san : text + san;
-	}
+	const chessPicture = $derived(
+		chess && chess.agentId === agent.id
+			? resolveChessPicture({
+					imageUrl: chess.imageUrl,
+					fen: chess.fen,
+					lastMove: chess.lastMove,
+					alt: chess.alt,
+					caption:
+						chess.caption ??
+						(chess.lastMove?.san ? `Position after ${chess.lastMove.san}` : undefined)
+				})
+			: undefined
+	);
 
 	const initials = $derived(
 		agent.name
@@ -147,25 +145,16 @@
 			{#if chess && chess.agentId === agent.id}
 				<hx-div class="hp-chat-bubble" data-from="agent">
 					<hx-p class="hp-chat-text">
-						{agent.name} played <hx-strong>{chess.lastMove.san}</hx-strong> on iMessage. Your move.
+						{agent.name}{#if chess.lastMove?.san}
+							{' '}played <hx-strong>{chess.lastMove.san}</hx-strong> on iMessage.{/if} Current position:
 					</hx-p>
-					{#if canSend && moves.length && !composer.sending}
-						{#key agent.id}
-							<ChessBoard
-								fen={chess.fen}
-								lastMove={chess.lastMove}
-								caption="Pick a move to add it to your draft."
-								suggestedMoves={moves}
-								onMovePicked={(move) => pick(move.san)}
-							/>
-						{/key}
-					{:else}
-						<HubChessBoard
-							fen={chess.fen}
-							lastMove={chess.lastMove}
-							caption={`Board after ${chess.lastMove.san}`}
-						/>
-					{/if}
+					<ImageCard
+						src={chessPicture?.src}
+						alt={chessPicture?.alt}
+						caption={chessPicture?.caption}
+						unavailableMessage="Chess position unavailable."
+						maxWidth="24rem"
+					/>
 				</hx-div>
 			{/if}
 
@@ -188,7 +177,7 @@
 			{/each}
 			{#each drafts as draft (draft.id)}
 				<hx-div class="hp-chat-draft">
-					<HubSendCard
+					<DraftCard
 						{draft}
 						send={draftActions.send}
 						discard={draftActions.discard}
@@ -212,7 +201,7 @@
 					action="Send"
 					chat
 				>
-					<SpeechMicButton
+					<SpeakButton
 						disabled={local.sending}
 						label={`Dictate to ${agent.name}`}
 						onTranscript={(spoken) => (local.input = appendDictationText(local.input, spoken))}

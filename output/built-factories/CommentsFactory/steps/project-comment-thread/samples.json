@@ -1,0 +1,97 @@
+{
+	"project-comment-thread:call": {
+		"scoped target": {
+			"id": "part-comments-header-42",
+			"partId": "part-comments-header-42",
+			"pickedPart": {
+				"id": "part-comments-header-42",
+				"name": "Comments header",
+				"type": "header",
+				"revision": 7
+			},
+			"name": "Comments header",
+			"designVersion": "v18",
+			"environment": "staging",
+			"appVersion": "4.2.1",
+			"environmentAndAppVersion": "staging / 4.2.1",
+			"project": null,
+			"projectId": null,
+			"host": null,
+			"revision": 7,
+			"resolution": "design-version",
+			"authorized": true,
+			"idempotencyKey": null
+		},
+		"text, photos and files": {
+			"text": "Header title looks clipped on narrow screens - please check the wrap.",
+			"photos": [
+				{
+					"id": "photo-heading-1",
+					"name": "header-narrow.png",
+					"uri": "local://drafts/header-narrow.png",
+					"mimeType": "image/png"
+				}
+			],
+			"files": [
+				{
+					"id": "file-notes-1",
+					"name": "header-notes.txt",
+					"uri": "local://drafts/header-notes.txt",
+					"mimeType": "text/plain"
+				}
+			]
+		},
+		"comments": [
+			{
+				"id": "thread-comments-header-42-1",
+				"partId": "part-comments-header-42",
+				"text": "Spacing above the header looks tight.",
+				"photos": [],
+				"files": [],
+				"status": "open",
+				"sent": true
+			},
+			{
+				"id": "thread-comments-header-42-2",
+				"partId": "part-comments-header-42",
+				"text": "Checked on staging; the title still wraps.",
+				"photos": [
+					{
+						"id": "photo-staging-1",
+						"name": "staging-header.png",
+						"mimeType": "image/png"
+					}
+				],
+				"files": [],
+				"status": "open",
+				"sent": true
+			}
+		]
+	},
+	"project-comment-thread:failure": {
+		"scoped target": null,
+		"text, photos and files": {
+			"text": "Header title looks clipped on narrow screens - please check the wrap.",
+			"photos": [
+				{
+					"id": "photo-heading-1",
+					"name": "header-narrow.png",
+					"uri": "local://drafts/header-narrow.png",
+					"mimeType": "image/png"
+				}
+			],
+			"files": []
+		},
+		"comments": [
+			{
+				"id": "thread-comments-header-42-1",
+				"partId": "part-comments-header-42",
+				"text": "Spacing above the header looks tight.",
+				"photos": [],
+				"files": [],
+				"status": "open",
+				"sent": true
+			}
+		]
+	}
+}

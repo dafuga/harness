@@ -17,6 +17,24 @@ async function isQuotaOwner(request: Request, deps: OverviewDeps) {
 	);
 }
 
+function partitionQuota(summary: ReturnType<typeof quotaSummary>) {
+	const available = summary.rows.filter((row) => row.status === 'available');
+	const stale = summary.rows.filter((row) => row.status === 'stale');
+	const notMeasured = [
+		...summary.rows.filter((row) => row.status === 'not-measured'),
+		...summary.missing.map((provider) => ({
+			provider,
+			status: 'not-measured' as const,
+			stale: false,
+			weekly: null,
+			session: null,
+			weeklyReset: null,
+			sessionReset: null
+		}))
+	];
+	return { ...summary, available, stale, notMeasured };
+}
+
 export async function serveQuota(request: Request, deps: OverviewDeps) {
 	if (request.method !== 'GET' || new URL(request.url).pathname !== '/api/quota' || !deps.ownerId)
 		return denied();
@@ -25,7 +43,8 @@ export async function serveQuota(request: Request, deps: OverviewDeps) {
 		const snapshot = deps.bucket
 			? await readPublishedHome(deps.bucket, deps.ownerId, deps.now)
 			: null;
-		return Response.json(quotaSummary(snapshot?.providers.quota ?? null, deps.now), { headers });
+		const summary = quotaSummary(snapshot?.providers.quota ?? null, deps.now);
+		return Response.json(partitionQuota(summary), { headers });
 	} catch {
 		return Response.json({ error: 'unavailable' }, { status: 503, headers });
 	}

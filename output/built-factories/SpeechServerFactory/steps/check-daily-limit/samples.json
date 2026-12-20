@@ -1,0 +1,42 @@
+{
+	"check-daily-limit:call": {
+		"validatedRequest": {
+			"correlationId": "corr-2026-001",
+			"actorId": "actor-001",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"recordingId": "rec-4821",
+			"operation": "read",
+			"accountId": "acct-001"
+		},
+		"speech_daily_usage": {
+			"accountId": "acct-001",
+			"date": "2026-12-20",
+			"minutesUsedToday": 45,
+			"dailyLimitMinutes": 120,
+			"resetAt": "2026-12-21T00:00:00.000Z",
+			"canDictateAgainAt": "2026-12-21T00:00:00.000Z"
+		}
+	},
+	"check-daily-limit:failure": {
+		"validatedRequest": {
+			"correlationId": "corr-2026-001",
+			"actorId": "actor-001",
+			"authorizedScope": [
+				"recordings:read"
+			],
+			"recordingId": "rec-4821",
+			"operation": "read",
+			"accountId": "acct-001"
+		},
+		"speech_daily_usage": {
+			"accountId": "acct-001",
+			"date": "2026-12-20",
+			"minutesUsedToday": 120,
+			"dailyLimitMinutes": 120,
+			"resetAt": "2026-12-21T00:00:00.000Z",
+			"canDictateAgainAt": "2026-12-21T00:00:00.000Z"
+		}
+	}
+}

@@ -1,0 +1,32 @@
+[
+	{
+		"id": "make-task-intent:call",
+		"lane": "call",
+		"description": "Verify make-task-intent returns declared outputs [task-intent, agent-wake-intent] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-access",
+			"selection",
+			"content",
+			"comments"
+		],
+		"expectedOutputFields": [
+			"task-intent",
+			"agent-wake-intent"
+		]
+	},
+	{
+		"id": "make-task-intent:failure",
+		"lane": "failure",
+		"description": "Verify make-task-intent honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-access",
+			"selection",
+			"content",
+			"comments"
+		]
+	}
+]

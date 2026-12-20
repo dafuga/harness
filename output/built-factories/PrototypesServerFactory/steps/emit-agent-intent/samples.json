@@ -1,0 +1,302 @@
+{
+	"emit-agent-intent:call": {
+		"groupedComments": [
+			{
+				"partId": "part-routine-read-intro",
+				"pickedPart": {
+					"id": "part-routine-read-intro",
+					"partId": "part-routine-read-intro",
+					"planId": "plan-routine-read",
+					"designVersionId": "design-routine-read-v1",
+					"version": 1,
+					"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+					"path": "plans/routine-read/design.md"
+				},
+				"comments": [
+					{
+						"id": "comment-1",
+						"planId": "plan-routine-read",
+						"authorAccount": "alice",
+						"text": "Looks ready to read.",
+						"createdAt": "2026-12-20T00:05:00.000Z"
+					},
+					{
+						"id": "comment-2",
+						"planId": "plan-routine-read",
+						"authorAccount": "bob",
+						"text": "Added the intro detail for the routine read.",
+						"createdAt": "2026-12-20T00:06:00.000Z"
+					}
+				]
+			}
+		],
+		"authorizedRequest": {
+			"actor": {
+				"account": "alice",
+				"id": "actor-alice"
+			},
+			"actorAccount": "alice",
+			"authorizedScope": {
+				"accounts": [
+					"alice"
+				],
+				"planIds": [
+					"plan-routine-read"
+				],
+				"operations": [
+					"read"
+				]
+			},
+			"correlationId": "corr-auth-001",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"planId": "plan-routine-read",
+			"operation": "read",
+			"operationType": "read",
+			"authorized": true,
+			"scopeCheck": "passed"
+		},
+		"correlationId": "corr-auth-001"
+	},
+	"emit-agent-intent:waiting": {
+		"groupedComments": [
+			{
+				"partId": "part-routine-read-intro",
+				"pickedPart": {
+					"id": "part-routine-read-intro",
+					"partId": "part-routine-read-intro",
+					"planId": "plan-routine-read",
+					"designVersionId": "design-routine-read-v1",
+					"version": 1,
+					"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+					"path": "plans/routine-read/design.md"
+				},
+				"comments": [
+					{
+						"id": "comment-1",
+						"planId": "plan-routine-read",
+						"authorAccount": "alice",
+						"text": "Looks ready to read.",
+						"createdAt": "2026-12-20T00:05:00.000Z"
+					},
+					{
+						"id": "comment-2",
+						"planId": "plan-routine-read",
+						"authorAccount": "bob",
+						"text": "Added the intro detail for the routine read.",
+						"createdAt": "2026-12-20T00:06:00.000Z"
+					}
+				]
+			}
+		],
+		"authorizedRequest": {
+			"actor": {
+				"account": "alice",
+				"id": "actor-alice"
+			},
+			"actorAccount": "alice",
+			"authorizedScope": {
+				"accounts": [
+					"alice"
+				],
+				"planIds": [
+					"plan-routine-read"
+				],
+				"operations": [
+					"read"
+				]
+			},
+			"correlationId": "corr-auth-001",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"planId": "plan-routine-read",
+			"operation": "read",
+			"operationType": "read",
+			"authorized": true,
+			"scopeCheck": "passed",
+			"agentAvailable": false,
+			"availability": "no-agent-available"
+		},
+		"correlationId": "corr-auth-001"
+	},
+	"emit-agent-intent:refused": {
+		"groupedComments": [
+			{
+				"partId": "part-routine-read-intro",
+				"pickedPart": {
+					"id": "part-routine-read-intro",
+					"partId": "part-routine-read-intro",
+					"planId": "plan-routine-read",
+					"designVersionId": "design-routine-read-v1",
+					"version": 1,
+					"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+					"path": "plans/routine-read/design.md"
+				},
+				"comments": [
+					{
+						"id": "comment-1",
+						"planId": "plan-routine-read",
+						"authorAccount": "alice",
+						"text": "Looks ready to read.",
+						"createdAt": "2026-12-20T00:05:00.000Z"
+					},
+					{
+						"id": "comment-2",
+						"planId": "plan-routine-read",
+						"authorAccount": "bob",
+						"text": "Added the intro detail for the routine read.",
+						"createdAt": "2026-12-20T00:06:00.000Z"
+					}
+				]
+			}
+		],
+		"authorizedRequest": {
+			"actor": {
+				"account": "alice",
+				"id": "actor-alice"
+			},
+			"actorAccount": "alice",
+			"authorizedScope": {
+				"accounts": [
+					"alice"
+				],
+				"planIds": [
+					"plan-routine-read"
+				],
+				"operations": [
+					"read"
+				]
+			},
+			"correlationId": "corr-auth-001",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"planId": "plan-routine-read",
+			"operation": "read",
+			"operationType": "read",
+			"authorized": false,
+			"scopeCheck": "failed"
+		},
+		"correlationId": "corr-auth-001"
+	},
+	"emit-agent-intent:transition": {
+		"groupedComments": [
+			{
+				"partId": "part-routine-read-intro",
+				"pickedPart": {
+					"id": "part-routine-read-intro",
+					"partId": "part-routine-read-intro",
+					"planId": "plan-routine-read",
+					"designVersionId": "design-routine-read-v1",
+					"version": 1,
+					"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+					"path": "plans/routine-read/design.md"
+				},
+				"comments": [
+					{
+						"id": "comment-1",
+						"planId": "plan-routine-read",
+						"authorAccount": "alice",
+						"text": "Looks ready to read.",
+						"createdAt": "2026-12-20T00:05:00.000Z"
+					},
+					{
+						"id": "comment-2",
+						"planId": "plan-routine-read",
+						"authorAccount": "bob",
+						"text": "Added the intro detail for the routine read.",
+						"createdAt": "2026-12-20T00:06:00.000Z"
+					}
+				]
+			}
+		],
+		"authorizedRequest": {
+			"actor": {
+				"account": "alice",
+				"id": "actor-alice"
+			},
+			"actorAccount": "alice",
+			"authorizedScope": {
+				"accounts": [
+					"alice"
+				],
+				"planIds": [
+					"plan-routine-read"
+				],
+				"operations": [
+					"read"
+				]
+			},
+			"correlationId": "corr-auth-001",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"planId": "plan-routine-read",
+			"operation": "read",
+			"operationType": "read",
+			"authorized": true,
+			"scopeCheck": "passed"
+		},
+		"correlationId": "corr-auth-001"
+	},
+	"emit-agent-intent:failure": {
+		"groupedComments": [
+			{
+				"partId": "part-routine-read-intro",
+				"pickedPart": {
+					"id": "part-routine-read-intro",
+					"partId": "part-routine-read-intro",
+					"planId": "plan-routine-read",
+					"designVersionId": "design-routine-read-v1",
+					"version": 1,
+					"sha": "9f2c4a7b1d3e5f608192a3b4c5d6e7f8091a2b3c",
+					"path": "plans/routine-read/design.md"
+				},
+				"comments": [
+					{
+						"id": "comment-1",
+						"planId": "plan-routine-read",
+						"authorAccount": "alice",
+						"text": "",
+						"createdAt": "2026-12-20T00:05:00.000Z"
+					}
+				]
+			}
+		],
+		"authorizedRequest": {
+			"actor": {
+				"account": "alice",
+				"id": "actor-alice"
+			},
+			"actorAccount": "alice",
+			"authorizedScope": {
+				"accounts": [
+					"alice"
+				],
+				"planIds": [
+					"plan-routine-read"
+				],
+				"operations": [
+					"read"
+				]
+			},
+			"correlationId": "corr-auth-001",
+			"plan": {
+				"id": "plan-routine-read",
+				"name": "routine-read"
+			},
+			"planId": "plan-routine-read",
+			"operation": "read",
+			"operationType": "read",
+			"authorized": true,
+			"scopeCheck": "passed"
+		},
+		"correlationId": "corr-auth-001"
+	}
+}

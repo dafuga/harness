@@ -1,0 +1,136 @@
+{
+	"consume-dispatch-receipt:call": {
+		"send-request": {
+			"type": "send-request",
+			"intent": "send",
+			"target": "ChatServerFactory",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42",
+			"id": "unsent-cb0c3ee0",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"source": "transcribed-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "sending"
+		},
+		"dispatch-receipt": {
+			"type": "dispatch-receipt",
+			"status": "sent",
+			"sent": true,
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"receiptId": "receipt-cb0c3ee0",
+			"target": "ChatServerFactory",
+			"agentOrTask": "task-42",
+			"agent-or-task": "task-42",
+			"text": "Thank you, I have updated the draft and will send it this afternoon."
+		}
+	},
+	"consume-dispatch-receipt:failure": {
+		"send-request": {
+			"type": "send-request",
+			"intent": "send",
+			"target": "ChatServerFactory",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42",
+			"id": "unsent-cb0c3ee0",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"source": "transcribed-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "sending"
+		},
+		"dispatch-receipt": {
+			"type": "dispatch-receipt",
+			"status": "failed",
+			"sent": false,
+			"failed": true,
+			"fatal": true,
+			"errorCode": "SEND_FAILED",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"receiptId": "receipt-failed-cb0c3ee0",
+			"target": "ChatServerFactory",
+			"agentOrTask": "task-42",
+			"agent-or-task": "task-42",
+			"error": {
+				"code": "SEND_FAILED",
+				"message": "Chat server rejected the dispatch.",
+				"fatal": true
+			},
+			"text": "Thank you, I have updated the draft and will send it this afternoon."
+		}
+	},
+	"consume-dispatch-receipt:transition": {
+		"send-request": {
+			"type": "send-request",
+			"intent": "send",
+			"target": "ChatServerFactory",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42",
+			"id": "unsent-cb0c3ee0",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"source": "transcribed-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "sending"
+		},
+		"dispatch-receipt": {
+			"type": "dispatch-receipt",
+			"status": "sent",
+			"sent": true,
+			"acceptedForDelivery": true,
+			"sentAt": "2026-12-20T12:00:00Z",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"receiptId": "receipt-transition-cb0c3ee0",
+			"target": "ChatServerFactory",
+			"agentOrTask": "task-42",
+			"agent-or-task": "task-42",
+			"text": "Thank you, I have updated the draft and will send it this afternoon."
+		}
+	},
+	"consume-dispatch-receipt:flow-replay": {
+		"send-request": {
+			"type": "send-request",
+			"intent": "send",
+			"target": "ChatServerFactory",
+			"agent-or-task": "task-42",
+			"agentOrTask": "task-42",
+			"id": "unsent-cb0c3ee0",
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"source": "transcribed-text",
+			"text": "Thank you, I have updated the draft and will send it this afternoon.",
+			"transcribedText": "Thank you, I have updated the draft and will send it this afternoon.",
+			"sourceText": "A draft reply that has not been sent yet.",
+			"status": "sending"
+		},
+		"dispatch-receipt": {
+			"type": "dispatch-receipt",
+			"status": "sent",
+			"sent": true,
+			"messageId": "unsent-cb0c3ee0",
+			"stableMessageId": "unsent-cb0c3ee0",
+			"sourceId": "unsent-cb0c3ee0",
+			"receiptId": "receipt-flow-cb0c3ee0",
+			"target": "ChatServerFactory",
+			"agentOrTask": "task-42",
+			"agent-or-task": "task-42",
+			"text": "Thank you, I have updated the draft and will send it this afternoon."
+		}
+	}
+}

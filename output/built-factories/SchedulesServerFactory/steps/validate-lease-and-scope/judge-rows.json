@@ -1,0 +1,29 @@
+[
+	{
+		"id": "validate-lease-and-scope:call",
+		"lane": "call",
+		"description": "Verify validate-lease-and-scope returns declared outputs [validatedContext] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"clock",
+			"leaseReceipt",
+			"accountScope"
+		],
+		"expectedOutputFields": [
+			"validatedContext"
+		]
+	},
+	{
+		"id": "validate-lease-and-scope:failure",
+		"lane": "failure",
+		"description": "Verify validate-lease-and-scope honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"clock",
+			"leaseReceipt",
+			"accountScope"
+		]
+	}
+]

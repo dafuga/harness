@@ -18,12 +18,9 @@
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
-	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
-	import FeedbackButton from './FeedbackButton.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import LinkedComputers from '../accounts-access/LinkedComputers.svelte';
-	import HubHomeCards from '$reports/components/projects-sessions/hub-home/HubHomeCards.svelte';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
@@ -40,7 +37,6 @@
 	import '$reports/lib/styles/hub-home/index.css';
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session, projects } = browserContext();
-	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const initialPage = $derived(
 		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
 	);
@@ -177,43 +173,29 @@
 <!-- prettier-ignore -->
 {#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
 <hx-div class="home-scheme">
-	{#if needsOnly}
-		<hx-div class="home-page hh-home">
-			<!-- prettier-ignore -->
-			<HubHomeHeader {view} link={source.link} {needsOnly} {open} board={false} freshness={source.freshness} accountName={session.actor?.name}>
-				{#snippet accountMenu()}<AccountMenu />{/snippet}
-				{#snippet notifications()}<HubHomeNotifications />{/snippet}
-			</HubHomeHeader>
-			<hx-main class="po-page hh-page" data-harness-component="hub-home" aria-labelledby="hh-title">
-				<HubHomeCards {view} {open} send={source.send} receipt={source.receipt} {needsOnly} />
-			</hx-main>
-		</hx-div>
-	{:else}
-		<hx-div data-harness-component="hub-home">
-			<!-- prettier-ignore -->
-			<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
-			<HubPersonalWorkspace
-				accountId={session.actor?.id}
-				accountName={session.actor?.name}
-				bind:this={workspace}
-				{readProject}
-				readExplorer={async () => explorerParts(await api.get('/api/explore'))}
-				{view}
-				personal={personal.snapshot}
-				actions={personal.actions}
-				{open}
-				send={source.send}
-				receipt={source.receipt}
-				{initialPage}
-				pageHeaders={['tasks', 'reminders']}
-				pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
-			>
-				{#snippet accountPanel()}<AccountMenu />{/snippet}
-				{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers /><FeedbackButton
-					/>{/snippet}
-			</HubPersonalWorkspace>
-		</hx-div>
-	{/if}
+	<hx-div data-harness-component="hub-home">
+		<!-- prettier-ignore -->
+		<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
+		<HubPersonalWorkspace
+			accountId={session.actor?.id}
+			accountName={session.actor?.name}
+			bind:this={workspace}
+			{readProject}
+			readExplorer={async () => explorerParts(await api.get('/api/explore'))}
+			{view}
+			personal={personal.snapshot}
+			actions={personal.actions}
+			{open}
+			send={source.send}
+			receipt={source.receipt}
+			{initialPage}
+			pageHeaders={['tasks', 'reminders']}
+			pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
+		>
+			{#snippet accountPanel()}<AccountMenu />{/snippet}
+			{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
+		</HubPersonalWorkspace>
+	</hx-div>
 	<!-- prettier-ignore -->
 	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} send={source.send} {changeSession} receipt={source.receipt} {readProject} reload={source.refresh} {close} />{/if}
 </hx-div>

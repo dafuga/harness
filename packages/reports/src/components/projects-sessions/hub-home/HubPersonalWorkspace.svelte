@@ -77,6 +77,7 @@
 		preferences = next;
 		saved = saveTaskPreferences(accountId, next);
 	}
+	let profileOpen = $state(false);
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
 		names
@@ -138,7 +139,8 @@
 				class="oq-profile"
 				type="button"
 				aria-label={accountName + ', profile'}
-				onclick={() => navigate('settings')}
+				aria-haspopup="dialog"
+				onclick={() => (profileOpen = true)}
 			>
 				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
 			</hx-button>
@@ -195,7 +197,6 @@
 				{view}
 				{readProject}
 				{readExplorer}
-				overview={() => open('projects')}
 			/>{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
@@ -257,6 +258,10 @@
 		onClose={() => (navigation.chatAgentId = null)}
 	/>
 {/if}
+
+<Modal isOpen={profileOpen} title="Profile" variant="text" onClose={() => (profileOpen = false)}>
+ {#if profileOpen}{@render accountPanel?.()}{/if}
+</Modal>
 
 <Modal
 	isOpen={navigation.vaultOpen}

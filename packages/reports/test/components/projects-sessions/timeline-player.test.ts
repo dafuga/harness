@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import {
+	changedScenes,
 	timelineScenes,
 	timelinePlayer,
 	timelinePosition
@@ -54,28 +55,114 @@ test('only requests a scoped same-origin timeline from a design link', async () 
 		expect.objectContaining({ credentials: 'same-origin', redirect: 'error' })
 	);
 });
-test('uses the shared clock for choices, ending changes and rewinding', () => {
+test('uses the shared clock for choices, ending changes, video holds and rewinding', () => {
 	const c = scenes[0];
 	expect(timelinePlayer.validate(c)).toEqual([]);
 	expect(timelinePosition(c, undefined, 2)?.choice).toBeTruthy();
 	expect(timelinePosition(c, 'option0', 4)?.ending).toBe('Yes');
 	expect(timelinePosition(c, 'option1', 4)?.ending).toBe('No');
 	expect(timelinePosition(c, 'option1', 0)?.index).toBe(0);
+	expect(timelinePosition(c, 'option2', 4)).toBeNull();
+	const video = timelineScenes({
+		pages: [
+			{ id: 'static' },
+			{
+				id: 'clip',
+				timeline: [
+					{
+						...scene,
+						kind: 'video',
+						steps: [
+							{ state: 'open', text: 'Intro', who: 'event', at: 1, dur: 2 },
+							{
+								state: 'hold',
+								text: 'Read',
+								who: 'host',
+								at: 3,
+								dur: 2,
+								hold: true,
+								overlay: 'Tip'
+							}
+						]
+					}
+				]
+			}
+		]
+	})[0];
+	expect(video.id).toBe('clip-scene0');
+	expect(timelinePosition(video, undefined, 0)?.step.who).toBeUndefined();
+	expect(timelinePosition(video, undefined, 2.5)?.step).toMatchObject({
+		hold: true,
+		overlays: ['Tip']
+	});
 });
-test.each(['wrong revision', 'newer player', 'invalid path'])('refuses %s', async (reason) => {
+test.each([
+	'wrong revision',
+	'newer player',
+	'invalid path',
+	'wrong kind',
+	'duplicate id',
+	'http error'
+])('refuses %s', async (reason) => {
 	const list = structuredClone(scenes);
 	if (reason === 'invalid path') list[0].segments.opening.choice.options[0].to = 'missing';
+	if (reason === 'duplicate id') list.push(structuredClone(list[0]));
 	vi.stubGlobal('fetch', async () =>
-		Response.json({
-			kind: 'temporal-design',
-			revision: reason === 'wrong revision' ? 'b'.repeat(64) : revision,
-			playerVersion: reason === 'newer player' ? '2.0.0' : '1.0.0',
-			conversations: list
-		})
+		reason === 'http error'
+			? new Response(null, { status: 404 })
+			: Response.json({
+					kind: reason === 'wrong kind' ? 'other' : 'temporal-design',
+					revision: reason === 'wrong revision' ? 'b'.repeat(64) : revision,
+					playerVersion: reason === 'newer player' ? '2.0.0' : '1.0.0',
+					conversations: list
+				})
 	);
 	await expect(readTimeline({ revision, path }, new AbortController().signal)).rejects.toThrow();
 });
-
+test('reports added, removed and changed scenes and rejects duplicate page ids', () => {
+	const added = timelineScenes({ pages: [{ id: 'extra', timeline: [scene] }] })[0];
+	const revised = { ...structuredClone(scenes[0]), title: 'Updated' };
+	expect(changedScenes([revised, added], scenes)).toEqual({
+		added: ['extra-scene0'],
+		removed: [],
+		changed: ['call-scene0']
+	});
+	expect(changedScenes([added], [...scenes, added])).toEqual({
+		added: [],
+		removed: ['call-scene0'],
+		changed: []
+	});
+	expect(() =>
+		timelineScenes({ pages: [{ id: 'dup', timeline: [scene] }, { id: 'dup' }] })
+	).toThrow('Duplicate timeline page');
+});
+test('loads distinct versions independently from stage-scoped links', async () => {
+	const other = 'b'.repeat(64);
+	const v2Path = path.replace(revision, other);
+	const attached = plan(origin + path);
+	attached.planning!.artifacts.build = {
+		links: [
+			{ label: 'PR', url: 'https://github.com/dafuga/harness/pull/1' },
+			{ label: 'Timeline v2', url: origin + v2Path }
+		]
+	};
+	expect(timelineLink(attached)).toEqual({ revision: other, path: v2Path });
+	const v2Scenes = timelineScenes({
+		pages: [{ id: 'call', timeline: [{ ...scene, title: 'V2' }] }]
+	});
+	vi.stubGlobal('fetch', async (url: string) =>
+		Response.json({
+			kind: 'temporal-design',
+			revision: url.includes(other) ? other : revision,
+			playerVersion: '1.0.0',
+			conversations: url.includes(other) ? v2Scenes : scenes
+		})
+	);
+	expect(await readTimeline({ revision, path }, new AbortController().signal)).toEqual(scenes);
+	expect(
+		await readTimeline({ revision: other, path: v2Path }, new AbortController().signal)
+	).toEqual(v2Scenes);
+});
 test.each(['idea', 'detail', 'design', 'build'] as const)(
 	'resolves a published %s attachment without inferring source from the plan',
 	(stage) => {
@@ -87,7 +174,6 @@ test.each(['idea', 'detail', 'design', 'build'] as const)(
 		expect(timelineLink(attached)).toEqual({ revision, path });
 	}
 );
-
 test('prefers the latest published stage and ignores image links', () => {
 	const attached = plan(origin + path.replace(revision, 'b'.repeat(64)));
 	attached.planning!.artifacts.build = {
@@ -98,7 +184,6 @@ test('prefers the latest published stage and ignores image links', () => {
 	};
 	expect(timelineLink(attached)).toEqual({ revision, path });
 });
-
 test.each([
 	'https://elsewhere.invalid' + path,
 	origin + ':8443' + path,
@@ -110,7 +195,6 @@ test.each([
 ])('rejects unrelated or incomplete attachment %s', (url) => {
 	expect(timelineLink(plan(url))).toBeNull();
 });
-
 test('does not choose between conflicting revisions in a single stage', () => {
 	const attached = plan(origin + path);
 	attached.planning!.artifacts.design!.links = [

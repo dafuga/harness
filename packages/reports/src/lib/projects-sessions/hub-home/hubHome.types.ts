@@ -162,12 +162,12 @@ export interface HomeProviderReadings {
 	routinesReadAt?: string | null;
 	quota: HomeSubscription[] | null;
 }
-
 /** A visible Tracker project, including projects whose last task finished long ago. */
 export interface HomeTrackerProject {
 	name: string;
 	state: ProjectState;
 	needsYou: number;
+	partWork?: { id: string; queued: number; running: number }[];
 }
 
 /** Daniel's model provider preference while it is on: launches prefer this provider until this time. */

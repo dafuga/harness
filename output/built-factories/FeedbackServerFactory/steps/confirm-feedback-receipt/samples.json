@@ -1,0 +1,310 @@
+{
+	"confirm-feedback-receipt:call": {
+		"feedback-intent": {
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"id": "fb-e277c4f6cf8b64b6",
+			"kind": "tracker-task-creation-intent",
+			"action": "tracker.tasks.create",
+			"destination": "tracker",
+			"pageKey": "dashboard",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "prepared",
+			"receiptConfirmed": true,
+			"content": "The layout is clear and the filters are easy to use.",
+			"sanitizedContent": "The layout is clear and the filters are easy to use.",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"taskReceipt": {
+			"id": "tracker-task-789",
+			"taskId": "tracker-task-789",
+			"confirmedTaskId": "tracker-task-789",
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"feedbackSubmissionId": "fb-e277c4f6cf8b64b6",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"pageKey": "dashboard",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "confirmed",
+			"confirmed": true,
+			"receiptConfirmed": true,
+			"destination": "tracker",
+			"action": "tracker.tasks.create",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"actor": {
+			"id": "user-12345",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"authenticated": true,
+			"status": "authenticated",
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"confirm-feedback-receipt:failure": {
+		"feedback-intent": {
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"id": "fb-e277c4f6cf8b64b6",
+			"kind": "tracker-task-creation-intent",
+			"action": "tracker.tasks.create",
+			"destination": "tracker",
+			"pageKey": "dashboard",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "prepared",
+			"receiptConfirmed": true,
+			"content": "The layout is clear and the filters are easy to use.",
+			"sanitizedContent": "The layout is clear and the filters are easy to use.",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"taskReceipt": {
+			"id": "tracker-task-789",
+			"taskId": "tracker-task-789",
+			"confirmedTaskId": "tracker-task-789",
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"feedbackSubmissionId": "fb-e277c4f6cf8b64b6",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"pageKey": "dashboard",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "unconfirmed",
+			"confirmed": false,
+			"receiptConfirmed": false,
+			"destination": "tracker",
+			"action": "tracker.tasks.create",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"actor": {
+			"id": "user-12345",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"authenticated": true,
+			"status": "authenticated",
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"confirm-feedback-receipt:transition": {
+		"feedback-intent": {
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"id": "fb-e277c4f6cf8b64b6",
+			"kind": "tracker-task-creation-intent",
+			"action": "tracker.tasks.create",
+			"destination": "tracker",
+			"pageKey": "dashboard",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "prepared",
+			"receiptConfirmed": true,
+			"content": "The layout is clear and the filters are easy to use.",
+			"sanitizedContent": "The layout is clear and the filters are easy to use.",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"taskReceipt": {
+			"id": "tracker-task-789",
+			"taskId": "tracker-task-789",
+			"confirmedTaskId": "tracker-task-789",
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"feedbackSubmissionId": "fb-e277c4f6cf8b64b6",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"pageKey": "dashboard",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "confirmed",
+			"confirmed": true,
+			"receiptConfirmed": true,
+			"destination": "tracker",
+			"action": "tracker.tasks.create",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"actor": {
+			"id": "user-12345",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"authenticated": true,
+			"status": "authenticated",
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	},
+	"confirm-feedback-receipt:flow-replay": {
+		"feedback-intent": {
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"id": "fb-e277c4f6cf8b64b6",
+			"kind": "tracker-task-creation-intent",
+			"action": "tracker.tasks.create",
+			"destination": "tracker",
+			"pageKey": "dashboard",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "prepared",
+			"receiptConfirmed": true,
+			"content": "The layout is clear and the filters are easy to use.",
+			"sanitizedContent": "The layout is clear and the filters are easy to use.",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"taskReceipt": {
+			"id": "tracker-task-789",
+			"taskId": "tracker-task-789",
+			"confirmedTaskId": "tracker-task-789",
+			"submissionId": "fb-e277c4f6cf8b64b6",
+			"feedbackSubmissionId": "fb-e277c4f6cf8b64b6",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"pageKey": "dashboard",
+			"scopes": [
+				"feedback:create"
+			],
+			"status": "confirmed",
+			"confirmed": true,
+			"receiptConfirmed": true,
+			"destination": "tracker",
+			"action": "tracker.tasks.create",
+			"payload": {
+				"pageKey": "dashboard",
+				"actorId": "user-12345",
+				"accountId": "user-12345",
+				"scopes": [
+					"feedback:create"
+				],
+				"submissionId": "fb-e277c4f6cf8b64b6",
+				"destination": "tracker",
+				"action": "tracker.tasks.create",
+				"kind": "tracker-task-creation-intent",
+				"content": "The layout is clear and the filters are easy to use.",
+				"sanitizedContent": "The layout is clear and the filters are easy to use."
+			}
+		},
+		"actor": {
+			"id": "user-12345",
+			"actorId": "user-12345",
+			"accountId": "user-12345",
+			"account": "user-12345",
+			"authenticated": true,
+			"status": "authenticated",
+			"scopes": [
+				"feedback:create"
+			]
+		}
+	}
+}
