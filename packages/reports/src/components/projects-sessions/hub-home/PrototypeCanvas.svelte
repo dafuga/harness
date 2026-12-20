@@ -13,6 +13,7 @@
 		chosen?: Review['images'][number];
 	} = $props();
 	const phone = new MediaQuery('(max-width: 719px)');
+	const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
 	let selected = $derived.by(() => {
 		const manual = chosen;
 		const match =
@@ -27,6 +28,8 @@
 		if (match) return match;
 		if (phone.current)
 			return review.images.find((image) => image.viewport === 'phone') ?? review.images[0];
+		if (tablet.current)
+			return review.images.find((image) => image.viewport === 'tablet') ?? review.images[0];
 		return review.images[0];
 	});
 	let src = $state('');
