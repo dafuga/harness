@@ -64,20 +64,11 @@ export const commandHelp = [
 		term: 'impact [options]',
 		aliases: []
 	},
-	{
-		name: 'kernel',
-		signature: 'kernel',
-		description: 'Prove, measure and serve the impact kernel across its runtimes.',
-		term: 'kernel',
-		aliases: []
-	},
-	{
-		name: 'scenarios',
-		signature: 'scenarios',
-		description: 'Inspect scenario contracts: states, viewports, tests and required evidence.',
-		term: 'scenarios',
-		aliases: []
-	},
+	plainHelp('kernel', 'Prove, measure and serve the impact kernel across its runtimes.'),
+	plainHelp(
+		'scenarios',
+		'Inspect scenario contracts: states, viewports, tests and required evidence.'
+	),
 	{
 		name: 'explain',
 		signature: 'explain',
@@ -199,6 +190,11 @@ export const commandHelp = [
 		'container-browser',
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
+	),
+	plainHelp(
+		'e2e',
+		'Run containerized E2E suites with network shaping and budget gates.',
+		'e2e [options]'
 	),
 	plainHelp(
 		'mythos',

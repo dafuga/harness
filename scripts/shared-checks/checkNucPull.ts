@@ -1,6 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsolated';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setInterval, clearInterval } from 'node:timers';
 import { randomUUID } from 'node:crypto';
@@ -177,15 +178,20 @@ export async function runShard(
 	args: string[],
 	signal: AbortSignal
 ) {
-	const result = await runIsolated({
-		command: process.execPath,
-		args: ['scripts/shared-checks/checkPrimaryShard.ts', '--nuc', ...args],
-		cwd: host.repo,
-		env: process.env,
-		signal,
-		timeoutMs: 900000,
-		maxLogBytes: 4096,
-		log: join(host.state, 'logs', 'pull-' + randomUUID() + '.log')
-	});
-	return result.status === 'passed' ? readFileSync(result.log.path, 'utf8').trim() : undefined;
+	const scratch = await mkdtemp(join(host.state, 'shard-'));
+	try {
+		const result = await runIsolated({
+			command: process.execPath,
+			args: ['scripts/shared-checks/checkPrimaryShard.ts', '--nuc', ...args],
+			cwd: host.repo,
+			env: { ...process.env, TMPDIR: scratch, TMP: scratch, TEMP: scratch },
+			signal,
+			timeoutMs: 900000,
+			maxLogBytes: 4096,
+			log: join(host.state, 'logs', 'pull-' + randomUUID() + '.log')
+		});
+		return result.status === 'passed' ? readFileSync(result.log.path, 'utf8').trim() : undefined;
+	} finally {
+		await rm(scratch, { recursive: true, force: true, maxRetries: 3 });
+	}
 }

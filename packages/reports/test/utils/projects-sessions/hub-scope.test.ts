@@ -168,3 +168,28 @@ test('switching scope dismisses details, chat and replies from the previous area
 	expect(workspace.state.homeReplyId).toBeNull();
 	expect(workspace.state.chosenPage).toBe('agents');
 });
+
+test('search replaces overlays, selects the exact item again and clears it on navigation', () => {
+	const w = hubPersonalWorkspaceNavigation(
+		() => undefined,
+		async () => {}
+	);
+	w.state.chatAgentId = 'old';
+	w.searchActions.openTask('t1');
+	expect(w.state.chatAgentId).toBeNull();
+	expect(w.state.chosenPage).toBe('tasks');
+	const first = w.state.target;
+	expect(first).toEqual({ kind: 'task', id: 't1' });
+	w.searchActions.openTask('t1');
+	expect(w.state.target).not.toBe(first);
+	w.searchActions.openJob('j1');
+	expect(w.state.chosenPage).toBe('reminders');
+	expect(w.state.target).toEqual({ kind: 'job', id: 'j1' });
+	w.navigate('settings');
+	expect(w.state.target).toBeNull();
+	w.searchActions.openReminder('r1');
+	expect(w.state.target).toEqual({ kind: 'reminder', id: 'r1' });
+	w.searchActions.openAgent('a1');
+	expect(w.state.target).toBeNull();
+	expect(w.state.detailAgentId).toBe('a1');
+});

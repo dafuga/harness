@@ -1,7 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	renameSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { runShard } from '../scripts/shared-checks/checkNucPull';
 import { serve, workerMarker } from '../scripts/shared-checks/checkNucActivation';
 import { createTempDirectory } from './support/temporary';
 
@@ -125,3 +135,34 @@ test.each([false, true])(
 		expect(existsSync(join(state, '.local/state/harness/shared-checks/linux-worker'))).toBe(false);
 	}
 );
+
+test.each([0, 1])('NUC shard owns and cleans disk scratch after exit %i', async (code) => {
+	const scripts = join(state, 'scripts/shared-checks');
+	mkdirSync(scripts, { recursive: true });
+	writeFileSync(
+		join(scripts, 'checkPrimaryShard.ts'),
+		`
+		const fs = require('node:fs');
+		const {TMPDIR, TMP, TEMP} = process.env;
+		fs.writeFileSync('seen', JSON.stringify([TMPDIR, TMP, TEMP]));
+		if (require('node:path').dirname(TMPDIR || '') === process.argv[3]) {
+			fs.writeFileSync(TMPDIR + '/leftover', 'test');
+			fs.symlinkSync(process.cwd() + '/sibling', TMPDIR + '/link');
+		}
+		console.log('receipt');
+		process.exitCode = ${code};
+		`
+	);
+	const receipt = await runShard({ state, repo: state }, [state], new AbortController().signal);
+	const [scratch, tmp, temp] = JSON.parse(readFileSync(join(state, 'seen'), 'utf8'));
+	expect(dirname(scratch ?? ''), 'scratch belongs to worker state').toBe(state);
+	expect([tmp, temp]).toEqual([scratch, scratch]);
+	expect(existsSync(scratch)).toBe(false);
+	expect(receipt).toBe(code ? undefined : 'receipt');
+});
+
+test('NUC shard leaves no scratch after cancellation', async () => {
+	const before = readdirSync(state);
+	await expect(runShard({ state, repo: state }, [], AbortSignal.abort())).rejects.toThrow();
+	expect(readdirSync(state)).toEqual(before);
+});

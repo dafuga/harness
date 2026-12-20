@@ -1,5 +1,5 @@
 {
-	"mode": "LIVE",
+	"mode": "MOCK",
 	"name": "TestFactory",
 	"model": "muse-ember-1.1",
 	"effort": "medium",
@@ -10,7 +10,7 @@
 		}
 	],
 	"designPath": "designs/factories/TestFactory/factory.json",
-	"costUsd": 0.01295658,
+	"costUsd": 0,
 	"parts": [
 		{
 			"name": "CheckHandoffSeams",
@@ -223,27 +223,7 @@
 			"designRowsCovered": [
 				"step:gate-exit",
 				"flow:mock-test",
-				"flow:ai-test",
-				"transition:idle->loading",
-				"transition:loading->running",
-				"transition:loading->diagnosing",
-				"transition:running->checking",
-				"transition:running->diagnosing",
-				"transition:checking->comparing",
-				"transition:checking->diagnosing",
-				"transition:comparing->rendering",
-				"transition:comparing->diagnosing",
-				"transition:diagnosing->rendering",
-				"transition:rendering->passed",
-				"transition:rendering->failed",
-				"failure:read-target-files",
-				"failure:run-baseline-command",
-				"failure:model-spend",
-				"failure:write-test-artifacts",
-				"permission:read-target-files",
-				"permission:write-test-artifacts",
-				"permission:run-baseline-command",
-				"permission:model-spend"
+				"flow:ai-test"
 			],
 			"judgeRows": [
 				{
@@ -315,7 +295,7 @@
 					]
 				}
 			],
-			"proof": "call, failure, transition, flow-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadTarget",
@@ -704,6 +684,8 @@
 				"step:run-target-steps",
 				"permission:read-target-files",
 				"failure:read-target-files",
+				"permission:run-target-factory",
+				"failure:run-target-factory",
 				"flow:mock-test",
 				"flow:ai-test"
 			],
@@ -782,6 +764,127 @@
 				}
 			],
 			"proof": "call, failure"
+		},
+		{
+			"name": "SelectTestHost",
+			"stepId": "select-test-host",
+			"unitId": "service.testfactory-select-test-host",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Pure server placement for place-tests: require placementRequest with partKey, kind (module, page, factory, component), runtime (container, web-review, macos-vm, contract) and candidates in stable rendezvous order, each candidate having node, fits, status, freeSlots and allowed, with rootless and primaryApproved booleans for restricted hosts; select the FIRST candidate with allowed true, fits true, status ok, freeSlots a positive integer, node one of daniel-primary-mbp, dcnuc3, harbor-mbp-2, and runtime support (container and web-review: trusted dcnuc3 first, then harbor-mbp-2, then daniel-primary-mbp only with explicit per-run permission when the NUC cannot fit and MB2 is unavailable; container execution on dcnuc3 requires verified rootless Podman at admission, retaining stable part affinity within each tier; macos-vm: harbor-mbp-2 only; contract: all three); never select a missing, busy, offline or unsupported node; emit placementDecision {host, partKey, usedFallback, reason}, deferring with host null when none fit and failing closed with no host selected on invalid input; no I/O, execution, leases or cancellation, which the harness test runner owns.",
+				"inputs": [
+					"placementRequest"
+				],
+				"outputs": [
+					"placementDecision"
+				],
+				"errors": [
+					"TARGET_LOAD_FAILED",
+					"CONTRACT_VALIDATION_FAILED",
+					"SEAM_CHECK_FAILED",
+					"BASELINE_COMPARE_FAILED",
+					"BUDGET_CAP_EXCEEDED",
+					"MOCK_GUARD_VIOLATION",
+					"DIAGNOSIS_FAILED",
+					"TEST_FAILED",
+					"PLACEMENT_REQUEST_INVALID"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:select-test-host",
+				"flow:place-tests",
+				"transition:idle->loading",
+				"transition:loading->running",
+				"transition:loading->diagnosing",
+				"transition:running->checking",
+				"transition:running->diagnosing",
+				"transition:checking->comparing",
+				"transition:checking->diagnosing",
+				"transition:comparing->rendering",
+				"transition:comparing->diagnosing",
+				"transition:diagnosing->rendering",
+				"transition:rendering->passed",
+				"transition:rendering->failed",
+				"failure:read-target-files",
+				"failure:run-target-factory",
+				"failure:run-baseline-command",
+				"failure:model-spend",
+				"failure:write-test-artifacts",
+				"failure:select-test-host",
+				"permission:read-target-files",
+				"permission:run-target-factory",
+				"permission:write-test-artifacts",
+				"permission:run-baseline-command",
+				"permission:model-spend"
+			],
+			"judgeRows": [
+				{
+					"id": "select-test-host:call",
+					"lane": "call",
+					"description": "Verify select-test-host returns declared outputs [placementDecision] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"placementRequest"
+					],
+					"expectedOutputFields": [
+						"placementDecision"
+					]
+				},
+				{
+					"id": "select-test-host:failure",
+					"lane": "failure",
+					"description": "Verify select-test-host honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "select-test-host:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [passed, failed].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "select-test-host:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against TestFactory.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "select-test-host:primary-permission",
+					"lane": "call",
+					"description": "Defer browser work when only the primary fits without per-run permission.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"placementRequest"
+					],
+					"expectedOutputFields": [
+						"placementDecision"
+					]
+				},
+				{
+					"id": "select-test-host:rootless",
+					"lane": "call",
+					"description": "Skip dcnuc3 for containers without verified rootless Podman and select available MB2.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"placementRequest"
+					],
+					"expectedOutputFields": [
+						"placementDecision"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -841,6 +944,19 @@
 			]
 		},
 		{
+			"id": "run-target-factory",
+			"name": "run-target-factory",
+			"does": "Handles the outside action run-target-factory; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"run-target-factory"
+			],
+			"usedBy": [
+				"run-target-steps"
+			]
+		},
+		{
 			"id": "run-baseline-command",
 			"name": "run-baseline-command",
 			"does": "Handles the outside action run-baseline-command; no shared module does yet",
@@ -891,6 +1007,7 @@
 			"step:diagnose-failures",
 			"step:render-result-sheet",
 			"step:gate-exit",
+			"step:select-test-host",
 			"transition:idle->loading",
 			"transition:loading->running",
 			"transition:loading->diagnosing",
@@ -905,11 +1022,15 @@
 			"transition:rendering->failed",
 			"flow:mock-test",
 			"flow:ai-test",
+			"flow:place-tests",
 			"failure:read-target-files",
+			"failure:run-target-factory",
 			"failure:run-baseline-command",
 			"failure:model-spend",
 			"failure:write-test-artifacts",
+			"failure:select-test-host",
 			"permission:read-target-files",
+			"permission:run-target-factory",
 			"permission:write-test-artifacts",
 			"permission:run-baseline-command",
 			"permission:model-spend"
@@ -923,6 +1044,7 @@
 			"step:diagnose-failures",
 			"step:render-result-sheet",
 			"step:gate-exit",
+			"step:select-test-host",
 			"transition:idle->loading",
 			"transition:loading->running",
 			"transition:loading->diagnosing",
@@ -937,95 +1059,48 @@
 			"transition:rendering->failed",
 			"flow:mock-test",
 			"flow:ai-test",
+			"flow:place-tests",
 			"failure:read-target-files",
+			"failure:run-target-factory",
 			"failure:run-baseline-command",
 			"failure:model-spend",
 			"failure:write-test-artifacts",
+			"failure:select-test-host",
 			"permission:read-target-files",
+			"permission:run-target-factory",
 			"permission:write-test-artifacts",
 			"permission:run-baseline-command",
 			"permission:model-spend"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "33450d15529daa231999175daf21adf18e1eb3c51ef7bdd7ea1a296f61d852c9",
-	"judgeContentHash": "82bd200c78f18019a2f2a2abc0ad6c1ff2d41c6fd84a7a4e36f834839e9e7e45",
-	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckHandoffSeams | service | factory-specific | Validate every inter-step hand-off against declared input/output schemas, catching object-vs-array seam mismatches, missing fields, and undeclared errors. | run-target-steps | step:check-handoff-seams, flow:mock-test, flow:ai-test | call, failure |\n| DiagnoseFailures | service | factory-specific | When any step, seam check, or baseline diff fails, summarize root-cause seam/contract findings using the model ladder; skipped or noop when everything passes. | run-baseline-compare | step:diagnose-failures, permission:model-spend, failure:model-spend, flow:mock-test, flow:ai-test | ai-replay |\n| GateExit | service | factory-specific | Exit 0 only when all steps, hand-off seam checks, and baseline comparisons pass; exit non-zero on any failure so TestFactory gates tracker land. | render-result-sheet | step:gate-exit, flow:mock-test, flow:ai-test, transition:idle->loading, transition:loading->running, transition:loading->diagnosing, transition:running->checking, transition:running->diagnosing, transition:checking->comparing, transition:checking->diagnosing, transition:comparing->rendering, transition:comparing->diagnosing, transition:diagnosing->rendering, transition:rendering->passed, transition:rendering->failed, failure:read-target-files, failure:run-baseline-command, failure:model-spend, failure:write-test-artifacts, permission:read-target-files, permission:write-test-artifacts, permission:run-baseline-command, permission:model-spend | call, failure, transition, flow-replay |\n| LoadTarget | adapter | factory-specific | Load and validate factory.json or module contract, inputs, outputs, and declared inter-step schemas for targetType at targetPath. | — | step:load-target, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| PrepareEnv | service | factory-specific | Enforce --mock offline guard (0 paid calls, fakes only) or --ai live budget ledger with spend cap and model ladder (muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium), capped by budgetUsd and budget.maxRunUsd 1. | load-target | step:prepare-env, flow:mock-test, flow:ai-test | call, failure |\n| RenderResultSheet | adapter | factory-specific | Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json. | diagnose-failures | step:render-result-sheet, permission:write-test-artifacts, failure:write-test-artifacts, flow:mock-test, flow:ai-test | call, failure |\n| RunBaselineCompare | adapter | factory-specific | Optional: when baselineOutput or compareCommand is given, run or load the baseline output and compute a structural diff against the factory/module output; otherwise record a skipped passing comparison. | check-handoff-seams | step:run-baseline-compare, permission:run-baseline-command, failure:run-baseline-command, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| RunTargetSteps | adapter | factory-specific | Execute a factory flow step by step via #973's factoryRunRunner or execute a single module's judge rows via #973's factoryBuildRows/factoryBuildJudge without duplicating them. | prepare-env | step:run-target-steps, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |",
-	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e3185ca352499524ef0a324db918daa24a89c667a05ee3160485ada8ace49b1d/worktree/output/build-plans/factories/TestFactory/plan.json",
-	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e3185ca352499524ef0a324db918daa24a89c667a05ee3160485ada8ace49b1d/worktree/output/build-plans/factories/TestFactory/plan-table.html",
-	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e3185ca352499524ef0a324db918daa24a89c667a05ee3160485ada8ace49b1d/worktree/output/build-plans/factories/TestFactory/plan-table.png",
-	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/e3185ca352499524ef0a324db918daa24a89c667a05ee3160485ada8ace49b1d/worktree/output/build-plans/factories/TestFactory/plan-table.phone.png",
+	"approvalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
+	"judgeContentHash": "5b875db7b96215aadee5b8b220eb1ec5db498290ec8c5f041d4925cf46829333",
+	"approvalDiff": {
+		"needsReapproval": true,
+		"previousApprovalHash": "33450d15529daa231999175daf21adf18e1eb3c51ef7bdd7ea1a296f61d852c9",
+		"currentApprovalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
+		"judgeOnlyChanges": []
+	},
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckHandoffSeams | service | factory-specific | Validate every inter-step hand-off against declared input/output schemas, catching object-vs-array seam mismatches, missing fields, and undeclared errors. | run-target-steps | step:check-handoff-seams, flow:mock-test, flow:ai-test | call, failure |\n| DiagnoseFailures | service | factory-specific | When any step, seam check, or baseline diff fails, summarize root-cause seam/contract findings using the model ladder; skipped or noop when everything passes. | run-baseline-compare | step:diagnose-failures, permission:model-spend, failure:model-spend, flow:mock-test, flow:ai-test | ai-replay |\n| GateExit | service | factory-specific | Exit 0 only when all steps, hand-off seam checks, and baseline comparisons pass; exit non-zero on any failure so TestFactory gates tracker land. | render-result-sheet | step:gate-exit, flow:mock-test, flow:ai-test | call, failure |\n| LoadTarget | adapter | factory-specific | Load and validate factory.json or module contract, inputs, outputs, and declared inter-step schemas for targetType at targetPath. | — | step:load-target, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| PrepareEnv | service | factory-specific | Enforce --mock offline guard (0 paid calls, fakes only) or --ai live budget ledger with spend cap and model ladder (muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium), capped by budgetUsd and budget.maxRunUsd 1. | load-target | step:prepare-env, flow:mock-test, flow:ai-test | call, failure |\n| RenderResultSheet | adapter | factory-specific | Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json. | diagnose-failures | step:render-result-sheet, permission:write-test-artifacts, failure:write-test-artifacts, flow:mock-test, flow:ai-test | call, failure |\n| RunBaselineCompare | adapter | factory-specific | Optional: when baselineOutput or compareCommand is given, run or load the baseline output and compute a structural diff against the factory/module output; otherwise record a skipped passing comparison. | check-handoff-seams | step:run-baseline-compare, permission:run-baseline-command, failure:run-baseline-command, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| RunTargetSteps | adapter | factory-specific | Execute a factory flow step by step via #973's factoryRunRunner or execute a single module's judge rows via #973's factoryBuildRows/factoryBuildJudge without duplicating them. | prepare-env | step:run-target-steps, permission:read-target-files, failure:read-target-files, permission:run-target-factory, failure:run-target-factory, flow:mock-test, flow:ai-test | call, failure |\n| SelectTestHost | service | factory-specific | Pure server placement for place-tests: require placementRequest with partKey, kind (module, page, factory, component), runtime (container, web-review, macos-vm, contract) and candidates in stable rendezvous order, each candidate having node, fits, status, freeSlots and allowed, with rootless and primaryApproved booleans for restricted hosts; select the FIRST candidate with allowed true, fits true, status ok, freeSlots a positive integer, node one of daniel-primary-mbp, dcnuc3, harbor-mbp-2, and runtime support (container and web-review: trusted dcnuc3 first, then harbor-mbp-2, then daniel-primary-mbp only with explicit per-run permission when the NUC cannot fit and MB2 is unavailable; container execution on dcnuc3 requires verified rootless Podman at admission, retaining stable part affinity within each tier; macos-vm: harbor-mbp-2 only; contract: all three); never select a missing, busy, offline or unsupported node; emit placementDecision {host, partKey, usedFallback, reason}, deferring with host null when none fit and failing closed with no host selected on invalid input; no I/O, execution, leases or cancellation, which the harness test runner owns. | — | step:select-test-host, flow:place-tests, transition:idle->loading, transition:loading->running, transition:loading->diagnosing, transition:running->checking, transition:running->diagnosing, transition:checking->comparing, transition:checking->diagnosing, transition:comparing->rendering, transition:comparing->diagnosing, transition:diagnosing->rendering, transition:rendering->passed, transition:rendering->failed, failure:read-target-files, failure:run-target-factory, failure:run-baseline-command, failure:model-spend, failure:write-test-artifacts, failure:select-test-host, permission:read-target-files, permission:run-target-factory, permission:write-test-artifacts, permission:run-baseline-command, permission:model-spend | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (33450d15529d)?",
-		"approvalHash": "33450d15529daa231999175daf21adf18e1eb3c51ef7bdd7ea1a296f61d852c9",
-		"mode": "LIVE"
+		"question": "Review the plan (33664577f04f)?",
+		"approvalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
+		"mode": "MOCK"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "adapter.testfactory-load-target",
+			"unitId": "service.testfactory-select-test-host",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
-			"costUsd": 0.00134939,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "service.testfactory-prepare-env",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00193144,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "adapter.testfactory-run-target-steps",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00137053,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "service.testfactory-check-handoff-seams",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00187159,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "adapter.testfactory-run-baseline-compare",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00226422,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "service.testfactory-diagnose-failures",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00155463,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "adapter.testfactory-render-result-sheet",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00141274,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "service.testfactory-gate-exit",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0.00120204,
-			"paid": true
+			"costUsd": 0,
+			"paid": false
 		}
 	],
-	"paidCalls": 8
+	"paidCalls": 0
 }

@@ -18,6 +18,10 @@ import { provePriorityAndPacing } from '../../support/trackerDispatchQueueFixtur
 import { managedRunner } from '../../support/trackerObservedRunFixture';
 import { proveRetryAdmission } from '../../support/trackerHostResourceFixture';
 import { measureWorkload } from '../../support/measureWorkload';
+import {
+	proveDispatchTimeoutReceipt,
+	proveStartupStalledReceipt
+} from '../../support/trackerStartupPhaseSchedulerFixture';
 
 const now = () => 1780000000000;
 const policy = fixturePolicy(now);
@@ -201,6 +205,11 @@ async function proveManagedAdoption(root: string) {
 		state.database.close();
 	}
 }
+
+test('startup phase receipts survive scheduler ticks and dispatch timeouts', async () => {
+	await proveStartupStalledReceipt();
+	await proveDispatchTimeoutReceipt();
+});
 
 function queueFixtureItem(store: TrackerPersistenceService, itemId = sampleId) {
 	store.appendLocal({

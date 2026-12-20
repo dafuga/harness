@@ -11,7 +11,8 @@ import {
 	readTrackerHubBody,
 	trackerHubResponse
 } from './hubHttp';
-import { parseBody, receiveJournalPush } from './hubRoutes';
+import { TasksServerFactory } from './TrackerHubRouter';
+import { parseBody } from './hubRoutes';
 
 const paths = new Set([
 	'/sync/area-claim',
@@ -131,7 +132,7 @@ function dispatch(
 	key: string
 ) {
 	if (req.path === '/sync/push') {
-		const response = receiveJournalPush(store, req.body, req.peer);
+		const response = TasksServerFactory(store, { peer: req.peer, scoped: true }).push(req.body);
 		if (response.ok) placeStarts(store);
 		return response;
 	}

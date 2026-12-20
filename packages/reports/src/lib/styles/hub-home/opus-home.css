@@ -145,6 +145,7 @@
 	font-weight: 600;
 	cursor: pointer;
 }
+.oh-group [data-task-id] + [data-task-id],
 .oh-group .li + .li {
 	border-top: 1px solid var(--oh-line);
 }
@@ -183,6 +184,17 @@
 	}
 }
 @media (max-width: 719px) {
+	.oh-group [data-task-id] .li {
+		flex-wrap: nowrap;
+	}
+	.oh-group [data-task-id] .actions {
+		width: auto;
+		padding-left: 0;
+		max-width: 45%;
+	}
+	.oh-group [data-task-id] .t {
+		flex: 1;
+	}
 	.oh-group .li {
 		flex-wrap: wrap;
 	}

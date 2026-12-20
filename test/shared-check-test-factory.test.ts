@@ -99,7 +99,7 @@ describe('changedFactories and testFactoryChecks', () => {
 		const prefix = 'test-factory:DesignFactory:';
 		expect(local.map((c) => c.id)).toEqual([prefix + 'mock', prefix + 'live']);
 		expect(local[1]?.command.join(' ')).toBe(
-			`bun scripts/check-test-factory.ts --factory DesignFactory --mode live --max-model ${DEFAULT_TEST_FACTORY_MAX_MODEL} --budget-usd ${DEFAULT_TEST_FACTORY_BUDGET_USD}`
+			`bun src/index.ts test gate --factory DesignFactory --mode live --max-model ${DEFAULT_TEST_FACTORY_MAX_MODEL} --budget-usd ${DEFAULT_TEST_FACTORY_BUDGET_USD}`
 		);
 		const ci = testFactoryChecks(changed, head, { includeLive: false });
 		expect(ci.map((c) => c.id)).toEqual([prefix + 'mock']);
@@ -220,8 +220,8 @@ test('CLI exits 0 for passing factory and 1 for missing factory', () => {
 		['DesignFactory', 0],
 		['MissingFactory', 1]
 	] as const) {
-		const cli = 'scripts/check-test-factory.ts';
-		const args = [cli, '--factory', factory, '--mode', 'mock', '--json'];
+		const cli = 'src/index.ts';
+		const args = [cli, 'test', 'gate', '--factory', factory, '--mode', 'mock', '--json'];
 		const result = spawnSync(bunBin(), args, { cwd: process.cwd(), encoding: 'utf8' });
 		expect(result.status).toBe(status);
 		expect(JSON.parse(result.stdout).passed).toBe(status === 0);

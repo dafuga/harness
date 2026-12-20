@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T09:32:11.002Z","name":"preview-subject-1enbcy","goal":"Pair with only the live managed simulator preview actor","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T09:33:13.399Z","loop":"preview-subject-1enbcy","step":"spec","evidence":"Run 5049 signed in but selecting the sole Mac failed RemoteSession.matchesAccount. Expect only the currently signed-in preview subject."}
+{"event":"step.completed","timestamp":"2026-12-20T09:33:16.192Z","loop":"preview-subject-1enbcy","step":"coverage","evidence":"The request example skipped the plugin lookup. Compile its simulator branches against synthetic transport and observe the actor across invalidations."}
+{"event":"step.completed","timestamp":"2026-12-20T09:36:25.408Z","loop":"preview-subject-1enbcy","step":"red","evidence":"7ac93343adc failed the Swift precondition missing preview pairing actor."}
+{"event":"step.completed","timestamp":"2026-12-20T09:36:33.230Z","loop":"preview-subject-1enbcy","step":"implement","evidence":"df90f362a3a reads the live preview session on its own queue and restores the account-ended callback."}
+{"event":"step.completed","timestamp":"2026-12-20T09:36:39.578Z","loop":"preview-subject-1enbcy","step":"green","evidence":"The unchanged Swift account examples passed at df90f362a3a."}

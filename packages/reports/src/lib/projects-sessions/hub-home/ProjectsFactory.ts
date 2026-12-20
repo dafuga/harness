@@ -1,26 +1,25 @@
+import { measurements } from './ProjectsFactory.types';
+import { initialProjectPlans } from './PlansFactory';
+import { mergeProjects } from './prototypeReview';
+import type { PrototypeImportSummary } from './prototypeReview.types';
+export { mergeProjects, importSelection } from './prototypeReview';
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type { Review } from './prototypeReview.types';
-import type { ExplorerUiPartSummary } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type {
-	ExplorerPartContract,
+	ExplorerUiPartSummary,
 	LiveProjectPartsSnapshot
 } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
+import type {
+	ProjectOverviewData,
+	ProjectOverviewTask,
+	ProjectPart,
+	ProjectTab
+} from './ProjectsFactory.types';
 
+export type { ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
 export const categories = ['Pages', 'Components', 'Factories'] as const;
-export type ProjectPart = {
-	work?: { running: number; queued: number };
-	id: string;
-	version?: string;
-	title: string;
-	category: (typeof categories)[number];
-	status: string;
-	summary: string;
-	usedBy?: string[];
-	image?: string;
-	published?: Review;
-	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
-};
+export const projectTabs = [...categories, 'Overview'] as const;
 
 function partCategory(value: string) {
 	if (value === 'factory') return 'Factories';
@@ -38,6 +37,7 @@ export function catalogParts(snapshot: ProjectSnapshot): ProjectPart[] {
 		)
 		.map((row) => ({
 			id: row.id,
+			pageSpeed: measurements(row, partCategory(row.category)),
 			version:
 				!row.planned && ['page', 'component', 'layout', 'shell'].includes(row.kind)
 					? (row.latestVersion ?? undefined)
@@ -85,6 +85,7 @@ export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[]
 			'screenshots' in row ? (row.screenshots?.desktop ?? row.screenshots?.phone) : undefined;
 		return {
 			id: row.name,
+			pageSpeed: measurements(row, partCategory('kind' in row ? row.kind : 'factory')),
 			title: row.name.replace(/([a-z])([A-Z])/g, '$1 $2'),
 			category: partCategory('kind' in row ? row.kind : 'factory'),
 			status: row.status,
@@ -108,12 +109,12 @@ export function filterParts(
 	return parts.filter(
 		(row) =>
 			row.category === category &&
-			(!onlyWork || !!row.work) &&
+			(!onlyWork || partWorkTotal(row) > 0) &&
 			[row.id, row.title, row.summary].some((value) => value.toLowerCase().includes(term))
 	);
 }
 
-export function projectChoices(view: HomeView, catalog: boolean) {
+function baseChoices(view: HomeView, catalog: boolean) {
 	const linked: { id: string; name: string }[] =
 		(view.native ? view.native.projects : view.projects) ?? [];
 	const names = new Set(linked.map((row) => row.name.trim().toLowerCase()));
@@ -124,7 +125,7 @@ export function projectChoices(view: HomeView, catalog: boolean) {
 	const directory =
 		view.projectDirectory ??
 		cards.map(({ agent, state }) => ({ name: agent, state, needsYou: undefined }));
-	return [
+	const rows = [
 		...(catalog
 			? [{ key: 'catalog', label: 'Harness', project: undefined, tracker: undefined }]
 			: []),
@@ -144,6 +145,28 @@ export function projectChoices(view: HomeView, catalog: boolean) {
 			tracker: { ...row, counts: work.get(row.name) }
 		}))
 	];
+	return rows;
+}
+export function projectChoices(
+	view: HomeView,
+	catalog: boolean,
+	imports: PrototypeImportSummary[] = []
+) {
+	const rows = baseChoices(view, catalog);
+	const plans = initialProjectPlans(imports);
+	const merged = mergeProjects(
+		rows.map((row) => ({ id: row.key, name: row.label })),
+		plans.map((p) => p.prototype)
+	);
+	const attached = new Map(
+		merged.map((row) => [row.id, plans.find((p) => p.prototype.project === row.imported?.project)])
+	);
+	return [
+		...rows,
+		...merged
+			.filter((row) => !row.isBase)
+			.map((row) => ({ key: row.id, label: row.name, tracker: undefined, project: undefined }))
+	].map((row) => ({ ...row, initial: attached.get(row.key) }));
 }
 
 export function partCounts(parts: ProjectPart[]) {
@@ -156,10 +179,24 @@ export function partCounts(parts: ProjectPart[]) {
 		.join(', ');
 }
 
+function positiveCount(value: number): number {
+	return Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0;
+}
+
+export function partWorkTotal(part: ProjectPart): number {
+	return positiveCount(part.work?.running ?? 0) + positiveCount(part.work?.queued ?? 0);
+}
+
 export function projectPartWork(directory: HomeView['projectDirectory']) {
 	const projects = directory?.filter((entry) => entry.name === 'harness');
 	if (projects?.length !== 1 || !projects[0].partWork) return;
-	return new Map(projects[0].partWork.map(({ id, running, queued }) => [id, { running, queued }]));
+	const entries = new Map<string, { running: number; queued: number }>();
+	for (const item of projects[0].partWork) {
+		const running = positiveCount(item.running);
+		const queued = positiveCount(item.queued);
+		if (running > 0 || queued > 0) entries.set(item.id, { running, queued });
+	}
+	return entries;
 }
 
 export function partsWithWork(
@@ -167,8 +204,15 @@ export function partsWithWork(
 	work: ReturnType<typeof projectPartWork>
 ): ProjectPart[] {
 	if (!work) return parts;
-	const total = (row: ProjectPart) => (row.work?.running ?? 0) + (row.work?.queued ?? 0);
 	return parts
-		.map((row) => ({ ...row, work: work.get(row.id) }))
-		.sort((a, b) => total(b) - total(a));
+		.map((row) => {
+			const entry = work.get(row.id);
+			if (!entry) return { ...row, work: undefined };
+			const running = positiveCount(entry.running);
+			const queued = positiveCount(entry.queued);
+			return running > 0 || queued > 0
+				? { ...row, work: { running, queued } }
+				: { ...row, work: undefined };
+		})
+		.sort((a, b) => partWorkTotal(b) - partWorkTotal(a));
 }

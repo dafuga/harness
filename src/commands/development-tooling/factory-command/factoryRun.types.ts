@@ -85,6 +85,8 @@ export type FactoryOutsideAdapter = (
 
 export interface FactoryRunOptions {
 	uiProjectRoot?: string;
+	/** The public UI host admits a fresh request before the first receipt is written. */
+	deferInitialReceipt?: boolean;
 	root?: string;
 	/** factory.json path; default designs/factories/<Name>/factory.json. */
 	planPath?: string;

@@ -141,6 +141,27 @@ test('check steps report time, stop at failure and preserve the complete broad g
 		'check:remote',
 		'check:relay',
 		'check:factory-runtime',
+		'check:e2e-gate',
 		'check:game'
 	]);
+});
+
+test('app test wrappers route through Harness and guest commands cannot recurse into a host launcher', async () => {
+	const { workspacePlaywright } =
+		await import('../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs');
+	const { readFileSync } = await import('node:fs');
+	const config = JSON.parse(readFileSync('harness.tester.json', 'utf8'));
+	for (const app of ['hub', 'reports', 'desktop']) {
+		const scripts = JSON.parse(readFileSync('packages/' + app + '/package.json', 'utf8')).scripts;
+		const name = app + '-web';
+		expect(scripts['test:e2e']).toContain('test workspace ' + name + ' -- "$@"');
+		const args = ['path with spaces.spec.ts', '-x', '--grep', 'a && b'];
+		const guest = workspacePlaywright(config.suites[name].command, { name, args })!;
+		expect(guest.slice(-args.length)).toEqual(args);
+		expect(guest[2]).not.toContain('test:e2e');
+		expect(guest[2]).not.toContain('a && b');
+		if (app === 'desktop') expect(guest[2]).toContain('--project=chromium');
+		if (app === 'reports') expect(guest[2].match(/playwright test/g)).toHaveLength(4);
+	}
+	expect(config.suites['desktop-electron'].runtime).toBe('macos-vm');
 });

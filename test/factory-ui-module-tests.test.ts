@@ -5,7 +5,11 @@ import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
-import type * as UiAdapters from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import {
+	runUiModuleTests,
+	runUiTestFactory
+} from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
 import type { FactoryRunOptions } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 import { createTempDirectory } from './support/temporary';
 
@@ -30,17 +34,16 @@ const files = [
 ];
 const code = ' ' + JSON.stringify({ files }) + '\n';
 const codeSha256 = createHash('sha256').update(code).digest('hex');
+const parts = prepared.map((r) => r.part);
+const verdict = { testerPassed: true, eyeReviewPassed: true };
+const results = prepared.map(({ part, target }) => ({ part, target, ...verdict }));
 const inputs = {
+	target: 'component',
 	'ui-part-code': code,
 	'prepared-targets': prepared,
 	'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
-	'landed-parts': {
-		target: header,
-		paths: [header, footer],
-		branch: 'build/demo',
-		commit: 'b'.repeat(40),
-		parts: prepared.map((row) => row.part)
-	}
+	'initial-receipt': { item: 'demo', branch: 'build/demo', target: 'component', parts },
+	'part-review-result': { passed: true, results }
 };
 const roots: string[] = [];
 afterEach(() => {
@@ -57,14 +60,17 @@ async function workspace(child = true) {
 	}
 	const path = join(root, 'designs/factories/UIBuildFactory/factory.json');
 	const spec = JSON.parse(readFileSync(path, 'utf8'));
-	spec.flows = [{ name: 'tests', steps: ['run-module-unit-tests', 'run-test-factory'] }];
+	const steps = ['run-module-unit-tests', 'run-test-factory'];
+	if (child) steps.splice(1, 1, 'land-wave', 'run-test-factory', 'finish-build');
+	spec.flows = [{ name: 'tests', steps }];
 	writeFileSync(path, JSON.stringify(spec));
 	return root;
 }
 
 test('the automatic TestFactory call cannot turn a missing design into a module pass', async () => {
 	const root = await workspace(false);
-	const options = { root, mock: true, env: {}, inputs, outDir: 'out' };
+	const mockInputs = { ...inputs, 'landed-parts': { target: header } };
+	const options = { root, mock: true, env: {}, inputs: mockInputs, outDir: 'out' };
 	const receipt = await runFactory('UIBuildFactory', options);
 	expect(receipt.status, 'missing TestFactory design must stop the parent').toBe('failed');
 	expect(receipt.stoppedAt).toBe('run-test-factory');
@@ -99,13 +105,7 @@ test('ModuleUnitTestFactory compiles each prepared file and matches literal mark
 	await expect(run(code)).resolves.toMatchObject({ status: 'passed', passed: true, codeSha256 });
 });
 
-async function adapters() {
-	const path = '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts';
-	return import(path) as Promise<typeof UiAdapters>;
-}
-
 test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied passes', async () => {
-	const { runUiModuleTests, runUiTestFactory } = await adapters();
 	const root = await workspace();
 	const outDir = join(root, 'out');
 	const moduleRequest = { ...inputs, part: code, planSha256 };
@@ -135,8 +135,8 @@ test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied 
 });
 
 async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
-	const { runUiModuleTests, runUiTestFactory } = await adapters();
 	const outDir = join(root, 'out');
+	const host = hostOutsideAdapter(root, outDir);
 	const outputs: Record<string, unknown> = {};
 	const trace: string[] = [];
 	const receipt = await runFactory('UIBuildFactory', {
@@ -149,12 +149,9 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 			Object.assign(outputs, result);
 		},
 		outsideAdapter: async (family, action, request) => {
-			const enriched = { ...request, ...inputs, ...outputs, planSha256 };
-			if (family === 'module-tests' && action === 'invoke')
-				return runUiModuleTests(root, enriched, outDir);
-			if (family === 'test-factory' && action === 'invoke')
-				return runUiTestFactory(root, enriched, outDir);
-			throw Error('unexpected host action ' + family);
+			if (family === 'git' && action === 'push-branch')
+				return { ok: true, pushed: false, branch: request.branch };
+			return host(family, action, request);
 		},
 		modelCaller: async ({ prompt, model }) => {
 			expect(prompt).toContain('childChecks');
@@ -169,26 +166,30 @@ async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
 
 test('the generated steps consume both real child gates once and retain each receipt', async () => {
 	const root = await workspace();
+	const mismatch = await build(root, { inputs: { ...inputs, planSha256: 'b'.repeat(64) } });
+	expect(mismatch.receipt.stoppedAt).toBe('run-module-unit-tests');
+	const swapped = results.map((r) => ({ ...r, target: footer }));
+	const changed = { ...inputs, 'part-review-result': { passed: true, results: swapped } };
+	const wrong = await build(root, { inputs: changed });
+	expect(wrong.receipt.stoppedAt).toBe('land-wave');
 	const { receipt, outputs, trace } = await build(root);
 	expect(receipt.steps.filter((s) => s.status === 'failed')).toEqual([]);
 	expect(receipt.status).toBe('passed');
-	expect(trace).toEqual(['run-module-unit-tests', 'review', 'run-test-factory']);
+	const order = 'run-module-unit-tests land-wave review run-test-factory finish-build'.split(' ');
+	expect(trace).toEqual(order);
+	expect(outputs['landed-parts']).toMatchObject({ paths: [header, footer], target: header });
+	const completed = { status: 'completed', target: 'component', pushed: false };
+	expect(outputs.receipt).toMatchObject(completed);
 	expect(outputs['module-test-result']).toMatchObject({ ok: true, passed: true, codeSha256 });
 	const result = outputs['test-factory-result'] as Record<string, unknown>;
 	expect(result).toMatchObject({ ok: true, passed: true, codeSha256 });
 	for (const mode of ['mock', 'live']) {
 		const path = join(root, 'out/sub-factories/TestFactory', mode, 'run-receipt.json');
 		const child = JSON.parse(readFileSync(path, 'utf8'));
-		expect(child).toMatchObject({
-			name: 'TestFactory',
-			mode,
-			status: 'passed',
-			paidCalls: 0,
-			modelCalls: 0
-		});
-		expect(child.steps.filter((step: { status: string }) => step.status === 'passed')).toHaveLength(
-			8
-		);
+		expect(child).toMatchObject({ name: 'TestFactory', mode, status: 'passed' });
+		expect(child).toMatchObject({ paidCalls: 0, modelCalls: 0 });
+		const passed = child.steps.filter((step: { status: string }) => step.status === 'passed');
+		expect(passed).toHaveLength(8);
 		expect(
 			child.actions.filter((a: { action: string }) => a.action === 'run-target-factory:run')
 		).toHaveLength(1);
@@ -202,7 +203,7 @@ test('the generated steps consume both real child gates once and retain each rec
 	);
 	const failed = await build(root);
 	expect(failed.receipt.stoppedAt).toBe('run-test-factory');
-	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory']);
+	expect(failed.trace).toEqual(['run-module-unit-tests', 'land-wave', 'run-test-factory']);
 	expect(failed.outputs['test-factory-result']).toBeUndefined();
 });
 

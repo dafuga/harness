@@ -97,6 +97,29 @@ private func protectedSessionChecks() {
     check(relay()?.refusal == .signedOut && bench.hub.asked(route).count == 2, "protected: disconnected")
 }
 
+private func prototypeImportChecks(_ attachmentId: String) {
+    let imports = "/api/prototypes/imports"
+    let commentBody = Data(#"{"action":"comment","project":"elan","revision":"\#(attachmentId)","text":"Note","requestId":"11111111-1111-4111-8111-111111111111"}"#.utf8)
+    let importBody = Data(#"{"action":"import","project":"elan","html":"<p>no</p>"}"#.utf8)
+    let allowedImports = [
+        HubAccountCall(method: "GET", path: imports),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan"]),
+        HubAccountCall(method: "POST", path: imports, body: commentBody)
+    ]
+    let blockedImports = [
+        HubAccountCall(method: "GET", path: imports + "/"),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "BadSlug"]),
+        HubAccountCall(method: "GET", path: imports, query: ["project": "elan", "x": "1"]),
+        HubAccountCall(method: "GET", path: imports, body: commentBody),
+        HubAccountCall(method: "POST", path: imports, query: ["project": "elan"], body: commentBody),
+        HubAccountCall(method: "POST", path: imports, body: importBody),
+        HubAccountCall(method: "POST", path: imports, body: Data("not-json".utf8)),
+        HubAccountCall(method: "POST", path: imports, body: Data(count: HubAccountLimits.bodyBytes + 1))
+    ]
+    check(allowedImports.allSatisfy(HubAccountPolicy.allowed) && blockedImports.allSatisfy { !HubAccountPolicy.allowed($0) },
+          "account: only exact owner prototype imports reads and bounded comment actions reach the Hub")
+}
+
 func accountPolicyChecks() {
     protectedSessionChecks()
     let refused: [Any?] = [nil, "", "$(HARNESS_HUB_ORIGIN)", "http://hub.example.invalid", "https://hub.example.invalid/", "https://Hub.example.invalid",
@@ -113,6 +136,7 @@ func accountPolicyChecks() {
     let refusedDesign = [HubAccountCall(method: "POST", path: design, query: ["id": attachmentId]),
         HubAccountCall(method: "GET", path: design, query: ["id": attachmentId, "ref": "main"]), HubAccountCall(method: "GET", path: design, query: ["id": "../other"])]
     check(refusedDesign.allSatisfy { !HubAccountPolicy.allowed($0) }, "account: the attachment read refuses extra routes, refs and methods")
+    prototypeImportChecks(attachmentId)
     let drafts = "/api/outgoing-drafts"
     let action = Data(#"{"action":"send","id":"77ecc6dd-7d69-4c9c-9981-2804ecc6f93c","revision":2}"#.utf8)
     let outgoing = [

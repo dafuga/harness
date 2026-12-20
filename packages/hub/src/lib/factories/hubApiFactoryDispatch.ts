@@ -1,3 +1,4 @@
+import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
@@ -5,6 +6,7 @@ import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
 import { handleSchedules } from './SchedulesServerFactory';
 import { handleQuota } from './QuotaServerFactory';
+import { handleSearch } from '../../routes/api/search/handleSearch';
 import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
 import type {
@@ -59,6 +61,13 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	bind('PrototypesServerFactory', ['/api/prototypes/[plan]'], ['GET', 'POST']),
 	bind('SchedulesServerFactory', ['/api/schedules'], ['GET']),
 	bind('QuotaServerFactory', ['/api/quota'], ['GET']),
+	bind('PlansServerFactory', ['/api/maps/[task]'], ['GET']),
+	bind(
+		'PlansServerFactory',
+		['/api/maps/[task]/approve', '/api/maps/[task]/tickets/[id]/answer'],
+		['POST']
+	),
+	bind('SearchServerFactory', ['/api/search'], ['GET']),
 	bind(
 		'HomeFactory',
 		['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
@@ -99,6 +108,8 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	PrototypesServerFactory: servePrototypes,
 	SchedulesServerFactory: handleSchedules,
 	QuotaServerFactory: handleQuota,
+	PlansServerFactory: mapRoute('PlansServerFactory', 'read'),
+	SearchServerFactory: handleSearch,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
@@ -150,6 +161,16 @@ const runOp = (
 	op: HubApiFactoryOperation
 ) => map[op]?.(e) ?? Promise.resolve(new Response(null, { status: 404 }));
 const OP_HANDLERS = {
+	PlansServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) =>
+		runOp(
+			{
+				read: mapRoute('PlansServerFactory', 'read'),
+				approve: mapRoute('PlansServerFactory', 'approve'),
+				answer: mapRoute('PlansServerFactory', 'answer')
+			},
+			e,
+			op
+		),
 	ComputersServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) =>
 		runOp({ default: handleComputers, 'computer-mode': handleComputerMode }, e, op),
 	TasksServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) => runOp(TASK_OPS, e, op),

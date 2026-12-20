@@ -133,6 +133,7 @@ test('done finishes ordinary items and records recurring outcomes against the fi
 		blocked_on: null,
 		blocked_owner: null,
 		blocked_recheck_at: null,
+		blocked_approval: null,
 		remind_at: null,
 		'note+': 'Complete'
 	});

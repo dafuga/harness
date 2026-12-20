@@ -1,10 +1,7 @@
 // @harness-uid u_4rnjtzp6cn
 import { randomUUID } from 'node:crypto';
-import {
-	awaitStartEvidence,
-	launchCompletionInstructions,
-	trackerStartError
-} from './trackerStartError';
+import { awaitStartEvidence, trackerStartError } from './trackerStartError';
+import { startReservedRun } from './trackerDispatchStart';
 import {
 	automaticQueueHold,
 	transferDeclinedRetry,
@@ -14,6 +11,7 @@ import type { TrackerDispatchRepository } from '../../repositories/projects-sess
 import type { TrackerDispatchCandidate } from '../../repositories/projects-sessions/TrackerDispatchRepository.types';
 import type {
 	TrackerDispatcherService,
+	TrackerDispatchEvent,
 	TrackerLaunchIntent,
 	TrackerDispatchResult,
 	TrackerRunReceipt
@@ -24,13 +22,8 @@ import {
 	startable
 } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { manualMapFallback } from '../agents-providers/tracker-dispatcher-service/runGiveUp';
-import type {
-	TrackerDispatchRunner,
-	TrackerDispatchSchedulerOptions,
-	TrackerReservedStart
-} from './TrackerDispatchSchedulerService.types';
-
-const hostStartTimeout = 60_000;
+import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
+import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
 
 export class TrackerDispatchQueue {
 	/** Refusals are kept apart: during a hub outage only due work can take a local fleet slot. */
@@ -140,16 +133,52 @@ export class TrackerDispatchQueue {
 		if (result.status === 'held' && !this.waits.has(id))
 			this.waits.set(id, { token, reason: result.reason });
 		if (result.status !== 'start') return false;
-		const { run } = result;
-		const event = await startReservedRun(this.options.runner, result, signal);
-		signal.throwIfAborted();
-		if (!event || (event.type === 'startup-failed' && event.pending))
-			return awaitStartEvidence({ waits: this.waits, dispatcher: this.dispatcher }, run, event);
-		const observed = await this.dispatcher.record(run.item_id, run, event);
-		if (observed.status === 'recorded')
-			transferDeclinedRetry(this.repository, this.options, { run, event, observed });
-		return event.type === 'session' && observed.status === 'recorded';
+		return startFromRelease({
+			repository: this.repository,
+			options: this.options,
+			waits: this.waits,
+			dispatcher: this.dispatcher,
+			result,
+			signal
+		});
 	}
+}
+
+async function startFromRelease({
+	repository,
+	options,
+	waits,
+	dispatcher,
+	result,
+	signal
+}: {
+	repository: TrackerDispatchRepository;
+	options: TrackerDispatchSchedulerOptions;
+	waits: Map<string, { token: string; reason: string }>;
+	dispatcher: TrackerDispatcherService;
+	result: Extract<TrackerDispatchResult, { status: 'start' }>;
+	signal: AbortSignal;
+}) {
+	const { run } = result;
+	let event: TrackerDispatchEvent | undefined;
+	try {
+		event = await startReservedRun(options.runner, result, signal);
+	} catch (error) {
+		// A dispatch timeout or abort must still leave its cause on the receipt;
+		// otherwise expiry weeks later reports a bare 'expired before startup'.
+		return awaitStartEvidence(
+			{ waits, dispatcher },
+			run,
+			trackerStartError(trackerFailureCause(error))
+		);
+	}
+	signal.throwIfAborted();
+	if (!event || (event.type === 'startup-failed' && event.pending))
+		return awaitStartEvidence({ waits, dispatcher }, run, event);
+	const observed = await dispatcher.record(run.item_id, run, event);
+	if (observed.status === 'recorded')
+		transferDeclinedRetry(repository, options, { run, event, observed });
+	return event.type === 'session' && observed.status === 'recorded';
 }
 
 async function takeFleetSlot(
@@ -182,37 +211,4 @@ async function prepareQueuedRun(
 		run.launch_source === 'due' ? await grant?.(run.item_id, run.auto_token, signal) : undefined;
 	signal.throwIfAborted();
 	return dispatcher.prepare(run.item_id, run, permission);
-}
-
-async function startReservedRun(
-	runner: TrackerDispatchRunner,
-	reservation: TrackerReservedStart,
-	signal: AbortSignal
-) {
-	signal.throwIfAborted();
-	const deadline = new AbortController();
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	try {
-		const expired = new Promise<ReturnType<typeof trackerStartError>>((resolve) => {
-			timer = setTimeout(() => {
-				resolve(trackerStartError('Tracker host startup timed out'));
-				deadline.abort();
-			}, hostStartTimeout);
-		});
-		// Keep the reservation eligible for adoption if the host publishes evidence after timeout.
-		return await Promise.race([
-			runner.start(
-				reservation,
-				AbortSignal.any([signal, deadline.signal]),
-				launchCompletionInstructions(reservation.run.item_id)
-			),
-			expired
-		]);
-	} catch (error) {
-		// The host might have started the session before losing its reply.
-		return trackerStartError(error instanceof Error ? error.message : String(error));
-	} finally {
-		clearTimeout(timer);
-		signal.throwIfAborted();
-	}
 }

@@ -19,7 +19,7 @@ const blocked = `SELECT i.id, i.blocked_reason, i.blocked_on, i.kind, i.every, i
 	i.auto, i.launch_target, i.computer
 	FROM items i WHERE i.deleted = 0 AND i.title IS NOT NULL AND i.status = 'blocked'
 	AND (i.needs_daniel = 0 OR i.resolved = 1) AND i.chief_review IS NULL
-	AND (i.blocked_reason LIKE 'waiting on %' OR i.blocked_on IS NOT NULL)`;
+	AND i.blocked_approval IS NULL AND (i.blocked_reason LIKE 'waiting on %' OR i.blocked_on IS NOT NULL)`;
 
 // Longer prose can describe additional prerequisites. Only a standalone item reference is actionable.
 const dependencyReason = /^waiting on (?:item )?([a-z0-9]{6,10})[.!]?$/i;

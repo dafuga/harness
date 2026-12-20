@@ -24,7 +24,7 @@ vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromi
 	loadChromium: load
 }));
 vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', () => ({
-	isUiPartTesterHost: () => true
+	canRunWebReview: async () => true
 }));
 const dashboard = shared + 'HubHomeDashboard.svelte';
 const card = hub + 'built/components/shared-primitives/CardFrame.svelte';

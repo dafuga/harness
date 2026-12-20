@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { registerSharedTests } from '../execution-runtimes/E2eCommand';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { ExpectedCliError } from '../../core/errors';
@@ -164,9 +165,8 @@ async function testUiBundle(
 }
 
 function registerOfflineTests(program: Command, print: (result: object) => void) {
-	const test = program
-		.command('test')
-		.description('Check a generated UI bundle or replay a trusted local factory offline.');
+	const test = program.command('test').description('Shared E2E and offline tests.');
+	registerSharedTests(test);
 	for (const kind of ['page', 'component', 'factory'] as const) {
 		const target = test
 			.command(kind + (kind === 'factory' ? ' <name>' : ' <path>'))

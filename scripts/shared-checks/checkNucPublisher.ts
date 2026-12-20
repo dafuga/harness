@@ -33,7 +33,7 @@ function checkHost(host: ReturnType<typeof machine>) {
 	const { home, repo, node, platform, ci } = host;
 	if (
 		platform !== 'darwin' ||
-		node !== 'harbor-mbp-2' ||
+		!['harbor-mbp-2', 'daniel-primary-mbp'].includes(node) ||
 		ci ||
 		!trustedCheckRemote(repo) ||
 		checkGit(repo, ['remote', 'get-url', '--push', '--all', 'origin']) !==
@@ -65,7 +65,7 @@ function reserve(state: string, enable: boolean) {
 	}
 }
 
-// Latch only during admission. The ordinary MB2 drainer remains the sole queue authority.
+// Latch only during admission. The ordinary Mac drainer remains the sole queue authority.
 export async function publisher(
 	host: ReturnType<typeof machine>,
 	enable: boolean,
@@ -76,7 +76,7 @@ export async function publisher(
 	const release = reserve(checkHost(host), enable);
 	if (!release) return;
 	try {
-		console.log('MB2 NUC offers enabled. Interrupt this process to withdraw.');
+		console.log('Mac NUC offers enabled. Interrupt this process to withdraw.');
 		if (serve) {
 			await serve();
 			return;
@@ -118,7 +118,7 @@ if (import.meta.main) {
 		await main(process.argv.slice(2));
 	} catch {
 		console.error(
-			'MB2 publisher refused. Check queue latch, markers, host and integrated checkout.'
+			'Mac publisher refused. Check queue latch, markers, host and integrated checkout.'
 		);
 		process.exitCode = 75;
 	}
@@ -169,6 +169,26 @@ export async function routeNucCandidate(
 			claimed();
 			lease.throwIfAborted();
 			const job = { ...candidate, signature, owner, expected, ...(gate ? { hostGate: gate } : {}) };
+			if (plan.mode === 'release' && selected !== plan) {
+				const checks = plan.checks.filter((c) => !selected.checks.includes(c));
+				const setup = selected.checks.filter((c) => c.id === 'build:kernel');
+				const localPlan = { ...plan, checks, setup };
+				const runLocal = async () => {
+					await active;
+					lease.throwIfAborted();
+					const { completeNucPlan } = await import('./checkExecution');
+					return completeNucPlan({ queue, candidate, plan: localPlan }, [], lease);
+				};
+				const parts = await joinReleaseShards(
+					runNuc(queue.home, job, nonce, lease),
+					runLocal(),
+					expected
+				);
+				if (!parts) return;
+				const byId = new Map([...parts, ...linux].map((c) => [c.id, c]));
+				if (byId.size !== plan.checks.length || plan.checks.some((c) => !byId.has(c.id))) return;
+				return plan.checks.map((c) => byId.get(c.id)!);
+			}
 			const receipt = await runNuc(queue.home, job, nonce, lease);
 			if (receipt !== expected) return undefined;
 			if (selected === plan) return linux;
@@ -185,4 +205,16 @@ export async function routeNucCandidate(
 	if (checkMain(candidate.repo) !== candidate.base)
 		throw new Error('Base changed during NUC checks.');
 	return { checks: proof, detail: work.detail };
+}
+
+// Both worktrees must finish before the lease can be released, even on failure.
+export async function joinReleaseShards(
+	remote: Promise<string | undefined | null>,
+	local: Promise<CheckObservation[] | undefined>,
+	expected: string
+) {
+	const [nuc, mac] = await Promise.allSettled([remote, local]);
+	if (nuc.status === 'rejected') throw nuc.reason;
+	if (mac.status === 'rejected') throw mac.reason;
+	return nuc.value === expected ? mac.value : undefined;
 }

@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_7w6q2ctb5t -->
 <script lang="ts">
+	import TaskCard from '$reports/components/projects-sessions/hub-home/TaskCard.svelte';
 	import {
 		canShowTaskDone,
 		type DuetTaskItem
@@ -24,31 +25,30 @@
 	} = $props();
 	const column = $derived(taskColumn(task));
 	const tone = $derived(taskColumns.find(([id]) => id === column)?.[2] ?? '');
+
+	const action = $derived.by(() => {
+		if (column === 'paused' && onResume) return { label: 'Resume', run: () => onResume?.(task) };
+		if (task.options?.length)
+			return {
+				label: task.options.length === 1 && task.options[0].id === 'reopen' ? 'Review' : 'Choose',
+				run: () => onOpen(task)
+			};
+		if (canShowTaskDone(task) && onDone)
+			return { label: 'Done', tone: 'ok' as const, run: () => onDone?.(task) };
+		return undefined;
+	});
 </script>
 
-<hx-article
-	class={'tc' + (layout === 'row' ? ' compact' : '') + (selected ? ' sel' : '')}
-	data-part="TaskCard"
-	data-harness-component="task-card"
->
-	<hx-div class="top"
-		><hx-span class="pill">{projectName(task)}</hx-span><hx-span class="sp"
-		></hx-span>{task.timeLabel}</hx-div
-	>
-	<hx-button type="button" class="ttl" onclick={() => onOpen(task)}>{task.title}</hx-button>
-	<hx-div class="model"
-		><hx-i class={'dot ' + tone}></hx-i>{task.modelLabel || task.stateLabel}</hx-div
-	>
-	{#if column === 'wait' && task.summary}<hx-div class="mut">{task.summary}</hx-div>{/if}
-	{#if column === 'paused' && onResume}
-		<hx-button type="button" class="btn sm" onclick={() => onResume?.(task)}>Resume</hx-button>
-	{:else if task.options?.length}
-		<hx-button type="button" class="btn sm" onclick={() => onOpen(task)}
-			>{task.options.length === 1 && task.options[0].id === 'reopen'
-				? 'Review'
-				: 'Choose'}</hx-button
-		>
-	{:else if canShowTaskDone(task) && onDone}
-		<hx-button type="button" class="btn sm ok" onclick={() => onDone?.(task)}>Done</hx-button>
-	{/if}
-</hx-article>
+<TaskCard
+	id={task.id}
+	title={task.title}
+	project={projectName(task)}
+	time={task.timeLabel}
+	status={task.modelLabel || task.stateLabel}
+	{tone}
+	{layout}
+	{selected}
+	summary={column === 'wait' ? task.summary : undefined}
+	open={() => onOpen(task)}
+	{action}
+/>

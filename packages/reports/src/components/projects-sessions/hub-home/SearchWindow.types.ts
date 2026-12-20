@@ -1,3 +1,4 @@
+import type { createSearchFactory } from '$reports/lib/projects-sessions/hub-home/SearchFactory';
 import type {
 	SearchKind,
 	SearchKindFilter,
@@ -5,6 +6,53 @@ import type {
 	SearchResultGroup,
 	SearchResultItem
 } from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
+import type { HubPageId } from './hubPagesShell.types';
+
+export type SearchOpenAction =
+	| { type: 'task'; id: string }
+	| { type: 'proj'; name: string }
+	| { type: 'app'; name: string }
+	| { type: 'part'; project: string; name: string }
+	| { type: 'plan'; id: string }
+	| { type: 'scm'; planId: string; commentId: string }
+	| { type: 'apo'; project: string; commentId: string }
+	| { type: 'agent'; id: string }
+	| { type: 'computer'; id: string }
+	| { type: 'srem'; id: string }
+	| { type: 'sjob'; id: string }
+	| { type: 'vreq'; id: string }
+	| { type: 'go'; page: 'vault' | 'settings' };
+
+export type SearchNavigationTarget =
+	| { action: 'navigate'; page: HubPageId; itemId: string; kind: SearchKind; route: string; sopen?: SearchOpenAction }
+	| { action: 'vault'; itemId: string; kind: 'vault'; route: string; sopen?: SearchOpenAction };
+
+export type SearchClient = ReturnType<typeof createSearchFactory>;
+
+export interface SearchOpenHandlers {
+	openTask?: (id: string) => void;
+	openProject?: (name: string) => void;
+	openApp?: (name: string) => void;
+	openPart?: (project: string, name: string) => void;
+	openPlan?: (id: string, commentId?: string) => void;
+	openAppComment?: (project: string, commentId: string) => void;
+	openAgent?: (id: string) => void;
+	openComputer?: (id: string) => void;
+	openReminder?: (id: string) => void;
+	openJob?: (id: string) => void;
+	openVaultRequest?: (id: string) => void;
+	onNavigate: (page: HubPageId) => void;
+	onOpenVault?: () => void;
+	onOpenItem?: (target: SearchNavigationTarget, item: SearchResultItem | SearchOpenedItem) => void;
+}
+
+export interface SearchShellOptions {
+	getFactory: () => SearchClient | undefined;
+	getAccountId: () => string | undefined;
+	getMockMode: () => boolean;
+	getInitialOpen: () => boolean;
+	getCallbacks: () => SearchOpenHandlers;
+}
 
 export interface SearchWindowProps {
 	/** Controls whether the search window is rendered. Defaults to true. */
@@ -48,9 +96,13 @@ export interface SearchFilterOption {
 	label: string;
 }
 
+export interface SearchWindowGroup extends SearchResultGroup {
+	totalCount?: number;
+}
+
 export interface SearchWindowDisplayState {
 	mode: 'unavailable' | 'loading' | 'results' | 'opened-last' | 'empty' | 'no-matches';
-	groups: SearchResultGroup[];
+	groups: SearchWindowGroup[];
 	flatItems: Array<SearchResultItem | SearchOpenedItem>;
 	emptyText: string;
 	quietNotice: string | null;

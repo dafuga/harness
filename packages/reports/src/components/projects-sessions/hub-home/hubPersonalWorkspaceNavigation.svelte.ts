@@ -1,4 +1,15 @@
 // @harness-uid u_bh6qfpwzmq
+import { getContext, setContext } from 'svelte';
+import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+type Target = { kind: 'task' | 'reminder' | 'job'; id: string };
+interface Workspace {
+	target: () => Target | null;
+	navigate: (page: HubPageId) => void;
+	change: (preferences: TaskPreferences) => boolean;
+}
+const key = Symbol('hub-workspace');
+export const provideWorkspace = (host: Workspace) => setContext(key, host);
+export const workspaceHost = () => getContext<Workspace | undefined>(key);
 import {
 	readStoredScope,
 	writeStoredScope
@@ -16,6 +27,7 @@ export function hubPersonalWorkspaceNavigation(
 	let choice = $state<{ user: string; scope: HubScope }>();
 	const user = () => accountId() || 'owner';
 	const state = $state({
+		target: null as Target | null,
 		chosenPage: null as HubPageId | null,
 		get scope(): HubScope {
 			const id = user();
@@ -29,11 +41,11 @@ export function hubPersonalWorkspaceNavigation(
 		},
 		chatAgentId: null as string | null,
 		detailAgentId: null as string | null,
-		homeReplyId: null as string | null,
-		vaultOpen: false
+		homeReplyId: null as string | null
 	});
 
 	function closeDetails(): void {
+		state.target = null;
 		state.chatAgentId = null;
 		state.detailAgentId = null;
 		state.homeReplyId = null;
@@ -57,15 +69,27 @@ export function hubPersonalWorkspaceNavigation(
 	}
 
 	function navigate(page: HubPageId): void {
+		state.target = null;
 		state.chosenPage = page;
 		if (page !== 'agents') state.detailAgentId = null;
 	}
 
 	function openAgentDetail(agentId: string): void {
-		state.chatAgentId = null;
+		closeDetails();
 		state.chosenPage = 'agents';
 		state.detailAgentId = agentId;
 	}
 
-	return { state, changeScope, navigate, openAgentDetail };
+	function select(kind: Target['kind'], id: string) {
+		closeDetails();
+		navigate(kind === 'task' ? 'tasks' : 'reminders');
+		state.target = { kind, id };
+	}
+	const searchActions = {
+		openTask: (id: string) => select('task', id),
+		openReminder: (id: string) => select('reminder', id),
+		openJob: (id: string) => select('job', id),
+		openAgent: openAgentDetail
+	};
+	return { state, changeScope, navigate, openAgentDetail, searchActions };
 }

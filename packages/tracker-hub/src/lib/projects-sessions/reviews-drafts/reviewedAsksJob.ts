@@ -1,7 +1,13 @@
+import {
+	canReadDecisions,
+	decisionRecord,
+	parseChiefReview,
+	planReviewedAsk,
+	verifyPublishedAsk
+} from '../../../../../hub/src/lib/factories/DecisionsServerFactory.review';
 import type { TrackerHubOperation } from '../../../models/projects-sessions/TrackerHub.types';
 import { lisbonSendWindowStart, nextLisbonWindowOpen } from './lisbonSendWindow';
 import type {
-	ChiefReviewRecord,
 	ItemRow,
 	PublishedAskReview,
 	RejectedAskReview,
@@ -13,6 +19,14 @@ import type {
 /** Publish approved asks once the Lisbon send window is open, fenced by the 'reviews' job lease. */
 export function publishApprovedAsks(deps: ReviewedAsksDeps): ReviewedAsksTickResult {
 	const now = deps.now();
+	const owner = deps.owner ?? 'worker';
+	const current = deps.fence.ownerOf('reviews');
+	if (
+		current.owner !== owner ||
+		!canReadDecisions({ actor: deps.holder, authorizedScope: deps.store.dbId }) ||
+		!Number.isFinite(new Date(now).getTime())
+	)
+		return { skipped: 'fence-denied', published: [], rejected: [] };
 	if (lisbonSendWindowStart(now) === null)
 		return {
 			skipped: 'quiet-hours',
@@ -24,8 +38,6 @@ export function publishApprovedAsks(deps: ReviewedAsksDeps): ReviewedAsksTickRes
 	const { approved, rejected } = scanReviewCandidates(deps.sql);
 	if (approved.length === 0) return { published: [], rejected };
 
-	const owner = deps.owner ?? 'worker';
-	const current = deps.fence.ownerOf('reviews');
 	const lease = deps.fence.fence({
 		job: 'reviews',
 		action: 'acquire',
@@ -73,15 +85,16 @@ function classifyRow(
 	approved: ReviewCandidate[],
 	rejected: RejectedAskReview[]
 ): void {
-	const state = parseJsonObject(row.state);
+	const state = decisionRecord(row.state);
 	if (!state || isHiddenItem(state)) return;
 	const raw = state.chief_review;
-	if (raw === undefined || raw === null) {
+	if (raw == null) {
 		if (hasUnreviewedDraftFlag(state)) rejected.push({ itemId: row.id, reason: 'unreviewed' });
 		return;
 	}
 	const review = parseChiefReview(raw);
-	if (!review) return void rejected.push({ itemId: row.id, reason: 'invalid-review' });
+	if (!review || hasUnreviewedDraftFlag(state))
+		return void rejected.push({ itemId: row.id, reason: 'invalid-review' });
 	if (review.mode === 'review')
 		return void rejected.push({ itemId: row.id, reason: 'held-review' });
 	if (review.mode === 'chief-only')
@@ -104,7 +117,11 @@ function publishOneCandidate(
 	if (!latest || latest.rawReview !== candidate.rawReview)
 		return { itemId: candidate.itemId, reason: 'changed' };
 
-	const opId = `review-publish:${candidate.itemId}:${candidate.review.generation}`;
+	const now = deps.now();
+	const scope = { actor: deps.holder, authorizedScope: deps.store.dbId };
+	const intent = planReviewedAsk(scope, candidate, now);
+	if (!intent) return { itemId: candidate.itemId, reason: 'invalid-review' };
+	const opId = intent.operationId;
 	const record = deps.fence.fence({
 		job: 'reviews',
 		action: 'record',
@@ -116,7 +133,7 @@ function publishOneCandidate(
 	});
 	if (!record.allowed || record.duplicate) return { itemId: candidate.itemId, reason: 'duplicate' };
 
-	const hlc = nextMonotonicHlc(deps.now(), latest.clocks, deps.store.node);
+	const hlc = nextMonotonicHlc(now, latest.clocks, deps.store.node);
 	const operation: TrackerHubOperation = {
 		op_id: opId,
 		item_id: candidate.itemId,
@@ -126,7 +143,18 @@ function publishOneCandidate(
 		actor: candidate.review.actor ?? null
 	};
 	const applied = deps.store.applyOps([operation]);
-	if (applied === 0) return { itemId: candidate.itemId, reason: 'duplicate' };
+	if (applied !== 1) return { itemId: candidate.itemId, reason: 'duplicate' };
+	const row = deps.sql
+		.exec<ItemRow>('SELECT id, state, clocks FROM items WHERE id = ?', operation.item_id)
+		.toArray()[0];
+	if (
+		!row ||
+		!verifyPublishedAsk(intent, operation, row, {
+			actor: deps.holder,
+			authorizedScope: deps.store.dbId
+		})
+	)
+		return { itemId: candidate.itemId, reason: 'changed' };
 	return { itemId: candidate.itemId, generation: candidate.review.generation, opId, hlc };
 }
 
@@ -137,8 +165,9 @@ function readItemReviewState(
 	const row = sql
 		.exec<ItemRow>('SELECT id, state, clocks FROM items WHERE id = ?', itemId)
 		.toArray()[0];
-	const state = row ? parseJsonObject(row.state) : null;
-	if (!state || isHiddenItem(state) || state.chief_review == null) return null;
+	const state = row ? decisionRecord(row.state) : null;
+	if (!state || isHiddenItem(state) || hasUnreviewedDraftFlag(state) || state.chief_review == null)
+		return null;
 	const raw = state.chief_review;
 	return {
 		rawReview: typeof raw === 'string' ? raw : JSON.stringify(raw),
@@ -154,42 +183,12 @@ function hasUnreviewedDraftFlag(state: Readonly<Record<string, unknown>>): boole
 	return state.chief_review_pending === true || state.review_status === 'unreviewed';
 }
 
-const VALID_MODES = new Set(['approved', 'review', 'chief-only']);
-
-function parseChiefReview(raw: unknown): ChiefReviewRecord | null {
-	const parsed = typeof raw === 'string' ? parseJsonObject(raw) : asObject(raw);
-	if (!parsed || typeof parsed.mode !== 'string' || !VALID_MODES.has(parsed.mode)) return null;
-	const fields = asObject(parsed.fields);
-	if (!fields || typeof parsed.generation !== 'string' || !parsed.generation.trim()) return null;
-	return {
-		mode: parsed.mode as ChiefReviewRecord['mode'],
-		generation: parsed.generation,
-		at: typeof parsed.at === 'string' ? parsed.at : '',
-		actor: typeof parsed.actor === 'string' ? parsed.actor : null,
-		fields
-	};
-}
-
-function parseJsonObject(text: string): Record<string, unknown> | null {
-	try {
-		return asObject(JSON.parse(text));
-	} catch {
-		return null;
-	}
-}
-
 function parseJsonRecord(text: string): Record<string, string> {
-	const obj = parseJsonObject(text);
+	const obj = decisionRecord(text);
 	if (!obj) return {};
 	return Object.fromEntries(
 		Object.entries(obj).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
 	);
-}
-
-function asObject(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
-		? (value as Record<string, unknown>)
-		: null;
 }
 
 /** Produce an HLC string strictly greater than every existing clock on the item. */

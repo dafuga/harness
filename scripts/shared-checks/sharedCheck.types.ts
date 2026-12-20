@@ -34,12 +34,23 @@ export interface CandidateTree {
 	tree: string;
 }
 
+export interface SharedCheckE2eContainer {
+	focus?: string;
+	cpus: number;
+	memoryMiB: number;
+	image: string;
+	suite: string;
+	profile: string;
+	seed: number;
+}
+
 export interface SharedCheck {
 	id: string;
 	command: string[];
 	cwd?: string;
 	timeoutMs?: number;
 	browser?: boolean;
+	e2eContainer?: SharedCheckE2eContainer;
 }
 
 export interface PackageCheck {
@@ -119,6 +130,7 @@ export interface CheckLeaseTarget {
 }
 
 export interface CheckCliDependencies {
+	workerEntry?: string;
 	home: string;
 	note: CheckWorkerDependencies['note'];
 	recordReceipt?: CheckWorkerDependencies['recordReceipt'];

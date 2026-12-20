@@ -1,39 +1,65 @@
-import { assembleComputerCards } from '../../lib/factories/ComputersFactory';
+import { assembleComputerCards, summarizeComputers } from '../../lib/factories/ComputersFactory';
 import type { ComputerCard } from '../../lib/factories/ComputersFactory.types';
+
+export interface ComputerRunRow {
+	key: string;
+	title: string;
+	sub: string;
+	end?: string;
+}
 
 export const countLabel = (n: number, s: string) => `${n} ${n === 1 ? s : `${s}s`}`;
 export const formatLastSeen = (ts: number | null) =>
 	ts !== null && Number.isFinite(ts)
 		? `Last seen ${new Date(ts).toISOString().replace('T', ' ').slice(0, 16)} UTC`
 		: 'Last seen not recorded';
+
 export function derivedSummary(list: readonly ComputerCard[], summary: string | null): string {
-	if (summary) return summary;
-	const c = { online: 0, draining: 0, paused: 0, offline: 0 };
-	for (const item of list) c[item.status] += 1;
-	return `${c.online} online · ${c.draining} draining · ${c.paused} paused · ${c.offline} offline`;
+	return summary ?? summarizeComputers(list);
 }
-export function workloadLine(card: ComputerCard): string {
-	const parts = [
-		countLabel(card.workload.activeAgents, 'agent'),
-		countLabel(card.workload.activeTests, 'test'),
-		`Slots ${card.workload.testSlotsLabel}`
-	];
-	if (card.workload.testParts.length > 0)
-		parts.push(`Parts: ${card.workload.testParts.map((p) => p.id).join(', ')}`);
-	if (card.workload.timersOwned.length > 0)
-		parts.push(`Timers: ${card.workload.timersOwned.join(', ')}`);
+
+export function cardSubtitle(card: ComputerCard): string {
+	const parts = [card.description || card.project, formatLastSeen(card.lastSeenAt)].filter(Boolean);
 	return parts.join(' · ');
 }
 
-export function availabilityHint(card: ComputerCard): string {
-	if (card.status === 'offline') return formatLastSeen(card.lastSeenAt);
-	if (card.status === 'paused') return 'Takes no new work';
-	if (card.status === 'draining') return 'Finishing current work';
-	return 'Takes new work';
+export function loadDetailLine(card: ComputerCard): string {
+	const d = card.loadDetails;
+	if (!d) return '';
+	const parts: string[] = [];
+	if (d.memoryUsedGb != null && d.memoryTotalGb != null)
+		parts.push(`${d.memoryUsedGb} of ${d.memoryTotalGb} GB memory`);
+	if (d.diskFreeGb != null) parts.push(`${Math.round(d.diskFreeGb).toLocaleString('en-GB')} GB free`);
+	return parts.join(' · ');
+}
+
+export function idleCopy(card: ComputerCard): string {
+	if (!card.online)
+		return 'No readings while it is offline. It starts taking work again by itself when it is back.';
+	if (card.status === 'paused') return 'Nothing runs here until you resume it.';
+	return 'Nothing is running here now.';
+}
+
+export function computerRunRows(card: ComputerCard): ComputerRunRow[] {
+	const rows: ComputerRunRow[] = [];
+	const w = card.workload;
+	for (const s of w.sessions)
+		rows.push({ key: `s:${s.key}`, title: s.title, sub: s.origin ? `From ${s.origin}` : 'Active session' });
+	const extraAgents = Math.max(0, w.activeAgents - w.sessions.length);
+	if (extraAgents > 0)
+		rows.push({ key: 'agents', title: countLabel(extraAgents, 'agent'), sub: 'Running on this computer' });
+	for (const p of w.testParts)
+		rows.push({ key: `p:${p.id}`, title: p.id, sub: [p.role, p.status].filter(Boolean).join(' · ') || 'Test part' });
+	const extraTests = Math.max(0, w.activeTests - w.testParts.length);
+	if (extraTests > 0)
+		rows.push({ key: 'tests', title: countLabel(extraTests, 'test'), sub: w.testSlotsLabel ? `Slots ${w.testSlotsLabel}` : 'Running' });
+	for (const t of w.timersOwned)
+		rows.push({ key: `t:${t}`, title: t, sub: 'Repeating job timer' });
+	return rows;
 }
 
 export const computersPageExample: { computers: ComputerCard[]; summary: string } = {
-	summary: '1 online · 1 draining · 1 paused · 1 offline',
+	summary: '3 online · 1 offline · 2 of 7 test slots in use',
 	computers: assembleComputerCards([
 		{
 			id: 'daniel-primary-mbp',

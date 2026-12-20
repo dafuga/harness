@@ -1,58 +1,89 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import {
 		timelinePlayer,
 		type TimelineScene
 	} from '$reports/lib/projects-sessions/hub-home/TimelinesFactory';
+	import EmptyMessage from './EmptyMessage.svelte';
 	import '../../../../../../designs/prototype-player/1.0.0/timeline-player.css';
+
 	let { scenes, start }: { scenes: TimelineScene[]; start: string } = $props();
-	let root: HTMLElement;
-	onMount(() => {
+	let root = $state<HTMLElement>();
+	const hasInvalid = $derived(scenes.some((scene) => timelinePlayer.validate(scene).length > 0));
+
+	function renderStage(
+		stage: HTMLElement,
+		state: string,
+		step: { text: string; who?: string },
+		context: { conversation: TimelineScene }
+	) {
+		const scene = context.conversation;
+		const speakers = scene.speakers as Record<string, { name?: string } | undefined>;
+		const speaker = (step.who && speakers?.[step.who]?.name) || scene.title;
+		const title = document.createElement('strong');
+		const line = document.createElement('p');
+		const phase = document.createElement('small');
+		title.textContent = speaker;
+		line.textContent = step.text;
+		phase.textContent = state;
+		stage.setAttribute('aria-label', scene.title);
+		const prior = stage.querySelector('aside');
+		stage.replaceChildren(title, line, phase);
+		if (prior) stage.appendChild(prior);
+	}
+
+	function renderOverlays(stage: HTMLElement, overlays: { id: string }[]) {
+		const existing = stage.querySelector('aside');
+		const labels = overlays.map((overlay) => overlay.id.trim()).filter(Boolean);
+		if (!labels.length) {
+			existing?.remove();
+			return;
+		}
+		const overlay = existing ?? document.createElement('aside');
+		overlay.textContent = labels.join(' · ');
+		stage.appendChild(overlay);
+	}
+
+	$effect(() => {
+		const target = root;
+		const currentScenes = scenes;
+		const requestedStart = start;
+		if (!target || !currentScenes.length || hasInvalid) return;
 		const stage = document.createElement('section');
 		stage.className = 'timeline-scene';
-		const player = timelinePlayer.mount(root, scenes, {
+		const initialStart = currentScenes.some((scene) => scene.id === requestedStart)
+			? requestedStart
+			: currentScenes[0].id;
+		const player = timelinePlayer.mount(target, currentScenes, {
 			stage,
-			start,
+			start: initialStart,
 			onState(
 				state: string,
 				step: { text: string; who?: string },
 				context: { conversation: TimelineScene }
 			) {
-				const scene = context.conversation;
-				const speaker =
-					step.who === 'host'
-						? scene.speakers.host.name
-						: step.who === 'guest'
-							? scene.speakers.guest.name
-							: scene.title;
-				const title = document.createElement('strong'),
-					line = document.createElement('p'),
-					phase = document.createElement('small');
-				title.textContent = speaker;
-				line.textContent = step.text;
-				phase.textContent = state;
-				const prior = stage.querySelector('aside');
-				stage.replaceChildren(title, line, phase);
-				if (prior) stage.appendChild(prior);
+				renderStage(stage, state, step, context);
 			},
 			onOverlays(overlays: { id: string }[]) {
-				const overlay = stage.querySelector('aside') ?? document.createElement('aside');
-				overlay.textContent = overlays.map((o) => o.id).join(' · ');
-				stage.appendChild(overlay);
+				renderOverlays(stage, overlays);
 			}
 		});
 		return () => player.destroy();
 	});
 </script>
 
-<hx-div
-	bind:this={root}
-	class="timeline"
-	data-part="TimelinePlayer"
-	data-harness-component="timeline-player"
-></hx-div>
+{#if !scenes.length}
+	<hx-div data-part="TimelinePlayer" data-harness-component="timeline-player">
+		<EmptyMessage kind="empty" text="No conversations available." />
+	</hx-div>
+{:else if hasInvalid}
+	<hx-div data-part="TimelinePlayer" data-harness-component="timeline-player">
+		<EmptyMessage kind="error" text="Timeline unavailable." />
+	</hx-div>
+{:else}
+	<hx-div bind:this={root} class="timeline" data-part="TimelinePlayer" data-harness-component="timeline-player"></hx-div>
+{/if}
 
 <style>
 	.timeline {
@@ -69,17 +100,41 @@
 		--tlp-bg: var(--hx-color-background);
 	}
 	.timeline :global(.timeline-scene) {
-		padding: 16px;
+		padding: var(--hx-space-16);
 		overflow: auto;
 		overflow-wrap: anywhere;
-		border-radius: 14px;
-		border: 1px solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-sheet);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	}
 	.timeline :global(.timeline-scene p) {
-		margin: 12px 0;
+		margin: var(--hx-space-12) 0;
 		white-space: pre-wrap;
 	}
 	.timeline :global(.timeline-scene small) {
 		color: var(--hx-color-text-muted);
+	}
+	.timeline :global(.timeline-scene aside) {
+		margin-top: var(--hx-space-12);
+		padding-top: var(--hx-space-8);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+	}
+	.timeline :global(.tlp-lines .tlp-say) {
+		background: var(--hx-color-surface);
+	}
+	.timeline :global(.tlp-map button:hover) {
+		background: var(--hx-color-hover);
+	}
+	.timeline :global(.tlp-dock) {
+		position: static;
+		box-shadow: none;
+	}
+	.timeline :global(.tlp-ctl) {
+		flex-wrap: wrap;
+		row-gap: var(--hx-space-8);
+	}
+	.timeline :global(.tlp-time) {
+		flex: 1 0 auto;
 	}
 </style>

@@ -2,6 +2,7 @@
 import type { VerifyConfig } from '../../src/core/verification-evidence/verifyTypes.types';
 import { isMacSpot, linuxScenario, releaseSelection } from '../run-checks';
 import rawVerify from '../../harness.verify.json';
+import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, homedir, hostname } from 'node:os';
@@ -9,6 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import type { CheckOutcome } from './checkExecution.types';
 import type {
 	CandidateTree,
@@ -72,7 +74,44 @@ function ambientDeclarationFiles(configPath: string, cwd: string): string[] {
 		.map((file) => relative(cwd, file));
 }
 
+export function needsSvelteKitSync(cwd: string): boolean {
+	const configPath = join(cwd, 'tsconfig.json');
+	if (!existsSync(configPath) || !existsSync(join(cwd, 'package.json'))) return false;
+	const read = ts.readConfigFile(configPath, ts.sys.readFile);
+	if (read.error || read.config?.extends !== './.svelte-kit/tsconfig.json') return false;
+	return (
+		!existsSync(join(cwd, '.svelte-kit', 'tsconfig.json')) ||
+		!existsSync(join(cwd, '.svelte-kit', 'ambient.d.ts'))
+	);
+}
+
+type SyncRunner = (cwd: string) => {
+	status: number | null;
+	stderr?: string;
+	stdout?: string;
+	error?: Error;
+};
+
+export function ensureSvelteKitSync(
+	cwd: string,
+	runSync: SyncRunner = (dir) =>
+		spawnSync('bun', ['x', '--no-install', 'svelte-kit', 'sync'], {
+			cwd: dir,
+			encoding: 'utf8',
+			timeout: 120_000
+		})
+): void {
+	if (!needsSvelteKitSync(cwd)) return;
+	const result = runSync(cwd);
+	if (result.error) throw result.error;
+	if (result.status !== 0) {
+		const detail = (result.stderr || result.stdout || '').trim() || `exit ${result.status}`;
+		throw new Error(`svelte-kit sync failed in ${cwd}: ${detail}`);
+	}
+}
+
 export function checkTypeConfig(root: string, cwd: string, files: string[]): string {
+	ensureSvelteKitSync(cwd);
 	const config = join(cwd, `.harness-check-types-${randomUUID()}.json`);
 	const extendsConfig = existsSync(join(cwd, 'tsconfig.json'))
 		? './tsconfig.json'
@@ -106,6 +145,7 @@ function installed(path: string) {
 
 function linuxCheck(check: SharedCheck): boolean {
 	if (isMacSpot(check)) return false;
+	if (check.e2eContainer) return isContainerizedLinuxCheck(check);
 	const { id, command, cwd, timeoutMs, browser } = check;
 	if (!cwd)
 		return (

@@ -1,4 +1,5 @@
 import { render } from 'svelte/server';
+import PrototypePage from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
 import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
 
 import { test, expect, vi } from 'vitest';
@@ -24,7 +25,7 @@ const preview = {
 function client(value: unknown = preview) {
 	return {
 		preview: vi.fn(async () => Response.json(value)),
-		submit: vi.fn(async () => Response.json({}))
+		submit: vi.fn(async (_part: string, _change: unknown) => Response.json({}))
 	};
 }
 test('a different project, part or revision never supplies review data', async () => {
@@ -131,4 +132,83 @@ test('a refreshed review honors the chosen image only while it is still publishe
 		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
 		expect(pressed).toBe(available ? 'Home · desktop' : 'Home · phone');
 	}
+});
+
+test('the header identifies a shared build once and distinct states stay visible', () => {
+	const version = 'Build 18ea41941408';
+	const images = ['desktop', 'phone', 'tablet'].map((viewport) => ({
+		state: version,
+		viewport,
+		sha256: 'c'.repeat(64),
+		bytes: 100
+	}));
+	const review = { images, messages: [], consumers: [], image: vi.fn() };
+	const labels = () => {
+		const props = { review, title: 'Home', version };
+		const html = render(PrototypeCanvas, { props }).body;
+		return Array.from(html.matchAll(/<button[^>]*aria-pressed[^>]*>([^<]+)/g), (m) => m[1]);
+	};
+	expect(labels()).toEqual(['desktop', 'phone', 'tablet']);
+	images[2].state = 'After';
+	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
+});
+
+test('the loading viewer has a single Back action and keeps the part and version visible', () => {
+	const props = { selection, read: vi.fn(), close: vi.fn() };
+	const html = render(PrototypePage, { props }).body;
+	expect(html).toContain('Loading design…');
+	expect(html).toContain(selection.part);
+	expect(html).toContain(selection.version);
+	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
+});
+
+test('published regions stay on the preview, receipt and thread through a reply', async () => {
+	const image = { sha256: 'd'.repeat(64), state: 'Home', viewport: 'mobile', bytes: 100 };
+	const target = {
+		imageSha256: image.sha256,
+		state: image.state,
+		viewport: image.viewport,
+		region: { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }
+	};
+	const design = { ...preview.design, images: [image] };
+	const requestId = crypto.randomUUID();
+	const thread = { id: crypto.randomUUID(), target, messages: [{ id: 'm', text: 'Edit' }] };
+	const api = client({ ...preview, design, threads: [thread] });
+	const receipt = { collaborationCommit: 'e'.repeat(40), requestId, thread };
+	api.submit.mockImplementation(async () => Response.json(receipt));
+	const view = await readPrototype(selection, api);
+	expect(view.messages[0].target).toEqual(target);
+	expect(view.consumers).toEqual(preview.consumers);
+	for (const patch of [
+		{ imageSha256: 'f'.repeat(64) },
+		{ state: 'Other' },
+		{ viewport: 'desktop' },
+		{ region: { ...target.region, x: 0.9 } }
+	]) {
+		await expect(
+			view.comment?.('Edit', requestId, undefined, { ...target, ...patch })
+		).rejects.toThrow();
+	}
+	expect(api.submit).not.toHaveBeenCalled();
+	await expect(view.comment?.('Edit', requestId, undefined, target)).resolves.toBe('shared');
+	expect(api.submit).toHaveBeenCalledWith(
+		selection.part,
+		expect.objectContaining({
+			target,
+			preview: preview.preview,
+			commit: selection.commit,
+			version: selection.version
+		})
+	);
+	await expect(view.comment?.('Edit', requestId, thread.id)).resolves.toBe('shared');
+	expect(api.submit).toHaveBeenLastCalledWith(
+		selection.part,
+		expect.objectContaining({ threadId: thread.id })
+	);
+	expect(api.submit.mock.calls.at(-1)?.[1]).not.toHaveProperty('target');
+	api.submit.mockImplementation(async () =>
+		Response.json({ ...receipt, thread: { ...thread, target: null } })
+	);
+	await expect(view.comment?.('Edit', requestId, undefined, target)).rejects.toThrow();
+	await expect(view.comment?.('Edit', requestId, thread.id)).rejects.toThrow();
 });

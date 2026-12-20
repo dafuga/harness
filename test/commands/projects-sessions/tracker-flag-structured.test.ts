@@ -37,6 +37,21 @@ test('tracker block never asks Daniel', () => {
 	expect(() => nativeTrackerArgs(['block', 'abc123', 'waiting', '--needs-daniel'])).toThrow();
 });
 
+test('tracker block --approval waits for the decision, not for the item to finish', () =>
+	withTrackerCliChannel(async ({ run, items }) => {
+		const bare = await run('block', channelItem, 'waiting on designs', '--approval');
+		expect(bare).toMatchObject({ code: 1, out: expect.stringContaining('--approval needs --on') });
+		const held = await run('block', channelItem, '--on', 't23q83hsvn', '--approval');
+		expect(held).toMatchObject({
+			code: 0,
+			out: expect.stringContaining('for approval of t23q83hsvn')
+		});
+		expect(items.getStored(channelItem)).toMatchObject({
+			blocked_on: 't23q83hsvn',
+			blocked_approval: expect.any(String)
+		});
+	}));
+
 test('tracker block records adjacent notes and warns on malformed dependency prose', () =>
 	withTrackerCliChannel(async ({ run, store, items }) => {
 		store.appendLocal({ itemId: 't23q83hsvn', fields: { title: 'Fix shell alias', kind: 'task' } });

@@ -66,7 +66,11 @@ function isSelfSender(from: string, account: string): boolean {
 }
 
 /** Converts a Gmail API message into an InboundWatchEvent, marking self-sent and drafts. */
-export function toGmailWatchEvent(account: string, message: GmailMessageRecord): InboundWatchEvent {
+export function toGmailWatchEvent(
+	account: string,
+	message: GmailMessageRecord,
+	label?: string
+): InboundWatchEvent {
 	const labels = new Set(message.labelIds ?? []);
 	const from = headerValue(message.payload?.headers, 'From');
 	const subject = headerValue(message.payload?.headers, 'Subject') || undefined;
@@ -77,6 +81,7 @@ export function toGmailWatchEvent(account: string, message: GmailMessageRecord):
 		externalEventId: message.id,
 		channel: 'gmail',
 		account,
+		...(label && { accountLabel: label }),
 		threadId: message.threadId,
 		sender: from || 'unknown',
 		subject,

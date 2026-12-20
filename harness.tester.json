@@ -1,0 +1,50 @@
+{
+	"version": 1,
+	"image": "ghcr.io/dafuga/harness-tester:1.0.0",
+	"browsers": ["chromium"],
+	"resources": {
+		"cpus": 2,
+		"memoryMiB": 4096,
+		"shmMiB": 1024,
+		"timeoutMs": 900000
+	},
+	"targets": {
+		"allowed": {
+			"local": "http://127.0.0.1:4173"
+		}
+	},
+	"gate": {
+		"defaultProfile": "good-lte",
+		"defaultSeed": 1,
+		"faultOrigin": true
+	},
+	"suites": {
+		"reports-web": {
+			"runtime": "container",
+			"command": ["bun", "run", "--cwd", "packages/reports", "test:e2e"],
+			"profile": "good-lte",
+			"browsers": ["chromium"],
+			"target": "local"
+		},
+		"hub-web": {
+			"runtime": "container",
+			"command": ["bun", "run", "--cwd", "packages/hub", "test:e2e"],
+			"profile": "good-lte",
+			"browsers": ["chromium"],
+			"target": "local"
+		},
+		"desktop-electron": {
+			"runtime": "macos-vm",
+			"fallbackRuntime": "macos-host",
+			"command": ["bun", "run", "--cwd", "packages/desktop", "test:native"],
+			"target": "local"
+		},
+		"desktop-web": {
+			"runtime": "container",
+			"command": ["bun", "run", "--cwd", "packages/desktop", "test:e2e"],
+			"profile": "good-lte",
+			"browsers": ["chromium"],
+			"target": "local"
+		}
+	}
+}

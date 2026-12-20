@@ -1,34 +1,101 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
-<script lang="ts">
+<script module lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type {
+		Review,
+		ReviewTarget
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	export function createImageSelector() {
+		const phone = new MediaQuery('(max-width: 719px)');
+		const tablet = new MediaQuery('(min-width: 720px) and (max-width: 960px)');
+		return (images: Review['images'], manual?: Review['images'][number]) => {
+			if (images.length < 2) return images[0];
+			const match =
+				manual &&
+				images.find(
+					(image) =>
+						image.viewport === manual.viewport &&
+						image.state === manual.state &&
+						image.option === manual.option &&
+						image.sha256 === manual.sha256
+				);
+			if (match) return match;
+			if (phone.current) return images.find((image) => image.viewport === 'phone') ?? images[0];
+			if (tablet.current) return images.find((image) => image.viewport === 'tablet') ?? images[0];
+			return images[0];
+		};
+	}
+</script>
+
+<script lang="ts">
 	let {
 		review,
 		title,
+		version,
+		target,
+		pick = () => {},
+		sending = false,
 		chosen = $bindable()
 	}: {
 		review: Review;
 		title: string;
+		version?: string;
+		target?: ReviewTarget;
+		pick?: (target: ReviewTarget) => void;
+		sending?: boolean;
 		chosen?: Review['images'][number];
 	} = $props();
-	const phone = new MediaQuery('(max-width: 719px)');
-	let selected = $derived.by(() => {
-		const manual = chosen;
-		const match =
-			manual &&
-			review.images.find(
-				(image) =>
-					image.viewport === manual.viewport &&
-					image.state === manual.state &&
-					image.option === manual.option &&
-					image.sha256 === manual.sha256
-			);
-		if (match) return match;
-		if (phone.current)
-			return review.images.find((image) => image.viewport === 'phone') ?? review.images[0];
-		return review.images[0];
-	});
+	const PROTOTYPE_CSP =
+		"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+	function sandboxDocument(html: string): string {
+		const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">`;
+		const trimmed = html.replace(/^\uFEFF?\s*/, '');
+		const match = /^<!doctype[^>]*>/i.exec(trimmed);
+		if (match) return match[0] + meta + trimmed.slice(match[0].length);
+		return '<!doctype html>' + meta + trimmed;
+	}
+	const srcdoc = $derived(review.html ? sandboxDocument(review.html) : undefined);
+	const sharedVersion = $derived(
+		!!version && review.images.every((image) => image.state === version)
+	);
+	const selectImage = createImageSelector();
+	const selected = $derived(selectImage(review.images, chosen));
+
+	let image = $derived(selected);
+	let region = $derived(
+		target?.imageSha256 === image?.sha256 &&
+			target?.state === image?.state &&
+			target?.viewport === image?.viewport
+			? target?.region
+			: undefined
+	);
+	function mark(x: number, y: number) {
+		if (!image || sending || !review.canTarget) return;
+		pick({
+			imageSha256: image.sha256,
+			state: image.state,
+			viewport: image.viewport,
+			region: {
+				x: Math.min(0.9, Math.max(0, x - 0.05)),
+				y: Math.min(0.9, Math.max(0, y - 0.05)),
+				width: 0.1,
+				height: 0.1
+			}
+		});
+	}
+	function point(event: MouseEvent) {
+		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+		if (!event.detail) return mark((region?.x ?? 0.45) + 0.05, (region?.y ?? 0.45) + 0.05);
+		mark((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+	}
+	function move(event: KeyboardEvent) {
+		const dx = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
+		const dy = Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp');
+		if (!dx && !dy) return;
+		event.preventDefault();
+		mark((region?.x ?? 0.45) + 0.05 + dx * 0.05, (region?.y ?? 0.45) + 0.05 + dy * 0.05);
+	}
 	let src = $state('');
 	let failed = $state(false);
 	function release(url: string) {
@@ -58,27 +125,64 @@
 	});
 </script>
 
-<hx-div data-part="PrototypeCanvas" data-harness-component="prototype-canvas">
+<hx-div data-harness-component="prototype-canvas">
 	{#if review.images.length > 1}
 		<hx-div class="screens">
 			{#each review.images as image}
 				<hx-button type="button" aria-pressed={selected === image} onclick={() => (chosen = image)}
-					>{image.state} · {image.viewport}</hx-button
+					>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-button
 				>
 			{/each}
 		</hx-div>
 	{/if}
-	{#if !review.images.length}<hx-p>No design images published.</hx-p>
+	{#if srcdoc}
+		<hx-iframe {title} sandbox="allow-scripts" referrerpolicy="no-referrer" {srcdoc}></hx-iframe>
+	{:else if !review.images.length}<hx-p>No design images published.</hx-p>
 	{:else if failed}<hx-p role="alert">This image is unavailable.</hx-p>
-	{:else if src && selected}<hx-img
-			{src}
-			alt={title + ' · ' + selected.state}
-			onerror={() => (failed = true)}
-		/>
+	{:else if src && selected}
+		{#snippet picture()}
+			<hx-img
+				{src}
+				alt={title + ' · ' + selected.state}
+				draggable="false"
+				onerror={() => (failed = true)}
+			/>
+			{#if region}
+				<hx-span
+					class="region"
+					style:left={region.x * 100 + '%'}
+					style:top={region.y * 100 + '%'}
+					style:width={region.width * 100 + '%'}
+					style:height={region.height * 100 + '%'}
+				></hx-span>
+			{/if}
+		{/snippet}
+		{#if review.canTarget}
+			<hx-p>Select a spot to comment. Use arrow keys to adjust.</hx-p>
+			<hx-button
+				class="picture"
+				type="button"
+				disabled={sending}
+				aria-label={'Select a spot on ' + selected.state + ' · ' + selected.viewport}
+				onclick={point}
+				onkeydown={move}
+			>
+				{@render picture()}
+			</hx-button>
+		{:else}
+			<hx-div class="picture">{@render picture()}</hx-div>
+		{/if}
 	{:else}<hx-p role="status">Loading image…</hx-p>{/if}
 </hx-div>
 
 <style>
+	iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 60dvh;
+		border: 0;
+	}
 	.screens {
 		display: flex;
 		gap: 6px;
@@ -101,6 +205,27 @@
 	}
 	button[aria-pressed='true'] {
 		color: var(--oh-warn);
+	}
+	.picture {
+		position: relative;
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		margin: auto;
+		padding: 0;
+		border-radius: 0;
+		min-height: 0;
+		background: transparent;
+	}
+	button.picture {
+		cursor: crosshair;
+	}
+	.region {
+		position: absolute;
+		pointer-events: none;
+		box-sizing: border-box;
+		border: medium solid var(--oh-warn);
+		outline: thin solid var(--oh-card);
 	}
 	img {
 		display: block;

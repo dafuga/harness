@@ -147,6 +147,13 @@ export interface ProjectRunRequest extends ProjectContext {
 	designOptions?: number;
 }
 
+/** Structural match for `PrototypeRequest` in hub-home `prototypeReview.types.ts`. */
+export type NativePrototypeRequest = (input: {
+	method: 'GET' | 'POST';
+	project?: string;
+	body?: string;
+}) => Promise<unknown>;
+
 /** What the preload script exposes as `window.harness`. Without it a page is a preview. */
 export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** Live registrations of the selected repository; absent on unsupported hosts. */
@@ -165,6 +172,7 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	homeSnapshot?(): Promise<OwnerHomeSnapshot>;
 	/** The signed-in account's preview of a design attached to an open Tracker ask. */
 	homeAskDesign?(input: { id: string }): Promise<DesignCanvasData | null>;
+	prototypeRequest?: NativePrototypeRequest;
 	homeOutgoing?: HomeOutgoingSource;
 	homeChat?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;

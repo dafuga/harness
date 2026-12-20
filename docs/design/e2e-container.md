@@ -13,7 +13,7 @@ Today, however, browser E2E execution across Harness projects is fragmented:
 - **BuildFlexity** maintains its own TCP proxy, named network profiles, 503/missing-file QA origin, and budget gate inside `buildflexity-app`.
 - **Other projects** (`fluora`, `nudge`, future apps) have to reinvent browser setup, network shaping, artifact capture, and budget gating.
 
-This design extracts BuildFlexity's offline harness into **one versioned, multi-arch Linux E2E container image** pulled by Harness Hub / Tracker tasks, **one matching downloadable macOS VM image** (Apple Virtualization / Tart-style) for iOS Simulator and Mac Electron tests, and a **lightweight Mac-host fallback**—all powered by a **single shared network gate package**, **one config file (`harness.e2e.json`)**, and **one unified report format**.
+This design extracts BuildFlexity's offline harness into **one versioned, multi-arch Linux E2E container image** pulled by Harness Hub / Tracker tasks, **one matching downloadable macOS VM image** (Apple Virtualization / Tart-style) for iOS Simulator and Mac Electron tests, and a **lightweight Mac-host fallback**—all powered by a **single shared network gate package**, **one config file (`harness.tester.json`)**, and **one unified report format**.
 
 ---
 
@@ -21,11 +21,11 @@ This design extracts BuildFlexity's offline harness into **one versioned, multi-
 
 ```mermaid
 flowchart LR
-  Hub["Harness Hub / Tracker Task\n(shared-checks or harness e2e run)"] --> Config["Repo harness.e2e.json"]
+  Hub["Harness Hub / Tracker Task\n(shared-checks or harness e2e run)"] --> Config["Repo harness.tester.json"]
   Hub --> Runtime{"Target Runtime\n(1 config, 3 modes)"}
 
-  Runtime -->|"Web / Linux E2E\n(Mac Colima or NUC Docker)"| Container["container\nghcr.io/dafuga/harness-e2e:vX.Y.Z\n(multi-arch arm64 + amd64)"]
-  Runtime -->|"Authoritative iOS / Mac Electron\n(Mac Apple Virtualization)"| MacVM["macos-vm\nharness-e2e-macos:vX.Y.Z\n(Tart OCI + Xcode + iOS Sim + Electron)"]
+  Runtime -->|"Web / Linux E2E\n(Mac Colima or rootless Podman on dcnuc3)"| Container["container\nghcr.io/dafuga/harness-tester:vX.Y.Z\n(multi-arch arm64 + amd64)"]
+  Runtime -->|"Authoritative iOS / Mac Electron\n(Mac Apple Virtualization)"| MacVM["macos-vm\nharness-tester-macos:vX.Y.Z\n(Tart OCI + Xcode + iOS Sim + Electron)"]
   Runtime -->|"Fast fallback / tight RAM\n(Mac bare metal)"| MacHost["macos-host\n(same @harness/e2e-gate CLI\n+ disposable simctl / Electron)"]
 
   subgraph Container["Linux E2E Container"]
@@ -47,29 +47,29 @@ flowchart LR
 
 The network shaper, named profiles, fault-injection origin, and budget evaluator live in one versioned TypeScript package in Harness (`packages/e2e-gate`, exposed as `harness e2e gate` and `harness e2e budget`).
 
-1. **`container` (Linux Docker / Colima)**: baked into `/opt/harness-e2e` inside `ghcr.io/dafuga/harness-e2e` for all web E2E (Chromium, WebKit, Firefox) on Mac Colima, NUC Docker, and GitHub Actions.
-2. **`macos-vm` (Downloadable macOS VM image)**: baked into `/opt/harness-e2e` inside a Tart/OCI macOS VM image (`harness-e2e-macos`) with Xcode, iOS Simulator runtimes, and Mac Electron deps preinstalled, pulled by Hub tasks on Apple Silicon Macs (`harbor-mbp-2`, `daniel-primary-mbp`).
+1. **`container` (Linux Docker / Colima)**: baked into `/opt/harness-tester` inside `ghcr.io/dafuga/harness-tester` for all web E2E (Chromium, WebKit, Firefox) on Mac Colima, rootless Podman on dcnuc3, and GitHub Actions.
+2. **`macos-vm` (Downloadable macOS VM image)**: baked into `/opt/harness-tester` inside a Tart/OCI macOS VM image (`harness-tester-macos`) with Xcode, iOS Simulator runtimes, and Mac Electron deps preinstalled, pulled by Hub tasks on Apple Silicon Macs (`harbor-mbp-2`, `daniel-primary-mbp`).
 3. **`macos-host` (Lighter Mac host fallback)**: invoked directly on the Mac host via the same CLI/package when a VM is too slow, RAM/disk is tight, or both Apple VM slots are busy.
 
-All three modes read the same `harness.e2e.json` and emit the exact same `run-summary.json`, `network-perf-baseline-<engine>.json`, and `budget-report.json`.
+All three modes read the same `harness.tester.json` and emit the exact same `run-summary.json`, `network-perf-baseline-<engine>.json`, and `budget-report.json`.
 
 ---
 
-## 3. One Versioned Image (`ghcr.io/dafuga/harness-e2e`)
+## 3. One Versioned Image (`ghcr.io/dafuga/harness-tester`)
 
 ### 3.1 Image Contents & Pinning
 
-Published as a multi-architecture OCI image (`linux/arm64` for Apple Silicon Colima, `linux/amd64` for NUC Docker and GitHub Actions) to GitHub Container Registry:
+Published as a multi-architecture OCI image (`linux/arm64` for Apple Silicon Colima, `linux/amd64` for rootless Podman on dcnuc3 and GitHub Actions) to GitHub Container Registry:
 
-- **Tagging**: `ghcr.io/dafuga/harness-e2e:<major>.<minor>.<patch>` (immutable SemVer) plus digest pins (`@sha256:...`). No floating `:latest` in repo configs.
+- **Tagging**: `ghcr.io/dafuga/harness-tester:<major>.<minor>.<patch>` (immutable SemVer) plus digest pins (`@sha256:...`). No floating `:latest` in repo configs.
 - **Base OS**: pinned Debian Bookworm slim (`@sha256:...`, matching `deploy/container-browser/Dockerfile` reproducibility practices) with snapshot-pinned APT indices and `Acquire::http::Dl-Limit` rate limiting during builds.
 - **Runtimes**: pinned **Bun** + **Node 22 LTS** + `git`, `ca-certificates`, `xvfb`, `xauth`, `dbus`, `ffmpeg` (with `ffprobe` for `.webm` validation), and Liberation/Noto/CJK/emoji fonts so screenshot text metrics stay consistent across Mac, NUC, and CI.
 - **Browsers**: pinned **Playwright** version with **Chromium, WebKit, and Firefox** pre-installed under `/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`). Projects never run `playwright install` at test time.
-- **Built-in Harness E2E Gate (`/opt/harness-e2e`)**:
+- **Built-in Harness E2E Gate (`/opt/harness-tester`)**:
   - `e2e-gate` (TCP/HTTP CONNECT shaper + HTTP control plane + state-file watcher)
   - `e2e-fault-origin` (reverse-proxy fault injector for 503 and missing-file rules)
   - `e2e-budget-gate` (byte/time budget evaluator + Markdown/JSON reporter)
-  - `e2e-entrypoint` (starts gate/origin, enforces target allowlist, runs project command, runs budget gate, flushes `/artifacts`, cleans up child processes)
+  - `harness-tester` (starts gate/origin, enforces target allowlist, runs project command, runs budget gate, flushes `/artifacts`, cleans up child processes)
 - **Non-root user**: `e2e` (`10001:10001`), matching `deploy/container-browser/Dockerfile`.
 
 ### 3.2 Network Gate & Named Profiles
@@ -154,13 +154,13 @@ harness e2e run \
 
 ### 4.2 Execution Lifecycle
 
-1. **Read `harness.e2e.json`** from the task's checked-out commit/worktree.
+1. **Read `harness.tester.json`** from the task's checked-out commit/worktree.
 2. **Resolve runtime**:
-   - `runtime: "container"` → select **Colima** on macOS (`~/.colima/harness-e2e/docker.sock`) or **local Docker** on Linux/NUC (`unix:///var/run/docker.sock`).
+   - `runtime: "container"` → select **Colima** on macOS (`~/.colima/harness-e2e/docker.sock`), **rootless Podman** on dcnuc3, or local Docker on other Linux workers.
    - `runtime: "macos-vm"` → require an Apple Silicon Mac (`harbor-mbp-2` preferred; fail fast with `requiredHost: "harbor-mbp-2"` on Linux). Pull/clone the pinned Tart OCI macOS VM image; if the host lacks a free Apple VM slot, disk headroom, or the user passes `--prefer-host` (and the suite declares `fallbackRuntime: "macos-host"`), fall back to `macos-host` and record `runtimeUsed: "macos-host"` in `run-summary.json`.
    - `runtime: "macos-host"` → run directly on the Mac host with the host-native `harness e2e gate`.
 3. **Ensure image**:
-   - Inspect local image by pinned `image` + `@sha256` digest from `harness.e2e.json` (falling back to Harness's default pin).
+   - Inspect local image by pinned `image` + `@sha256` digest from `harness.tester.json` (falling back to Harness's default pin).
    - If absent, pull from GHCR using an isolated `DOCKER_CONFIG` (never the user's broken Desktop credential helper, matching `dockerHost.ts`) with download rate limiting and retries. If offline/unreachable, fail with a clear blocker message.
 4. **Stage workspace & caches**:
    - Mount the task's clean worktree (or copy into a task-owned Docker volume when strict isolation is required, following `ManagedProviderDockerAdapter`) at `/workspace`, plus the shared read-write dependency cache volume and fresh `/artifacts` mount.
@@ -184,16 +184,16 @@ harness e2e run \
 
 ---
 
-## 5. Per-Project Config File (`harness.e2e.json`)
+## 5. Per-Project Config File (`harness.tester.json`)
 
-Each repository opts in with one committed, schema-validated `harness.e2e.json` at its root (no code execution required to inspect it):
+Each repository opts in with one committed, schema-validated `harness.tester.json` at its root (no code execution required to inspect it):
 
 ```json
 {
 	"$schema": "https://harness.dev/schemas/e2e-config.v1.json",
 	"version": 1,
-	"image": "ghcr.io/dafuga/harness-e2e:1.0.0@sha256:...",
-	"macosImage": "registry.lan:5000/harness-e2e-macos:1.0.0@sha256:...",
+	"image": "ghcr.io/dafuga/harness-tester:1.0.0@sha256:...",
+	"macosImage": "registry.lan:5000/harness-tester-macos:1.0.0@sha256:...",
 	"browsers": ["chromium", "webkit"],
 	"resources": {
 		"cpus": 2,
@@ -260,22 +260,22 @@ Key design choices:
 
 - **Explicit target allowlist**: `targets.allowed` only accepts `local`, `dev`, or `staging` keys; schema validation rejects `preprod` or `production` keys or hostnames matching prod patterns.
 - **No secrets in config**: `credentials.envFromVault` names _which_ ephemeral test-account keys the runner should inject at runtime, never their values.
-- **Static & inspectable**: Harness `scripts/shared-checks.ts` and Hub can read `harness.e2e.json` from any Git commit tree without executing repo code.
+- **Static & inspectable**: Harness `scripts/shared-checks.ts` and Hub can read `harness.tester.json` from any Git commit tree without executing repo code.
 
 ---
 
-## 6. Where It Runs (Colima on Mac, Docker on NUC, CI)
+## 6. Where It Runs (Colima on Mac, Podman on dcnuc3, CI)
 
 | Host                                           | Engine                                                                                                                                                                                                       | Architecture  | Resource Policy                                                                                   | Notes                                                                                                                  |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | **Mac (`daniel-primary-mbp`, `harbor-mbp-2`)** | Colima profile `harness-browser` (or `harness-e2e`), `--vm-type=vz`, `--cpus=2`..`4`, `--memory=4`..`6` GB, `--disk=30`, `--mount=none` (or scoped worktree mount), `--activate=false`, `--ssh-config=false` | `linux/arm64` | Joins `withMacHeavyTestLane` + `ResourceQueueService`; stays within 10 GB combined Mac RAM budget | Reuses isolated `DOCKER_CONFIG` from `dockerHost.ts`; never touches Docker Desktop or default SSH config               |
-| **NUC (`dcnuc3` / Linux workers)**             | Native Docker Engine (`unix:///var/run/docker.sock`)                                                                                                                                                         | `linux/amd64` | `--cpus=2`, `--memory=4096m`, `--memory-swap=4096m`, `--pids-limit=512`, `--shm-size=1g`          | Offloads portable browser E2E from Macs; allows `scripts/shared-checks.ts` to dispatch containerized E2E to NUC safely |
+| **NUC (`dcnuc3` / Linux workers)**             | Local rootless Podman as `harness` with `--remote=false`                                                                                                                                                         | `linux/amd64` | `--cpus=2`, `--memory=4096m`, `--memory-swap=4096m`, `--pids-limit=512`, `--shm-size=1g`          | Offloads portable browser E2E from Macs; allows `scripts/shared-checks.ts` to dispatch containerized E2E to NUC safely |
 | **GitHub Actions**                             | Native Docker on `ubuntu-latest`                                                                                                                                                                             | `linux/amd64` | Runner defaults                                                                                   | Pulls exact same GHCR digest; eliminates `playwright install` step in CI                                               |
 
 ### Shared Checks Integration (`scripts/shared-checks.ts`)
 
 - Replaces `installCheckChromium` and host `PLAYWRIGHT_BROWSERS_PATH` management for containerized suites.
-- `checkExecution.ts` checks `harness.e2e.json`:
+- `checkExecution.ts` checks `harness.tester.json`:
   - `runtime: "container"` suites become eligible for **NUC Linux offload** (expanding beyond the current 4-test `linuxTests` allowlist in `checkScheduling.ts`) while keeping Mac Colima as a local fallback.
   - `runtime: "macos-host"` suites continue to require a Mac runner (`harbor-mbp-2` / `daniel-primary-mbp`).
 
@@ -293,10 +293,10 @@ Rather than leaving Mac-side tests as an ad-hoc snowflake on each laptop, Hub ta
 ### 7.1 How the Downloadable macOS VM Image Works (`macos-vm`)
 
 - **Runtime**: Apple Virtualization Framework via **Tart** (`tart pull`, `tart clone`, `tart run --no-graphics --dir=workspace:... --dir=artifacts:...`, `tart exec`, `tart delete`).
-- **OCI Distribution**: Tart stores macOS VM images as standard OCI artifacts. We build one pinned golden image per Xcode/macOS release (`harness-e2e-macos:<semver>@sha256:...`) containing:
+- **OCI Distribution**: Tart stores macOS VM images as standard OCI artifacts. We build one pinned golden image per Xcode/macOS release (`harness-tester-macos:<semver>@sha256:...`) containing:
   - Pinned macOS (arm64) + Command Line Tools + Xcode + required iOS Simulator runtime(s)
   - Pinned Bun, Node 22, CocoaPods, Playwright/Electron macOS dependencies, `ffmpeg`/`ffprobe`
-  - Preinstalled `/opt/harness-e2e` (the **exact same** `e2e-gate`, `e2e-fault-origin`, `e2e-budget-gate`, and named profiles as the Linux container)
+  - Preinstalled `/opt/harness-tester` (the **exact same** `e2e-gate`, `e2e-fault-origin`, `e2e-budget-gate`, and named profiles as the Linux container)
   - Pre-booted & warmed default Simulator device template (so clones do not pay first-time Simulator creation cost)
 - **Per-Run Ephemeral Cloning**: Because APFS supports copy-on-write cloning, `tart clone <base> <run-id>` takes **1–3 seconds** and consumes almost zero extra disk beyond writes during the test run. When the run finishes (or crashes and is reaped by `harness hygiene`), `tart delete <run-id>` reclaims 100% of dirty state (Simulator storage, DerivedData, Electron profiles, Keychain).
 - **Unified Gate & Reports**: Inside the VM, the entrypoint launches `e2e-gate` + `e2e-fault-origin`, mounts `/workspace` and `/artifacts` over VirtioFS, runs the suite command, runs `e2e-budget-gate`, and writes the exact same `run-summary.json`, `network-perf-baseline-<engine>.json` (`ios-simulator`, `macos-electron`), and `budget-report.json`.
@@ -330,7 +330,7 @@ When a macOS VM is too heavy (e.g. rapid PR iteration on `daniel-primary-mbp`, l
 
 ### 7.5 Recommendation
 
-1. **Adopt Option A (Tart + LAN OCI registry on `dcnuc3`) as the standard `macos-vm` runtime**, paired with **Option C (`macos-host`) as the fast fallback**, both driven by `harness e2e run` and `harness.e2e.json`.
+1. **Adopt Option A (Tart + LAN OCI registry on `dcnuc3`) as the standard `macos-vm` runtime**, paired with **Option C (`macos-host`) as the fast fallback**, both driven by `harness e2e run` and `harness.tester.json`.
 2. **Why Tart over Lume**: Tart has mature OCI registry push/pull, proven APFS CoW cloning, headless `--no-graphics` + VirtioFS directory sharing, and widespread Packer/CI tooling on Apple Silicon.
 3. **Why LAN OCI mirror on `dcnuc3` instead of GHCR-only for macOS images**: Linux containers (~1.5–2.5 GB) fit comfortably on GHCR; macOS+Xcode images (~45 GB) should live primarily in a lightweight local OCI registry (`registry:2`) on `dcnuc3` (backed up to object storage/R2 if off-LAN pulls are needed), avoiding GHCR storage/egress fees and 60-minute WAN pulls.
 4. **Routing Policy**:
@@ -344,7 +344,7 @@ When a macOS VM is too heavy (e.g. rapid PR iteration on `daniel-primary-mbp`, l
 
 1. **Container image layers (browsers + OS + gate)**:
    - Pre-built in CI on image-definition changes only and cached in GHCR.
-   - Colima VM and NUC Docker keep the active pinned image + 1 previous version; a housekeeping sweep prunes untagged/older images to stay within the Colima disk cap (`--disk=30` GB).
+   - Colima VM and rootless Podman on dcnuc3 keep the active pinned image + 1 previous version; a housekeeping sweep prunes untagged/older images to stay within the Colima disk cap (`--disk=30` GB).
    - Zero runtime browser downloads (`playwright install` is gone from check execution).
 2. **Package manager cache (`bun` / `node_modules`)**:
    - Never baked into the shared image (keeps one image for all repos).
@@ -352,7 +352,7 @@ When a macOS VM is too heavy (e.g. rapid PR iteration on `daniel-primary-mbp`, l
 3. **App build outputs**:
    - Ephemeral per worktree/commit inside `/workspace`; not shared across commits to prevent stale-bundle contamination (critical for `PLAYWRIGHT_PREBUILT=1` accuracy).
 4. **Check proof cache (`SharedCheckCache`)**:
-   - Extend `checkKey()` in `scripts/shared-checks/checkCache.ts` to include the pinned `harness.e2e.json` image digest + suite profile + seed, so unchanged trees with the same image digest reuse verified results, while an image bump automatically invalidates stale browser proofs.
+   - Extend `checkKey()` in `scripts/shared-checks/checkCache.ts` to include the pinned `harness.tester.json` image digest + suite profile + seed, so unchanged trees with the same image digest reuse verified results, while an image bump automatically invalidates stale browser proofs.
 
 ---
 
@@ -379,7 +379,7 @@ When a macOS VM is too heavy (e.g. rapid PR iteration on `daniel-primary-mbp`, l
 
 ### Map: Shared E2E Test Container & Downloadable macOS Environment
 
-- **Destination**: One versioned multi-arch Linux GHCR image (`ghcr.io/dafuga/harness-e2e`) and one matching downloadable Tart OCI macOS VM image (`harness-e2e-macos`, with a lightweight `macos-host` fallback), all sharing the same network shaping + fault-injection gate, byte/time budget gate, `harness.e2e.json` config, and unified artifact/report format across Mac Colima, Mac Apple Virtualization, and NUC Docker.
+- **Destination**: One versioned multi-arch Linux GHCR image (`ghcr.io/dafuga/harness-tester`) and one matching downloadable Tart OCI macOS VM image (`harness-tester-macos`, with a lightweight `macos-host` fallback), all sharing the same network shaping + fault-injection gate, byte/time budget gate, `harness.tester.json` config, and unified artifact/report format across Mac Colima, Mac Apple Virtualization, and rootless Podman on dcnuc3.
 - **Notes**: Base the gate, profiles, fault injection, and budget evaluator on BuildFlexity's proven scripts (`offline-network-proxy.ts`, `networkProfiles.ts`, `native-offline-harness.ts`, `network-budget-gate.ts`) without modifying BuildFlexity until the migration ticket. Respect Apple's 2-VM-per-Mac limit, keep total Mac RAM under 10 GB on interactive Macs, and never bake secrets into either image.
 - **Not yet specified**:
   - Whether Fluora and Nudge need custom response-transform fault plugins beyond generic HTTP 503 / 404 rules.
@@ -393,16 +393,16 @@ When a macOS VM is too heavy (e.g. rapid PR iteration on `daniel-primary-mbp`, l
 
 | #   | Ticket                                                                           | Type                  | Size  | Blocked By     | Summary & Acceptance Criteria                                                                                                                                                                                                                                                                                            |
 | --- | -------------------------------------------------------------------------------- | --------------------- | ----- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | **Finalize `harness.e2e.json` schema & CLI contract**                            | `wayfinder:grilling`  | **S** | —              | Confirm config schema fields (`image`, `macosImage`, `targets.allowed`, `suites` with `runtime` + `fallbackRuntime`, `budgets`, `credentials.envFromVault`) and `harness e2e run` / `headless-run` CLI flags with Daniel / CoS.                                                                                          |
+| T1  | **Finalize `harness.tester.json` schema & CLI contract**                            | `wayfinder:grilling`  | **S** | —              | Confirm config schema fields (`image`, `macosImage`, `targets.allowed`, `suites` with `runtime` + `fallbackRuntime`, `budgets`, `credentials.envFromVault`) and `harness e2e run` / `headless-run` CLI flags with Daniel / CoS.                                                                                          |
 | T2  | **Extract shared `@harness/e2e-gate` package (proxy + profiles + fault origin)** | `wayfinder:task`      | **M** | T1             | Port BuildFlexity's TCP/CONNECT shaper, `SharedBandwidthLimiter`, 6 named profiles (`good-lte`, `bad-lte`, `3g`, `flaky`, `offline`, `dead-zone`), HTTP control API + state-file watcher, and 503/missing-file fault origin into Harness with unit tests and dev/staging/loopback allowlist guard.                       |
 | T3  | **Extract shared `e2e-budget-gate` evaluator**                                   | `wayfinder:task`      | **S** | T1             | Port BuildFlexity's `network-budget-gate.ts` (`version: 2`, noise margin, `knownMiss` ceilings, `warn`/`fail` modes, `--propose`, `--markdown`) into `@harness/e2e-gate` with unit tests covering multi-engine (`chromium`, `webkit`, `firefox`, `ios-simulator`, `macos-electron`) reports.                             |
-| T4  | **Build & publish multi-arch `ghcr.io/dafuga/harness-e2e` Linux image**          | `wayfinder:task`      | **M** | T2, T3         | Author `deploy/e2e-container/Dockerfile` (pinned Debian + Bun + Node 22 + Playwright Chromium/WebKit/Firefox + Xvfb + ffmpeg + `/opt/harness-e2e`), GitHub Actions multi-arch (`arm64`+`amd64`) build/secret-scan/push workflow, and smoke test proving all 3 browsers + network shaping + video capture.                |
-| T5  | **Implement `harness e2e run` container & Colima/NUC launcher**                  | `wayfinder:task`      | **L** | T1, T4         | Implement runtime detection (Colima on Mac with isolated `DOCKER_CONFIG`, native Docker on NUC), digest-pinned GHCR pull, hardened container flags (`--cap-drop=ALL`, `--read-only`, `--network=none` for local), volume/cache mounting, artifact collection + `ffprobe` validation, and crash-recovery/hygiene reaping. |
+| T4  | **Build & publish multi-arch `ghcr.io/dafuga/harness-tester` Linux image**          | `wayfinder:task`      | **M** | T2, T3         | Author `deploy/e2e-container/Dockerfile` (pinned Debian + Bun + Node 22 + Playwright Chromium/WebKit/Firefox + Xvfb + ffmpeg + `/opt/harness-tester`), GitHub Actions multi-arch (`arm64`+`amd64`) build/secret-scan/push workflow, and smoke test proving all 3 browsers + network shaping + video capture.                |
+| T5  | **Implement `harness e2e run` container & Colima/NUC launcher**                  | `wayfinder:task`      | **L** | T1, T4         | Implement runtime detection (Colima on Mac with isolated `DOCKER_CONFIG`, rootless Podman on dcnuc3), digest-pinned GHCR pull, hardened container flags (`--cap-drop=ALL`, `--read-only`, `--network=none` for local), volume/cache mounting, artifact collection + `ffprobe` validation, and crash-recovery/hygiene reaping. |
 | T6  | **Wire `scripts/shared-checks.ts` and `deliver-feature` to `harness e2e run`**   | `wayfinder:task`      | **M** | T5             | Replace `tracker-headless:local` / `installCheckChromium` with `harness e2e run`, include image digest + profile in `SharedCheckCache` keys, and enable NUC Linux offload for `runtime: "container"` suites while keeping `macos-vm`/`macos-host` suites on Mac.                                                         |
-| T7  | **Benchmark Tart `macos-vm` + LAN OCI registry prototype on `harbor-mbp-2`**     | `wayfinder:prototype` | **M** | T2             | Stand up a `registry:2` LAN OCI mirror on `dcnuc3`, build a prototype Tart macOS image with Xcode + iOS Simulator + Electron deps + `/opt/harness-e2e`, and measure actual image size, LAN pull time, APFS clone/boot time, Simulator boot time, and RAM under load.                                                     |
+| T7  | **Benchmark Tart `macos-vm` + LAN OCI registry prototype on `harbor-mbp-2`**     | `wayfinder:prototype` | **M** | T2             | Stand up a `registry:2` LAN OCI mirror on `dcnuc3`, build a prototype Tart macOS image with Xcode + iOS Simulator + Electron deps + `/opt/harness-tester`, and measure actual image size, LAN pull time, APFS clone/boot time, Simulator boot time, and RAM under load.                                                     |
 | T8  | **Implement `macos-vm` (Tart) + `macos-host` fallback in `harness e2e run`**     | `wayfinder:task`      | **L** | T2, T3, T5, T7 | Add Tart pull/clone/run/delete lifecycle + `ResourceQueueService` 2-VM-per-Mac semaphore, automatic `macos-host` fallback (`--prefer-host` or slot/disk pressure) with host-native `harness e2e gate`, and unified `run-summary.json` / `network-perf-baseline-<engine>.json` output.                                    |
-| T9  | **Pilot migration: Harness + BuildFlexity (all 3 modes)**                        | `wayfinder:task`      | **M** | T6, T8         | Add `harness.e2e.json` to `harness` and `buildflexity-app`, prove green containerized Chromium+WebKit runs on Mac Colima & NUC Docker plus `macos-vm` & `macos-host` runs for iOS Simulator and Mac Electron, and retire duplicate proxy/budget scripts in BuildFlexity.                                                 |
-| T10 | **Rollout template & docs for Fluora, Nudge, and future projects**               | `wayfinder:task`      | **S** | T9             | Publish starter `harness.e2e.json` generator (`harness generate e2e-config` or template), update `headless-run` skill, and onboard Fluora and Nudge.                                                                                                                                                                     |
+| T9  | **Pilot migration: Harness + BuildFlexity (all 3 modes)**                        | `wayfinder:task`      | **M** | T6, T8         | Add `harness.tester.json` to `harness` and `buildflexity-app`, prove green containerized Chromium+WebKit runs on Mac Colima & rootless Podman on dcnuc3 plus `macos-vm` & `macos-host` runs for iOS Simulator and Mac Electron, and retire duplicate proxy/budget scripts in BuildFlexity.                                                 |
+| T10 | **Rollout template & docs for Fluora, Nudge, and future projects**               | `wayfinder:task`      | **S** | T9             | Publish starter `harness.tester.json` generator (`harness generate e2e-config` or template), update `headless-run` skill, and onboard Fluora and Nudge.                                                                                                                                                                     |
 
 ### Sizing Legend
 

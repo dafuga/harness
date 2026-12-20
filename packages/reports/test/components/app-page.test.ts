@@ -46,6 +46,11 @@ describe('AppPage empty and isolation', () => {
 		expect(html).toContain('Alpha');
 		expect(html).toContain('No environments configured for this project.');
 		expect(html).not.toContain('<iframe');
+		const loadingHtml = render(AppPage, {
+			props: { projectId: 'proj-a', projectName: 'Alpha', environments: [], loading: true }
+		}).body;
+		expect(loadingHtml).toContain('Loading environments…');
+		expect(loadingHtml).not.toContain('No environments configured');
 	});
 
 	test('isolates comments strictly by environment and version', () => {

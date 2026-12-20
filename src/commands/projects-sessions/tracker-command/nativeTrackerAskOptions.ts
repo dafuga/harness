@@ -102,6 +102,18 @@ export function nativeTrackerAnswerBody(answer: string, values: NativeTrackerAsk
 	};
 }
 
+const text = { type: 'string' } as const;
+const flag = { type: 'boolean' } as const;
+export const nativeTrackerBlockOptions = {
+	force: flag,
+	'needs-daniel': flag,
+	note: text,
+	on: text,
+	approval: flag,
+	owner: text,
+	recheck: text
+} as const;
+
 /** A block never asks Daniel, so the legacy `--no-needs-daniel` is already the behaviour. */
 export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskValues) {
 	if (values['needs-daniel'] === true)
@@ -113,6 +125,7 @@ export function nativeTrackerBlockBody(reason: string, values: NativeTrackerAskV
 		force: values.force,
 		...(values.note !== undefined && { note: values.note }),
 		...(values.on !== undefined && { on: values.on }),
+		...(values.approval !== undefined && { approval: values.approval }),
 		...(values.owner !== undefined && { owner: values.owner }),
 		...(values.recheck !== undefined && { recheck: values.recheck })
 	};

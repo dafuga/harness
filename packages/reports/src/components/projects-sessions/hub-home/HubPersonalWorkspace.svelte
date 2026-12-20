@@ -3,6 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
+	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
 	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
@@ -13,7 +14,6 @@
 		saveTaskPreferences,
 		type TaskPreferences
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
-	import Modal from '$reports/components/Modal.svelte';
 	import VaultPage from './VaultPage.svelte';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
@@ -24,7 +24,10 @@
 	import ChatWindow from './ChatWindow.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
 
-	import { hubPersonalWorkspaceNavigation } from './hubPersonalWorkspaceNavigation.svelte';
+	import {
+		hubPersonalWorkspaceNavigation,
+		provideWorkspace
+	} from './hubPersonalWorkspaceNavigation.svelte';
 	import {
 		buildAgentDetail,
 		buildDashboardTiles,
@@ -59,6 +62,7 @@
 		state: navigation,
 		changeScope,
 		navigate,
+		searchActions,
 		openAgentDetail
 	} = hubPersonalWorkspaceNavigation(
 		() => (personal?.mock ? personal.scope : undefined),
@@ -74,7 +78,9 @@
 	function change(next: TaskPreferences) {
 		preferences = next;
 		saved = saveTaskPreferences(accountId, next);
+		return saved;
 	}
+	provideWorkspace({ target: () => navigation.target, navigate, change });
 	let profileOpen = $state(false);
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
@@ -109,7 +115,7 @@
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
 	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
-	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
+	const openVault = $derived(onOpenVault ?? (() => navigate('vault')));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const selectedDetail = $derived(
 		navigation.detailAgentId ? buildAgentDetail(navigation.detailAgentId, view, personal) : null
@@ -125,12 +131,20 @@
 </script>
 
 <AppShell
+	{accountId}
 	pageScope={pageHeaders.includes(activePage) && Boolean(pageOverrides?.[activePage])}
 	{activePage}
 	{scope}
 	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
 	mockMode={Boolean(personal?.mock)}
 	{tiles}
+	searchActions={{
+		...searchActions,
+		openPlan: (id) => {
+			navigate('plans');
+			open('plans', id);
+		}
+	}}
 	onNavigate={navigate}
 	onScopeChange={changeScope}
 	onOpenVault={openVault}
@@ -167,6 +181,8 @@
 	{/snippet}
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
+	{:else if activePage === 'vault'}
+		<VaultPage pending={vaultPending} open={onOpenVault} />
 	{:else if activePage === 'tasks'}
 		<HubPersonalBoardView
 			{view}
@@ -200,11 +216,7 @@
 			{actions}
 		/>
 	{:else if activePage === 'projects'}
-		{#key accountId}<ProjectsPage
-				{view}
-				{readProject}
-				{readExplorer}
-			/>{/key}
+		{#key accountId}<ProjectsPage {view} {readProject} {readExplorer} />{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
@@ -259,14 +271,5 @@
 {/if}
 
 <Modal isOpen={profileOpen} title="Profile" variant="text" onClose={() => (profileOpen = false)}>
- {#if profileOpen}{@render accountPanel?.()}{/if}
-</Modal>
-
-<Modal
-	isOpen={navigation.vaultOpen}
-	title="Vault"
-	variant="section"
-	onClose={() => (navigation.vaultOpen = false)}
->
-	<VaultPage pending={vaultPending} open={onOpenVault} />
+	{#if profileOpen}{@render accountPanel?.()}{/if}
 </Modal>

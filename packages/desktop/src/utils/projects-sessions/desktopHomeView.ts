@@ -41,6 +41,10 @@ function reviewReader(workspace: Partial<Pick<Workspace, 'snapshot' | 'bridge'>>
 		snapshot.revision.atTip && snapshot.capabilities?.comments !== false
 	);
 }
+function prototypeTransport(workspace: Partial<Pick<Workspace, 'bridge'>>) {
+	const prototypeRequest = workspace.bridge?.prototypeRequest;
+	return prototypeRequest ? { prototypeRequest } : {};
+}
 function activeSnapshot(snapshot?: Workspace['snapshot']) {
 	return snapshot?.project.id ? { [snapshot.project.id]: snapshot } : {};
 }
@@ -64,20 +68,22 @@ export function desktopHomeView(
 		hubNotices[workspace.hubProjectListStatus],
 		workspace.localProjectListFailed ? 'Projects on this Mac could not be read.' : ''
 	].filter(Boolean);
+	const native = {
+		review: reviewReader(workspace),
+		...prototypeTransport(workspace),
+		projects: workspace.projectListReady ? workspace.projects : null,
+		projectBusy: workspace.busy,
+		openProject: (id: string) => void workspace.switchProject(id),
+		notices,
+		...(home ? {} : { boardNotice: unreadNotices[surface][settled ? 'failed' : 'reading'] })
+	};
 	return {
 		...tracker,
 		reminders: home?.reminders ?? null,
 		controlled: [],
 		projects: [],
 		projectsFailed: false,
-		native: {
-			review: reviewReader(workspace),
-			projects: workspace.projectListReady ? workspace.projects : null,
-			projectBusy: workspace.busy,
-			openProject: (id) => void workspace.switchProject(id),
-			notices,
-			...(home ? {} : { boardNotice: unreadNotices[surface][settled ? 'failed' : 'reading'] })
-		},
+		native,
 		trackerProjects: null,
 		projectSnapshots: activeSnapshot(workspace.snapshot),
 		work: soonestWork(tracker.overview),

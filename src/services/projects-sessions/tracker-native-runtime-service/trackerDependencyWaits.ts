@@ -4,6 +4,7 @@ import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-d
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { readTrackerApproval } from './trackerApprovalWaits';
 import {
 	alertDependencyWait,
 	alertUnresolvedDependencyWait,
@@ -21,6 +22,7 @@ export interface TrackerDependencyWaitItem {
 	blocked_on?: string | null;
 	blocked_owner?: string | null;
 	blocked_recheck_at?: string | null;
+	blocked_approval?: string | null;
 	blocked_reason?: string | null;
 	owner?: string | null;
 }
@@ -30,6 +32,8 @@ export interface TrackerDependencyWait {
 	upstreamId: string | undefined;
 	owner: string | null;
 	recheckAt: number | null;
+	/** Set when the wait is for a decision on the upstream, recorded at or after this time. */
+	approvalSince: string | null;
 }
 
 export type TrackerDependencyWaitState =
@@ -39,6 +43,7 @@ export type TrackerDependencyWaitState =
 	| 'failed'
 	| 'stale'
 	| 'pending'
+	| 'awaiting-approval'
 	| 'unresolved';
 
 export interface TrackerDependencyEvaluation {
@@ -50,6 +55,7 @@ export interface TrackerDependencyEvaluation {
 }
 
 const leadingWait = /^waiting on (?:item )?([a-z0-9]{6,10})\b/i;
+const quietStates = new Set<TrackerDependencyWaitState>(['active', 'ready', 'awaiting-approval']);
 const failedOutcomes = new Set(['failed', 'abandoned', 'timed_out']);
 
 /** The upstream ref of a blocked wait: the structured field, else a leading `waiting on <id>`. */
@@ -84,7 +90,8 @@ export function dependencyWaitFor(
 		ref,
 		upstreamId: resolveUpstreamId(database, ref),
 		owner: [item.blocked_owner?.trim(), item.owner].find(Boolean) ?? null,
-		recheckAt: Number.isNaN(recheck) ? null : recheck
+		recheckAt: Number.isNaN(recheck) ? null : recheck,
+		approvalSince: item.blocked_approval ?? null
 	};
 }
 
@@ -109,13 +116,15 @@ export function evaluateDependencyWait(
 	});
 	const liveRun = runs.find((run) => liveLaunchRun(run, store.node, now));
 	const latestFinished = latestFinishedRun(runs);
-	const state = dependencyWaitState({
-		wait,
-		upstreamStatus: upstream.status,
-		liveRun,
-		latestFinished,
-		now
-	});
+	const state = wait.approvalSince
+		? approvalWaitState(store.database, wait, now)
+		: dependencyWaitState({
+				wait,
+				upstreamStatus: upstream.status,
+				liveRun,
+				latestFinished,
+				now
+			});
 	return { wait, upstream, liveRun, latestFinished, state };
 }
 
@@ -156,6 +165,16 @@ function dependencyWaitState({
 	return 'pending';
 }
 
+/** Only the decision ends an approval wait: a finished design, or its exited run, is undecided. */
+function approvalWaitState(
+	database: SqliteDatabase,
+	wait: TrackerDependencyWait,
+	now: number
+): TrackerDependencyWaitState {
+	if (readTrackerApproval(database, wait)) return 'ready';
+	return wait.recheckAt !== null && now >= wait.recheckAt ? 'missed' : 'awaiting-approval';
+}
+
 /**
  * Whether a verified dependency wait handles a stall report for the item: active and ready
  * waits stay quiet, missed, stale, failed and uncheckpointed pending waits alert the owner
@@ -189,7 +208,7 @@ function recordResolvedDependencyWait(
 	now: number
 ): boolean {
 	const evaluation = evaluateDependencyWait(store, wait, now);
-	if (evaluation.state === 'active' || evaluation.state === 'ready') return true;
+	if (quietStates.has(evaluation.state)) return true;
 	if (evaluation.state === 'pending' && wait.recheckAt !== null && now < wait.recheckAt)
 		return true;
 	alertDependencyWait(store, item.id, evaluation, now);
@@ -211,7 +230,8 @@ interface BlockedWaitRow extends TrackerDependencyWaitItem {
 export function sweepDependencyWaits(store: TrackerPersistenceService, now = store.now()): void {
 	const rows = store.database
 		.prepare(
-			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_reason, owner FROM items
+			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_approval, blocked_reason,
+			owner FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
 			AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
 			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %')`

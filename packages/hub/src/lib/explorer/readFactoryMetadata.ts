@@ -4,6 +4,22 @@ import type {
 	FactorySpecJson
 } from './readLiveProjectParts.types';
 
+// Only the server factory owns the URL. Related factory specs link to that server.
+const API_CONSUMER_NAMES = new Map([
+	['AccountSyncFactory', 'SyncServerFactory'],
+	['CloudGrantsFactory', 'VaultServerFactory'],
+	['DownloadsFactory', 'DownloadsServerFactory'],
+	['HubApiGatewayFactory', 'GatewayServerFactory'],
+	['OutgoingDraftsFactory', 'MessagesServerFactory'],
+	['PersonalApiFactory', 'TasksServerFactory'],
+	['ProtectedBrowserFactory', 'SecureBrowserServerFactory'],
+	['PrototypesFactory', 'PrototypesServerFactory'],
+	['QuotaFactory', 'QuotaServerFactory'],
+	['SpeechTranscriptionFactory', 'SpeechServerFactory'],
+	['TimelinesFactory', 'TimelinesServerFactory'],
+	['TrackerOverviewFactory', 'TasksServerFactory']
+]);
+
 const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TimelinesServerFactory: [
 		'/api/timelines/[design]',
@@ -13,6 +29,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	PrototypesServerFactory: ['/api/prototypes/[plan]'],
 	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
+	SearchServerFactory: ['/api/search'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',
 		'HubExplorePage',
@@ -24,6 +41,13 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	ProjectsFactory: ['HubProjectsPage'],
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
 	FeedbackFactory: [],
+	AgentsServerFactory: ['HubAgentController'],
+	DecisionsServerFactory: ['reviewedAsksJob'],
+	AppsFactory: ['serveAppsGuard'],
+	ComputersFactory: ['HubHome', 'HubComputersPage'],
+	SchedulesFactory: ['SchedulesPage', 'ScheduleCalendar'],
+	SearchFactory: ['SearchWindow'],
+	CommentsFactory: ['CommentsFactory.waiting'],
 	FeedbackServerFactory: ['/api/feedback'],
 	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 	ChatServerFactory: ['/api/hub-home/chat'],
@@ -82,16 +106,41 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'/api/projects/[project]/comments',
 		'/api/projects/[project]/comments/[comment]/reply',
 		'/api/projects/[project]/comments/[comment]/resolve'
+	],
+	ProjectsServerFactory: [
+		'/api/projects',
+		'/api/projects/[projectId]',
+		'/api/projects/[projectId]/members',
+		'/api/projects/[projectId]/invitations'
+	],
+	PlansServerFactory: [
+		'/api/hub-home/doc',
+		'/api/hub-home/design',
+		'/api/maps/[task]',
+		'/api/maps/[task]/approve',
+		'/api/maps/[task]/tickets/[id]/answer'
+	],
+	PartsServerFactory: [
+		'/api/projects/[projectId]/snapshot',
+		'/api/projects/[projectId]/registry',
+		'/api/projects/[projectId]/entity',
+		'/api/projects/[projectId]/history',
+		'/api/projects/[projectId]/source',
+		'/api/projects/[projectId]/messages',
+		'/api/projects/[projectId]/threads',
+		'/api/projects/[projectId]/image'
 	]
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
+	'AgentsServerFactory',
 	'GatewayServerFactory',
 	'ComputersServerFactory',
 	'TimelinesServerFactory',
 	'PrototypesServerFactory',
 	'SchedulesServerFactory',
 	'QuotaServerFactory',
+	'SearchServerFactory',
 	'HomeFactory',
 	'ChatServerFactory',
 	'AgentsFactory',
@@ -107,19 +156,31 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'FeedbackServerFactory',
 	'ExplorerFactory',
 	'AppsServerFactory',
-	'CommentsServerFactory'
+	'CommentsServerFactory',
+	'ProjectsServerFactory',
+	'PlansServerFactory',
+	'PartsServerFactory'
 ]);
 
-const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);
+const WIRED_CLI_FACTORY_NAMES = new Set([
+	'FactoryBuildFactory',
+	'FactoryPlanFactory',
+	'PrototypeFactory'
+]);
 
-/** @pure Resolves declared UI and API route consumers for a registered factory. */
+/** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
-	return FACTORY_CONSUMERS[name] ?? (group === 'build-pipeline' ? ['Harness CLI'] : []);
+	const server = API_CONSUMER_NAMES.get(name);
+	if (server) return [server];
+	const consumers = FACTORY_CONSUMERS[name];
+	return (
+		consumers ?? (isWiredCommandFactory(name) || group === 'build-pipeline' ? ['Harness CLI'] : [])
+	);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Hub API route. */
 export function isWiredApiFactory(name: string): boolean {
-	return WIRED_API_FACTORY_NAMES.has(name);
+	return WIRED_API_FACTORY_NAMES.has(API_CONSUMER_NAMES.get(name) ?? name);
 }
 
 /** @pure Returns true when a factory is actively wired to a live Harness CLI command runner. */
@@ -127,9 +188,20 @@ export function isWiredCommandFactory(name: string): boolean {
 	return WIRED_CLI_FACTORY_NAMES.has(name);
 }
 
-/** @pure Returns true when a factory is actively wired to a live Hub API route or CLI runner. */
+/** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
-	return WIRED_API_FACTORY_NAMES.has(name) || WIRED_CLI_FACTORY_NAMES.has(name);
+	// hubHomeReads uses the app-side ChatFactory for send, poll and receive.
+	return (
+		[
+			'ChatFactory',
+			'AppsFactory',
+			'ComputersFactory',
+			'SchedulesFactory',
+			'SearchFactory'
+		].includes(name) ||
+		isWiredApiFactory(name) ||
+		isWiredCommandFactory(name)
+	);
 }
 
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */

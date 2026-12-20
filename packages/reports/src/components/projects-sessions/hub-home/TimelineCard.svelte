@@ -5,22 +5,38 @@
 	import type { TimelineScene } from '$reports/lib/projects-sessions/hub-home/TimelinesFactory';
 	import type { HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import TimelinePlayer from './TimelinePlayer.svelte';
+
 	let { plan }: { plan: HomePlan } = $props();
 	const link = $derived(timelineLink(plan));
+	const targetPath = $derived(link?.path ?? '');
+	const targetRevision = $derived(link?.revision ?? '');
 	let selected = $state('');
 	let scenes = $state.raw<TimelineScene[]>();
 	let failed = $state(false);
 	let retry = $state(0);
+
+	const activeSelected = $derived(
+		selected && scenes?.some((scene) => scene.id === selected) ? selected : ''
+	);
+
+	function sceneMeta(scene: TimelineScene) {
+		const count = scene.segments.opening.choice.options.length;
+		const endings = `${count} ${count === 1 ? 'ending' : 'endings'}`;
+		const summary = scene.summary?.trim();
+		return summary ? `${summary} · ${endings}` : endings;
+	}
+
 	$effect(() => {
-		const target = link;
+		const path = targetPath;
+		const revision = targetRevision;
 		void retry;
 		selected = '';
 		scenes = undefined;
 		failed = false;
-		if (!target) return;
+		if (!path || !revision) return;
 		const controller = new AbortController();
 		const { signal } = controller;
-		void readTimeline(target, signal).then(
+		void readTimeline({ path, revision }, signal).then(
 			(value) => {
 				if (!signal.aborted) scenes = value;
 			},
@@ -32,32 +48,27 @@
 	});
 </script>
 
-{#if link}
-	<hx-section
-		class="timeline-card"
-		aria-label="Timeline"
-		data-part="TimelineCard"
-		data-harness-component="timeline-card"
-	>
+{#if targetPath}
+	<hx-section class="timeline-card" aria-label="Timeline" data-part="TimelineCard" data-harness-component="timeline-card">
 		{#if failed}
-			<hx-p role="alert">Timeline unavailable.</hx-p><hx-button
-				type="button"
-				onclick={() => retry++}>Retry</hx-button
+			<hx-p class="error" role="alert">Timeline unavailable.</hx-p>
+			<hx-button class="action-btn" type="button" onclick={() => retry++}>Retry</hx-button>
+		{:else if !scenes}
+			<hx-p role="status">Loading timeline…</hx-p>
+		{:else if !scenes.length}
+			<hx-p role="status">No conversations in this version.</hx-p>
+		{:else if activeSelected}
+			<hx-button class="action-btn" type="button" onclick={() => (selected = '')}
+				>Back to conversations</hx-button
 			>
-		{:else if !scenes}<hx-p role="status">Loading timeline…</hx-p>
-		{:else if !scenes.length}<hx-p>No conversations in this version.</hx-p>
-		{:else if selected}
-			<hx-button type="button" onclick={() => (selected = '')}>Back to conversations</hx-button>
-			<TimelinePlayer {scenes} start={selected} />
+			<TimelinePlayer {scenes} start={activeSelected} />
 		{:else}
 			<hx-div class="heading"><hx-h3>Timeline</hx-h3><hx-span>Checked</hx-span></hx-div>
 			<hx-p>{plan.title}</hx-p>
 			{#each scenes as scene (scene.id)}
-				<hx-button type="button" onclick={() => (selected = scene.id)}
-					><hx-div
-						><hx-strong>{scene.title}</hx-strong><hx-p
-							>{scene.summary} · {scene.segments.opening.choice.options.length} endings</hx-p
-						></hx-div
+				<hx-button class="scene-row" type="button" onclick={() => (selected = scene.id)}
+					><hx-div class="scene-copy"
+						><hx-strong>{scene.title}</hx-strong><hx-p>{sceneMeta(scene)}</hx-p></hx-div
 					><hx-span aria-hidden="true">▷</hx-span></hx-button
 				>
 			{/each}
@@ -69,40 +80,65 @@
 	.timeline-card {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		padding: 14px;
-		border: 1px solid var(--hx-color-border);
-		border-radius: 16px;
-		gap: 8px;
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-xlarge);
+		gap: var(--hx-space-8);
 		overflow-wrap: anywhere;
+		min-width: 0;
 	}
 	.heading,
-	button {
+	.scene-row {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 12px;
+		gap: var(--hx-space-12);
 	}
 	.heading span {
-		background: color-mix(in srgb, currentColor 12%, transparent);
+		background: var(--hx-color-success-soft);
+		border: var(--hx-border-thin) solid var(--hx-color-success-line);
 		color: var(--hx-color-success);
-		border-radius: 20px;
-		padding: 3px 9px;
-		font-size: 12px;
+		border-radius: var(--hx-radius-pill);
+		padding: var(--hx-space-3) var(--hx-space-9);
+		font-size: var(--hx-type-size-xs);
 	}
-	button {
+	.scene-copy {
+		min-width: 0;
+	}
+	.scene-row {
 		border: 0;
-		border-top: 1px solid var(--hx-color-border);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 		text-align: left;
 		background: none;
 		color: inherit;
-		padding: 12px 0;
+		padding: var(--hx-space-12) 0;
 		font: inherit;
 		min-height: 44px;
 		cursor: pointer;
 	}
+	.action-btn {
+		justify-self: start;
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-pill);
+		background: transparent;
+		color: inherit;
+		padding: var(--hx-space-8) var(--hx-space-14);
+		font: inherit;
+		font-size: var(--hx-type-size-sm);
+		min-height: 44px;
+		cursor: pointer;
+	}
+	.scene-row:focus-visible,
+	.action-btn:focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
+	}
+	.error {
+		color: var(--hx-color-error);
+	}
 	p {
-		margin: 4px 0 0;
+		margin: var(--hx-space-4) 0 0;
 		color: var(--hx-color-text-muted);
-		font-size: 14px;
+		font-size: var(--hx-type-size-sm);
 	}
 </style>

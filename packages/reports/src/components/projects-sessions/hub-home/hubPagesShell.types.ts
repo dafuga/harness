@@ -3,11 +3,13 @@
 export type HubPageId =
 	| 'home'
 	| 'tasks'
-	| 'reminders'
-	| 'agents'
 	| 'projects'
+	| 'agents'
+	| 'computers'
+	| 'reminders'
 	| 'scheduled'
 	| 'plans'
+	| 'vault'
 	| 'settings';
 
 /** Global alerts always count both Work and Personal, whatever scope the page shows. */

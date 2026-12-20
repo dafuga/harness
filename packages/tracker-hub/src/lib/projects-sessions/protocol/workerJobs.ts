@@ -8,7 +8,7 @@ import type { JobStore } from '../store/jobFence.types';
 import { routeAdminBackup } from '../backup/backupRoutes';
 import { ModelStatusSqlStore } from '../model-status/ModelStatusSqlStore';
 import { routeModelStatus, modelStatusPullPolicy } from '../model-status/modelStatusRoutes';
-import { routePhoneReplica } from '../phone-replica/phoneReplicaRoutes';
+import { TasksServerFactory } from './TrackerHubRouter';
 import { OutgoingDraftJob } from '../reviews-drafts/OutgoingDraftJob';
 import {
 	handleAgentDraftRoute,
@@ -105,9 +105,9 @@ async function dispatch(
 			: trackerHubResponse(503, { error: 'backup binding missing' });
 	}
 	if (job === 'phone-replica')
-		return routePhoneReplica(
-			{ ...input, caller: { peer, scoped: true } },
-			{ storage, dbId: store.dbId, hubNode: store.node, now: Date.now, fence: store.jobs }
+		return TasksServerFactory(store, { peer, scoped: true }).phone(
+			input,
+			phoneContext(storage, store)
 		);
 	const adapters = workerAdapters(store, storage.sql);
 	if (job === 'model-status') {
@@ -135,6 +135,16 @@ async function dispatch(
 			ownerVerified: peer === env.TRACKER_DRAFT_OWNER_NODE
 		});
 	return handleAgentDraftRoute(drafts, { method, path, body }, peer);
+}
+
+function phoneContext(storage: DurableObjectStorage, store: JobStore) {
+	return {
+		storage,
+		dbId: store.dbId,
+		hubNode: store.node,
+		now: Date.now,
+		fence: store.jobs
+	};
 }
 
 async function appendPolicy(store: JobStore, state: DurableObjectState, response: Response) {

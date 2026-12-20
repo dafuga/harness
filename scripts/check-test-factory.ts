@@ -88,9 +88,9 @@ function matchesCheckout(root: string, head: string): boolean {
 	);
 }
 
-async function runCli(): Promise<number> {
+export async function runTestGateCli(args: string[]): Promise<number> {
 	const { values } = parseArgs({
-		args: process.argv.slice(2),
+		args,
 		options: {
 			factory: { type: 'string', multiple: true },
 			base: { type: 'string' },
@@ -137,7 +137,7 @@ function printSummary(summary: TestFactoryGateSummary): void {
 
 if (import.meta.main) {
 	try {
-		process.exitCode = await runCli();
+		process.exitCode = await runTestGateCli(process.argv.slice(2));
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;

@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { browserViewerUrl } from '../../../reports/src/lib/projects-sessions/hub-home/homeOpenAsks';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
 import { parseLinkedOpenAsks } from '../../src/routes/api/hub-home/linkedReadPayload';
 import { trackerHiddenItems } from '../../../../src/utils/projects-sessions/trackerHiddenItems';
@@ -56,6 +57,27 @@ test('the Mac answers with its open questions only', async () => {
 	expect(parsed?.asks.map((ask) => ask.itemId)).toEqual(['ask0', 'ask1']);
 });
 
+const viewer = 'https://browser-viewer.novaylo.com/';
+
+test.each([
+	[viewer, viewer],
+	[viewer.slice(0, -1), undefined],
+	[`${viewer}session`, undefined],
+	[`${viewer}?next=elsewhere`, undefined],
+	[`${viewer}#session`, undefined],
+	['https://browser-viewer.novaylo.com.example.org/', undefined],
+	['http://browser-viewer.novaylo.com/', undefined]
+])(
+	'only the exact viewer address enables the Hub action after transfer (%s)',
+	async (url, expected) => {
+		const question = `Open ${url} now?`;
+		const answer = await mac(trackerOf(1, { question })).read({ version: 1 });
+		const parsed = parseLinkedOpenAsks(answer);
+		expect(parsed?.asks[0]?.question).toBe(question);
+		expect(browserViewerUrl(parsed?.asks[0]?.question)).toBe(expected);
+	}
+);
+
 test.each([
 	['private', { sensitive: true }],
 	['deleted', { deleted: true }],
@@ -70,6 +92,23 @@ test.each([
 	expect(answer).toMatchObject({ asks: [{ itemId: 'ask0' }], total: 1 });
 	expect(JSON.stringify(answer)).not.toMatch(/hidden/i);
 });
+
+test.each([
+	[99, 99],
+	[100, 100],
+	[101, 100]
+])(
+	'%i open questions show the first %i after skipping a resolved question',
+	async (total, shown) => {
+		const [first, ...rest] = trackerOf(total + 1);
+		const items = [{ ...first, resolved: true }, ...rest];
+		const parsed = parseLinkedOpenAsks(await mac(items).read({ version: 1 }));
+		expect(parsed?.total).toBe(total);
+		expect(parsed?.asks.map((ask) => ask.itemId)).toEqual(
+			Array.from({ length: shown }, (_, index) => `ask${index + 1}`)
+		);
+	}
+);
 
 test('a long list is cut at 100 and still says how many there are', async () => {
 	const parsed = parseLinkedOpenAsks(await mac(trackerOf(130)).read({ version: 1 }));

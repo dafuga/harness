@@ -129,6 +129,9 @@ test('cancelling an active batch member stops its process and keeps the other re
 		expect(cancelled.result.status).toBe('cancelled');
 		expect(survivor.result.status).toBe('passed');
 		expect(survivor.result.batch).toEqual([inputs.second]);
+		await expect
+			.poll(() => readFileSync(inputs.notes, 'utf8'))
+			.toContain('note second2 Shared check passed');
 		expect(readFileSync(inputs.notes, 'utf8')).toContain('note first1 Shared check cancelled');
 		expect(requestId(inputs.repo, inputs.first)).toBe('');
 		console.info('Running check cancellation (client wall ms)', cancel.wallMs);

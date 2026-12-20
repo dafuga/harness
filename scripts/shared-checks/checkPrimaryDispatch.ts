@@ -99,15 +99,32 @@ function canDispatch(candidate: CandidateTree, check: SharedCheck): boolean {
 function primaryFits(partKey = 'test:unit', gate?: HostDispatchGate): boolean {
 	if (gate?.placement)
 		return selectPrimaryDispatchHost(partKey, gate.placement, gate).host === primary;
-	const placement = spawnSync(tracker, ['place', '--kind', 'build', '--json'], {
+	const parsed = currentCheckPlacement();
+	return Boolean(parsed && selectPrimaryDispatchHost(partKey, parsed, gate).host === primary);
+}
+export function currentCheckPlacement(memoryMiB?: number, includeUnavailable = false) {
+	const demand = memoryMiB ? ['--needs-ram', String(Math.ceil(memoryMiB / 1024))] : [];
+	const placement = spawnSync(tracker, ['place', '--kind', 'build', ...demand, '--json'], {
 		encoding: 'utf8',
 		timeout: 2_500,
 		maxBuffer: 64 * 1024,
 		stdio: ['ignore', 'pipe', 'ignore']
 	});
-	if (placement.status !== 0) return false;
+	if (placement.status !== 0) return undefined;
 	const parsed = parseTrackerPlacement(placement.stdout);
-	return Boolean(parsed && selectPrimaryDispatchHost(partKey, parsed, gate).host === primary);
+	if (
+		!parsed?.ranked.every(
+			(row) =>
+				row &&
+				typeof row.node === 'string' &&
+				typeof row.fits === 'boolean' &&
+				Array.isArray(row.reasons)
+		)
+	)
+		return undefined;
+	return includeUnavailable
+		? parsed
+		: { ...parsed, ranked: parsed.ranked.filter((row) => row.status === 'ok') };
 }
 
 function runPrimaryShard(snapshot: CheckSnapshot, check: SharedCheck) {

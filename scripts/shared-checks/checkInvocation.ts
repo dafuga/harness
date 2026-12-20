@@ -65,8 +65,8 @@ export async function runCheckAttempt(
 			{
 				label: 'Shared Harness checks',
 				priority: 'agent-test',
-				cpus: workers,
-				memoryMiB: 2048 * workers
+				cpus: check.e2eContainer?.cpus ?? workers,
+				memoryMiB: check.e2eContainer?.memoryMiB ?? 2048 * workers
 			},
 			async (context) => {
 				started = true;
@@ -107,12 +107,12 @@ export async function invokeCheck(
 	const env = checkEnvironment(context.env);
 	if (isRootUnitCheck(check) || check.id === 'test:e2e')
 		env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
-	if (check.browser) await assignBrowserTestPorts(env);
+	if (check.browser && !check.e2eContainer) await assignBrowserTestPorts(env);
 	const timedArgs = withTimeoutReporter(args);
 	const log = join(snapshot.queue.home, 'logs', `${randomUUID()}.log`);
 	const report = timedArgs !== args ? `${log}.timeout` : undefined;
 	env.HARNESS_RESOURCE_CHECK_TIMEOUT_RESULT = report;
-	const commandArgs = displayArguments(timedArgs, check.browser, env);
+	const commandArgs = displayArguments(timedArgs, check.browser && !check.e2eContainer, env);
 	try {
 		const result = await runIsolated({
 			command: '/usr/bin/nice',

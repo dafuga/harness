@@ -1,3 +1,10 @@
+import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
+import type { PersonalWorkspaceSnapshot } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
+import {
+	buildHomeSnapshot,
+	noProviders
+} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
+import type { CanaryAsk } from '../../../../scripts/needs-you-canary/canary.types';
 import type {
 	TrackerItemRecord,
 	TrackerRunRecord,
@@ -111,4 +118,62 @@ export function boardSample(): TrackerSources {
 			})
 		]
 	};
+}
+
+// Tasks treats unowned work as ready for the user. Give the scroll cases a real To do column.
+function fillTodo(sources: TrackerSources, count: number) {
+	const owner = 'garden-agent';
+	sources.items.find(({ id }) => id === 'todo-1')!.owner = owner;
+	for (let index = 1; index < count; index++)
+		sources.items.push(
+			item(`extra-${index}`, `Check sample bed ${index}`, { owner, updated_at: ago(80 + index) })
+		);
+}
+
+function applyCanary(sources: ReturnType<typeof boardSample>, recentCanary: CanaryAsk) {
+	const item = sources.items.find(({ id }) => id === 'catalogue')!;
+	Object.assign(item, {
+		title: recentCanary.title,
+		question: recentCanary.question,
+		askedAt: new Date(boardClock).toISOString(),
+		options: recentCanary.labels.map((label, index) => ({
+			label,
+			effect: 'Synthetic answer',
+			...(index === recentCanary.expected % recentCanary.labels.length && { recommended: true })
+		}))
+	});
+}
+
+export const workScope: PersonalWorkspaceSnapshot = {
+	mock: true,
+	scope: 'work',
+	agents: [],
+	drafts: [],
+	replyTasks: [],
+	reminders: [],
+	calendarItems: [],
+	chess: null
+};
+
+export function boardAnswer({
+	older,
+	questions = 0,
+	todoCount = 0,
+	legacyAskTitle,
+	recentCanary
+}: {
+	older?: boolean;
+	questions?: number;
+	todoCount?: number;
+	legacyAskTitle?: string;
+	recentCanary?: CanaryAsk;
+}) {
+	const sources = boardSample();
+	if (legacyAskTitle) sources.items.find(({ id }) => id === 'catalogue')!.title = legacyAskTitle;
+	sources.items.push(...extraQuestions(questions));
+	if (recentCanary) applyCanary(sources, recentCanary);
+	if (todoCount) fillTodo(sources, todoCount);
+	const liveOverview = buildHomeLiveOverview(sources, boardClock);
+	if (older) delete liveOverview.board;
+	return { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
 }

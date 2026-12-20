@@ -12,7 +12,7 @@ export function trackerStartError(message: string) {
 	return { type: 'startup-failed', pending: true, reason } as const;
 }
 
-/** The session may still appear, so a thrown start only records why none has yet. */
+/** The session may still appear, so record why none has yet, or that none has been seen. */
 export async function awaitStartEvidence(
 	{
 		waits,
@@ -29,7 +29,8 @@ export async function awaitStartEvidence(
 		token: run.auto_token,
 		reason: `waiting for host startup evidence${cause}`
 	});
-	if (thrown) await dispatcher.record(run.item_id, run, thrown);
+	// Persist the phase on the receipt, not only in-memory waits, so expiry can name it.
+	await dispatcher.record(run.item_id, run, thrown ?? { type: 'startup-progress' });
 	return false;
 }
 

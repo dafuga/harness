@@ -5,13 +5,17 @@
 		kind = 'empty',
 		text,
 		retry
-	}: { kind?: 'empty' | 'loading' | 'error'; text: string; retry?: () => void } = $props();
+	}: {
+		kind?: 'empty' | 'loading' | 'error' | 'failed' | 'offline';
+		text: string;
+		retry?: () => void;
+	} = $props();
 </script>
 
 <hx-div
-	data-part="EmptyMessage"
-	data-harness-component="empty-message"
-	role={kind === 'error' ? 'alert' : 'status'}
+	data-part="EmptyMessage" data-harness-component="empty-message"
+	data-kind={kind}
+	role={kind === 'error' || kind === 'failed' ? 'alert' : 'status'}
 >
 	{text}
 	{#if retry}<hx-button type="button" onclick={retry}>Try again</hx-button>{/if}

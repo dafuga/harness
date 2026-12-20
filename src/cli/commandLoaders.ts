@@ -176,6 +176,10 @@ export const commandLoaders = {
 		const m = await import('../commands/execution-runtimes/ContainerBrowserCommand');
 		new m.ContainerBrowserCommand().register(program);
 	},
+	e2e: async (program: Command) => {
+		const m = await import('../commands/execution-runtimes/E2eCommand');
+		new m.E2eCommand().register(program);
+	},
 	mythos: async (program: Command) => {
 		const m = await import('../commands/execution-runtimes/MythosCommand');
 		new m.MythosCommand().register(program);
