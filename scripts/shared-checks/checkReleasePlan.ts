@@ -15,8 +15,9 @@ export interface ReleaseShard {
 }
 
 const builds = new Set(['build:kernel', 'build']);
-// The two long suites took 53 of the last serial run's 97 minutes, so they get most slices.
-const slices = { 'test:unit': 4, 'test:e2e': 4 };
+// The two long suites take most of the time, so they get most slices. A timed-out test reruns its
+// whole slice, which took 16 minutes with four end-to-end slices.
+const slices = { 'test:unit': 4, 'test:e2e': 8 };
 /** Holds checks that no named shard owns. */
 const remaining = 'factories';
 
