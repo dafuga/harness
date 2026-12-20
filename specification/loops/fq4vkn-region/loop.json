@@ -2,7 +2,7 @@
 	"name": "fq4vkn-region",
 	"goal": "Verify selected image regions survive prototype comments and stale targets cannot post",
 	"createdAt": "2026-12-20T01:35:05.550Z",
-	"updatedAt": "2026-12-20T01:41:04.478Z",
+	"updatedAt": "2026-12-20T01:43:19.457Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T01:43:19.457Z",
+			"evidence": "Harness red at 5ec7148722 and green at 5e3f2f3de1 with both unchanged Reports test files. All eight tests passed."
 		},
 		{
 			"id": "siblings",
