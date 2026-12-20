@@ -1,3 +1,3 @@
-import { handleSearch } from './handleSearch';
+import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-export const GET = handleSearch;
+export const GET = createFactoryRouteHandler('SearchServerFactory');

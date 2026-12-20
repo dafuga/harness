@@ -125,6 +125,7 @@
 </script>
 
 <AppShell
+	{accountId}
 	pageScope={pageHeaders.includes(activePage) && Boolean(pageOverrides?.[activePage])}
 	{activePage}
 	{scope}
