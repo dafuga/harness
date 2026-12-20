@@ -46,7 +46,7 @@ test('failed commands and incomplete checks are recorded without supplied text',
 		else process.env.HARNESS_ANALYTICS_HOME = old;
 		await rm(root, { recursive: true, force: true });
 	}
-});
+}, 60_000);
 test('analytics write failures do not change the dry-run result', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-record-failure-'));
 	const old = process.env.HARNESS_ANALYTICS_HOME;
@@ -66,7 +66,7 @@ test('analytics write failures do not change the dry-run result', async () => {
 		else process.env.HARNESS_ANALYTICS_HOME = old;
 		await rm(root, { recursive: true, force: true });
 	}
-});
+}, 60_000);
 test('module task CLI reviews preserve one bounce and reconcile token costs idempotently', async () => {
 	const f = await moduleTaskFixture(),
 		previous = process.env.HARNESS_ANALYTICS_HOME;

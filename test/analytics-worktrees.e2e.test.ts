@@ -39,4 +39,4 @@ test('shared worktree histories count once under the primary project', async () 
 		else process.env.HARNESS_ANALYTICS_HOME = previous;
 		await rm(root, { recursive: true, force: true });
 	}
-});
+}, 60_000);

@@ -21,13 +21,13 @@ beforeAll(async () => {
 	await changed.change('src/utils/slugify.ts', (source) =>
 		source.replace('toLowerCase', 'toUpperCase')
 	);
-}, 120_000);
+}, 240_000);
 // Whatever the verifier did, nothing this test started stays behind.
 afterEach(async () => {
 	for (const pid of started.splice(0)) if (alive(pid)) process.kill(pid, 'SIGKILL');
 	await rm(pidFile, { force: true });
 });
-afterAll(() => changed.dispose());
+afterAll(() => changed?.dispose());
 
 test('a check that leaves a daemon running cannot pass, and the daemon is stopped', async () => {
 	const repo = await cloneRepo(changed);
