@@ -8,6 +8,7 @@
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView } from './hubHomeView.types';
 	import type { PersonalWorkspaceSnapshot } from './hubPersonalWorkspace.types';
@@ -121,7 +122,7 @@
 				layout="home"
 				id={ask.itemId}
 				title={ask.title}
-				project={ask.agentName}
+				project={formatProjectName(ask.agentName)}
 				status={models.get(ask.itemId) ?? ''}
 				open={(event) => answer(event, ask.itemId)}
 				action={{
@@ -151,7 +152,7 @@
 					layout="home"
 					id={row.key}
 					title={row.title}
-					project={row.project}
+					project={formatProjectName(row.project)}
 					status={row.computer || 'Running'}
 					tone="ok"
 					open={agents}

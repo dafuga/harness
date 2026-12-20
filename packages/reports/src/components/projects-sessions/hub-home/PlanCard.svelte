@@ -2,10 +2,11 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import StatusLabel from './StatusLabel.svelte';
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import type { planCard } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	let { card, open }: { card: ReturnType<typeof planCard>; open: (id: string) => void } = $props();
 	const plan = $derived(card.plan);
-	const project = $derived(plan.project?.trim());
+	const project = $derived(formatProjectName(plan.project));
 	const label = $derived([card.model?.trim(), card.status].filter(Boolean).join(' · '));
 	const progress = $derived(card.progress);
 	const secondary = $derived(

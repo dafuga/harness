@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { PersonalAgentSummary } from './personalAgents.types';
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import WayfinderMap from './WayfinderMap.svelte';
@@ -29,6 +30,7 @@
 		const end = space > limit / 2 ? space : boundary;
 		return text.slice(0, end).trimEnd() + '…';
 	});
+	const displayName = $derived(formatProjectName(agent.name) || agent.name);
 	const status = $derived(
 		source?.state === 'offline'
 			? 'offline'
@@ -45,11 +47,11 @@
 		<hx-span class="state-dot" data-tone={status === 'offline' ? 'offline' : agent.status.tone}
 		></hx-span>
 		{#if open}
-			<hx-button class="name" type="button" aria-label={'Details for ' + agent.name} onclick={open}
-				>{agent.name}</hx-button
+			<hx-button class="name" type="button" aria-label={'Details for ' + displayName} onclick={open}
+				>{displayName}</hx-button
 			>
 		{:else}
-			<hx-strong class="name">{agent.name}</hx-strong>
+			<hx-strong class="name">{displayName}</hx-strong>
 		{/if}
 		<hx-span class="badge" data-status={status}
 			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
@@ -80,7 +82,7 @@
 		<hx-button
 			type="button"
 			class="chat"
-			aria-label={'Open chat with ' + agent.name}
+			aria-label={'Open chat with ' + displayName}
 			onclick={(event) => chat?.(event.currentTarget)}
 			><hx-svg
 				viewBox="0 0 24 24"
