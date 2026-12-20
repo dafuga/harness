@@ -18,6 +18,17 @@
 		open?: () => void;
 		chat?: (trigger: HTMLElement) => void;
 	} = $props();
+	const activityId = $props.id();
+	let expanded = $state(false);
+	const preview = $derived.by(() => {
+		const text = agent.activity;
+		const limit = 88;
+		if (text.length <= limit) return text;
+		const boundary = new Intl.Segmenter().segment(text).containing(limit)?.index ?? limit;
+		const space = text.lastIndexOf(' ', boundary);
+		const end = space > limit / 2 ? space : boundary;
+		return text.slice(0, end).trimEnd() + '…';
+	});
 	const status = $derived(
 		source?.state === 'offline'
 			? 'offline'
@@ -40,25 +51,37 @@
 		{:else}
 			<hx-strong class="name">{agent.name}</hx-strong>
 		{/if}
-		{#if chat}
-			<hx-button
-				type="button"
-				class="chat"
-				aria-label={'Open chat with ' + agent.name}
-				onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
-			>
-		{/if}
-	</hx-div>
-	<hx-div class="meta">
 		<hx-span class="badge" data-status={status}
-			>{[source?.model, status].filter(Boolean).join(' · ')}</hx-span
+			>{source?.model ? source.model + ' · ' : ''}{status}</hx-span
 		>
-		{#if source?.machine || agent.followsLabel}<hx-span
-				>{source?.machine || agent.followsLabel}</hx-span
-			>{/if}
 	</hx-div>
-	{#if agent.activity}<hx-p>{agent.activity}</hx-p>{/if}
+	{#if agent.activity}
+		<hx-div>
+			<hx-p id={activityId}>{expanded ? agent.activity : preview}</hx-p>
+			{#if preview !== agent.activity}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-expanded={expanded}
+					aria-controls={activityId}
+					aria-label={(expanded ? 'Show less' : 'Show more') + ' activity for ' + agent.name}
+					onclick={() => (expanded = !expanded)}>{expanded ? 'Show less' : 'Show more'}</hx-button
+				>
+			{/if}
+		</hx-div>
+	{/if}
+	{#if source?.machine || agent.followsLabel}
+		<hx-span class="meta">{source?.machine || agent.followsLabel}</hx-span>
+	{/if}
 	{#if map}<WayfinderMap {map} />{/if}
+	{#if chat}
+		<hx-button
+			type="button"
+			class="chat"
+			aria-label={'Open chat with ' + agent.name}
+			onclick={(event) => chat?.(event.currentTarget)}>Open chat</hx-button
+		>
+	{/if}
 </hx-article>
 
 <style>
@@ -70,15 +93,11 @@
 	}
 	.top {
 		min-height: var(--hx-space-44);
-	}
-	.top,
-	.meta {
 		display: flex;
 		align-items: center;
 		gap: var(--hx-space-8);
 	}
 	.meta {
-		flex-wrap: wrap;
 		color: var(--oh-muted);
 		font-size: var(--hx-type-size-compact);
 	}
@@ -92,6 +111,7 @@
 		padding: 0;
 	}
 	.name {
+		margin-inline-end: auto;
 		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-semibold);
 		text-align: left;
@@ -103,15 +123,21 @@
 		border-radius: var(--hx-radius-round);
 	}
 	.chat {
-		margin-inline-start: auto;
-		flex: none;
+		justify-self: start;
 		padding-inline: var(--hx-space-16);
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line);
 	}
+	.toggle {
+		font-size: var(--hx-type-size-compact);
+		text-decoration: underline;
+	}
 	.badge {
+		max-inline-size: 60%;
+		text-align: center;
+		font-size: var(--hx-type-size-compact);
 		background: var(--oh-line);
 		border-radius: var(--hx-radius-pill);
 		padding: var(--hx-space-6) var(--hx-space-12);
