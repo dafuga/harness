@@ -1,0 +1,153 @@
+[
+	{
+		"id": "prepare-comparison:call",
+		"lane": "call",
+		"description": "Verify prepare-comparison returns declared outputs [comparison-targets, pickable-version-groups] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		],
+		"expectedOutputFields": [
+			"comparison-targets",
+			"pickable-version-groups"
+		]
+	},
+	{
+		"id": "prepare-comparison:call:previous-prototype",
+		"lane": "call",
+		"description": "Verify default left version is the previous prototype version and comparison-targets and pickable-version-groups are returned.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		],
+		"expectedOutputFields": [
+			"comparison-targets",
+			"pickable-version-groups"
+		]
+	},
+	{
+		"id": "prepare-comparison:call:live-environment-fallback",
+		"lane": "call",
+		"description": "Verify default left version falls back to another live non-off app environment with a different version when no previous prototype version exists.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		],
+		"expectedOutputFields": [
+			"comparison-targets",
+			"pickable-version-groups"
+		]
+	},
+	{
+		"id": "prepare-comparison:call:older-build-fallback",
+		"lane": "call",
+		"description": "Verify default left version falls back to an older build when no previous prototype version or different-version live environment exists.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		],
+		"expectedOutputFields": [
+			"comparison-targets",
+			"pickable-version-groups"
+		]
+	},
+	{
+		"id": "prepare-comparison:failure:same-version",
+		"lane": "failure",
+		"description": "Verify prepare-comparison fails with SAME_VERSION when both sides match the same version.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		]
+	},
+	{
+		"id": "prepare-comparison:failure:old-build-unavailable",
+		"lane": "failure",
+		"description": "Verify prepare-comparison fails with OLD_BUILD_UNAVAILABLE when no older build is available for the default left version.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		]
+	},
+	{
+		"id": "prepare-comparison:failure:page-not-in-version",
+		"lane": "failure",
+		"description": "Verify prepare-comparison fails with PAGE_NOT_IN_VERSION when the page is not in the chosen version.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		]
+	},
+	{
+		"id": "prepare-comparison:failure:unauthorized-access",
+		"lane": "failure",
+		"description": "Verify prepare-comparison fails with UNAUTHORIZED_ACCESS when access to the project or versions is unauthorized.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		]
+	},
+	{
+		"id": "prepare-comparison:failure:revision-conflict",
+		"lane": "failure",
+		"description": "Verify prepare-comparison fails with REVISION_CONFLICT when the supplied version revisions conflict.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"right-version",
+			"left-version-key",
+			"environments",
+			"builds",
+			"prototype-versions"
+		]
+	}
+]

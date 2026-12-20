@@ -1,0 +1,932 @@
+{
+	"prepare-comparison:call": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": "v2",
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			},
+			{
+				"key": "env-legacy",
+				"id": "env-legacy",
+				"name": "Legacy",
+				"type": "app",
+				"status": "off",
+				"version": "1.0.0",
+				"updatedAt": "2026-10-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			},
+			{
+				"key": "build-10",
+				"id": "build-10",
+				"version": "1.0.0",
+				"label": "Build 10",
+				"createdAt": "2026-10-19T09:00:00.000Z",
+				"revision": 1
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v1",
+				"id": "pv-1",
+				"version": "1.0.0",
+				"label": "Version 1",
+				"revision": 1,
+				"createdAt": "2026-10-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:call:previous-prototype": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": null,
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			},
+			{
+				"key": "env-legacy",
+				"id": "env-legacy",
+				"name": "Legacy",
+				"type": "app",
+				"status": "off",
+				"version": "1.0.0",
+				"updatedAt": "2026-10-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			},
+			{
+				"key": "build-10",
+				"id": "build-10",
+				"version": "1.0.0",
+				"label": "Build 10",
+				"createdAt": "2026-10-19T09:00:00.000Z",
+				"revision": 1
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v1",
+				"id": "pv-1",
+				"version": "1.0.0",
+				"label": "Version 1",
+				"revision": 1,
+				"createdAt": "2026-10-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:call:live-environment-fallback": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": null,
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.1.0",
+				"updatedAt": "2026-12-05T09:00:00.000Z"
+			},
+			{
+				"key": "env-legacy",
+				"id": "env-legacy",
+				"name": "Legacy",
+				"type": "app",
+				"status": "off",
+				"version": "1.0.0",
+				"updatedAt": "2026-10-01T09:00:00.000Z"
+			},
+			{
+				"key": "env-docs",
+				"id": "env-docs",
+				"name": "Docs",
+				"type": "docs",
+				"status": "live",
+				"version": "0.9.0",
+				"updatedAt": "2026-12-05T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			},
+			{
+				"key": "build-10",
+				"id": "build-10",
+				"version": "1.0.0",
+				"label": "Build 10",
+				"createdAt": "2026-10-19T09:00:00.000Z",
+				"revision": 1
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:call:older-build-fallback": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": null,
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "off",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			},
+			{
+				"key": "env-docs",
+				"id": "env-docs",
+				"name": "Docs",
+				"type": "docs",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-05T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-25",
+				"id": "build-25",
+				"version": "2.5.0",
+				"label": "Build 25",
+				"createdAt": "2026-12-01T09:00:00.000Z",
+				"revision": 2
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:failure:same-version": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": "v3",
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:failure:old-build-unavailable": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": null,
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "off",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:failure:page-not-in-version": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "billing",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings",
+				"billing"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": "v2",
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:failure:unauthorized-access": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": false,
+			"access": "denied",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": "v2",
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	},
+	"prepare-comparison:failure:revision-conflict": {
+		"project": {
+			"id": "project-acme",
+			"name": "Acme app",
+			"authorized": true,
+			"access": "granted",
+			"page": "home",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"right-version": {
+			"key": "v3",
+			"id": "pv-3",
+			"version": "3.0.0",
+			"label": "Version 3",
+			"kind": "prototype-version",
+			"revision": 3,
+			"createdAt": "2026-12-10T09:00:00.000Z",
+			"buildId": "build-30",
+			"environmentId": "env-prod",
+			"pages": [
+				"home",
+				"dashboard",
+				"settings"
+			]
+		},
+		"left-version-key": "v2",
+		"environments": [
+			{
+				"key": "env-prod",
+				"id": "env-prod",
+				"name": "Production",
+				"type": "app",
+				"status": "live",
+				"version": "3.0.0",
+				"updatedAt": "2026-12-10T09:00:00.000Z"
+			},
+			{
+				"key": "env-staging",
+				"id": "env-staging",
+				"name": "Staging",
+				"type": "app",
+				"status": "live",
+				"version": "2.0.0",
+				"updatedAt": "2026-12-01T09:00:00.000Z"
+			}
+		],
+		"builds": [
+			{
+				"key": "build-30",
+				"id": "build-30",
+				"version": "3.0.0",
+				"label": "Build 30",
+				"createdAt": "2026-12-09T09:00:00.000Z",
+				"revision": 3
+			},
+			{
+				"key": "build-20",
+				"id": "build-20",
+				"version": "2.0.0",
+				"label": "Build 20",
+				"createdAt": "2026-11-19T09:00:00.000Z",
+				"revision": 2
+			}
+		],
+		"prototype-versions": [
+			{
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 4,
+				"createdAt": "2026-12-10T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			},
+			{
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"createdAt": "2026-11-20T09:00:00.000Z",
+				"pages": [
+					"home",
+					"dashboard",
+					"settings"
+				]
+			}
+		]
+	}
+}
