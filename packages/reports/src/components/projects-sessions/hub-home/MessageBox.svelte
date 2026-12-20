@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	let {
-		value = $bindable(),
+		value = $bindable(''),
 		label,
 		placeholder,
 		action,
@@ -11,7 +11,12 @@
 		send,
 		children,
 		chat = false,
-		maxlength
+		maxlength,
+		disabled = false,
+		error,
+		status,
+		onCancel,
+		cancelLabel = 'Cancel'
 	}: {
 		value: string;
 		label: string;
@@ -22,15 +27,36 @@
 		children?: Snippet;
 		chat?: boolean;
 		maxlength?: number;
+		disabled?: boolean;
+		error?: string;
+		status?: string;
+		onCancel?: () => void;
+		cancelLabel?: string;
 	} = $props();
-	function submit(event: Event) {
+	let pending = $state(false);
+	let localError = $state('');
+	const busy = $derived(sending || pending);
+	const tooLong = $derived(maxlength !== undefined && value.trim().length > maxlength);
+	const canSubmit = $derived(!disabled && !busy && Boolean(value.trim()) && !tooLong);
+	const shownError = $derived(error || localError);
+
+	async function submit(event: Event) {
 		event.preventDefault();
-		if (value.trim() && !sending) void send();
+		if (!canSubmit) return;
+		localError = '';
+		pending = true;
+		try {
+			await send();
+		} catch {
+			localError = 'Message not confirmed. Check the conversation before trying again.';
+		} finally {
+			pending = false;
+		}
 	}
 	function key(event: KeyboardEvent) {
 		if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
 			if (event.repeat) event.preventDefault();
-			else submit(event);
+			else void submit(event);
 		}
 	}
 </script>
@@ -45,17 +71,32 @@
 		class:hp-chat-input={chat}
 		rows={chat ? 1 : 3}
 		aria-label={label}
+		aria-invalid={shownError ? 'true' : undefined}
 		placeholder={placeholder ?? label}
 		{maxlength}
-		disabled={sending}
+		disabled={disabled || busy}
 		bind:value
+		oninput={() => {
+			if (localError) localError = '';
+		}}
 		onkeydown={key}
 	></hx-textarea>
 	{@render children?.()}
-	<hx-button class:hp-chat-send={chat} type="submit" disabled={sending || !value.trim()}
-		>{sending ? 'Sending…' : action}</hx-button
+	{#if onCancel}
+		<hx-button class="hp-msg-cancel" type="button" disabled={disabled || busy} onclick={onCancel}
+			>{cancelLabel}</hx-button
+		>
+	{/if}
+	<hx-button class:hp-chat-send={chat} type="submit" disabled={!canSubmit}
+		>{busy ? 'Sending…' : action}</hx-button
 	>
 </hx-form>
+{#if shownError}
+	<hx-p class="hp-msg-feedback" role="alert">{shownError}</hx-p>
+{/if}
+{#if status}
+	<hx-p class="hp-msg-feedback hp-msg-status" role="status">{status}</hx-p>
+{/if}
 
 <style>
 	textarea {
@@ -65,30 +106,45 @@
 		resize: vertical;
 	}
 	textarea.hp-chat-input {
-		padding-block: 10px;
+		padding-block: var(--hx-space-10);
 	}
 	form:not(.hp-chat-compose) {
 		display: grid;
-		gap: 10px;
-		margin-block: 12px;
+		gap: var(--hx-space-10);
+		margin-block: var(--hx-space-12);
 	}
 	textarea:not(.hp-chat-input),
-	button:not(.hp-chat-send) {
+	button:not(.hp-chat-send),
+	.hp-msg-cancel {
 		font: inherit;
-		background: var(--oh-line, #31312e);
+		background: var(--hx-color-border);
 		color: inherit;
-		padding: 10px 16px;
-		border-radius: 20px;
+		padding: var(--hx-space-10) var(--hx-space-16);
+		border-radius: var(--hx-radius-sheet);
 		border: 0;
 		min-height: 44px;
 	}
-	button:not(.hp-chat-send) {
+	button:not(.hp-chat-send):not(.hp-msg-cancel) {
 		justify-self: start;
-		background: var(--oh-gold, #edc77a);
-		color: #191919;
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
+		cursor: pointer;
+	}
+	.hp-msg-cancel {
+		justify-self: start;
+		background: transparent;
+		border: var(--hx-border-thin) solid var(--hx-color-border);
 		cursor: pointer;
 	}
 	button:disabled {
-		opacity: 0.55;
+		opacity: var(--hx-opacity-disabled);
+	}
+	.hp-msg-feedback {
+		margin: var(--hx-space-6) var(--hx-space-12) 0;
+		font-size: var(--hx-type-size-xs);
+		overflow-wrap: anywhere;
+	}
+	.hp-msg-status {
+		color: var(--hx-color-text-muted);
 	}
 </style>
