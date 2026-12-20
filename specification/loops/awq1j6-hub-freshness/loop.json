@@ -2,7 +2,7 @@
 	"name": "awq1j6-hub-freshness",
 	"goal": "Show one accessible freshness label on cached Tasks across widths until current.",
 	"createdAt": "2026-12-20T02:38:37.555Z",
-	"updatedAt": "2026-12-20T02:44:49.198Z",
+	"updatedAt": "2026-12-20T03:08:39.384Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,17 +34,23 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:58:57.286Z",
+			"evidence": "14b9dcdb08 displays source.freshness once above the shared web workspace with a named status and no layout shift."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:59:09.042Z",
+			"evidence": "14b9dcdb08 passed the identical signed Tasks assertion from bcb605ae97. Full cache suite passed all three cases."
 		},
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:08:39.384Z",
+			"evidence": "siblings-644ad9b3-642f-421e-abdc-7ef66faeb315.json"
 		},
 		{
 			"id": "verify",
