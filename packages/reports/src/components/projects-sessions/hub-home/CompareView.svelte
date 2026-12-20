@@ -3,6 +3,7 @@
 <script lang="ts">
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
+	import StepList from './StepList.svelte';
 	import VersionPicker from './VersionPicker.svelte';
 	import {
 		COMPARE_SCREEN_SIZES,
@@ -166,14 +167,16 @@
 
 		{#if proj.commentProgress}
 			<hx-div class="cv-progress-wrap">
-				<hx-ol class="cvs" aria-label="Progress of this comment" data-part="StepList">
-					{#each proj.commentProgress.steps as step, index (index)}
-						<hx-li class:d={step.state === 'done'} class:now={step.state === 'now'} class:sp={step.state === 'now' && Boolean(step.spinning)} aria-current={step.state === 'now' ? 'step' : undefined}>
-							{#if step.state === 'done'}<HarnessIcon name="check" size={18} />{:else}<hx-span class="cv-ring" class:cv-spin={step.state === 'now' && Boolean(step.spinning)} aria-hidden="true"></hx-span>{/if}
-							<hx-span>{step.label}</hx-span>
-						</hx-li>
-					{/each}
-				</hx-ol>
+				<StepList
+					compact
+					label="Progress of this comment"
+					steps={proj.commentProgress.steps.map((step, index) => ({
+						id: String(index),
+						label: step.label,
+						status: step.state === 'now' ? 'current' as const : step.state,
+						spinning: step.spinning
+					}))}
+				/>
 				{#if showCompareBefore && proj.commentProgress.compareBeforeKey}
 					<hx-div class="cvbf">
 						<hx-button type="button" class="cv-btn" onclick={() => proj.commentProgress?.compareBeforeKey && p.onCompareBefore?.(proj.commentProgress.compareBeforeKey)}>
