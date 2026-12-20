@@ -14,7 +14,7 @@ import {
 import type { E2eDockerExecutor } from '../../../src/commands/execution-runtimes/e2e-runner/e2eRunner.types';
 
 const SAMPLE_DIGEST = 'b'.repeat(64);
-const SAMPLE_IMAGE = `ghcr.io/dafuga/harness-e2e:1.0.0@sha256:${SAMPLE_DIGEST}`;
+const SAMPLE_IMAGE = `ghcr.io/dafuga/harness-tester:1.0.0@sha256:${SAMPLE_DIGEST}`;
 
 function makeConfigJson() {
 	return {
@@ -115,7 +115,7 @@ test('runE2eContainerSuite pulls missing image, runs container, validates webm, 
 		}
 	};
 	try {
-		await writeFile(join(dir, 'harness.e2e.json'), JSON.stringify(makeConfigJson()));
+		await writeFile(join(dir, 'harness.tester.json'), JSON.stringify(makeConfigJson()));
 		const artifactsDir = join(dir, 'artifacts');
 		const result = await runE2eContainerSuite(
 			{ suite: 'web', cwd: dir, artifactsDir, taskId: 'yrbfwx' },

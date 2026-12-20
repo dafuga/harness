@@ -22,7 +22,7 @@ jobs:
   build-scan-push:
     runs-on: ubuntu-latest
     env:
-      IMAGE_NAME: ghcr.io/dafuga/harness-e2e
+      IMAGE_NAME: ghcr.io/dafuga/harness-tester
     steps:
       - name: Checkout
         uses: actions/checkout@v4

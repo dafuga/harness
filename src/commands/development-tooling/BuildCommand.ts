@@ -210,7 +210,7 @@ function registerSharedTests(test: Command) {
 	test
 		.command('e2e <kind>')
 		.description('Test a module, page, component or factory.')
-		.option('--suite <name>', 'Suite from harness.e2e.json')
+		.option('--suite <name>', 'Suite from harness.tester.json')
 		.option('--cases <file>', 'Reviewed contract-tester cases')
 		.option('--focus <selector>', 'Workspace Playwright spec or reviewed config selector')
 		.option('--profile <name>', 'Network profile')

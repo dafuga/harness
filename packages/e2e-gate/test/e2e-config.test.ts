@@ -17,7 +17,7 @@ const SAMPLE_DIGEST = 'a'.repeat(64);
 function makeValidConfig() {
 	return {
 		version: 1 as const,
-		image: `ghcr.io/dafuga/harness-e2e:1.0.0@sha256:${SAMPLE_DIGEST}`,
+		image: `ghcr.io/dafuga/harness-tester:1.0.0@sha256:${SAMPLE_DIGEST}`,
 		browsers: ['chromium', 'webkit'] as const,
 		targets: {
 			allowed: {
@@ -54,7 +54,7 @@ function makeValidConfig() {
 	};
 }
 
-test('accepts a valid harness.e2e.json and applies defaults', () => {
+test('accepts a valid harness.tester.json and applies defaults', () => {
 	const config = parseE2eConfig(makeValidConfig());
 	expect(config.resources).toEqual({
 		cpus: 2,
@@ -76,13 +76,13 @@ test('accepts a valid harness.e2e.json and applies defaults', () => {
 });
 
 test('enforces pinned image references and rejects :latest', () => {
-	expect(isDigestPinnedImage(`ghcr.io/dafuga/harness-e2e:1.0.0@sha256:${SAMPLE_DIGEST}`)).toBe(
+	expect(isDigestPinnedImage(`ghcr.io/dafuga/harness-tester:1.0.0@sha256:${SAMPLE_DIGEST}`)).toBe(
 		true
 	);
-	expect(isPinnedImageReference('ghcr.io/dafuga/harness-e2e:1.2.3')).toBe(true);
-	expect(isPinnedImageReference('ghcr.io/dafuga/harness-e2e:latest')).toBe(false);
-	expect(isPinnedImageReference('ghcr.io/dafuga/harness-e2e')).toBe(false);
-	const bad = { ...makeValidConfig(), image: 'ghcr.io/dafuga/harness-e2e:latest' };
+	expect(isPinnedImageReference('ghcr.io/dafuga/harness-tester:1.2.3')).toBe(true);
+	expect(isPinnedImageReference('ghcr.io/dafuga/harness-tester:latest')).toBe(false);
+	expect(isPinnedImageReference('ghcr.io/dafuga/harness-tester')).toBe(false);
+	const bad = { ...makeValidConfig(), image: 'ghcr.io/dafuga/harness-tester:latest' };
 	expect(validateE2eConfig(bad).ok).toBe(false);
 });
 
@@ -143,10 +143,10 @@ test('rejects invalid suite and credential configurations', () => {
 	expect(validateE2eConfig(badReadyUrl).ok).toBe(false);
 });
 
-test('loads and validates harness.e2e.json from disk', async () => {
+test('loads and validates harness.tester.json from disk', async () => {
 	const dir = await mkdtemp(join(tmpdir(), 'harness-e2e-config-'));
 	try {
-		const filePath = join(dir, 'harness.e2e.json');
+		const filePath = join(dir, 'harness.tester.json');
 		await writeFile(filePath, JSON.stringify(makeValidConfig(), null, 2));
 		const loaded = await loadE2eConfigFile(filePath);
 		expect(loaded.version).toBe(1);

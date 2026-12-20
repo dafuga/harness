@@ -75,13 +75,13 @@ test('runBudgetCli evaluates baselines and writes report artifacts', async () =>
 test('runEntrypointCli starts gate, runs suite with proxy env, and writes run-summary.json', async () => {
 	const dir = await mkdtemp(join(tmpdir(), 'harness-e2e-entry-'));
 	try {
-		const configPath = join(dir, 'harness.e2e.json');
+		const configPath = join(dir, 'harness.tester.json');
 		const artifactsDir = join(dir, 'artifacts');
 		await writeFile(
 			configPath,
 			JSON.stringify({
 				version: 1,
-				image: 'ghcr.io/dafuga/harness-e2e:1.0.0',
+				image: 'ghcr.io/dafuga/harness-tester:1.0.0',
 				targets: { allowed: { local: 'http://127.0.0.1:3323' } },
 				suites: {
 					smoke: {

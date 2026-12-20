@@ -3,7 +3,7 @@ import type { E2eConfig, E2eConfigInput, E2eConfigValidationResult } from './E2e
 import { E2eConfigError } from './E2eConfigError';
 import { e2eConfigSchema } from './e2eConfigSchema';
 
-/** Validate a candidate object against the harness.e2e.json v1 schema. */
+/** Validate a candidate object against the harness.tester.json v1 schema. */
 export function validateE2eConfig(input: E2eConfigInput): E2eConfigValidationResult {
 	const parsed = e2eConfigSchema.safeParse(input);
 	if (parsed.success) {
@@ -23,10 +23,10 @@ export function parseE2eConfig(input: E2eConfigInput): E2eConfig {
 	const result = validateE2eConfig(input);
 	if (result.ok) return result.config;
 	const detail = result.issues.map((issue) => `${issue.path}: ${issue.message}`).join('; ');
-	throw new E2eConfigError(`Invalid harness.e2e.json: ${detail}`);
+	throw new E2eConfigError(`Invalid harness.tester.json: ${detail}`);
 }
 
-/** Read and validate a harness.e2e.json file from disk. */
+/** Read and validate a harness.tester.json file from disk. */
 export async function loadE2eConfigFile(filePath: string): Promise<E2eConfig> {
 	const raw = await readFile(filePath, 'utf8');
 	let json: E2eConfigInput;

@@ -12,7 +12,7 @@ import {
 } from '../../packages/e2e-gate/src';
 import type { SharedCheck } from './sharedCheck.types';
 
-/** Build a cache-keyed SharedCheck for a containerized suite in harness.e2e.json. */
+/** Build a cache-keyed SharedCheck for a containerized suite in harness.tester.json. */
 export async function planContainerE2eCheck(
 	repoDir: string,
 	suiteName: string,
@@ -20,7 +20,7 @@ export async function planContainerE2eCheck(
 	seedOverride?: number,
 	kind = 'module'
 ): Promise<SharedCheck | null> {
-	const config = await loadE2eConfigFile(join(repoDir, 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(join(repoDir, 'harness.tester.json'));
 	return containerCheck(config, suiteName, kind, profileOverride, seedOverride);
 }
 
@@ -144,7 +144,7 @@ export async function runTestFactoryE2e(
 		return runContractTester(['--experimental', options.cases, '--workers', '1']);
 	}
 	const suite = options.suite!;
-	const config = await loadE2eConfigFile(join(process.cwd(), 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(join(process.cwd(), 'harness.tester.json'));
 	if (!Object.hasOwn(config.suites, suite)) throw new Error('Unknown E2E suite: ' + suite);
 	const runtime = config.suites[suite].runtime;
 	const check = containerCheck(

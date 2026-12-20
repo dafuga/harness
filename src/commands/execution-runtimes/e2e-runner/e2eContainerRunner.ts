@@ -135,7 +135,7 @@ function resolveSuiteOverrides(config: E2eConfig, options: E2eRunOptions) {
 
 async function prepareContainerLaunch(options: E2eRunOptions) {
 	const cwd = resolve(options.cwd ?? process.cwd());
-	const configPath = resolve(cwd, options.configPath ?? 'harness.e2e.json');
+	const configPath = resolve(cwd, options.configPath ?? 'harness.tester.json');
 	const config = await loadE2eConfigFile(configPath);
 	const suite = config.suites[options.suite];
 	if (!suite) throw new ExpectedCliError(`Unknown E2E suite "${options.suite}" in ${configPath}.`);
@@ -167,7 +167,7 @@ async function prepareContainerLaunch(options: E2eRunOptions) {
 	return { config, suite, containerName, artifactsDir, secretEnvFile, dockerArgs };
 }
 
-/** Run one containerized E2E suite from harness.e2e.json with hardened flags and cleanup. */
+/** Run one containerized E2E suite from harness.tester.json with hardened flags and cleanup. */
 export async function runE2eContainerSuite(
 	options: E2eRunOptions,
 	executor: E2eDockerExecutor = createCliDockerExecutor(),

@@ -27,9 +27,9 @@ export class E2eCommand {
 	private registerRun(e2e: Command): void {
 		e2e
 			.command('run')
-			.description('Run a configured E2E suite from harness.e2e.json.')
-			.requiredOption('--suite <name>', 'Suite name declared in harness.e2e.json')
-			.option('--config <path>', 'Path to harness.e2e.json', 'harness.e2e.json')
+			.description('Run a configured E2E suite from harness.tester.json.')
+			.requiredOption('--suite <name>', 'Suite name declared in harness.tester.json')
+			.option('--config <path>', 'Path to harness.tester.json', 'harness.tester.json')
 			.option(
 				'--profile <profile>',
 				'Network profile override (good-lte|bad-lte|3g|flaky|offline|dead-zone)'
@@ -60,12 +60,12 @@ export class E2eCommand {
 	private registerValidate(e2e: Command): void {
 		e2e
 			.command('validate')
-			.description('Validate harness.e2e.json without running any containers.')
-			.option('--config <path>', 'Path to harness.e2e.json', 'harness.e2e.json')
+			.description('Validate harness.tester.json without running any containers.')
+			.option('--config <path>', 'Path to harness.tester.json', 'harness.tester.json')
 			.action(async (opts: { config: string }) => {
 				const config = await loadE2eConfigFile(resolve(process.cwd(), opts.config));
 				console.log(
-					`Valid harness.e2e.json (image=${config.image}, suites=${Object.keys(config.suites).join(',')})`
+					`Valid harness.tester.json (image=${config.image}, suites=${Object.keys(config.suites).join(',')})`
 				);
 			});
 	}

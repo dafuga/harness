@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"image": "ghcr.io/dafuga/harness-e2e:1.0.0",
+	"image": "ghcr.io/dafuga/harness-tester:1.0.0",
 	"browsers": ["chromium"],
 	"resources": {
 		"cpus": 2,

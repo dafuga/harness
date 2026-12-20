@@ -200,8 +200,8 @@ async function selectedPlan(
 		.filter(({ status }) => status !== 'removed')
 		.map(({ path }) => path);
 	const headPaths = new Set(head.entries.map(({ path }) => path));
-	const suites = headPaths.has('harness.e2e.json')
-		? parseE2eConfig(JSON.parse(await head.tree!.read('harness.e2e.json')))
+	const suites = headPaths.has('harness.tester.json')
+		? parseE2eConfig(JSON.parse(await head.tree!.read('harness.tester.json')))
 		: undefined;
 	return {
 		mode: 'focused',

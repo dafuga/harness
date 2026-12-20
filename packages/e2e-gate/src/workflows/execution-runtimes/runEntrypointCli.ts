@@ -65,7 +65,7 @@ function buildSuiteEnv(
 }
 
 async function resolveSettings(envMap: Record<string, string | undefined>) {
-	const configPath = envMap.HARNESS_E2E_CONFIG ?? 'harness.e2e.json';
+	const configPath = envMap.HARNESS_E2E_CONFIG ?? 'harness.tester.json';
 	const config = await loadE2eConfigFile(configPath);
 	const suiteName = envMap.HARNESS_E2E_SUITE ?? Object.keys(config.suites)[0];
 	const suite = config.suites[suiteName];

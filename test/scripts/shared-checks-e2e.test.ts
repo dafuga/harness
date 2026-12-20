@@ -11,8 +11,8 @@ import {
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-test('root harness.e2e.json validates and declares container + macOS suites', async () => {
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+test('root harness.tester.json validates and declares container + macOS suites', async () => {
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	expect(config.version).toBe(1);
 	expect(config.suites['reports-web']?.runtime).toBe('container');
 	expect(config.suites['desktop-electron']?.runtime).toBe('macos-vm');
@@ -31,7 +31,7 @@ test('planContainerE2eCheck plans container suites, rejects macOS suites, and ke
 	const altSeed = await planContainerE2eCheck(REPO_ROOT, 'reports-web', 'good-lte', 2);
 	const altImage = {
 		...check!,
-		e2eContainer: { ...check!.e2eContainer!, image: 'ghcr.io/dafuga/harness-e2e:2.0.0' }
+		e2eContainer: { ...check!.e2eContainer!, image: 'ghcr.io/dafuga/harness-tester:2.0.0' }
 	};
 	expect(checkKey(check!)).not.toBe(checkKey(altProfile!));
 	expect(checkKey(check!)).not.toBe(checkKey(altSeed!));
@@ -65,7 +65,7 @@ test.each(['module', 'page', 'factory', 'component'])(
 );
 test('Mac suites never use the Linux runner and ambiguous configuration cannot widen a focused command', async () => {
 	const { runTestFactoryE2e } = await import('../../scripts/shared-checks/e2eContainerPlan');
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	const match = () => configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e');
 	expect(match()?.e2eContainer?.suite).toBe('hub-web');
 	expect(configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e --filter one')).toBeNull();
@@ -103,7 +103,7 @@ test('containerized browser checks can use the NUC when MB2 is unavailable', asy
 	const place = () =>
 		testFactoryPlacement({ mode: 'focused', checks: [check] }, 'harbor-mbp-2', placement);
 	expect(place()?.partKey).toBe('packages/hub');
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	const command = 'bun x playwright test tests/a.spec.ts';
 	const spec = configuredSuiteCheck(config, 'packages/hub', command)!;
 	const focused = { mode: 'focused' as const, checks: [spec] };
@@ -141,7 +141,7 @@ test('direct container runs require a trusted web worker even on dedicated Linux
 });
 
 test('focused Playwright plans keep the exact spec, configuration and cache identity', async () => {
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	const plan = (suffix: string) =>
 		configuredSuiteCheck(config, 'packages/reports', 'bun x playwright test ' + suffix);
 	const prefix = '--config src/configs/development-tooling/shellPlaywrightConfig.ts ';
@@ -188,7 +188,7 @@ test('the guest reads an isolated focused config and the original suite remains 
 		const args = ['bun', 'x', 'playwright', 'test', focus];
 		expect(guest.suites['hub-web'].command.slice(-5)).toEqual(args);
 		expect(guest.suites['hub-web'].command).toContain('packages/hub');
-		const original = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+		const original = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 		expect(original.suites['hub-web'].command).not.toContain(focus);
 		expect(guest.suites['reports-web']).toEqual(original.suites['reports-web']);
 	});
@@ -197,7 +197,7 @@ test('the guest reads an isolated focused config and the original suite remains 
 test('entity preview retains only its reviewed Reports environment and config', async () => {
 	const { focusedPlaywright } =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs');
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	const focus = '--config test/entityPreviewPlaywright.ts test/entity-preview.spec.ts';
 	const plan = (prefix: string) =>
 		configuredSuiteCheck(config, 'packages/reports', prefix + 'bun x playwright test ' + focus);

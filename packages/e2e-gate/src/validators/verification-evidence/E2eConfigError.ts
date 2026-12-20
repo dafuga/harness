@@ -1,4 +1,4 @@
-/** Error thrown when a harness.e2e.json file cannot be parsed or fails validation. */
+/** Error thrown when a harness.tester.json file cannot be parsed or fails validation. */
 export class E2eConfigError extends Error {
 	constructor(message: string) {
 		super(message);
