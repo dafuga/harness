@@ -158,14 +158,13 @@ function keepOwnedEntry(side: RevisionSide, entry: UncertainNode, context: Owned
 	if (!entry.node.startsWith('file:')) return true;
 	const reference = findUncertainReference(side, entry);
 	if (!reference || reference.via === 'import') return true;
-	if (reference.via === 'http') return false;
 	if (context.nodes.has(entry.node)) return true;
+	if (reference.via === 'http') return false;
 	if (reference.via === 'url') {
 		const target = relativeTarget(side, entry);
 		return target === undefined || context.paths.some((path) => matchesTarget(path, target));
 	}
-	if (reference.via === 'dynamic-import')
-		return dynamicMayReach(entry.node.slice(5), entry.detail, context.paths);
+	// An expression can resolve outside its literal prefix, even with a unique file owner.
 	return true;
 }
 
@@ -180,20 +179,6 @@ function findUncertainReference(
 		);
 }
 
-function dynamicMayReach(file: string, detail: string, paths: readonly string[]): boolean {
-	const body = detail.replace(/^import\s*\(\s*(?:\/\*[\s\S]*?\*\/\s*)?/, '');
-	const match = /^['"`](\.\.?\/[^'"`$]*)/.exec(body);
-	if (match?.[1]) {
-		const raw = match[1];
-		const spec =
-			!raw.endsWith('/') && body.slice(match[0].length).startsWith('${') ? posix.dirname(raw) : raw;
-		const target = normalizeWithinRepo(file, spec);
-		if (target && paths.some((path) => matchesTarget(path, target))) return true;
-	}
-	return [...body.matchAll(/['"`]([^'"`${}\s]+\/[^'"`${}\s]+)['"`]/g)].some((m) =>
-		paths.some((path) => matchesSegment(path, m[1]!.replace(/^\.?\//, '').replace(/\/$/, '')))
-	);
-}
 function normalizeWithinRepo(file: string, spec: string): string | undefined {
 	const target = posix.normalize(posix.join(posix.dirname(file), spec)).replace(/\/$/, '');
 	return target === '..' || target.startsWith('../') ? undefined : target;
@@ -205,9 +190,6 @@ function matchesTarget(path: string, target: string): boolean {
 		path.startsWith(`${target}.`) ||
 		target.startsWith(`${path}/`)
 	);
-}
-function matchesSegment(path: string, seg: string): boolean {
-	return seg.length > 0 && (path === seg || path.endsWith(`/${seg}`) || path.includes(`/${seg}/`));
 }
 function relativeTarget(
 	side: RevisionSide,
