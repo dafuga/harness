@@ -101,6 +101,12 @@ jobs:
         run: |
           BASE="${BASE:-$(git rev-parse HEAD^)}"
           xvfb-run -a bun run check --commit "$COMMIT" --ci-base "$BASE" --json > shared-check-result.json
+      - name: Summarize the focused receipt
+        if: ${{ !cancelled() }}
+        run: |
+          if test -s shared-check-result.json; then
+            jq -r '"Recorded checks \(.checks | length) • executed \([.checks[] | select(.source == "executed")] | length) • check minutes \(.elapsedMs / 600 | round / 100)"' shared-check-result.json >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Keep the exact-tree check receipt
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

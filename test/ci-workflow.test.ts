@@ -156,3 +156,27 @@ test('only shared infrastructure widens a PR, while main and nightly run the com
 		'contains(fromJSON(\'["push","schedule","workflow_dispatch"]\'), github.event.workflow_run.event)'
 	);
 });
+
+test('PR summaries distinguish executed checks from reused evidence and convert milliseconds to minutes', async () => {
+	await withTempDir('pr-receipt-', (cwd) => {
+		const script = verify
+			.split('      - name: Summarize the focused receipt')[1]
+			.split('        run: |\n')[1]
+			.split('      - name:')[0];
+		const summary = join(cwd, 'summary');
+		writeFileSync(
+			join(cwd, 'shared-check-result.json'),
+			JSON.stringify({
+				checks: [{ source: 'executed' }, { source: 'shared-cache' }],
+				elapsedMs: 91500
+			})
+		);
+		execFileSync('bash', ['-ec', script], {
+			cwd,
+			env: { ...process.env, GITHUB_STEP_SUMMARY: summary }
+		});
+		expect(readFileSync(summary, 'utf8').trim()).toBe(
+			'Recorded checks 2 • executed 1 • check minutes 1.53'
+		);
+	});
+});
