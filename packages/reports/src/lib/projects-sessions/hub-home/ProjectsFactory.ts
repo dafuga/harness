@@ -1,10 +1,9 @@
 import { measurements } from './ProjectsFactory.types';
 import { initialProjectPlans } from './PlansFactory';
 import { mergeProjects } from './prototypeReview';
-import type { PrototypeImportSummary } from './prototypeReview.types';
+import type { Review, PrototypeImportSummary } from './prototypeReview.types';
 export { mergeProjects, importSelection } from './prototypeReview';
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
-import type { Review } from './prototypeReview.types';
 import type {
 	ExplorerUiPartSummary,
 	LiveProjectPartsSnapshot
@@ -126,14 +125,14 @@ function baseChoices(view: HomeView, catalog: boolean) {
 	const linked: { id: string; name: string }[] =
 		(view.native ? view.native.projects : view.projects) ?? [];
 	const names = new Set(linked.map((row) => row.name.trim().toLowerCase()));
-	if (catalog) names.add('harness');
+
 	const overview = view.overview?.status === 'ready' ? view.overview : view.trackerProjects;
 	const cards = overview?.projects ?? [];
 	const work = new Map(cards.map((card) => [card.agent, card.counts]));
 	const directory =
 		view.projectDirectory ??
 		cards.map(({ agent, state }) => ({ name: agent, state, needsYou: undefined }));
-	const rows = [
+	return [
 		...(catalog
 			? [{ key: 'catalog', label: 'Harness', project: undefined, tracker: undefined }]
 			: []),
@@ -146,21 +145,24 @@ function baseChoices(view: HomeView, catalog: boolean) {
 			project,
 			tracker: undefined
 		})),
-		...directory.map((row) => ({
-			key: 'tracker:' + row.name,
-			project: undefined,
-			label: names.has(row.name.trim().toLowerCase()) ? row.name + ' · Tracker' : row.name,
-			tracker: { ...row, counts: work.get(row.name) }
-		}))
+		...directory
+			.filter((row) => !catalog || row.name.trim().toLowerCase() !== 'harness')
+			.map((row) => ({
+				key: 'tracker:' + row.name,
+				project: undefined,
+				label: names.has(row.name.trim().toLowerCase()) ? row.name + ' · Tracker' : row.name,
+				tracker: { ...row, counts: work.get(row.name) }
+			}))
 	];
-	return rows;
 }
 export function projectChoices(
 	view: HomeView,
 	catalog: boolean,
 	imports: PrototypeImportSummary[] = []
 ) {
-	const rows = baseChoices(view, catalog);
+	const rows = Array.from(
+		new Map(baseChoices(view, catalog).map((row) => [row.key, row])).values()
+	);
 	const plans = initialProjectPlans(imports);
 	const merged = mergeProjects(
 		rows.map((row) => ({ id: row.key, name: row.label })),
@@ -170,11 +172,14 @@ export function projectChoices(
 		merged.map((row) => [row.id, plans.find((p) => p.prototype.project === row.imported?.project)])
 	);
 	return [
-		...rows,
+		...rows.filter((row) => !row.tracker || attached.has(row.key)),
 		...merged
 			.filter((row) => !row.isBase)
 			.map((row) => ({ key: row.id, label: row.name, tracker: undefined, project: undefined }))
-	].map((row) => ({ ...row, initial: attached.get(row.key) }));
+	].map((row) => {
+		const initial = attached.get(row.key);
+		return { ...row, label: initial?.prototype.name ?? row.label, initial };
+	});
 }
 
 export function partCounts(parts: ProjectPart[]) {
