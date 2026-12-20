@@ -1,0 +1,121 @@
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, expect, test } from 'vitest';
+import {
+	readPageSpeedBudgets,
+	readPageSpeedHistoryRows,
+	readPageSpeedMeasures
+} from '../../src/lib/explorer/readPageSpeedMeasures';
+
+const tempDirs: string[] = [];
+const SHA_A = 'a'.repeat(40);
+const SHA_B = 'b'.repeat(40);
+
+function makeTempDir(): string {
+	const dir = mkdtempSync(join(tmpdir(), 'pagespeed-reader-'));
+	tempDirs.push(dir);
+	return dir;
+}
+
+function historyLine(overrides: Record<string, unknown> = {}): string {
+	return JSON.stringify({
+		version: 1,
+		runId: 'run-1',
+		commit: SHA_A,
+		pageId: 'ProjectsPage',
+		device: 'desktop',
+		width: 1440,
+		height: 900,
+		recordedAt: '2026-12-20T12:00:00Z',
+		ttfbMs: 120,
+		fcpMs: 700,
+		lcpMs: 2800,
+		interactionMs: 50,
+		calls: [{ kind: 'factory', name: 'Projects.list', durationMs: 90 }],
+		transferBytes: 420_000,
+		decodedBytes: 900_000,
+		requestCount: 22,
+		...overrides
+	});
+}
+
+afterEach(() => {
+	while (tempDirs.length) rmSync(tempDirs.pop()!, { recursive: true, force: true });
+});
+
+test('reads valid history JSONL and budgets JSON and computes exceeded warnings', () => {
+	const dir = makeTempDir();
+	const budgetsFile = join(dir, 'budgets.json');
+	writeFileSync(
+		join(dir, 'run-1.jsonl'),
+		[
+			historyLine({ commit: SHA_A, recordedAt: '2026-12-20T10:00:00Z', transferBytes: 300_000 }),
+			historyLine({ commit: SHA_B, recordedAt: '2026-12-20T12:00:00Z', transferBytes: 420_000 }),
+			'not-json'
+		].join('\n')
+	);
+	writeFileSync(
+		budgetsFile,
+		JSON.stringify({
+			ProjectsPage: { transferBytes: 350_000, lcpMs: 2500, invalid: 'ignored', ttfbMs: -5 }
+		})
+	);
+	const result = readPageSpeedMeasures({ historyDir: dir, budgetsFile });
+	const page = result.get('ProjectsPage')!;
+	expect(page.history?.map((p) => p.commit)).toEqual([SHA_A, SHA_B]);
+	expect(page.budgets).toEqual({ transferBytes: 350_000, lcpMs: 2500 });
+	expect(page.warnings?.map((w) => w.metric)).toEqual(['transferBytes', 'lcpMs']);
+});
+
+test('returns empty results when directory or budget file is missing or corrupt', () => {
+	const dir = makeTempDir();
+	expect(readPageSpeedHistoryRows({ historyDir: join(dir, 'missing') })).toEqual([]);
+	expect(readPageSpeedBudgets(join(dir, 'missing.json')).size).toBe(0);
+	const corrupt = join(dir, 'bad.json');
+	writeFileSync(corrupt, '{bad');
+	expect(readPageSpeedBudgets(corrupt).size).toBe(0);
+});
+
+test('refuses symlinked history directories, JSONL files and budget files', () => {
+	const real = makeTempDir();
+	const outside = makeTempDir();
+	const realJsonl = join(outside, 'a.jsonl');
+	const realBudgets = join(outside, 'b.json');
+	writeFileSync(realJsonl, historyLine());
+	writeFileSync(realBudgets, JSON.stringify({ ProjectsPage: { transferBytes: 100 } }));
+	const linkDir = join(real, 'link-dir');
+	symlinkSync(outside, linkDir);
+	symlinkSync(realJsonl, join(real, 'link.jsonl'));
+	const linkBudgets = join(real, 'link-budgets.json');
+	symlinkSync(realBudgets, linkBudgets);
+	expect(readPageSpeedHistoryRows({ historyDir: linkDir })).toEqual([]);
+	expect(readPageSpeedHistoryRows({ historyDir: real })).toEqual([]);
+	expect(readPageSpeedBudgets(linkBudgets).size).toBe(0);
+});
+
+test('enforces per-file and cumulative byte limits before reading oversized files', () => {
+	const dir = makeTempDir();
+	const small = historyLine({ commit: SHA_A, recordedAt: '2026-12-20T10:00:00Z' });
+	const second = historyLine({ commit: SHA_B, recordedAt: '2026-12-20T11:00:00Z' });
+	writeFileSync(join(dir, '01.jsonl'), small);
+	writeFileSync(join(dir, '02.jsonl'), second);
+	writeFileSync(join(dir, '03-big.jsonl'), second.repeat(4));
+	const limited = readPageSpeedHistoryRows({
+		historyDir: dir,
+		maxFileBytes: Buffer.byteLength(small) + 10,
+		maxTotalBytes: Buffer.byteLength(small) + Buffer.byteLength(second) + 5
+	});
+	expect(limited.map((r) => r.commit)).toEqual([SHA_A, SHA_B]);
+});
+
+test('strips prototype pollution keys from budget files', () => {
+	const dir = makeTempDir();
+	const file = join(dir, 'budgets.json');
+	writeFileSync(
+		file,
+		'{"__proto__":{"transferBytes":1},"constructor":{"transferBytes":1},"Safe":{"transferBytes":100}}'
+	);
+	const budgets = readPageSpeedBudgets(file);
+	expect([...budgets.keys()]).toEqual(['Safe']);
+});
