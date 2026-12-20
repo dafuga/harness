@@ -1,0 +1,36 @@
+{
+	"read-or-append-sealed-data:call": {
+		"validatedRequest": {
+			"actor": "sync-client-1",
+			"accountId": "acct_12345",
+			"authorizedScope": "sync:read-write",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"method": "POST",
+			"syncPath": "/sync/v1/changes",
+			"sealedChange": {
+				"changeId": "chg_001",
+				"hash": "sealed-hash-abc123",
+				"predecessor": "prev-hash-000"
+			},
+			"sinceOrder": 42,
+			"expectedPredecessor": "prev-hash-000"
+		}
+	},
+	"read-or-append-sealed-data:failure": {
+		"validatedRequest": {
+			"actor": "sync-client-1",
+			"accountId": "acct_12345",
+			"authorizedScope": "sync:read-write",
+			"correlationId": "corr-9f8e7d6c-1234-4abc-9def-0123456789ab",
+			"method": "POST",
+			"syncPath": "/sync/v1/changes",
+			"sealedChange": {
+				"changeId": "chg_002",
+				"hash": "sealed-hash-def456",
+				"predecessor": "prev-hash-999"
+			},
+			"sinceOrder": 42,
+			"expectedPredecessor": "prev-hash-000"
+		}
+	}
+}

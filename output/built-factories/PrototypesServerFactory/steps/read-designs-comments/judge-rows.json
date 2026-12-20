@@ -1,0 +1,30 @@
+[
+	{
+		"id": "read-designs-comments:call",
+		"lane": "call",
+		"description": "Verify read-designs-comments returns declared outputs [existingDesignVersions, existingComments] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedRequest",
+			"designReadReceipt",
+			"commentReadReceipt"
+		],
+		"expectedOutputFields": [
+			"existingDesignVersions",
+			"existingComments"
+		]
+	},
+	{
+		"id": "read-designs-comments:failure",
+		"lane": "failure",
+		"description": "Verify read-designs-comments honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedRequest",
+			"designReadReceipt",
+			"commentReadReceipt"
+		]
+	}
+]

@@ -1,0 +1,48 @@
+{
+	"route-to-right-factory:call": {
+		"actor": {
+			"id": "actor-1"
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"rateLimitConfirmed": true
+	},
+	"route-to-right-factory:call-refused": {
+		"actor": {
+			"id": "actor-1"
+		},
+		"authorizedScope": "resource:write",
+		"correlationId": "corr-123",
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"rateLimitConfirmed": true
+	},
+	"route-to-right-factory:failure": {
+		"actor": {
+			"id": "actor-1"
+		},
+		"authorizedScope": "resource:read",
+		"correlationId": "corr-123",
+		"validatedRequest": {
+			"operation": "readResource",
+			"resourceId": "resource-123",
+			"scope": "resource:read",
+			"correlationId": "corr-123",
+			"actorId": "actor-1"
+		},
+		"rateLimitConfirmed": true,
+		"limitStoreDown": true
+	}
+}

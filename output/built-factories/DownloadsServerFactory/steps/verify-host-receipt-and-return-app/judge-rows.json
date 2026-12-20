@@ -1,0 +1,49 @@
+[
+	{
+		"id": "verify-host-receipt-and-return-app:call",
+		"lane": "call",
+		"description": "Verify verify-host-receipt-and-return-app returns declared outputs [app] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"downloadIntent",
+			"hostReceipt"
+		],
+		"expectedOutputFields": [
+			"app"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-return-app:failure",
+		"lane": "failure",
+		"description": "Verify verify-host-receipt-and-return-app honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"downloadIntent",
+			"hostReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-return-app:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, not-found, denied].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"downloadIntent",
+			"hostReceipt"
+		]
+	},
+	{
+		"id": "verify-host-receipt-and-return-app:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against DownloadsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"downloadIntent",
+			"hostReceipt"
+		]
+	}
+]

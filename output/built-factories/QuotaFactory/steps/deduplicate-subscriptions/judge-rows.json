@@ -1,0 +1,25 @@
+[
+	{
+		"id": "deduplicate-subscriptions:call",
+		"lane": "call",
+		"description": "Verify deduplicate-subscriptions returns declared outputs [deduplicated-readings] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"readings"
+		],
+		"expectedOutputFields": [
+			"deduplicated-readings"
+		]
+	},
+	{
+		"id": "deduplicate-subscriptions:failure",
+		"lane": "failure",
+		"description": "Verify deduplicate-subscriptions honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"readings"
+		]
+	}
+]

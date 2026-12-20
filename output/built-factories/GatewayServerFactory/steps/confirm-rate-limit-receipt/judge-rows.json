@@ -1,0 +1,33 @@
+[
+	{
+		"id": "confirm-rate-limit-receipt:call",
+		"lane": "call",
+		"description": "Verify confirm-rate-limit-receipt returns declared outputs [rateLimitConfirmed] for valid inputs with a matching trusted rateLimitHostReceipt for rateLimitIntent and correlationId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"rateLimitIntent",
+			"rateLimitHostReceipt"
+		],
+		"expectedOutputFields": [
+			"rateLimitConfirmed"
+		]
+	},
+	{
+		"id": "confirm-rate-limit-receipt:failure",
+		"lane": "failure",
+		"description": "Verify confirm-rate-limit-receipt honors failurePolicy (stop) on error (UNAUTHORIZED or HOST_RECEIPT_MISSING) when actor is outside authorizedScope or rateLimitHostReceipt is missing, mismatched for rateLimitIntent and correlationId, or untrusted.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"rateLimitIntent",
+			"rateLimitHostReceipt"
+		]
+	}
+]

@@ -1,0 +1,83 @@
+[
+	{
+		"id": "validate-schedules:call",
+		"lane": "call",
+		"description": "Verify validate-schedules returns declared outputs [validatedSchedules] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		],
+		"expectedOutputFields": [
+			"validatedSchedules"
+		]
+	},
+	{
+		"id": "validate-schedules:call:distinguish-ids",
+		"lane": "call",
+		"description": "Verify reminder ids and recurring job ids are distinguished and every schedule is preserved in validatedSchedules.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		],
+		"expectedOutputFields": [
+			"validatedSchedules"
+		]
+	},
+	{
+		"id": "validate-schedules:call:preserve-timezone-recurrence",
+		"lane": "call",
+		"description": "Verify timezone and recurrence are preserved for every reminder and recurring job in validatedSchedules.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		],
+		"expectedOutputFields": [
+			"validatedSchedules"
+		]
+	},
+	{
+		"id": "validate-schedules:failure:invalid-schedule-arrays",
+		"lane": "failure",
+		"description": "Verify INVALID_SCHEDULE when reminders or jobs are not arrays, honoring failurePolicy (stop).",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		]
+	},
+	{
+		"id": "validate-schedules:failure:context-errors",
+		"lane": "failure",
+		"description": "Verify NO_VALID_LEASE, SCOPE_MISMATCH, and MISSING_RECEIPT from validatedContext stop validation of reminders and jobs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		]
+	},
+	{
+		"id": "validate-schedules:failure:occurrence-errors",
+		"lane": "failure",
+		"description": "Verify STALE_OCCURRENCE, CHANGED_OCCURRENCE, and DUPLICATE_OCCURRENCE reject invalid schedules instead of returning validatedSchedules.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedContext",
+			"reminders",
+			"jobs"
+		]
+	}
+]
