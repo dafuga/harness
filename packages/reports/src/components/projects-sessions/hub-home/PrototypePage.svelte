@@ -3,7 +3,8 @@
 <script lang="ts">
 	import CommentList from './CommentList.svelte';
 	import { onMount } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import DetailPanel from './DetailPanel.svelte';
+	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import type {
 		Review,
 		ReviewReader,
@@ -30,7 +31,9 @@
 			error = true;
 		}
 	}
+	let dialog: HTMLDialogElement;
 	onMount(() => {
+		dialog.showModal();
 		void refresh();
 	});
 	async function send() {
@@ -55,44 +58,58 @@
 	}
 </script>
 
-<Modal
-	isOpen
-	title={selection.part}
-	summary={selection.version}
-	variant="section"
-	clampTitle
-	onClose={close}
->
-	{#snippet actions()}{#if review}<hx-button
-				class="toggle"
-				type="button"
-				aria-expanded={comments}
-				onclick={() => (comments = !comments)}>Comments ({review.messages.length})</hx-button
-			>
-		{/if}{/snippet}
-	<hx-section class="oh-page" data-harness-component="prototype-page">
-		{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
-		{#if error}
-			<hx-p role="alert">Reload this design to check its current version.</hx-p>
-			<hx-button type="button" onclick={refresh}>Reload</hx-button>
-		{:else if review}
-			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} bind:chosen title={selection.part} version={selection.version} />
-				{#if comments}
-					<hx-section class="oh-group" aria-label="Comments">
-						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-						<CommentList {review} bind:replying bind:draft {sending} {send} />
-					</hx-section>
-				{/if}
-			</hx-div>
-		{:else}<hx-p role="status">Loading design…</hx-p>{/if}
-	</hx-section>
-</Modal>
+<hx-dialog class="prototype" bind:this={dialog} aria-label={selection.part} onclose={close}>
+	<DetailPanel
+		kind="part"
+		title={selection.part}
+		subtitle={selection.version}
+		onBack={() => dialog.close()}
+	>
+		{#snippet actions()}
+			{#if review}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-label={`Comments, ${review.messages.length} open`}
+					aria-expanded={comments}
+					onclick={() => (comments = !comments)}
+				>
+					<HarnessIcon name="message" size={20} />
+					{review.messages.length}
+				</hx-button>
+			{/if}
+		{/snippet}
+		<hx-section class="oh-page" data-harness-component="prototype-page">
+			{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
+			{#if error}
+				<hx-p role="alert">Reload this design to check its current version.</hx-p>
+				<hx-button type="button" onclick={refresh}>Reload</hx-button>
+			{:else if review}
+				<hx-div class="layout" class:comments>
+					<PrototypeCanvas
+						{review}
+						bind:chosen
+						title={selection.part}
+						version={selection.version}
+					/>
+					{#if comments}
+						<hx-section class="oh-group" aria-label="Comments">
+							{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
+							<CommentList {review} bind:replying bind:draft {sending} {send} />
+						</hx-section>
+					{/if}
+				</hx-div>
+			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
+		</hx-section>
+	</DetailPanel>
+</hx-dialog>
 
 <style>
-	:global(dialog.viewer-dialog[open]:has([data-harness-component='prototype-page'])) {
-		display: flex;
-		flex-direction: column;
+	.prototype {
+		--hx-color-surface: #191919;
+		--hx-color-text: #f5f4f1;
+		--hx-color-text-muted: #a3a19a;
+		--hx-color-border: #31312e;
 		box-sizing: border-box;
 		width: 100vw;
 		max-width: none;
@@ -100,47 +117,43 @@
 		max-height: none;
 		margin: 0;
 		border: 0;
-		border-radius: 0;
 		padding: 0;
-		background: #191919;
-		color: #f5f4f1;
+		background: var(--hx-color-surface);
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header) {
+	.prototype :global(.hx-detail-panel) {
+		width: 100%;
+		border: 0;
+	}
+	.prototype :global(.hx-detail-panel-head) {
 		padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
-		display: flex;
-		gap: 10px;
-		align-items: center;
 		background: #212121;
-		border-bottom: 1px solid #31312e;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .hh-dialog-titles) {
-		min-width: 0;
-		flex: 1;
+	.prototype :global(.hx-detail-panel-title) {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header p) {
-		margin: 0;
-		color: #a3a19a;
-		font-size: 13px;
+	.prototype :global(.hx-detail-panel-body) {
+		padding: 10px;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header button) {
-		background: #31312e;
-		color: inherit;
+	.prototype :global(.hx-detail-panel-icon),
+	.toggle {
+		background: var(--hx-color-border);
 		border: 0;
 		border-radius: 24px;
 		min-height: 44px;
-		cursor: pointer;
-	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-content) {
-		padding: 10px;
-		overflow: auto;
-		min-height: 0;
-		flex: 1;
 	}
 	.toggle {
-		width: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-8);
 		padding: 0 14px;
-		align-self: center;
 		font-size: 13px;
+		color: var(--hx-color-text);
+	}
+	.toggle[aria-expanded='true'] {
+		outline: var(--hx-border-thin) solid currentColor;
 	}
 
 	.layout {
