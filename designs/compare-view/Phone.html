@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="artboard-size" content="390x844" />
+<title>CompareView — Desktop / Tablet / Phone</title>
+<style>
+  :root {
+    --bg: #191919; --surface: #212121; --inset: #191919; --line: #31312e; --line2: #4a4a44;
+    --ink: #f5f4f1; --ink2: #d6d3cb; --ink3: #a3a19a; --gold: #f3ad41; --gold-soft: rgba(243,173,65,.16);
+    --accent: #f3ad41; --ok: #34d399; --info: #73b7ff; --hover: rgba(255,255,255,.06);
+    font-family: system-ui, -apple-system, sans-serif; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); height: 100vh; overflow: hidden; }
+  .cv-host { container: app / inline-size; position: relative; width: 100%; height: 100%; }
+  .cv-root { --c: 0px; position: relative; width: 100%; height: 100%; background: var(--inset); overflow: hidden; }
+  .cv-bar { display: flex; position: absolute; top: 0; height: 56px; align-items: center; gap: 8px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); z-index: 2; }
+  .cv-pane { display: flex; position: absolute; top: 56px; bottom: 0; overflow: auto; }
+  .cv-left-bar, .cv-left-pane { left: 0; right: calc(50% + var(--c)/2); }
+  .cv-right-bar, .cv-right-pane { left: calc(50% - var(--c)/2); right: var(--c); border-left: 2px solid var(--line2); }
+  .cvn { flex: 1; min-width: 0; display: grid; text-align: left; padding: 4px 8px; border-radius: 10px; border: 0; background: transparent; color: inherit; font: inherit; }
+  .cvn strong { display: flex; align-items: center; gap: 5px; font-size: 14.5px; }
+  .cvn .mut { font-size: 13px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cvh0 { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .cv-chip, .cv-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--inset); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; }
+  .cv-chip.on { background: var(--gold-soft); border-color: var(--accent); color: var(--accent); }
+  .cv-pill { display: inline-flex; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgba(52,211,153,.16); color: var(--ok); }
+  .page { width: 100%; padding: 20px 18px 80px; display: grid; gap: 14px; align-content: start; }
+  .mock-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; }
+  .mock-card h2 { margin: 0; font-size: 16px; }
+  .mock-card p { margin: 0; color: var(--ink3); font-size: 14px; }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--info); border-radius: 99px; }
+  .cv-progress-wrap { position: absolute; left: 12px; right: calc(var(--c) + 12px); bottom: 12px; z-index: 3; }
+  .cvs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; color: var(--ink3); list-style: none; }
+  .cvs li { display: grid; gap: 4px; justify-items: center; text-align: center; }
+  .cvs .d { color: var(--ink2); }
+  .cvs .d .dot { background: var(--ok); border-color: var(--ok); }
+  .cvs .now { color: var(--ink); font-weight: 600; }
+  .cvs .now .dot { border-color: var(--info); border-top-color: transparent; }
+  .cvs .dot { width: 16px; height: 16px; border-radius: 99px; border: 2px solid var(--ink3); display: inline-block; }
+  @container app (max-width: 640px) {
+    .cv-right-bar { left: 0; right: 0; border-left: 0; height: 52px; }
+    .cv-right-pane { left: 0; right: 0; border-left: 0; top: 52px; bottom: 50%; }
+    .cv-left-bar { left: 0; right: 0; top: 50%; height: 52px; border-top: 2px solid var(--line2); }
+    .cv-left-pane { left: 0; right: 0; top: calc(50% + 52px); bottom: 0; }
+    .cvb span:last-child { display: none; }
+    .cv-progress-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cv-host">
+  <div class="cv-root">
+    <div class="cv-bar cv-left-bar">
+      <button class="cvn" type="button"><strong><span>Production 2.15.0</span> ▾</strong><span class="mut">Compare with</span></button>
+      <span class="cvh0"><button class="cv-chip on" type="button">In sync</button></span>
+    </div>
+    <div class="cv-bar cv-right-bar">
+      <div class="cvn"><strong><span>Staging 2.15.1</span> <span class="cv-pill">New</span></strong><span class="mut">You are working on this one</span></div>
+      <span class="cvh0"><button class="cv-btn cvb" type="button"><span>+</span><span>Comment</span></button></span>
+    </div>
+    <div class="cv-pane cv-left-pane">
+      <div class="page">
+        <div class="mock-card"><h2>Harbour Street site</h2><p>0 of 189 files · Starting</p><div class="bar"><i style="width:0%"></i></div></div>
+        <div class="mock-card"><h2>Files</h2><p>Floor plan, level 2.pdf · Waiting</p><p>Fire doors.pdf · Waiting</p></div>
+      </div>
+    </div>
+    <div class="cv-pane cv-right-pane">
+      <div class="page">
+        <div class="mock-card"><h2>Harbour Street site</h2><p>126 of 189 files · Downloading</p><div class="bar"><i style="width:67%"></i></div></div>
+        <div class="mock-card"><h2>Files</h2><p>Floor plan, level 2.pdf · On this phone</p><p>Fire doors.pdf · On this phone</p></div>
+      </div>
+    </div>
+    <div class="cv-progress-wrap">
+      <ol class="cvs" aria-label="Progress of this comment">
+        <li class="d"><i class="dot"></i><span>Comment sent</span></li>
+        <li class="d"><i class="dot"></i><span>Session changed it</span></li>
+        <li class="now"><i class="dot"></i><span>Version 2.15.1 is ready</span></li>
+        <li><i class="dot"></i><span>Shown in Compare</span></li>
+      </ol>
+    </div>
+  </div>
+</div>
+</body>
+</html>

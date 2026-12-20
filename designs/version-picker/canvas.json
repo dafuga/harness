@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "VersionPicker (nk3zgh prototype 1797780265-9439)",
+	"artboards": [
+		{ "file": "Desktop.html", "title": "VersionPicker: desktop 1440" },
+		{ "file": "Tablet.html", "title": "VersionPicker: tablet 820" },
+		{ "file": "Phone.html", "title": "VersionPicker: phone 390" }
+	]
+}

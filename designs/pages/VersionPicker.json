@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"page": "VersionPicker",
+	"decision": "proposed",
+	"approvalItem": "pv607r2d7s",
+	"prototype": "nk3zgh/1797780265-9439",
+	"artboards": [
+		{ "name": "VersionPicker: desktop 1440", "path": "designs/version-picker/Desktop.html" },
+		{ "name": "VersionPicker: tablet 820", "path": "designs/version-picker/Tablet.html" },
+		{ "name": "VersionPicker: phone 390", "path": "designs/version-picker/Phone.html" }
+	],
+	"library": ["EmptyMessage", "ListRow", "HarnessIcon"]
+}
