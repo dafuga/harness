@@ -3,20 +3,35 @@ import { timelineVersion, timelinePlayer, type TimelineScene } from './Timelines
 import type { HomePlan } from './hubHome.types';
 
 export function timelineLink(plan: HomePlan) {
-	const artifact = plan.planning?.artifacts.design;
-	const links = [
-		...(artifact?.links ?? []),
-		...(artifact?.pages ?? []).flatMap((page) => page.links ?? [])
-	];
-	for (const link of links) {
-		if (link.kind === 'image' || !URL.canParse(link.url)) continue;
-		const parsed = timelineAddress(new URL(link.url));
-		if (parsed) return parsed;
+	const artifacts = plan.planning?.artifacts;
+	if (!artifacts) return null;
+	for (const stage of ['build', 'design', 'detail', 'idea'] as const) {
+		const artifact = artifacts[stage];
+		if (!artifact) continue;
+		const links = [
+			...(artifact.links ?? []),
+			...(artifact.pages ?? []).flatMap((page) => page.links ?? [])
+		];
+		let selected = null;
+		for (const link of links) {
+			if (link.kind === 'image' || !URL.canParse(link.url)) continue;
+			const target = timelineAddress(link.url);
+			if (!target) continue;
+			if (selected && selected.path !== target.path) return null;
+			selected = target;
+		}
+		if (selected) return selected;
 	}
 	return null;
 }
 
-function timelineAddress(url: URL) {
+function timelineAddress(address: string) {
+	const url = new URL(address);
+	if (
+		url.origin !== globalThis.location?.origin ||
+		address !== url.origin + url.pathname + url.search
+	)
+		return null;
 	const revision = url.pathname.match(/^\/api\/timelines\/([a-f0-9]{64})$/)?.[1];
 	const projectId = z.uuid().safeParse(url.searchParams.get('projectId')).data;
 	const commit = url.searchParams.get('commit');
