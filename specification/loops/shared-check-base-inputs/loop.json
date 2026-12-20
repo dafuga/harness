@@ -2,7 +2,7 @@
 	"name": "shared-check-base-inputs",
 	"goal": "Only confirm failures for matching check inputs available on the exact base.",
 	"createdAt": "2026-12-20T10:19:21.455Z",
-	"updatedAt": "2026-12-20T10:21:26.415Z",
+	"updatedAt": "2026-12-20T10:22:44.081Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T10:22:44.081Z",
+			"evidence": "Unchanged test failed at f23f84eda71 and passed at ea0cdf2b49a. Replayed plan 435 read-only with a runner that throws if called. No confirmation."
 		},
 		{
 			"id": "siblings",
