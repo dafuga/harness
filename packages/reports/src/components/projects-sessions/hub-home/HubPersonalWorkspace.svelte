@@ -64,8 +64,9 @@
 		navigate,
 		openAgentDetail
 	} = hubPersonalWorkspaceNavigation(
-		() => personal?.scope,
-		(next) => actions.setScope(next)
+		() => (personal?.mock ? personal.scope : undefined),
+		(next) => actions.setScope(next),
+		() => accountId
 	);
 	let preferences = $state<TaskPreferences>({ split: true, layout: 'board' });
 	let saved = $state(true);
