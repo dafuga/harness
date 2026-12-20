@@ -2,15 +2,10 @@ import type { TrackerAdapterSource } from '../../../repositories/projects-sessio
 import type { TrackerAdapterIntakeContext } from '../TrackerAdapterPollService.types';
 import { recordWatchdogAlert } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import type { TrackerWayfinderMap } from './readWayfinderIntake.types';
+import type { ChartingItemRow } from './wayfinderChartingLink.types';
 
 const CHARTED_BY_LINE = /\bCharted\s+by\s+tracker\s+`?([a-z0-9]{4,32})`?/i;
 const NOTICE_META_KEY = 'wayfinder_charting_notices';
-
-interface ChartingItemRow {
-	id: string;
-	map: string | null;
-	status: string;
-}
 
 export function extractChartedByTrackerId(body: string | null | undefined): string | undefined {
 	if (!body) return undefined;

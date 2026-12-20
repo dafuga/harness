@@ -14,3 +14,14 @@ export type TrackerFleetView = {
 	now(): number;
 	taskTable?(): TrackerTaskTable | undefined;
 };
+
+export type PlacementCapacity =
+	| {
+			freeSlots: number;
+			projects: Record<string, unknown>;
+			generalWorkspace?: boolean;
+			capabilities?: { museKey?: boolean; dockerDaemon?: boolean };
+			museReady?: boolean;
+	  }
+	| null
+	| undefined;

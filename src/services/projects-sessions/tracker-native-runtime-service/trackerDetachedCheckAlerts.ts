@@ -7,6 +7,12 @@ import {
 	parseDetachedCheckHandoff
 } from './trackerDetachedChecks';
 import type { DetachedCheckRecord } from './trackerDetachedChecks.types';
+import type {
+	DetachedCheckAlertInput,
+	DetachedCheckStatePatch
+} from './trackerDetachedCheckAlerts.types';
+
+export type { DetachedCheckAlertInput, DetachedCheckStatePatch };
 
 /**
  * Whether a detached-verification handoff handles a stall report: active waits stay quiet,
@@ -24,15 +30,6 @@ export function detachedCheckHandlesReport(
 	}
 	if (parseDetachedCheckHandoff(item.blocked_reason)) return true;
 	return Boolean(record?.state === 'waiting' && item.blocked_reason == null);
-}
-
-export interface DetachedCheckAlertInput {
-	record: DetachedCheckRecord;
-	at: number;
-	detail: string;
-	counted?: string;
-	/** The hold that keeps a fully verified item blocked. */
-	hold?: string;
 }
 
 /** Raise at most one watchdog alert per detached-check identity (request and state). */
@@ -83,14 +80,6 @@ function alertReason(record: DetachedCheckRecord, detail: string, hold?: string)
 			? `${ready} This grants no merge permission.`
 			: 'Item stays blocked; check the shared request and PR, then update the blocker or relaunch the owner. Never relaunch or land a failed or superseded head.';
 	return `Detached verification for item ${record.item_id.slice(0, 6)} is ${detail}: ${checks}. Owner: ${record.owner}. ${suffix}`;
-}
-
-export interface DetachedCheckStatePatch {
-	state: DetachedCheckRecord['state'];
-	at: number;
-	head?: string | null;
-	githubRun?: string | null;
-	wakeupKey?: string | null;
 }
 
 export function updateDetachedCheckState(
