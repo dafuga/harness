@@ -110,6 +110,13 @@
 	}
 }
 @media (max-width: 640px) {
+	.hs-shell[data-page='home'] .hs-main {
+		max-height: calc(
+			100dvh - var(--hs-freshness-height, 0px) - var(--hs-tabbar-height) - 88px -
+				env(safe-area-inset-top, 0px)
+		);
+		overflow-y: auto;
+	}
 	.oh-actions {
 		right: 16px;
 		bottom: calc(var(--hs-tabbar-height) + 24px);
