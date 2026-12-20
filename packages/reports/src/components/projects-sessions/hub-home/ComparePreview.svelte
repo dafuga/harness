@@ -48,7 +48,7 @@
 		size?: AppScreenSize;
 		stored?: CompareLastUsedStore;
 		commentMode?: boolean;
-		onComment: (context: string) => void;
+		onComment: (context: string, version: CompareKey, page: string) => void;
 		children: Snippet<[PreviewMotion | undefined, (value: PreviewMotion) => void]>;
 	} = $props();
 	let source = $state.raw<Sources>();
@@ -124,7 +124,7 @@
 	}
 	function comment(spot?: { side: string; x?: number; y?: number }) {
 		if (!projection) return;
-		onComment(compareNote(projection, page, spot));
+		onComment(compareNote(projection, page, spot), projection.left.key, page);
 	}
 </script>
 

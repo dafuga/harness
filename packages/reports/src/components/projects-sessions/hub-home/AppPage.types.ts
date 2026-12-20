@@ -17,6 +17,7 @@ export interface AppCommentSubmission {
 	readonly version: string;
 	readonly text: string;
 	readonly requestId: string;
+	readonly compareVersion?: string;
 	readonly threadId?: string;
 	readonly part?: string;
 	readonly page?: string;

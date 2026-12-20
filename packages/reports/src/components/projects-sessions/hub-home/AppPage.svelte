@@ -6,7 +6,7 @@
 	import type { PreviewMotion } from './AppWindow.types';
 	let stored = $state.raw<CompareLastUsedStore>({});
 	let comparing = $state(false);
-	let context = $state('');
+	let comparison = $state<{ note: string; version: string; page: string }>();
 
 	import { computeOpenCommentCounts, SCREEN_SIZE_OPTIONS } from './AppPage';
 	import type { AppPageProps } from './AppPage.types';
@@ -30,6 +30,7 @@
 	let commentsOpen = $state(true);
 
 	let replying = $state<string>();
+	const context = $derived(replying ? '' : comparison?.note ?? '');
 	let selectedPart = $state<AppPartSelection | null>(null);
 	let currentPage = $state('');
 
@@ -39,7 +40,8 @@
 		if (controls.reset(p.projectId)) {
 			selectedPart = null;
 			replying = undefined;
-			currentPage = notice = context = '';
+			currentPage = notice = '';
+			comparison = undefined;
 			comparing = false;
 		}
 	});
@@ -51,14 +53,15 @@
 	const openCounts = $derived(
 		computeOpenCommentCounts(p.environments, p.commentsByEnvironment ?? {})
 	);
-	const review = $derived(controls.review(p, activeEnv, selectedPart, currentPage));
+	const review = $derived(controls.review(p, activeEnv, selectedPart, { currentPage, comparison }));
 	$effect(() => {
 		if (scopeKey) controls.initialize(scopeKey);
 	});
 	const reload = $derived(p.onReload ? () => void p.onReload?.(activeEnv?.id) : undefined);
 	function pickEnv(nextId: string) {
 		if (!controls.pick(p, activeEnv, nextId)) return;
-		context = currentPage = '';
+		currentPage = '';
+		comparison = undefined;
 		replying = undefined;
 		selectedPart = null;
 	}
@@ -67,7 +70,7 @@
 		const result = await controls.submit(review?.comment, scope, context, replying);
 		if (scope !== scopeKey || !result) return;
 		if (result.ok) {
-			context = '';
+			comparison = undefined;
 			commentMode = false;
 			replying = undefined;
 			selectedPart = null;
@@ -93,7 +96,7 @@
 					aria-pressed={comparing}
 					onclick={() => {
 						comparing = !comparing;
-						context = '';
+						comparison = undefined;
 						commentMode = false;
 					}}>Compare</hx-button
 				>{/if}
@@ -171,9 +174,9 @@
 						size={screenSize}
 						bind:stored
 						{commentMode}
-						onComment={(value) => {
+						onComment={(value, version, page) => {
 							commentsOpen = true;
-							context = value;
+							comparison = { note: value, version, page };
 							commentMode = value.endsWith('whole page');
 							selectedPart = null;
 							replying = undefined;
@@ -200,6 +203,7 @@
 						bind:replying
 						bind:draft={controls.drafts[scopeKey]}
 						sending={controls.sending}
+						sendToSession={!!context}
 						send={submitDraft}
 					/>
 				</hx-aside>

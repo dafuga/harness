@@ -21,13 +21,17 @@ export class AppPageControls {
 		props: AppPageProps,
 		env: AppEnvironmentItem | null,
 		selectedPart: AppPartSelection | null,
-		currentPage: string
+		{
+			currentPage,
+			comparison
+		}: { currentPage: string; comparison?: { version: string; page: string } }
 	) {
 		const scoped = resolveScopedComments(env, props.commentsByEnvironment ?? {});
 		const sender = makeCommentSender(props.onSubmitComment, () => ({
 			projectId: props.projectId,
 			env,
 			selectedPart,
+			comparison,
 			currentPage
 		}));
 		return buildAppReview(env, scoped, sender);

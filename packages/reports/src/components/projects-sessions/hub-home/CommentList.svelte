@@ -12,6 +12,7 @@
 		pick,
 		draft = $bindable(),
 		sending,
+		sendToSession = false,
 		send,
 		resolve,
 		resolvedThreadIds = [],
@@ -23,6 +24,7 @@
 		pick?: (next?: ReviewTarget, threadId?: string) => void;
 		draft: string;
 		sending: boolean;
+		sendToSession?: boolean;
 		send: () => Promise<void>;
 		resolve?: (threadId: string) => Promise<void> | void;
 		resolvedThreadIds?: readonly string[];
@@ -136,7 +138,7 @@
 			{send}
 			label={target ? 'Comment on selected region' : 'Comment on this part'}
 			placeholder="What should change?"
-			action={replying ? 'Send reply' : 'Send comment'}
+			action={replying ? 'Send reply' : sendToSession ? 'Send to session' : 'Send comment'}
 			maxlength={12000}
 		/>
 	{:else}<hx-p class="meta">This design is read-only.</hx-p>{/if}
