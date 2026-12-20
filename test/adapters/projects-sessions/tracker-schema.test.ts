@@ -33,7 +33,8 @@ test('initialize creates compatible tables and keeps the database identity on re
 		'reminders',
 		'sqlite_sequence',
 		'tracker_item_area_labels',
-		'tracker_item_map_progress'
+		'tracker_item_map_progress',
+		'tracker_legacy_adapter_manual'
 	]);
 	expect(schema.initialize()).toEqual({ createdAt: 2600, dbId: 'fixture-db-id' });
 	expectIndexedClockFloor();
