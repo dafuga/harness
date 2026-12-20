@@ -14,6 +14,7 @@ export const PERFORMANCE_BUDGET_METRICS = [
 ] as const;
 
 export type PerformanceBudgetMetric = (typeof PERFORMANCE_BUDGET_METRICS)[number];
+export type BuildBenchmarkSource = 'history-v1' | 'test-factory' | 'unmeasured';
 
 /** All limits are optional positive finite numbers (`requestCount` must be a positive integer). */
 export interface PerformanceBudget {
@@ -57,9 +58,32 @@ export interface BuildTargetMetrics {
 	fcpMs: number | null;
 	lcpMs: number | null;
 	interactionMs: number | null;
-	/** Maximum observed duration across `calls`, or `null` when no calls were observed. */
+	/** Maximum observed duration across deduped `calls`, or `null` when none were observed. */
 	callMs: number | null;
 	calls: BuildCallTiming[];
+}
+
+/** Aligned with 70v4h3 E2E history v1 JSONL row schema. */
+export interface E2eHistoryRowV1 {
+	version: 1;
+	runId: string;
+	commit: string;
+	pageId: string;
+	device: 'desktop' | 'tablet' | 'mobile';
+	width: number;
+	height: number;
+	recordedAt: string;
+	ttfbMs: number | null;
+	fcpMs: number | null;
+	lcpMs: number | null;
+	interactionMs: number | null;
+	loadMs?: number | null;
+	renderMs?: number | null;
+	bundleBytes?: number | null;
+	calls: BuildCallTiming[];
+	transferBytes: number | null;
+	decodedBytes: number | null;
+	requestCount: number | null;
 }
 
 export interface BuildBudgetViolation {
@@ -89,6 +113,7 @@ export interface BuildBenchmarkResultV1 {
 	pageId: string;
 	recordedAt: string;
 	device: 'desktop' | 'tablet' | 'mobile' | 'build';
+	source: BuildBenchmarkSource;
 	page: BuildBenchmarkTargetResult;
 	modules: BuildBenchmarkTargetResult[];
 	budgets: BuildBenchmarkBudgetsV1;
@@ -108,20 +133,9 @@ export interface BuildBenchmarkEvaluationInput {
 	pageId: string;
 	recordedAt?: string;
 	device?: BuildBenchmarkResultV1['device'];
+	source?: BuildBenchmarkSource;
 	pageMetrics?: Partial<BuildTargetMetrics>;
 	modules: BuildBenchmarkModuleInput[];
+	expectedModules?: string[];
 	budgets?: BuildBenchmarkBudgetsV1;
-}
-
-export interface BuildSvelteSourceFile {
-	path: string;
-	content: string;
-}
-
-export interface BuildMeasureSvelteOptions {
-	compile?: (
-		source: string,
-		options: { filename: string; css: 'injected' }
-	) => { js: { code: string }; css?: { code: string } | null };
-	extraCalls?: BuildCallTiming[];
 }

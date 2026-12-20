@@ -40,6 +40,7 @@ export interface BuildOptions {
 	verbose?: boolean;
 	video?: boolean;
 	budget?: string;
+	benchmarkHistory?: string;
 	budgetUsd?: string;
 }
 

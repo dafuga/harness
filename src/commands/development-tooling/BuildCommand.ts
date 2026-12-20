@@ -81,7 +81,8 @@ export class BuildCommand {
 					.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
 					.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
 					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
-					.option('--budget <file>', 'Performance budget JSON file for page and module checks.')
+					.option('--budget <file>', 'Performance budget JSON file.')
+					.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
 					.option('--dry-run', 'Preview the inventory without starting a factory.');
 			target.action(async (name: string, options: BuildOptions) => {
 				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);

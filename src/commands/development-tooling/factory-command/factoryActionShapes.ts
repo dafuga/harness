@@ -52,6 +52,10 @@ const FIXED: Record<string, FactoryActionShape> = {
 			'landed-wave-parts?',
 			'requeued-children?',
 			'benchmark-budgets?',
+			'benchmark-history?',
+			'evidenceCommit?',
+			'expectedModules?',
+			'modules?',
 			'calls?',
 			'pageMetrics?'
 		],

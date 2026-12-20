@@ -1,10 +1,12 @@
 // @harness-uid u_kw7hf3onif
-import { readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
 	buildBenchmarkBudgetsSchema,
 	COMMIT_SHA_RE,
-	normalizeCalls,
+	dedupeCalls,
+	DEFAULT_BUILD_BUDGETS,
+	mergeBuildBudgets,
 	normalizeTargetMetrics,
 	safeIdSchema,
 	safeRelativePathSchema
@@ -21,15 +23,7 @@ import {
 	type PerformanceBudget
 } from './buildBenchmark.types';
 
-export {
-	buildBenchmarkBudgetsSchema,
-	buildBenchmarkModuleInputSchema,
-	buildCallTimingSchema,
-	buildTargetMetricsSchema,
-	normalizeTargetMetrics,
-	performanceBudgetSchema
-} from './buildBenchmarkSchema';
-export { measureUiPartBundle } from './factoryRunUiBenchmark';
+export { aggregateHistoryRows, buildBenchmarkBudgetsSchema, buildBenchmarkModuleInputSchema, buildCallTimingSchema, buildTargetMetricsSchema, dedupeCalls, DEFAULT_BUILD_BUDGETS, e2eHistoryRowV1Schema, medianNullable, mergeBuildBudgets, normalizeTargetMetrics, performanceBudgetSchema } from './buildBenchmarkSchema';
 
 function sumNullable(values: Array<number | null>): number | null {
 	const present = values.filter((v): v is number => v !== null);
@@ -47,9 +41,14 @@ function aggregatePageMetrics(
 	modules: BuildTargetMetrics[],
 	supplied: Partial<BuildTargetMetrics> = {}
 ): BuildTargetMetrics {
-	const calls = [...normalizeCalls(supplied.calls), ...modules.flatMap((m) => m.calls)];
+	const calls = dedupeCalls([...(supplied.calls ?? []), ...modules.flatMap((m) => m.calls)]);
 	const sum = (k: 'renderMs' | 'bundleBytes' | 'transferBytes' | 'decodedBytes' | 'requestCount') =>
 		supplied[k] ?? sumNullable(modules.map((m) => m[k]));
+	const callMax = maxNullable([
+		supplied.callMs ?? null,
+		...calls.map((c) => c.durationMs),
+		...modules.map((m) => m.callMs)
+	]);
 	return normalizeTargetMetrics({
 		loadMs: supplied.loadMs ?? null,
 		renderMs: sum('renderMs'),
@@ -61,7 +60,7 @@ function aggregatePageMetrics(
 		fcpMs: supplied.fcpMs ?? null,
 		lcpMs: supplied.lcpMs ?? null,
 		interactionMs: supplied.interactionMs ?? null,
-		callMs: supplied.callMs ?? maxNullable(modules.map((m) => m.callMs)),
+		callMs: callMax,
 		calls
 	});
 }
@@ -96,10 +95,16 @@ export function evaluateTargetBudget(
 
 function evaluateModules(
 	modules: BuildBenchmarkModuleInput[],
+	expectedModules: string[] | undefined,
 	budgets: BuildBenchmarkBudgetsV1
 ): BuildBenchmarkTargetResult[] {
 	const seen = new Set<string>();
-	return modules.map((mod) => {
+	const combined: BuildBenchmarkModuleInput[] = [...modules];
+	const present = new Set(modules.map((m) => m.targetId));
+	for (const id of expectedModules ?? []) {
+		if (!present.has(id)) combined.push({ targetId: id, metrics: {} });
+	}
+	return combined.map((mod) => {
 		const id = safeIdSchema.parse(mod.targetId);
 		if (seen.has(id)) {
 			throw Object.assign(new Error(`Duplicate benchmark module id: ${id}`), {
@@ -116,18 +121,21 @@ function evaluateModules(
 	});
 }
 
-/** Evaluate page and every constituent module against validated v1 budgets. */
+/** Evaluate page and every constituent module; defaults apply when no budgets are provided. */
 export function evaluateBuildBenchmark(
 	input: BuildBenchmarkEvaluationInput
 ): BuildBenchmarkResultV1 {
-	const budgets = buildBenchmarkBudgetsSchema.parse(input.budgets ?? { schemaVersion: 1 });
+	const budgets =
+		input.budgets === undefined
+			? DEFAULT_BUILD_BUDGETS
+			: buildBenchmarkBudgetsSchema.parse(input.budgets);
 	const commit = input.commit ?? null;
 	if (commit !== null && !COMMIT_SHA_RE.test(commit)) {
 		throw Object.assign(new Error('Invalid benchmark commit SHA'), {
 			code: 'INVALID_BUILD_REQUEST'
 		});
 	}
-	const moduleResults = evaluateModules(input.modules, budgets);
+	const moduleResults = evaluateModules(input.modules, input.expectedModules, budgets);
 	const pageMetrics = aggregatePageMetrics(
 		moduleResults.map((m) => m.metrics),
 		input.pageMetrics
@@ -145,6 +153,7 @@ export function evaluateBuildBenchmark(
 		pageId: safeIdSchema.parse(input.pageId),
 		recordedAt: input.recordedAt ?? new Date().toISOString(),
 		device: input.device ?? 'build',
+		source: input.source ?? 'unmeasured',
 		page: pageResult,
 		modules: moduleResults,
 		budgets,
@@ -153,21 +162,51 @@ export function evaluateBuildBenchmark(
 	};
 }
 
-/** Read and validate a v1 build benchmark budget JSON file. */
+/** Read and validate a v1 build benchmark budget JSON file, refusing symlinks. */
 export function loadBuildBudgetsFile(filePath: string): BuildBenchmarkBudgetsV1 {
+	if (!existsSync(filePath)) {
+		throw Object.assign(new Error('Benchmark budget file not found'), {
+			code: 'INVALID_BUILD_REQUEST'
+		});
+	}
+	if (lstatSync(filePath).isSymbolicLink()) {
+		throw Object.assign(new Error('Refusing symlinked benchmark budget file'), {
+			code: 'INVALID_BUILD_REQUEST'
+		});
+	}
 	return buildBenchmarkBudgetsSchema.parse(JSON.parse(readFileSync(filePath, 'utf8')));
 }
 
-/** Resolve optional CLI/supplied budgets into a spreadable factory input record. */
+/** Resolve CLI/supplied budgets merged over `DEFAULT_BUILD_BUDGETS`. */
 export function resolveOptionalBuildBudgets(
 	filePath: string | undefined,
 	supplied: Record<string, unknown>
-): { 'benchmark-budgets'?: BuildBenchmarkBudgetsV1 } {
+): { 'benchmark-budgets': BuildBenchmarkBudgetsV1 } {
 	const raw = filePath
 		? loadBuildBudgetsFile(resolve(filePath))
 		: (supplied['benchmark-budgets'] ?? supplied.budgets);
+	return { 'benchmark-budgets': mergeBuildBudgets(raw) };
+}
+
+/** Resolve optional CLI/supplied validated E2E history v1 JSONL path. */
+export function resolveOptionalHistoryPath(
+	filePath: string | undefined,
+	supplied: Record<string, unknown>
+): { 'benchmark-history'?: string } {
+	const raw = filePath ?? supplied['benchmark-history'];
 	if (raw === undefined) return {};
-	return { 'benchmark-budgets': buildBenchmarkBudgetsSchema.parse(raw) };
+	if (typeof raw !== 'string' || !raw.trim()) {
+		throw Object.assign(new Error('Invalid benchmark history path'), {
+			code: 'INVALID_BUILD_REQUEST'
+		});
+	}
+	const resolved = resolve(raw);
+	if (!existsSync(resolved) || lstatSync(resolved).isSymbolicLink()) {
+		throw Object.assign(new Error('Missing or symlinked benchmark history file'), {
+			code: 'INVALID_BUILD_REQUEST'
+		});
+	}
+	return { 'benchmark-history': resolved };
 }
 
 /** Throw `BENCHMARK_BUDGET_EXCEEDED` with concise metric summary when any budget fails. */

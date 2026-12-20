@@ -1,139 +1,163 @@
 // @harness-uid u_kw7hf3onif
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
-import { gzipSync } from 'node:zlib';
-import { compile as svelteCompile } from 'svelte/compiler';
 import { z } from 'zod';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
 import type { FactoryRunContext } from './factoryRunRunner.types';
 import {
+	aggregateHistoryRows,
 	assertBuildBenchmarkPassed,
-	buildBenchmarkBudgetsSchema,
 	buildBenchmarkModuleInputSchema,
 	buildCallTimingSchema,
 	buildTargetMetricsSchema,
+	dedupeCalls,
+	e2eHistoryRowV1Schema,
 	evaluateBuildBenchmark,
-	loadBuildBudgetsFile
+	loadBuildBudgetsFile,
+	mergeBuildBudgets
 } from './buildBenchmark';
-import { normalizeCalls, safeIdSchema, safeRelativePathSchema } from './buildBenchmarkSchema';
+import { COMMIT_SHA_RE } from './buildBenchmarkSchema';
 import type {
 	BuildBenchmarkBudgetsV1,
 	BuildBenchmarkModuleInput,
 	BuildBenchmarkResultV1,
+	BuildBenchmarkSource,
 	BuildCallTiming,
-	BuildMeasureSvelteOptions,
-	BuildTargetMetrics
+	BuildTargetMetrics,
+	E2eHistoryRowV1
 } from './buildBenchmark.types';
 
 const DEFAULT_BUDGETS_FILE = 'harness.build.budgets.json';
 
-function moduleTargetId(filePath: string, basenames: Map<string, number>): string {
-	const base = filePath.replace(/\.svelte$/, '').split('/').at(-1) ?? filePath;
-	if ((basenames.get(base) ?? 0) <= 1) return safeIdSchema.parse(base);
-	const qualified = filePath
-		.replace(/\.svelte$/, '')
-		.replace(/[^A-Za-z0-9._:-]+/g, '-')
-		.slice(-120);
-	return safeIdSchema.parse(qualified);
-}
-
-/** Compile real Svelte files and measure exact JS/CSS bytes, gzip transfer bytes, and compile time. */
-export function measureUiPartBundle(
-	uiPartCode: string,
-	options: BuildMeasureSvelteOptions = {}
-): { modules: BuildBenchmarkModuleInput[]; calls: BuildCallTiming[] } {
-	const fileSchema = z.strictObject({ path: safeRelativePathSchema, content: z.string() });
-	const parsed = z
-		.strictObject({ files: z.array(fileSchema).min(1) })
-		.parse(JSON.parse(uiPartCode));
-	const basenames = new Map<string, number>();
-	for (const file of parsed.files) {
-		const base = file.path.replace(/\.svelte$/, '').split('/').at(-1) ?? file.path;
-		basenames.set(base, (basenames.get(base) ?? 0) + 1);
-	}
-	const compiler = options.compile ?? ((source, opts) => svelteCompile(source, opts));
-	const calls: BuildCallTiming[] = normalizeCalls(options.extraCalls);
-	const modules = parsed.files.map((file) => {
-		const start = performance.now();
-		const compiled = compiler(file.content, { filename: file.path, css: 'injected' });
-		const durationMs = Math.max(0, performance.now() - start);
-		const rawBytes = Buffer.from(compiled.js.code + (compiled.css?.code ?? ''), 'utf8');
-		const targetId = moduleTargetId(file.path, basenames);
-		const call: BuildCallTiming = {
-			kind: 'factory',
-			name: `svelte-compile:${targetId}`,
-			durationMs
-		};
-		calls.push(call);
-		return {
-			targetId,
-			sourcePath: file.path,
-			metrics: {
-				renderMs: durationMs,
-				bundleBytes: rawBytes.byteLength,
-				decodedBytes: rawBytes.byteLength,
-				transferBytes: gzipSync(rawBytes, { level: 6 }).byteLength,
-				requestCount: 1,
-				callMs: durationMs,
-				calls: [call]
-			}
-		};
-	});
-	return { modules, calls };
+function badRequest(message: string): never {
+	throw Object.assign(new Error(message), { code: 'INVALID_BUILD_REQUEST' });
 }
 
 function resolveBudgets(root: string, request: FactoryJsonRecord): BuildBenchmarkBudgetsV1 {
 	const inline = request['benchmark-budgets'] ?? request.budgets;
-	if (inline !== undefined) return buildBenchmarkBudgetsSchema.parse(inline);
+	if (inline !== undefined) return mergeBuildBudgets(inline);
 	const file = join(root, DEFAULT_BUDGETS_FILE);
-	if (!existsSync(file)) return { schemaVersion: 1 };
-	if (lstatSync(file).isSymbolicLink()) {
-		throw Object.assign(new Error('Refusing symlinked benchmark budget file'), {
-			code: 'INVALID_BUILD_REQUEST'
-		});
-	}
-	return loadBuildBudgetsFile(file);
+	return existsSync(file) ? mergeBuildBudgets(loadBuildBudgetsFile(file)) : mergeBuildBudgets();
 }
 
-function readOptionalCalls(request: FactoryJsonRecord): BuildCallTiming[] {
-	return request.calls === undefined ? [] : z.array(buildCallTimingSchema).parse(request.calls);
+/** Read and strictly validate 70v4h3 E2E history v1 JSONL rows matching `commit` and `pageId`. */
+export function readMatchingHistoryMetrics(
+	historyPath: string,
+	match: { commit: string | null; pageId: string; device?: E2eHistoryRowV1['device'] }
+): { metrics: BuildTargetMetrics; matchedRows: number } | null {
+	if (!match.commit || !COMMIT_SHA_RE.test(match.commit)) return null;
+	if (!existsSync(historyPath)) badRequest('Benchmark history file not found');
+	if (lstatSync(historyPath).isSymbolicLink()) badRequest('Refusing symlinked benchmark history file');
+	const lines = readFileSync(historyPath, 'utf8')
+		.split(/\r?\n/)
+		.filter((line) => line.trim().length > 0);
+	const rows = lines
+		.map((line) => e2eHistoryRowV1Schema.parse(JSON.parse(line)))
+		.filter(
+			(row) =>
+				row.commit === match.commit &&
+				row.pageId === match.pageId &&
+				(match.device === undefined || row.device === match.device)
+		);
+	if (rows.length === 0) return null;
+	return { metrics: aggregateHistoryRows(rows), matchedRows: rows.length };
 }
 
-function readModules(request: FactoryJsonRecord): {
-	modules: BuildBenchmarkModuleInput[];
-	calls: BuildCallTiming[];
-} {
-	const code = request['ui-part-code'];
-	if (typeof code === 'string' && code.trim().length > 0) {
-		return measureUiPartBundle(code, { extraCalls: readOptionalCalls(request) });
+function readExpectedModules(request: FactoryJsonRecord): string[] {
+	if (Array.isArray(request.expectedModules)) {
+		return z.array(z.string().min(1)).parse(request.expectedModules);
 	}
-	if (Array.isArray(request.modules) && request.modules.length > 0) {
+	const prepared = request['prepared-targets'];
+	if (Array.isArray(prepared)) {
+		return prepared
+			.map((row) => (row && typeof row === 'object' ? (row as { part?: unknown }).part : undefined))
+			.filter((part): part is string => typeof part === 'string' && part.trim().length > 0);
+	}
+	return [];
+}
+
+function parseInputModules(request: FactoryJsonRecord): BuildBenchmarkModuleInput[] {
+	return Array.isArray(request.modules) && request.modules.length > 0
+		? z.array(buildBenchmarkModuleInputSchema).parse(request.modules)
+		: [];
+}
+
+function hasMeasuredValue(metrics: Partial<BuildTargetMetrics> | undefined): boolean {
+	if (!metrics) return false;
+	return Object.entries(metrics).some(([k, v]) =>
+		k === 'calls' ? Array.isArray(v) && v.length > 0 : typeof v === 'number' && Number.isFinite(v)
+	);
+}
+
+function readHistoryEvidence(
+	historyPath: string,
+	request: FactoryJsonRecord,
+	commit: string | null,
+	pageId: string
+) {
+	const extraCalls =
+		request.calls === undefined ? [] : z.array(buildCallTimingSchema).parse(request.calls);
+	const device = request.device as E2eHistoryRowV1['device'] | undefined;
+	const matched = readMatchingHistoryMetrics(historyPath, { commit, pageId, device });
+	const modules = parseInputModules(request);
+	if (!matched) {
 		return {
-			modules: z.array(buildBenchmarkModuleInputSchema).min(1).parse(request.modules),
-			calls: readOptionalCalls(request)
+			source: 'unmeasured' as const,
+			pageMetrics: { calls: dedupeCalls(extraCalls) },
+			modules
 		};
 	}
-	throw Object.assign(new Error('Missing ui-part-code or modules for benchmark'), {
-		code: 'INVALID_BUILD_REQUEST'
-	});
+	return {
+		source: 'history-v1' as const,
+		pageMetrics: {
+			...matched.metrics,
+			calls: dedupeCalls([...matched.metrics.calls, ...extraCalls])
+		},
+		modules
+	};
 }
 
-function readPageMetrics(request: FactoryJsonRecord): Partial<BuildTargetMetrics> | undefined {
-	return request.pageMetrics === undefined
-		? undefined
-		: buildTargetMetricsSchema.partial().parse(request.pageMetrics);
+function parseExtraCalls(request: FactoryJsonRecord): BuildCallTiming[] {
+	return request.calls === undefined ? [] : z.array(buildCallTimingSchema).parse(request.calls);
+}
+function readDirectEvidence(request: FactoryJsonRecord): {
+	source: BuildBenchmarkSource;
+	pageMetrics: Partial<BuildTargetMetrics>;
+	modules: BuildBenchmarkModuleInput[];
+} {
+	const rawPage =
+		request.pageMetrics === undefined
+			? undefined
+			: buildTargetMetricsSchema.partial().parse(request.pageMetrics);
+	const modules = parseInputModules(request);
+	const source: BuildBenchmarkSource =
+		hasMeasuredValue(rawPage) || modules.length > 0 ? 'test-factory' : 'unmeasured';
+	return {
+		source,
+		pageMetrics: {
+			...rawPage,
+			calls: dedupeCalls([...(rawPage?.calls ?? []), ...parseExtraCalls(request)])
+		},
+		modules
+	};
+}
+function readVerifiedEvidence(request: FactoryJsonRecord, commit: string | null, pageId: string) {
+	if (request.evidenceCommit !== undefined && request.evidenceCommit !== commit) {
+		badRequest('Benchmark evidence commit does not match build commit');
+	}
+	const historyPath = request['benchmark-history'] ?? request.historyPath;
+	if (typeof historyPath === 'string' && historyPath.trim()) {
+		return readHistoryEvidence(historyPath, request, commit, pageId);
+	}
+	return readDirectEvidence(request);
 }
 
 function writeArtifact(outDir: string | undefined, result: BuildBenchmarkResultV1) {
 	if (!outDir || !isAbsolute(outDir)) return;
 	mkdirSync(outDir, { recursive: true });
-	if (lstatSync(outDir).isSymbolicLink()) {
-		throw Object.assign(new Error('Invalid benchmark output directory'), {
-			code: 'INVALID_BUILD_REQUEST'
-		});
-	}
+	if (lstatSync(outDir).isSymbolicLink()) badRequest('Invalid benchmark output directory');
 	writeFileSync(join(outDir, 'benchmark-result.json'), JSON.stringify(result, null, 2) + '\n');
 }
 
@@ -144,16 +168,16 @@ function resolvePageId(request: FactoryJsonRecord): string {
 	return 'page';
 }
 
-/** Measure real page and constituent module metrics and enforce declared budgets. */
+/** Enforce v1 budgets using real isolated TestFactory measurements or per-commit 70v4h3 history. */
 export function runUiBenchmark(
 	root: string,
 	request: FactoryJsonRecord,
 	outDir?: string
 ): FactoryJsonRecord {
 	const budgets = resolveBudgets(root, request);
-	const { modules, calls } = readModules(request);
-	const pageMetrics = readPageMetrics(request);
 	const commit = typeof request.commit === 'string' ? request.commit : null;
+	const pageId = resolvePageId(request);
+	const evidence = readVerifiedEvidence(request, commit, pageId);
 	const runId =
 		typeof request.runId === 'string' && request.runId.trim()
 			? request.runId.trim()
@@ -161,10 +185,12 @@ export function runUiBenchmark(
 	const result = evaluateBuildBenchmark({
 		runId,
 		commit,
-		pageId: resolvePageId(request),
+		pageId,
 		device: 'build',
-		pageMetrics: { ...pageMetrics, calls: [...(pageMetrics?.calls ?? []), ...calls] },
-		modules,
+		source: evidence.source,
+		pageMetrics: evidence.pageMetrics,
+		modules: evidence.modules,
+		expectedModules: readExpectedModules(request),
 		budgets
 	});
 	writeArtifact(outDir, result);
@@ -186,7 +212,7 @@ export function recordFactoryStepTiming(
 	stepTimings.set(ctx, list);
 }
 
-/** Bind only trusted run-bag inputs and recorded step timings to `benchmark:run`. */
+/** Bind trusted run-bag pins and deduped step timings to `benchmark:run` (never host compile). */
 export function bindBenchmarkStep(
 	ctx: FactoryRunContext,
 	outsideAdapter: FactoryOutsideAdapter
@@ -198,9 +224,11 @@ export function bindBenchmarkStep(
 		return outsideAdapter(family, action, {
 			pageId: bag.name,
 			commit: bag.planCommit ?? null,
-			'ui-part-code': bag['ui-part-code'],
+			'prepared-targets': bag['prepared-targets'],
 			'benchmark-budgets': bag['benchmark-budgets'],
-			calls: [...(stepTimings.get(ctx) ?? []), ...extra],
+			'benchmark-history': bag['benchmark-history'],
+			calls: dedupeCalls([...(stepTimings.get(ctx) ?? []), ...extra]),
+			modules: request.modules,
 			pageMetrics: request.pageMetrics
 		});
 	};

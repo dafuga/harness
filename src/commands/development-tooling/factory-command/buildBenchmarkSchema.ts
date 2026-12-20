@@ -1,6 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import type { BuildCallTiming, BuildTargetMetrics } from './buildBenchmark.types';
+import type {
+	BuildBenchmarkBudgetsV1,
+	BuildCallTiming,
+	BuildTargetMetrics,
+	E2eHistoryRowV1
+} from './buildBenchmark.types';
 
 const SAFE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 const SAFE_CALL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/;
@@ -10,6 +15,31 @@ const SENSITIVE_RE =
 const positiveNum = z.number().finite().positive();
 const nullableNonNegative = z.number().finite().nonnegative().nullable();
 const nullableNonNegativeInt = z.number().int().nonnegative().nullable();
+
+/** Conservative default v1 budgets enforced whenever no override file is supplied. */
+export const DEFAULT_BUILD_BUDGETS: BuildBenchmarkBudgetsV1 = {
+	schemaVersion: 1,
+	page: {
+		loadMs: 3000,
+		renderMs: 1000,
+		bundleBytes: 1_048_576,
+		transferBytes: 524_288,
+		decodedBytes: 2_097_152,
+		requestCount: 60,
+		ttfbMs: 800,
+		fcpMs: 1800,
+		lcpMs: 2500,
+		interactionMs: 200,
+		callMs: 1000
+	},
+	moduleDefaults: {
+		renderMs: 500,
+		bundleBytes: 262_144,
+		transferBytes: 131_072,
+		decodedBytes: 524_288,
+		callMs: 500
+	}
+};
 
 export const safeIdSchema = z
 	.string()
@@ -88,46 +118,102 @@ export const buildTargetMetricsSchema = z.strictObject({
 export const buildBenchmarkModuleInputSchema = z.strictObject({
 	targetId: safeIdSchema,
 	sourcePath: safeRelativePathSchema.optional(),
-	metrics: z
-		.strictObject({
-			loadMs: nullableNonNegative.optional(),
-			renderMs: nullableNonNegative.optional(),
-			bundleBytes: nullableNonNegative.optional(),
-			transferBytes: nullableNonNegative.optional(),
-			decodedBytes: nullableNonNegative.optional(),
-			requestCount: nullableNonNegativeInt.optional(),
-			ttfbMs: nullableNonNegative.optional(),
-			fcpMs: nullableNonNegative.optional(),
-			lcpMs: nullableNonNegative.optional(),
-			interactionMs: nullableNonNegative.optional(),
-			callMs: nullableNonNegative.optional(),
-			calls: z.array(buildCallTimingSchema).optional()
-		})
-		.default({})
+	metrics: buildTargetMetricsSchema.partial().default({})
 });
 
-function finiteNonNeg(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+/** Strict 70v4h3 E2E history v1 JSONL row schema. Rejects unknown keys, URLs, and credentials. */
+export const e2eHistoryRowV1Schema = z.strictObject({
+	version: z.literal(1),
+	runId: safeIdSchema,
+	commit: z.string().regex(COMMIT_SHA_RE),
+	pageId: safeIdSchema,
+	device: z.enum(['desktop', 'tablet', 'mobile']),
+	width: z.number().int().positive(),
+	height: z.number().int().positive(),
+	recordedAt: z.string().datetime({ offset: true }),
+	ttfbMs: nullableNonNegative,
+	fcpMs: nullableNonNegative,
+	lcpMs: nullableNonNegative,
+	interactionMs: nullableNonNegative,
+	loadMs: nullableNonNegative.optional(),
+	renderMs: nullableNonNegative.optional(),
+	bundleBytes: nullableNonNegative.optional(),
+	calls: z.array(buildCallTimingSchema),
+	transferBytes: nullableNonNegative,
+	decodedBytes: nullableNonNegative,
+	requestCount: nullableNonNegativeInt
+});
+
+const finiteNonNeg = (v: unknown): number | null =>
+	typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null;
+const nonNegInt = (v: unknown): number | null =>
+	typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null;
+
+/** Preserve order while dropping exact duplicate `(kind, name, durationMs)` call entries. */
+export function dedupeCalls(calls: BuildCallTiming[] | undefined): BuildCallTiming[] {
+	const seen = new Set<string>();
+	const result: BuildCallTiming[] = [];
+	for (const raw of calls ?? []) {
+		const call = buildCallTimingSchema.parse(raw);
+		const key = JSON.stringify([call.kind, call.name, call.durationMs]);
+		if (!seen.has(key)) {
+			seen.add(key);
+			result.push(call);
+		}
+	}
+	return result;
 }
 
-function nonNegInt(value: unknown): number | null {
-	return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
+/** Exact median over finite non-negative values; `null` when none exist. */
+export function medianNullable(values: Array<number | null | undefined>): number | null {
+	const sorted = values
+		.filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0)
+		.sort((a, b) => a - b);
+	if (sorted.length === 0) return null;
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export function normalizeCalls(raw: BuildCallTiming[] | undefined): BuildCallTiming[] {
-	return (raw ?? []).map((call) => buildCallTimingSchema.parse(call));
+/** Aggregate repeat matching 70v4h3 history rows: median timing/bytes, max deduped `callMs`. */
+export function aggregateHistoryRows(rows: E2eHistoryRowV1[]): BuildTargetMetrics {
+	const calls = dedupeCalls(rows.flatMap((row) => row.calls));
+	const requestCount = medianNullable(rows.map((r) => r.requestCount));
+	const durations = calls.map((c) => c.durationMs);
+	return buildTargetMetricsSchema.parse({
+		loadMs: medianNullable(rows.map((r) => r.loadMs)),
+		renderMs: medianNullable(rows.map((r) => r.renderMs)),
+		bundleBytes: medianNullable(rows.map((r) => r.bundleBytes)),
+		transferBytes: medianNullable(rows.map((r) => r.transferBytes)),
+		decodedBytes: medianNullable(rows.map((r) => r.decodedBytes)),
+		requestCount: requestCount === null ? null : Math.round(requestCount),
+		ttfbMs: medianNullable(rows.map((r) => r.ttfbMs)),
+		fcpMs: medianNullable(rows.map((r) => r.fcpMs)),
+		lcpMs: medianNullable(rows.map((r) => r.lcpMs)),
+		interactionMs: medianNullable(rows.map((r) => r.interactionMs)),
+		callMs: durations.length === 0 ? null : Math.max(...durations),
+		calls
+	});
 }
 
-function maxCallMs(calls: BuildCallTiming[], explicit: unknown): number | null {
-	const parsed = finiteNonNeg(explicit);
-	if (calls.length === 0) return parsed;
-	const maxObserved = Math.max(...calls.map((c) => c.durationMs));
-	return parsed === null ? maxObserved : Math.max(parsed, maxObserved);
+/** Merge optional budget overrides onto `DEFAULT_BUILD_BUDGETS` without dropping default checks. */
+export function mergeBuildBudgets(override?: unknown): BuildBenchmarkBudgetsV1 {
+	if (override === undefined) return DEFAULT_BUILD_BUDGETS;
+	const parsed = buildBenchmarkBudgetsSchema.parse(override);
+	return {
+		schemaVersion: 1,
+		page: { ...DEFAULT_BUILD_BUDGETS.page, ...parsed.page },
+		moduleDefaults: { ...DEFAULT_BUILD_BUDGETS.moduleDefaults, ...parsed.moduleDefaults },
+		...(parsed.modules ? { modules: parsed.modules } : {})
+	};
 }
 
-/** Normalize raw metrics without fabricating missing readings (missing stays `null`). */
+/** Normalize raw metrics without fabricating missing readings (`null` stays `null`). */
 export function normalizeTargetMetrics(raw: Partial<BuildTargetMetrics> = {}): BuildTargetMetrics {
-	const calls = normalizeCalls(raw.calls);
+	const calls = dedupeCalls(raw.calls);
+	const explicit = finiteNonNeg(raw.callMs);
+	const maxObserved = calls.length === 0 ? null : Math.max(...calls.map((c) => c.durationMs));
+	const callMs =
+		explicit === null ? maxObserved : Math.max(explicit, maxObserved ?? explicit);
 	return buildTargetMetricsSchema.parse({
 		loadMs: finiteNonNeg(raw.loadMs),
 		renderMs: finiteNonNeg(raw.renderMs),
@@ -139,7 +225,7 @@ export function normalizeTargetMetrics(raw: Partial<BuildTargetMetrics> = {}): B
 		fcpMs: finiteNonNeg(raw.fcpMs),
 		lcpMs: finiteNonNeg(raw.lcpMs),
 		interactionMs: finiteNonNeg(raw.interactionMs),
-		callMs: maxCallMs(calls, raw.callMs),
+		callMs,
 		calls
 	});
 }
