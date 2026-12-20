@@ -19,7 +19,7 @@ import type {
 
 export type { ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
 export const categories = ['Pages', 'Components', 'Factories'] as const;
-export const projectTabs = [...categories, 'Overview'] as const;
+export const projectTabs = [...categories, 'Platforms', 'Overview'] as const;
 
 function partCategory(value: string) {
 	if (value === 'factory') return 'Factories';

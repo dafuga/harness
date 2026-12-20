@@ -26,7 +26,8 @@ export type HubWorkerApiFactoryName =
 	| 'FeedbackServerFactory'
 	| 'ComputersServerFactory'
 	| 'AppsServerFactory'
-	| 'CommentsServerFactory';
+	| 'CommentsServerFactory'
+	| 'PlatformsServerFactory';
 
 export type LegacyServerFactoryName =
 	| 'HubApiGatewayFactory'
@@ -62,7 +63,9 @@ export type HubApiFactoryOperation =
 	| 'comments-list'
 	| 'comments-create'
 	| 'comments-reply'
-	| 'comments-resolve';
+	| 'comments-resolve'
+	| 'platforms-list'
+	| 'platforms-detail';
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {

@@ -4,7 +4,6 @@ import type {
 	ExplorerPartContract,
 	FactorySpecJson
 } from './readLiveProjectParts.types';
-
 // Only the server factory owns the URL. Related factory specs link to that server.
 const API_CONSUMER_NAMES = new Map([
 	['AccountSyncFactory', 'SyncServerFactory'],
@@ -20,7 +19,6 @@ const API_CONSUMER_NAMES = new Map([
 	['TimelinesFactory', 'TimelinesServerFactory'],
 	['TrackerOverviewFactory', 'TasksServerFactory']
 ]);
-
 const FACTORY_CONSUMERS: Record<string, string[]> = {
 	...trackerFactoryConsumers,
 	CompareFactory: ['PrototypePage', 'AppPage'],
@@ -101,6 +99,11 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	DownloadsServerFactory: ['/downloads/[asset]'],
 	SyncServerFactory: ['/api/sync/v1/[...path]'],
 	SecureBrowserServerFactory: ['/api/protected-browser'],
+	PlatformsServerFactory: [
+		'/api/projects/[project]/platforms',
+		'/api/projects/[project]/platforms/[platform]'
+	],
+	PlatformsFactory: ['PlatformsPage', 'ProjectsPage'],
 	AppsServerFactory: [
 		'/api/projects/[project]/apps',
 		'/api/projects/[project]/apps/builds',
@@ -138,7 +141,6 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'/api/projects/[projectId]/image'
 	]
 };
-
 const WIRED_API_FACTORY_NAMES = new Set([
 	...Object.keys(trackerFactoryConsumers),
 	'AgentsServerFactory',
@@ -167,10 +169,10 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'AppsServerFactory',
 	'CommentsServerFactory',
 	'ProjectsServerFactory',
+	'PlatformsServerFactory',
 	'PlansServerFactory',
 	'PartsServerFactory'
 ]);
-
 /** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
 	const server = API_CONSUMER_NAMES.get(name);
@@ -178,17 +180,14 @@ export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGrou
 	const cli = isWiredCommandFactory(name) || group === 'build-pipeline';
 	return FACTORY_CONSUMERS[name] ?? (cli ? ['Harness CLI'] : []);
 }
-
 /** @pure Returns true when a factory is actively wired to a live Hub API route. */
 export function isWiredApiFactory(name: string): boolean {
 	return WIRED_API_FACTORY_NAMES.has(API_CONSUMER_NAMES.get(name) ?? name);
 }
-
 /** @pure Returns true when a factory is actively wired to a live Harness CLI command runner. */
 export function isWiredCommandFactory(name: string): boolean {
 	return ['FactoryBuildFactory', 'FactoryPlanFactory', 'PrototypeFactory'].includes(name);
 }
-
 /** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
 	return (
@@ -200,6 +199,7 @@ export function isWiredFactory(name: string): boolean {
 			'VaultFactory',
 			'CompareFactory',
 			'AppsFactory',
+			'PlatformsFactory',
 			'ComputersFactory',
 			'SchedulesFactory',
 			'SearchFactory'

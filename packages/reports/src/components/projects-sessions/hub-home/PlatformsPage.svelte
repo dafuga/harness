@@ -1,0 +1,128 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import * as PF from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import PlatformCard from './PlatformCard.svelte';
+	import PlatformMatrix from './PlatformMatrix.svelte';
+	import PartCard from './PartCard.svelte';
+	import EmptyMessage from './EmptyMessage.svelte';
+	let {
+		platforms,
+		rows,
+		selected = $bindable(),
+		onOpen
+	}: {
+		platforms: PF.Platform[];
+		rows: PF.Placement[];
+		selected?: string;
+		onOpen: (part: ProjectPart, origin: HTMLElement, comment?: boolean) => void;
+	} = $props();
+	let kind = $state<PF.Kind>();
+	let scope = $state<PF.Scope>('all');
+	let work = $state(false);
+	let query = $state('');
+	const p = $derived(platforms.find((item) => item.id === selected));
+	const groups = $derived(p ? PF.counts(rows, p.id) : []);
+	const current = $derived(groups.find((g) => g.kind === kind) ?? groups[0]);
+	const list = $derived(p && current ? PF.partsFor(rows, p.id, current.kind, { scope, query, work }) : []);
+	const filters = ['all', 'shared', 'only'] as const;
+	function choose(id?: string, k?: PF.Kind) {
+		selected = id;
+		kind = k;
+		scope = 'all';
+		work = false;
+		query = '';
+	}
+	function details(item: PF.Platform, origin: HTMLElement, comment = false) {
+		onOpen(
+			{
+				id: item.id,
+				title: item.name,
+				summary: item.description,
+				category: 'Components',
+				status: item.status,
+				version: item.version ?? undefined
+			},
+			origin,
+			comment
+		);
+	}
+</script>
+
+<hx-section data-part="PlatformsPage" aria-label="Platforms">
+	{#if !platforms.length}<EmptyMessage text="No platforms yet." />
+	{:else if !p}
+		<hx-div class="pf-grid">
+			{#each platforms as platform (platform.id)}
+				<PlatformCard p={platform} {rows} choose={() => choose(platform.id)} />
+			{/each}
+		</hx-div>
+		<PlatformMatrix {platforms} {rows} {choose} />
+	{:else}
+		{@const item = p}
+		<hx-div class="pf-row"
+			><hx-button type="button" onclick={() => choose()}>← All platforms</hx-button></hx-div
+		>
+		<PlatformCard {p} {rows}>
+			<hx-div class="pf-row">
+				<hx-button type="button" onclick={(e) => details(item, e.currentTarget, true)}>+ Comment</hx-button>
+				<hx-button type="button" onclick={(e) => details(item, e.currentTarget)}>Details</hx-button>
+			</hx-div>
+		</PlatformCard>
+		{#if current}
+			<hx-div class="strip" role="group" aria-label="Kind">
+				{#each groups as g}
+					<hx-button type="button" aria-pressed={g.kind === current.kind} onclick={() => (kind = g.kind)}
+						>{g.kind} {g.n}</hx-button
+					>
+				{/each}
+			</hx-div>
+			<hx-div class="pf-row">
+				{#each filters as f, i}
+					<hx-button type="button" aria-pressed={scope === f} onclick={() => (scope = f)}
+						>{['All', 'Shared', 'Only here'][i]}</hx-button
+					>
+				{/each}
+				<hx-button type="button" aria-pressed={work} onclick={() => (work = !work)}>Has work</hx-button>
+				<hx-input
+					type="search"
+					class="proj-find"
+					aria-label="Find a part"
+					placeholder="Find a part"
+					bind:value={query}
+				/>
+			</hx-div>
+			<hx-div class="cards">
+				{#each list as row (row.part.id)}
+					<PartCard part={row.part} onOpen={(trigger) => onOpen(row.part, trigger)} />
+				{:else}
+					<EmptyMessage
+						text={scope === 'only' && current.kind !== 'Adapters' && !work && !query
+							? 'All ' +
+								current.kind.toLowerCase() +
+								' here are shared with another platform. What is only for ' +
+								p.name +
+								' is under Adapters.'
+							: scope === 'shared' && !query && !work
+								? 'No ' +
+									current.kind.toLowerCase() +
+									' here are shared. Each one is only for ' +
+									p.name +
+									'.'
+								: 'No match.'}
+					/>
+				{/each}
+			</hx-div>
+		{:else}<EmptyMessage text="Nothing runs here yet." />{/if}
+	{/if}
+</hx-section>
+
+<style>
+	.pf-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+</style>

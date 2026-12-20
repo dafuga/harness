@@ -2,9 +2,9 @@ import { expect } from 'vitest';
 import type { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
 
 export function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
-	expect(snapshot.counts.components, 'Current Hub component count').toBe(44);
+	expect(snapshot.counts.components, 'Current Hub component count').toBe(49);
 	expect(snapshot.components.some((part) => part.name === 'FeedbackButton')).toBe(false);
-	expect(snapshot.counts.factories).toBe(52);
+	expect(snapshot.counts.factories).toBe(54);
 	expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
 	expect(
 		snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length

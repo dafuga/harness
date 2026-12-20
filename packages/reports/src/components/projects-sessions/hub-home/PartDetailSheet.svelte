@@ -1,7 +1,10 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import PageSpeed from './PageSpeed.svelte';
+	import PlatformBadges from './PlatformBadges.svelte';
+ import SpotPicker from './SpotPicker.svelte';
+ import type {Platform} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+ import PageSpeed from './PageSpeed.svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import ImageCard from './ImageCard.svelte';
 	import PartContract from './PartContract.svelte';
@@ -10,7 +13,7 @@
 	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	let {
 		part,
-		showGroups = false,
+		projectId,startingComment,allowedHosts,platforms=[],onPlatform,showGroups = false,
 		returnFocusTo,
 		onClose,
 		onBrowse,
@@ -18,14 +21,17 @@
 		onReview
 	}: {
 		part: ProjectPart;
-		showGroups?: boolean;
+		projectId?:string;startingComment?:boolean;allowedHosts?:readonly string[];
+ platforms?:Platform[];onPlatform?:(id:string)=>void;
+ showGroups?: boolean;
 		returnFocusTo?: HTMLElement;
 		onClose: () => void;
 		onBrowse?: (page: string, tab: ProjectPart['category'], query?: string) => void;
 		onOpenPart?: (id: string) => void;
 		onReview?: () => void;
 	} = $props();
-	let dialog = $state<HTMLDialogElement>();
+	let body=$state<HTMLElement>();
+ let dialog = $state<HTMLDialogElement>();
 	const kindLabel = $derived(
 		part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)
 	);
@@ -43,14 +49,15 @@
 
 <hx-dialog class="contract-sheet" aria-label={part.title} bind:this={dialog} oncancel={close}>
 	<DetailPanel title={part.title} subtitle={part.id} kind="part" {returnFocusTo} onClose={close}>
-		<hx-div class="pd-body">
+		<hx-div class="pd-body" bind:this={body}>
 			<hx-div class="pd-status">
 				<hx-span class="pd-pill">{kindLabel}</hx-span>
 				<StatusLabel state={part.status} />
 				{#if queued}<hx-span class="pd-pill pd-warn">{queued} queued</hx-span>{/if}
 				{#if running}<hx-span class="pd-pill pd-info">{running} running now</hx-span>{/if}
 			</hx-div>
-			{#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
+			<PlatformBadges {platforms} choose={(id)=>{close();onPlatform?.(id)}}/>
+ {#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
 			{#if part.category !== 'Factories' && part.image}
 				<ImageCard src={part.image} alt={'Picture of ' + part.title} />
 			{/if}
@@ -107,6 +114,7 @@
 			</hx-section>
 		</hx-div>
 		{#snippet footer()}
+ {#if projectId}{#key projectId}<SpotPicker {projectId} partId={part.id} {body} {allowedHosts} initial={startingComment}/>{/key}{/if}
 			{#if onReview}
 				<hx-button
 					type="button"
