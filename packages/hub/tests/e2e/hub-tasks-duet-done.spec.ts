@@ -1,3 +1,10 @@
+import { boardClock, boardSample } from './hub-home-board-fixture';
+import { linkedComputersFixture } from './linked-computers-fixture';
+import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
+import {
+	buildHomeSnapshot,
+	noProviders
+} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
 import { hubHomeFixture } from './hub-home-fixture';
 import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
@@ -117,5 +124,52 @@ for (const vp of VIEWPORTS) {
 
 		await checkScopedBoard(page, vp.name);
 		expect(errors).toEqual([]);
+	});
+}
+
+for (const { width, height } of VIEWPORTS) {
+	test(`Work composer isolates project drafts and sends one linked task at ${width}`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height });
+		const fixture = await hubHomeFixture(page, 'default');
+		const workspace = new PersonalMockStore().snapshot();
+		await page.route('**/api/hub-personal', (r) =>
+			r.fulfill({ json: { ...workspace, scope: 'work' } })
+		);
+		await page.route('**/api/hub-home', (r) =>
+			r.fulfill({ json: { granted: true, snapshot: null, live: true } })
+		);
+		const sources = boardSample();
+		const snapshot = {
+			...buildHomeSnapshot(sources, noProviders, boardClock),
+			liveOverview: buildHomeLiveOverview(sources, boardClock)
+		};
+		const writes: unknown[] = [];
+		await linkedComputersFixture(page, snapshot, writes);
+		await page.goto('/tasks');
+		const board = page.locator('.opus-tasks');
+		const projects = board.getByRole('group', { name: 'Projects' });
+		const garden = projects.getByRole('button', { name: 'garden-app', exact: true });
+		await expect(garden).toBeVisible({ timeout: 30000 });
+		const compose = board.getByPlaceholder(/Add a task/);
+		await expect(compose).toBeDisabled();
+		await garden.click();
+		await compose.fill('Review the watering calendar');
+		await projects.getByRole('button', { name: 'recipe-site', exact: true }).click();
+		await expect(compose).toHaveValue('');
+		await garden.click();
+		await expect(compose).toHaveValue('Review the watering calendar');
+		await compose.press('Enter');
+		await expect(compose).toHaveValue('');
+		expect(writes).toEqual([
+			expect.objectContaining({
+				kind: 'task-create',
+				project: 'garden-app',
+				text: 'Review the watering calendar',
+				itemId: 'new:work'
+			})
+		]);
+		expect(fixture.sent).toEqual([]);
 	});
 }
