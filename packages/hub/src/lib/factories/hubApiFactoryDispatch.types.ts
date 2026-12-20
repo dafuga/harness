@@ -21,7 +21,8 @@ export type HubWorkerApiFactoryName =
 	| 'DownloadsServerFactory'
 	| 'SyncServerFactory'
 	| 'SecureBrowserServerFactory'
-	| 'FeedbackServerFactory';
+	| 'FeedbackServerFactory'
+	| 'AppsServerFactory';
 
 export type LegacyServerFactoryName =
 	| 'HubApiGatewayFactory'
@@ -43,7 +44,11 @@ export type HubApiFactoryOperation =
 	| 'download-get'
 	| 'download-head'
 	| 'explore-parts'
-	| 'explore-screenshot';
+	| 'explore-screenshot'
+	| 'apps-list'
+	| 'apps-open'
+	| 'apps-start'
+	| 'apps-release';
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {
