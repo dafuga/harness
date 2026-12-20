@@ -8,6 +8,7 @@ import type {
 import { batchTrackerLaunchEvents } from './tracker-native-runtime-service/trackerLaunchEventBatch';
 import { backfillDetachedChecks } from './tracker-native-runtime-service/trackerDetachedCheckStore';
 import { sweepDependencyWaits } from './tracker-native-runtime-service/trackerDependencyWaits';
+import { sweepCheckHandoffs } from './tracker-native-runtime-service/trackerCheckHandoffSweep';
 import { sweepDetachedChecks } from './tracker-supervisor-service/detachedCheckRecheck';
 import { releaseTrackerDependencies } from './tracker-supervisor-service/releaseTrackerDependencies';
 import { recheckSharedCheckDependencies } from './tracker-supervisor-service/sharedCheckDependencyRecheck';
@@ -91,6 +92,7 @@ export class TrackerSupervisorService {
 		const ticks = {
 			...jobWorkers(this.runtime, this.options),
 			...dependencyReleaseWorker(this.runtime),
+			...checkHandoffWorker(this.runtime),
 			...sharedCheckRecheckWorker(this.runtime, this.options),
 			...detachedCheckWorker(this.runtime, this.options),
 			...(telemetry && { telemetry }),
@@ -122,6 +124,16 @@ function dependencyReleaseWorker({ role, store }: TrackerNativeRuntimeService) {
 				releaseTrackerDependencies(store);
 				sweepDependencyWaits(store);
 				backfillDetachedChecks(store);
+			}
+		}
+	);
+}
+
+function checkHandoffWorker({ role, store, now }: TrackerNativeRuntimeService) {
+	return (
+		role === 'hub' && {
+			'check-handoff': async () => {
+				sweepCheckHandoffs(store, now());
 			}
 		}
 	);

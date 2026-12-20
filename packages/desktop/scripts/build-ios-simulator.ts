@@ -51,6 +51,7 @@ async function build(plan: IosBuildPlan): Promise<void> {
 		derivedData,
 		'-quiet',
 		...simulatorSigning,
+		...(plan.hubOrigin ? [`HARNESS_HUB_ORIGIN=${plan.hubOrigin}`] : []),
 		'build'
 	]);
 	if (built.left) console.error(built.left);
@@ -60,6 +61,8 @@ async function build(plan: IosBuildPlan): Promise<void> {
 			'A normal product must have no networking exception and no web inspection.'
 		);
 	console.log(`${plan.configuration} simulator build; signature ${verifiedSignature(product)}.`);
+	if (plan.hubOrigin)
+		console.log(`Hub origin pinned to ${plan.hubOrigin} (isolated parity build).`);
 	console.log(product);
 	if (!plan.fixture) return;
 	const signature = changedCopy(product, fixtureProduct, {

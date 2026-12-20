@@ -100,7 +100,19 @@ export class BrowserComputerService {
 		return this.homeRequest('homeDocument', { itemId, id });
 	}
 
-	private async homeRequest(method: 'homeChat' | 'homeDocument', input: Record<string, unknown>) {
+	get offersPersonalTasks() {
+		return this.connection?.wire.attachment?.methods.includes('personalTasks') === true;
+	}
+
+	async personalTasks(input: Record<string, unknown>) {
+		if (!this.offersPersonalTasks) throw new RemoteFailure('offline');
+		return this.homeRequest('personalTasks', input);
+	}
+
+	private async homeRequest(
+		method: 'homeChat' | 'homeDocument' | 'personalTasks',
+		input: Record<string, unknown>
+	) {
 		if (!this.ready) throw new RemoteFailure('offline');
 		return (await this.ready).wire.request<unknown>(method, input);
 	}

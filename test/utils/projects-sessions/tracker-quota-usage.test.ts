@@ -165,3 +165,25 @@ test('wide quota roots leave room for lease and local journal I/O', async () => 
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test('a lost lease stops quota discovery before entering any child directory', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'quota-lease-'));
+	const fs = await import('node:fs/promises');
+	const read = fs.readdir;
+	const lease = new AbortController();
+	const lost = new Error('lease expired');
+	const spy = vi.spyOn(fs, 'readdir').mockImplementationOnce(async (path, options) => {
+		const entries = await read(path, options);
+		lease.abort(lost);
+		return entries;
+	});
+	try {
+		await mkdir(join(root, 'child'));
+		const roots = { claude: [root], codex: [], gemini: [root] };
+		await expect(readQuotaTranscriptUsage(roots, new Map(), now, lease.signal)).rejects.toBe(lost);
+		expect(spy).toHaveBeenCalledTimes(1);
+	} finally {
+		spy.mockRestore();
+		await rm(root, { recursive: true, force: true });
+	}
+});

@@ -49,6 +49,7 @@
 	let held = $state.raw<HomeAgent | null>(null);
 	let dialog = $state<HTMLDialogElement>();
 	let launcher = $state<HTMLElement>();
+	let returnTo: HTMLElement | undefined;
 	const phone = new MediaQuery('max-width: 560px');
 	const model = $derived(hubDockModel(source, now));
 	const pill = $derived(dockPillText(model));
@@ -78,21 +79,25 @@
 		isOpen = true;
 		void show({ name: 'list' });
 	}
-
 	async function close() {
 		isOpen = false;
 		await tick();
-		launcher?.focus({ preventScroll: true });
+		(returnTo?.isConnected ? returnTo : launcher)?.focus({ preventScroll: true });
+		returnTo = undefined;
 	}
 
 	const chat = (agentId: string) => void show({ name: 'chat', agentId });
 
 	/** A page's "Open chat" button asks for one agent's chat here. */
-	$effect(() => hubDockRequest.attach());
+	$effect(() => hubDockRequest.attach((trigger) => {
+		returnTo = trigger;
+		openDock();
+	}));
 	$effect(() => {
 		const agentId = hubDockRequest.agentId;
 		if (!agentId) return;
 		hubDockRequest.clear();
+		if (document.activeElement instanceof HTMLElement) returnTo = document.activeElement;
 		isOpen = true;
 		chat(agentId);
 	});

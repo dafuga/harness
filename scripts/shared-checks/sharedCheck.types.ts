@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import type { CheckExecutionContextKind } from '../../src/utils/projects-sessions/checkExecutionContext';
 import type { SharedCheckCache } from './checkCache';
 import type { CheckQueue } from './checkQueue';
 
@@ -79,6 +80,7 @@ export interface CheckResult {
 	elapsedMs: number;
 	detail?: string;
 	requiredHost?: string;
+	contextKind?: CheckExecutionContextKind;
 	failureKind?: 'timeout' | 'unsafe-cleanup';
 	failedCheckId?: string;
 	defaultBranchFailure?: DefaultBranchCheckFailure;

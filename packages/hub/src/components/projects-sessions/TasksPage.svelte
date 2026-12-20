@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
+	import { hubHomeSource } from './hubHomeSource.svelte';
+	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
 	import TaskBottomInput, {
 		provideTaskDrafts
@@ -25,19 +27,42 @@
 		onDone,
 		onReply,
 		onAddTask,
+		addWork,
+		onScopeChange,
 		onUndoDone,
 		layout = 'board'
-	}: HubTasksDuetPageProps & { layout?: 'board' | 'list'; busy?: ReadonlySet<string> } = $props();
+	}: HubTasksDuetPageProps & {
+		layout?: 'board' | 'list';
+		busy?: ReadonlySet<string>;
+		addWork?: (text: string, project: string) => Promise<boolean>;
+	} = $props();
 	provideTaskDrafts();
+	const source = hubHomeSource();
+	let composing = $state(false);
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let chosen = $state<DuetTaskScope | null>(null);
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
+	const offerConnection = $derived(
+		source?.home?.granted &&
+			source.live?.linked === 0 &&
+			!source.live.unlisted &&
+			active !== 'personal' &&
+			!tasks.length &&
+			!query.trim()
+	);
 	const scoped = $derived(
 		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
 	);
 	const view = $derived(filterTaskBoard(scoped, project, query));
+	const work = $derived(active === 'work' && addWork && !onAddTask);
+	const canCreate = $derived(Boolean(onAddTask || (work && view.selected)));
+	function submitTask(text: string) {
+		if (onAddTask) return onAddTask(text);
+		if (!work || !view.selected || !addWork) return false;
+		return addWork(text, view.selected);
+	}
 	const detail = $derived(
 		resolveTaskDetail({ tasks: view.rows, scope: 'all', selectedId, desktopSplit: false })
 	);
@@ -52,7 +77,9 @@
 			{#if splitWorkPersonal}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
+						composing = false;
 						chosen = s;
+						onScopeChange?.(s);
 						project = null;
 						selectedId = null;
 					}}
@@ -72,7 +99,27 @@
 					></hx-button
 				>
 			{/each}
+			{#if canCreate}
+				<hx-button
+					type="button"
+					class="btn sm pri"
+					aria-expanded={composing}
+					onclick={() => (composing = !composing)}>{composing ? 'Cancel' : 'New task'}</hx-button
+				>
+			{/if}
+			{#if offerConnection}
+				<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+					>Connect a computer</hx-a
+				>
+			{/if}
 		</hx-div>
+		{#if canCreate && composing}
+			<TaskBottomInput
+				mode="add"
+				draftKey={JSON.stringify([active, view.selected])}
+				onSubmit={submitTask}
+			/>
+		{/if}
 		<TaskBoard
 			columns={view.columns}
 			{layout}
@@ -81,7 +128,6 @@
 			onOpen={(task) => (selectedId = task.id)}
 			{onDone}
 		/>
-		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
 	</hx-main>
 	{#if detail.selectedTask}
 		<TaskDetailPane

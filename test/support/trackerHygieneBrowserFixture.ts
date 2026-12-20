@@ -45,17 +45,35 @@ async function fixtureEndpoint(profile: string) {
 
 function fixtureAction(root: string, endpoint: string, args: string[]) {
 	const source = `
-		import { join } from 'node:path';
+		import { spawn } from 'node:child_process';
+		import { join, resolve } from 'node:path';
 		import { openHygieneBrowser, closeHygieneBrowser } from './src/commands/projects-sessions/tracker-hygiene-command/hygieneBrowser';
 		import { readResource } from './src/commands/projects-sessions/tracker-hygiene-command/hygieneLedger';
-		const [ledger, endpoint, action, resource] = Bun.argv.slice(1);
+		const [ledger, endpoint, action, ...rest] = Bun.argv.slice(1);
 		if (action === 'close') {
+			const resource = rest[0];
 			const entry = join(ledger, resource);
 			const receipt = readResource(entry);
 			await closeHygieneBrowser(receipt.browser, entry, receipt.target, endpoint);
 			console.log(JSON.stringify({ closed: resource }));
 		} else {
-			console.log(JSON.stringify(await openHygieneBrowser(action, 'about:blank', endpoint)));
+			const persistent = rest.includes('--persistent');
+			const startHolder = async (childArgs: string[], input?: string) => {
+				const child = spawn('bun', [resolve('src/cli/index.ts'), 'hygiene', ...childArgs], {
+					detached: true,
+					env: { ...process.env, HARNESS_TRACKER_HYGIENE: ledger },
+					stdio: [input === undefined ? 'ignore' : 'pipe', 'ignore', 'ignore']
+				});
+				child.stdin?.on('error', () => {});
+				child.stdin?.end(input);
+				await new Promise<void>((res, rej) => {
+					child.once('spawn', res);
+					child.once('error', rej);
+				});
+				child.unref();
+				return child.pid!;
+			};
+			console.log(JSON.stringify(await openHygieneBrowser(action, 'about:blank', endpoint, { persistent, startHolder })));
 		}
 	`;
 	const ledger = join(root, 'ledger');

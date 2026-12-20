@@ -1,3 +1,5 @@
+import type { DirectoryAgent } from './hubPersonalAgentsProjection';
+import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { HomeView } from './hubHomeView.types';
 import type { PersonalWorkspaceSnapshot } from './hubPersonalWorkspace.types';
 import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
@@ -21,10 +23,18 @@ function workOverview(view: HomeView, work: boolean) {
 function workProjects(live: ReturnType<typeof workOverview>) {
 	return live?.projects ?? [];
 }
-export function homePageData(
+export const homeTaskCounter = Symbol('homeTaskCounter');
+export type HomeTaskCounter = (
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null,
 	scope: HubScope
+) => number;
+
+export function homePageData(
+	view: HomeView,
+	personal: PersonalWorkspaceSnapshot | null,
+	scope: HubScope,
+	countTasks?: HomeTaskCounter
 ) {
 	const work = scope !== 'personal';
 	const live = workOverview(view, work);
@@ -38,6 +48,7 @@ export function homePageData(
 		.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 	const due = entries.filter((e) => Date.parse(e.at) <= view.now).length;
 	const agents = mergedAgentSummaries(view, personal).filter((a) => accepts(a.area));
+	const cards = visibleAgentCards(agents, view.agents);
 	const projects = workProjects(live);
 	const running = projects.flatMap((project) =>
 		project.rows
@@ -48,9 +59,12 @@ export function homePageData(
 		(sum, p) => sum + p.counts.open + p.counts.in_progress + p.counts.blocked,
 		0
 	);
-	const unavailable = missingPersonal(scope, personal);
+	// Native Both reads its entire board from the linked computer. Private tasks stay in Personal.
+	const unavailable =
+		missingPersonal(scope, personal) &&
+		!(view.native && view.computers?.snapshot && scope === 'both');
 	const missingWork = work && !live;
-	const missingAgents = work && !view.agents;
+	const missingAgents = unavailable || (work && !view.agents);
 	const personalTasks = (personal?.replyTasks ?? []).filter(
 		(t) =>
 			t.column !== 'done' &&
@@ -64,12 +78,48 @@ export function homePageData(
 		agents,
 		running,
 		needs: asks.length + replies.length,
-		taskCount: visibleCount(unavailable || missingWork, tasks + personalTasks.length),
-		agentCount: visibleCount(unavailable || missingAgents, agents.length),
+		taskCount: visibleCount(
+			unavailable || missingWork,
+			countTasks?.(view, personal, scope) ?? tasks + personalTasks.length
+		),
+		agentCount: visibleCount(missingAgents, cards.length),
+		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
 		runningCount: visibleCount(
 			missingWork,
 			projects.reduce((sum, p) => sum + p.running, 0)
 		)
 	};
+}
+
+export type AgentSources =
+	| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
+			itemId?: string | null;
+	  })[]
+	| null;
+
+/** The Home tile and destination use the same filtered rows and direct-session permissions. */
+export function visibleAgentCards(agents: readonly DirectoryAgent[], live: AgentSources) {
+	const directory =
+		agents.find((agent) => agent.area === 'work' && agent.directory)?.directory ?? [];
+	const rows = new Map(directory.map((row) => [row.agent.id, row]));
+	const direct = agents.map((agent) => {
+		const row = rows.get(agent.id);
+		rows.delete(agent.id);
+		const listed = live?.find((entry) => entry.id === agent.id && agent.area === 'work');
+		return {
+			agent: row && listed ? { ...row.agent, name: agent.name } : agent,
+			source: listed ? (row?.source ?? listed) : undefined,
+			actionable: !row || Boolean(listed)
+		};
+	});
+	for (const { id } of live ?? []) rows.delete(id);
+	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
+	return [...direct, ...folded];
+}
+
+function countRunningAgents(cards: ReturnType<typeof visibleAgentCards>) {
+	return cards.filter(
+		({ agent, source }) => source?.state !== 'offline' && agent.status.tone === 'working'
+	).length;
 }

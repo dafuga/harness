@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T09:07:53.086Z","name":"hub-private-reopen","goal":"Reopen one completed private task without sending a Work reply or requiring a second option.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T09:07:54.481Z","loop":"hub-private-reopen","step":"spec","evidence":"Preview e31a7170 completed personal task opened a detail without Reopen. Shared ChoiceList expects two or more options."}
+{"event":"step.completed","timestamp":"2026-12-20T09:07:55.354Z","loop":"hub-private-reopen","step":"coverage","evidence":"The data-level test called reopen directly. Render the actual single action with enabled and read-only cases."}
+{"event":"step.completed","timestamp":"2026-12-20T09:08:57.110Z","loop":"hub-private-reopen","step":"red","evidence":"Single Reopen option absent from rendered detail."}
+{"event":"step.completed","timestamp":"2026-12-20T09:09:20.314Z","loop":"hub-private-reopen","step":"implement","evidence":"Render the single reopen action with an explicit click and read-only/busy guards. Keep multi-choice rules unchanged."}
+{"event":"step.completed","timestamp":"2026-12-20T09:10:28.060Z","loop":"hub-private-reopen","step":"green","evidence":"The same render test passes with active and disabled controls."}

@@ -103,6 +103,15 @@
 	/>
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
+		{#if hubDockRequest.available}
+			<hx-button
+				type="button"
+				class="hp-secondary-btn"
+				aria-haspopup="dialog"
+				onclick={(event) => hubDockRequest.openList(event.currentTarget)}
+				>Agent conversations</hx-button
+			>
+		{/if}
 		<AgentsPage
 			{maps}
 			agents={visible}

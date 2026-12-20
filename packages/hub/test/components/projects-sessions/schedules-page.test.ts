@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from 'vitest';
 import { render } from 'svelte/server';
 import HubBuiltReminders from '../../../src/components/projects-sessions/HubBuiltReminders.svelte';
 import SchedulesPage from '../../../src/components/projects-sessions/SchedulesPage.svelte';
+const styles = readFileSync('src/components/shared-primitives/schedules.css', 'utf8');
 test('renders supplied work and personal reminders with separate actions', () => {
 	const at = '2026-12-20T12:00:00Z';
 	const reminder = { itemId: '1', at, updatedAt: at, title: 'Call back', repeats: null };
@@ -18,6 +20,9 @@ test('renders supplied work and personal reminders with separate actions', () =>
 			actionable: () => true
 		}
 	});
+	expect(body).toMatch(/class="seg ics".*aria-label="Schedule view"/s);
+	expect(styles).toMatch(/\.row > \.seg button\s*\{[^}]*white-space:\s*normal/);
+	expect(styles).not.toMatch(/(?:^|})\s*\.seg button\s*\{/m);
 	for (const label of [
 		'Schedules',
 		'2 due now',

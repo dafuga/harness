@@ -9,10 +9,11 @@ import { readTrackerSources } from './projectOverviewTracker';
  */
 export async function readProjectOverview(
 	fetcher: typeof fetch = globalThis.fetch,
-	now: number = Date.now()
+	now: number = Date.now(),
+	timeoutMs?: number
 ): Promise<OverviewSnapshot> {
 	try {
-		const sources = await readTrackerSources(fetcher);
+		const sources = await readTrackerSources(fetcher, false, timeoutMs);
 		return projectOverviewSnapshot(sources, now);
 	} catch {
 		return { status: 'unavailable' };

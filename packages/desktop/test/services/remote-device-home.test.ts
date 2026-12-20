@@ -1,3 +1,8 @@
+import { DatabaseSync } from 'node:sqlite';
+import { TrackerPersistenceService } from '../../../../src/services/projects-sessions/TrackerPersistenceService';
+import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
+import { TrackerItemReadRepository } from '../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
+import { createHomeChatWriter } from '../../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { expect, test, vi } from 'vitest';
 import { remoteIdentity, remoteKeys } from '../../../remote/src/index';
 import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
@@ -116,4 +121,72 @@ test('a browser this Mac never approved, as of another account, reads nothing', 
 	expect(s.sent.map(({ packet }) => packet.type)).toEqual(['reject', 'accept']);
 	expect(read).not.toHaveBeenCalled();
 	expect(homeChat).not.toHaveBeenCalled();
+}, 30000);
+
+test('an approved encrypted session creates one work task and rejects a conflicting replay', async () => {
+	const db = new DatabaseSync(':memory:');
+	try {
+		const now = () => Date.UTC(2026, 10, 25, 12);
+		const store = new TrackerPersistenceService(db, 'fixture-mac', { now });
+		const items = new TrackerItemReadRepository(db, now);
+		const api = new TrackerLocalApiService(store, items, { now });
+		store.appendLocal({
+			itemId: 'owned1',
+			fields: { title: 'Review artwork', agent: 'harness', status: 'open', kind: 'task' }
+		});
+		const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+			api.handle(new Request(input, init))
+		);
+		const write = createHomeChatWriter(fetcher as unknown as typeof fetch);
+		const device = await setup(false, false, async () => snapshot, {
+			homeChat: (input) => write(input, 'web')
+		});
+		const phone = device.phone();
+		await phone.attach();
+		const request = {
+			id: crypto.randomUUID(),
+			kind: 'task-create',
+			agentId: 'cos',
+			itemId: 'new:work',
+			project: 'harness',
+			question: null,
+			text: 'Audit package dependencies'
+		};
+		const send = (fields: object) => phone.client.request('homeChat', { ...request, ...fields });
+		const sent = { id: request.id, status: 'sent' };
+		expect(await send({})).toEqual(sent);
+		expect(await send({})).toEqual(sent);
+		expect(await send({ text: 'Other title' })).toEqual({ id: request.id, status: 'refused' });
+		expect(await send({ id: crypto.randomUUID(), project: 'unknown-project' })).toMatchObject({
+			status: 'refused'
+		});
+		expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+		expect(items.list({ agent: 'harness' }, now())).toHaveLength(2);
+	} finally {
+		db.close();
+	}
+}, 30000);
+
+test('personal tasks travel only on an opted-in linked computer, never in Home or Tracker', async () => {
+	const title = 'Private fixture task';
+	const input = { version: 1, action: 'create', id: crypto.randomUUID(), title };
+	const response = { version: 1, status: 'ready', tasks: [{ id: input.id, title }] };
+	const personalTasks = vi.fn(async () => response);
+	const homeChat = vi.fn(async () => ({ status: 'refused' }));
+	const home = async () => snapshot;
+	const ordinary = await setup(false, false, home);
+	expect((await ordinary.phone().attach()).methods).not.toContain('personalTasks');
+	const s = await setup(false, false, home, { personalTasks, homeChat });
+	const phone = s.phone();
+	expect((await phone.attach()).methods).toContain('personalTasks');
+	expect(await phone.client.request('personalTasks', input)).toEqual(response);
+	expect(personalTasks).toHaveBeenCalledExactlyOnceWith(input);
+	expect(await phone.client.request('homeSnapshot')).toEqual(snapshot);
+	expect(JSON.stringify(s.sent)).not.toContain(title);
+	expect(s.trackerRequests).toEqual([]);
+	expect(homeChat).not.toHaveBeenCalled();
+	s.records.delete(s.deviceId);
+	s.sessions.revoke(s.deviceId);
+	await phone.client.request('personalTasks', input).catch(() => undefined);
+	expect(personalTasks).toHaveBeenCalledTimes(1);
 }, 30000);

@@ -13,6 +13,8 @@ export interface DetachedGitHubInspection {
 export interface DetachedCheckInspection {
 	shared: DetachedSharedState;
 	github?: DetachedGitHubInspection;
+	/** The commit the shared check ran, once its result is known. */
+	tested?: string;
 }
 
 export interface DetachedCheckPort {
@@ -30,6 +32,7 @@ export interface DetachedCheckOutcome {
 		| 'superseded'
 		| 'ready'
 		| 'held'
+		| 'review'
 		| 'cleared'
 		| 'deduplicated';
 	reason: string;

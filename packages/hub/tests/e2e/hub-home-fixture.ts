@@ -69,6 +69,9 @@ export async function hubHomeFixture(
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await liveWorkspaceFixture(page);
+	await page.route('**/api/account/devices', (route) =>
+		route.fulfill({ json: { currentDeviceId: null, devices: [] } })
+	);
 	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({ json: { computers: [] } })
 	);

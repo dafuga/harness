@@ -1,7 +1,8 @@
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
+import { view } from './hub-personal-workspace.fixture';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
-import type { HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeAgent, HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
 const plan: HomePlan = {
 	id: 'p',
@@ -17,13 +18,40 @@ const plan: HomePlan = {
 		artifacts: { design: { links: [link], pages: [{ name: 'Home', links: [link] }] } }
 	}
 };
-function page(plans: HomePlan[] | null) {
-	return render(PlansPage, { props: { plans, agents: null, open: vi.fn() } }).body;
+function page(plans: HomePlan[] | null, agents: HomeAgent[] | null = null) {
+	return render(PlansPage, { props: { plans, agents, open: vi.fn() } }).body;
 }
 test('review count, progress and unique screenshots come from published plans', () => {
-	const html = page([plan]);
+	const running: HomePlan = {
+		...plan,
+		id: 'running',
+		title: 'Publish updates',
+		state: 'in-progress',
+		project: null,
+		planning: undefined,
+		total: 0,
+		done: 0
+	};
+	const owner: HomeAgent = {
+		id: 'hub',
+		name: 'Hub',
+		state: 'working',
+		sessions: 1,
+		tasks: [],
+		subAgents: { sessions: 0, tasks: [] },
+		itemId: plan.id,
+		task: plan.title,
+		machine: null,
+		model: 'Opus',
+		since: plan.updatedAt,
+		question: null,
+		messages: []
+	};
+	const html = page([running, plan], [owner]);
 	for (const value of [
 		'1 waiting for you',
+		'Opus',
+		'Publish updates',
 		'Harness',
 		'Build the Hub',
 		'needs you',
@@ -32,6 +60,18 @@ test('review count, progress and unique screenshots come from published plans', 
 	])
 		expect(html).toContain(value);
 	expect(html).not.toContain('example.org');
+	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Publish updates'));
+	const text = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+	expect(text).toContain('Harness Opus · needs you Build the Hub 1 of 3 steps 1 screenshot');
+	expect(text).toContain('running Publish updates');
+	expect(text).not.toContain('· running');
+	expect(page([plan])).not.toContain('Harness ·');
+	expect(page([{ ...plan, project: null }], [owner])).not.toContain('· Opus');
+	expect(html).toContain('data-field="project"');
+	expect(html).toContain('data-field="step-progress"');
+	expect(html).toMatch(/width:\s*33\.33/);
+	expect(html).not.toContain('data-complete');
+	expect(page([plan])).not.toContain('· needs you');
 });
 test('zero-step plans omit the meter and empty data differs from unavailable', () => {
 	expect(page([{ ...plan, total: 0, done: 0, state: 'done' }])).not.toContain('0 of 0');
@@ -50,7 +90,28 @@ test('plan detail uses shared steps and shows each authorized image once', async
 			{ id: '2', title: 'Verify', done: false }
 		]
 	};
-	const html = render(Detail, { props: { plan: detail, close: vi.fn() } }).body;
+	const assigned = { ...view.agents![0], name: detail.project!, itemId: '2' };
+	const show = (agents: typeof view.agents) =>
+		render(Detail, { props: { plan: detail, close: vi.fn(), agents, discuss: vi.fn() } }).body;
+	expect(show(null)).not.toContain('Discuss');
+	expect(show([view.agents![0], { ...assigned, itemId: null }])).not.toContain('Discuss');
+	const { default: List } =
+		await import('../../src/components/projects-sessions/hub-home/HubHomePlans.svelte');
+	const list = (agents: (typeof assigned)[]) =>
+		render(List, { props: { plans: [detail], agents, openPlan: vi.fn(), discuss: vi.fn() } }).body;
+	for (const renderPlans of [show, list]) {
+		for (const itemId of ['different', '1']) {
+			expect(
+				renderPlans([{ ...assigned, itemId }]),
+				'Unrelated work must not open chat'
+			).not.toContain('Discuss');
+		}
+		expect(renderPlans([{ ...assigned, state: 'offline' }])).not.toContain('Discuss');
+		expect(renderPlans([{ ...assigned, name: 'Renamed', itemId: detail.id }])).toContain('Discuss');
+		expect(renderPlans([assigned])).toContain('Discuss');
+	}
+	const html = show([view.agents![0], assigned]);
+	expect(html).toContain('Discuss');
 	expect(html).toContain('1 of 2 steps done');
 	expect(html).toContain('Reviewed');
 	expect(html).toContain('Verify');

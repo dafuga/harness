@@ -159,6 +159,17 @@ export function createNativeHomeStore(
 			(input) => reading.send(input),
 			() => void sync.sync()
 		),
+		get personalTasks() {
+			const account = accountId?.();
+			const call = reader().personalTasks;
+			if (!account || !call) return;
+			return async (input: Record<string, unknown>) => {
+				const unavailable = { version: 1, status: 'unavailable' };
+				if (accountId?.() !== account) return unavailable;
+				const result = await call(input);
+				return accountId?.() === account ? result : unavailable;
+			};
+		},
 		loadDocument: documentLoader(reader, () => reading.home)
 	};
 }

@@ -1,6 +1,7 @@
 // @harness-uid u_u2kfcygh74
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 
 export async function startHygieneChild(args: string[], input?: string): Promise<number> {
 	const entry = process.argv[1];
@@ -26,7 +27,7 @@ export async function waitForHygiene(
 	const deadline = performance.now() + milliseconds;
 	do {
 		if (await check()) return true;
-		await Bun.sleep(100);
+		await delay(100);
 	} while (performance.now() < deadline);
 	return false;
 }

@@ -1,4 +1,5 @@
 // @harness-uid u_p43nh5e4yc
+import { ownerTaskHandler } from '../../src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -159,4 +160,75 @@ test('the owner snapshot validates both subscriptions and routine freshness with
 	} finally {
 		await rm(dir, { recursive: true, force: true });
 	}
+});
+
+test.each([
+	[4400, 'ready'],
+	[9000, 'unavailable']
+])('owner publication handles a %i ms local Tracker read as %s', async (delay, status) => {
+	const authority = fakeAuthority();
+	const publisher = createTrackerOverviewPublisher({
+		authority,
+		env: {
+			HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
+			HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: OWNER_ACTOR_ID
+		}
+	})!;
+	vi.stubGlobal('fetch', async () => {
+		await new Promise((resolve) => setTimeout(resolve, delay));
+		return Response.json([]);
+	});
+	try {
+		publisher.start();
+		await vi.advanceTimersByTimeAsync(8100);
+		expect(authority.put).toHaveBeenCalledWith(
+			credential,
+			expect.stringContaining(JSON.stringify(status))
+		);
+	} finally {
+		publisher.stop();
+		vi.unstubAllGlobals();
+	}
+});
+
+vi.mock('electron', () => ({ app: {}, powerMonitor: {}, safeStorage: {} }));
+test('only the configured Mac owner can reach private tasks and switching accounts hides pending replies', async () => {
+	let account = OWNER_ACTOR_ID;
+	const request = vi.fn(async () => ({ version: 1, status: 'ready' }));
+	const env = {
+		HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
+		HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: account,
+		HARNESS_HUB_PERSONAL_TASKS_PRIMARY: '1'
+	};
+	const options = {
+		env,
+		platform: 'darwin',
+		origin: credential.origin,
+		active: () => account,
+		read: async () => credential,
+		request
+	};
+	expect(ownerTaskHandler({ ...options, platform: 'linux' })).toBeUndefined();
+	expect(ownerTaskHandler({ ...options, env: {} })).toBeUndefined();
+	const input = { version: 1, action: 'list' };
+	const handle = ownerTaskHandler(options)!;
+	await expect(handle(input)).resolves.toMatchObject({ status: 'ready' });
+	expect(request).toHaveBeenCalledExactlyOnceWith(
+		JSON.stringify([credential.origin, OWNER_ACTOR_ID]),
+		input
+	);
+	request.mockImplementationOnce(async () => {
+		account = otherActor.principalId;
+		return { version: 1, status: 'ready' };
+	});
+	await expect(handle(input)).resolves.toMatchObject({ status: 'unavailable' });
+	await expect(handle(input)).resolves.toMatchObject({ status: 'unavailable' });
+	account = OWNER_ACTOR_ID;
+	await expect(
+		ownerTaskHandler({ ...options, read: async () => otherActor })!(input)
+	).resolves.toMatchObject({ status: 'unavailable' });
+	await expect(
+		ownerTaskHandler({ ...options, origin: 'https://elsewhere.invalid' })!(input)
+	).resolves.toMatchObject({ status: 'unavailable' });
+	expect(request).toHaveBeenCalledTimes(2);
 });

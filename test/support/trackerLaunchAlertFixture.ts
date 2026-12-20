@@ -74,7 +74,7 @@ export async function verifyOrphanReconciliationAndLaunchCorrelation() {
 		const repo = new TrackerDispatchRepository(store, { now: () => baseNow });
 		seedOrphanRuns(store, db);
 		const items = new TrackerItemReadRepository(db, () => baseNow);
-		const issues = readTrackerSessionHealth(store, items.list(), [], baseNow);
+		const issues = readTrackerSessionHealth(store, items.list(), { panes: [], now: baseNow });
 		expect(issues.some((i) => i.kind === 'launch-stuck' && i.reason.includes('#4403'))).toBe(false);
 		const policy = fixturePolicy(() => baseNow, { node: primary });
 		const scheduler = new TrackerDispatchSchedulerService(
@@ -143,8 +143,11 @@ export async function verifyFreshStartGraceAndCosRecoveryNotice() {
 			 VALUES (4714,'zjhteppppp','tok-4714',1,'neon','gemini','gemini-4-neon','running',?,?)`
 		).run(baseNow - 60_000, baseNow - 45_000);
 		const items = new TrackerItemReadRepository(db, () => baseNow);
-		expect(readTrackerSessionHealth(store, items.list(), [], baseNow)).toEqual([]);
-		const late = readTrackerSessionHealth(store, items.list(), [], baseNow + 360_000);
+		expect(readTrackerSessionHealth(store, items.list(), { panes: [], now: baseNow })).toEqual([]);
+		const late = readTrackerSessionHealth(store, items.list(), {
+			panes: [],
+			now: baseNow + 360_000
+		});
 		expect(late).toContainEqual(
 			expect.objectContaining({
 				item_id: 'zjhteppppp',

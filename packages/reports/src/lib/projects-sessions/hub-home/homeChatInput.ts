@@ -1,4 +1,8 @@
 // @harness-uid u_shlebgkfvv
+import {
+	trackerPrivateName,
+	trackerNonWorkAgent
+} from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
 import type { HomeChatInput, OwnerHomeSnapshot } from './hubHome.types';
 import { z } from 'zod';
 import {
@@ -13,6 +17,11 @@ const text = z
 	.max(2000)
 	.transform((value) => sanitizeText(value));
 const id = z.string().min(1).max(200);
+
+// Older Tasks clients encoded the button as a Chief of Staff prompt with no work scope.
+export function legacyTaskPrompt(input: Pick<HomeChatInput, 'kind' | 'agentId' | 'text'>) {
+	return input.kind === 'message' && input.agentId === 'cos' && input.text.startsWith('Add task: ');
+}
 
 export const chatId = z.string().uuid();
 
@@ -33,6 +42,7 @@ export const homeChatInput = z
 			'job-resume',
 			'job-run',
 			'feedback',
+			'task-create',
 			'task-done',
 			'task-reopen',
 			'note',
@@ -52,12 +62,27 @@ export const homeChatInput = z
 		runId: homeRunId.optional(),
 		reminderVersion: z.string().datetime().optional(),
 		jobVersion: z.string().datetime().optional(),
+		project: z
+			.string()
+			.min(1)
+			.max(200)
+			.refine(
+				(name) =>
+					name === name.trim() &&
+					name === sanitizeText(name) &&
+					!/^(?:no project|unknown|unassigned)$/i.test(name) &&
+					!/[\r\n]/.test(name) &&
+					!trackerPrivateName(name) &&
+					!trackerNonWorkAgent(name)
+			)
+			.optional(),
 		taskVersion: z.string().datetime().optional(),
 		undoOf: chatId.optional(),
 		armed: z.string().datetime().optional(),
 		until: z.string().datetime().optional()
 	})
 	.strict()
+	.refine((value) => !legacyTaskPrompt(value))
 	.refine(
 		(v) =>
 			v.kind !== 'reminder-create' ||
@@ -81,7 +106,17 @@ export const homeChatInput = z
 				v.question === null &&
 				v.text.startsWith('[Hub '))
 	)
-	.refine((v) => (v.taskVersion !== undefined) === v.kind.startsWith('task-'))
+	.refine((v) => (v.taskVersion !== undefined) === ['task-done', 'task-reopen'].includes(v.kind))
+	.refine((v) =>
+		v.kind === 'task-create'
+			? Boolean(v.project) &&
+				v.itemId === 'new:work' &&
+				v.agentId === 'cos' &&
+				v.question === null &&
+				v.text.length <= 300 &&
+				!/[\r\n]/.test(v.text)
+			: v.project === undefined
+	)
 	.refine((v) => (v.undoOf !== undefined) === (v.kind === 'task-reopen'))
 	.refine(
 		(v) =>

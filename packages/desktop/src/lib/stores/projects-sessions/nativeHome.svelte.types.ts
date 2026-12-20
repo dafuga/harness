@@ -14,6 +14,7 @@ export interface NativeHomeReader {
 	send?(input: HomeChatInput): Promise<HomeChatReceipt>;
 	/** Pushes changes, and keeps the documents attached to a question. */
 	inbox?: TrackerInboxSource;
+	personalTasks?: DesktopBridge['personalTasks'];
 	design?: DesktopBridge['homeAskDesign'];
 }
 
