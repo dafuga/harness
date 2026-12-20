@@ -1,3 +1,3 @@
-import { createFactoryRouteHandler } from '$lib/factories/WayfinderMapServer';
+import { createFactoryRouteHandler } from '$lib/factories/hubApiFactoryDispatch';
 
 export const GET = createFactoryRouteHandler('PlansServerFactory', 'read');

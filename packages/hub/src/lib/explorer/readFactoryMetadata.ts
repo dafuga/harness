@@ -90,7 +90,13 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'/api/projects/[projectId]/members',
 		'/api/projects/[projectId]/invitations'
 	],
-	PlansServerFactory: ['/api/hub-home/doc', '/api/hub-home/design'],
+	PlansServerFactory: [
+		'/api/hub-home/doc',
+		'/api/hub-home/design',
+		'/api/maps/[task]',
+		'/api/maps/[task]/approve',
+		'/api/maps/[task]/tickets/[id]/answer'
+	],
 	PartsServerFactory: [
 		'/api/projects/[projectId]/snapshot',
 		'/api/projects/[projectId]/registry',

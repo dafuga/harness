@@ -1,0 +1,4 @@
+{"event":"loop.created","timestamp":"2026-12-20T01:07:55.295Z","name":"nmj7tb","goal":"Show published plan maps and require matching GitHub receipts for confirmed decisions","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-20T01:08:25.416Z","loop":"nmj7tb","step":"spec","evidence":"2dc1pv-current WayfinderMap and 1ke0xy mapPolicy. Existing detail only, no live writes."}
+{"event":"step.completed","timestamp":"2026-12-20T01:12:44.713Z","loop":"nmj7tb","step":"implement","evidence":"Web plan detail loads the bound map, confirms approvals or ticket answers and validates comment links before refresh."}
+{"event":"step.completed","timestamp":"2026-12-20T01:12:47.268Z","loop":"nmj7tb","step":"test","evidence":"30 Reports tests passed. Temporary mocked fetch bridge to #2474 e3d5bec51a1 passed its seven tests plus the client round trip."}
