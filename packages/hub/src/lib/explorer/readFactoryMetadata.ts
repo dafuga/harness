@@ -4,21 +4,21 @@ import type {
 	FactorySpecJson
 } from './readLiveProjectParts.types';
 
+// Only the server factory owns the URL. Related factory specs link to that server.
 const API_CONSUMER_NAMES = new Map([
 	['AccountSyncFactory', 'SyncServerFactory'],
 	['CloudGrantsFactory', 'VaultServerFactory'],
 	['DownloadsFactory', 'DownloadsServerFactory'],
 	['HubApiGatewayFactory', 'GatewayServerFactory'],
 	['OutgoingDraftsFactory', 'MessagesServerFactory'],
+	['PersonalApiFactory', 'TasksServerFactory'],
 	['ProtectedBrowserFactory', 'SecureBrowserServerFactory'],
 	['PrototypesFactory', 'PrototypesServerFactory'],
 	['QuotaFactory', 'QuotaServerFactory'],
 	['SpeechTranscriptionFactory', 'SpeechServerFactory'],
-	['TimelinesFactory', 'TimelinesServerFactory']
+	['TimelinesFactory', 'TimelinesServerFactory'],
+	['TrackerOverviewFactory', 'TasksServerFactory']
 ]);
-
-const PERSONAL_ROUTES = ['/api/hub-personal'];
-const TRACKER_ROUTES = ['/api/tracker-overview', '/api/tracker-overview/deliveries'];
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
 	TimelinesServerFactory: [
@@ -52,9 +52,11 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
 	GatewayServerFactory: ['/api/[...path]'],
-	PersonalApiFactory: PERSONAL_ROUTES,
-	TrackerOverviewFactory: TRACKER_ROUTES,
-	TasksServerFactory: [...PERSONAL_ROUTES, ...TRACKER_ROUTES],
+	TasksServerFactory: [
+		'/api/hub-personal',
+		'/api/tracker-overview',
+		'/api/tracker-overview/deliveries'
+	],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
@@ -73,8 +75,6 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'HomeFactory',
 	'ChatServerFactory',
 	'AgentsFactory',
-	'PersonalApiFactory',
-	'TrackerOverviewFactory',
 	'TasksServerFactory',
 	'PushNotificationsFactory',
 	'SpeechServerFactory',
@@ -95,7 +95,9 @@ const WIRED_CLI_FACTORY_NAMES = new Set([
 
 /** @pure Resolves declared UI, CLI and API route consumers for a registered factory. */
 export function resolveFactoryConsumers(name: string, group: ExplorerFactoryGroup): string[] {
-	const consumers = FACTORY_CONSUMERS[API_CONSUMER_NAMES.get(name) ?? name];
+	const server = API_CONSUMER_NAMES.get(name);
+	if (server) return [server];
+	const consumers = FACTORY_CONSUMERS[name];
 	return (
 		consumers ?? (isWiredCommandFactory(name) || group === 'build-pipeline' ? ['Harness CLI'] : [])
 	);
