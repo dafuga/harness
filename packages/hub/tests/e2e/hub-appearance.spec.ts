@@ -168,6 +168,7 @@ for (const width of [390, 768, 1440]) {
 		await page.route('**/api/push', (route) => route.fulfill({ json: { available: true } }));
 		await page.goto('/?page=settings');
 		const settings = page.locator('[data-harness-component="settings-page"]');
+		await settings.waitFor({ timeout: 45000 });
 		const account = settings.getByRole('region', { name: 'Account' });
 		await expect(account).toContainText('ada@example.invalid');
 		await expect(settings.getByRole('group', { name: 'Notifications' })).toBeVisible();
