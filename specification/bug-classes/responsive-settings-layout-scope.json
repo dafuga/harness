@@ -1,0 +1,134 @@
+{
+	"schemaVersion": 1,
+	"revision": "dc762e091f3ba3ce6e1c83e7933eedd89136d318",
+	"bugClass": {
+		"id": "responsive-settings-layout-scope",
+		"title": "Settings layouts fail to adapt and reflect available state",
+		"cause": "Settings views can constrain their content to a fixed or undersized width instead of the available viewport, and can omit applicable owner or signed-in device state from the rendered scope. Either layout sizing or incomplete state selection can produce the reported failure independently.",
+		"criteria": "A site exhibits this cause if a settings view either uses a fixed/capped width or content-sized controls that prevent the view from adapting to a narrow viewport, or fails to render owner or signed-in device state that is available to and relevant for that view. Check sibling settings views for either issue.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "max-width:",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "width: max-content",
+				"weight": 4
+			},
+			{
+				"kind": "text",
+				"value": "width: fit-content",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "white-space: nowrap",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "overflow-x:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "@media",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "bind:",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "@media (max-width",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "max",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "getOwner",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getDevices",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getSession",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"settings",
+			"owner",
+			"device",
+			"session",
+			"width",
+			"viewport",
+			"control",
+			"scope"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 4
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 3
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": -2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/tracker-hub/",
+				"weight": -2
+			}
+		]
+	}
+}
