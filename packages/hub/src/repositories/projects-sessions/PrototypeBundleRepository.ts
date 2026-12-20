@@ -14,8 +14,8 @@ import type {
 	VersionedJson
 } from './PrototypeBundleRepository.types';
 
-export const MAX_PROTOTYPE_HTML_BYTES = 1_048_576;
-export const MAX_PROTOTYPE_IMPORT_JSON_BYTES = 6 * MAX_PROTOTYPE_HTML_BYTES + 16_384;
+export const MAX_PROTOTYPE_HTML_BYTES = 5 * 1_048_576;
+export const MAX_PROTOTYPE_IMPORT_JSON_BYTES = 6 * 1_048_576 + 16_384;
 const MAX_ETAG_RETRIES = 5;
 const summarize = (m: PrototypeCurrentManifest): PrototypeProjectSummary => ({
 	project: m.project,

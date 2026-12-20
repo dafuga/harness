@@ -122,6 +122,12 @@ test('blocks foreign origins and native imports', async () => {
 	expect((await f.post(await f.native(), body)).status).toBe(403);
 });
 
+test('accepts the size of a private timeline with embedded speech and video', async () => {
+	const f = fixture();
+	const raw = await importJson('<html>' + 'a'.repeat(4_700_000) + '</html>');
+	expect((await f.post(await f.browser(), raw)).status).toBe(200);
+});
+
 test('accepts JSON-escaped 1 MiB HTML import and native revision comment round trip', async () => {
 	const f = fixture();
 	const escapedHtml = `<html><body>${'\\'.repeat(600_000)}</body></html>`;
