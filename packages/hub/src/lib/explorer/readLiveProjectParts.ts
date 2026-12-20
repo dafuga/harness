@@ -11,9 +11,15 @@ import type {
 	ExplorerFactorySummary,
 	ExplorerUiPartSummary,
 	FactorySpecJson,
-	LiveProjectPartsSnapshot
+	LiveProjectPartsSnapshot,
+	WorkspaceGallery
 } from './readLiveProjectParts.types';
-import { parsePartContract, resolvePartScreenshots } from './readPartContractAndMedia';
+import {
+	workspaceFiles,
+	parsePartContract,
+	resolvePartScreenshots,
+	workspaceCaptures
+} from './readPartContractAndMedia';
 
 const RETIRED_PAGE_FACTORY_RE = /^(?:HubPagesShellFactory|Hub[A-Z]\w*PageFactory)$/;
 const BUILD_PIPELINE_NAMES = new Set([
@@ -122,23 +128,36 @@ function publishedCaptures(root: string, files: Record<string, string>) {
 	});
 }
 
-function readUiParts(root: string): {
+function readUiParts(
+	root: string,
+	gallery?: WorkspaceGallery
+): {
 	pages: ExplorerUiPartSummary[];
 	components: ExplorerUiPartSummary[];
 } {
 	const hubSrcDir = join(root, 'packages', 'hub', 'src');
 	const builtDir = join(hubSrcDir, 'built');
-	const pageFiles = listSvelteFiles(join(builtDir, 'pages'));
+	const pageFiles = gallery ? workspaceFiles(root) : listSvelteFiles(join(builtDir, 'pages'));
 	const compFiles = listSvelteFiles(join(builtDir, 'components'));
 	const routeFiles = listSvelteFiles(join(hubSrcDir, 'routes'));
 	const wrapperFiles = listSvelteFiles(join(hubSrcDir, 'components'));
-	const usedBy = collectUsedBy(root, [...pageFiles, ...compFiles, ...routeFiles, ...wrapperFiles]);
+	const shared = gallery
+		? listSvelteFiles(join(root, 'packages/reports/src/components/projects-sessions/hub-home'))
+		: [];
+	const usedBy = collectUsedBy(root, [
+		...pageFiles,
+		...shared,
+		...compFiles,
+		...routeFiles,
+		...wrapperFiles
+	]);
+	const pairs = gallery ? workspaceCaptures(gallery) : undefined;
 	const toEntry = (file: string, kind: 'page' | 'component'): ExplorerUiPartSummary => {
 		const name = basename(file, '.svelte');
 		const rel = relative(root, file).replace(/\\/g, '/');
 		const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
 		const contract = parsePartContract(readFileSync(file, 'utf8'));
-		const screenshots = resolvePartScreenshots(root, name);
+		const screenshots = gallery ? undefined : resolvePartScreenshots(root, name);
 		return {
 			name,
 			kind,
@@ -151,7 +170,9 @@ function readUiParts(root: string): {
 		};
 	};
 	return {
-		pages: pageFiles.map((f) => toEntry(f, 'page')).sort((a, b) => a.name.localeCompare(b.name)),
+		pages: pageFiles
+			.map((f, i) => ({ ...toEntry(f, 'page'), ...pairs?.[i] }))
+			.sort((a, b) => a.name.localeCompare(b.name)),
 		components: compFiles
 			.map((f) => toEntry(f, 'component'))
 			.sort((a, b) => a.name.localeCompare(b.name))
@@ -161,11 +182,12 @@ function readUiParts(root: string): {
 /** Read live Harness project parts (pages, components, and active domain factories) from disk. */
 export function readLiveProjectParts(
 	startDir = process.cwd(),
-	project = 'Harness'
+	project = 'Harness',
+	gallery?: WorkspaceGallery
 ): LiveProjectPartsSnapshot {
 	const root = findRepoRoot(startDir);
 	const factories = readFactories(root);
-	const { pages, components } = readUiParts(root);
+	const { pages, components } = readUiParts(root, gallery);
 	return {
 		project,
 		source: 'live',

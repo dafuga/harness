@@ -62,3 +62,11 @@ export interface LiveProjectPartsSnapshot {
 	components: ExplorerUiPartSummary[];
 	factories: ExplorerFactorySummary[];
 }
+
+/** Local build inputs. Only the verified images are copied into the private server bundle. */
+export interface WorkspaceGallery {
+	directory: string;
+	revision: string;
+	tree: string;
+	images: Record<string, string>;
+}
